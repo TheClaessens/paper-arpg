@@ -58,7 +58,7 @@ After this feature:
     2. It frees every other child of `World` except the player's Character: anything of the player's still in flight.
     3. It adds the new Level as `World`'s last child, after the player's Character, so the player still takes their physics step first.
     4. It puts the player's Character on the new Level's Entrance marker, with no velocity.
-    5. It heals the player's Character to full Health.
+    5. It restores the player's Health to full, even from 0 (rule 30).
     6. It hands the pause menu the Seed, or no Seed for a Level that has none.
 
     The player's Skills, Skill bar and Cooldowns carry over unchanged.
@@ -75,6 +75,17 @@ After this feature:
 ### Names
 
 26. **The sandbox's GridMap node `Dungeon` becomes `Tiles`**, because "Dungeon" is now a glossary term for something else. `scenes/dungeon_tiles.tres` and `.tscn` keep their names, which come from the art pack, Kenney Mini Dungeon. Finish with a search for the old node name across code, tests and docs.
+
+### Player death
+
+Settled in a fifth grilling round on 2026-12-05, after ticket 01 found that rule 20.5 couldn't heal a player at 0 Health.
+
+27. **At 0 Health the player dies**, once, as an Enemy does. Their Controls and Skills stop, their body and Hurtbox come off every collision layer, their Health bar hides, and their Standee sinks. The player's Character is not freed: it carries over.
+28. **Death restarts the current Level** 1.5 s after the sink ends. A Dungeon rebuilds from its own Seed, and any other Level from its scene file. The restart is a Level change by rule 20, so the player is restored and stands on the Entrance.
+29. **Enemies stand still while the player is dead.** An aggroed Enemy stops chasing and stays where it is until the Level restarts.
+30. **Health can be restored**: back to full, even from 0, which ends death. It is the only way out of death; Damage and healing still do nothing to a dead Health.
+31. **`immortal`** is a console command the Player registers, like `tp`. It toggles a mode where the player's Health never drops below 1, so a playtest of a Skill isn't cut short. It answers `immortal on` or `immortal off`.
+32. **No death screen.** There is no text and no menu; the sink and the restart are the whole of it.
 
 ## Code shape
 
@@ -152,7 +163,7 @@ Each item below comes back when the trigger after its colon happens.
 - **A fade, or a "Dungeon cleared" screen, at the Exit:** polish.
 - **Loops in the layout, room templates, more Enemy kinds per Dungeon, difficulty and pacing:** real content needs them.
 - **A minimap, or a marker showing the way to the Exit:** a playtest finds Dungeons hard to navigate.
-- **Player death:** its own feature.
+- **A death screen, lives, or a penalty for dying:** a playtest asks for them. A screen gets a design pass first.
 - **A banner or other mark at the Entrance:** decoration.
 - **Baking on a thread:** the iPhone shows a hitch.
 - **A headless bake of the sandbox:** the sandbox is edited again. Its edit-time bake still needs a window.
@@ -165,7 +176,7 @@ Each item below comes back when the trigger after its colon happens.
 
 ## Done when
 
-- [ ] Rules 1–26 hold, and the tests above pass in `tools/check.sh`.
+- [ ] Rules 1–32 hold, and the tests above pass in `tools/check.sh`.
 - [ ] `tools/play_check.sh` prints the same checksums on this branch as on `master`.
 - [ ] The developer has walked Dungeons on the desktop and the iPhone, and reported the bake time.
 - [ ] The docs this spec reopens say what it says.
@@ -175,4 +186,5 @@ Each item below comes back when the trigger after its colon happens.
 1. `issues/01-changing-levels.md`: the Entrance marker, the `Tiles` rename, the game scene's script with `level <path>`, the pause menu's Seed line, and the tools. The game still starts in the sandbox at this point.
 2. `issues/02-dungeon-layout.md`: `DungeonLayout` and `tests/test_dungeon_layout.gd`. Pure data, and independent of ticket 01.
 3. `issues/03-dungeon-scene.md`: the stairs tile, `scenes/dungeon.tscn`, the runtime bake, the Exit, `dungeon [seed]`, and starting the game in a Dungeon. Blocked by 01 and 02.
-4. `issues/04-hand-check.md`: the developer's hand check, and the editor's resave committed on its own. Blocked by 03.
+4. `issues/04-hand-check.md`: the developer's hand check, and the editor's resave committed on its own. Blocked by 03 and 05.
+5. `issues/05-player-death.md`: rules 27–32. Blocked by 03.
