@@ -76,7 +76,8 @@ func lay_out(seed: int) -> void:
 			_place_stairs()
 			wall_cells = _walls()
 			if _place_packs():
-				assert(problems().is_empty(), "Seed %d: %s" % [seed, problems()])
+				# The message is built even when the check holds, so it doesn't call problems() again.
+				assert(problems().is_empty(), "Seed %d breaks a rule: problems() names it" % seed)
 				return
 	push_error("The Dungeon's layout gave up after %d restarts, Seed %d" % [RESTARTS, seed])
 
@@ -269,7 +270,7 @@ func _walls() -> Dictionary[Vector2i, bool]:
 		for dx in range(-1, 2):
 			for dz in range(-1, 2):
 				var wall := cell + Vector2i(dx, dz)
-				if not _is_ground(wall):
+				if not walls.has(wall) and not _is_ground(wall):
 					# Floor west, north or north-west of it puts the wall between that floor and the camera.
 					walls[wall] = (_is_ground(wall + Vector2i(-1, 0)) or _is_ground(wall + Vector2i(0, -1))
 							or _is_ground(wall + Vector2i(-1, -1)))
