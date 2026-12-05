@@ -72,3 +72,49 @@ func test_a_path_on_its_navmesh_reaches_the_stairs_at_the_sandboxs_height() -> v
 	assert_almost_eq(path[-1], to, Vector3.ONE * 0.01, "to the floor cell in front of the stairs")
 	for point in path:
 		assert_almost_eq(point.y, 0.2, 0.001, "on the navmesh at y 0.2")
+
+
+# Rule 16: the Exit area masks the `player` layer (2), and the Dungeon signals the first time only.
+func test_a_body_on_the_player_layer_entering_the_exit_signals_once() -> void:
+	watch_signals(_dungeon)
+	var body := CharacterBody3D.new()
+	body.collision_layer = 2
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	shape.shape = SphereShape3D.new()
+	body.add_child(shape)
+	var stairs := Vector3(_layout.stairs.x + 0.5, 0.5, _layout.stairs.y + 0.5)
+	var away := stairs - Vector3(_layout.stairs_toward.x, 0, _layout.stairs_toward.y) * 3.0
+	body.position = away
+	_dungeon.add_child(body)
+	await wait_physics_frames(2)
+	assert_signal_emit_count(_dungeon, "exit_reached", 0, "not yet")
+	body.position = stairs
+	await wait_physics_frames(2)
+	assert_signal_emit_count(_dungeon, "exit_reached", 1, "on entering")
+	body.position = away
+	await wait_physics_frames(2)
+	body.position = stairs
+	await wait_physics_frames(2)
+	assert_signal_emit_count(_dungeon, "exit_reached", 1, "once only")
+
+
+func test_a_body_on_another_layer_doesnt_set_off_the_exit() -> void:
+	watch_signals(_dungeon)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1 | 4 # the world and Enemies
+	var shape := CollisionShape3D.new()
+	shape.shape = SphereShape3D.new()
+	body.add_child(shape)
+	body.position = Vector3(_layout.stairs.x + 0.5, 0.5, _layout.stairs.y + 0.5)
+	_dungeon.add_child(body)
+	await wait_physics_frames(2)
+	assert_signal_emit_count(_dungeon, "exit_reached", 0)
+
+
+# Rule 10: a new Dungeon never starts in a fight. Read from both scenes, so changing one alone fails.
+func test_its_safe_radius_is_its_enemy_kinds_aggro_radius() -> void:
+	var dungeon: Dungeon = autofree((load(DUNGEON) as PackedScene).instantiate())
+	var enemy: Enemy = autofree(dungeon.enemy_kind.instantiate())
+	assert_eq(dungeon.enemy_kind.resource_path, "res://characters/enemy/zombie.tscn", "the zombie")
+	assert_eq(dungeon.safe_radius, (enemy.get_node("Aggro") as Aggro).radius)

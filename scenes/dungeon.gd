@@ -3,6 +3,9 @@ extends Node3D
 ## A Dungeon (see GLOSSARY.md): a Level laid out from its Seed. In _ready it lays out from `seed`
 ## and builds from the layout (.scratch/dungeon/spec.md, rules 14–18).
 
+## The player's Character walked into the stairs. Emitted once, the first time.
+signal exit_reached
+
 # The tile library's items (scenes/dungeon_tiles.tres).
 const FLOOR := 0
 const CRACKED_FLOOR := 1
@@ -43,6 +46,7 @@ const STAIRS := 4
 @onready var _region: NavigationRegion3D = $NavigationRegion3D
 @onready var _tiles: GridMap = $NavigationRegion3D/Tiles
 @onready var _entrance: Marker3D = $Entrance
+@onready var _exit: Area3D = $Exit
 @onready var _packs: Node3D = $Packs
 
 
@@ -50,6 +54,9 @@ func _ready() -> void:
 	var layout := _lay_out()
 	_set_tiles(layout)
 	_entrance.position = _metres(layout.entrance)
+	# The Exit area masks only the `player` layer, so whatever enters it is the player's Character.
+	_exit.position = _metres(Vector2(layout.stairs) + Vector2(0.5, 0.5))
+	_exit.body_entered.connect(func(_body: Node3D) -> void: exit_reached.emit(), CONNECT_ONE_SHOT)
 	_bake(layout)
 	_place_packs(layout)
 
