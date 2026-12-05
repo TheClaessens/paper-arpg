@@ -6,7 +6,7 @@ extends Character
 ## its Skill bar asks: aimed at the mouse cursor, along the right stick while it is pushed, or
 ## else auto-aimed (see _aim_for()).
 ## At 0 Health it dies as every Character does (see Character._die()) and activates nothing, but
-## stays: restoring its Health brings it back (see _come_back()).
+## stays: restoring its Health ends its death (see _restore()).
 
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
@@ -35,7 +35,6 @@ var skill_bar: SkillBar:
 		return $SkillBar
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
-var _body_layer: int # the body's collision layers while alive: the scene's
 
 @onready var _controls: Controls = $Controls
 @onready var _movement: Movement = $Movement
@@ -57,8 +56,6 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super()
-	_body_layer = collision_layer
-	health.revived.connect(_come_back)
 	facing = _controls.ground_axes()[0] # screen right
 	skill_bar.activation_requested.connect(_on_activation_requested)
 	_controls.slot_pressed.connect(skill_bar.press)
@@ -108,15 +105,10 @@ func _die() -> void:
 	_aim_marker.hide()
 
 
-## Its Health was restored from 0: it undoes _die(). It stands up where it is; whoever restored it
-## puts it where it should be.
-func _come_back() -> void:
-	set_physics_process(true)
-	collision_layer = _body_layer
-	if hurtbox:
-		hurtbox.collision_layer = Faction.layer(faction)
+## Restored as every Character is, and shows its Facing again.
+func _restore() -> void:
+	super()
 	_facing_arrow.show()
-	_standee.stand_up()
 
 
 ## The aim on the ground for a thumb `drag` on screen, as `skill`'s Aim mode makes it (see

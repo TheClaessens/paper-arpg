@@ -205,7 +205,7 @@ func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 
 # Rule 20.5: changing Levels restores the player's Health, even from 0, and a restart the death
 # had set going doesn't follow.
-func test_changing_levels_brings_a_dead_player_back() -> void:
+func test_changing_levels_restores_a_dead_player() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
 	game.restart_delay = 0.1

@@ -41,7 +41,7 @@ func change_level(level: Node3D) -> void:
 	_level = level
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
-	player.health.restore() # even from 0, which brings a dead player back
+	player.health.restore() # even from 0, which ends the player's death
 	var dungeon := level as Dungeon
 	if dungeon:
 		pause_menu.show_seed(dungeon.seed)

@@ -91,6 +91,12 @@ func _die() -> void:
 	_agent.avoidance_enabled = false
 
 
+## Restored as every Character is, and other Enemies steer around it again.
+func _restore() -> void:
+	super()
+	_agent.avoidance_enabled = true
+
+
 ## The part of `vector` along the ground. Path points sit a little above the floor.
 func _flat(vector: Vector3) -> Vector3:
 	return Vector3(vector.x, 0.0, vector.z)

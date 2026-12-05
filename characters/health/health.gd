@@ -9,8 +9,8 @@ extends Node
 signal changed(current: float, max_health: float)
 ## Health reached 0. Emitted once.
 signal died
-## Restored from 0: the Character is no longer dead.
-signal revived
+## Restored from 0: the Character is no longer dead. Restoring a living Health doesn't emit it.
+signal restored
 
 ## The most Health the Character can have. It starts with this much.
 @export var max_health := 100.0
@@ -40,7 +40,7 @@ func damage(amount: float) -> void:
 ## Heals `amount`, no higher than the maximum. An amount of 0 or less does nothing: healing
 ## never lowers Health, so only Damage brings it to 0.
 func heal(amount: float) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or is_dead():
 		return
 	_set_current(current + amount)
 
@@ -48,17 +48,16 @@ func heal(amount: float) -> void:
 ## Brings Health back to full, even from 0, which ends death.
 func restore() -> void:
 	var was_dead := is_dead()
-	if current != max_health:
-		current = max_health
-		changed.emit(current, max_health)
+	_set_current(max_health)
 	if was_dead:
-		revived.emit()
+		restored.emit()
 
 
-## Moves Health to `value` within 0 and the maximum, unless it is dead or nothing would change.
+## Moves Health to `value` within 0 and the maximum, unless nothing would change. Its callers
+## turn a dead Health away first, but restore().
 func _set_current(value: float) -> void:
 	value = clampf(value, 0.0, max_health)
-	if is_dead() or value == current:
+	if value == current:
 		return
 	current = value
 	changed.emit(current, max_health)

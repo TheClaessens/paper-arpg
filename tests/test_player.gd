@@ -287,15 +287,15 @@ func test_the_players_skills_never_aim_at_the_players_faction() -> void:
 	assert_null(Hurtbox.nearest(player.get_world_3d(), friend.global_position, 1.0, Faction.hostile_mask(player.faction)), "nothing to ring")
 
 
-# `damage` and `heal` change the player's Health, which stays between 0 and 100 and doesn't
-# come back from 0.
+# `damage` and `heal` change the player's Health, which stays between 0 and 100, and healing
+# doesn't restore it from 0.
 
 func test_damage_and_heal_change_the_players_health() -> void:
 	assert_eq(Console.execute("damage 12.4"), "Health 88")
 	assert_eq(Console.execute("heal 5"), "Health 93")
 	assert_eq(Console.execute("heal 50"), "Health 100", "no higher than 100")
 	assert_eq(Console.execute("damage 150"), "Health 0", "no lower than 0")
-	assert_eq(Console.execute("heal 30"), "Health 0", "healing doesn't bring the player back")
+	assert_eq(Console.execute("heal 30"), "Health 0", "healing doesn't restore the player")
 
 
 func test_damage_and_heal_need_an_amount() -> void:
@@ -305,7 +305,7 @@ func test_damage_and_heal_need_an_amount() -> void:
 
 
 # Rule 27: at 0 Health the player dies, once, as an Enemy does, but isn't freed. Rule 30: restoring
-# their Health brings them back.
+# their Health ends their death.
 
 func test_at_0_health_the_player_dies_and_sinks_but_stays() -> void:
 	watch_signals(player)
@@ -330,7 +330,7 @@ func test_a_dead_player_activates_no_skill() -> void:
 	assert_eq(activated, [] as Array[int])
 
 
-func test_restoring_brings_a_dead_player_back() -> void:
+func test_a_restored_player_is_alive_again() -> void:
 	var layer := player.collision_layer
 	Console.execute("damage 100")
 	player.health.restore()

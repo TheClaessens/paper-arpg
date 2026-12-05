@@ -77,7 +77,7 @@ func test_restoring_brings_it_back_to_full_from_0_and_ends_death() -> void:
 	assert_eq(health.current, 50.0)
 	assert_false(health.is_dead())
 	assert_signal_emitted_with_parameters(health, "changed", [50.0, 50.0])
-	assert_signal_emit_count(health, "revived", 1)
+	assert_signal_emit_count(health, "restored", 1)
 	health.damage(50.0)
 	assert_signal_emit_count(health, "died", 2, "it can die again")
 
@@ -86,7 +86,7 @@ func test_restoring_while_alive_fills_it_without_reviving() -> void:
 	health.damage(10.0)
 	health.restore()
 	assert_eq(health.current, 50.0)
-	assert_signal_not_emitted(health, "revived")
+	assert_signal_not_emitted(health, "restored")
 	health.restore()
 	assert_signal_emit_count(health, "changed", 2, "nothing reported when already full")
 
