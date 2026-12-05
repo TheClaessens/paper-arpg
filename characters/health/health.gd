@@ -26,8 +26,8 @@ func is_dead() -> bool:
 	return current <= 0.0
 
 
-## Takes `amount` of Damage, no lower than 0 (1 while immortal), and dies on reaching 0. An amount of 0 or less
-## does nothing: Damage never raises Health.
+## Takes `amount` of Damage, no lower than 0 (1 while immortal), and dies on reaching 0. An
+## amount of 0 or less does nothing: Damage never raises Health.
 func damage(amount: float) -> void:
 	if amount <= 0.0 or is_dead():
 		return

@@ -5,9 +5,9 @@ extends CharacterBody3D
 ## a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes and squashes its
 ## Standee. At 0 Health it dies (see _die()). Wiring and identity only: Player and Enemy decide
 ## where it walks, what it activates and what follows its death, and the script driving the body
-## (the Enemy) slides with the Stagger. Without a Hurtbox it can't be hit; without a Stagger it is never staggered. It puts its Hurtbox on its
-## Faction's layer and hands itself to its Skills; its body's collision layers and its
-## Aggro are its scene's.
+## (the Enemy) slides with the Stagger. Without a Hurtbox it can't be hit; without a Stagger it
+## is never staggered. It puts its Hurtbox on its Faction's layer and hands itself to its Skills;
+## its body's collision layers and its Aggro are its scene's.
 ## A script that extends it and has _ready() calls super() first: a subclass's _ready()
 ## replaces this one.
 
