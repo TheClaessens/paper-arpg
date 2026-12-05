@@ -1,0 +1,74 @@
+extends GutTest
+## The Dungeon's scene (see .scratch/dungeon/spec.md, rules 14–18), built with Seed 1 in the tree and
+## checked against the layout of the same Seed.
+
+# Assertions compare Variant values.
+@warning_ignore_start("unsafe_call_argument")
+
+const DUNGEON := "res://scenes/dungeon.tscn"
+const SEED := 1
+
+var _dungeon: Dungeon
+var _layout: DungeonLayout
+
+
+func before_each() -> void:
+	_layout = DungeonLayout.new()
+	_layout.lay_out(SEED)
+	_dungeon = (load(DUNGEON) as PackedScene).instantiate()
+	_dungeon.seed = SEED
+	add_child_autofree(_dungeon)
+
+
+# The tile library's items (rule 15): floor, cracked floor, full wall, half wall, stairs.
+func test_its_tiles_match_its_layout_cell_for_cell() -> void:
+	var tiles: GridMap = _dungeon.get_node("NavigationRegion3D/Tiles")
+	var expected := {}
+	for cell in _layout.floor_cells:
+		expected[Vector3i(cell.x, 0, cell.y)] = 1 if _layout.floor_cells[cell] else 0
+	for cell in _layout.wall_cells:
+		expected[Vector3i(cell.x, 0, cell.y)] = 3 if _layout.wall_cells[cell] else 2
+	var stairs := Vector3i(_layout.stairs.x, 0, _layout.stairs.y)
+	expected[stairs] = 4
+	var found := {}
+	for cell in tiles.get_used_cells():
+		found[cell] = tiles.get_cell_item(cell)
+	assert_eq(found, expected)
+	# The stairs model climbs toward its own -z: turned, that points at the wall behind them.
+	var climb := tiles.get_basis_with_orthogonal_index(tiles.get_cell_item_orientation(stairs)) * Vector3.FORWARD
+	assert_almost_eq(climb, Vector3(_layout.stairs_toward.x, 0, _layout.stairs_toward.y), Vector3.ONE * 0.001)
+
+
+func test_its_entrance_marker_sits_at_the_layouts_entrance() -> void:
+	var entrance: Marker3D = _dungeon.get_node("Entrance")
+	assert_eq(entrance.global_position, Vector3(_layout.entrance.x, 0, _layout.entrance.y))
+
+
+func test_it_has_one_enemy_per_position_in_its_layout() -> void:
+	var expected := {}
+	for pack in _layout.packs:
+		for enemy in pack.enemies:
+			expected[Vector3(enemy.x, 0, enemy.y)] = true
+	var found := {}
+	for enemy: Enemy in _dungeon.get_node("Packs").get_children():
+		found[enemy.global_position] = true
+	assert_eq(found, expected)
+	assert_eq(_dungeon.get_node("Packs").get_child_count(), expected.size(), "no two Enemies on one spot")
+
+
+# Rules 17 and 18. The map takes a sync or two to pick up the bake: a path asked for before it
+# comes back empty.
+func test_a_path_on_its_navmesh_reaches_the_stairs_at_the_sandboxs_height() -> void:
+	await wait_for_signal(NavigationServer3D.map_changed, 1.0)
+	var map := _dungeon.get_world_3d().navigation_map
+	var before_stairs := Vector2(_layout.stairs - _layout.stairs_toward) + Vector2(0.5, 0.5)
+	var from := Vector3(_layout.entrance.x, 0.2, _layout.entrance.y)
+	var to := Vector3(before_stairs.x, 0.2, before_stairs.y)
+	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	assert_gt(path.size(), 1, "a path")
+	if path.is_empty():
+		return
+	assert_almost_eq(path[0], from, Vector3.ONE * 0.01, "from the Entrance")
+	assert_almost_eq(path[-1], to, Vector3.ONE * 0.01, "to the floor cell in front of the stairs")
+	for point in path:
+		assert_almost_eq(point.y, 0.2, 0.001, "on the navmesh at y 0.2")
