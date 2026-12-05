@@ -1,13 +1,22 @@
 extends GutTest
 ## The Dungeon's layout (see .scratch/dungeon/spec.md, rules 1–13): the same Seed lays out the same
-## Dungeon, and problems() names every rule a layout breaks.
+## Dungeon, and problems() names every rule a layout breaks. Laid out by the Dungeon scene's tuning.
 
 # Assertions compare Variant values.
 @warning_ignore_start("unsafe_call_argument")
 
 
+var _tuning: DungeonTuning # the Dungeon scene's
+
+
+func before_all() -> void:
+	var dungeon: Dungeon = (load("res://scenes/dungeon.tscn") as PackedScene).instantiate()
+	_tuning = dungeon.tuning
+	dungeon.free()
+
+
 func _lay_out(seed: int) -> DungeonLayout:
-	var layout := DungeonLayout.new()
+	var layout := DungeonLayout.new(_tuning)
 	layout.lay_out(seed)
 	return layout
 
@@ -113,7 +122,7 @@ func test_a_half_wall_on_the_wrong_side() -> void:
 
 
 func test_a_layout_that_cant_be_placed_fails_naming_the_seed() -> void:
-	var layout := DungeonLayout.new()
-	layout.room_gap = 100 # no room fits this far from every other
+	var layout := DungeonLayout.new(_tuning.duplicate()) # a copy: the scene's stays as it is
+	layout.tuning.room_gap = 100 # no room fits this far from every other
 	layout.lay_out(5)
 	assert_push_error("Seed 5")

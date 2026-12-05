@@ -33,7 +33,7 @@ After this feature:
 9. **Exit.** The stairs fill one cell of the Exit room, in the middle of the side farthest from where its corridor comes in, against the wall, climbing toward it. The stairs are solid: the player reaches the Exit by walking into them.
 10. **A safe start.** No Enemy starts within 6 m of the Entrance. That is the zombie's Aggro radius, so a new Dungeon never starts in a fight.
 11. **A clear Exit.** No Enemy starts within 1.5 m of the stairs cell, so a Pack can't block the way in.
-12. **Tuning.** The numbers in rules 2–4, 6, 8, 10 and 11 are `@export`s on the Dungeon node, with these values. The layout reads them; it holds no numbers of its own.
+12. **Tuning.** The numbers in rules 2–4, 6, 8, 10 and 11 are the `@export`s of one `DungeonTuning` resource (`scenes/dungeon_tuning.gd`), with these values as its defaults. The Dungeon node exports it and hands it to its layout, which holds no numbers of its own. A new tuning value is one more export there.
 13. **Retries, then a loud failure.** A room that can't be placed is tried again, up to 60 attempts. If the main path or a side room still can't be placed, the whole layout starts over with the RNG's next numbers, so the Seed still decides the result. After 100 restarts it fails with an error naming the Seed.
 
 ### Building (the Dungeon's scene)
@@ -89,7 +89,7 @@ Settled in a fifth grilling round on 2026-12-05, after ticket 01 found that rule
 
 ## Code shape
 
-- **`scenes/dungeon_layout.gd`, `class_name DungeonLayout`, a `RefCounted` with no nodes.** It is made from a Seed and the Dungeon's tuning values, and gives:
+- **`scenes/dungeon_layout.gd`, `class_name DungeonLayout`, a `RefCounted` with no nodes.** It is made with the Dungeon's `DungeonTuning` and laid out from a Seed, and gives:
   - the floor cells, each marked cracked or not;
   - the wall cells, each marked full or half;
   - the rooms as `Rect2i`s, the main path's length, and the corridors;
@@ -98,7 +98,7 @@ Settled in a fifth grilling round on 2026-12-05, after ticket 01 found that rule
   - each Pack's Enemy positions in metres.
 
   It has a `problems() -> PackedStringArray` that checks rules 2–11 on the result. The tests call it, and a debug build asserts it is empty after laying out.
-- **`scenes/dungeon.gd`, `class_name Dungeon`, on `scenes/dungeon.tscn`'s root.** It holds the `@export`s (rule 12), plus `enemy_kind: PackedScene` (the zombie) and `seed: int`. It builds from a `DungeonLayout` in `_ready` and emits `signal exit_reached`. It reads only its own children.
+- **`scenes/dungeon.gd`, `class_name Dungeon`, on `scenes/dungeon.tscn`'s root.** It exports its `tuning: DungeonTuning` (rule 12), plus `enemy_kind: PackedScene` (the zombie) and `seed: int`. It builds from a `DungeonLayout` in `_ready` and emits `signal exit_reached`. It reads only its own children.
 - **`scenes/game.gd` on `scenes/game.tscn`'s root.** It exports `world`, `player` and `pause_menu`, and changes Levels (rules 20–23). It connects a Dungeon's `exit_reached` when it adds one.
 - **`ui/pause_menu.gd`** gets `show_seed(seed: int)` and `hide_seed()`, and a `Seed` label in `ui/pause_menu.tscn`.
 

@@ -1,8 +1,8 @@
 class_name DungeonLayout
 extends RefCounted
-## The Dungeon's layout: what a Seed and the tuning values turn into, as plain data, before any node
-## exists (.scratch/dungeon/spec.md, rules 1–13). Set the tuning, call lay_out(), then read the
-## result. A cell is a GridMap cell (x, z) as Vector2i(x, z). A point in metres is Vector2(x, z),
+## The Dungeon's layout: what a Seed and a DungeonTuning turn into, as plain data, before any node
+## exists (.scratch/dungeon/spec.md, rules 1–13). Make it with the tuning, call lay_out(), then
+## read the result. A cell is a GridMap cell (x, z) as Vector2i(x, z). A point in metres is Vector2(x, z),
 ## and cell (x, z) covers [x, x+1] × [z, z+1].
 
 ## A room, Pack or Enemy that can't be placed is tried this many times (rule 13).
@@ -12,29 +12,8 @@ const RESTARTS := 100
 ## The four sides of a room, as the step out of it: east, south, west, north.
 const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
-# The tuning (rule 12), set by the Dungeon from its exports. A range is Vector2i(least, most).
-var main_path_rooms := Vector2i(4, 7)
-var side_rooms := Vector2i(2, 5)
-## A room's floor, in cells a side.
-var room_size := Vector2i(5, 9)
-## How many cells lie between two rooms' floors, at least.
-var room_gap := 2
-var corridor_width := 2
-var corridor_length := Vector2i(2, 6)
-## The chance that a floor cell is cracked floor.
-var cracked_chance := 1.0 / 8.0
-var packs_per_room := Vector2i(0, 2)
-var enemies_per_pack := Vector2i(3, 6)
-## How far from its Pack's centre an Enemy starts, at most, in metres.
-var pack_radius := 1.5
-## How far inside its room's floor an Enemy starts, at least, in metres.
-var pack_inset := 0.4
-## How far apart two Packs' centres are, at least, in metres.
-var pack_spacing := 3.0
-## How far from the Entrance every Enemy starts, at least, in metres: the zombie's Aggro radius.
-var safe_radius := 6.0
-## How far from the stairs cell every Enemy starts, at least, in metres.
-var exit_clearance := 1.5
+## The numbers it lays out by (rule 12): the Dungeon's own.
+var tuning: DungeonTuning
 
 # The result.
 ## Every floor cell but the stairs, and whether it is cracked floor.
@@ -56,6 +35,10 @@ var stairs_toward := Vector2i.ZERO
 var packs: Array[Pack] = []
 
 var _rng := RandomNumberGenerator.new()
+
+
+func _init(laid_out_by: DungeonTuning) -> void:
+	tuning = laid_out_by
 
 
 ## Enemies that start together, around a centre, in one room.
@@ -87,9 +70,9 @@ func lay_out(seed: int) -> void:
 func problems() -> PackedStringArray:
 	var found := PackedStringArray()
 	var exit_room := main_path_length - 1
-	if not _within(main_path_length, main_path_rooms):
+	if not _within(main_path_length, tuning.main_path_rooms):
 		found.append("a main path of %d rooms" % main_path_length)
-	if not _within(rooms.size() - main_path_length, side_rooms):
+	if not _within(rooms.size() - main_path_length, tuning.side_rooms):
 		found.append("%d side rooms" % (rooms.size() - main_path_length))
 	if exit_room < 1 or exit_room >= rooms.size() or corridors.size() != rooms.size() - 1:
 		found.append("%d rooms, %d corridors and a main path of %d can't be checked further"
@@ -98,17 +81,17 @@ func problems() -> PackedStringArray:
 
 	for i in rooms.size():
 		var room := rooms[i]
-		if not (_within(room.size.x, room_size) and _within(room.size.y, room_size)):
+		if not (_within(room.size.x, tuning.room_size) and _within(room.size.y, tuning.room_size)):
 			found.append("room %d is %s cells" % [i, room.size])
 		for j in i:
-			if rooms[j].grow(room_gap).intersects(room):
+			if rooms[j].grow(tuning.room_gap).intersects(room):
 				found.append("rooms %d and %d are too close" % [j, i])
 
 	for i in corridors.size():
 		var corridor := corridors[i]
 		var size := corridor.size
-		if not (size.x == corridor_width and _within(size.y, corridor_length)
-				or size.y == corridor_width and _within(size.x, corridor_length)):
+		if not (size.x == tuning.corridor_width and _within(size.y, tuning.corridor_length)
+				or size.y == tuning.corridor_width and _within(size.x, tuning.corridor_length)):
 			found.append("corridor %d is %s cells" % [i, size])
 		var touched: Array[int] = []
 		for j in rooms.size():
@@ -147,22 +130,22 @@ func problems() -> PackedStringArray:
 			found.append("Pack %d is in room %d" % [i, pack.room])
 			continue
 		counts[pack.room] += 1
-		if not _within(pack.enemies.size(), enemies_per_pack):
+		if not _within(pack.enemies.size(), tuning.enemies_per_pack):
 			found.append("Pack %d has %d Enemies" % [i, pack.enemies.size()])
 		for j in i:
-			if packs[j].centre.distance_to(pack.centre) < pack_spacing:
+			if packs[j].centre.distance_to(pack.centre) < tuning.pack_spacing:
 				found.append("Packs %d and %d are too close" % [j, i])
 		for enemy in pack.enemies:
-			if enemy.distance_to(pack.centre) > pack_radius:
+			if enemy.distance_to(pack.centre) > tuning.pack_radius:
 				found.append("an Enemy of Pack %d is too far from its centre" % i)
 			if not _inside(rooms[pack.room]).has_point(enemy):
 				found.append("an Enemy of Pack %d is not inside its room" % i)
-			if enemy.distance_to(entrance) < safe_radius:
+			if enemy.distance_to(entrance) < tuning.safe_radius:
 				found.append("an Enemy of Pack %d is too close to the Entrance" % i)
-			if _from_stairs(enemy) < exit_clearance:
+			if _from_stairs(enemy) < tuning.exit_clearance:
 				found.append("an Enemy of Pack %d is too close to the stairs" % i)
 	for room in range(1, rooms.size()):
-		if not _within(counts[room], packs_per_room):
+		if not _within(counts[room], tuning.packs_per_room):
 			found.append("room %d has %d Packs" % [room, counts[room]])
 	if counts[exit_room] == 0:
 		found.append("the Exit room has no Pack")
@@ -173,10 +156,10 @@ func problems() -> PackedStringArray:
 func _place_rooms() -> bool:
 	rooms.clear()
 	corridors.clear()
-	main_path_length = _rng.randi_range(main_path_rooms.x, main_path_rooms.y)
-	var side_count := _rng.randi_range(side_rooms.x, side_rooms.y)
-	var width := _rng.randi_range(room_size.x, room_size.y)
-	var height := _rng.randi_range(room_size.x, room_size.y)
+	main_path_length = _rng.randi_range(tuning.main_path_rooms.x, tuning.main_path_rooms.y)
+	var side_count := _rng.randi_range(tuning.side_rooms.x, tuning.side_rooms.y)
+	var width := _rng.randi_range(tuning.room_size.x, tuning.room_size.y)
+	var height := _rng.randi_range(tuning.room_size.x, tuning.room_size.y)
 	rooms.append(Rect2i(0, 0, width, height))
 	for room in range(1, main_path_length):
 		if not _attach(room - 1):
@@ -196,22 +179,22 @@ func _attach(parent: int) -> bool:
 	var from := rooms[parent]
 	for attempt in ATTEMPTS:
 		var side := SIDES[_rng.randi_range(0, 3)]
-		var size := Vector2i(_rng.randi_range(room_size.x, room_size.y), _rng.randi_range(room_size.x, room_size.y))
-		var length := _rng.randi_range(corridor_length.x, corridor_length.y)
+		var size := Vector2i(_rng.randi_range(tuning.room_size.x, tuning.room_size.y), _rng.randi_range(tuning.room_size.x, tuning.room_size.y))
+		var length := _rng.randi_range(tuning.corridor_length.x, tuning.corridor_length.y)
 		# The corridor runs along one axis and is corridor_width cells across the other.
 		var along := 0 if side.x != 0 else 1
 		var across := 1 - along
 		var room := Rect2i(Vector2i.ZERO, size)
 		# The two rooms share at least corridor_width cells across, for the corridor to fit.
 		room.position[across] = _rng.randi_range(
-				from.position[across] - size[across] + corridor_width, from.end[across] - corridor_width)
+				from.position[across] - size[across] + tuning.corridor_width, from.end[across] - tuning.corridor_width)
 		room.position[along] = from.end[along] + length if side[along] > 0 else from.position[along] - length - size[along]
 		var corridor := Rect2i()
 		corridor.position[across] = _rng.randi_range(maxi(from.position[across], room.position[across]),
-				mini(from.end[across], room.end[across]) - corridor_width)
+				mini(from.end[across], room.end[across]) - tuning.corridor_width)
 		corridor.position[along] = from.end[along] if side[along] > 0 else room.end[along]
 		corridor.size[along] = length
-		corridor.size[across] = corridor_width
+		corridor.size[across] = tuning.corridor_width
 		if _fits(room, corridor, parent):
 			rooms.append(room)
 			corridors.append(corridor)
@@ -222,7 +205,7 @@ func _attach(parent: int) -> bool:
 ## Whether a new room and its corridor keep clear of everything placed so far (rules 3 and 4).
 func _fits(room: Rect2i, corridor: Rect2i, parent: int) -> bool:
 	for i in rooms.size():
-		if rooms[i].grow(room_gap).intersects(room) or i != parent and _touches(corridor, rooms[i]):
+		if rooms[i].grow(tuning.room_gap).intersects(room) or i != parent and _touches(corridor, rooms[i]):
 			return false
 	for other in corridors:
 		if _touches(room, other) or _touches(corridor, other):
@@ -235,7 +218,7 @@ func _lay_floor() -> void:
 	for area: Rect2i in rooms + corridors:
 		for x in range(area.position.x, area.end.x):
 			for z in range(area.position.y, area.end.y):
-				floor_cells[Vector2i(x, z)] = _rng.randf() < cracked_chance
+				floor_cells[Vector2i(x, z)] = _rng.randf() < tuning.cracked_chance
 
 
 ## Puts the stairs in the middle of the Exit room's side farthest from its corridor (rule 9).
@@ -302,7 +285,7 @@ func _place_packs() -> bool:
 	entrance = _centre(rooms[0])
 	var exit_room := main_path_length - 1
 	for room in range(1, rooms.size()):
-		var count := _rng.randi_range(packs_per_room.x, packs_per_room.y)
+		var count := _rng.randi_range(tuning.packs_per_room.x, tuning.packs_per_room.y)
 		if room == exit_room:
 			count = maxi(count, 1)
 		for i in count:
@@ -323,7 +306,7 @@ func _place_pack(room: int) -> Pack:
 		pack.centre = inside.position + Vector2(_rng.randf(), _rng.randf()) * inside.size
 		if _is_near_a_pack(pack.centre):
 			continue
-		var size := _rng.randi_range(enemies_per_pack.x, enemies_per_pack.y)
+		var size := _rng.randi_range(tuning.enemies_per_pack.x, tuning.enemies_per_pack.y)
 		while pack.enemies.size() < size and _add_enemy(pack, inside):
 			pass
 		if pack.enemies.size() == size:
@@ -334,9 +317,9 @@ func _place_pack(room: int) -> Pack:
 ## Adds an Enemy to `pack`, inside `inside` and clear of the Entrance and the stairs.
 func _add_enemy(pack: Pack, inside: Rect2) -> bool:
 	for attempt in ATTEMPTS:
-		var enemy := pack.centre + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * pack_radius
-		if inside.has_point(enemy) and enemy.distance_to(entrance) >= safe_radius \
-				and _from_stairs(enemy) >= exit_clearance:
+		var enemy := pack.centre + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * tuning.pack_radius
+		if inside.has_point(enemy) and enemy.distance_to(entrance) >= tuning.safe_radius \
+				and _from_stairs(enemy) >= tuning.exit_clearance:
 			pack.enemies.append(enemy)
 			return true
 	return false
@@ -344,7 +327,7 @@ func _add_enemy(pack: Pack, inside: Rect2) -> bool:
 
 func _is_near_a_pack(centre: Vector2) -> bool:
 	for pack in packs:
-		if pack.centre.distance_to(centre) < pack_spacing:
+		if pack.centre.distance_to(centre) < tuning.pack_spacing:
 			return true
 	return false
 
@@ -357,7 +340,7 @@ func _from_stairs(point: Vector2) -> float:
 
 ## Where an Enemy may start in `room`: its floor, pack_inset in from the walls.
 func _inside(room: Rect2i) -> Rect2:
-	return Rect2(room).grow(-pack_inset)
+	return Rect2(room).grow(-tuning.pack_inset)
 
 
 static func _centre(room: Rect2i) -> Vector2:

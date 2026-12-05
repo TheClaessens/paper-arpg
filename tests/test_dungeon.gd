@@ -13,10 +13,10 @@ var _layout: DungeonLayout
 
 
 func before_each() -> void:
-	_layout = DungeonLayout.new()
-	_layout.lay_out(SEED)
 	_dungeon = (load(DUNGEON) as PackedScene).instantiate()
 	_dungeon.seed = SEED
+	_layout = DungeonLayout.new(_dungeon.tuning)
+	_layout.lay_out(SEED)
 	add_child_autofree(_dungeon)
 
 
@@ -117,4 +117,4 @@ func test_its_safe_radius_is_its_enemy_kinds_aggro_radius() -> void:
 	var dungeon: Dungeon = autofree((load(DUNGEON) as PackedScene).instantiate())
 	var enemy: Enemy = autofree(dungeon.enemy_kind.instantiate())
 	assert_eq(dungeon.enemy_kind.resource_path, "res://characters/enemy/zombie.tscn", "the zombie")
-	assert_eq(dungeon.safe_radius, (enemy.get_node("Aggro") as Aggro).radius)
+	assert_eq(dungeon.tuning.safe_radius, (enemy.get_node("Aggro") as Aggro).radius)
