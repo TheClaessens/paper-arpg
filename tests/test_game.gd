@@ -218,6 +218,28 @@ func test_changing_levels_restores_a_dead_player() -> void:
 	assert_eq(game.world.get_child(1), level, "no restart")
 
 
+# Rule 28: a restart belongs to the death that set it going. Restored meanwhile, that restart is
+# called off, so a second death waits for its own sink and restart_delay. The delay here is shorter
+# than the sink, so a first restart left going would fire during the second sink.
+func test_a_second_death_waits_for_its_own_sink_and_delay() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("level " + SANDBOX)
+	var player := game.player
+	game.restart_delay = Standee.SINK_TIME / 2.0
+	Console.execute("damage 100")
+	await wait_for_signal(player.sunk, 1.0)
+	Console.execute("level " + SANDBOX) # restores the player
+	var level := game.world.get_child(1)
+	Console.execute("damage 100")
+	await wait_for_signal(player.sunk, 1.0)
+	assert_eq(game.world.get_child(1), level, "the first death's restart was called off")
+	var delay := get_tree().create_timer(game.restart_delay, false) # started after the game's own
+	await delay.timeout
+	assert_ne(game.world.get_child(1), level, "the second death's restart, after its delay")
+	assert_false(player.health.is_dead())
+
+
 func _start_game() -> Game:
 	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
 	var game: Game = main_scene.instantiate()

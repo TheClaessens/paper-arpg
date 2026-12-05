@@ -81,7 +81,7 @@ After this feature:
 Settled in a fifth grilling round on 2026-12-05, after ticket 01 found that rule 20.5 couldn't heal a player at 0 Health.
 
 27. **At 0 Health the player dies**, once, as an Enemy does. Their Controls and Skills stop entirely: no input is heard, no aim shows, the Cooldowns hold, and the Skill bar drops every press and hold and takes no new ones, so nothing sent while dead goes off once restored. Their body and Hurtbox come off every collision layer, their Health bar hides, and their Standee sinks. The player's Character is not freed: it carries over.
-28. **Death restarts the current Level** 1.5 s after the sink ends. A Dungeon rebuilds from its own Seed, and any other Level from its scene file. The restart is a Level change by rule 20, so the player is restored and stands on the Entrance.
+28. **Death restarts the current Level** 1.5 s after the sink ends. A Dungeon rebuilds from its own Seed, and any other Level from its scene file. The restart is a Level change by rule 20, so the player is restored and stands on the Entrance. A restart belongs to the death that set it going: if the player is restored first, by any change of Level, it is called off, so a second death waits for its own sink and 1.5 s.
 29. **Enemies stand still while the player is dead.** An aggroed Enemy stops chasing and stays where it is until the Level restarts.
 30. **Health can be restored**: back to full, even from 0, which ends death. It is the only way out of death; Damage and healing still do nothing to a dead Health.
 31. **`immortal`** is a console command the Player registers, like `tp`. It toggles a mode where the player's Health never drops below 1, so a playtest of a Skill isn't cut short. It answers `immortal on` or `immortal off`.

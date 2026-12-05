@@ -14,6 +14,7 @@ const DUNGEON := preload("res://scenes/dungeon.tscn")
 @export var restart_delay := 1.5
 
 var _level: Node3D # the Level the game is in
+var _restart: SceneTreeTimer # the restart the player's death set going, or null
 
 
 # Registered while in the tree, as the Player's commands are.
@@ -24,6 +25,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	player.sunk.connect(_on_player_sunk)
+	player.health.restored.connect(_call_off_restart)
 	change_level(_new_dungeon(_random_seed()))
 
 
@@ -78,14 +80,20 @@ func _cmd_dungeon(args: PackedStringArray) -> String:
 ## Restarts the Level once restart_delay has passed. A timer of the game's, so a pause or a
 ## hitstop holds it.
 func _on_player_sunk() -> void:
-	get_tree().create_timer(restart_delay, false).timeout.connect(_restart_level_if_dead)
+	_restart = get_tree().create_timer(restart_delay, false)
+	_restart.timeout.connect(_restart_level)
 
 
-## Restarts the Level, unless the player was brought back meanwhile by a change of Level: a
-## Dungeon from its own Seed, any other Level from its scene file.
-func _restart_level_if_dead() -> void:
-	if not player.health.is_dead():
-		return
+## The player was restored before their death's restart came: it doesn't come.
+func _call_off_restart() -> void:
+	if _restart:
+		_restart.timeout.disconnect(_restart_level)
+		_restart = null
+
+
+## Restarts the Level: a Dungeon from its own Seed, any other Level from its scene file.
+func _restart_level() -> void:
+	_restart = null
 	var dungeon := _level as Dungeon
 	if dungeon:
 		change_level(_new_dungeon(dungeon.seed))
