@@ -29,7 +29,8 @@ const STAIRS := 4
 
 func _ready() -> void:
 	var layout := DungeonLayout.new(tuning)
-	layout.lay_out(seed)
+	if not layout.lay_out(seed):
+		return # an empty Dungeon after the layout's error: nothing to build from
 	_set_tiles(layout)
 	_entrance.position = _metres(layout.entrance)
 	# The Exit area masks only the `player` layer, so whatever enters it is the player's Character.

@@ -34,7 +34,7 @@ After this feature:
 10. **A safe start.** No Enemy starts within 6 m of the Entrance. That is the zombie's Aggro radius, so a new Dungeon never starts in a fight.
 11. **A clear Exit.** No Enemy starts within 1.5 m of the stairs cell, so a Pack can't block the way in.
 12. **Tuning.** The numbers in rules 2–4, 6, 8, 10 and 11 are the `@export`s of one `DungeonTuning` resource (`scenes/dungeon_tuning.gd`), with these values as its defaults. The Dungeon node exports it and hands it to its layout, which holds no numbers of its own. A new tuning value is one more export there.
-13. **Retries, then a loud failure.** A room that can't be placed is tried again, up to 60 attempts. If the main path or a side room still can't be placed, the whole layout starts over with the RNG's next numbers, so the Seed still decides the result. After 100 restarts it fails with an error naming the Seed.
+13. **Retries, then a loud failure.** A room that can't be placed is tried again, up to 60 attempts. If the main path or a side room still can't be placed, the whole layout starts over with the RNG's next numbers, so the Seed still decides the result. After 100 restarts it fails with an error naming the Seed, and the Dungeon builds nothing from it: no tiles, no Packs, no bake.
 
 ### Building (the Dungeon's scene)
 

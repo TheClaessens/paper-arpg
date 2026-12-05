@@ -124,5 +124,5 @@ func test_a_half_wall_on_the_wrong_side() -> void:
 func test_a_layout_that_cant_be_placed_fails_naming_the_seed() -> void:
 	var layout := DungeonLayout.new(_tuning.duplicate()) # a copy: the scene's stays as it is
 	layout.tuning.room_gap = 100 # no room fits this far from every other
-	layout.lay_out(5)
+	assert_false(layout.lay_out(5), "gave up")
 	assert_push_error("Seed 5")

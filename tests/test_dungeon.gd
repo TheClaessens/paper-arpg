@@ -112,6 +112,20 @@ func test_a_body_on_another_layer_doesnt_set_off_the_exit() -> void:
 	assert_signal_emit_count(_dungeon, "exit_reached", 0)
 
 
+# Rule 13: a layout that gives up builds nothing from what it left behind.
+func test_a_layout_that_gives_up_builds_no_tiles_packs_or_navmesh() -> void:
+	var dungeon: Dungeon = (load(DUNGEON) as PackedScene).instantiate()
+	dungeon.seed = 5
+	dungeon.tuning = dungeon.tuning.duplicate() # a copy: the scene's stays as it is
+	dungeon.tuning.room_gap = 100 # no room fits this far from every other
+	add_child_autofree(dungeon)
+	assert_push_error("Seed 5")
+	assert_eq((dungeon.get_node("NavigationRegion3D/Tiles") as GridMap).get_used_cells().size(), 0, "no tiles")
+	assert_eq(dungeon.get_node("Packs").get_child_count(), 0, "no Packs")
+	var navmesh := (dungeon.get_node("NavigationRegion3D") as NavigationRegion3D).navigation_mesh
+	assert_eq(navmesh.get_polygon_count(), 0, "no bake")
+
+
 # Rule 10: a new Dungeon never starts in a fight. Read from both scenes, so changing one alone fails.
 func test_its_safe_radius_is_its_enemy_kinds_aggro_radius() -> void:
 	var dungeon: Dungeon = autofree((load(DUNGEON) as PackedScene).instantiate())

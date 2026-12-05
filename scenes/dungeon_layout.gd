@@ -50,7 +50,8 @@ class Pack:
 
 
 ## Lays out the Dungeon of `seed`, drawing every number from one RandomNumberGenerator (rule 1).
-func lay_out(seed: int) -> void:
+## False when it gave up (rule 13): then the result is a half-made layout, not to be built from.
+func lay_out(seed: int) -> bool:
 	_rng.seed = seed
 	for restart in RESTARTS:
 		# A restart goes on with the generator's next numbers, so the Seed still decides the result.
@@ -61,8 +62,9 @@ func lay_out(seed: int) -> void:
 			if _place_packs():
 				# The message is built even when the check holds, so it doesn't call problems() again.
 				assert(problems().is_empty(), "Seed %d breaks a rule: problems() names it" % seed)
-				return
+				return true
 	push_error("The Dungeon's layout gave up after %d restarts, Seed %d" % [RESTARTS, seed])
+	return false
 
 
 ## Every rule of 2–11 the result breaks, in words, or none (rule 6's chance can't be checked on one
