@@ -45,8 +45,8 @@ func _init(laid_out_by: DungeonTuning) -> void:
 class Pack:
 	var room: int
 	var centre: Vector2
-	## Each Enemy's starting point, in metres.
-	var enemies := PackedVector2Array()
+	## Each of its Enemies' spots: where that Enemy starts, in metres.
+	var spots := PackedVector2Array()
 
 
 ## Lays out the Dungeon of `seed`, drawing every number from one RandomNumberGenerator (rule 1).
@@ -130,19 +130,19 @@ func problems() -> PackedStringArray:
 			found.append("Pack %d is in room %d" % [i, pack.room])
 			continue
 		counts[pack.room] += 1
-		if not _within(pack.enemies.size(), tuning.enemies_per_pack):
-			found.append("Pack %d has %d Enemies" % [i, pack.enemies.size()])
+		if not _within(pack.spots.size(), tuning.enemies_per_pack):
+			found.append("Pack %d has %d Enemies" % [i, pack.spots.size()])
 		for j in i:
 			if packs[j].centre.distance_to(pack.centre) < tuning.pack_spacing:
 				found.append("Packs %d and %d are too close" % [j, i])
-		for enemy in pack.enemies:
-			if enemy.distance_to(pack.centre) > tuning.pack_radius:
+		for spot in pack.spots:
+			if spot.distance_to(pack.centre) > tuning.pack_radius:
 				found.append("an Enemy of Pack %d is too far from its centre" % i)
-			if not _inside(rooms[pack.room]).has_point(enemy):
+			if not _inside(rooms[pack.room]).has_point(spot):
 				found.append("an Enemy of Pack %d is not inside its room" % i)
-			if enemy.distance_to(entrance) < tuning.safe_radius:
+			if spot.distance_to(entrance) < tuning.safe_radius:
 				found.append("an Enemy of Pack %d is too close to the Entrance" % i)
-			if _from_stairs(enemy) < tuning.exit_clearance:
+			if _from_stairs(spot) < tuning.exit_clearance:
 				found.append("an Enemy of Pack %d is too close to the stairs" % i)
 	for room in range(1, rooms.size()):
 		if not _within(counts[room], tuning.packs_per_room):
@@ -307,20 +307,20 @@ func _place_pack(room: int) -> Pack:
 		if _is_near_a_pack(pack.centre):
 			continue
 		var size := _rng.randi_range(tuning.enemies_per_pack.x, tuning.enemies_per_pack.y)
-		while pack.enemies.size() < size and _add_enemy(pack, inside):
+		while pack.spots.size() < size and _add_spot(pack, inside):
 			pass
-		if pack.enemies.size() == size:
+		if pack.spots.size() == size:
 			return pack
 	return null
 
 
-## Adds an Enemy to `pack`, inside `inside` and clear of the Entrance and the stairs.
-func _add_enemy(pack: Pack, inside: Rect2) -> bool:
+## Adds an Enemy's spot to `pack`, inside `inside` and clear of the Entrance and the stairs.
+func _add_spot(pack: Pack, inside: Rect2) -> bool:
 	for attempt in ATTEMPTS:
-		var enemy := pack.centre + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * tuning.pack_radius
-		if inside.has_point(enemy) and enemy.distance_to(entrance) >= tuning.safe_radius \
-				and _from_stairs(enemy) >= tuning.exit_clearance:
-			pack.enemies.append(enemy)
+		var spot := pack.centre + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * tuning.pack_radius
+		if inside.has_point(spot) and spot.distance_to(entrance) >= tuning.safe_radius \
+				and _from_stairs(spot) >= tuning.exit_clearance:
+			pack.spots.append(spot)
 			return true
 	return false
 

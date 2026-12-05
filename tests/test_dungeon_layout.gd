@@ -46,7 +46,7 @@ func test_the_same_seed_lays_out_the_same_dungeon() -> void:
 	for i in a.packs.size():
 		assert_eq(a.packs[i].room, b.packs[i].room)
 		assert_eq(a.packs[i].centre, b.packs[i].centre)
-		assert_eq(a.packs[i].enemies, b.packs[i].enemies)
+		assert_eq(a.packs[i].spots, b.packs[i].spots)
 
 
 func test_different_seeds_lay_out_different_dungeons() -> void:
@@ -91,7 +91,7 @@ func test_a_corridor_1_wide() -> void:
 
 func test_an_enemy_within_6_m_of_the_entrance() -> void:
 	var layout := _lay_out(1)
-	layout.packs[0].enemies[0] = layout.entrance + Vector2(5.9, 0.0)
+	layout.packs[0].spots[0] = layout.entrance + Vector2(5.9, 0.0)
 	_assert_problem(layout, "too close to the Entrance")
 
 

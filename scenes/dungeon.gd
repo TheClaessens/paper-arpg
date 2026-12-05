@@ -69,9 +69,9 @@ func _bake(layout: DungeonLayout) -> void:
 
 func _place_packs(layout: DungeonLayout) -> void:
 	for pack in layout.packs:
-		for point in pack.enemies:
+		for spot in pack.spots:
 			var enemy := enemy_kind.instantiate() as Node3D
-			enemy.position = _metres(point)
+			enemy.position = _metres(spot)
 			_packs.add_child(enemy)
 
 

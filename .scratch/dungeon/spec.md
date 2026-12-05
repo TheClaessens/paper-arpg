@@ -95,7 +95,7 @@ Settled in a fifth grilling round on 2026-12-05, after ticket 01 found that rule
   - the rooms as `Rect2i`s, the main path's length, and the corridors;
   - the Entrance as a point in metres;
   - the stairs cell, and the side the stairs climb toward;
-  - each Pack's Enemy positions in metres.
+  - each Pack's spots: where its Enemies start, in metres.
 
   It has a `problems() -> PackedStringArray` that checks rules 2–11 on the result. The tests call it, and a debug build asserts it is empty after laying out.
 - **`scenes/dungeon.gd`, `class_name Dungeon`, on `scenes/dungeon.tscn`'s root.** It exports its `tuning: DungeonTuning` (rule 12), plus `enemy_kind: PackedScene` (the zombie) and `seed: int`. It builds from a `DungeonLayout` in `_ready` and emits `signal exit_reached`. It reads only its own children.
@@ -114,7 +114,7 @@ GridMap cell (x, z) covers [x, x+1] × [z, z+1] (conventions, "Levels and naviga
 - **`tests/test_dungeon.gd`** builds `scenes/dungeon.tscn` with Seed 1 in the tree:
   - its tiles match its layout, cell for cell, the stairs included;
   - the Entrance marker sits at the layout's Entrance;
-  - it has one Enemy per position in the layout;
+  - it has one Enemy per spot in the layout;
   - after `NavigationServer3D.map_changed`, a path from the Entrance reaches the floor cell in front of the stairs, and the navmesh lies at y 0.2;
   - a body on the `player` layer entering the Exit area emits `exit_reached` once.
 - **`tests/test_game.gd`** grows. The main scene starts in a Dungeon, and the pause menu shows its Seed. `level res://scenes/sandbox.tscn` leaves exactly one Level in `World`, the player on the sandbox's Entrance at full Health, no Projectile of the player's left in `World`, and the Seed line hidden. `dungeon 42` gives a Dungeon with Seed 42. `exit_reached` leads to a Dungeon with a new Seed.

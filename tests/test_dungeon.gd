@@ -44,11 +44,11 @@ func test_its_entrance_marker_sits_at_the_layouts_entrance() -> void:
 	assert_eq(entrance.global_position, Vector3(_layout.entrance.x, 0, _layout.entrance.y))
 
 
-func test_it_has_one_enemy_per_position_in_its_layout() -> void:
+func test_it_has_one_enemy_per_spot_in_its_layout() -> void:
 	var expected := {}
 	for pack in _layout.packs:
-		for enemy in pack.enemies:
-			expected[Vector3(enemy.x, 0, enemy.y)] = true
+		for spot in pack.spots:
+			expected[Vector3(spot.x, 0, spot.y)] = true
 	var found := {}
 	for enemy: Enemy in _dungeon.get_node("Packs").get_children():
 		found[enemy.global_position] = true
