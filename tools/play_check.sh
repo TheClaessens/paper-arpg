@@ -11,9 +11,9 @@ GODOT="${GODOT:-godot}"
 # Sets `commands` to the console commands of the case, or returns 1 for a name that is none.
 set_commands() {
 	case $1 in
-	swing) commands=("tp 19 4" "activate 1 1 0") ;;
-	ball) commands=("tp 14 6" "bar 2 Fireball" "activate 2 1 0") ;;
-	pierce) commands=("tp 14 6" "bar 2 Fireball" "modifier pierce on" "activate 2 1 0") ;;
+	swing) commands=("level res://scenes/sandbox.tscn" "tp 19 4" "activate 1 1 0") ;;
+	ball) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "activate 2 1 0") ;;
+	pierce) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "modifier pierce on" "activate 2 1 0") ;;
 	*) return 1 ;;
 	esac
 }
