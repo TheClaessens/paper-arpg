@@ -12,6 +12,10 @@ _Avoid_: Card, sprite, billboard, paper doll
 Anything that moves through the world as a Standee and has a Faction: the player's hero and the Enemies. It has its Skills, and the Modifiers that change them.
 _Avoid_: Actor, entity, unit
 
+**Cut edge**:
+The thick white border around a Standee, and around every piece of UI drawn to match it.
+_Avoid_: Outline, stroke, border (alone)
+
 **Blob shadow**:
 The soft dark ellipse on the ground beneath a Standee that grounds it in the world.
 _Avoid_: Drop shadow, shadow decal
@@ -115,6 +119,14 @@ _Avoid_: Primary slot, attack button
 **Skill drawer**:
 The list of the player's Skills that opens when they choose a Skill slot to change, to pick what goes in it.
 _Avoid_: Skill picker, spellbook, inventory
+
+**Skill tile**:
+One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead.
+_Avoid_: Skill card, Skill icon, cell
+
+**System button**:
+A button that runs the game rather than a Skill, such as Pause and Back. It looks quieter than a Skill slot, so the two are never mistaken.
+_Avoid_: Nav button, menu button, corner button
 
 **Cooldown**:
 How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the only thing that limits how often a Skill is activated. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.
