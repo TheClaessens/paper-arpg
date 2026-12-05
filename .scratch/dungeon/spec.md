@@ -1,6 +1,6 @@
 # The Dungeon: a test Level laid out from a Seed
 
-Status: ready-for-agent
+Status: ready-for-human
 
 The first "test gameplay" feature: a Level the game lays out by itself, where the player walks from an Entrance to an Exit past Packs of zombies. It stays in use for the rest of development as the place to playtest new Skills and systems. It sits between README steps and ships like one, on branch `dungeon`.
 

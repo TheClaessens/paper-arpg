@@ -12,11 +12,11 @@ See `.scratch/dungeon/spec.md`, rules 19, 20, 22 (`level` only), 24, 25 and 26, 
 
 **Blocked by:** None.
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `scenes/game.gd` (new), `scenes/game.tscn`, `scenes/sandbox.tscn`, `ui/pause_menu.gd`, `ui/pause_menu.tscn`, `tools/play_check.sh`, `tools/simulate.gd`, `tools/screenshot.gd`, `tests/test_game.gd`, `docs/agents/godot-conventions.md`.
 
-- [ ] `level res://scenes/sandbox.tscn` swaps Levels by rule 20, and `tests/test_game.gd` checks each step.
-- [ ] The pause menu's Seed line is hidden in the sandbox.
-- [ ] `tools/play_check.sh` prints the same checksums as on `master`.
-- [ ] `tools/check.sh` passes.
+- [x] `level res://scenes/sandbox.tscn` swaps Levels by rule 20, and `tests/test_game.gd` checks each step.
+- [x] The pause menu's Seed line is hidden in the sandbox.
+- [x] `tools/play_check.sh` prints the same checksums as on `master`.
+- [x] `tools/check.sh` passes.
