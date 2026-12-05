@@ -8,6 +8,7 @@ extends GutTest
 ## ready or in its first physics step. Then changing Levels, step by step.
 
 const SANDBOX := "res://scenes/sandbox.tscn"
+const DUNGEON := "res://scenes/dungeon.tscn"
 
 
 func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
@@ -27,12 +28,19 @@ func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
 	assert_eq(game.world, player.get_parent(), "the game scene's World")
 
 
-func test_the_game_starts_in_the_sandbox_with_the_seed_line_hidden() -> void:
+# Rule 23: a random Seed runs from 0 to 999 999.
+func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
-	assert_eq(game.world.get_child(1).scene_file_path, SANDBOX)
-	assert_false(_seed_line(game).visible, "the sandbox has no Seed")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_between(dungeon.seed, 0, 999_999)
+	assert_true(_seed_line(game).visible, "a Dungeon has a Seed")
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
 
 # Rule 20's steps, in order: the old Level out of the tree at once, the player's ball in flight
@@ -76,6 +84,78 @@ func test_level_refuses_a_path_with_no_level() -> void:
 	assert_eq(Console.execute("level res://scenes/nowhere.tscn"), "No Level at res://scenes/nowhere.tscn")
 	assert_eq(Console.execute("level res://ui/pause_menu.tscn"), "No Level at res://ui/pause_menu.tscn")
 	assert_true(level.is_inside_tree(), "still in the same Level")
+
+
+func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	game.player.health.damage(30.0)
+	assert_eq(Console.execute("dungeon 42"), "Level %s, Seed 42" % DUNGEON)
+	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_eq(dungeon.seed, 42)
+	assert_eq(_seed_line(game).text, "Seed 42")
+	assert_true(_seed_line(game).visible)
+	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
+	assert_eq(game.player.health.current, game.player.health.max_health, "at full Health")
+
+
+# Settled edge case D: with no Seed, a new random one, even while in a Dungeon.
+func test_dungeon_with_no_seed_changes_to_a_dungeon_with_a_random_one() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var old_level := game.world.get_child(1)
+	var answer := Console.execute("dungeon")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_ne(dungeon, old_level, "a new Dungeon")
+	assert_between(dungeon.seed, 0, 999_999)
+	assert_eq(answer, "Level %s, Seed %d" % [DUNGEON, dungeon.seed])
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+
+
+func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var level := game.world.get_child(1)
+	assert_eq(Console.execute("dungeon forty"), "Usage: dungeon [seed]")
+	assert_eq(Console.execute("dungeon 1 2"), "Usage: dungeon [seed]")
+	assert_true(level.is_inside_tree(), "still in the same Level")
+
+
+# Rule 22: a Dungeon reached by `level` gets a random Seed.
+func test_level_gives_a_dungeon_a_random_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("level " + SANDBOX)
+	var answer := Console.execute("level " + DUNGEON)
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_between(dungeon.seed, 0, 999_999)
+	assert_eq(answer, "Level %s, Seed %d" % [DUNGEON, dungeon.seed])
+	assert_true(_seed_line(game).visible)
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+
+
+# Rule 21: at the end of the physics step that noticed it, not while the physics engine reports it.
+func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("dungeon 42")
+	var old_dungeon := game.world.get_child(1) as Dungeon
+	old_dungeon.exit_reached.emit()
+	assert_eq(game.world.get_child(1), old_dungeon, "not yet")
+	await wait_physics_frames(1)
+	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_ne(dungeon, old_dungeon, "a new Dungeon")
+	assert_ne(dungeon.seed, 42, "a new Seed (a random one is 42 one time in a million)")
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
 
 func _start_game() -> Game:
