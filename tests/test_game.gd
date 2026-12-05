@@ -57,10 +57,10 @@ func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> vo
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
 
-# Rule 20's steps, in order: the old Level out of the tree at once, the player's ball in flight
-# freed, the new Level last in World, the player on its Entrance, still and at full Health, and
-# the pause menu handed no Seed.
-func test_level_changes_to_a_new_sandbox_by_the_steps_of_changing_levels() -> void:
+# Rule 20's steps, each checked once the change is done, not their order: the old Level out of
+# the tree at once, the player's ball in flight freed, the new Level last in World, the player on
+# its Entrance, still and at full Health, and the pause menu handed no Seed.
+func test_level_changes_to_a_new_sandbox_with_every_step_of_changing_levels_done() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
 	var world := game.world
