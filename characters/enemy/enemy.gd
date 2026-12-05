@@ -1,7 +1,8 @@
 class_name Enemy
 extends Character
 ## A Character of the Enemies' Faction (see GLOSSARY.md). Stands still until its Aggro notices
-## the player, then chases them along the navmesh for good, stopping within reach.
+## the player, then chases them along the navmesh for good, stopping within reach. While the
+## player is dead it stands still.
 ## Staggered, it slides with the knockback and doesn't chase until the Stagger ends. At 0
 ## Health it dies: it sinks through the floor where it stood and is gone.
 
@@ -36,11 +37,12 @@ func _physics_process(delta: float) -> void:
 	if _slide(delta):
 		return
 	var direction := Vector3.ZERO
-	if _target:
-		_chasing = should_chase(_chasing, _flat(_target.global_position - global_position).length())
-		if _chasing:
-			_agent.target_position = _target.global_position
-			direction = _flat(_agent.get_next_path_position() - global_position).normalized()
+	# A dead player keeps the Enemy's Aggro, but it stops chasing until the Level restarts.
+	var target_alive := _target != null and not (_target is Character and (_target as Character).health.is_dead())
+	_chasing = target_alive and should_chase(_chasing, _flat(_target.global_position - global_position).length())
+	if _chasing:
+		_agent.target_position = _target.global_position
+		direction = _flat(_agent.get_next_path_position() - global_position).normalized()
 	# An agent ignores agents of lower priority. Within reach the Enemy holds its ground, and
 	# the ones still chasing walk around it instead of shoving it onto the player.
 	_agent.avoidance_priority = 0.5 if _chasing else 1.0
