@@ -21,7 +21,7 @@ var _chasing := false
 func _ready() -> void:
 	super()
 	assert(hurtbox, "An Enemy needs a Hurtbox")
-	health.died.connect(_die)
+	sunk.connect(queue_free)
 	($Aggro as Aggro).aggroed.connect(func(target: Node3D) -> void: _target = target)
 	_agent.velocity_computed.connect(_on_velocity_computed)
 	_agent.max_speed = _movement.speed # avoidance never speeds an Enemy past its own top speed
@@ -82,18 +82,11 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 		_standee.face(velocity)
 
 
-## At 0 Health: stops chasing and sliding (so the killing Hit doesn't knock it back), leaves
-## every collision layer so nothing can hit, aim at, ring or bump into it, hides its Health bar,
-## and sinks through the floor where it stood. Gone once the sink ends.
+## At 0 Health it dies as every Character does (see Character._die()), and other Enemies no
+## longer steer around it. Gone once the sink ends.
 func _die() -> void:
-	set_physics_process(false)
-	_standee.play(&"idle") # no walk wobble on top of the sink's
-	_agent.avoidance_enabled = false # other Enemies no longer steer around it
-	collision_layer = 0
-	hurtbox.collision_layer = 0
-	health_bar.hide()
-	_standee.sunk.connect(queue_free)
-	_standee.sink()
+	super()
+	_agent.avoidance_enabled = false
 
 
 ## The part of `vector` along the ground. Path points sit a little above the floor.
