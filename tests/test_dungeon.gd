@@ -57,14 +57,20 @@ func test_it_has_one_enemy_per_spot_in_its_layout() -> void:
 
 
 # Rules 17 and 18. The map takes a sync or two to pick up the bake: a path asked for before it
-# comes back empty.
+# comes back empty. So it asks once a physics frame, after the map has changed, for 10 frames.
 func test_a_path_on_its_navmesh_reaches_the_stairs_at_the_sandboxs_height() -> void:
-	await wait_for_signal(NavigationServer3D.map_changed, 1.0)
 	var map := _dungeon.get_world_3d().navigation_map
 	var before_stairs := Vector2(_layout.stairs - _layout.stairs_toward) + Vector2(0.5, 0.5)
 	var from := Vector3(_layout.entrance.x, 0.2, _layout.entrance.y)
 	var to := Vector3(before_stairs.x, 0.2, before_stairs.y)
-	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	var iteration := NavigationServer3D.map_get_iteration_id(map)
+	var path := PackedVector3Array()
+	for frame in 10:
+		await wait_physics_frames(1)
+		if NavigationServer3D.map_get_iteration_id(map) != iteration:
+			path = NavigationServer3D.map_get_path(map, from, to, true)
+			if not path.is_empty():
+				break
 	assert_gt(path.size(), 1, "a path")
 	if path.is_empty():
 		return
