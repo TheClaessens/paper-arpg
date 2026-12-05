@@ -1,6 +1,6 @@
 # The Dungeon: a test Level laid out from a Seed
 
-Status: needs-triage
+Status: ready-for-agent
 
 The first "test gameplay" feature: a Level the game lays out by itself, where the player walks from an Entrance to an Exit past Packs of zombies. It stays in use for the rest of development as the place to playtest new Skills and systems. It sits between README steps and ships like one, on branch `dungeon`.
 
@@ -32,7 +32,7 @@ After this feature:
 8. **Packs.** Every room except the Entrance room gets 0–2 Packs, and the Exit room gets at least one. A Pack is 3–6 Enemies of the Dungeon's Enemy kind, within 1.5 m of the Pack's centre, at least 0.4 m inside the room's floor. Two Packs' centres are at least 3 m apart. Corridors get no Packs.
 9. **Exit.** The stairs fill one cell of the Exit room, in the middle of the side farthest from where its corridor comes in, against the wall, climbing toward it. The stairs are solid: the player reaches the Exit by walking into them.
 10. **A safe start.** No Enemy starts within 6 m of the Entrance. That is the zombie's Aggro radius, so a new Dungeon never starts in a fight.
-11. **A clear Exit.** No Enemy starts within 1.5 m of the stairs cell, so a Pack can't block the way in. *(Open rule A.)*
+11. **A clear Exit.** No Enemy starts within 1.5 m of the stairs cell, so a Pack can't block the way in.
 12. **Tuning.** The numbers in rules 2–4, 6, 8, 10 and 11 are `@export`s on the Dungeon node, with these values. The layout reads them; it holds no numbers of its own.
 13. **Retries, then a loud failure.** A room that can't be placed is tried again, up to 60 attempts. If the main path or a side room still can't be placed, the whole layout starts over with the RNG's next numbers, so the Seed still decides the result. After 100 restarts it fails with an error naming the Seed.
 
@@ -68,7 +68,7 @@ After this feature:
     - `dungeon [seed]` changes to a new Dungeon with that Seed, or with a random one when no Seed is given.
 
     Both answer with the Level and the Seed they changed to.
-23. **The game starts in a Dungeon.** `scenes/game.tscn` no longer instances the sandbox. Its script changes to a Dungeon with a random Seed in `_ready`. A random Seed is a whole number from 0 to 999 999 *(open rule B)*.
+23. **The game starts in a Dungeon.** `scenes/game.tscn` no longer instances the sandbox. Its script changes to a Dungeon with a random Seed in `_ready`. A random Seed is a whole number from 0 to 999 999.
 24. **The pause menu shows the Seed** as one line, `Seed 123456`, under its buttons, in the menu's own label style. In a Level with no Seed, the line is hidden. The HUD never reaches into a Level: the game scene hands the Seed down (rule 20).
 25. **The tools keep the sandbox.** Every `tools/play_check.sh` case, and the examples in the headers of `tools/simulate.gd` and `tools/screenshot.gd`, start with `level res://scenes/sandbox.tscn`. `play_check.sh` prints the same checksums as on `master`: it compares only position lines.
 
@@ -109,7 +109,7 @@ GridMap cell (x, z) covers [x, x+1] × [z, z+1] (conventions, "Levels and naviga
 - **`tests/test_game.gd`** grows. The main scene starts in a Dungeon, and the pause menu shows its Seed. `level res://scenes/sandbox.tscn` leaves exactly one Level in `World`, the player on the sandbox's Entrance at full Health, no Projectile of the player's left in `World`, and the Seed line hidden. `dungeon 42` gives a Dungeon with Seed 42. `exit_reached` leads to a Dungeon with a new Seed.
 - **The Dungeon's safe radius equals the zombie's Aggro radius**, checked by reading both scenes, so changing one without the other fails.
 
-The layout test is the only slow one. If 1000 Seeds take over 2 s, it runs 200 *(open rule C)*.
+The layout test is the only slow one. If 1000 Seeds take over 2 s, it runs 200.
 
 ## Checking by hand (the developer)
 
@@ -134,12 +134,14 @@ On the iPhone, time the bake: an `--verbose` print around it is enough. It moves
 - **The same file, "Tests and checks":** the tool examples gain the `level` command.
 - **`.scratch/game-scene/spec.md`, "Out of scope":** changing Levels, the start marker, a script on the game scene, and Enemies placed by a spawner are now built here. Leave that spec as it was; this one says so.
 
-## Open rules for the developer
+## Settled edge cases
 
-- **A. A clear Exit (rule 11):** no Enemy within 1.5 m of the stairs. Recommended: yes. Without it, a Pack standing at the stairs could block the Exit.
-- **B. Random Seeds (rule 23)** run from 0 to 999 999, so they're short to read and type. Recommended: yes.
-- **C. The layout test's size:** 1000 Seeds, dropping to 200 if it takes over 2 s. Recommended: yes.
-- **D. `dungeon` with no Seed while in a Dungeon** gives a new random Seed, not the current one. `dungeon <current seed>` rebuilds the same Dungeon fresh, with its Enemies back in place. Recommended: yes.
+Open rules A–D, settled by the developer as recommended on 2026-12-05.
+
+- **A. A clear Exit (rule 11):** no Enemy within 1.5 m of the stairs, so a Pack can't block the Exit.
+- **B. Random Seeds (rule 23)** run from 0 to 999 999, so they're short to read and type.
+- **C. The layout test's size:** 1000 Seeds, dropping to 200 if it takes over 2 s.
+- **D. `dungeon` with no Seed while in a Dungeon** gives a new random Seed, not the current one. `dungeon <current seed>` rebuilds the same Dungeon fresh, with its Enemies back in place.
 
 ## Out of scope
 

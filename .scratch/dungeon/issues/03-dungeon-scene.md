@@ -13,7 +13,7 @@ See `.scratch/dungeon/spec.md`, rules 14–18 and 21–24, plus "Tests"; the res
 
 **Blocked by:** 01, 02.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 **Files:** `scenes/dungeon_tiles.tscn`, `scenes/dungeon_tiles.tres`, `scenes/dungeon.tscn` (new), `scenes/dungeon.gd` (new), `scenes/game.gd`, `scenes/game.tscn`, `tests/test_dungeon.gd` (new), `tests/test_game.gd`, `docs/agents/godot-conventions.md`.
 

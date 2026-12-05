@@ -4,11 +4,11 @@
 
 **Blocked by:** None. Independent of 01.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 **Files:** `scenes/dungeon_layout.gd` (new), `tests/test_dungeon_layout.gd` (new).
 
-- [ ] 1000 Seeds (or 200, by open rule C) lay out with no problems, and the same Seed gives the same layout.
+- [ ] 1000 Seeds (or 200, by settled edge case C) lay out with no problems, and the same Seed gives the same layout.
 - [ ] `problems()` catches each hand-broken rule the spec's Tests list.
 - [ ] No global random calls in the layout.
 - [ ] `tools/check.sh` passes.

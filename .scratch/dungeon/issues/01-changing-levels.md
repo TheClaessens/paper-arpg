@@ -12,7 +12,7 @@ See `.scratch/dungeon/spec.md`, rules 19, 20, 22 (`level` only), 24, 25 and 26, 
 
 **Blocked by:** None.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 **Files:** `scenes/game.gd` (new), `scenes/game.tscn`, `scenes/sandbox.tscn`, `ui/pause_menu.gd`, `ui/pause_menu.tscn`, `tools/play_check.sh`, `tools/simulate.gd`, `tools/screenshot.gd`, `tests/test_game.gd`, `docs/agents/godot-conventions.md`.
 
