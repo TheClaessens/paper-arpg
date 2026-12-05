@@ -1,7 +1,8 @@
 class_name Game
 extends Node
 ## The game scene: the pixelated view with World and the player's Character in it, and the HUD.
-## It changes Levels (see GLOSSARY.md), starting in a Dungeon: see change_level().
+## It changes Levels (see GLOSSARY.md), starting in a Dungeon: see change_level(). When the player
+## dies, it restarts the Level they died in.
 
 const DUNGEON := preload("res://scenes/dungeon.tscn")
 
@@ -9,6 +10,8 @@ const DUNGEON := preload("res://scenes/dungeon.tscn")
 @export var world: Node3D
 @export var player: Player
 @export var pause_menu: PauseMenu
+## How long after the player's Standee has sunk the Level restarts, in seconds.
+@export var restart_delay := 1.5
 
 var _level: Node3D # the Level the game is in
 
@@ -20,6 +23,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	player.sunk.connect(_on_player_sunk)
 	change_level(_new_dungeon(_random_seed()))
 
 
@@ -37,7 +41,7 @@ func change_level(level: Node3D) -> void:
 	_level = level
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
-	player.health.heal(player.health.max_health)
+	player.health.restore() # even from 0, which brings a dead player back
 	var dungeon := level as Dungeon
 	if dungeon:
 		pause_menu.show_seed(dungeon.seed)
@@ -69,6 +73,24 @@ func _cmd_dungeon(args: PackedStringArray) -> String:
 		return "Usage: dungeon [seed]"
 	change_level(_new_dungeon(args[0].to_int() if args.size() == 1 else _random_seed()))
 	return _changed_to()
+
+
+## Restarts the Level once restart_delay has passed. A timer of the game's, so a pause or a
+## hitstop holds it.
+func _on_player_sunk() -> void:
+	get_tree().create_timer(restart_delay, false).timeout.connect(_restart_level_if_dead)
+
+
+## Restarts the Level, unless the player was brought back meanwhile by a change of Level: a
+## Dungeon from its own Seed, any other Level from its scene file.
+func _restart_level_if_dead() -> void:
+	if not player.health.is_dead():
+		return
+	var dungeon := _level as Dungeon
+	if dungeon:
+		change_level(_new_dungeon(dungeon.seed))
+	else:
+		change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D)
 
 
 func _to_new_dungeon() -> void:
