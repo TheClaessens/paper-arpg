@@ -1,7 +1,8 @@
 class_name Enemy
 extends Character
 ## A Character of the Enemies' Faction (see GLOSSARY.md). Stands still until its Aggro notices
-## the player, then chases them along the navmesh for good, stopping within reach.
+## the player, then chases them along the navmesh for good, stopping within reach. While the
+## player is dead it stands still.
 ## Staggered, it slides with the knockback and doesn't chase until the Stagger ends. At 0
 ## Health it dies: it sinks through the floor where it stood and is gone.
 
@@ -21,7 +22,7 @@ var _chasing := false
 func _ready() -> void:
 	super()
 	assert(hurtbox, "An Enemy needs a Hurtbox")
-	health.died.connect(_die)
+	sunk.connect(queue_free)
 	($Aggro as Aggro).aggroed.connect(func(target: Node3D) -> void: _target = target)
 	_agent.velocity_computed.connect(_on_velocity_computed)
 	_agent.max_speed = _movement.speed # avoidance never speeds an Enemy past its own top speed
@@ -36,11 +37,12 @@ func _physics_process(delta: float) -> void:
 	if _slide(delta):
 		return
 	var direction := Vector3.ZERO
-	if _target:
-		_chasing = should_chase(_chasing, _flat(_target.global_position - global_position).length())
-		if _chasing:
-			_agent.target_position = _target.global_position
-			direction = _flat(_agent.get_next_path_position() - global_position).normalized()
+	# A dead player keeps the Enemy's Aggro, but it stops chasing until the Level restarts.
+	var target_alive := _target != null and not (_target is Character and (_target as Character).health.is_dead())
+	_chasing = target_alive and should_chase(_chasing, _flat(_target.global_position - global_position).length())
+	if _chasing:
+		_agent.target_position = _target.global_position
+		direction = _flat(_agent.get_next_path_position() - global_position).normalized()
 	# An agent ignores agents of lower priority. Within reach the Enemy holds its ground, and
 	# the ones still chasing walk around it instead of shoving it onto the player.
 	_agent.avoidance_priority = 0.5 if _chasing else 1.0
@@ -82,18 +84,11 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 		_standee.face(velocity)
 
 
-## At 0 Health: stops chasing and sliding (so the killing Hit doesn't knock it back), leaves
-## every collision layer so nothing can hit, aim at, ring or bump into it, hides its Health bar,
-## and sinks through the floor where it stood. Gone once the sink ends.
+## At 0 Health it dies as every Character does (see Character._die()), and other Enemies no
+## longer steer around it. Gone once the sink ends.
 func _die() -> void:
-	set_physics_process(false)
-	_standee.play(&"idle") # no walk wobble on top of the sink's
-	_agent.avoidance_enabled = false # other Enemies no longer steer around it
-	collision_layer = 0
-	hurtbox.collision_layer = 0
-	health_bar.hide()
-	_standee.sunk.connect(queue_free)
-	_standee.sink()
+	super()
+	_agent.avoidance_enabled = false
 
 
 ## The part of `vector` along the ground. Path points sit a little above the floor.

@@ -5,6 +5,8 @@ extends Character
 ## slots of its Skill bar the player presses. It activates one of its Skills (see Character) when
 ## its Skill bar asks: aimed at the mouse cursor, along the right stick while it is pushed, or
 ## else auto-aimed (see _aim_for()).
+## At 0 Health it dies as every Character does (see Character._die()) and activates nothing, but
+## stays: restoring its Health brings it back (see _come_back()).
 
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
@@ -33,6 +35,7 @@ var skill_bar: SkillBar:
 		return $SkillBar
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
+var _body_layer: int # the body's collision layers while alive: the scene's
 
 @onready var _controls: Controls = $Controls
 @onready var _movement: Movement = $Movement
@@ -48,11 +51,14 @@ func _enter_tree() -> void:
 	Console.register(&"activate", _cmd_activate, "activate <1-5> [<x> <z>]: press a Skill slot, auto-aimed or aimed at an offset on the ground.")
 	Console.register(&"damage", _cmd_damage, "damage <amount>: take Damage off the player's Health.")
 	Console.register(&"heal", _cmd_heal, "heal <amount>: heal the player's Health.")
+	Console.register(&"immortal", _cmd_immortal, "immortal: toggle keeping the player's Health at 1 or above.")
 	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them and why each applies to each Skill.")
 
 
 func _ready() -> void:
 	super()
+	_body_layer = collision_layer
+	health.revived.connect(_come_back)
 	facing = _controls.ground_axes()[0] # screen right
 	skill_bar.activation_requested.connect(_on_activation_requested)
 	_controls.slot_pressed.connect(skill_bar.press)
@@ -82,6 +88,8 @@ func _physics_process(delta: float) -> void:
 
 ## Activates the Skill in `slot`, aimed at `given_aim` or, with NO_AIM, by the player.
 func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
+	if health.is_dead():
+		return
 	var skill := skill_bar.skill_in(slot)
 	var aim := given_aim if given_aim.is_finite() else _aim_for(skill)
 	if not skill.try_activate(aim, modifiers):
@@ -90,6 +98,25 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	_face_aim_left = FACE_AIM_TIME
 	_standee.squash(ACTIVATE_STRETCH)
 	skill_activated.emit(slot)
+
+
+## Dies as every Character does, and hides what follows its Facing and the mouse cursor.
+func _die() -> void:
+	super()
+	_facing_arrow.hide()
+	_hover_ring.hide()
+	_aim_marker.hide()
+
+
+## Its Health was restored from 0: it undoes _die(). It stands up where it is; whoever restored it
+## puts it where it should be.
+func _come_back() -> void:
+	set_physics_process(true)
+	collision_layer = _body_layer
+	if hurtbox:
+		hurtbox.collision_layer = Faction.layer(faction)
+	_facing_arrow.show()
+	_standee.stand_up()
 
 
 ## The aim on the ground for a thumb `drag` on screen, as `skill`'s Aim mode makes it (see
@@ -206,6 +233,13 @@ func _change_health(args: PackedStringArray, command: String, change: Callable) 
 		return "Usage: %s <amount>" % command
 	change.call(args[0].to_float())
 	return "Health %d" % roundi(health.current)
+
+
+func _cmd_immortal(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		return "Usage: immortal"
+	health.immortal = not health.immortal
+	return "immortal %s" % ("on" if health.immortal else "off")
 
 
 func _cmd_modifier(args: PackedStringArray) -> String:

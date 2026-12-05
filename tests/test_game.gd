@@ -158,6 +158,66 @@ func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
 
+# Rules 27 and 28: at 0 Health the player dies once, and 1.5 s after the sink ends the Level
+# restarts, a Dungeon from its own Seed, with the player restored on its Entrance.
+func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("dungeon 42")
+	var old_dungeon := game.world.get_child(1)
+	var player := game.player
+	var layer := player.collision_layer
+	watch_signals(player.health)
+	player.global_position += Vector3(1.0, 0.0, 0.0) # off the Entrance
+	Console.execute("damage 100")
+	await wait_seconds(Standee.SINK_TIME + 1.4)
+	assert_eq(game.world.get_child(1), old_dungeon, "not yet")
+	assert_true(player.health.is_dead(), "still dead")
+	await wait_seconds(0.2)
+	assert_signal_emit_count(player.health, "died", 1, "dies once")
+	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_ne(dungeon, old_dungeon, "rebuilt")
+	assert_eq(dungeon.seed, 42, "from its own Seed")
+	assert_eq(_seed_line(game).text, "Seed 42")
+	assert_eq(player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
+	assert_eq(player.health.current, player.health.max_health, "at full Health")
+	assert_eq(player.collision_layer, layer, "alive again")
+
+
+# Rule 28: any other Level restarts from its scene file.
+func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("level " + SANDBOX)
+	var old_level := game.world.get_child(1)
+	game.restart_delay = 0.1
+	Console.execute("damage 100")
+	await wait_seconds(Standee.SINK_TIME + 0.2)
+	var level := game.world.get_child(1)
+	assert_ne(level, old_level, "a new sandbox")
+	assert_eq(level.scene_file_path, SANDBOX)
+	assert_false(game.player.health.is_dead())
+
+
+# Rule 20.5: changing Levels restores the player's Health, even from 0, and a restart the death
+# had set going doesn't follow.
+func test_changing_levels_brings_a_dead_player_back() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	game.restart_delay = 0.1
+	Console.execute("damage 100")
+	Console.execute("level " + SANDBOX)
+	var level := game.world.get_child(1)
+	assert_eq(game.player.health.current, game.player.health.max_health, "at full Health")
+	assert_false(game.player.health.is_dead())
+	await wait_seconds(Standee.SINK_TIME + 0.2)
+	assert_eq(game.world.get_child(1), level, "no restart")
+
+
 func _start_game() -> Game:
 	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
 	var game: Game = main_scene.instantiate()
