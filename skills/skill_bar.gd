@@ -8,7 +8,8 @@ extends Node
 ## frame; a press on a Skill still on Cooldown is ignored, not kept. A press may carry its own
 ## aim (a drag on touch); otherwise the Character aims the Skill. While a slot is held, a Skill
 ## whose Aim mode repeats while held is asked for again whenever it is ready, aimed where the hold
-## steers it. Pausing, or the app losing focus, lets go of every slot. The Character connects
+## steers it. Pausing, or the app losing focus, lets go of every slot. Disabled (its player is
+## dead), it drops every press and hold and takes no new ones. The Character connects
 ## `activation_requested`.
 
 ## `slot` asks to activate its Skill, which is ready. `aim` is the press's own aim, or NO_AIM to
@@ -57,6 +58,8 @@ func set_skill(slot: int, skill: Skill) -> void:
 ## default, by the Character. Takes effect on the next physics frame. An empty slot, or one whose Skill is
 ## cooling down, does nothing.
 func press(slot: int, aim := NO_AIM) -> void:
+	if process_mode == PROCESS_MODE_DISABLED:
+		return
 	var skill := _slots[slot]
 	if skill and skill.is_ready():
 		_pressed.append(slot)
@@ -66,6 +69,8 @@ func press(slot: int, aim := NO_AIM) -> void:
 ## Holds `slot` down (or lets go), steering its repeats toward `aim` (an offset on the ground),
 ## or letting the Character aim them with NO_AIM.
 func set_held(slot: int, held: bool, aim := NO_AIM) -> void:
+	if process_mode == PROCESS_MODE_DISABLED:
+		return
 	if held:
 		_held[slot] = aim
 	else:
@@ -77,6 +82,10 @@ func _notification(what: int) -> void:
 	# paused, or the engine releases keys without an event when the app loses focus.
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_held.clear()
+	elif what == NOTIFICATION_DISABLED:
+		_held.clear()
+		_pressed.clear()
+		_pressed_aims.clear()
 
 
 func _physics_process(_delta: float) -> void:

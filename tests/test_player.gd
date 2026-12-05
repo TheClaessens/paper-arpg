@@ -330,6 +330,33 @@ func test_a_dead_player_activates_no_skill() -> void:
 	assert_eq(activated, [] as Array[int])
 
 
+# Rule 27: a dead player's Controls and Skills stop. A key press, a hold or an aim the HUD sends
+# while dead does nothing, then or once restored, and the Cooldowns hold where they were.
+func test_a_dead_players_controls_and_skills_stop() -> void:
+	var activated: Array[int] = []
+	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	assert_true(fireball.try_activate(Vector3.RIGHT, player.modifiers), "a Cooldown under way")
+	var controls: Controls = player.get_node("Controls")
+	watch_signals(controls)
+	Console.execute("damage 100")
+	var key := InputEventAction.new()
+	key.action = Controls.SLOT_ACTIONS[0]
+	key.pressed = true
+	get_viewport().push_input(key, true)
+	assert_signal_not_emitted(controls, "slot_pressed", "the Controls hear no key")
+	player.skill_bar.set_held(0, true) # as the HUD does for a thumb on the main slot
+	player.skill_bar.press(0)
+	player.show_aim(fireball, Vector3.RIGHT, false)
+	assert_false((player.get_node("AimMarker") as Node3D).visible, "no aim shows")
+	var cooldown_left := fireball.cooldown_left
+	await wait_physics_frames(3)
+	assert_eq(fireball.cooldown_left, cooldown_left, "the Cooldown holds")
+	player.health.restore()
+	player.skill_bar.advance()
+	assert_eq(activated, [] as Array[int], "nothing pressed or held while dead goes off")
+
+
 func test_a_restored_player_is_alive_again() -> void:
 	var layer := player.collision_layer
 	Console.execute("damage 100")
