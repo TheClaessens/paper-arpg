@@ -9,6 +9,9 @@ extends GutTest
 
 const SANDBOX := "res://scenes/sandbox.tscn"
 const DUNGEON := "res://scenes/dungeon.tscn"
+## What every test seeds the game's source of random Seeds with, so the Dungeons they reach are
+## the same on every run.
+const SEEDS := 1
 
 
 func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
@@ -26,6 +29,17 @@ func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
 	assert_eq(game.player, player, "the game scene's player")
 	assert_eq(game.pause_menu, menu, "the game scene's pause menu")
 	assert_eq(game.world, player.get_parent(), "the game scene's World")
+
+
+# Random Seeds come from the game's own source, so a test that seeds it pins them.
+func test_the_games_random_seeds_come_from_its_own_source() -> void:
+	var expected := RandomNumberGenerator.new()
+	expected.seed = SEEDS
+	var game := _start_game()
+	await wait_physics_frames(1)
+	assert_eq((game.world.get_child(1) as Dungeon).seed, expected.randi_range(0, 999_999), "the first")
+	Console.execute("dungeon")
+	assert_eq((game.world.get_child(1) as Dungeon).seed, expected.randi_range(0, 999_999), "the next")
 
 
 # Rule 23: a random Seed runs from 0 to 999 999.
@@ -154,7 +168,7 @@ func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
 	if dungeon == null:
 		return
 	assert_ne(dungeon, old_dungeon, "a new Dungeon")
-	assert_ne(dungeon.seed, 42, "a new Seed (a random one is 42 one time in a million)")
+	assert_ne(dungeon.seed, 42, "a new Seed")
 	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
@@ -244,6 +258,7 @@ func test_a_second_death_waits_for_its_own_sink_and_delay() -> void:
 func _start_game() -> Game:
 	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
 	var game: Game = main_scene.instantiate()
+	game.seeds.seed = SEEDS
 	add_child_autofree(game)
 	return game
 

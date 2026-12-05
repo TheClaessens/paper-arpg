@@ -15,6 +15,10 @@ const NO_SEED := -1
 ## How long after the player's Standee has sunk the Level restarts, in seconds.
 @export var restart_delay := 1.5
 
+## Where random Seeds come from: a generator randomized as it is made. A test seeds it before
+## the game enters the tree to pin the Seeds it gets, the first Dungeon's included.
+var seeds := RandomNumberGenerator.new()
+
 var _level: Node3D # the Level the game is in
 var _seed := NO_SEED # its Seed
 var _restart: SceneTreeTimer # the restart the player's death set going, or null
@@ -113,8 +117,8 @@ func _new_dungeon() -> Node3D:
 
 
 ## A random Seed runs from 0 to 999 999, so it's short to read and type.
-static func _random_seed() -> int:
-	return randi_range(0, 999_999)
+func _random_seed() -> int:
+	return seeds.randi_range(0, 999_999)
 
 
 ## The console's answer after a change: the Level, and its Seed if it has one.
