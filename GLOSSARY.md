@@ -109,7 +109,7 @@ A place on the Skill bar that holds one Skill or is empty, with its own button. 
 _Avoid_: Hotbar, action slot, button
 
 **Skill bar**:
-The player's five Skill slots: the main slot, and four smaller ones fanned around it.
+The player's five Skill slots: the main slot, and four smaller ones fanned around it. The small ones are Slot 2 to Slot 5, in fan order from the lowest up; the main slot is slot 1 where a number is needed.
 _Avoid_: Hotbar, action bar, loadout
 
 **Main slot**:
