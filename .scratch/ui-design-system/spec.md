@@ -16,7 +16,7 @@ Sizes are in viewport units, the base viewport being 648 tall (about 1.6 units p
    - `ui/theme/paper.tres`, set as the project's custom theme (`gui/theme/custom`), so every Control inherits it and its type variations show in the Inspector.
    - It holds every colour, font, font size, spacing constant and StyleBox the UI uses. No scene under `ui/` sets a `theme_override_*`; a scene picks a type variation instead.
    - Script constants that are colours today (`CooldownSweep.SHADE`, `SkillTile.CURRENT_TINT`, `PauseMenu.HUD_BEHIND_MENU`, the Dim's colour, the Hint's colour) move into the Theme or go away with the piece they styled.
-2. **Colour roles.** Eight, each with one job. Amber and red are never decoration. The values are the sheet's, which Paraframe's designer suggested: a reference only. The developer sets each colour and size in the Theme editor, and this spec then records what was chosen.
+2. **Colour roles.** Eight, each with one job. Amber and red are never decoration. The values are the sheet's, which Paraframe's designer suggested. The developer took them as the Theme's defaults (2026-12-05) and tunes any of them in the Theme editor; this spec records a changed value.
 
    | Role | Value | Used for |
    |---|---|---|
