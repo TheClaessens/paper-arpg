@@ -1,13 +1,22 @@
 extends GutTest
 ## The Dungeon's layout (see .scratch/dungeon/spec.md, rules 1–13): the same Seed lays out the same
-## Dungeon, and problems() names every rule a layout breaks.
+## Dungeon, and problems() names every rule a layout breaks. Laid out by the Dungeon scene's tuning.
 
 # Assertions compare Variant values.
 @warning_ignore_start("unsafe_call_argument")
 
 
+var _tuning: DungeonTuning # the Dungeon scene's
+
+
+func before_all() -> void:
+	var dungeon: Dungeon = (load("res://scenes/dungeon.tscn") as PackedScene).instantiate()
+	_tuning = dungeon.tuning
+	dungeon.free()
+
+
 func _lay_out(seed: int) -> DungeonLayout:
-	var layout := DungeonLayout.new()
+	var layout := DungeonLayout.new(_tuning)
 	layout.lay_out(seed)
 	return layout
 
@@ -37,7 +46,7 @@ func test_the_same_seed_lays_out_the_same_dungeon() -> void:
 	for i in a.packs.size():
 		assert_eq(a.packs[i].room, b.packs[i].room)
 		assert_eq(a.packs[i].centre, b.packs[i].centre)
-		assert_eq(a.packs[i].enemies, b.packs[i].enemies)
+		assert_eq(a.packs[i].spots, b.packs[i].spots)
 
 
 func test_different_seeds_lay_out_different_dungeons() -> void:
@@ -82,7 +91,7 @@ func test_a_corridor_1_wide() -> void:
 
 func test_an_enemy_within_6_m_of_the_entrance() -> void:
 	var layout := _lay_out(1)
-	layout.packs[0].enemies[0] = layout.entrance + Vector2(5.9, 0.0)
+	layout.packs[0].spots[0] = layout.entrance + Vector2(5.9, 0.0)
 	_assert_problem(layout, "too close to the Entrance")
 
 
@@ -113,7 +122,7 @@ func test_a_half_wall_on_the_wrong_side() -> void:
 
 
 func test_a_layout_that_cant_be_placed_fails_naming_the_seed() -> void:
-	var layout := DungeonLayout.new()
-	layout.room_gap = 100 # no room fits this far from every other
-	layout.lay_out(5)
+	var layout := DungeonLayout.new(_tuning.duplicate()) # a copy: the scene's stays as it is
+	layout.tuning.room_gap = 100 # no room fits this far from every other
+	assert_false(layout.lay_out(5), "gave up")
 	assert_push_error("Seed 5")

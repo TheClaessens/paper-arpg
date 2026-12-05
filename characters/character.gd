@@ -3,11 +3,12 @@ extends CharacterBody3D
 ## A Character (see GLOSSARY.md): the player's hero or an Enemy. It holds its Faction, its
 ## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, and
 ## a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes and squashes its
-## Standee. At 0 Health it dies (see _die()). Wiring and identity only: Player and Enemy decide
-## where it walks, what it activates and what follows its death, and the script driving the body
-## (the Enemy) slides with the Stagger. Without a Hurtbox it can't be hit; without a Stagger it
-## is never staggered. It puts its Hurtbox on its Faction's layer and hands itself to its Skills;
-## its body's collision layers and its Aggro are its scene's.
+## Standee. At 0 Health it dies (see _die()); restored, it stands up again (see _restore()).
+## Wiring and identity only: Player and Enemy decide where it walks, what it activates and what
+## follows its death, and the script driving the body (the Enemy) slides with the Stagger.
+## Without a Hurtbox it can't be hit; without a Stagger it is never staggered. It puts its Hurtbox
+## on its Faction's layer and hands itself to its Skills; its body's collision layers and its Aggro
+## are its scene's.
 ## A script that extends it and has _ready() calls super() first: a subclass's _ready()
 ## replaces this one.
 
@@ -37,11 +38,13 @@ var skills: Array[Skill]:
 @onready var hurtbox: Hurtbox = get_node_or_null(^"Hurtbox")
 @onready var _stagger: Stagger = get_node_or_null(^"Stagger") # null: never staggered
 @onready var _standee: Standee = $Standee
+@onready var _body_layer := collision_layer # the body's collision layers while alive: the scene's
 
 
 func _ready() -> void:
 	health.changed.connect(health_bar.show_health)
 	health.died.connect(_die)
+	health.restored.connect(_restore)
 	_standee.sunk.connect(sunk.emit)
 	if hurtbox:
 		hurtbox.collision_layer = Faction.layer(faction)
@@ -69,6 +72,17 @@ func _die() -> void:
 		hurtbox.collision_layer = 0
 	health_bar.hide()
 	_standee.sink()
+
+
+## Its Health was restored from 0: undoes _die(), even mid-sink, and stands it up where it is.
+## Whoever restored it puts it where it should be. A script that extends _die() undoes its own
+## part here.
+func _restore() -> void:
+	set_physics_process(true)
+	collision_layer = _body_layer
+	if hurtbox:
+		hurtbox.collision_layer = Faction.layer(faction)
+	_standee.stand_up()
 
 
 # A Hit on its Hurtbox, pushing along `direction` (a unit vector on the ground): the one place a

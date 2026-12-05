@@ -33,8 +33,8 @@ After this feature:
 9. **Exit.** The stairs fill one cell of the Exit room, in the middle of the side farthest from where its corridor comes in, against the wall, climbing toward it. The stairs are solid: the player reaches the Exit by walking into them.
 10. **A safe start.** No Enemy starts within 6 m of the Entrance. That is the zombie's Aggro radius, so a new Dungeon never starts in a fight.
 11. **A clear Exit.** No Enemy starts within 1.5 m of the stairs cell, so a Pack can't block the way in.
-12. **Tuning.** The numbers in rules 2–4, 6, 8, 10 and 11 are `@export`s on the Dungeon node, with these values. The layout reads them; it holds no numbers of its own.
-13. **Retries, then a loud failure.** A room that can't be placed is tried again, up to 60 attempts. If the main path or a side room still can't be placed, the whole layout starts over with the RNG's next numbers, so the Seed still decides the result. After 100 restarts it fails with an error naming the Seed.
+12. **Tuning.** The numbers in rules 2–4, 6, 8, 10 and 11 are the `@export`s of one `DungeonTuning` resource (`scenes/dungeon_tuning.gd`), with these values as its defaults. The Dungeon node exports it and hands it to its layout, which holds no numbers of its own. A new tuning value is one more export there.
+13. **Retries, then a loud failure.** A room that can't be placed is tried again, up to 60 attempts. If the main path or a side room still can't be placed, the whole layout starts over with the RNG's next numbers, so the Seed still decides the result. After 100 restarts it fails with an error naming the Seed, and the Dungeon builds nothing from it: no tiles, no Packs, no bake.
 
 ### Building (the Dungeon's scene)
 
@@ -47,7 +47,7 @@ After this feature:
     In `_ready` it lays out from its `seed` and builds from the layout: it sets the tiles, places the stairs and its Exit area, moves the Entrance marker, instances each Pack's Enemies under `Packs`, and bakes the navmesh.
 15. **Tiles.** Floor, cracked floor, full wall and half wall use the tile library's items 0–3, as in the sandbox. The stairs become item 4, with a collision box like a wall's, turned with the GridMap orientation index that makes them climb toward the wall. Items 0–3 keep their ids and pieces.
 16. **The Exit area** is an `Area3D` over the stairs cell, 0.2 m wider than it on each side. Its mask is the `player` layer (2), so only the player's Character sets it off. The Dungeon emits `exit_reached` once, the first time the player's Character enters it.
-17. **The navmesh is built from the layout, not from the tiles.** The Dungeon fills a `NavigationMeshSourceGeometryData3D` with two triangles per floor cell (the stairs cell is not floor) and bakes it with `NavigationServer3D.bake_from_source_geometry_data` into a `NavigationMesh` that copies the sandbox's settings. The bake runs synchronously, in `_ready`, before the Packs are placed. Floor tiles get no collision boxes.
+17. **The navmesh is built from the layout, not from the tiles.** The Dungeon fills a `NavigationMeshSourceGeometryData3D` with two triangles per floor cell (the stairs cell is not floor) and bakes it with `NavigationServer3D.bake_from_source_geometry_data` into a `NavigationMesh` that copies the sandbox's settings but one: its `agent_max_climb` is 0.2, not the default 0.25 the sandbox's keeps. At a cell height of 0.1 the bake rounds 0.25 to 0.2 anyway, and warns that it did; 0.2 bakes the same navmesh without the warning. The bake runs synchronously, in `_ready`, before the Packs are placed. Floor tiles get no collision boxes.
 18. **The navmesh lies where the sandbox's does.** Its floor bakes at y 0.2, so `path_height_offset` 0.2 on every `NavigationAgent3D` still holds. The faces go at whatever height gives that; a test checks it.
 
 ### Changing Levels (the game scene)
@@ -65,7 +65,7 @@ After this feature:
 21. **Reaching the Exit** starts a new Dungeon with a new random Seed (rule 20), deferred to the end of the physics step that noticed it.
 22. **Console commands**, registered by the game scene's script in `_enter_tree`:
     - `level <path>` changes to the Level at that `res://` path. A Dungeon reached this way gets a random Seed.
-    - `dungeon [seed]` changes to a new Dungeon with that Seed, or with a random one when no Seed is given.
+    - `dungeon [seed]` changes to a new Dungeon with that Seed, a whole number of 0 or more, or with a random one when no Seed is given.
 
     Both answer with the Level and the Seed they changed to.
 23. **The game starts in a Dungeon.** `scenes/game.tscn` no longer instances the sandbox. Its script changes to a Dungeon with a random Seed in `_ready`. A random Seed is a whole number from 0 to 999 999.
@@ -80,8 +80,8 @@ After this feature:
 
 Settled in a fifth grilling round on 2026-12-05, after ticket 01 found that rule 20.5 couldn't heal a player at 0 Health.
 
-27. **At 0 Health the player dies**, once, as an Enemy does. Their Controls and Skills stop, their body and Hurtbox come off every collision layer, their Health bar hides, and their Standee sinks. The player's Character is not freed: it carries over.
-28. **Death restarts the current Level** 1.5 s after the sink ends. A Dungeon rebuilds from its own Seed, and any other Level from its scene file. The restart is a Level change by rule 20, so the player is restored and stands on the Entrance.
+27. **At 0 Health the player dies**, once, as an Enemy does. Their Controls and Skills stop entirely: no input is heard, no aim shows, the Cooldowns hold, and the Skill bar drops every press and hold and takes no new ones, so nothing sent while dead goes off once restored. Their body and Hurtbox come off every collision layer, their Health bar hides, and their Standee sinks. The player's Character is not freed: it carries over.
+28. **Death restarts the current Level** 1.5 s after the sink ends. A Dungeon rebuilds from its own Seed, and any other Level from its scene file. The restart is a Level change by rule 20, so the player is restored and stands on the Entrance. A restart belongs to the death that set it going: if the player is restored first, by any change of Level, it is called off, so a second death waits for its own sink and 1.5 s.
 29. **Enemies stand still while the player is dead.** An aggroed Enemy stops chasing and stays where it is until the Level restarts.
 30. **Health can be restored**: back to full, even from 0, which ends death. It is the only way out of death; Damage and healing still do nothing to a dead Health.
 31. **`immortal`** is a console command the Player registers, like `tp`. It toggles a mode where the player's Health never drops below 1, so a playtest of a Skill isn't cut short. It answers `immortal on` or `immortal off`.
@@ -89,16 +89,16 @@ Settled in a fifth grilling round on 2026-12-05, after ticket 01 found that rule
 
 ## Code shape
 
-- **`scenes/dungeon_layout.gd`, `class_name DungeonLayout`, a `RefCounted` with no nodes.** It is made from a Seed and the Dungeon's tuning values, and gives:
+- **`scenes/dungeon_layout.gd`, `class_name DungeonLayout`, a `RefCounted` with no nodes.** It is made with the Dungeon's `DungeonTuning` and laid out from a Seed, and gives:
   - the floor cells, each marked cracked or not;
   - the wall cells, each marked full or half;
   - the rooms as `Rect2i`s, the main path's length, and the corridors;
   - the Entrance as a point in metres;
   - the stairs cell, and the side the stairs climb toward;
-  - each Pack's Enemy positions in metres.
+  - each Pack's spots: where its Enemies start, in metres.
 
   It has a `problems() -> PackedStringArray` that checks rules 2–11 on the result. The tests call it, and a debug build asserts it is empty after laying out.
-- **`scenes/dungeon.gd`, `class_name Dungeon`, on `scenes/dungeon.tscn`'s root.** It holds the `@export`s (rule 12), plus `enemy_kind: PackedScene` (the zombie) and `seed: int`. It builds from a `DungeonLayout` in `_ready` and emits `signal exit_reached`. It reads only its own children.
+- **`scenes/dungeon.gd`, `class_name Dungeon`, on `scenes/dungeon.tscn`'s root.** It exports its `tuning: DungeonTuning` (rule 12), plus `enemy_kind: PackedScene` (the zombie) and `seed: int`. It builds from a `DungeonLayout` in `_ready` and emits `signal exit_reached`. It reads only its own children.
 - **`scenes/game.gd` on `scenes/game.tscn`'s root.** It exports `world`, `player` and `pause_menu`, and changes Levels (rules 20–23). It connects a Dungeon's `exit_reached` when it adds one.
 - **`ui/pause_menu.gd`** gets `show_seed(seed: int)` and `hide_seed()`, and a `Seed` label in `ui/pause_menu.tscn`.
 
@@ -114,7 +114,7 @@ GridMap cell (x, z) covers [x, x+1] × [z, z+1] (conventions, "Levels and naviga
 - **`tests/test_dungeon.gd`** builds `scenes/dungeon.tscn` with Seed 1 in the tree:
   - its tiles match its layout, cell for cell, the stairs included;
   - the Entrance marker sits at the layout's Entrance;
-  - it has one Enemy per position in the layout;
+  - it has one Enemy per spot in the layout;
   - after `NavigationServer3D.map_changed`, a path from the Entrance reaches the floor cell in front of the stairs, and the navmesh lies at y 0.2;
   - a body on the `player` layer entering the Exit area emits `exit_reached` once.
 - **`tests/test_game.gd`** grows. The main scene starts in a Dungeon, and the pause menu shows its Seed. `level res://scenes/sandbox.tscn` leaves exactly one Level in `World`, the player on the sandbox's Entrance at full Health, no Projectile of the player's left in `World`, and the Seed line hidden. `dungeon 42` gives a Dungeon with Seed 42. `exit_reached` leads to a Dungeon with a new Seed.

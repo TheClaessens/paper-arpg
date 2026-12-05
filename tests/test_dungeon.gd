@@ -13,10 +13,10 @@ var _layout: DungeonLayout
 
 
 func before_each() -> void:
-	_layout = DungeonLayout.new()
-	_layout.lay_out(SEED)
 	_dungeon = (load(DUNGEON) as PackedScene).instantiate()
 	_dungeon.seed = SEED
+	_layout = DungeonLayout.new(_dungeon.tuning)
+	_layout.lay_out(SEED)
 	add_child_autofree(_dungeon)
 
 
@@ -44,11 +44,11 @@ func test_its_entrance_marker_sits_at_the_layouts_entrance() -> void:
 	assert_eq(entrance.global_position, Vector3(_layout.entrance.x, 0, _layout.entrance.y))
 
 
-func test_it_has_one_enemy_per_position_in_its_layout() -> void:
+func test_it_has_one_enemy_per_spot_in_its_layout() -> void:
 	var expected := {}
 	for pack in _layout.packs:
-		for enemy in pack.enemies:
-			expected[Vector3(enemy.x, 0, enemy.y)] = true
+		for spot in pack.spots:
+			expected[Vector3(spot.x, 0, spot.y)] = true
 	var found := {}
 	for enemy: Enemy in _dungeon.get_node("Packs").get_children():
 		found[enemy.global_position] = true
@@ -57,14 +57,20 @@ func test_it_has_one_enemy_per_position_in_its_layout() -> void:
 
 
 # Rules 17 and 18. The map takes a sync or two to pick up the bake: a path asked for before it
-# comes back empty.
+# comes back empty. So it asks once a physics frame, after the map has changed, for 10 frames.
 func test_a_path_on_its_navmesh_reaches_the_stairs_at_the_sandboxs_height() -> void:
-	await wait_for_signal(NavigationServer3D.map_changed, 1.0)
 	var map := _dungeon.get_world_3d().navigation_map
 	var before_stairs := Vector2(_layout.stairs - _layout.stairs_toward) + Vector2(0.5, 0.5)
 	var from := Vector3(_layout.entrance.x, 0.2, _layout.entrance.y)
 	var to := Vector3(before_stairs.x, 0.2, before_stairs.y)
-	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	var iteration := NavigationServer3D.map_get_iteration_id(map)
+	var path := PackedVector3Array()
+	for frame in 10:
+		await wait_physics_frames(1)
+		if NavigationServer3D.map_get_iteration_id(map) != iteration:
+			path = NavigationServer3D.map_get_path(map, from, to, true)
+			if not path.is_empty():
+				break
 	assert_gt(path.size(), 1, "a path")
 	if path.is_empty():
 		return
@@ -112,9 +118,23 @@ func test_a_body_on_another_layer_doesnt_set_off_the_exit() -> void:
 	assert_signal_emit_count(_dungeon, "exit_reached", 0)
 
 
+# Rule 13: a layout that gives up builds nothing from what it left behind.
+func test_a_layout_that_gives_up_builds_no_tiles_packs_or_navmesh() -> void:
+	var dungeon: Dungeon = (load(DUNGEON) as PackedScene).instantiate()
+	dungeon.seed = 5
+	dungeon.tuning = dungeon.tuning.duplicate() # a copy: the scene's stays as it is
+	dungeon.tuning.room_gap = 100 # no room fits this far from every other
+	add_child_autofree(dungeon)
+	assert_push_error("Seed 5")
+	assert_eq((dungeon.get_node("NavigationRegion3D/Tiles") as GridMap).get_used_cells().size(), 0, "no tiles")
+	assert_eq(dungeon.get_node("Packs").get_child_count(), 0, "no Packs")
+	var navmesh := (dungeon.get_node("NavigationRegion3D") as NavigationRegion3D).navigation_mesh
+	assert_eq(navmesh.get_polygon_count(), 0, "no bake")
+
+
 # Rule 10: a new Dungeon never starts in a fight. Read from both scenes, so changing one alone fails.
 func test_its_safe_radius_is_its_enemy_kinds_aggro_radius() -> void:
 	var dungeon: Dungeon = autofree((load(DUNGEON) as PackedScene).instantiate())
 	var enemy: Enemy = autofree(dungeon.enemy_kind.instantiate())
 	assert_eq(dungeon.enemy_kind.resource_path, "res://characters/enemy/zombie.tscn", "the zombie")
-	assert_eq(dungeon.safe_radius, (enemy.get_node("Aggro") as Aggro).radius)
+	assert_eq(dungeon.tuning.safe_radius, (enemy.get_node("Aggro") as Aggro).radius)
