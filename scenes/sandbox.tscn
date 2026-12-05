@@ -26,10 +26,12 @@ transform = Transform3D(0.34202015, 0.7198463, -0.6040228, 0, 0.64278764, 0.7660
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1776298479]
 environment = SubResource("Environment_dugpm")
 
+[node name="Entrance" type="Marker3D" parent="."]
+
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1938274651]
 navigation_mesh = ExtResource("15_navmesh")
 
-[node name="Dungeon" type="GridMap" parent="NavigationRegion3D" unique_id=2089857684]
+[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=2089857684]
 mesh_library = ExtResource("3_g7mfh")
 cell_size = Vector3(1, 1, 1)
 cell_center_y = false
