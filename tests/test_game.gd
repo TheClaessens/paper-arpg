@@ -173,8 +173,9 @@ func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
 
-# Rules 27 and 28: at 0 Health the player dies once, and 1.5 s after the sink ends the Level
-# restarts, a Dungeon from its own Seed, with the player restored on its Entrance.
+# Rules 27 and 28: at 0 Health the player dies once, and restart_delay after the sink ends the
+# Level restarts, a Dungeon from its own Seed, with the player restored on its Entrance. The test
+# waits for the sink, then for two timers of half the game's, started after it.
 func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
@@ -185,10 +186,12 @@ func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
 	watch_signals(player.health)
 	player.global_position += Vector3(1.0, 0.0, 0.0) # off the Entrance
 	Console.execute("damage 100")
-	await wait_seconds(Standee.SINK_TIME + 1.4)
-	assert_eq(game.world.get_child(1), old_dungeon, "not yet")
+	await wait_for_signal(player.sunk, 1.0)
+	assert_eq(game.world.get_child(1), old_dungeon, "not before the sink ends")
 	assert_true(player.health.is_dead(), "still dead")
-	await wait_seconds(0.2)
+	await get_tree().create_timer(game.restart_delay / 2.0, false).timeout
+	assert_eq(game.world.get_child(1), old_dungeon, "not before restart_delay")
+	await get_tree().create_timer(game.restart_delay / 2.0, false).timeout
 	assert_signal_emit_count(player.health, "died", 1, "dies once")
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
 	var dungeon := game.world.get_child(1) as Dungeon
@@ -211,7 +214,8 @@ func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 	var old_level := game.world.get_child(1)
 	game.restart_delay = 0.1
 	Console.execute("damage 100")
-	await wait_seconds(Standee.SINK_TIME + 0.2)
+	await wait_for_signal(game.player.sunk, 1.0)
+	await get_tree().create_timer(game.restart_delay, false).timeout # started after the game's own
 	var level := game.world.get_child(1)
 	assert_ne(level, old_level, "a new sandbox")
 	assert_eq(level.scene_file_path, SANDBOX)
