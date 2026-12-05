@@ -119,6 +119,7 @@ func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
 	var level := game.world.get_child(1)
 	assert_eq(Console.execute("dungeon forty"), "Usage: dungeon [seed]")
 	assert_eq(Console.execute("dungeon 1 2"), "Usage: dungeon [seed]")
+	assert_eq(Console.execute("dungeon -3"), "Usage: dungeon [seed]", "a Seed is 0 or more")
 	assert_true(level.is_inside_tree(), "still in the same Level")
 
 

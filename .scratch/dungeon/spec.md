@@ -65,7 +65,7 @@ After this feature:
 21. **Reaching the Exit** starts a new Dungeon with a new random Seed (rule 20), deferred to the end of the physics step that noticed it.
 22. **Console commands**, registered by the game scene's script in `_enter_tree`:
     - `level <path>` changes to the Level at that `res://` path. A Dungeon reached this way gets a random Seed.
-    - `dungeon [seed]` changes to a new Dungeon with that Seed, or with a random one when no Seed is given.
+    - `dungeon [seed]` changes to a new Dungeon with that Seed, a whole number of 0 or more, or with a random one when no Seed is given.
 
     Both answer with the Level and the Seed they changed to.
 23. **The game starts in a Dungeon.** `scenes/game.tscn` no longer instances the sandbox. Its script changes to a Dungeon with a random Seed in `_ready`. A random Seed is a whole number from 0 to 999 999.
