@@ -39,6 +39,17 @@ func test_its_tiles_match_its_layout_cell_for_cell() -> void:
 	assert_almost_eq(climb, Vector3(_layout.stairs_toward.x, 0, _layout.stairs_toward.y), Vector3.ONE * 0.001)
 
 
+# Rule 16: a warm light over the stairs marks the Exit from across the room.
+func test_a_light_over_the_stairs_marks_the_exit() -> void:
+	var light: OmniLight3D = _dungeon.get_node_or_null("Exit/Light")
+	assert_not_null(light, "the Exit's light")
+	if light == null:
+		return
+	var stairs := Vector2(_layout.stairs) + Vector2(0.5, 0.5)
+	assert_almost_eq(Vector2(light.global_position.x, light.global_position.z), stairs, Vector2.ONE * 0.001)
+	assert_gt(light.global_position.y, 0.9, "above the stairs' top step")
+
+
 func test_its_entrance_marker_sits_at_the_layouts_entrance() -> void:
 	var entrance: Marker3D = _dungeon.get_node("Entrance")
 	assert_eq(entrance.global_position, Vector3(_layout.entrance.x, 0, _layout.entrance.y))

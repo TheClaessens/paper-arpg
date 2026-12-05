@@ -49,6 +49,16 @@ func test_the_same_seed_lays_out_the_same_dungeon() -> void:
 		assert_eq(a.packs[i].spots, b.packs[i].spots)
 
 
+# Rule 9: on the north or west wall the stairs show their steps to the camera, never their back.
+func test_the_stairs_climb_toward_the_north_or_west_wall() -> void:
+	for seed in 200:
+		var toward := _lay_out(seed).stairs_toward
+		if toward != Vector2i.UP and toward != Vector2i.LEFT:
+			fail_test("Seed %d: the stairs climb toward %s" % [seed, toward])
+			return
+	pass_test("200 Seeds")
+
+
 func test_different_seeds_lay_out_different_dungeons() -> void:
 	assert_ne(_lay_out(1).floor_cells, _lay_out(2).floor_cells)
 

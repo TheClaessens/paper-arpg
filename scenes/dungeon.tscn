@@ -56,4 +56,10 @@ monitorable = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_exit")
 
+[node name="Light" type="OmniLight3D" parent="Exit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 2.5
+omni_range = 4.5
+
 [node name="Packs" type="Node3D" parent="."]

@@ -223,23 +223,23 @@ func _lay_floor() -> void:
 				floor_cells[Vector2i(x, z)] = _rng.randf() < tuning.cracked_chance
 
 
-## Puts the stairs in the middle of the Exit room's side farthest from its corridor (rule 9).
+## Puts the stairs in the middle of the Exit room's north or west side, against the wall (rule 9).
 func _place_stairs() -> void:
 	stairs_toward = _far_side()
 	stairs = _stairs_cell()
 	floor_cells.erase(stairs)
 
 
+## The Exit room's north or west side, whichever is farther from where its corridor comes in. The
+## camera looks from the south-east, so stairs climbing toward either wall show it their steps.
 func _far_side() -> Vector2i:
 	var room := rooms[main_path_length - 1]
 	var corridor := corridors[main_path_length - 2]
-	if corridor.end.x <= room.position.x:
-		return Vector2i.RIGHT
-	if corridor.position.x >= room.end.x:
-		return Vector2i.LEFT
-	if corridor.end.y <= room.position.y:
-		return Vector2i.DOWN
-	return Vector2i.UP
+	var mouth := Vector2(corridor.position) + Vector2(corridor.size) / 2.0
+	var middle := Vector2(room.position) + Vector2(room.size) / 2.0
+	var north := Vector2(middle.x, room.position.y)
+	var west := Vector2(room.position.x, middle.y)
+	return Vector2i.LEFT if mouth.distance_to(west) > mouth.distance_to(north) else Vector2i.UP
 
 
 func _stairs_cell() -> Vector2i:
