@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://ui/map_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/map_view.tscn" id="2_view"]
+[ext_resource type="Texture2D" path="res://ui/icon_map.svg" id="3_icon"]
+
+[sub_resource type="RectangleShape2D" id="button_shape"]
+size = Vector2(72, 72)
 
 [node name="MapHud" type="Control"]
 layout_mode = 3
@@ -32,3 +36,21 @@ clip_contents = true
 layout_mode = 0
 offset_right = 218.0
 offset_bottom = 137.0
+
+[node name="MapButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 0
+offset_right = 72.0
+offset_bottom = 72.0
+mouse_filter = 2
+tooltip_text = "Map"
+focus_mode = 0
+theme_type_variation = &"SystemButton"
+icon = ExtResource("3_icon")
+
+[node name="Touch" type="TouchScreenButton" parent="MapButton"]
+unique_name_in_owner = true
+position = Vector2(36, 36)
+shape = SubResource("button_shape")
+shape_visible = false

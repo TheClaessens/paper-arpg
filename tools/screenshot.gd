@@ -32,6 +32,11 @@ func _initialize() -> void:
 			press.action = args[i].substr(7)
 			press.pressed = true
 			Input.parse_input_event(press)
+		elif args[i] == "touch": # a finger lands and lifts at the corner, so touch counts as used
+			for pressed: bool in [true, false]:
+				var tap := InputEventScreenTouch.new()
+				tap.pressed = pressed
+				Input.parse_input_event(tap)
 		else:
 			print("> %s\n%s" % [args[i], console.call("execute", args[i])])
 		await _frames(COMMAND_FRAMES)

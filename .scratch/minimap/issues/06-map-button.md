@@ -6,12 +6,12 @@ See `.scratch/minimap/spec.md`, rules 1, 8 and 10.
 
 **Blocked by:** 04.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A System button with a map icon, on both safe-area margins in the top-right corner, a `TouchScreenButton` underneath, as the Skill slots are.
-- [ ] Hidden until the first touch of a launch, then shown. Hidden outside a Dungeon.
-- [ ] Latched while the overlay shows: down 4 units onto its shadow, which disappears, its fill Surface dark, the white Cut edge and icon kept. It never turns amber.
-- [ ] `.scratch/ui-design-system/spec.md` and the Theme record the latched System button.
-- [ ] The Minimap's box sits 16 left of the button, as rule 5 says.
-- [ ] `tests/test_map_hud.gd`: the Map button turns the overlay on and off; it stays hidden until the first touch, then shows; it is hidden in the sandbox.
-- [ ] `tools/check.sh` passes.
+- [x] A System button with a map icon, on both safe-area margins in the top-right corner, a `TouchScreenButton` underneath, as the Skill slots are.
+- [x] Hidden until the first touch of a launch, then shown. Hidden outside a Dungeon.
+- [x] Latched while the overlay shows: down 4 units onto its shadow, which disappears, its fill Surface dark, the white Cut edge and icon kept. It never turns amber.
+- [x] `.scratch/ui-design-system/spec.md` and the Theme record the latched System button.
+- [x] The Minimap's box sits 16 left of the button, as rule 5 says.
+- [x] `tests/test_map_hud.gd`: the Map button turns the overlay on and off; it stays hidden until the first touch, then shows; it is hidden in the sandbox.
+- [x] `tools/check.sh` passes.

@@ -221,3 +221,56 @@ func _press_toggle_map() -> void:
 	press.action = &"toggle_map"
 	press.pressed = true
 	hud._unhandled_input(press)
+
+
+func test_the_map_button_stays_hidden_until_the_first_touch_then_shows() -> void:
+	var button: Button = hud.get_node("MapButton")
+	_enter_dungeon(7)
+	assert_false(button.visible, "no touch yet")
+	_touch(Vector2(5, 5), true)
+	assert_true(button.visible, "after the first touch")
+	_touch(Vector2(5, 5), false)
+	assert_true(button.visible, "for the rest of the launch")
+
+
+func test_the_map_button_is_hidden_in_the_sandbox_and_comes_back_in_a_dungeon() -> void:
+	var button: Button = hud.get_node("MapButton")
+	_touch(Vector2(5, 5), true)
+	assert_false(button.is_visible_in_tree(), "the sandbox")
+	_enter_dungeon(7)
+	assert_true(button.is_visible_in_tree())
+	hud.show_level(null)
+	assert_false(button.is_visible_in_tree())
+
+
+# Headless Godot takes no touch into a TouchScreenButton, so the test presses it with its signal.
+func test_the_map_button_turns_the_overlay_on_and_off_and_latches() -> void:
+	_enter_dungeon(7)
+	var button: Button = hud.get_node("MapButton")
+	var overlay: MapView = hud.get_node("Overlay")
+	var touch: TouchScreenButton = button.get_node("Touch")
+	touch.pressed.emit()
+	assert_true(overlay.visible, "on")
+	assert_eq(button.theme_type_variation, &"SystemButtonLatched")
+	touch.pressed.emit()
+	assert_false(overlay.visible, "off")
+	assert_eq(button.theme_type_variation, &"SystemButton")
+	touch.pressed.emit()
+	hud.show_level(_enter_dungeon(8))
+	assert_eq(button.theme_type_variation, &"SystemButton", "a new Dungeon starts unlatched")
+
+
+func test_the_minimap_sits_16_left_of_the_map_button() -> void:
+	var button: Button = hud.get_node("MapButton")
+	var view: Control = hud.get_node("Minimap")
+	assert_eq(view.position.x + view.size.x + 16, button.position.x)
+	assert_eq(button.position.x + button.size.x, SafeArea.within_margin(hud).end.x)
+
+
+func _touch(at: Vector2, pressed: bool, index := 0) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = index
+	touch.position = at
+	touch.pressed = pressed
+	Input.parse_input_event(touch)
+	Input.flush_buffered_events()

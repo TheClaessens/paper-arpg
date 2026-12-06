@@ -18,10 +18,13 @@ var explored: Dictionary[Vector2i, bool] = {}
 var strong: Dictionary[Vector2i, bool] = {}
 
 var _layout: DungeonLayout
+var _touched := false # a finger has touched the screen this launch: the Map button shows from then on
 var _cell := Vector2i.MAX # the cell the Character was last in; MAX before the first check
 
 @onready var _minimap: MapView = $Minimap
 @onready var _overlay: MapView = $Overlay
+@onready var _button: Button = $MapButton
+@onready var _touch: TouchScreenButton = %Touch
 
 
 func _ready() -> void:
@@ -33,6 +36,7 @@ func _ready() -> void:
 	_overlay.reach = reach
 	_overlay.explored = explored # the same dictionaries, so the overlay sees them change
 	_overlay.strong = strong
+	_touch.pressed.connect(_toggle_map)
 	get_viewport().size_changed.connect(_layout_minimap)
 	_layout_minimap()
 	show_level(null)
@@ -54,15 +58,35 @@ func show_level(level: Node3D) -> void:
 	_cell = Vector2i.MAX
 	visible = _layout != null
 	set_process(_layout != null)
+	_show_button()
 	if _layout:
 		_process(0.0)
 
 
+# Touch counts wherever it lands, even before the first Dungeon.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not _touched:
+		_touched = true
+		_show_button()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_map") and _layout:
-		_overlay.visible = not _overlay.visible
-		_minimap.visible = not _overlay.visible
+		_toggle_map()
 		get_viewport().set_input_as_handled()
+
+
+# The Map overlay on or off, from Tab, the controller or the Map button. The button latches while
+# it shows.
+func _toggle_map() -> void:
+	_overlay.visible = not _overlay.visible
+	_minimap.visible = not _overlay.visible
+	_button.theme_type_variation = &"SystemButtonLatched" if _overlay.visible else &"SystemButton"
+
+
+func _show_button() -> void:
+	_button.theme_type_variation = &"SystemButton"
+	_button.visible = _touched and _layout != null
 
 
 func _process(_delta: float) -> void:
@@ -86,11 +110,11 @@ func _process(_delta: float) -> void:
 	_overlay.build_fog()
 
 
-# The Minimap's box: 218 × 137, its top on the safe-area margin and its right side 16 left of
-# the Map button's place (the top-right corner on the margins, a touch-target square, as Pause is
-# at the top left; the button itself comes later).
+# The Map button is a touch-target square in the top-right corner on the safe-area margins, as
+# Pause is at the top left. The Minimap's box is 218 × 137, its top on the margin and its right
+# side 16 left of the button (placed even while the button is hidden).
 func _layout_minimap() -> void:
 	var inside := SafeArea.within_margin(self)
-	var button := float(get_theme_constant(&"touch_target", &"Paper"))
 	var gap := float(get_theme_constant(&"space_m", &"Paper"))
-	_minimap.position = Vector2(inside.end.x - button - gap - _minimap.size.x, inside.position.y)
+	_button.position = Vector2(inside.end.x - _button.size.x, inside.position.y)
+	_minimap.position = Vector2(_button.position.x - gap - _minimap.size.x, inside.position.y)
