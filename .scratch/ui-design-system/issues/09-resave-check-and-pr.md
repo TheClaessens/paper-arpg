@@ -18,7 +18,13 @@ In order:
 5. `/code-review` on the branch, then the PR against `master`, merged with a merge commit.
 
 - [ ] The resave is one commit.
-- [ ] Played on the phone: Pause top left and the Console button top right, both clear of the notch; the Skill bar inside the margin; a cooldown counts whole seconds; the Health bar's lost chunk and blink.
-- [ ] With a controller: focus shows on the pause menu, the slots and the tiles. With touch: it never shows.
-- [ ] Every text is readable at arm's length, and any tuned value is in the spec.
+- [x] Played on the phone: Pause top left and the Console button top right, both clear of the notch; the Skill bar inside the margin; a cooldown counts whole seconds; the Health bar's lost chunk and blink.
+- [x] With a controller: focus shows on the pause menu, the slots and the tiles. With touch: it never shows.
+- [x] Every text is readable at arm's length, and any tuned value is in the spec.
 - [ ] `/code-review`'s findings are handled and the PR is open.
+
+## Comments
+
+- **On the phone (iPhone 17 Pro, 2026-12-06):** the developer played the branch and found it all good, the four screens, the type, the colours and the shadows' bottom edge included. No value was tuned.
+- **This Mac's first deploy** needed Xcode as the active developer directory, Godot's 4.7.2 export templates, and one build of the exported project for the phone to register it with the Personal Team. `tools/deploy_ios.sh` now finds a phone Xcode 27 lists as "connected", and its header lists the registration build.
+- **The code review** ran before the phone checks; its fixes and the three settled points are on the branch.
