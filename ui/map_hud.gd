@@ -81,6 +81,8 @@ func _toggle_map() -> void:
 	_overlay.visible = not _overlay.visible
 	_minimap.visible = not _overlay.visible
 	_button.theme_type_variation = &"SystemButtonLatched" if _overlay.visible else &"SystemButton"
+	if _overlay.visible:
+		_overlay.build_fog() # not kept current while hidden
 
 
 func _show_button() -> void:
@@ -105,7 +107,8 @@ func _process(_delta: float) -> void:
 			var near := Vector2i(x, z)
 			if _layout.is_mapped(near) and Vector2(x + 0.5, z + 0.5).distance_to(at) <= reach:
 				explored[near] = true
-	_overlay.build_fog()
+	if _overlay.visible:
+		_overlay.build_fog()
 
 
 # The Map button is a touch-target square in the top-right corner on the safe-area margins, as

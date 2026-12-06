@@ -157,6 +157,16 @@ func test_toggle_map_turns_the_overlay_on_and_off_and_the_minimap_hides_while_it
 	assert_true(minimap.visible)
 
 
+func test_the_fog_is_built_only_while_the_overlay_shows_and_is_current_when_it_turns_on() -> void:
+	_enter_dungeon(7)
+	var overlay: MapView = hud.get_node("Overlay")
+	player.global_position += Vector3(10, 0, 0)
+	hud._process(0.0)
+	var stale: ImageTexture = overlay._fog
+	_press_toggle_map()
+	assert_ne(overlay._fog, stale, "turning the overlay on rebuilds the fade for the cells walked meanwhile")
+
+
 func test_the_overlay_is_off_after_a_new_level_and_toggle_map_does_nothing_outside_a_dungeon() -> void:
 	var overlay: MapView = hud.get_node("Overlay")
 	_enter_dungeon(7)
@@ -194,7 +204,8 @@ func test_the_exits_are_floor_cells_not_explored_beside_explored_ground_and_neve
 		assert_false(hud.explored.has(exit), "%s is not Explored" % exit)
 		var beside := DungeonLayout.SIDES.any(func(side: Vector2i) -> bool: return hud.explored.has(exit + side) and dungeon.layout.floor_cells.has(exit + side))
 		assert_true(beside, "%s touches Explored ground" % exit)
-	assert_true(overlay._fog != null, "and the fade is built from them")
+	_press_toggle_map()
+	assert_true(overlay._fog != null, "and the fade is built from them, when the overlay turns on")
 
 
 func test_the_overlay_is_set_with_a_clear_zone_and_the_minimap_without() -> void:
