@@ -11,4 +11,4 @@ See `.scratch/minimap/spec.md`, "Hand check".
 - [ ] The Minimap reads at a glance at arm's length: rooms, corridors, the arrow, the red dots.
 - [ ] A wall and the Fog of war never look alike, on either map.
 - [ ] The Map button opens and closes the overlay while the other thumb walks, and the overlay doesn't hide what matters to a fight.
-- [ ] The overlay's scale (16 units a metre, about a seventh of the world's size on screen, so its rooms don't line up with the real walls) reads well, or settle a new scale. Open since 2026-12-06.
+- [x] The overlay's scale: kept at 16 units a metre, after trying 12 on 2026-12-06 (at 12 the clear zone hid most of the current room and a Pack's dots merged).
