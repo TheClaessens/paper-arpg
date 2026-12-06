@@ -133,6 +133,22 @@ func test_losing_focus_lets_go_of_a_held_thumb() -> void:
 	assert_eq(aims.size(), 1)
 
 
+func test_a_thumb_held_through_a_pause_repeats_once_play_resumes() -> void:
+	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: repeats while held
+	main.touch_started.emit(main.centre())
+	_elapse(0.016)
+	assert_eq(aims.size(), 1, "control: the press activated it")
+	main.touch_moved.emit(main.centre() + Vector2(-40.0, 0.0)) # past the deadzone: it steers
+	get_tree().paused = true # the Skill bar lets go of every slot it holds
+	await wait_physics_frames(1)
+	get_tree().paused = false
+	await wait_physics_frames(1) # the HUD sees play resume
+	_elapse(0.5) # the Attack's Cooldown ends: the hold repeats it
+	assert_eq(aims.size(), 2, "the thumb still holds it")
+	assert_true(aims[1].is_finite(), "steered as before the pause")
+	main.touch_ended.emit(main.centre() + Vector2(-40.0, 0.0))
+
+
 func test_a_lift_during_a_pause_activates_nothing() -> void:
 	button.touch_started.emit(button.centre())
 	button.touch_moved.emit(button.centre() + Vector2(-120.0, 0.0))

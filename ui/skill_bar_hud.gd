@@ -39,6 +39,8 @@ var _aimed := false # the drag has left the deadzone, so lifting is no longer a 
 var _left_slot := false # the thumb has been off the slot, so coming back onto it cancels
 var _holding: Array[bool] = [] # per slot: its thumb holds it down to repeat its Skill
 var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are measured from here
+var _thumb: Array[Vector2] = [] # where each slot's thumb is now
+var _was_paused := false # the tree was paused last frame
 
 
 func _enter_tree() -> void:
@@ -47,6 +49,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_landed.resize(SkillBar.SLOTS)
+	_thumb.resize(SkillBar.SLOTS)
 	_holding.resize(SkillBar.SLOTS)
 	for slot in SkillBar.SLOTS:
 		var button := get_node("Slot%d" % slot) as SkillSlotButton
@@ -101,6 +104,7 @@ func _cmd_touch(args: PackedStringArray) -> String:
 
 func _on_touch_started(at: Vector2, slot: int) -> void:
 	_landed[slot] = at
+	_thumb[slot] = at
 	var skill := player.skill_bar.skill_in(slot)
 	if skill == null:
 		return
@@ -119,6 +123,7 @@ func _on_touch_started(at: Vector2, slot: int) -> void:
 
 
 func _on_touch_moved(at: Vector2, slot: int) -> void:
+	_thumb[slot] = at
 	if _holding[slot]:
 		_steer(slot, at)
 	if slot != _aiming_slot:
@@ -157,6 +162,18 @@ func _on_touch_ended(at: Vector2, slot: int) -> void:
 		player.skill_bar.press(slot)
 	elif not _over_cancel(slot, at):
 		player.skill_bar.press(slot, player.aim_from_drag(skill, drag, drag_full_range))
+
+
+# Runs while paused too (process_mode ALWAYS). A pause lets go of every slot the Skill bar holds,
+# since a key let go while paused goes unheard, but a thumb this HUD follows through the pause is
+# still down: once play resumes, its slot is held again, steered as before.
+func _process(_delta: float) -> void:
+	var paused := get_tree().paused
+	if _was_paused and not paused:
+		for slot in SkillBar.SLOTS:
+			if _holding[slot]:
+				_steer(slot, _thumb[slot])
+	_was_paused = paused
 
 
 ## Steers a held slot's repeats along the drag, showing where they go; inside the deadzone
