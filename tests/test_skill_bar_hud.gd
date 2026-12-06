@@ -258,3 +258,16 @@ func test_a_skill_that_waits_for_the_lift_shows_no_aim_while_cooling_down() -> v
 	button.touch_ended.emit(button.centre() + Vector2(-120.0, 0.0))
 	_elapse(0.016)
 	assert_eq(aims.size(), 1, "the lift activates nothing")
+
+
+func test_the_skill_bar_sits_inside_the_safe_area_margin_and_touches_it() -> void:
+	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Paper")
+	assert_gt(margin, 0, "the Theme has the margin")
+	var inside := SafeArea.of(hud.get_viewport()).grow(-margin)
+	var bar := Rect2()
+	for slot in SkillBar.SLOTS:
+		var rect := (hud.get_node("Slot%d" % slot) as Control).get_global_rect()
+		bar = rect if slot == 0 else bar.merge(rect)
+	assert_true(inside.encloses(bar), "every slot is inside the margin")
+	assert_almost_eq(bar.end.x, inside.end.x, 0.01, "the bar touches it on the right")
+	assert_almost_eq(bar.end.y, inside.end.y, 0.01, "and at the bottom")

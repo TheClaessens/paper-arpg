@@ -8,8 +8,16 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] No `corner_margin` or `edge_margin` is left in code, scenes, tests or living docs.
-- [ ] The new tests pass; every other test passes, changed only where it named the old margins.
-- [ ] `tools/check.sh` passes.
+- [x] No `corner_margin` or `edge_margin` is left in code, scenes, tests or living docs.
+- [x] The new tests pass; every other test passes, changed only where it named the old margins.
+- [x] `tools/check.sh` passes.
+
+## Comments
+
+- `SafeArea.within_margin(control)` is the one place that reads `safe_margin`; the pause menu and the HUD both call it.
+- The layout tests run on the desktop's safe area (the whole viewport). A non-zero safe area can't be faked for them: `test_safe_area.gd` fakes one only for `SafeArea.inner`, and `SafeArea.of` reads the display only on a phone. Ticket 09 checks the notch by hand.
+- One test changed beyond the old margins: `test_touch_stick.gd` used the Console button as the GUI on the left half that the stick must not take touches from. The button is on the right now, so the test places a stand-in for the Pause button instead.
+- The skill-hud and touch-controls specs still say where the buttons sat; they record that step's decisions, so they stay. The content-checks table, which lists what scenes save today, lost `edge_margin` and `corner_margin`.
+- The Console button is 83 wide, not 40: the project Theme's Button style now reaches it. It is a debug tool, so it keeps that look.

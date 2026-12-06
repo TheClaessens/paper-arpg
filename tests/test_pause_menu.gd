@@ -131,3 +131,9 @@ func test_resume_waits_for_the_console_to_close() -> void:
 	assert_not_null(_button("Resume"), "still in the pause menu")
 	Console._toggle_panel() # close
 	assert_true(get_tree().paused, "and still paused")
+
+
+func test_the_corner_button_sits_in_the_safe_area_margins_corner() -> void:
+	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Paper")
+	var inside := SafeArea.of(menu.get_viewport()).grow(-margin)
+	assert_eq(_button("Corner").get_global_rect().position, inside.position)

@@ -1,7 +1,7 @@
 class_name SkillBarHud
 extends Control
 ## The Skill bar on screen (see GLOSSARY.md): the main slot in the bottom right and the four
-## small slots fanned around it, inside the phone's safe area. It follows the player's Skill bar.
+## small slots fanned around it, inside the safe-area margin. It follows the player's Skill bar.
 ## While the Skill bar is being changed (`editing`), each slot can be chosen; `slot_chosen` says
 ## which. Each slot shows its Skill's cooldown, presses in when activated and flashes when ready.
 ##
@@ -24,8 +24,6 @@ signal slot_chosen(slot: int)
 @export var fan_radius := 190.0
 ## The angle the four small slots spread over, centred on up-and-left.
 @export_range(60.0, 130.0, 5.0, "suffix:°") var fan_spread := 110.0
-## Gap between the main slot and the safe area's right and bottom edges.
-@export var edge_margin := Vector2(26.0, 22.0)
 ## How far a thumb may wander from where it landed and still be a tap; past it, the drag aims.
 ## Kept just above a thumb's wobble: the spot follows the drag from the player outward, so a
 ## larger one would leave the ground right around the player out of reach.
@@ -180,11 +178,18 @@ func _over_cancel(slot: int, at: Vector2) -> bool:
 
 
 func _layout() -> void:
-	var safe := SafeArea.of(get_viewport())
-	var centre := safe.end - edge_margin - Vector2.ONE * main_size / 2.0
-	_buttons[0].place(centre, main_size)
-	# 0° is straight left of the main slot, 90° straight up.
+	# Each small slot's centre from the main slot's: 0° is straight left of it, 90° straight up.
+	var fan: Array[Vector2] = []
 	var start := 45.0 - fan_spread / 2.0
 	for i in range(1, SkillBar.SLOTS):
 		var angle := deg_to_rad(start + (i - 1) * fan_spread / 3.0)
-		_buttons[i].place(centre - fan_radius * Vector2(cos(angle), sin(angle)), small_size)
+		fan.append(-fan_radius * Vector2(cos(angle), sin(angle)))
+	# How far the bar reaches right of and below the main slot's centre: the outermost small
+	# slots stick out past the main slot, so they, not it, touch the margin.
+	var reach := Vector2.ONE * main_size / 2.0
+	for offset in fan:
+		reach = reach.max(offset + Vector2.ONE * small_size / 2.0)
+	var centre := SafeArea.within_margin(self).end - reach
+	_buttons[0].place(centre, main_size)
+	for i in fan.size():
+		_buttons[i + 1].place(centre + fan[i], small_size)

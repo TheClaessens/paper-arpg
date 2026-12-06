@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends Control
 ## Pausing, and changing the Skill bar (see GLOSSARY.md). The corner button (top left, inside the
-## safe area), Esc or Start pauses the game and shows the pause menu. Its "Skill bar" item opens
+## safe-area margin), Esc or Start pauses the game and shows the pause menu. Its "Skill bar" item opens
 ## the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile there puts
 ## that Skill in the slot, or empties it. The corner button then reads Back. Back, Esc, Start
 ## and the controller's B step out one level: the drawer, then the view, then the menu.
@@ -16,9 +16,6 @@ const HUD_BEHIND_MENU := Color(0.45, 0.45, 0.45)
 
 @export var player: Player
 @export var hud: SkillBarHud
-## Gap between the corner button and the safe area's top-left corner. 56 across clears the
-## debug Console's 40-unit button, which sits right in that corner.
-@export var corner_margin := Vector2(56.0, 14.0)
 
 var _view := View.PLAY
 var _drawer_slot := SkillBar.NONE # the slot the drawer is open for
@@ -156,7 +153,7 @@ func _close_drawer() -> void:
 
 
 func _layout() -> void:
-	var corner := SafeArea.of(get_viewport()).position + corner_margin
+	var corner := SafeArea.within_margin(self).position
 	_corner.position = corner
 	_hint.position = corner + Vector2(_corner.size.x + 20.0, (_corner.size.y - _hint.size.y) / 2.0)
 	_drawer.position = corner + Vector2(0.0, _corner.size.y + 20.0)

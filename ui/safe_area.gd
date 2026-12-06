@@ -14,6 +14,12 @@ static func of(viewport: Viewport) -> Rect2:
 	return inner(size, Vector2(DisplayServer.window_get_size()), Rect2(DisplayServer.get_display_safe_area()))
 
 
+## Where the HUD and every menu go: the clear rect of `control`'s viewport, less the Theme's
+## safe-area margin on every side.
+static func within_margin(control: Control) -> Rect2:
+	return of(control.get_viewport()).grow(-control.get_theme_constant(&"safe_margin", &"Paper"))
+
+
 ## The clear rect of a `viewport_size` viewport shown on a `screen_size` screen whose safe area
 ## is `safe`, in screen pixels.
 static func inner(viewport_size: Vector2, screen_size: Vector2, safe: Rect2) -> Rect2:
