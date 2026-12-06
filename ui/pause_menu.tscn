@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://57joo4rkjwrq"]
 
-[ext_resource type="Script" path="res://ui/pause_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png" id="3_pause"]
+[ext_resource type="Script" uid="uid://gx0x4h48t08t" path="res://ui/pause_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://eqtvq5l1fw76" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png" id="3_pause"]
 
-[node name="PauseMenu" type="Control"]
+[node name="PauseMenu" type="Control" unique_id=1454124470]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -14,7 +14,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1672787328]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -24,7 +24,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Strip" type="Panel" parent="."]
+[node name="Strip" type="Panel" parent="." unique_id=879474462]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -35,32 +35,31 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"HeaderStrip"
 
-[node name="Title" type="Label" parent="Strip"]
+[node name="Title" type="Label" parent="Strip" unique_id=185954739]
 unique_name_in_owner = true
 layout_mode = 0
 theme_type_variation = &"StripTitle"
 text = "Skill bar"
 
-[node name="Hint" type="Label" parent="Strip"]
+[node name="Hint" type="Label" parent="Strip" unique_id=2132737712]
 unique_name_in_owner = true
 layout_mode = 0
 theme_type_variation = &"StripHint"
 text = "Choose a slot to change its Skill"
 horizontal_alignment = 2
 
-[node name="Corner" type="Button" parent="."]
+[node name="Corner" type="Button" parent="." unique_id=164199290]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 0
 offset_right = 72.0
 offset_bottom = 72.0
-focus_mode = 0
 tooltip_text = "Pause"
+focus_mode = 0
 theme_type_variation = &"SystemButton"
 icon = ExtResource("3_pause")
 
-
-[node name="Menu" type="CenterContainer" parent="."]
+[node name="Menu" type="CenterContainer" parent="." unique_id=2117263097]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -71,47 +70,47 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="Menu"]
+[node name="Panel" type="PanelContainer" parent="Menu" unique_id=676627198]
 layout_mode = 2
 
-[node name="Items" type="VBoxContainer" parent="Menu/Panel"]
+[node name="Items" type="VBoxContainer" parent="Menu/Panel" unique_id=1825706389]
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Menu/Panel/Items"]
+[node name="Title" type="Label" parent="Menu/Panel/Items" unique_id=1438963365]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Paused"
 horizontal_alignment = 1
 
-[node name="SkillBarItem" type="Button" parent="Menu/Panel/Items"]
+[node name="SkillBarItem" type="Button" parent="Menu/Panel/Items" unique_id=1876089660]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 text = "Skill bar"
 
-[node name="Resume" type="Button" parent="Menu/Panel/Items"]
+[node name="Resume" type="Button" parent="Menu/Panel/Items" unique_id=152184228]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 text = "Resume"
 
-[node name="Drawer" type="PanelContainer" parent="."]
+[node name="Drawer" type="PanelContainer" parent="." unique_id=122069281]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
 
-[node name="Items" type="VBoxContainer" parent="Drawer"]
+[node name="Items" type="VBoxContainer" parent="Drawer" unique_id=874249730]
 layout_mode = 2
 
-[node name="DrawerTitle" type="Label" parent="Drawer/Items"]
+[node name="DrawerTitle" type="Label" parent="Drawer/Items" unique_id=1878366048]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Main slot"
 horizontal_alignment = 1
 
-[node name="Tiles" type="GridContainer" parent="Drawer/Items"]
+[node name="Tiles" type="GridContainer" parent="Drawer/Items" unique_id=1356608176]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 4

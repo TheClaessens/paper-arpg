@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cub4157h4qcf8"]
 
-[ext_resource type="Script" path="res://ui/skill_slot_button.gd" id="1_script"]
-[ext_resource type="Script" path="res://ui/cooldown_sweep.gd" id="4_sweep"]
+[ext_resource type="Script" uid="uid://bqtik7kn2ogjq" path="res://ui/skill_slot_button.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bn1yectdwn25h" path="res://ui/cooldown_sweep.gd" id="4_sweep"]
 
-[node name="SkillSlotButton" type="Control"]
+[node name="SkillSlotButton" type="Control" unique_id=190596966]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 88.0
@@ -11,7 +11,7 @@ offset_bottom = 88.0
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Face" type="Control" parent="."]
+[node name="Face" type="Control" parent="." unique_id=404242447]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Background" type="Panel" parent="Face"]
+[node name="Background" type="Panel" parent="Face" unique_id=1118707779]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,7 +30,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"SkillSlot"
 
-[node name="Icon" type="TextureRect" parent="Face"]
+[node name="Icon" type="TextureRect" parent="Face" unique_id=683760034]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.225
@@ -43,7 +43,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Sweep" type="Control" parent="Face"]
+[node name="Sweep" type="Control" parent="Face" unique_id=1329322060]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -53,7 +53,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_sweep")
 
-[node name="Count" type="Label" parent="Face"]
+[node name="Count" type="Label" parent="Face" unique_id=122293566]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -65,7 +65,7 @@ theme_type_variation = &"SkillSlotCount"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Ring" type="Panel" parent="."]
+[node name="Ring" type="Panel" parent="." unique_id=1939331078]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -80,7 +80,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"SkillSlotRing"
 
-[node name="Choose" type="Button" parent="."]
+[node name="Choose" type="Button" parent="." unique_id=379767920]
 visible = false
 layout_mode = 1
 anchors_preset = 15
