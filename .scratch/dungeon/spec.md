@@ -31,7 +31,7 @@ After this feature:
 7. **Entrance.** The centre of the Entrance room.
 8. **Packs.** Every room except the Entrance room gets 0–2 Packs, and the Exit room gets at least one. A Pack is 3–6 Enemies of the Dungeon's Enemy kind, within 1.5 m of the Pack's centre, at least 0.4 m inside the room's floor. Two Packs' centres are at least 3 m apart. Corridors get no Packs.
 9. **Exit.** The stairs fill one cell of the Exit room, in the middle of its north or west side, whichever is farther from where its corridor comes in, against the wall, climbing toward it. The camera looks from the south-east, so the stairs always show it their steps, never their back (changed after the first hand check, when stairs on a near wall couldn't be seen). The stairs are solid: the player reaches the Exit by walking into them.
-10. **A safe start.** No Enemy starts within 6 m of the Entrance. That is the zombie's Aggro radius, so a new Dungeon never starts in a fight.
+10. **A safe start.** No Enemy starts within 6.5 m of the Entrance. That clears the zombie's Aggro radius (6 m) plus the player's body radius (0.25 m), because Aggro notices the player's body, not their centre, so a new Dungeon never starts in a fight.
 11. **A clear Exit.** No Enemy starts within 1.5 m of the stairs cell, so a Pack can't block the way in.
 12. **Tuning.** The numbers in rules 2–4, 6, 8, 10 and 11 are the `@export`s of one `DungeonTuning` resource (`scenes/dungeon_tuning.gd`), with these values as its defaults. The Dungeon node exports it and hands it to its layout, which holds no numbers of its own. A new tuning value is one more export there.
 13. **Retries, then a loud failure.** A room that can't be placed is tried again, up to 60 attempts. If the main path or a side room still can't be placed, the whole layout starts over with the RNG's next numbers, so the Seed still decides the result. After 100 restarts it fails with an error naming the Seed, and the Dungeon builds nothing from it: no tiles, no Packs, no bake.
@@ -118,7 +118,7 @@ GridMap cell (x, z) covers [x, x+1] × [z, z+1] (conventions, "Levels and naviga
   - after `NavigationServer3D.map_changed`, a path from the Entrance reaches the floor cell in front of the stairs, and the navmesh lies at y 0.2;
   - a body on the `player` layer entering the Exit area emits `exit_reached` once.
 - **`tests/test_game.gd`** grows. The main scene starts in a Dungeon, and the pause menu shows its Seed. `level res://scenes/sandbox.tscn` leaves exactly one Level in `World`, the player on the sandbox's Entrance at full Health, no Projectile of the player's left in `World`, and the Seed line hidden. `dungeon 42` gives a Dungeon with Seed 42. `exit_reached` leads to a Dungeon with a new Seed.
-- **The Dungeon's safe radius equals the zombie's Aggro radius**, checked by reading both scenes, so changing one without the other fails.
+- **The Dungeon's safe radius is at least the zombie's Aggro radius plus the player's body radius**, checked by reading the scenes, so changing one without the other fails.
 
 The layout test is the only slow one. If 1000 Seeds take over 2 s, it runs 200.
 

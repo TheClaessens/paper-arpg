@@ -143,9 +143,12 @@ func test_a_layout_that_gives_up_builds_no_tiles_packs_or_navmesh() -> void:
 	assert_eq(navmesh.get_polygon_count(), 0, "no bake")
 
 
-# Rule 10: a new Dungeon never starts in a fight. Read from both scenes, so changing one alone fails.
-func test_its_safe_radius_is_its_enemy_kinds_aggro_radius() -> void:
+# Rule 10: a new Dungeon never starts in a fight. Aggro notices the player's body, not their centre.
+# Read from the scenes, so changing one alone fails.
+func test_its_safe_radius_clears_aggro_radius_plus_the_players_body() -> void:
 	var dungeon: Dungeon = autofree((load(DUNGEON) as PackedScene).instantiate())
 	var enemy: Enemy = autofree(dungeon.enemy_kind.instantiate())
+	var player: Node = autofree((load("res://characters/player/player.tscn") as PackedScene).instantiate())
+	var body := (player.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D
 	assert_eq(dungeon.enemy_kind.resource_path, "res://characters/enemy/zombie.tscn", "the zombie")
-	assert_eq(dungeon.tuning.safe_radius, (enemy.get_node("Aggro") as Aggro).radius)
+	assert_gte(dungeon.tuning.safe_radius, (enemy.get_node("Aggro") as Aggro).radius + body.radius)
