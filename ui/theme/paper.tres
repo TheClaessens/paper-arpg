@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://dxht2oj4atjef"]
 
 [ext_resource type="FontFile" uid="uid://btmqs2py3smdi" path="res://assets/fonts/fredoka/Fredoka-Variable.ttf" id="1_fredoka"]
+[ext_resource type="Script" uid="uid://bvmrjyx8d62q8" path="res://ui/theme/style_box_layers.gd" id="2_layers"]
 
 [sub_resource type="FontVariation" id="medium"]
 base_font = ExtResource("1_fredoka")
@@ -104,7 +105,23 @@ corner_radius_bottom_left = 10
 expand_margin_top = -4.0
 expand_margin_bottom = 4.0
 
-[sub_resource type="StyleBoxFlat" id="focus"]
+[sub_resource type="StyleBoxFlat" id="focus_edge"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.1137, 0.1098, 0.1686, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+expand_margin_left = 10.0
+expand_margin_top = 10.0
+expand_margin_right = 10.0
+expand_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="focus_band"]
 draw_center = false
 border_width_left = 4
 border_width_top = 4
@@ -115,12 +132,14 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0.1137, 0.1098, 0.1686, 1)
-shadow_size = 2
 expand_margin_left = 8.0
 expand_margin_top = 8.0
 expand_margin_right = 8.0
 expand_margin_bottom = 8.0
+
+[sub_resource type="StyleBox" id="focus"]
+script = ExtResource("2_layers")
+layers = Array[StyleBox]([SubResource("focus_edge"), SubResource("focus_band")])
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 24.0
@@ -208,24 +227,43 @@ corner_radius_bottom_right = 999
 corner_radius_bottom_left = 999
 corner_detail = 16
 
-[sub_resource type="StyleBoxFlat" id="slot_focus"]
+[sub_resource type="StyleBoxFlat" id="slot_focus_edge"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.1137, 0.1098, 0.1686, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+corner_detail = 16
+expand_margin_left = 10.0
+expand_margin_top = 10.0
+expand_margin_right = 10.0
+expand_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="slot_focus_band"]
 draw_center = false
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
 border_color = Color(1, 1, 1, 1)
-shadow_color = Color(0.1137, 0.1098, 0.1686, 1)
-shadow_size = 2
-expand_margin_left = 8.0
-expand_margin_top = 8.0
-expand_margin_right = 8.0
-expand_margin_bottom = 8.0
 corner_radius_top_left = 999
 corner_radius_top_right = 999
 corner_radius_bottom_right = 999
 corner_radius_bottom_left = 999
 corner_detail = 16
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="StyleBox" id="slot_focus"]
+script = ExtResource("2_layers")
+layers = Array[StyleBox]([SubResource("slot_focus_edge"), SubResource("slot_focus_band")])
 
 [sub_resource type="StyleBoxFlat" id="name_tag"]
 content_margin_left = 16.0

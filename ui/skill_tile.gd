@@ -62,13 +62,13 @@ func _draw() -> void:
 		draw_circle(at, BADGE_RADIUS, ink, true, -1.0, true)
 		draw_texture_rect(CHECK_ICON, Rect2(at - Vector2.ONE * BADGE_RADIUS * 0.7, Vector2.ONE * BADGE_RADIUS * 1.4), false)
 	if has_focus(true):
-		# Every focus outline's look, from the Theme's focus style: a white band out from the
-		# Cut edge, and a thin ink edge outside it. Under Paper: the tile's own focus is empty.
-		var focus := get_theme_stylebox(&"focus", &"Paper") as StyleBoxFlat
-		var band := focus.border_width_left
-		var out := focus.expand_margin_left
-		_outline(centre, radius + (out - band / 2.0) * CORNER, focus.border_color, band)
-		_outline(centre, radius + (out + focus.shadow_size / 2.0) * CORNER, focus.shadow_color, focus.shadow_size)
+		# Every focus outline's look, from the Theme's focus style: its rings, bottom first, each
+		# as a hexagon. Under Paper: the tile's own focus is empty.
+		var focus := get_theme_stylebox(&"focus", &"Paper") as StyleBoxLayers
+		for layer in focus.layers:
+			var ring := layer as StyleBoxFlat
+			var width := ring.border_width_left
+			_outline(centre, radius + (ring.expand_margin_left - width / 2.0) * CORNER, ring.border_color, width)
 
 
 func _corners(centre: Vector2, radius: float) -> PackedVector2Array:

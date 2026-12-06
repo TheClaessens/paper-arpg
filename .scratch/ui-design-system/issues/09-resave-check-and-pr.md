@@ -14,6 +14,7 @@ In order:
 2. Open and save each changed scene; commit them alone, as "Editor resave".
 3. Deploy to the iPhone (`tools/deploy_ios.sh`) and play: the four screens against the board's "Paper cut-out" frames.
 4. Try the four font sizes and the colours on the phone. Change any value in the Theme editor, and record each change in the spec's colour table or type requirement.
+   Look closely at a cut-out shadow's bottom edge: a StyleBoxFlat fades its shadow out over `shadow_size`, 1 unit, about 2 screen pixels on the iPhone. If it reads soft, the shadows move onto `StyleBoxLayers` (a hard ink layer under the face), as the focus outline did after the code review.
 5. `/code-review` on the branch, then the PR against `master`, merged with a merge commit.
 
 - [ ] The resave is one commit.
