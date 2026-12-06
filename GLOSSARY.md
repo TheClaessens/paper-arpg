@@ -116,6 +116,10 @@ _Avoid_: Hotbar, action bar, loadout
 The large Skill slot of the Skill bar, under the right thumb. It works the same as the others.
 _Avoid_: Primary slot, attack button
 
+**Skill bar view**:
+The screen, opened from the pause menu, where the player changes what is in each Skill slot. The Skill bar shows over the dimmed game, and choosing a slot opens the Skill drawer.
+_Avoid_: Loadout screen, edit mode, Skill menu
+
 **Skill drawer**:
 The list of the player's Skills that opens when they choose a Skill slot to change, to pick what goes in it.
 _Avoid_: Skill picker, spellbook, inventory
