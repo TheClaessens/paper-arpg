@@ -5,24 +5,25 @@ extends Control
 ## the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile there puts
 ## that Skill in the slot, or empties it. The corner button then reads Back. Back, Esc, Start
 ## and the controller's B step out one level: the drawer, then the view, then the menu.
+## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
+## item it focuses keeps its focus hidden until the next press.
 
 enum View { PLAY, MENU, SKILL_BAR }
 
 const SkillTileScene := preload("res://ui/skill_tile.tscn")
 const PAUSE_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png")
 const BACK_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow.png")
-## How dark the Skill bar shows behind the pause menu.
-const HUD_BEHIND_MENU := Color(0.45, 0.45, 0.45)
 
 @export var player: Player
 @export var hud: SkillBarHud
 
 var _view := View.PLAY
 var _drawer_slot := SkillBar.NONE # the slot the drawer is open for
+var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
+var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 
 @onready var _corner: Button = %Corner
-@onready var _corner_icon: TextureRect = %CornerIcon
-@onready var _dim: Control = %Dim
+@onready var _dim: ColorRect = %Dim
 @onready var _menu: Control = %Menu
 @onready var _skill_bar_item: Button = %SkillBarItem
 @onready var _hint: Label = %Hint
@@ -31,11 +32,16 @@ var _drawer_slot := SkillBar.NONE # the slot the drawer is open for
 
 
 func _ready() -> void:
+	_dim.color = get_theme_color(&"scrim", &"Paper")
+	var arrow := BACK_ICON.get_image()
+	arrow.flip_x()
+	_back_icon = ImageTexture.create_from_image(arrow)
 	_corner.pressed.connect(_on_corner_pressed)
 	_skill_bar_item.pressed.connect(_show.bind(View.SKILL_BAR))
 	(%Resume as Button).pressed.connect(close)
 	hud.slot_chosen.connect(_on_slot_chosen)
 	get_viewport().size_changed.connect(_layout)
+	_corner.resized.connect(_layout) # Back is wider than Pause
 	_layout()
 	_show(View.PLAY)
 
@@ -67,6 +73,14 @@ func back() -> void:
 		close()
 
 
+# Stick motion doesn't count: it drifts, and moving focus with it shows focus anyway.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		_by_pointer = true
+	elif event is InputEventKey or event is InputEventJoypadButton:
+		_by_pointer = false
+
+
 # Runs while paused (process_mode ALWAYS).
 func _unhandled_input(event: InputEvent) -> void:
 	if _view == View.PLAY:
@@ -91,15 +105,16 @@ func _show(view: View) -> void:
 	_dim.visible = view != View.PLAY
 	_menu.visible = view == View.MENU
 	_hint.visible = view == View.SKILL_BAR
-	_corner_icon.texture = PAUSE_ICON if view == View.PLAY else BACK_ICON
-	_corner_icon.flip_h = view != View.PLAY # the arrow points right; Back points left
+	_corner.icon = PAUSE_ICON if view == View.PLAY else _back_icon
+	_corner.text = "" if view == View.PLAY else "Back"
 	_corner.tooltip_text = "Pause" if view == View.PLAY else "Back"
 	hud.set_editing(view == View.SKILL_BAR)
-	hud.modulate = HUD_BEHIND_MENU if view == View.MENU else Color.WHITE
+	# Under the scrim behind the pause menu; over it in the Skill bar view, where its slots are chosen.
+	hud.z_index = -1 if view == View.MENU else 0
 	if view == View.MENU:
-		_skill_bar_item.grab_focus()
+		_skill_bar_item.grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR:
-		hud.focus_slot(0)
+		hud.focus_slot(0, _by_pointer)
 
 
 func _on_slot_chosen(slot: int) -> void:
@@ -133,19 +148,19 @@ func _add_tile(title: String, skill: Skill, current: bool) -> void:
 	tile.show_skill(skill.icon if skill else null, current)
 	tile.pressed.connect(_choose.bind(skill))
 	if current:
-		tile.grab_focus()
+		tile.grab_focus(_by_pointer)
 
 
 func _choose(skill: Skill) -> void:
 	var slot := _drawer_slot
 	player.skill_bar.set_skill(slot, skill)
 	_close_drawer()
-	hud.focus_slot(slot)
+	hud.focus_slot(slot, _by_pointer)
 
 
 func _close_drawer() -> void:
 	if _drawer_slot != SkillBar.NONE and _view == View.SKILL_BAR:
-		hud.focus_slot(_drawer_slot)
+		hud.focus_slot(_drawer_slot, _by_pointer)
 	_drawer_slot = SkillBar.NONE
 	hud.ring(SkillBar.NONE)
 	_drawer.hide()

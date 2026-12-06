@@ -21,8 +21,11 @@ func before_each() -> void:
 	menu = MenuScene.instantiate()
 	menu.player = player
 	menu.hud = hud
-	add_child_autofree(menu)
-	add_child_autofree(hud)
+	# On a layer of their own, as in the game, and above GUT's window (layer 128), so clicks reach them.
+	var layer: CanvasLayer = add_child_autofree(CanvasLayer.new())
+	layer.layer = 129
+	layer.add_child(menu)
+	layer.add_child(hud)
 
 
 func after_each() -> void:
@@ -137,3 +140,47 @@ func test_the_corner_button_sits_in_the_safe_area_margins_corner() -> void:
 	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Paper")
 	var inside := SafeArea.of(menu.get_viewport()).grow(-margin)
 	assert_eq(_button("Corner").get_global_rect().position, inside.position)
+
+
+# Focus shows only after a controller or key press, never after a tap or a click
+# (gui/common/show_focus_state_on_pointer_event), even when code moves it.
+
+func _click(control: Control) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = control.get_global_rect().get_center()
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+
+func test_a_click_on_pause_opens_the_menu_with_its_focus_hidden() -> void:
+	_click(_button("Corner"))
+	var item := _button("SkillBarItem")
+	assert_not_null(item, "the menu is open")
+	assert_true(item.has_focus(), "the first item has focus")
+	assert_false(item.has_focus(true), "but doesn't show it")
+
+
+func test_the_pause_key_opens_the_menu_with_its_focus_shown() -> void:
+	var escape := InputEventKey.new()
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	get_viewport().push_input(escape, true)
+	assert_true(_button("SkillBarItem").has_focus(true))
+
+
+func test_a_click_on_a_slot_opens_the_drawer_with_its_focus_hidden() -> void:
+	menu.open()
+	_button("SkillBarItem").pressed.emit()
+	_click(hud.find_child("Slot1", true, false).find_child("Choose", true, false) as Control)
+	assert_true(_button("Empty").has_focus(), "the slot's current tile has focus")
+	assert_false(_button("Empty").has_focus(true), "but doesn't show it")
+
+
+func test_the_system_buttons_are_a_touch_target_across() -> void:
+	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Paper")
+	assert_true(_button("Corner").size >= Vector2.ONE * target, "Pause")
+	menu.open()
+	assert_eq(_button("Corner").text, "Back")
+	assert_true(_button("Corner").size >= Vector2.ONE * target, "Back")

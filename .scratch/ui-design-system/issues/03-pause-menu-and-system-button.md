@@ -17,8 +17,18 @@ Focus still starts on "Skill bar"; Back still sits on the pause menu (Out of sco
 
 **Blocked by:** 02.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] No `HUD_BEHIND_MENU`, `panel_brown_dark`, `banner_hanging` or `round_brown_dark` is left in `ui/pause_menu.*`.
-- [ ] The new tests pass; every other test passes.
-- [ ] `tools/check.sh` passes.
+- [x] No `HUD_BEHIND_MENU`, `panel_brown_dark`, `banner_hanging` or `round_brown_dark` is left in `ui/pause_menu.*`.
+- [x] The new tests pass; every other test passes.
+- [x] `tools/check.sh` passes.
+
+## Comments
+
+- **Theme additions.** The scene's spacing overrides needed a home: `VBoxContainer` separation and `GridContainer` h and v separation are 16 (the spec's gap between pieces), and `SystemButton` has `icon_max_width` 40 and `h_separation` 8. The VBox separation also reaches the Console's panel.
+- **The Skill bar under the scrim.** Behind the pause menu the Skill bar now sits under the scrim (`hud.z_index = -1`), so the scrim dims it as it dims the game, and `HUD_BEHIND_MENU` goes. In the Skill bar view it is over the scrim again.
+- **The Dim's colour** is set from the Theme's `scrim` in `_ready()`, so the scene's `Dim` has no colour of its own (it shows white in the editor if made visible there).
+- **Hidden focus.** The menu remembers whether the last press was a tap or a click (`_by_pointer`, set in `_input`), and every focus move passes it to `grab_focus()`: opening the menu, the Skill bar view's main slot, the drawer's current tile, and back to the slot. `SkillBarHud.focus_slot()` and `SkillSlotButton.focus()` take it through. Stick motion doesn't count as a press: it drifts.
+- **Back's arrow.** The Mobile Controls arrow points right and a Button can't flip its icon, so `_ready()` makes a flipped copy once.
+- **The Hint** follows the corner button's width (`_corner.resized`), as Back is wider than Pause. Ticket 05 replaces it with the header strip.
+- **Tests.** `test_pause_menu.gd` puts the menu and the HUD on a canvas layer above GUT's own window (layer 128), as the game puts them on its HUD layer, so the new click tests reach them.

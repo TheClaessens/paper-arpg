@@ -73,8 +73,9 @@ func ring(slot: int) -> void:
 		_buttons[i].set_ringed(i == slot)
 
 
-func focus_slot(slot: int) -> void:
-	_buttons[slot].focus()
+## Focuses `slot`; with `hidden`, it doesn't show until the next controller or key press.
+func focus_slot(slot: int, hidden := false) -> void:
+	_buttons[slot].focus(hidden)
 
 
 func _on_slot_changed(slot: int, skill: Skill) -> void:

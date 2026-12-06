@@ -80,8 +80,8 @@ func set_ringed(on: bool) -> void:
 	_ring.visible = on
 
 
-func focus() -> void:
-	_choose.grab_focus()
+func focus(hidden := false) -> void:
+	_choose.grab_focus(hidden)
 
 
 ## Presses the button in and lets it spring back, for an activation.
