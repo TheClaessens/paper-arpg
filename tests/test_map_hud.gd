@@ -129,3 +129,10 @@ func _enter_dungeon(seed: int) -> Dungeon:
 func _axes() -> Array[Vector3]:
 	var view := camera.global_basis
 	return [Vector3(view.x.x, 0.0, view.x.z).normalized(), Vector3(view.z.x, 0.0, view.z.z).normalized()]
+
+
+func test_the_walls_fade_earlier_than_the_floor_so_the_floor_dissolves_last() -> void:
+	var view: MapView = hud.get_node("Minimap")
+	assert_lt(view.wall_fade.x, view.floor_fade.x, "walls start fading first")
+	assert_lt(view.wall_fade.y, view.floor_fade.y, "and are gone first")
+	assert_eq(view.floor_fade.y, 1.0, "the floor is gone at reach")
