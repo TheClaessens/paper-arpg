@@ -50,3 +50,41 @@ func test_the_players_bar_shows_while_hurt_and_hides_when_healed_to_full() -> vo
 	assert_almost_eq(player.health_bar.fraction, 0.9, 0.001, "90 of 100")
 	player.health.heal(10.0)
 	assert_false(player.health_bar.visible, "back to full")
+
+
+func test_the_lost_chunk_shows_for_a_moment_then_drops() -> void:
+	var bar := zombie.health_bar
+	_swing(1)
+	assert_almost_eq(bar.lost, 1.0, 0.001, "the chunk reaches the old Health")
+	bar._process(0.3)
+	assert_almost_eq(bar.lost, 1.0, 0.001, "still there at 0.3 s")
+	bar._process(0.2)
+	assert_almost_eq(bar.lost, 0.8, 0.001, "gone at 0.5 s")
+	var in_shader: float = bar.get_instance_shader_parameter(&"lost")
+	assert_almost_eq(in_shader, 0.8, 0.001, "and in the shader")
+
+
+func test_a_second_hit_keeps_the_whole_chunk() -> void:
+	var bar := zombie.health_bar
+	_swing(1)
+	bar._process(0.3)
+	_swing(1)
+	assert_almost_eq(bar.lost, 1.0, 0.001, "from the first hit's Health")
+	bar._process(0.3)
+	assert_almost_eq(bar.lost, 1.0, 0.001, "for 0.4 s from the second")
+
+
+func test_healing_shows_no_chunk() -> void:
+	player.health.damage(30.0)
+	player.health_bar._process(1.0)
+	player.health.heal(10.0)
+	assert_almost_eq(player.health_bar.lost, player.health_bar.fraction, 0.001)
+
+
+func test_the_bar_blinks_under_a_quarter() -> void:
+	player.health.damage(75.0)
+	var low: bool = player.health_bar.get_instance_shader_parameter(&"low")
+	assert_false(low, "at 25%")
+	player.health.damage(1.0)
+	low = player.health_bar.get_instance_shader_parameter(&"low")
+	assert_true(low, "under it")
