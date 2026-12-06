@@ -6,7 +6,7 @@
 
 **Blocked by:** 08.
 
-**Status:** ready-for-human
+**Status:** done
 
 In order:
 
@@ -21,7 +21,7 @@ In order:
 - [x] Played on the phone: Pause top left and the Console button top right, both clear of the notch; the Skill bar inside the margin; a cooldown counts whole seconds; the Health bar's lost chunk and blink.
 - [x] With a controller: focus shows on the pause menu, the slots and the tiles. With touch: it never shows.
 - [x] Every text is readable at arm's length, and any tuned value is in the spec.
-- [ ] `/code-review`'s findings are handled and the PR is open.
+- [x] `/code-review`'s findings are handled and the PR is open.
 
 ## Comments
 
@@ -29,3 +29,4 @@ In order:
 - **This Mac's first deploy** needed Xcode as the active developer directory, Godot's 4.7.2 export templates, and one build of the exported project for the phone to register it with the Personal Team. `tools/deploy_ios.sh` now finds a phone Xcode 27 lists as "connected", and its header lists the registration build.
 - **The code review** ran before the phone checks; its fixes and the three settled points are on the branch.
 - **The resave** gave every node its `unique_id` and each scene its `uid`, and reordered the Theme. The editor also wrote the Health bar shader's four colours into `health_bar.tscn`; those lines were taken out, so the shader stays the one place they are set.
+- **The PR** is TheClaessens/paper-arpg#35. The branch took `master` first: the Dungeon's Seed line on the pause menu now uses the Theme's `CaptionLabel` type.
