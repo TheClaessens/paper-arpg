@@ -27,14 +27,14 @@ Sizes are in viewport units, the base viewport being 648 tall, as everywhere els
    - **Two steps**: the room the Character is in, and the corridors that leave it, at full strength, with a floor of Ink at 14%. Every other Explored room and corridor at half strength, with no floor fill.
    - **Walls**: a 4-unit Surface line with a solid Ink shadow 4 below. No wall line is drawn across the Character or its Health bar: they stop at a clear zone around both.
    - **Fog of war**: where the Explored cells end, at an exit into cells not yet Explored, the walls and floor fade out smoothly into the game over about 3 m, with no end line. A solid line is only ever a wall.
-   - While it shows, the Minimap doesn't. It stays on or off across Level changes, as the player left it.
+   - While it shows, the Minimap doesn't. It turns off whenever the Level changes, so every Dungeon starts with it off.
 7. **The marks**, the same on both maps:
    - **The player**: a white arrowhead pointing along the Character's Facing, with a 2-unit Ink edge outside the white: 14 units long on the Minimap, 17 on the overlay. On the overlay it sits on the ground at the Character's feet, clear of the Standee.
    - **An Enemy**: a red dot with an Ink edge, 8 across on the Minimap and 11 on the overlay, kept at least 7 inside the Minimap's box. It goes when the Enemy dies.
    - No door markers, no Exit and no Pack markers.
-8. **Map button**: a System button with a map icon, in the top-right corner on both safe-area margins, mirroring Pause. It shows on every device, as Pause does, and toggles the Map overlay. It is a `TouchScreenButton` underneath, so a second finger can press it while the thumb holds the Touch stick, as the Skill slots do.
+8. **Map button**: a System button with a map icon, in the top-right corner on both safe-area margins, mirroring Pause. It shows only once touch is used: hidden until the first touch of a launch, then shown for the rest of it. It toggles the Map overlay. It is a `TouchScreenButton` underneath, so a second finger can press it while the thumb holds the Touch stick, as the Skill slots do.
    - **On**: while the overlay shows, the button is latched: down 4 units onto its shadow, which disappears, its fill Surface dark, the white Cut edge and icon kept. It never turns amber: amber stays "selected".
-9. **Controls**: a new action `toggle_map`, on Tab and the controller's Back button. Pressing it, or the Map button, turns the Map overlay on or off.
+9. **Controls**: a new action `toggle_map`, on Tab and the controller's L3 (pressing the left stick). L3 is for now: the controller's button isn't settled. Pressing it, or the Map button, turns the Map overlay on or off.
 10. **Two additions to the design system**, to add to its spec and the Theme with this feature:
     - The latched System button (rule 8).
     - The Fog of war fade (rules 5 and 6) is the one gradient in the UI. Everything else stays flat with hard edges.
@@ -52,6 +52,8 @@ Sizes are in viewport units, the base viewport being 648 tall, as everywhere els
   - The projection puts a cell straight up the screen from the Character above the map's centre, and one straight right to its right.
   - `toggle_map` and the Map button each turn the overlay on and off, and the Minimap hides while it shows.
   - In the sandbox, the Minimap, the Map button and the overlay are hidden.
+  - The Map button stays hidden until the first touch, then shows.
+  - The overlay is off after `change_level`.
   - The Minimap shows no Enemy beyond Map reach, and a dead Enemy is gone from both maps.
 - **`tests/test_game.gd`** grows: `HUD/MapHud` follows the Level after `level` and `dungeon` commands.
 
@@ -67,12 +69,8 @@ On the iPhone, in a Dungeon:
 - Doors and their markers, the Exit's stairs, Pack or loot markers, Enemy rarities in colour.
 - Zooming or panning the overlay, a separate full-screen map screen, a map in the pause menu.
 - Line of sight: cells become Explored through walls.
-- Remembering Explored cells between Dungeons or between launches.
+- Remembering Explored cells between Dungeons or between launches, or across the restart after the player's death (left for later, 2026-12-06).
 
 ## Open
 
-To settle with the developer before the code:
-- **Restart after death**: the Explored cells start empty again (rule 3). Should the same Dungeon, rebuilt from its Seed, keep them instead?
-- **The Map button on keyboard and controller**: it shows on every device (rule 8), as Pause does. Should it show only once touch is used?
-- **Controller button**: Back (rule 9) is free today. Is that the one?
-- **The overlay across Level changes**: it stays as the player left it (rule 6). Should a new Dungeon start with it off?
+- **L3 and the Console**: the Console opens when both sticks are pressed. Pressing L3 first toggles the Map overlay on the way. Accepted while L3 is the stand-in; settle it with the controller's button.
