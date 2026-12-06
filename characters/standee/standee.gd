@@ -1,13 +1,13 @@
 class_name Standee
 extends Node3D
 ## A character drawn as a paper cut-out (see GLOSSARY.md). Owns everything visual about a
-## character: the card and its outline, animation, facing, walk wobble and Blob shadow.
+## character: the card and its Cut edge, animation, facing, walk wobble and Blob shadow.
 ## The character tells it what to show with play() and face().
 
 ## sink() has ended: the card is below the ground.
 signal sunk
 
-## Room around each frame for the white outline, in texture pixels.
+## Room around each frame for the Cut edge, in texture pixels.
 const PADDING_PX := 8.0
 ## How long a squash takes, out and back.
 const SQUASH_TIME := 0.18
