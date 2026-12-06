@@ -93,7 +93,7 @@ A Skill tag that is also a behaviour: a Pierce projectile passes through the fir
 _Avoid_: Penetrate, pass-through
 
 **Movement**:
-A Skill tag for a Skill that moves its own Character, such as Teleport. A movement Skill puts its Character on a Landing spot.
+A Skill tag for a Skill that moves its own Character, such as Teleport. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
 _Avoid_: Mobility, dash, traversal skill
 
 **Landing spot**:
@@ -169,7 +169,7 @@ A Skill with every Modifier that applied when it was activated, fixed from that 
 _Avoid_: Activation, cast, invocation, instance
 
 **Range**:
-How far a Skill reaches from the centre of the Character that has it: the length of a swing, or how far a projectile's front gets. A Hurtbox is within Range when any part of it is.
+How far a Skill reaches from the centre of the Character that has it: the length of a swing, how far a projectile's front gets, or how far a movement Skill's line goes before its Landing spot is worked out. A Hurtbox is within Range when any part of it is.
 _Avoid_: Reach, distance, radius
 
 **Projectile speed**:

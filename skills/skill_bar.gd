@@ -25,7 +25,7 @@ const NO_AIM := Vector3.INF
 
 ## The Skill in the main slot at the start.
 @export var main_skill: Skill
-## The Skills in the small slots at the start, in fan order: the first goes in slot 1. Slots past
+## The Skills in the small slots at the start, in fan order: the first goes in Slot 2. Slots past
 ## the last start empty.
 @export var small_skills: Array[Skill] = []
 

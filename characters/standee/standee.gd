@@ -2,7 +2,9 @@ class_name Standee
 extends Node3D
 ## A character drawn as a paper cut-out (see GLOSSARY.md). Owns everything visual about a
 ## character: the card and its Cut edge, animation, facing, walk wobble and Blob shadow.
-## The character tells it what to show with play() and face().
+## The character tells it what to show with play() and face(), and what happened to it with
+## flash(), squash(), sink() and stand_up(); a movement Skill pops it up with pop_up() and copies
+## its card with cut_out().
 
 ## sink() has ended: the card is below the ground.
 signal sunk
