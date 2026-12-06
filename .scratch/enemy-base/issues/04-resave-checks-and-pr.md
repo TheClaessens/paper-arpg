@@ -6,7 +6,7 @@
 
 **Blocked by:** 03.
 
-**Status:** ready-for-human
+**Status:** done
 
 In order:
 
@@ -29,3 +29,5 @@ In order:
 - [ ] `/code-review`'s findings are handled and the PR is open.
 
 ## Comments
+
+2026-12-06: closed. The PR is merged and the base this check compared against is gone; later steps were checked on `master` instead.

@@ -4,7 +4,7 @@
 
 **Blocked by:** the developer's answer to open rule 5 in the spec.
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `characters/health/health.gd` (`:3-5`, `:24-27`, `:33-35`), `tests/test_health.gd` (`:2-3`, and two new tests at the end), `.scratch/factions-health/spec.md:12`.
 

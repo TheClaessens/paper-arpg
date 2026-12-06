@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: A lost finger on a Skill slot activates nothing (`_let_go`).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `ui/skill_bar_hud.gd` (`_on_slot_changed`, the class doc comment), `tests/test_skill_bar_hud.gd` (appended).
 

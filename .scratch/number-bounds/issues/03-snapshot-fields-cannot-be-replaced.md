@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (both change `skills/snapshot.gd`, and 01 writes the `numbers` doc this ticket moves); the developer's answer to open rule 6, which may drop this ticket.
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `skills/snapshot.gd` (`:6`; `:8-13`, plus the three private fields after them; `:16-22`), `tests/test_snapshot.gd` (a new test after `:97`).
 

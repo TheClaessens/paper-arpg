@@ -1,6 +1,6 @@
 # Number bounds
 
-Status: ready-for-agent
+Status: done
 
 The open rules below follow their recommended answers; the developer confirms them when reading this step's PR.
 

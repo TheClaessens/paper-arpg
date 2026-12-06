@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Skill tags and implied tags.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The Character keeps one list of Modifiers (where they come from later is a deferred decision in the spec).
 - [x] Building a Snapshot from a Skill and a list of Modifiers is one function, testable without a scene.

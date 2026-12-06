@@ -8,7 +8,7 @@
 
 **Blocked by:** None in this folder. The branch starts from step 7's (`skill-character`), with step 6's resave of `zombie.tscn` committed. Open rules 1, 2, 5 and 6 take their recommended answers unless the developer says otherwise. Under open rule 6 b, steps 3 and 4 below are the developer's, following the spec's "By the developer, in the editor", and this ticket is ready-for-human.
 
-**Status:** ready-for-agent
+**Status:** done
 
 In order:
 

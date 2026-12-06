@@ -8,7 +8,7 @@
 
 **Blocked by:** None. The branch starts from step 1's (`number-bounds`), as the plan stacks the steps.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `load_all` loads every `.gd`, `.tscn` and `.tres` file outside dot folders, `res://addons` and `res://assets`, and walks no other way than `find_files`.
 - [x] `find_files(dir, extensions)` is static, with the doc comment from the spec.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Damage and Health.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Five Attacks kill a zombie; it sinks in place in 0.45 s after the hitstop and is then freed.
 - [x] The killing hit doesn't knock it back.

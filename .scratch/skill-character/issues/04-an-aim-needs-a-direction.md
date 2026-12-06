@@ -8,7 +8,7 @@
 
 **Blocked by:** 02; open rules 1 to 4 (their recommended answers unless the developer says otherwise; without open rule 1's confirmation, `_activate`'s new sentence is left out).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `try_activate()` reads: the assertion, the Cooldown check, the Aim check, then today's three lines.
 - [x] `_activate()`'s doc says what the Skill does happens in that call, at the moment it is activated.

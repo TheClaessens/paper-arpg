@@ -8,7 +8,7 @@
 
 **Blocked by:** 01; open rule 2 (recommended: the Enemies' by default; under the other answer `zombie.tscn` sets `faction = 1` instead and `player.tscn` sets nothing).
 
-**Status:** ready-for-agent
+**Status:** done
 
 The scene edit is made in text and checked with the spec's scene check. After the commit the developer reloads the project.
 

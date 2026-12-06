@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Faction and Hurtbox.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Attack's and Fireball's Snapshots carry Damage 10 and 20; a Modifier on Damage changes it.
 - [x] Health clamps, ignores 0 Damage, reports each change, and dies exactly once; after death it ignores damage and heal.

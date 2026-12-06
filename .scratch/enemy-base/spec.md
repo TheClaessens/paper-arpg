@@ -1,6 +1,6 @@
 # Enemy base
 
-Status: ready-for-agent
+Status: done
 
 Tickets 01 to 03 are built on the recommended answers to the open rules, by the text route; the developer confirms them when reading this step's PR. Ticket 04 is the developer's.
 

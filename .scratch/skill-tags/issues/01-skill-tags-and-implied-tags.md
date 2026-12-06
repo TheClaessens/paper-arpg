@@ -4,7 +4,7 @@
 
 **Blocked by:** The Remove Use time step (`.scratch/remove-use-time/spec.md`), merged.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Fireball's scene sets Spell, Projectile and Fire; Attack's sets Attack and Melee.
 - [x] One table of implied tags exists, holding Fire → Elemental.

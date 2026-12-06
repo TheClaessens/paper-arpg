@@ -1,6 +1,6 @@
 # Future-proofing review
 
-Status: needs-triage
+Status: done
 
 Reviewed `master` at `8797660` on 2026-11-22, at the developer's request. The brief: assume each file is fine on its own (it passed `/code-review`), and ask instead whether the foundation holds once the game has many Skills, many Modifiers, many Enemy kinds and more systems, and whether nodes, scripts and scenes are used the way Godot and a component architecture want.
 

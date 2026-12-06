@@ -4,7 +4,7 @@
 
 **Blocked by:** None. The open rules shape ticket 02.
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `GLOSSARY.md` (a new entry after Aggro radius, `:31-33`), `tests/test_game.gd` (new). Nothing else.
 

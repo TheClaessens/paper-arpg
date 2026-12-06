@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, and the open rules, with their recommended answers unless the developer says otherwise. If the developer picks the editor route (open rule 7), the scene edit and `project.godot` are theirs, following the spec's "By the developer, in the editor", and the rest of this ticket stays an agent's.
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `scenes/game.tscn` (new), `scenes/sandbox.tscn`, `project.godot` (`:14`), `tools/simulate.gd` (`:7`), `tools/screenshot.gd` (`:6`, `:8`), `tools/bake_navmesh.gd` (`:3`), `docs/agents/godot-conventions.md` ("Levels and navigation"; in "Tests and checks", the paragraph that starts "To check a change visually").
 

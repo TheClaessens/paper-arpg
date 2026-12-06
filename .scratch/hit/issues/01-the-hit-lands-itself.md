@@ -18,7 +18,7 @@ Nothing changes in play. See `.scratch/hit/spec.md` (rules 1, 2, 5 and 7; "The c
 
 **Blocked by:** None. The branch starts from step 8's (`enemy-base`). Open rule 1 (its working answer, "Hit" and `dealer`, unless the developer says otherwise).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The spec folder and the glossary changes are the branch's first commit.
 - [x] `skills/hit.gd` as the spec sketches it for ticket 01: plain fields, `land()` playing the impact once if any landed. No other field, no signal.

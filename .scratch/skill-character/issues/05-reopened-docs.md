@@ -8,7 +8,7 @@
 
 **Blocked by:** 04.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Each passage reads as the spec gives it, and the paragraphs around it are not reflowed.
 - [x] `tools/check.sh` passes.

@@ -1,6 +1,6 @@
 # Console commands live and die with their owner
 
-Status: ready-for-human
+Status: done
 
 A system registers a console command once, and the Console drops it when the system's node leaves the tree. Today every caller handles that lifecycle itself: Player and TouchStick pair `_enter_tree` with `_exit_tree`, and Aggro guards with a static flag. Picked from an architecture review and settled in a grilling session on 2026-11-16. It sits between README steps and is shipped like one.
 

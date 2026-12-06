@@ -8,7 +8,7 @@
 
 **Blocked by:** 03 (the same lines). Open rule 3 takes its recommended answer, a, unless the developer says otherwise.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `launch()` reads as the spec's sketch; `_physics_process` is unchanged from ticket 03.
 - [x] The two new tests pass; the first failed before the change; `tools/check.sh` passes.

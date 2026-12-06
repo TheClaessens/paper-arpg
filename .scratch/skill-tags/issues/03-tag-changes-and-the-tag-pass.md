@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Snapshot on every activation, with the cooldown Modifier.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Effects that add, replace and remove a tag.
 - [x] An added tag lets another Modifier's filter match.

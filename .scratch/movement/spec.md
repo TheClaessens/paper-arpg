@@ -1,6 +1,6 @@
 # Movement
 
-Status: ready-for-human
+Status: done
 
 README step 1, basic movement only. Built; waiting on the developer's controller pass. Blink, Leap and other movement abilities wait until abilities are designed. Agreed in a grilling session on 2026-11-15.
 

@@ -1,6 +1,6 @@
 # Touch controls
 
-Status: ready-for-human
+Status: done
 
 Movement on touch: the left thumb drags a **Touch stick** (see GLOSSARY.md). This was pulled forward from the playtest prep after step 3. Touch aiming for skills waits until combat exists. Agreed in a grilling session on 2026-11-16.
 

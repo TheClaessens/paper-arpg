@@ -8,7 +8,7 @@
 
 **Blocked by:** 01 and 02 (the conventions name `tests/test_enemy_kinds.gd`). Open rules 2 and 6.
 
-**Status:** ready-for-agent
+**Status:** done
 
 Find each place by its text, not its line number: other steps edit these files.
 

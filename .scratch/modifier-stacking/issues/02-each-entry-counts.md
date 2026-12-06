@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (both change `of()`).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `skills/snapshot.gd` (`of()` and its doc only: `:28`, `:33`, `:37-38` as numbered on `master`), `tests/test_snapshot.gd` (`:230-232`, and a new test after it, at the end of the file), `.scratch/skill-tags/spec.md:16`, `docs/adr/0003-tag-changes-apply-in-rounds.md` (`:6`, and a third consequence).
 

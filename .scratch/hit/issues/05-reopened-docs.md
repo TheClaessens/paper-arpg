@@ -8,7 +8,7 @@
 
 **Blocked by:** 04. The ADR goes in unless the developer says otherwise when reading the spec; it states open rules 2 and 4 as recommended, so a different answer changes its Consequences to match.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Each passage reads as the spec gives it, and the paragraphs around it are not reflowed.
 - [x] The conventions paragraph names `Stagger.next_velocity()`, which exists since step 6.

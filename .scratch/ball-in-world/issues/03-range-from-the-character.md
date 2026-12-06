@@ -8,7 +8,7 @@
 
 **Blocked by:** 02 (the same file). Open rule 1 takes its recommended answer, a, unless the developer says otherwise.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `_physics_process` reads as the spec's sketch: the end check, then one shortened step.
 - [x] `test_flies_along_its_direction_then_disappears_after_its_range` and the `_fire()` tests still pass with the shorter flight.

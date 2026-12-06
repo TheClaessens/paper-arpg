@@ -4,8 +4,12 @@
 
 **Blocked by:** 03, 05.
 
-**Status:** ready-for-human
+**Status:** done
 
 - [ ] Five Dungeons walked on each device; the walls never hide the player.
 - [ ] Bake time on the iPhone reported; a thread is needed only if it hitches.
 - [ ] The editor's resave is committed alone.
+
+## Comments
+
+2026-12-06: the developer walked the Dungeons and reports the check passed.

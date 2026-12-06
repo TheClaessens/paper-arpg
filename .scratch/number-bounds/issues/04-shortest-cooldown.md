@@ -4,7 +4,7 @@
 
 **Blocked by:** the developer's answers to open rules 7 and 8 in the spec (the value, or dropping the ticket).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `skills/skill.gd` (a constant after `:22`; the doc at `:39`; `start_cooldown` at `:68-71`), `tests/test_skill.gd` (a new test after `:83`; `:98-102`), `GLOSSARY.md:112`, `.scratch/skill-tags/spec.md:34` and `:60`.
 

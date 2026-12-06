@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Faction is a class with the two Factions' Ids and their layers and hostile mask, not a node; the player is on the player's Faction and the zombie on the Enemies'.
 - [x] The zombie's Hurtbox sits on the Enemies' layer and emits `hit_taken(direction, snapshot)` when hit.

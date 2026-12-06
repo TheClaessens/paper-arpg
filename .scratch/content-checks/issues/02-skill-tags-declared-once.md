@@ -8,7 +8,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `SkillTag` declares the seven tags, and `ALL` holds exactly them.
 - [x] `grep -rnE '&"(Spell|Attack|Melee|Projectile|Fire|Elemental|Pierce)"' autoloads characters skills ui scenes props rendering --include='*.gd'` prints only `skills/skill_tag.gd`.

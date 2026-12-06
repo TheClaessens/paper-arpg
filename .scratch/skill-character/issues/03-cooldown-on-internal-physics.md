@@ -8,7 +8,7 @@
 
 **Blocked by:** 02 (the new tests' Skills need a Character to activate).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `skill.gd` has no `_physics_process`; its `_notification()` is the spec's.
 - [x] The two new tests pass; `tools/check.sh` passes.

@@ -1,6 +1,6 @@
 # Hit
 
-Status: ready-for-agent
+Status: done
 
 Tickets 01 to 05 are built on the recommended answers to the open rules, which the developer confirms when reading this step's PR. Ticket 06 is the developer's.
 

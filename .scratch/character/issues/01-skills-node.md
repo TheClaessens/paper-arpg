@@ -8,7 +8,7 @@
 
 **Blocked by:** None. The branch starts from step 5's (`game-scene`). The glossary's Stagger sentence takes open rule 1's recommended answer unless the developer says otherwise.
 
-**Status:** ready-for-agent
+**Status:** done
 
 The scene edits are made in text, in a worktree no editor has open, and checked with the spec's scene check before the commit. After the commit the developer reloads the project before saving anything in the editor.
 

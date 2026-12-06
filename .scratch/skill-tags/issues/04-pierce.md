@@ -4,7 +4,7 @@
 
 **Blocked by:** 03: Tag changes and the tag pass.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The Skill reads the Pierce behaviour from its Snapshot's tags.
 - [x] `modifier pierce on`: Fireball's Snapshot has the Pierce tag; Attack's doesn't.

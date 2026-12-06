@@ -4,7 +4,7 @@
 
 **Blocked by:** the developer's answers to open rules 1 to 4 in the spec.
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `skills/snapshot.gd` (`:10`, `:36`, `:46-48`, `:62`), `skills/tag_pass.gd` (a comment above `:33`), `tests/test_snapshot.gd` (the header at `:4-5`, and a new test after `:61`).
 

@@ -8,7 +8,7 @@
 
 **Blocked by:** 03 (C15 needs the content test, and the bullet goes into its section).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Fireball's number is named as settled, in the constant, the export, `numbers()` and the doc comments.
 - [x] A search for `Fireball.SPEED`, `&"Speed"` and Fireball's `speed` export comes back clean in code, tests and docs; only records of what was remain (`.scratch/combat/spec.md`, the reports, `.scratch/future-proofing-review/`).

@@ -15,7 +15,7 @@ This ticket changes where the ball lives and who lands its Hit, nothing about ho
 
 **Blocked by:** None. The branch starts from step 9's (`hit`). Open rule 2 takes its recommended answer unless the developer says otherwise.
 
-**Status:** ready-for-agent
+**Status:** done
 
 No scene changes: `projectile.tscn` and `fireball.tscn` stay as they are.
 
