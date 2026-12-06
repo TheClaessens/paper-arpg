@@ -112,7 +112,7 @@ Before committing, read `git diff` for scenes the editor reverted. Stage files b
 
 ## Assets
 
-Art comes from Kenney packs in `assets/kenney/<pack>/`, and the UI font, Fredoka, from `assets/fonts/fredoka/`. kenney.nl refuses scripted downloads, so ask the developer to download a new pack into that folder.
+Art comes from Kenney packs in `assets/kenney/<pack>/`, and the UI font, Fredoka, from `assets/fonts/fredoka/`. kenney.nl refuses scripted downloads, so ask the developer to download a new pack into that folder. A piece this project builds from a pack's model sits beside that model, named `paper-<name>.glb` so it can't be taken for Kenney's, and is ours to change: `paper-wall-half-corner.glb` in the mini-dungeon pack, built in Blender from `wall-half.glb` (`.scratch/wall-corners/spec.md`). Search for these by name, since searches leave `assets/` out.
 
 ## Levels and navigation
 

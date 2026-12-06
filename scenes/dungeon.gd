@@ -12,6 +12,7 @@ const CRACKED_FLOOR := 1
 const FULL_WALL := 2
 const HALF_WALL := 3
 const STAIRS := 4
+const CORNER_HALF_WALL := 5
 
 ## The Seed this Dungeon is laid out from. Set it before the Dungeon enters the tree.
 @export var seed := 0
@@ -47,11 +48,27 @@ func _set_tiles() -> void:
 	for cell in layout.floor_cells:
 		_tiles.set_cell_item(Vector3i(cell.x, 0, cell.y), CRACKED_FLOOR if layout.floor_cells[cell] else FLOOR)
 	for cell in layout.wall_cells:
-		_tiles.set_cell_item(Vector3i(cell.x, 0, cell.y), HALF_WALL if layout.wall_cells[cell] else FULL_WALL)
+		set_wall(_tiles, Vector3i(cell.x, 0, cell.y), layout.wall_cells[cell],
+				layout.wall_cells.has(cell + Vector2i(0, 1)), layout.wall_cells.has(cell + Vector2i(1, 0)))
 	# The stairs model climbs toward its own -z, which looking_at() turns toward the wall.
 	var climb := Basis.looking_at(Vector3(layout.stairs_toward.x, 0, layout.stairs_toward.y))
 	_tiles.set_cell_item(Vector3i(layout.stairs.x, 0, layout.stairs.y), STAIRS,
 			_tiles.get_orthogonal_index_from_basis(climb))
+
+
+## Sets one wall's tile (.scratch/dungeon/spec.md, rule 5). The camera sees a wall's south and east
+## faces, and the half wall's piece has bricks on its south face only: a half wall whose east face
+## alone is open turns a quarter turn, and one whose south and east faces are both open is a corner
+## half wall, with bricks on both. A face against another wall is hidden.
+static func set_wall(tiles: GridMap, cell: Vector3i, half: bool, walled_south: bool, walled_east: bool) -> void:
+	if not half:
+		tiles.set_cell_item(cell, FULL_WALL)
+	elif not walled_south and not walled_east:
+		tiles.set_cell_item(cell, CORNER_HALF_WALL)
+	elif walled_south and not walled_east:
+		tiles.set_cell_item(cell, HALF_WALL, tiles.get_orthogonal_index_from_basis(Basis(Vector3.UP, PI / 2)))
+	else:
+		tiles.set_cell_item(cell, HALF_WALL)
 
 
 ## Bakes the navmesh from the layout's floor, two triangles a cell (rule 17), not from the tiles.
