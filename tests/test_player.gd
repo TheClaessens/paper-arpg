@@ -14,11 +14,13 @@ func before_each() -> void:
 	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
 
 
-## The balls a Fireball threw live beside the player, not under it: free them, or they fly on into
-## the next test.
+## The balls a Fireball threw, and Teleport's animations, live beside the player, not under it: free
+## them, or they go on into the next test.
 func after_each() -> void:
 	for ball in find_children("*", "Projectile", false, false):
 		ball.free()
+	for animation in find_children("*", "TeleportAnimation", false, false):
+		animation.free()
 
 
 func test_tp_moves_the_player() -> void:
@@ -169,6 +171,16 @@ func test_teleport_starts_in_slot_2_and_goes_its_whole_range_along_facing() -> v
 	Console.execute("activate 2")
 	_elapse(0.0)
 	assert_almost_eq(player.global_position, Vector3(0.0, 0.0, 6.0), Vector3.ONE * 0.01, "open floor")
+
+
+func test_a_new_teleport_cuts_the_old_animation_off() -> void:
+	Console.execute("activate 2 1 0")
+	_elapse(0.0)
+	_elapse(1.0) # past the Cooldown, but not the animation: _process hasn't run
+	Console.execute("activate 2 1 0")
+	_elapse(0.0)
+	assert_almost_eq(player.global_position, Vector3(12.0, 0.0, 0.0), Vector3.ONE * 0.01, "teleported twice")
+	assert_eq(find_children("*", "TeleportAnimation", false, false).size(), 1)
 
 
 func test_activate_presses_a_slot_with_or_without_an_aim() -> void:

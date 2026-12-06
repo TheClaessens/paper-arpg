@@ -9,6 +9,9 @@ uniform float cut_edge_px = 5.0;
 uniform vec4 cut_edge_color : source_color = vec4(1.0);
 uniform bool flip = false;
 uniform bool flash = false; // a hit: the whole cut-out turns white
+// Paints the picture (not its Cut edge) one flat colour, as much as fill's alpha: a Kenney sprite in
+// cream, or Teleport's grey empty cut-out. The default leaves the picture as it is.
+uniform vec4 fill : source_color = vec4(0.0);
 
 float alpha_at(vec2 uv) {
 	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
@@ -28,7 +31,7 @@ void fragment() {
 		border = max(border, max(alpha_at(uv + dir * cut_edge_px), alpha_at(uv + dir * cut_edge_px * 0.5)));
 	}
 
-	ALBEDO = flash ? vec3(1.0) : mix(cut_edge_color.rgb, c.rgb, c.a);
+	ALBEDO = flash ? vec3(1.0) : mix(cut_edge_color.rgb, mix(c.rgb, fill.rgb, fill.a), c.a);
 	ALPHA = max(c.a, border);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }
