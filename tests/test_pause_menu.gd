@@ -251,3 +251,13 @@ func test_the_drawer_starts_with_the_empty_tile_and_checks_the_slots_skill() -> 
 	assert_eq(checked, [&"Attack"] as Array[StringName], "only the slot's own Skill")
 	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Paper")
 	assert_true((tiles[0] as Control).size >= Vector2.ONE * target, "a touch target across")
+
+
+func test_the_menu_shows_the_seed_it_is_handed_and_hides_it_for_none() -> void:
+	var seed_line: Label = menu.get_node("%Seed")
+	menu.show_seed(123456)
+	menu.open()
+	assert_true(seed_line.is_visible_in_tree(), "shown under the buttons")
+	assert_eq(seed_line.text, "Seed 123456")
+	menu.hide_seed()
+	assert_false(seed_line.is_visible_in_tree(), "hidden in a Level with no Seed")

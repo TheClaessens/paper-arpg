@@ -4,7 +4,8 @@ extends Control
 ## safe-area margin), Esc or Start pauses the game and shows the pause menu. Its "Skill bar" item opens
 ## the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile there puts
 ## that Skill in the slot, or empties it. The corner button then reads Back. Back, Esc, Start
-## and the controller's B step out one level: the drawer, then the view, then the menu.
+## and the controller's B step out one level: the drawer, then the view, then the menu. Under its
+## buttons the menu shows the Level's Seed, which the game scene hands it (see show_seed()).
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
@@ -29,6 +30,7 @@ var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 @onready var _strip: Control = %Strip
 @onready var _title: Label = %Title
 @onready var _hint: Label = %Hint
+@onready var _seed: Label = %Seed
 @onready var _drawer: Control = %Drawer
 @onready var _drawer_title: Label = %DrawerTitle
 @onready var _tiles: GridContainer = %Tiles
@@ -65,6 +67,17 @@ func close() -> void:
 		return
 	get_tree().paused = false
 	_show(View.PLAY)
+
+
+## Shows `seed` under the menu's buttons: the Seed of the Level the game is in.
+func show_seed(seed: int) -> void:
+	_seed.text = "Seed %d" % seed
+	_seed.show()
+
+
+## Hides the Seed line, for a Level that has no Seed.
+func hide_seed() -> void:
+	_seed.hide()
 
 
 ## Steps out one level: the drawer, then the Skill bar view, then the pause menu.

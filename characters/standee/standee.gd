@@ -35,6 +35,7 @@ var _squash_amount := 0.0
 var _squash_elapsed := SQUASH_TIME # done
 var _sink := 0.0 # how far through sink(): 0 standing, 1 below the ground
 var _card_height := 0.0
+var _sink_tween: Tween # the sink under way or done, until stand_up()
 
 @onready var _card: Node3D = $Card
 @onready var _sprite: MeshInstance3D = $Card/Sprite
@@ -93,11 +94,22 @@ func squash(amount: float) -> void:
 ## little side to side, while the Blob shadow shrinks and fades. Emits `sunk` at the end. A tween
 ## on the game's time, so a hitstop holds it still and the Hit's flash and squash show first.
 func sink() -> void:
-	var tween := create_tween().set_parallel()
-	tween.tween_property(self, ^"_sink", 1.0, SINK_TIME)
-	tween.tween_property(_blob_shadow, ^"scale", Vector3.ONE * 0.6, SINK_TIME)
-	tween.tween_property(_blob_shadow, ^"transparency", 1.0, SINK_TIME)
-	tween.finished.connect(sunk.emit)
+	_sink_tween = create_tween().set_parallel()
+	_sink_tween.tween_property(self, ^"_sink", 1.0, SINK_TIME)
+	_sink_tween.tween_property(_blob_shadow, ^"scale", Vector3.ONE * 0.6, SINK_TIME)
+	_sink_tween.tween_property(_blob_shadow, ^"transparency", 1.0, SINK_TIME)
+	_sink_tween.finished.connect(sunk.emit)
+
+
+## Calls off sink(), even one under way, and stands the card back up at once, its Blob shadow
+## whole. No `sunk` follows.
+func stand_up() -> void:
+	if _sink_tween:
+		_sink_tween.kill()
+		_sink_tween = null
+	_sink = 0.0
+	_blob_shadow.scale = Vector3.ONE
+	_blob_shadow.transparency = 0.0
 
 
 func _process(delta: float) -> void:

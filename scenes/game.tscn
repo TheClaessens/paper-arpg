@@ -5,9 +5,13 @@
 [ext_resource type="PackedScene" path="res://ui/touch_stick.tscn" id="16_touch_stick"]
 [ext_resource type="PackedScene" path="res://ui/skill_bar_hud.tscn" id="17_skill_bar_hud"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="20_pause_menu"]
-[ext_resource type="PackedScene" uid="uid://dju5kanhrsbts" path="res://scenes/sandbox.tscn" id="21_sandbox"]
+[ext_resource type="Script" uid="uid://cdbiriweush5" path="res://scenes/game.gd" id="22_game"]
 
-[node name="Game" type="Node" unique_id=46949006]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu")]
+script = ExtResource("22_game")
+world = NodePath("PixelatedView/SubViewport/World")
+player = NodePath("PixelatedView/SubViewport/World/Player")
+pause_menu = NodePath("HUD/PauseMenu")
 
 [node name="PixelatedView" type="SubViewportContainer" parent="." unique_id=1689867640]
 anchors_preset = 15
@@ -29,8 +33,6 @@ render_target_update_mode = 4
 transform = Transform3D(0.70710677, -0.4055798, 0.579228, 0, 0.81915206, 0.57357645, -0.70710677, -0.4055798, 0.579228, 11.584559, 11.471529, 11.584559)
 projection = 1
 size = 6.0
-
-[node name="Sandbox" parent="PixelatedView/SubViewport/World" unique_id=824749666 instance=ExtResource("21_sandbox")]
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1555595663]
 

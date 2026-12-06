@@ -5,6 +5,8 @@ extends Character
 ## slots of its Skill bar the player presses. It activates one of its Skills (see Character) when
 ## its Skill bar asks: aimed at the mouse cursor, along the right stick while it is pushed, or
 ## else auto-aimed (see _aim_for()).
+## At 0 Health it dies as every Character does (see Character._die()), and its Controls, Skills
+## and Skill bar stop, but it stays: restoring its Health ends its death (see _restore()).
 
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
@@ -48,6 +50,7 @@ func _enter_tree() -> void:
 	Console.register(&"activate", _cmd_activate, "activate <1-5> [<x> <z>]: press a Skill slot, auto-aimed or aimed at an offset on the ground.")
 	Console.register(&"damage", _cmd_damage, "damage <amount>: take Damage off the player's Health.")
 	Console.register(&"heal", _cmd_heal, "heal <amount>: heal the player's Health.")
+	Console.register(&"immortal", _cmd_immortal, "immortal: toggle keeping the player's Health at 1 or above.")
 	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them and why each applies to each Skill.")
 
 
@@ -92,6 +95,31 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	skill_activated.emit(slot)
 
 
+## Dies as every Character does, stops its Controls, Skills and Skill bar, and hides what follows
+## its Facing and the mouse cursor.
+func _die() -> void:
+	super()
+	_stop(true)
+	_facing_arrow.hide()
+	_hover_ring.hide()
+	_aim_marker.hide()
+
+
+## Restored as every Character is: its Controls, Skills and Skill bar start again, and it shows
+## its Facing.
+func _restore() -> void:
+	super()
+	_stop(false)
+	_facing_arrow.show()
+
+
+## Stops its Controls (no input), its Skills (their Cooldowns hold) and its Skill bar (it drops
+## and refuses presses and holds), or starts them again.
+func _stop(stopped: bool) -> void:
+	for node: Node in [_controls, $Skills, skill_bar]:
+		node.process_mode = PROCESS_MODE_DISABLED if stopped else PROCESS_MODE_INHERIT
+
+
 ## The aim on the ground for a thumb `drag` on screen, as `skill`'s Aim mode makes it (see
 ## AimMode.aim_from_drag()).
 func aim_from_drag(skill: Skill, drag: Vector2, full_drag: float) -> Vector3:
@@ -99,8 +127,11 @@ func aim_from_drag(skill: Skill, drag: Vector2, full_drag: float) -> Vector3:
 	return skill.aim_mode.aim_from_drag(drag, axes[0], axes[1], _range_of(skill), full_drag)
 
 
-## Shows where `skill` would go if activated now with `aim`, greyed out while `cancelling`.
+## Shows where `skill` would go if activated now with `aim`, greyed out while `cancelling`. A dead
+## player shows none.
 func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
+	if health.is_dead():
+		return
 	_aim_marker.show_aim(skill, aim, _range_of(skill), cancelling)
 
 
@@ -206,6 +237,13 @@ func _change_health(args: PackedStringArray, command: String, change: Callable) 
 		return "Usage: %s <amount>" % command
 	change.call(args[0].to_float())
 	return "Health %d" % roundi(health.current)
+
+
+func _cmd_immortal(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		return "Usage: immortal"
+	health.immortal = not health.immortal
+	return "immortal %s" % ("on" if health.immortal else "off")
 
 
 func _cmd_modifier(args: PackedStringArray) -> String:

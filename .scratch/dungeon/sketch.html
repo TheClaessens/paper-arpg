@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dungeon layout sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a workshop sketch to react to, calm and exact.
+   IDEA: the graph-paper map a dungeon master draws before a session.
+   PICTURE: the Dungeon itself, top-down on its 1 m grid, large.
+   COLOUR and TYPE: dark stone map, sand floor, gold Exit, red Packs, blue Entrance; Rubik.
+   LAYOUT: map wide on the left, Seed controls and pause-menu mock beside it, seed strip below. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e3dc,#151311);--ink:light-dark(#1d1b19,#ece7df);--mute:light-dark(#5f5a53,#a39d94);--card:light-dark(#f6f3ee,#211e1b);--line:light-dark(#cfc8bd,#36312c);
+--map:#211d1a;--floor:#c8b291;--crack:#b09977;--wall:#55514c;--half:#8d877e;--exit:#e8a92c;--foe:#e0452f;--in:#4fa6d8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1280px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fig{position:relative;background:var(--map);border-radius:10px;aspect-ratio:4/3;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.side{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:17px;margin:0 0 10px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+input{width:9em}
+button{cursor:pointer;font-weight:500}
+button.go{background:var(--exit);border-color:var(--exit);color:#1d1b19}
+:focus-visible{outline:3px solid var(--in);outline-offset:2px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.key{display:grid;gap:6px;font-size:14px;margin:0;padding:0;list-style:none}
+.key li{display:flex;gap:10px;align-items:center}
+.sw{width:18px;height:18px;border-radius:3px;flex:none}
+.pause{background:#2b2622;color:#f1ebe1;border-radius:12px;padding:0 0 14px;text-align:center;max-width:240px;margin:auto;box-shadow:0 8px 24px #0006}
+.pause .ban{background:#8a3b2a;border-radius:12px 12px 0 0;padding:10px;font-weight:600;font-size:18px}
+.pause .b{display:block;margin:12px 16px 0;background:#4a423b;border-radius:8px;padding:10px;font-weight:500}
+.pause .seed{margin-top:14px;font-size:13px;color:#c9bfb1;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:20px}
+.thumb{background:var(--map);border:2px solid transparent;border-radius:8px;padding:0;aspect-ratio:4/3;position:relative;overflow:hidden;min-height:0}
+.thumb:hover,.thumb:focus-visible{border-color:var(--exit)}
+.thumb svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 22px)}
+.thumb span{position:absolute;bottom:2px;left:0;right:0;font-size:12px;color:#c9bfb1}
+.rules{columns:2 300px;gap:32px;margin:0;padding-left:20px;font-size:15px}
+.rules li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:860px){.top{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.fig svg{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Dungeon layout sketch</h1>
+  <p class="lede">Type a Seed or reroll, and react to the layouts before the spec is written. The page follows the rules settled in grilling, listed at the bottom.</p>
+  <div class="top">
+    <div class="fig" id="map" role="img" aria-label="Top-down map of the Dungeon"></div>
+    <div class="side">
+      <div class="card">
+        <h2>Seed</h2>
+        <form class="row" id="f">
+          <input id="seed" type="number" inputmode="numeric" min="0" aria-label="Seed">
+          <button type="submit">Lay out</button>
+          <button type="button" class="go" id="reroll">Reroll</button>
+        </form>
+        <p class="note">Left and right arrow keys step through Seeds.</p>
+        <dl id="stats"></dl>
+      </div>
+      <div class="card">
+        <h2>Key</h2>
+        <ul class="key">
+          <li><span class="sw" style="background:var(--wall)"></span>Full wall</li>
+          <li><span class="sw" style="background:var(--half)"></span>Half wall, on the camera's side</li>
+          <li><span class="sw" style="background:var(--floor)"></span>Floor, with cracked floor mixed in</li>
+          <li><span class="sw" style="background:var(--exit)"></span>Exit: the stairs</li>
+          <li><span class="sw" style="border:2px solid var(--in)"></span>Entrance, and 6 m with no Enemy</li>
+          <li><span class="sw" style="background:var(--foe);border-radius:50%"></span>Enemy; a faint ring marks its Pack</li>
+        </ul>
+        <p class="note">Camera looks from the bottom right. The dotted line is the main path.</p>
+      </div>
+      <div class="card">
+        <h2>Pause menu</h2>
+        <div class="pause" aria-label="Pause menu mock-up">
+          <div class="ban">Paused</div>
+          <span class="b">Skill bar</span>
+          <span class="b">Resume</span>
+          <div class="seed" id="pseed"></div>
+        </div>
+        <p class="note">The Seed sits under the buttons as plain text. In the game, the console's <code>dungeon &lt;seed&gt;</code> rebuilds it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip" aria-label="The next six Seeds"></div>
+  <p class="note">The game's random numbers differ from this page's: a Seed here lays out a different Dungeon in the game.</p>
+</main>
+<section class="band">
+  <h2 style="font-size:22px;margin:0 0 12px">What the sketch follows</h2>
+  <ol class="rules">
+    <li>A main path of 4–7 rooms from the Entrance room to the Exit room, plus 2–5 side rooms. A side room joins any room but the Exit room, so a branch can run several rooms deep. No loops.</li>
+    <li>Rooms are 5–9 cells a side and at least 2 cells apart.</li>
+    <li>Corridors are straight, 2 cells wide and 2–6 cells long.</li>
+    <li>Walls fill the cells around the floor. A wall south or east of a floor, on the camera's side, is a half wall; every other wall is full.</li>
+    <li>About 1 floor cell in 8 is cracked floor.</li>
+    <li>The Entrance is the Entrance room's centre. The Exit is the stairs, in the Exit room's cell farthest from where its corridor comes in.</li>
+    <li>Every room but the Entrance room gets 0–2 Packs of 3–6 zombies; the Exit room always gets one. Corridors get none.</li>
+    <li>No Enemy starts within 6 m (Aggro radius) of the Entrance.</li>
+  </ol>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const near=(a,b,m)=>b.x-(a.x+a.w)<m&&a.x-(b.x+b.w)<m&&b.z-(a.z+a.h)<m&&a.z-(b.z+b.h)<m;
+
+function layOut(seed){
+  const r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  for(;;){
+    const mainN=ri(4,7),n=mainN+ri(2,5),rooms=[{x:0,z:0,w:ri(5,9),h:ri(5,9),parent:-1}],cors=[];
+    const attach=pi=>{
+      const p=rooms[pi];
+      for(let t=0;t<60;t++){
+        const d=ri(0,3),w=ri(5,9),h=ri(5,9),len=ri(2,6);let x,z,c;
+        if(d%2==0){
+          z=ri(p.z-h+2,p.z+p.h-2);x=d==0?p.x+p.w+len:p.x-len-w;
+          const cz=ri(Math.max(p.z,z),Math.min(p.z+p.h,z+h)-2);
+          c={x:d==0?p.x+p.w:x+w,z:cz,w:len,h:2};
+        }else{
+          x=ri(p.x-w+2,p.x+p.w-2);z=d==1?p.z+p.h+len:p.z-len-h;
+          const cx=ri(Math.max(p.x,x),Math.min(p.x+p.w,x+w)-2);
+          c={x:cx,z:d==1?p.z+p.h:z+h,w:2,h:len};
+        }
+        const room={x,z,w,h,parent:pi,cor:c};
+        if(rooms.some(o=>near(room,o,2))||cors.some(o=>near(room,o,1)))continue;
+        if(rooms.some((o,i)=>i!=pi&&near(c,o,1))||cors.some(o=>near(c,o,1)))continue;
+        rooms.push(room);cors.push(c);return true;
+      }
+      return false;
+    };
+    let ok=true;
+    for(let i=1;i<mainN&&ok;i++)ok=attach(i-1);
+    if(!ok)continue; // the whole layout starts over, still from the same Seed's numbers
+    for(let i=mainN;i<n;i++){const c=rooms.map((_,j)=>j).filter(j=>j!=mainN-1);attach(c[ri(0,c.length-1)])}
+    return build(r,ri,rooms,cors,mainN);
+  }
+}
+
+function build(r,ri,rooms,cors,mainN){
+  const cells=new Map(),k=(x,z)=>x+','+z;
+  for(const a of[...rooms,...cors])for(let x=a.x;x<a.x+a.w;x++)for(let z=a.z;z<a.z+a.h;z++)cells.set(k(x,z),r()<1/8?'d':'f');
+  const floor=(x,z)=>{const c=cells.get(k(x,z));return c=='f'||c=='d'};
+  for(const key of[...cells.keys()]){
+    const[x,z]=key.split(',').map(Number);
+    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+      const wx=x+dx,wz=z+dz;
+      if(cells.has(k(wx,wz)))continue;
+      cells.set(k(wx,wz),'W');
+    }
+  }
+  // a wall south or east of a floor stands between it and the camera
+  for(const[key,v]of cells){if(v!='W')continue;const[x,z]=key.split(',').map(Number);
+    if(floor(x-1,z)||floor(x,z-1)||floor(x-1,z-1))cells.set(key,'H');}
+  const ent=rooms[0],e={x:ent.x+ent.w/2,z:ent.z+ent.h/2};
+  const ex=rooms[mainN-1],cc={x:ex.cor.x+ex.cor.w/2,z:ex.cor.z+ex.cor.h/2};
+  let stairs=null,best=-1;
+  for(let x=ex.x;x<ex.x+ex.w;x++)for(let z=ex.z;z<ex.z+ex.h;z++){const d=Math.hypot(x+.5-cc.x,z+.5-cc.z);if(d>best){best=d;stairs={x,z}}}
+  cells.set(k(stairs.x,stairs.z),'S');
+  const packs=[];
+  rooms.forEach((rm,i)=>{
+    if(i==0)return;
+    let count=ri(0,2);if(i==mainN-1)count=Math.max(1,count);
+    for(let p=0;p<count;p++)for(let t=0;t<20;t++){
+      const c={x:rm.x+1.5+r()*(rm.w-3),z:rm.z+1.5+r()*(rm.h-3)};
+      if(Math.hypot(c.x-e.x,c.z-e.z)<6+1.5)continue;
+      if(packs.some(o=>Math.hypot(o.c.x-c.x,o.c.z-c.z)<3))continue;
+      const size=ri(3,6),foes=[];
+      for(let f=0;f<size;f++){const a=r()*Math.PI*2,d=.4+r()*1.1;
+        foes.push({x:Math.min(rm.x+rm.w-.4,Math.max(rm.x+.4,c.x+Math.cos(a)*d)),z:Math.min(rm.z+rm.h-.4,Math.max(rm.z+.4,c.z+Math.sin(a)*d))});}
+      packs.push({c,foes});break;
+    }
+  });
+  return{cells,rooms,mainN,e,stairs,packs};
+}
+
+function svg(d,detail){
+  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
+  for(const key of d.cells.keys()){const[x,z]=key.split(',').map(Number);x0=Math.min(x0,x);z0=Math.min(z0,z);x1=Math.max(x1,x+1);z1=Math.max(z1,z+1)}
+  const pad=1,col={f:'var(--floor)',d:'var(--crack)',W:'var(--wall)',H:'var(--half)',S:'var(--exit)'};
+  let s=`<svg viewBox="${x0-pad} ${z0-pad} ${x1-x0+pad*2} ${z1-z0+pad*2}" preserveAspectRatio="xMidYMid meet">`;
+  for(const[key,v]of d.cells){const[x,z]=key.split(',').map(Number);s+=`<rect x="${x}" y="${z}" width="1.02" height="1.02" fill="${col[v]}"/>`;
+    if(detail&&v=='S')for(let i=1;i<4;i++)s+=`<line x1="${x+.12}" x2="${x+.88}" y1="${z+i/4}" y2="${z+i/4}" stroke="#7a5310" stroke-width=".06"/>`;
+    if(detail&&v=='H')s+=`<rect x="${x}" y="${z}" width="1.02" height=".18" fill="#aaa398"/>`;}
+  if(detail){
+    const path=[];for(let i=d.mainN-1;i>=0;i=d.rooms[i].parent)path.unshift(d.rooms[i]);
+    s+=`<polyline points="${path.map(r=>`${r.x+r.w/2},${r.z+r.h/2}`).join(' ')}" fill="none" stroke="#211d1a" stroke-opacity=".45" stroke-width=".14" stroke-dasharray=".25 .3"/>`;
+    s+=`<circle cx="${d.e.x}" cy="${d.e.z}" r="6" fill="none" stroke="var(--in)" stroke-width=".08" stroke-dasharray=".4 .3"/>`;
+  }
+  s+=`<circle cx="${d.e.x}" cy="${d.e.z}" r="${detail?.45:.9}" fill="none" stroke="var(--in)" stroke-width="${detail?.16:.5}"/>`;
+  for(const p of d.packs){
+    if(detail)s+=`<circle cx="${p.c.x}" cy="${p.c.z}" r="1.9" fill="var(--foe)" fill-opacity=".12"/>`;
+    for(const f of p.foes)s+=`<circle cx="${f.x}" cy="${f.z}" r="${detail?.3:.45}" fill="var(--foe)" stroke="#2a0d08" stroke-width="${detail?.05:0}"/>`;
+  }
+  return s+'</svg>';
+}
+
+function show(seed){
+  seed=Math.max(0,Math.floor(Number(seed)||0));
+  $('seed').value=seed;
+  const d=layOut(seed),enemies=d.packs.reduce((n,p)=>n+p.foes.length,0);
+  $('map').innerHTML=svg(d,true);
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const k of d.cells.keys()){const[x,z]=k.split(',').map(Number);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
+  const st=[['Rooms',`${d.rooms.length} (${d.mainN} on the main path)`],['Packs',d.packs.length],['Enemies',enemies],['Size',`${x1-x0+1} × ${z1-z0+1} m`]];
+  $('stats').innerHTML=st.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('pseed').textContent='Seed '+seed;
+  $('strip').innerHTML=[1,2,3,4,5,6].map(i=>`<button class="thumb" data-s="${seed+i}" aria-label="Lay out Seed ${seed+i}">${svg(layOut(seed+i),false)}<span>${seed+i}</span></button>`).join('');
+  try{localStorage.setItem('dungeonSeed',seed)}catch(e){}
+}
+
+$('f').addEventListener('submit',e=>{e.preventDefault();show($('seed').value)});
+$('reroll').addEventListener('click',()=>show(Math.floor(Math.random()*100000)));
+$('strip').addEventListener('click',e=>{const b=e.target.closest('.thumb');if(b)show(b.dataset.s)});
+document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;
+  if(e.key=='ArrowRight')show(Number($('seed').value)+1);if(e.key=='ArrowLeft')show(Number($('seed').value)-1)});
+let start=48213;try{start=Number(localStorage.getItem('dungeonSeed'))||start}catch(e){}
+show(start);
+}
+</script>
+</body>
+</html>
