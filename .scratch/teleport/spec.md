@@ -13,6 +13,7 @@ README step 1, "Blink/Teleport Abilities". The first movement Skill, used to tes
    - If the end of the line falls inside something that blocks walking (a wall, a half wall or a prop: the `world` physics layer), measure that obstacle along the line, from where the line enters it to where it leaves. If the end is short of the middle, land just before it. At the middle or beyond, land just past it.
    - If the side past the middle isn't floor the player could walk on (the Dungeon's edge, or another wall straight behind), land before the obstacle instead. "Floor the player could walk on" means on the navmesh.
    - Enemies don't stop the line. If the Landing spot would overlap an Enemy's body, land at the nearest free spot short of it, back along the line.
+   - If the end of the line is off the floor (the void past the Dungeon's edge, with or without a wall in between), the spot backs along the line to the floor's edge. The playtest of 2026-12-06 found a teleport over a wall into the void left the player outside the Level.
    - Rooms that aren't Explored can be teleported into. Cells become Explored as usual once the player is there.
    - Later movement Skills share this rule, so it lives in one place both can call (see "Code").
 5. **Everything else carries through unchanged.** The player's walking velocity stays as it was. The camera stays locked to the player, so it snaps along with them. Aggroed Enemies re-path to the new position, and Aggro works as it always does.
@@ -25,10 +26,10 @@ Decoration only. It starts the moment the player is already on the Landing spot,
 
 | Part | Where | When | What |
 |---|---|---|---|
-| Pop-up | Landing spot | 0–210 ms | The Standee flips up from flat on the floor, hinged at its feet, to standing. It stays rigid, with no stretch or squash. |
-| Ring | Landing spot | 0–350 ms | Kenney `circle_03`, flat on the floor, grows out from the feet and fades. |
-| Scraps | Landing spot | 0–350 ms | Three small pieces of Kenney `dirt_02` kick out from the feet and fall. |
-| Empty cut-out | Start spot | 0–190 ms | A copy of the player's cut-out, greyed and quieter than the landing, tips over flat and is gone. |
+| Pop-up | Landing spot | 0–120 ms | The Standee flips up from flat on the floor, hinged at its feet, to standing. It stays rigid, with no stretch or squash. |
+| Ring | Landing spot | 0–200 ms | Kenney `circle_03`, flat on the floor, grows out from the feet and fades. |
+| Scraps | Landing spot | 0–200 ms | Three small pieces of Kenney `dirt_02` kick out from the feet and fall. |
+| Empty cut-out | Start spot | 0–300 ms | A copy of the player's cut-out, greyed and quieter than the landing, tips over flat and is gone. It lasts longer than the rest so it can be seen (playtest, 2026-12-06). |
 
 - **Drawn like paper.** Every Kenney sprite is cut with alpha scissor (hard edges, no glow, no additive blend), in one flat warm cream (the aim marker's colour), with a white Cut edge about half as thick as the Standee's. Reuse `standee.gdshader`'s `tex`, `pad_px` and `cut_edge_px` uniforms for this rather than writing a new shader.
 - **Numbers in the editor.** Sizes, colour, Cut edge width and the durations are exported numbers, tuned in the editor.

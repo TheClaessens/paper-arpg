@@ -23,7 +23,8 @@ const ENEMIES := 1 << 2
 ## The Landing spot for a line from `from` to `to`, on the ground at `from`'s height, read from
 ## `world`'s physics space and navigation map. If `to` falls inside an obstacle, it is measured
 ## along the line: an end short of its middle lands before it, an end at or past the middle lands
-## past it, unless there is no floor past it. Then the spot backs off any Enemy it would overlap.
+## past it, unless there is no floor past it. A spot off the floor backs along the line to the
+## floor's edge. Then the spot backs off any Enemy it would overlap.
 static func find(from: Vector3, to: Vector3, world: World3D) -> Vector3:
 	var space := world.direct_space_state
 	var direction := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
@@ -39,6 +40,10 @@ static func find(from: Vector3, to: Vector3, world: World3D) -> Vector3:
 		var past := leaves + direction * CLEARANCE
 		var past_middle := spot.distance_to(enters) >= spot.distance_to(leaves)
 		spot = past if past_middle and _on_floor(world, past) and not _in_obstacle(space, past) else before
+	# Off the floor (the void past the Dungeon's edge): back along the line, through any wall, to
+	# the floor's edge. The navmesh already keeps its edge a body's width from walls.
+	while not _on_floor(world, spot) and (spot - from).dot(direction) > 0.0:
+		spot -= direction * STEP
 	while _overlaps_enemy(space, spot) and (spot - from).dot(direction) > 0.0:
 		spot -= direction * STEP
 		while _in_obstacle(space, spot) and (spot - from).dot(direction) > 0.0: # back through it

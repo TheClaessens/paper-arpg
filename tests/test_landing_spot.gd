@@ -72,6 +72,17 @@ func test_past_a_walls_middle_with_no_floor_beyond_lands_before_the_wall() -> vo
 	assert_almost_eq(await _find(), Vector3(5.0 - LandingSpot.CLEARANCE, 0, 0), Vector3.ONE * NEAR)
 
 
+func test_an_end_in_the_void_past_a_wall_lands_on_the_floor_before_the_wall() -> void:
+	await _floor(4.0 - LandingSpot.CLEARANCE) # the Dungeon's edge: a wall, then nothing
+	_wall(4.0, 4.5)
+	assert_almost_eq(await _find(), Vector3(4.0 - LandingSpot.CLEARANCE, 0, 0), Vector3.ONE * NEAR)
+
+
+func test_an_end_in_the_void_lands_where_the_floor_ends() -> void:
+	await _floor(3.0)
+	assert_almost_eq(await _find(), Vector3(3.0, 0, 0), Vector3.ONE * NEAR)
+
+
 func test_an_end_overlapping_an_enemy_lands_at_the_nearest_free_spot_short_of_it() -> void:
 	await _floor(10.0)
 	var enemy := CapsuleShape3D.new() # the Enemy base's body

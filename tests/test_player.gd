@@ -165,16 +165,46 @@ func _elapse(seconds: float) -> void:
 	player.skill_bar.advance()
 
 
+## Open floor 40 wide around the player: a navmesh, waited for until the navigation map has it. A
+## Landing spot is always on floor, so a teleport needs one under it. Free it with
+## _no_floor(): the map keeps it until its next sync, and Enemies in later tests would walk on it.
+func _open_floor() -> NavigationRegion3D:
+	var navmesh := NavigationMesh.new()
+	navmesh.vertices = PackedVector3Array([Vector3(-20, 0, -20), Vector3(20, 0, -20),
+			Vector3(20, 0, 20), Vector3(-20, 0, 20)])
+	navmesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = navmesh
+	add_child(region)
+	while not _has_floor_at(Vector3(15, 0, 15)):
+		await wait_physics_frames(1)
+	return region
+
+
+func _no_floor(region: NavigationRegion3D) -> void:
+	region.free()
+	while _has_floor_at(Vector3(15, 0, 15)):
+		await wait_physics_frames(1)
+
+
+func _has_floor_at(spot: Vector3) -> bool:
+	var map := get_tree().root.world_3d.navigation_map
+	return NavigationServer3D.map_get_closest_point(map, spot).distance_to(spot) < 0.1
+
+
 func test_teleport_starts_in_slot_2_and_goes_its_whole_range_along_facing() -> void:
+	var floor := await _open_floor()
 	assert_eq(player.skill_bar.skill_in(1).title, "Teleport")
 	player.facing = Vector3.BACK
 	Console.execute("activate 2")
 	_elapse(0.0)
 	var reach := player.skill_bar.skill_in(1).range
 	assert_almost_eq(player.global_position, Vector3(0.0, 0.0, reach), Vector3.ONE * 0.01, "open floor")
+	await _no_floor(floor)
 
 
 func test_a_new_teleport_cuts_the_old_animation_off() -> void:
+	var floor := await _open_floor()
 	Console.execute("activate 2 1 0")
 	_elapse(0.0)
 	_elapse(1.0) # past the Cooldown, but not the animation: _process hasn't run
@@ -183,6 +213,7 @@ func test_a_new_teleport_cuts_the_old_animation_off() -> void:
 	var reach := player.skill_bar.skill_in(1).range
 	assert_almost_eq(player.global_position, Vector3(2.0 * reach, 0.0, 0.0), Vector3.ONE * 0.01, "teleported twice")
 	assert_eq(find_children("*", "TeleportAnimation", false, false).size(), 1)
+	await _no_floor(floor)
 
 
 func test_activate_presses_a_slot_with_or_without_an_aim() -> void:
