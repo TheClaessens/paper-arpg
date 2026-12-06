@@ -25,4 +25,4 @@ In order:
 
 ## Comments
 
-2026-12-06: closed. The PR is merged and the base this check compared against is gone; later steps were checked on `master` instead.
+2026-12-06: closed. The PR is merged and the base this check compared against is gone.

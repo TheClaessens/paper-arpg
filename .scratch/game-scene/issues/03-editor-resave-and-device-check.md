@@ -31,4 +31,4 @@ If ticket 02 went the editor route, skip step 3: the files are in the editor's f
 
 ## Comments
 
-2026-12-06: closed. The PR is merged and the base this check compared against is gone; later steps were checked on `master` instead.
+2026-12-06: closed. The PR is merged and the base this check compared against is gone, and the step changed nothing in play.
