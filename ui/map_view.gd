@@ -39,9 +39,7 @@ const SQUASH := 0.6
 ## How far inside the box an Enemy dot's centre is kept, in viewport units.
 @export var dot_inset := 7.0
 
-## The Dungeon's layout, or null to draw nothing.
-var layout: DungeonLayout
-## The Dungeon, whose living Enemies it draws, or null for none.
+## The Dungeon whose layout and living Enemies it draws, or null to draw nothing.
 var dungeon: Dungeon
 var player: Player
 var camera: Camera3D
@@ -78,21 +76,25 @@ func _fit_lines() -> void:
 
 
 func _process(_delta: float) -> void:
-	if layout and is_visible_in_tree():
+	if dungeon and is_visible_in_tree():
 		queue_redraw()
 
 
 ## Where a ground offset from the Character lands on the map, from its centre: along the camera's
 ## flattened right and back axes (as Controls.ground_axes() reads them), the back axis squashed.
 func to_map(offset: Vector3) -> Vector2:
+	var axes := ground_axes()
+	return Vector2(offset.dot(axes[0]), offset.dot(axes[1]) * SQUASH) * units_a_metre
+
+
+## The camera's right and back axes flattened onto the ground, as Controls.ground_axes() reads them.
+func ground_axes() -> Array[Vector3]:
 	var view := camera.global_basis
-	var right := Vector3(view.x.x, 0.0, view.x.z).normalized()
-	var back := Vector3(view.z.x, 0.0, view.z.z).normalized()
-	return Vector2(offset.dot(right), offset.dot(back) * SQUASH) * units_a_metre
+	return [Vector3(view.x.x, 0.0, view.x.z).normalized(), Vector3(view.z.x, 0.0, view.z.z).normalized()]
 
 
 func _draw() -> void:
-	if layout == null or player == null or camera == null:
+	if not _ready_to_draw():
 		return
 	_origin = Vector3(player.global_position.x, 0.0, player.global_position.z)
 	_fade(_floor, floor_fade, Rect2(), 1.0)
@@ -115,9 +117,9 @@ func _draw() -> void:
 # where it draws nothing; `strength` is how see-through it all is.
 func _fade(child: CanvasGroup, fade: Vector2, clear: Rect2, strength: float) -> void:
 	var material := child.material as ShaderMaterial
-	var view := camera.global_basis
-	var right := Vector2(view.x.x, view.x.z).normalized()
-	var back := Vector2(view.z.x, view.z.z).normalized()
+	var axes := ground_axes()
+	var right := Vector2(axes[0].x, axes[0].z)
+	var back := Vector2(axes[1].x, axes[1].z)
 	material.set_shader_parameter(&"centre", size / 2.0)
 	material.set_shader_parameter(&"radii", Vector2(1.0, SQUASH) * reach * units_a_metre)
 	material.set_shader_parameter(&"fade", fade)
@@ -139,9 +141,9 @@ func _fade(child: CanvasGroup, fade: Vector2, clear: Rect2, strength: float) -> 
 func exits() -> Array[Vector2i]:
 	var found: Dictionary[Vector2i, bool] = {}
 	for cell in explored:
-		if _is_ground(cell):
+		if dungeon.layout.is_ground(cell):
 			for side: Vector2i in DungeonLayout.SIDES:
-				if _is_ground(cell + side) and not explored.has(cell + side):
+				if dungeon.layout.is_ground(cell + side) and not explored.has(cell + side):
 					found[cell + side] = true
 	return found.keys()
 
@@ -150,7 +152,7 @@ func exits() -> Array[Vector2i]:
 ## `exit_fade` metres away (from the Explored edge, half a cell nearer than the exit's centre), the
 ## texture's linear filter keeping it smooth. Called by the map HUD when the Explored cells change.
 func build_fog() -> void:
-	if explored.is_empty() or layout == null:
+	if explored.is_empty() or dungeon == null:
 		return
 	var reach_cells := ceili(exit_fade) + 1
 	var low := Vector2i.MAX
@@ -173,12 +175,12 @@ func build_fog() -> void:
 
 # The floor: one joined piece, each cell's Ink shadow first.
 func _draw_floor() -> void:
-	if layout == null or player == null or camera == null:
+	if not _ready_to_draw():
 		return
 	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
 	var floors: Array[PackedVector2Array] = []
 	for cell in _cells():
-		if _is_ground(cell) and (not all_explored or strong.has(cell)):
+		if dungeon.layout.is_ground(cell) and (not all_explored or strong.has(cell)):
 			floors.append(PackedVector2Array([_at(cell.x, cell.y), _at(cell.x + 1, cell.y),
 					_at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]))
 	if all_explored:
@@ -196,16 +198,16 @@ func _draw_floor() -> void:
 # walls are Surface, the Minimap's the Cut edge; `weak` draws the ones at half strength, into the
 # group that is half see-through as a whole.
 func _draw_walls(target: Control, weak: bool) -> void:
-	if layout == null or player == null or camera == null:
+	if not _ready_to_draw():
 		return
 	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
 	var edge := float(get_theme_constant(&"cut_edge", &"Paper"))
 	var walls: Array[PackedVector2Array] = []
 	for cell in _cells():
-		if not _is_ground(cell) or (all_explored and strong.has(cell) == weak):
+		if not dungeon.layout.is_ground(cell) or (all_explored and strong.has(cell) == weak):
 			continue
 		for side: Vector2i in DungeonLayout.SIDES:
-			if layout.wall_cells.has(cell + side):
+			if dungeon.layout.wall_cells.has(cell + side):
 				var a := cell + Vector2i(maxi(side.x, 0), maxi(side.y, 0)) # the side's first corner
 				var along := Vector2i(absi(side.y), absi(side.x))
 				var from := _at(a.x, a.y)
@@ -250,10 +252,8 @@ func _draw_arrow(ink: Color, white: Color) -> void:
 	var shape := PackedVector2Array([forward * half, -forward * half + side * half * 0.8,
 			-forward * half * 0.4, -forward * half - side * half * 0.8])
 	var centre := size / 2.0
-	var outer := PackedVector2Array()
-	for point in shape:
-		outer.append(centre + point * (arrow_length + 4.0) / arrow_length)
-	draw_colored_polygon(outer, ink)
+	var edge := Geometry2D.offset_polygon(shape, 2.0, Geometry2D.JOIN_MITER)[0]
+	draw_colored_polygon(_moved(edge, centre), ink)
 	draw_colored_polygon(_moved(shape, centre), white)
 
 
@@ -279,5 +279,6 @@ func _cells() -> Array[Vector2i]:
 	return cells
 
 
-func _is_ground(cell: Vector2i) -> bool:
-	return layout.floor_cells.has(cell) or cell == layout.stairs
+# Whether there is a Dungeon, a player and a camera to draw from.
+func _ready_to_draw() -> bool:
+	return dungeon != null and player != null and camera != null

@@ -213,7 +213,7 @@ The small map of the **Dungeon** in the HUD's top-right corner, centred on the p
 _Avoid_: Radar, mini-map, map (alone)
 
 **Map overlay**:
-The large map of the **Dungeon** drawn over the game, centred on the player's **Character**, showing every **Explored** cell. Tab, the controller's Back button or the Map button turns it on and off, and play goes on beneath it. While it shows, the **Minimap** doesn't.
+The large map of the **Dungeon** drawn over the game, centred on the player's **Character**, showing every **Explored** cell. Tab, L3 or the Map button turns it on and off, and play goes on beneath it. While it shows, the **Minimap** doesn't.
 _Avoid_: Big map, full map, world map, overlay (alone)
 
 **Map reach**:

@@ -1,7 +1,8 @@
 class_name MapHud
 extends Control
-## The maps of a Dungeon (see GLOSSARY.md), for now the Minimap in the HUD's top-right corner. In
-## any other Level nothing shows. It keeps which cells are Explored: every floor and wall cell
+## The maps of a Dungeon (see GLOSSARY.md): the Minimap in the HUD's top-right corner, the Map
+## overlay and the Map button that turns the overlay on and off. In any other Level nothing
+## shows. It keeps which cells are Explored: every floor and wall cell
 ## within Map reach of the player's Character, checked each time the Character enters a new cell.
 
 ## How far from the Character cells become Explored, and the Minimap draws, in metres.
@@ -47,9 +48,7 @@ func _ready() -> void:
 func show_level(level: Node3D) -> void:
 	var dungeon := level as Dungeon
 	_layout = dungeon.layout if dungeon else null
-	_minimap.layout = _layout
 	_minimap.dungeon = dungeon
-	_overlay.layout = _layout
 	_overlay.dungeon = dungeon
 	_overlay.hide()
 	_minimap.show()
@@ -104,8 +103,7 @@ func _process(_delta: float) -> void:
 	for x in range(cell.x - span, cell.x + span + 1):
 		for z in range(cell.y - span, cell.y + span + 1):
 			var near := Vector2i(x, z)
-			var is_cell := _layout.floor_cells.has(near) or _layout.wall_cells.has(near) or near == _layout.stairs
-			if is_cell and Vector2(x + 0.5, z + 0.5).distance_to(at) <= reach:
+			if _layout.is_mapped(near) and Vector2(x + 0.5, z + 0.5).distance_to(at) <= reach:
 				explored[near] = true
 	_overlay.build_fog()
 

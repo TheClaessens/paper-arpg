@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://vdn8txqq25hw"]
 
 [ext_resource type="Script" path="res://ui/map_view.gd" id="1_view"]
 [ext_resource type="Shader" path="res://ui/map_fade.gdshader" id="2_fade"]

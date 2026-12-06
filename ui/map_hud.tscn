@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c88xt523k3xhi"]
 
 [ext_resource type="Script" path="res://ui/map_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/map_view.tscn" id="2_view"]
@@ -44,7 +44,6 @@ layout_mode = 0
 offset_right = 72.0
 offset_bottom = 72.0
 mouse_filter = 2
-tooltip_text = "Map"
 focus_mode = 0
 theme_type_variation = &"SystemButton"
 icon = ExtResource("3_icon")
