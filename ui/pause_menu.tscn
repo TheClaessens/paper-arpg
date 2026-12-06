@@ -104,10 +104,11 @@ layout_mode = 0
 [node name="Items" type="VBoxContainer" parent="Drawer"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Drawer/Items"]
+[node name="DrawerTitle" type="Label" parent="Drawer/Items"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Skills"
+text = "Main slot"
 
 [node name="Tiles" type="GridContainer" parent="Drawer/Items"]
 unique_name_in_owner = true

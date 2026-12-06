@@ -30,6 +30,7 @@ var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 @onready var _title: Label = %Title
 @onready var _hint: Label = %Hint
 @onready var _drawer: Control = %Drawer
+@onready var _drawer_title: Label = %DrawerTitle
 @onready var _tiles: GridContainer = %Tiles
 
 
@@ -132,23 +133,25 @@ func _on_slot_chosen(slot: int) -> void:
 func _open_drawer(slot: int) -> void:
 	_drawer_slot = slot
 	hud.ring(slot)
+	# Slot 2 to Slot 5 in fan order from the lowest up, as the Console's `bar` command numbers them.
+	_drawer_title.text = "Main slot" if slot == 0 else "Slot %d" % (slot + 1)
 	_hint.text = "Pick a Skill for this slot"
 	for old in _tiles.get_children():
 		_tiles.remove_child(old) # now, so the new tiles get the same names
 		old.queue_free()
 	var current := player.skill_bar.skill_in(slot)
-	_add_tile("Empty", null, current == null)
+	_add_tile(null, current == null)
 	for skill in player.skills:
-		_add_tile(skill.title, skill, current == skill)
+		_add_tile(skill, current == skill)
 	_drawer.show()
 
 
-func _add_tile(title: String, skill: Skill, current: bool) -> void:
+func _add_tile(skill: Skill, current: bool) -> void:
 	var tile: SkillTile = SkillTileScene.instantiate()
-	tile.name = title
-	tile.tooltip_text = title
+	tile.name = skill.title if skill else "Empty"
+	tile.tooltip_text = tile.name
 	_tiles.add_child(tile)
-	tile.show_skill(skill.icon if skill else null, current)
+	tile.show_skill(skill, current)
 	tile.pressed.connect(_choose.bind(skill))
 	if current:
 		tile.grab_focus(_by_pointer)

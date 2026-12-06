@@ -13,8 +13,16 @@ See `../spec.md` (requirements 6 to 9 "Skill tile", 11 "Skill drawer") and the G
 
 **Blocked by:** 05.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] No `CURRENT_TINT` or `hexagon_brown_dark` is left in `ui/`.
-- [ ] The new tests pass; every other test passes.
-- [ ] `tools/check.sh` passes.
+- [x] No `CURRENT_TINT` or `hexagon_brown_dark` is left in `ui/`.
+- [x] The new tests pass; every other test passes.
+- [x] `tools/check.sh` passes.
+
+## Comments
+
+- **The tile** is a flat Button that draws itself in `_draw()`: a pointy-topped hexagon as tall as the tile less its shadow, the white Cut edge, the face (surface, or surface dark for the Empty tile), the check badge on the top-right corner (an ink disc with a Cut edge and the Mobile Controls checkmark), and the focus outline while `has_focus(true)`. Godot redraws a control when its hidden focus is revealed, so the tile needs no signal for it. The icon and the name are still nodes (a TextureRect and a Label, under `Face`), so the name takes the Theme's caption type and trims a long name with an ellipsis. A press drops the face 4 onto its shadow, like every other piece.
+- **Size.** 96 by 112, so the hexagon is about 94 across; the old tile was 66 by 88.
+- **Theme additions.** `SkillTile` (a Button whose own focus style is empty, as the tile draws its own), `CaptionOnDark` (caption size in surface, for the Empty tile's word) and `Paper/styles/focus`, the focus style filed with the other tokens: asked for `Button`'s, a tile gets its own variation's empty one, so the tile reads the outline's widths and colours from `Paper`.
+- **The Empty tile's icon** is the Mobile Controls cross, in surface.
+- **Not caught by a test:** `_draw()` doesn't run headless, so the first version's missing focus style showed only in a screenshot. Checked by hand there, with a focused tile.

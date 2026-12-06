@@ -246,6 +246,8 @@ shadow_color = Color(0.1137, 0.1098, 0.1686, 1)
 shadow_size = 1
 shadow_offset = Vector2(0, 4)
 
+[sub_resource type="StyleBoxEmpty" id="none"]
+
 [resource]
 default_font = SubResource("medium")
 default_font_size = 22
@@ -303,6 +305,7 @@ Paper/font_sizes/caption = 18
 Paper/font_sizes/title = 40
 Paper/fonts/medium = SubResource("medium")
 Paper/fonts/semibold = SubResource("semibold")
+Paper/styles/focus = SubResource("focus")
 StripHint/base_type = &"Label"
 StripHint/colors/font_color = Color(0.949, 0.902, 0.7882, 1)
 StripHint/font_sizes/font_size = 18
@@ -348,3 +351,8 @@ SkillSlotRing/base_type = &"Panel"
 SkillSlotRing/styles/panel = SubResource("slot_ring")
 NameTag/base_type = &"PanelContainer"
 NameTag/styles/panel = SubResource("name_tag")
+CaptionOnDark/base_type = &"Label"
+CaptionOnDark/colors/font_color = Color(0.949, 0.902, 0.7882, 1)
+CaptionOnDark/font_sizes/font_size = 18
+SkillTile/base_type = &"Button"
+SkillTile/styles/focus = SubResource("none")

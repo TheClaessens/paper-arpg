@@ -218,3 +218,36 @@ func test_the_header_strip_shows_in_the_skill_bar_view_and_back_returns_to_the_m
 	assert_true(strip.visible)
 	_button("Corner").pressed.emit()
 	assert_not_null(_button("SkillBarItem"), "back on the pause menu")
+
+
+# The Skill drawer: titled with the slot it changes, the Empty tile first, the slot's own Skill
+# marked with the check badge.
+
+func _drawer_title() -> String:
+	return (menu.get_node("%DrawerTitle") as Label).text
+
+
+func test_the_drawer_is_titled_with_its_slot() -> void:
+	menu.open()
+	_button("SkillBarItem").pressed.emit()
+	_choose_slot(0)
+	assert_eq(_drawer_title(), "Main slot")
+	_choose_slot(1)
+	assert_eq(_drawer_title(), "Slot 2", "the lowest small slot")
+	_choose_slot(4)
+	assert_eq(_drawer_title(), "Slot 5")
+
+
+func test_the_drawer_starts_with_the_empty_tile_and_checks_the_slots_skill() -> void:
+	menu.open()
+	_button("SkillBarItem").pressed.emit()
+	_choose_slot(0) # holds the Attack
+	var tiles := (menu.get_node("%Tiles") as Node).get_children()
+	assert_eq(tiles[0].name, &"Empty", "the Empty tile first")
+	var checked: Array[StringName] = []
+	for tile: SkillTile in tiles:
+		if tile.current:
+			checked.append(tile.name)
+	assert_eq(checked, [&"Attack"] as Array[StringName], "only the slot's own Skill")
+	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Paper")
+	assert_true((tiles[0] as Control).size >= Vector2.ONE * target, "a touch target across")
