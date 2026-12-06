@@ -1,0 +1,23 @@
+# 09: The editor's resave, the checks on the phone, and the PR
+
+**What to build:** Nothing new. The developer lets the editor write the changed scenes in its own format once and commits that alone, checks the look on the iPhone, settles any value the Theme needs tuned, then reviews the branch and opens its PR. Results go under `## Comments` below.
+
+**Files:** the scenes under `ui/` and `autoloads/console/console.tscn` (the resave); `ui/theme/paper.tres` and `../spec.md` (only for a tuned value).
+
+**Blocked by:** 08.
+
+**Status:** ready-for-human
+
+In order:
+
+1. Take the branch where the editor opens it, then Project › Reload Current Project. If the editor asks about files newer on disk, choose Reload, never Resave. Keep Save Before Running off.
+2. Open and save each changed scene; commit them alone, as "Editor resave".
+3. Deploy to the iPhone (`tools/deploy_ios.sh`) and play: the four screens against the board's "Paper cut-out" frames.
+4. Try the four font sizes and the colours on the phone. Change any value in the Theme editor, and record each change in the spec's colour table or type requirement.
+5. `/code-review` on the branch, then the PR against `master`, merged with a merge commit.
+
+- [ ] The resave is one commit.
+- [ ] Played on the phone: Pause top left and the Console button top right, both clear of the notch; the Skill bar inside the margin; a cooldown counts whole seconds; the Health bar's lost chunk and blink.
+- [ ] With a controller: focus shows on the pause menu, the slots and the tiles. With touch: it never shows.
+- [ ] Every text is readable at arm's length, and any tuned value is in the spec.
+- [ ] `/code-review`'s findings are handled and the PR is open.

@@ -1,6 +1,6 @@
 # UI design system
 
-Status: needs-triage
+Status: ready-for-agent
 
 One look for every piece of UI in the game, kept in one Godot Theme so a new screen starts from it instead of styling itself. The look is **Paper cut-out**: every piece is drawn like a Standee, a flat fill with a thick white Cut edge and a hard shadow straight below it. It follows the Paraframe board "Paper ARPG UI" (https://paraframe.app/boards/01m93dr3h50rsw118qegj2agnd): the sheet "Design system · Paper cut-out" and the four "Paper cut-out" screens under today's captures. Each review note on that board says what was decided about it. Settled with the developer on 2026-12-05: Paper cut-out over a tidied Kenney Adventure, the Skill HUD spec's four choices stay (see Out of scope), and the nine points the first draft left open (folded in below).
 
