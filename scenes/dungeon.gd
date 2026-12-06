@@ -79,6 +79,16 @@ func _place_packs() -> void:
 			_packs.add_child(enemy)
 
 
+## Its living Enemies: a dead one is gone, though it is still sinking through the floor.
+func enemies() -> Array[Enemy]:
+	var living: Array[Enemy] = []
+	for child in _packs.get_children():
+		var enemy := child as Enemy
+		if enemy and not enemy.health.is_dead() and not enemy.is_queued_for_deletion():
+			living.append(enemy)
+	return living
+
+
 ## A point of the layout, in metres on the ground.
 static func _metres(point: Vector2) -> Vector3:
 	return Vector3(point.x, 0.0, point.y)

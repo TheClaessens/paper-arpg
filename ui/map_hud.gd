@@ -34,6 +34,7 @@ func show_level(level: Node3D) -> void:
 	var dungeon := level as Dungeon
 	_layout = dungeon.layout if dungeon else null
 	_minimap.layout = _layout
+	_minimap.dungeon = dungeon
 	explored.clear()
 	_cell = Vector2i.MAX
 	visible = _layout != null

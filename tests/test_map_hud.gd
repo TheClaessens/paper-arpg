@@ -85,6 +85,28 @@ func test_nothing_shows_in_the_sandbox() -> void:
 	assert_null((hud.get_node("Minimap") as MapView).layout)
 
 
+func test_the_minimap_shows_no_enemy_beyond_reach() -> void:
+	var dungeon := _enter_dungeon(7)
+	var view: MapView = hud.get_node("Minimap")
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	var shown := view.enemies_in_reach()
+	var all := dungeon.enemies()
+	for enemy in all:
+		var within := Vector2(enemy.global_position.x, enemy.global_position.z).distance_to(at) <= hud.reach
+		assert_eq(shown.has(enemy), within, "Enemy at %s" % enemy.global_position)
+	assert_gt(all.size(), shown.size(), "some Enemies are beyond reach")
+	assert_gt(shown.size(), 0, "some are in reach")
+
+
+func test_a_dead_enemy_is_gone_from_the_minimap() -> void:
+	var dungeon := _enter_dungeon(7)
+	var view: MapView = hud.get_node("Minimap")
+	var enemy := view.enemies_in_reach()[0]
+	enemy.health.damage(enemy.health.max_health)
+	assert_false(dungeon.enemies().has(enemy), "dying, still in the tree")
+	assert_false(view.enemies_in_reach().has(enemy))
+
+
 func test_the_minimap_box_sits_on_the_top_right_margin() -> void:
 	var view: Control = hud.get_node("Minimap")
 	var inside := SafeArea.within_margin(hud)

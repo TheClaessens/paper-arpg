@@ -16,8 +16,15 @@ const SQUASH := 0.6
 ## The arrow's length, in viewport units.
 @export var arrow_length := 14.0
 
+## An Enemy dot's width across, in viewport units, without its 2-unit Ink edge.
+@export var dot_width := 8.0
+## How far inside the box an Enemy dot's centre is kept, in viewport units.
+@export var dot_inset := 7.0
+
 ## The Dungeon's layout, or null to draw nothing.
 var layout: DungeonLayout
+## The Dungeon, whose living Enemies it draws, or null for none.
+var dungeon: Dungeon
 var player: Player
 var camera: Camera3D
 
@@ -70,7 +77,25 @@ func _draw() -> void:
 		draw_line(wall[0] + shadow, wall[1] + shadow, ink, edge)
 	for wall in walls:
 		draw_line(wall[0], wall[1], white, edge)
+	for enemy in enemies_in_reach():
+		var at := (size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
+				Vector2.ONE * dot_inset, size - Vector2.ONE * dot_inset)
+		draw_circle(at, dot_width / 2.0 + 2.0, ink)
+		draw_circle(at, dot_width / 2.0, get_theme_color(&"red", &"Paper"))
 	_draw_arrow(ink, white)
+
+
+## The living Enemies whose centre is within reach of the Character, in a straight line: the ones
+## it draws.
+func enemies_in_reach() -> Array[Enemy]:
+	var found: Array[Enemy] = []
+	if dungeon == null or player == null:
+		return found
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	for enemy in dungeon.enemies():
+		if Vector2(enemy.global_position.x, enemy.global_position.z).distance_to(at) <= reach:
+			found.append(enemy)
+	return found
 
 
 func _moved(points: PackedVector2Array, by: Vector2) -> PackedVector2Array:

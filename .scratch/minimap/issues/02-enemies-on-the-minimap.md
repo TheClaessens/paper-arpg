@@ -6,9 +6,9 @@ See `.scratch/minimap/spec.md`, rules 5 ("What"), 7 (an Enemy) and 11 (`enemies(
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `Dungeon.enemies()` gives its living Enemies.
-- [ ] A red dot, 8 across with an Ink edge, for each Enemy within Map reach, kept at least 7 inside the Minimap's box.
-- [ ] `tests/test_map_hud.gd`: the Minimap shows no Enemy beyond Map reach, and a dead Enemy is gone from it.
-- [ ] `tools/check.sh` passes.
+- [x] `Dungeon.enemies()` gives its living Enemies.
+- [x] A red dot, 8 across with an Ink edge, for each Enemy within Map reach, kept at least 7 inside the Minimap's box.
+- [x] `tests/test_map_hud.gd`: the Minimap shows no Enemy beyond Map reach, and a dead Enemy is gone from it.
+- [x] `tools/check.sh` passes.
