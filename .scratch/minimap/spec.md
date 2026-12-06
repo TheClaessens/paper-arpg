@@ -1,6 +1,6 @@
 # Minimap
 
-Status: needs-triage
+Status: done
 
 A **Minimap** in the HUD's top-right corner and a **Map overlay** that Tab, L3 or the Map button turns on and off (see GLOSSARY.md: Minimap, Map overlay, Map reach, Explored, Fog of war). Both draw the **Dungeon** simply: floor, walls, the player's **Character** as an arrow and **Enemies** as red dots, the way popular action RPGs do. It follows the Paraframe board "Paper ARPG UI" (https://paraframe.app/boards/01m93dr3h50rsw118qegj2agnd): the frames "Minimap · Corner" and "Minimap · Overlay". Workshopped with the developer on 2026-12-06: the "no panel" Minimap, where the Dungeon's own shape is the cut-out piece, over a framed panel or a paper sheet; solid walls and a faded Fog of war; no door markers until there are doors.
 
