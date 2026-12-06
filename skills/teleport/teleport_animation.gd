@@ -35,8 +35,7 @@ var _empty_cut_out: MeshInstance3D
 func play(from: Vector3, to: Vector3, standee: Standee) -> void:
 	global_position = to
 	standee.pop_up(pop_up_time)
-	_empty_cut_out = standee.cut_out()
-	(_empty_cut_out.material_override as ShaderMaterial).set_shader_parameter("fill", empty_cut_out_colour)
+	_empty_cut_out = standee.cut_out(empty_cut_out_colour)
 	_empty_cut_out.top_level = true # it stays on the start spot
 	add_child(_empty_cut_out)
 	_empty_cut_out.global_position = from
@@ -56,19 +55,20 @@ func _process(delta: float) -> void:
 func _show() -> void:
 	var camera := get_viewport().get_camera_3d()
 	var yaw := camera.global_rotation.y if camera else 0.0
-	var ring := minf(_elapsed / ring_time, 1.0)
-	_ring.visible = ring < 1.0
-	_ring.scale = Vector3.ONE * lerpf(ring_start_size, ring_end_size, ease(ring, 0.5)) # fast, then slow
-	_ring.set_instance_shader_parameter(&"opacity", 1.0 - ring)
-	var scrap := minf(_elapsed / scraps_time, 1.0)
+	var ring_progress := minf(_elapsed / ring_time, 1.0)
+	_ring.visible = ring_progress < 1.0
+	_ring.scale = Vector3.ONE * lerpf(ring_start_size, ring_end_size, ease(ring_progress, 0.5)) # fast, then slow
+	_ring.set_instance_shader_parameter(&"opacity", 1.0 - ring_progress)
+	var scraps_progress := minf(_elapsed / scraps_time, 1.0)
 	for i in _scraps.size():
 		var piece := _scraps[i] as Node3D
 		var out := Vector3.RIGHT.rotated(Vector3.UP, yaw + PI / 6.0 + TAU * i / _scraps.size())
-		piece.visible = scrap < 1.0
-		piece.position = out * scraps_reach * scrap + Vector3.UP * scraps_height * 4.0 * scrap * (1.0 - scrap)
+		piece.visible = scraps_progress < 1.0
+		var kick := scraps_height * 4.0 * scraps_progress * (1.0 - scraps_progress) # up, then down
+		piece.position = out * scraps_reach * scraps_progress + Vector3.UP * kick
 		piece.global_rotation = Vector3(0.0, yaw, 0.0)
 	if _empty_cut_out:
-		var tip := minf(_elapsed / empty_cut_out_time, 1.0)
-		_empty_cut_out.visible = tip < 1.0
+		var tip_progress := minf(_elapsed / empty_cut_out_time, 1.0)
+		_empty_cut_out.visible = tip_progress < 1.0
 		# Tips back away from the camera about its feet, falling faster as it goes.
-		_empty_cut_out.global_rotation = Vector3(-PI / 2.0 * ease(tip, 2.0), yaw, 0.0)
+		_empty_cut_out.global_rotation = Vector3(-PI / 2.0 * ease(tip_progress, 2.0), yaw, 0.0)

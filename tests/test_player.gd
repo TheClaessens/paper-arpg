@@ -4,6 +4,7 @@ extends GutTest
 
 const PlayerScene := preload("res://characters/player/player.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Floor := preload("res://tests/floor.gd")
 
 var player: Player
 
@@ -165,31 +166,10 @@ func _elapse(seconds: float) -> void:
 	player.skill_bar.advance()
 
 
-## Open floor 40 wide around the player: a navmesh, waited for until the navigation map has it. A
-## Landing spot is always on floor, so a teleport needs one under it. Free it with
-## _no_floor(): the map keeps it until its next sync, and Enemies in later tests would walk on it.
+## Open floor 40 wide around the player (see tests/floor.gd). A Landing spot is always on floor, so
+## a teleport needs one under it. Free it with Floor.remove(), or Enemies in later tests walk on it.
 func _open_floor() -> NavigationRegion3D:
-	var navmesh := NavigationMesh.new()
-	navmesh.vertices = PackedVector3Array([Vector3(-20, 0, -20), Vector3(20, 0, -20),
-			Vector3(20, 0, 20), Vector3(-20, 0, 20)])
-	navmesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = navmesh
-	add_child(region)
-	while not _has_floor_at(Vector3(15, 0, 15)):
-		await wait_physics_frames(1)
-	return region
-
-
-func _no_floor(region: NavigationRegion3D) -> void:
-	region.free()
-	while _has_floor_at(Vector3(15, 0, 15)):
-		await wait_physics_frames(1)
-
-
-func _has_floor_at(spot: Vector3) -> bool:
-	var map := get_tree().root.world_3d.navigation_map
-	return NavigationServer3D.map_get_closest_point(map, spot).distance_to(spot) < 0.1
+	return await Floor.add(self, [Rect2(-20, -20, 40, 40)])
 
 
 func test_teleport_starts_in_slot_2_and_goes_its_whole_range_along_facing() -> void:
@@ -200,7 +180,7 @@ func test_teleport_starts_in_slot_2_and_goes_its_whole_range_along_facing() -> v
 	_elapse(0.0)
 	var reach := player.skill_bar.skill_in(1).range
 	assert_almost_eq(player.global_position, Vector3(0.0, 0.0, reach), Vector3.ONE * 0.01, "open floor")
-	await _no_floor(floor)
+	await Floor.remove(self, floor)
 
 
 func test_a_new_teleport_cuts_the_old_animation_off() -> void:
@@ -213,7 +193,7 @@ func test_a_new_teleport_cuts_the_old_animation_off() -> void:
 	var reach := player.skill_bar.skill_in(1).range
 	assert_almost_eq(player.global_position, Vector3(2.0 * reach, 0.0, 0.0), Vector3.ONE * 0.01, "teleported twice")
 	assert_eq(find_children("*", "TeleportAnimation", false, false).size(), 1)
-	await _no_floor(floor)
+	await Floor.remove(self, floor)
 
 
 func test_activate_presses_a_slot_with_or_without_an_aim() -> void:

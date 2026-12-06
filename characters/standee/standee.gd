@@ -117,12 +117,14 @@ func pop_up(duration: float) -> void:
 	_pop_tween.tween_property(self, ^"_pop", 1.0, duration).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 
 
-## A copy of the card as it shows now (its frame, side and size), on its own and standing on its
-## origin, for a picture of it left behind: Teleport's empty cut-out. Its material is its own.
-func cut_out() -> MeshInstance3D:
+## A copy of the card as it shows now (its frame, side and size), its picture painted one flat
+## `colour`, on its own and standing on its origin: Teleport's empty cut-out, left behind.
+func cut_out(colour: Color) -> MeshInstance3D:
 	var copy := MeshInstance3D.new()
 	copy.mesh = _sprite.mesh
-	copy.material_override = _material.duplicate()
+	var material := _material.duplicate() as ShaderMaterial
+	material.set_shader_parameter("fill", colour)
+	copy.material_override = material
 	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return copy
 
