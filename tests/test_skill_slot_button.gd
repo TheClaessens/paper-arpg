@@ -115,3 +115,64 @@ func test_losing_focus_lets_go_of_the_finger() -> void:
 	_push_touch(button.centre(), false)
 	assert_signal_emit_count(button, "touch_moved", 0, "the lost finger is forgotten")
 	assert_signal_emit_count(button, "touch_ended", 0)
+
+
+# The slot's look (see .scratch/ui-design-system/spec.md, "Skill slot").
+
+func _count(button: SkillSlotButton) -> String:
+	button._process(0.0) # where the slot reads its Skill's Cooldown
+	var label := button.get_node("Face/Count") as Label
+	return label.text if label.visible else ""
+
+
+func _paper_color(role: StringName) -> Color:
+	return ThemeDB.get_project_theme().get_color(role, &"Paper")
+
+
+func test_the_cooldown_counts_whole_seconds_rounded_up_and_none_under_one() -> void:
+	var button := _button()
+	var skill: Skill = autofree(Skill.new())
+	button.show_skill(skill)
+	skill.start_cooldown(3.0)
+	skill.cool_down(0.9)
+	assert_eq(_count(button), "3", "2.1 s left")
+	skill.cool_down(1.1)
+	assert_eq(_count(button), "1", "1 s left")
+	skill.cool_down(0.1)
+	assert_eq(_count(button), "", "0.9 s left: the pie alone")
+
+
+func test_an_empty_slot_is_a_dark_socket_at_full_opacity_with_a_plus_while_changed() -> void:
+	var button := _button()
+	button.show_skill(null)
+	assert_eq((button.get_node("Face") as Control).modulate.a, 1.0, "not faded")
+	var fill := (button.get_node("Face/Background") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat
+	assert_eq(fill.bg_color, _paper_color(&"surface_dark"))
+	assert_eq(fill.shadow_size, 0, "sunk in: no shadow")
+	assert_eq(_count(button), "", "no plus in play")
+	button.set_editing(true)
+	assert_eq(_count(button), "+", "a plus while the Skill bar is changed")
+
+
+func test_a_finger_on_the_slot_drops_it_onto_its_shadow() -> void:
+	var button := _placed_watched_button()
+	button.show_skill(autofree(Skill.new()) as Skill)
+	var face := button.get_node("Face") as Control
+	var background := button.get_node("Face/Background") as Panel
+	_push_touch(button.centre(), true)
+	assert_eq(face.position.y, 4.0, "dropped by the shadow's depth")
+	assert_eq((background.get_theme_stylebox(&"panel") as StyleBoxFlat).shadow_size, 0, "onto its shadow")
+	_push_touch(button.centre(), false)
+	assert_eq(face.position.y, 0.0, "up again on the lift")
+	assert_gt((background.get_theme_stylebox(&"panel") as StyleBoxFlat).shadow_size, 0)
+
+
+func test_focus_moved_after_a_tap_stays_hidden() -> void:
+	var button := _button()
+	button.set_editing(true)
+	var choose := button.get_node("Choose") as Button
+	button.focus(true)
+	assert_true(choose.has_focus(), "focused")
+	assert_false(choose.has_focus(true), "but hidden")
+	button.focus()
+	assert_true(choose.has_focus(true), "shown")

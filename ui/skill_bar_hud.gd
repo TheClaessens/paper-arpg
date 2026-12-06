@@ -1,9 +1,10 @@
 class_name SkillBarHud
 extends Control
 ## The Skill bar on screen (see GLOSSARY.md): the main slot in the bottom right and the four
-## small slots fanned around it, inside the phone's safe area. It follows the player's Skill bar.
+## small slots fanned around it, inside the safe-area margin. It follows the player's Skill bar.
 ## While the Skill bar is being changed (`editing`), each slot can be chosen; `slot_chosen` says
-## which. Each slot shows its Skill's cooldown, presses in when activated and flashes when ready.
+## which, and the focused slot's Skill is named beside the bar. Each slot shows its Skill's
+## cooldown, presses in when activated and flashes when ready.
 ##
 ## On touch, tapping a slot activates it (auto-aimed). Holding a Skill that repeats while held
 ## (the Attack) keeps activating it, even when the thumb lands during its Cooldown, and dragging
@@ -24,8 +25,6 @@ signal slot_chosen(slot: int)
 @export var fan_radius := 190.0
 ## The angle the four small slots spread over, centred on up-and-left.
 @export_range(60.0, 130.0, 5.0, "suffix:°") var fan_spread := 110.0
-## Gap between the main slot and the safe area's right and bottom edges.
-@export var edge_margin := Vector2(26.0, 22.0)
 ## How far a thumb may wander from where it landed and still be a tap; past it, the drag aims.
 ## Kept just above a thumb's wobble: the spot follows the drag from the player outward, so a
 ## larger one would leave the ground right around the player out of reach.
@@ -39,6 +38,11 @@ var _aimed := false # the drag has left the deadzone, so lifting is no longer a 
 var _left_slot := false # the thumb has been off the slot, so coming back onto it cancels
 var _holding: Array[bool] = [] # per slot: its thumb holds it down to repeat its Skill
 var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are measured from here
+var _thumb: Array[Vector2] = [] # where each slot's thumb is now
+var _was_paused := false # the tree was paused last frame
+
+@onready var _name_tag: Control = $NameTag
+@onready var _name: Label = $NameTag/Name
 
 
 func _enter_tree() -> void:
@@ -47,6 +51,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_landed.resize(SkillBar.SLOTS)
+	_thumb.resize(SkillBar.SLOTS)
 	_holding.resize(SkillBar.SLOTS)
 	for slot in SkillBar.SLOTS:
 		var button := get_node("Slot%d" % slot) as SkillSlotButton
@@ -63,6 +68,33 @@ func _ready() -> void:
 	_layout()
 
 
+# Runs while paused too (process_mode ALWAYS). A pause lets go of every slot the Skill bar holds,
+# since a key let go while paused goes unheard, but a thumb this HUD follows through the pause is
+# still down: once play resumes, its slot is held again, steered as before.
+# The name tag is looked up every frame: focus hidden after a tap shows on the next key or
+# controller press, and nothing signals that.
+func _process(_delta: float) -> void:
+	var paused := get_tree().paused
+	if _was_paused and not paused:
+		for slot in SkillBar.SLOTS:
+			if _holding[slot]:
+				_steer(slot, _thumb[slot])
+	_was_paused = paused
+	var focused := SkillBar.NONE
+	for slot in _buttons.size():
+		if _buttons[slot].shows_focus():
+			focused = slot
+	_name_tag.visible = focused != SkillBar.NONE
+	if focused == SkillBar.NONE:
+		return
+	var skill := player.skill_bar.skill_in(focused)
+	var text := skill.title if skill else "Empty"
+	if _name.text != text:
+		_name.text = text
+		_name_tag.reset_size() # shrinks to a shorter name too
+		_layout()
+
+
 ## While on, each slot can be chosen instead of activated.
 func set_editing(on: bool) -> void:
 	for button in _buttons:
@@ -75,8 +107,9 @@ func ring(slot: int) -> void:
 		_buttons[i].set_ringed(i == slot)
 
 
-func focus_slot(slot: int) -> void:
-	_buttons[slot].focus()
+## Focuses `slot`; with `hidden`, it doesn't show until the next controller or key press.
+func focus_slot(slot: int, hidden := false) -> void:
+	_buttons[slot].focus(hidden)
 
 
 func _on_slot_changed(slot: int, skill: Skill) -> void:
@@ -101,6 +134,7 @@ func _cmd_touch(args: PackedStringArray) -> String:
 
 func _on_touch_started(at: Vector2, slot: int) -> void:
 	_landed[slot] = at
+	_thumb[slot] = at
 	var skill := player.skill_bar.skill_in(slot)
 	if skill == null:
 		return
@@ -119,6 +153,7 @@ func _on_touch_started(at: Vector2, slot: int) -> void:
 
 
 func _on_touch_moved(at: Vector2, slot: int) -> void:
+	_thumb[slot] = at
 	if _holding[slot]:
 		_steer(slot, at)
 	if slot != _aiming_slot:
@@ -180,11 +215,23 @@ func _over_cancel(slot: int, at: Vector2) -> bool:
 
 
 func _layout() -> void:
-	var safe := SafeArea.of(get_viewport())
-	var centre := safe.end - edge_margin - Vector2.ONE * main_size / 2.0
-	_buttons[0].place(centre, main_size)
-	# 0° is straight left of the main slot, 90° straight up.
+	# Each small slot's centre from the main slot's: 0° is straight left of it, 90° straight up.
+	var fan: Array[Vector2] = []
 	var start := 45.0 - fan_spread / 2.0
 	for i in range(1, SkillBar.SLOTS):
 		var angle := deg_to_rad(start + (i - 1) * fan_spread / 3.0)
-		_buttons[i].place(centre - fan_radius * Vector2(cos(angle), sin(angle)), small_size)
+		fan.append(-fan_radius * Vector2(cos(angle), sin(angle)))
+	# How far the bar reaches right of and below the main slot's centre: the outermost small
+	# slots stick out past the main slot, so they, not it, touch the margin.
+	var reach := Vector2.ONE * main_size / 2.0
+	for offset in fan:
+		reach = reach.max(offset + Vector2.ONE * small_size / 2.0)
+	var centre := SafeArea.within_margin(self).end - reach
+	_buttons[0].place(centre, main_size)
+	var left := centre.x - main_size / 2.0
+	for i in fan.size():
+		_buttons[i + 1].place(centre + fan[i], small_size)
+		left = minf(left, centre.x + fan[i].x - small_size / 2.0)
+	# The name tag sits left of the whole bar, level with the main slot.
+	var gap := get_theme_constant(&"space_m", &"Paper")
+	_name_tag.position = Vector2(left - gap - _name_tag.size.x, centre.y - _name_tag.size.y / 2.0)

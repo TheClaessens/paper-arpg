@@ -95,8 +95,10 @@ func test_follow_mode_drags_the_origin() -> void:
 	assert_almost_eq(_pushed().x, -0.25, 0.01, "a short flick back reverses direction")
 
 
-func test_touch_on_console_button_does_not_start_the_stick() -> void:
-	var button: Button = Console.get_node("%Button")
+func test_touch_on_a_button_does_not_start_the_stick() -> void:
+	var button: Button = add_child_autofree(Button.new()) # where the Pause button sits, top left
+	button.position = Vector2(24, 24)
+	button.size = Vector2(72, 72)
 	var on_button := InputEventScreenTouch.new()
 	on_button.position = button.get_global_rect().get_center()
 	on_button.pressed = true
