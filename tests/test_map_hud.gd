@@ -1,0 +1,109 @@
+extends GutTest
+## The map HUD (.scratch/minimap/spec.md): what becomes Explored, when it starts empty, the
+## projection both maps share, and where the Minimap shows.
+
+const HudScene := preload("res://ui/map_hud.tscn")
+const PlayerScene := preload("res://characters/player/player.tscn")
+const DungeonScene := preload("res://scenes/dungeon.tscn")
+
+var hud: MapHud
+var player: Player
+var camera: Camera3D
+
+
+func before_each() -> void:
+	player = PlayerScene.instantiate()
+	add_child_autofree(player)
+	player.set_physics_process(false) # after add_child, or _ready turns it back on
+	camera = Camera3D.new()
+	add_child_autofree(camera)
+	camera.global_basis = Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, -0.9)
+	hud = HudScene.instantiate()
+	hud.player = player
+	hud.camera = camera
+	add_child_autofree(hud)
+
+
+func test_cells_within_reach_are_explored_and_cells_beyond_it_are_not_through_walls_too() -> void:
+	var dungeon := _enter_dungeon(7)
+	var layout := dungeon.layout
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	var near := 0
+	var far := 0
+	for cells: Dictionary in [layout.floor_cells, layout.wall_cells]:
+		for cell: Vector2i in cells:
+			var within := Vector2(cell.x + 0.5, cell.y + 0.5).distance_to(at) <= hud.reach
+			assert_eq(hud.explored.has(cell), within, "cell %s" % cell)
+			near += 1 if within else 0
+			far += 0 if within else 1
+	assert_gt(near, 0, "some cells in reach")
+	assert_gt(far, 0, "some cells beyond it")
+	var walled := layout.wall_cells.keys().filter(func(cell: Vector2i) -> bool: return hud.explored.has(cell))
+	assert_gt(walled.size(), 0, "wall cells are Explored too")
+
+
+func test_walking_into_a_new_cell_explores_more() -> void:
+	_enter_dungeon(7)
+	var before := hud.explored.size()
+	player.global_position += Vector3(10, 0, 0)
+	hud._process(0.0)
+	assert_ne(hud.explored.size(), before, "cells near the new place became Explored")
+	assert_gte(hud.explored.size(), before - 1, "and the old ones stay")
+
+
+func test_explored_starts_empty_after_a_new_level_and_after_a_restart() -> void:
+	var dungeon := _enter_dungeon(7)
+	assert_gt(hud.explored.size(), 0)
+	hud.show_level(null)
+	assert_eq(hud.explored.size(), 0, "another Level")
+	player.global_position = Vector3(1000, 0, 1000) # far from every cell
+	var restarted: Dungeon = DungeonScene.instantiate()
+	restarted.seed = dungeon.seed
+	add_child_autofree(restarted)
+	hud.show_level(restarted)
+	assert_eq(hud.explored.size(), 0, "a restarted Dungeon starts empty, though it was Explored before")
+
+
+func test_the_projection_puts_up_the_screen_above_the_centre_and_right_to_its_right() -> void:
+	var view: MapView = hud.get_node("Minimap")
+	var axes := _axes()
+	var up := view.to_map(-axes[1] * 3.0)
+	assert_almost_eq(up.x, 0.0, 0.001)
+	assert_lt(up.y, 0.0, "above the centre")
+	assert_almost_eq(up.y, -3.0 * 8.8 * MapView.SQUASH, 0.001, "squashed to 0.6")
+	var right := view.to_map(axes[0] * 3.0)
+	assert_almost_eq(right.y, 0.0, 0.001)
+	assert_almost_eq(right.x, 3.0 * 8.8, 0.001, "to the right, not squashed")
+
+
+func test_nothing_shows_in_the_sandbox() -> void:
+	_enter_dungeon(7)
+	assert_true(hud.visible, "a Dungeon shows the Minimap")
+	var sandbox: Node3D = autofree(Node3D.new())
+	hud.show_level(sandbox)
+	assert_false(hud.visible)
+	assert_null((hud.get_node("Minimap") as MapView).layout)
+
+
+func test_the_minimap_box_sits_on_the_top_right_margin() -> void:
+	var view: Control = hud.get_node("Minimap")
+	var inside := SafeArea.within_margin(hud)
+	assert_eq(view.size, Vector2(218, 137))
+	assert_eq(view.position.y, inside.position.y, "its top on the safe-area margin")
+	assert_eq(view.position.x + view.size.x + 16 + 72, inside.end.x, "16 left of a touch-target button")
+
+
+## A Dungeon of `seed` in the tree, with the player on its Entrance and the map HUD given it.
+func _enter_dungeon(seed: int) -> Dungeon:
+	var dungeon: Dungeon = DungeonScene.instantiate()
+	dungeon.seed = seed
+	add_child_autofree(dungeon)
+	player.global_position = (dungeon.get_node("Entrance") as Node3D).global_position
+	hud.show_level(dungeon)
+	return dungeon
+
+
+# Screen right and screen down on the ground, as Controls.ground_axes() reads the camera.
+func _axes() -> Array[Vector3]:
+	var view := camera.global_basis
+	return [Vector3(view.x.x, 0.0, view.x.z).normalized(), Vector3(view.z.x, 0.0, view.z.z).normalized()]

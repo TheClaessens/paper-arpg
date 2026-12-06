@@ -1,0 +1,120 @@
+class_name MapView
+extends Control
+## One map of a Dungeon (see GLOSSARY.md), drawn from its layout around the player's Character,
+## who is always at its centre. The Minimap is one; the Map overlay will be another, with its
+## own scale. The floor is one joined Surface-dark piece, the walls are the Cut edge along the
+## floor's sides that meet a wall cell, each with the Ink shadow below, and the Character is an
+## arrow along its Facing. All of it follows the camera, so up on the map is up on the screen.
+
+## How much the camera's tilt shortens the screen-down axis of the ground.
+const SQUASH := 0.6
+
+## Viewport units a metre of ground.
+@export var units_a_metre := 8.8
+## Draw the cells whose centre is within this many metres of the Character, in a straight line.
+@export var reach := 12.0
+## The arrow's length, in viewport units.
+@export var arrow_length := 14.0
+
+## The Dungeon's layout, or null to draw nothing.
+var layout: DungeonLayout
+var player: Player
+var camera: Camera3D
+
+var _origin := Vector3.ZERO # the Character's ground position while drawing
+
+
+func _process(_delta: float) -> void:
+	if layout and is_visible_in_tree():
+		queue_redraw()
+
+
+## Where a ground offset from the Character lands on the map, from its centre: along the camera's
+## flattened right and back axes (as Controls.ground_axes() reads them), the back axis squashed.
+func to_map(offset: Vector3) -> Vector2:
+	var view := camera.global_basis
+	var right := Vector3(view.x.x, 0.0, view.x.z).normalized()
+	var back := Vector3(view.z.x, 0.0, view.z.z).normalized()
+	return Vector2(offset.dot(right), offset.dot(back) * SQUASH) * units_a_metre
+
+
+func _draw() -> void:
+	if layout == null or player == null or camera == null:
+		return
+	_origin = Vector3(player.global_position.x, 0.0, player.global_position.z)
+	var ink := get_theme_color(&"ink", &"Paper")
+	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
+	var floors: Array[PackedVector2Array] = []
+	var walls: Array[PackedVector2Array] = []
+	for cell in _cells_in_reach():
+		if _is_ground(cell):
+			floors.append(PackedVector2Array([_at(cell.x, cell.y), _at(cell.x + 1, cell.y),
+					_at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]))
+			# Each side that meets a wall cell, as its two ends.
+			for side: Vector2i in DungeonLayout.SIDES:
+				if layout.wall_cells.has(cell + side):
+					var a := cell + Vector2i(maxi(side.x, 0), maxi(side.y, 0)) # the side's first corner
+					var along := Vector2i(absi(side.y), absi(side.x))
+					var from := _at(a.x, a.y)
+					var to := _at(a.x + along.x, a.y + along.y)
+					var cap := (to - from).normalized() * get_theme_constant(&"cut_edge", &"Paper") / 2.0
+					walls.append(PackedVector2Array([from - cap, to + cap])) # capped, so corners join
+	for piece in floors:
+		draw_colored_polygon(_moved(piece, shadow), ink)
+	for piece in floors:
+		draw_colored_polygon(piece, get_theme_color(&"surface_dark", &"Paper"))
+	var edge := float(get_theme_constant(&"cut_edge", &"Paper"))
+	var white := get_theme_color(&"cut_edge", &"Paper")
+	# Every shadow first, then the walls over all of them.
+	for wall in walls:
+		draw_line(wall[0] + shadow, wall[1] + shadow, ink, edge)
+	for wall in walls:
+		draw_line(wall[0], wall[1], white, edge)
+	_draw_arrow(ink, white)
+
+
+func _moved(points: PackedVector2Array, by: Vector2) -> PackedVector2Array:
+	var moved := PackedVector2Array()
+	for point in points:
+		moved.append(point + by)
+	return moved
+
+
+## The player's arrowhead along its Facing, with a 2-unit Ink edge outside the white.
+func _draw_arrow(ink: Color, white: Color) -> void:
+	var forward := to_map(player.facing).normalized()
+	if forward == Vector2.ZERO:
+		forward = Vector2.RIGHT
+	var side := forward.orthogonal()
+	var half := arrow_length / 2.0
+	var shape := PackedVector2Array([forward * half, -forward * half + side * half * 0.8,
+			-forward * half * 0.4, -forward * half - side * half * 0.8])
+	var centre := size / 2.0
+	var outer := PackedVector2Array()
+	for point in shape:
+		outer.append(centre + point * (arrow_length + 4.0) / arrow_length)
+	draw_colored_polygon(outer, ink)
+	draw_colored_polygon(_moved(shape, centre), white)
+
+
+# A ground point of the layout, on the map.
+func _at(x: int, z: int) -> Vector2:
+	return size / 2.0 + to_map(Vector3(x, 0.0, z) - _origin)
+
+
+## The floor and wall cells whose centre is within reach of the Character. shortcut: a box scan
+## around the Character, so it needs a reach; a map of every Explored cell scans those instead.
+func _cells_in_reach() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var middle := Vector2i(floori(_origin.x), floori(_origin.z))
+	var span := ceili(reach)
+	for x in range(middle.x - span, middle.x + span + 1):
+		for z in range(middle.y - span, middle.y + span + 1):
+			var cell := Vector2i(x, z)
+			if Vector2(x + 0.5, z + 0.5).distance_to(Vector2(_origin.x, _origin.z)) <= reach:
+				cells.append(cell)
+	return cells
+
+
+func _is_ground(cell: Vector2i) -> bool:
+	return layout.floor_cells.has(cell) or cell == layout.stairs

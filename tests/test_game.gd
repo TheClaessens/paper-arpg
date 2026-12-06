@@ -259,6 +259,24 @@ func test_a_second_death_waits_for_its_own_sink_and_delay() -> void:
 	assert_false(player.health.is_dead())
 
 
+# The map HUD gets the player and the camera from the game scene, and the Level from change_level().
+func test_the_map_hud_follows_the_level() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var map: MapHud = game.get_node("HUD/MapHud")
+	assert_eq(game.map_hud, map, "the game scene's map HUD")
+	assert_eq(map.player, game.player, "the map HUD's player")
+	assert_eq(map.camera, game.player.get_node("Camera"), "the map HUD's camera")
+	assert_true(map.visible, "the Dungeon it starts in")
+	assert_gt(map.explored.size(), 0, "Explored from the Entrance")
+	Console.execute("level " + SANDBOX)
+	assert_false(map.visible, "the sandbox")
+	assert_eq(map.explored.size(), 0, "nothing Explored")
+	Console.execute("dungeon 3")
+	assert_true(map.visible, "a Dungeon again")
+	assert_gt(map.explored.size(), 0)
+
+
 func _start_game() -> Game:
 	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
 	var game: Game = main_scene.instantiate()
