@@ -6,11 +6,11 @@ See `.scratch/minimap/spec.md`, rules 6 (without the Fog of war and the clear zo
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A new action, `toggle_map`, on Tab and the controller's L3, handled by the map HUD.
-- [ ] The overlay uses the Minimap's drawing script at 16 units a metre: the current room and the corridors that leave it at full strength with an Ink floor at 14%, other Explored cells at half strength with no floor fill, 4-unit Surface walls with a solid Ink shadow 4 below.
-- [ ] The marks at the overlay's sizes: a 17-unit arrow on the ground at the Character's feet, clear of the Standee, and 11-across Enemy dots, only within Map reach, even in an Explored room.
-- [ ] It takes no input. The Minimap hides while it shows. It is off after `change_level`.
-- [ ] `tests/test_map_hud.gd`: `toggle_map` turns the overlay on and off and the Minimap hides while it shows; the overlay is off after `change_level`; a dead Enemy is gone from the overlay.
-- [ ] `tools/check.sh` passes.
+- [x] A new action, `toggle_map`, on Tab and the controller's L3, handled by the map HUD.
+- [x] The overlay uses the Minimap's drawing script at 16 units a metre: the current room and the corridors that leave it at full strength with an Ink floor at 14%, other Explored cells at half strength with no floor fill, 4-unit Surface walls with a solid Ink shadow 4 below.
+- [x] The marks at the overlay's sizes: a 17-unit arrow on the ground at the Character's feet, clear of the Standee, and 11-across Enemy dots, only within Map reach, even in an Explored room.
+- [x] It takes no input. The Minimap hides while it shows. It is off after `change_level`.
+- [x] `tests/test_map_hud.gd`: `toggle_map` turns the overlay on and off and the Minimap hides while it shows; the overlay is off after `change_level`; a dead Enemy is gone from the overlay.
+- [x] `tools/check.sh` passes.

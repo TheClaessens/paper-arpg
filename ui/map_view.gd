@@ -1,9 +1,10 @@
 class_name MapView
 extends Control
 ## One map of a Dungeon (see GLOSSARY.md), drawn from its layout around the player's Character,
-## who is always at its centre. The Minimap is one; the Map overlay will be another, with its
-## own scale. The floor is one joined Surface-dark piece, the walls are the Cut edge along the
-## floor's sides that meet a wall cell, each with the Ink shadow below, and the Character is an
+## who is always at its centre. The Minimap is one; the Map overlay is another, with its own
+## scale and the Explored cells instead of the cells within reach. On the Minimap the floor is one
+## joined Surface-dark piece, the walls are the Cut edge along the floor's sides that meet a wall
+## cell, each with the Ink shadow below, and the Character is an
 ## arrow along its Facing. All of it follows the camera, so up on the map is up on the screen.
 ## The floor and the walls are drawn by two children behind this control, each with a shader that
 ## fades it out into the Fog of war (the Enemies and the arrow stay as they are).
@@ -22,6 +23,10 @@ const SQUASH := 0.6
 ## The arrow's length, in viewport units.
 @export var arrow_length := 14.0
 
+## Draw every Explored cell, not only those within reach: the Map overlay. Its floor is Ink at 14%
+## under the strong cells only, and the walls of the other cells are half strength.
+@export var all_explored := false
+
 ## An Enemy dot's width across, in viewport units, without its 2-unit Ink edge.
 @export var dot_width := 8.0
 ## How far inside the box an Enemy dot's centre is kept, in viewport units.
@@ -33,6 +38,10 @@ var layout: DungeonLayout
 var dungeon: Dungeon
 var player: Player
 var camera: Camera3D
+## The Explored cells, and the ones among them at full strength: handed by the map HUD, for
+## `all_explored`.
+var explored: Dictionary[Vector2i, bool] = {}
+var strong: Dictionary[Vector2i, bool] = {}
 
 var _origin := Vector3.ZERO # the Character's ground position while drawing
 
@@ -90,10 +99,15 @@ func _draw_floor() -> void:
 		return
 	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
 	var floors: Array[PackedVector2Array] = []
-	for cell in _cells_in_reach():
-		if _is_ground(cell):
+	for cell in _cells():
+		if _is_ground(cell) and (not all_explored or strong.has(cell)):
 			floors.append(PackedVector2Array([_at(cell.x, cell.y), _at(cell.x + 1, cell.y),
 					_at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]))
+	if all_explored:
+		var ink := get_theme_color(&"ink", &"Paper")
+		for piece in floors:
+			_floor.draw_colored_polygon(piece, Color(ink, 0.14))
+		return
 	for piece in floors:
 		_floor.draw_colored_polygon(_moved(piece, shadow), get_theme_color(&"ink", &"Paper"))
 	for piece in floors:
@@ -107,7 +121,8 @@ func _draw_walls() -> void:
 	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
 	var edge := float(get_theme_constant(&"cut_edge", &"Paper"))
 	var walls: Array[PackedVector2Array] = []
-	for cell in _cells_in_reach():
+	var strengths: Array[float] = []
+	for cell in _cells():
 		if not _is_ground(cell):
 			continue
 		for side: Vector2i in DungeonLayout.SIDES:
@@ -118,10 +133,13 @@ func _draw_walls() -> void:
 				var to := _at(a.x + along.x, a.y + along.y)
 				var cap := (to - from).normalized() * edge / 2.0
 				walls.append(PackedVector2Array([from - cap, to + cap])) # capped, so corners join
-	for wall in walls:
-		_walls.draw_line(wall[0] + shadow, wall[1] + shadow, get_theme_color(&"ink", &"Paper"), edge)
-	for wall in walls:
-		_walls.draw_line(wall[0], wall[1], get_theme_color(&"cut_edge", &"Paper"), edge)
+				strengths.append(1.0 if strong.has(cell) or not all_explored else 0.5)
+	var ink := get_theme_color(&"ink", &"Paper")
+	var white := get_theme_color(&"cut_edge", &"Paper")
+	for i in walls.size():
+		_walls.draw_line(walls[i][0] + shadow, walls[i][1] + shadow, Color(ink, strengths[i]), edge)
+	for i in walls.size():
+		_walls.draw_line(walls[i][0], walls[i][1], Color(white, strengths[i]), edge)
 
 
 ## The living Enemies whose centre is within reach of the Character, in a straight line: the ones
@@ -166,10 +184,12 @@ func _at(x: int, z: int) -> Vector2:
 	return size / 2.0 + to_map(Vector3(x, 0.0, z) - _origin)
 
 
-## The cells whose centre is within reach of the Character, and the ring of cells around them, so
-## the fade's shader is what cuts the map at reach, not a cell's edge. shortcut: a box scan
-## around the Character, so it needs a reach; a map of every Explored cell scans those instead.
-func _cells_in_reach() -> Array[Vector2i]:
+## The cells it draws: every Explored one, or the cells whose centre is within reach of the
+## Character and the ring of cells around them, so the fade's shader is what cuts the map at
+## reach, not a cell's edge.
+func _cells() -> Array[Vector2i]:
+	if all_explored:
+		return explored.keys()
 	var cells: Array[Vector2i] = []
 	var middle := Vector2i(floori(_origin.x), floori(_origin.z))
 	var span := ceili(reach) + 1

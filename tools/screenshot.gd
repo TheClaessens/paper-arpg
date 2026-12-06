@@ -27,7 +27,13 @@ func _initialize() -> void:
 	_shot("0_start")
 	var console: Node = root.get_node("Console")
 	for i in range(1, args.size()):
-		print("> %s\n%s" % [args[i], console.call("execute", args[i])])
+		if args[i].begins_with("action "): # presses an input action, e.g. "action toggle_map"
+			var press := InputEventAction.new()
+			press.action = args[i].substr(7)
+			press.pressed = true
+			Input.parse_input_event(press)
+		else:
+			print("> %s\n%s" % [args[i], console.call("execute", args[i])])
 		await _frames(COMMAND_FRAMES)
 		_shot("%d_%s" % [i, args[i].to_lower().replace(" ", "-").validate_filename()]) # a path's slashes too
 	quit()

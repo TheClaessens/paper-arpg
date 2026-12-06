@@ -67,6 +67,26 @@ func lay_out(seed: int) -> bool:
 	return false
 
 
+## The room `cell` is in and the corridors that leave it; or, if `cell` is in a corridor, that
+## corridor and the rooms it joins. Nothing for a cell outside both.
+func areas_at(cell: Vector2i) -> Array[Rect2i]:
+	var here: Array[Rect2i] = []
+	for room in rooms:
+		if room.has_point(cell):
+			here.append(room)
+			for corridor in corridors:
+				if _touches(corridor, room):
+					here.append(corridor)
+			return here
+	for corridor in corridors:
+		if corridor.has_point(cell):
+			here.append(corridor)
+			for room in rooms:
+				if _touches(corridor, room):
+					here.append(room)
+	return here
+
+
 ## Every rule of 2–11 the result breaks, in words, or none (rule 6's chance can't be checked on one
 ## layout).
 func problems() -> PackedStringArray:

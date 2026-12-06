@@ -136,3 +136,68 @@ func test_the_walls_fade_earlier_than_the_floor_so_the_floor_dissolves_last() ->
 	assert_lt(view.wall_fade.x, view.floor_fade.x, "walls start fading first")
 	assert_lt(view.wall_fade.y, view.floor_fade.y, "and are gone first")
 	assert_eq(view.floor_fade.y, 1.0, "the floor is gone at reach")
+
+
+func test_toggle_map_turns_the_overlay_on_and_off_and_the_minimap_hides_while_it_shows() -> void:
+	_enter_dungeon(7)
+	var overlay: MapView = hud.get_node("Overlay")
+	var minimap: MapView = hud.get_node("Minimap")
+	assert_false(overlay.visible, "off at first")
+	assert_true(minimap.visible)
+	_press_toggle_map()
+	assert_true(overlay.visible)
+	assert_false(minimap.visible)
+	_press_toggle_map()
+	assert_false(overlay.visible)
+	assert_true(minimap.visible)
+
+
+func test_the_overlay_is_off_after_a_new_level_and_toggle_map_does_nothing_outside_a_dungeon() -> void:
+	var overlay: MapView = hud.get_node("Overlay")
+	_enter_dungeon(7)
+	_press_toggle_map()
+	hud.show_level(_enter_dungeon(8))
+	assert_false(overlay.visible, "a new Dungeon starts with it off")
+	hud.show_level(null)
+	_press_toggle_map()
+	assert_false(overlay.visible, "nothing to show in the sandbox")
+
+
+func test_the_overlay_draws_the_explored_cells_and_the_strong_ones_are_the_room_and_its_corridors() -> void:
+	var dungeon := _enter_dungeon(7)
+	var overlay: MapView = hud.get_node("Overlay")
+	assert_true(overlay.all_explored)
+	assert_eq(overlay._cells().size(), hud.explored.size(), "every Explored cell")
+	var here := Vector2i(floori(player.global_position.x), floori(player.global_position.z))
+	var areas := dungeon.layout.areas_at(here)
+	assert_true(areas[0].has_point(here), "the room the Character is in comes first")
+	assert_gt(areas.size(), 1, "with the corridors that leave it")
+	assert_true(overlay.strong.has(here))
+	var area_cells := 0
+	for area in areas:
+		area_cells += area.get_area()
+	assert_eq(overlay.strong.size(), area_cells)
+
+
+func test_in_a_corridor_the_strong_cells_are_it_and_the_rooms_it_joins() -> void:
+	var layout := _enter_dungeon(7).layout
+	var corridor := layout.corridors[0]
+	var areas := layout.areas_at(corridor.position)
+	assert_eq(areas[0], corridor)
+	assert_eq(areas.size(), 3, "the corridor and two rooms")
+
+
+func test_a_dead_enemy_is_gone_from_the_overlay() -> void:
+	var dungeon := _enter_dungeon(7)
+	var overlay: MapView = hud.get_node("Overlay")
+	var enemy := overlay.enemies_in_reach()[0]
+	enemy.health.damage(enemy.health.max_health)
+	assert_false(dungeon.enemies().has(enemy))
+	assert_false(overlay.enemies_in_reach().has(enemy))
+
+
+func _press_toggle_map() -> void:
+	var press := InputEventAction.new()
+	press.action = &"toggle_map"
+	press.pressed = true
+	hud._unhandled_input(press)

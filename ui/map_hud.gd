@@ -12,17 +12,27 @@ extends Control
 
 ## The Explored floor and wall cells of the Dungeon.
 var explored: Dictionary[Vector2i, bool] = {}
+## The cells of the room the Character is in and the corridors that leave it: the Map overlay
+## draws them at full strength. If the Character is in a corridor, that corridor and the rooms it
+## joins.
+var strong: Dictionary[Vector2i, bool] = {}
 
 var _layout: DungeonLayout
 var _cell := Vector2i.MAX # the cell the Character was last in; MAX before the first check
 
 @onready var _minimap: MapView = $Minimap
+@onready var _overlay: MapView = $Overlay
 
 
 func _ready() -> void:
 	_minimap.player = player
 	_minimap.camera = camera
 	_minimap.reach = reach
+	_overlay.player = player
+	_overlay.camera = camera
+	_overlay.reach = reach
+	_overlay.explored = explored # the same dictionaries, so the overlay sees them change
+	_overlay.strong = strong
 	get_viewport().size_changed.connect(_layout_minimap)
 	_layout_minimap()
 	show_level(null)
@@ -35,7 +45,12 @@ func show_level(level: Node3D) -> void:
 	_layout = dungeon.layout if dungeon else null
 	_minimap.layout = _layout
 	_minimap.dungeon = dungeon
+	_overlay.layout = _layout
+	_overlay.dungeon = dungeon
+	_overlay.hide()
+	_minimap.show()
 	explored.clear()
+	strong.clear()
 	_cell = Vector2i.MAX
 	visible = _layout != null
 	set_process(_layout != null)
@@ -43,11 +58,23 @@ func show_level(level: Node3D) -> void:
 		_process(0.0)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_map") and _layout:
+		_overlay.visible = not _overlay.visible
+		_minimap.visible = not _overlay.visible
+		get_viewport().set_input_as_handled()
+
+
 func _process(_delta: float) -> void:
 	var cell := Vector2i(floori(player.global_position.x), floori(player.global_position.z))
 	if cell == _cell:
 		return
 	_cell = cell
+	strong.clear()
+	for area in _layout.areas_at(cell):
+		for x in range(area.position.x, area.end.x):
+			for z in range(area.position.y, area.end.y):
+				strong[Vector2i(x, z)] = true
 	var at := Vector2(player.global_position.x, player.global_position.z)
 	var span := ceili(reach)
 	for x in range(cell.x - span, cell.x + span + 1):
