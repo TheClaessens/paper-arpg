@@ -2,7 +2,7 @@ class_name DevConsole
 extends CanvasLayer
 ## Developer console, available in debug builds only.
 ## Open with the backtick key (`), by clicking both sticks in at once, or with the button in
-## the top-left corner (for touch screens).
+## the top-right corner (for touch screens).
 ## Systems add their own commands with register(); the console itself only knows
 ## `help`, the commands for reading and changing Settings, and engine debug toggles.
 ##
@@ -118,15 +118,17 @@ func _toggle_panel() -> void:
 
 
 ## Keeps the button and the panel clear of an iPhone's notch and rounded corners (SafeArea),
-## with the panel to the right of the button.
+## the button in the top-right corner, where the game's own UI leaves room for it, and the panel
+## to its left.
 func _fit_safe_area() -> void:
-	var inset := SafeArea.of(get_viewport()).position
+	var safe := SafeArea.of(get_viewport())
 	var height := _panel.offset_bottom - _panel.offset_top # set in the editor
-	_button.position = inset
-	_panel.offset_left = inset.x + _button.size.x
-	_panel.offset_right = -inset.x
-	_panel.offset_top = inset.y
-	_panel.offset_bottom = inset.y + height
+	_button.position = Vector2(safe.end.x - _button.size.x, safe.position.y)
+	# The panel spans the width (anchors 0 to 1), so its right offset is measured from the right edge.
+	_panel.offset_left = safe.position.x
+	_panel.offset_right = _button.position.x - get_viewport().get_visible_rect().size.x
+	_panel.offset_top = safe.position.y
+	_panel.offset_bottom = safe.position.y + height
 
 
 func _is_toggle(event: InputEvent) -> bool:

@@ -197,7 +197,7 @@ func _skills_in(node: Node) -> Array[Skill]
 | `Movement.speed`, `acceleration`, `deceleration` | `player.tscn` all three; `enemy.tscn` all three, and so `zombie.tscn` the last two (it sets speed 2.5) |
 | `Aggro.radius` | `aggro.tscn`, and so `enemy.tscn` and `zombie.tscn` |
 | `Standee.pixel_size`, `wobble_animation`, `wobble_angle`, `wobble_speed` | `standee.tscn`, and so `player.tscn`, `enemy.tscn` and `zombie.tscn` |
-| `SkillBarHud`'s seven sizes, `PauseMenu.corner_margin`, `TouchStick.radius`, `follow` | their scenes in `ui/` |
+| `SkillBarHud`'s six sizes, `TouchStick.radius`, `follow` | their scenes in `ui/` |
 | `PixelatedView.pixel_height` | `sandbox.tscn` |
 
 Through instancing, `player.tscn` and `sandbox.tscn` carry the Skills' defaults too; they override nothing on a Skill. Nothing relies on `Skill.cooldown` (both Skills set it; rule 3 fails one that would), and only `enemy.tscn` on `Health.max_health`: the base leaves the maximum to each kind, and the player and the zombie set theirs.

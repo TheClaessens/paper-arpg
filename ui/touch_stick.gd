@@ -44,7 +44,7 @@ func _cmd_touchstick(args: PackedStringArray) -> String:
 	return "touchstick follow %s" % args[1]
 
 
-# Unhandled, so GUI on top (the console button) handles its own touches first.
+# Unhandled, so GUI on top (the Pause button) handles its own touches first.
 func _unhandled_input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch:

@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://biip3udvj7gp"]
 
-[ext_resource type="Script" path="res://ui/skill_bar_hud.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b6bja745np7dp" path="res://ui/skill_bar_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/skill_slot_button.tscn" id="2_slot"]
 
-[node name="SkillBarHud" type="Control"]
+[node name="SkillBarHud" type="Control" unique_id=1978576345]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -14,17 +14,27 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Slot0" parent="." instance=ExtResource("2_slot")]
+[node name="Slot0" parent="." unique_id=1476865160 instance=ExtResource("2_slot")]
 layout_mode = 0
 
-[node name="Slot1" parent="." instance=ExtResource("2_slot")]
+[node name="Slot1" parent="." unique_id=1762838747 instance=ExtResource("2_slot")]
 layout_mode = 0
 
-[node name="Slot2" parent="." instance=ExtResource("2_slot")]
+[node name="Slot2" parent="." unique_id=1017294775 instance=ExtResource("2_slot")]
 layout_mode = 0
 
-[node name="Slot3" parent="." instance=ExtResource("2_slot")]
+[node name="Slot3" parent="." unique_id=337889991 instance=ExtResource("2_slot")]
 layout_mode = 0
 
-[node name="Slot4" parent="." instance=ExtResource("2_slot")]
+[node name="Slot4" parent="." unique_id=1813923667 instance=ExtResource("2_slot")]
 layout_mode = 0
+
+[node name="NameTag" type="PanelContainer" parent="." unique_id=1033757865]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"NameTag"
+
+[node name="Name" type="Label" parent="NameTag" unique_id=1605663756]
+layout_mode = 2
+horizontal_alignment = 1

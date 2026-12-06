@@ -9,6 +9,10 @@
 #   rendering/textures/vram_compression/import_etc2_astc must be on.
 # - "maximum number of installed apps using a free developer profile": a free Apple profile
 #   allows 3 sideloaded apps. The developer has to delete one from the phone.
+# - "Your team has no devices from which to generate a provisioning profile" (a new Mac or a new
+#   phone): build the exported project once for the connected phone, which registers it:
+#   xcodebuild -project ~/Documents/godot-exports/paper-arpg/PaperARPG.xcodeproj -scheme PaperARPG
+#   -destination id=<phone UDID> -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
 # - "device was not, or could not be, unlocked": the build is installed; unlock the phone and
 #   open it there, or run this again.
 # - The build behaves unlike the code (on 2026-11-21 every Skill lost its settings): a stale
@@ -28,8 +32,9 @@ rm -rf .godot/exported # a stale cache can scramble scene properties in the buil
 "$GODOT" --headless --path . --export-debug iOS "$IPA" 2>&1 | grep -E "EXPORT|^ERROR" || true
 [[ -f "$IPA" ]] || { echo "!! export failed"; exit 1; }
 
-# The first available physical iPhone; simulators are listed too, as "simulated".
-device=$(xcrun devicectl list devices 2>/dev/null | grep -E "available.*iPhone.*physical" | grep -oE "[0-9A-F]{8}-[0-9A-F]{16}" | head -1 || true)
+# The first available physical iPhone; simulators are listed too, as "simulated". Xcode 27 lists
+# a phone on the cable as "connected" rather than "available".
+device=$(xcrun devicectl list devices 2>/dev/null | grep -E "(available|connected).*iPhone.*physical" | grep -oE "[0-9A-F]{8}-[0-9A-F]{16}" | head -1 || true)
 [[ -n "$device" ]] || { echo "!! no available paired iPhone (connect it, or unlock it once)"; exit 1; }
 
 xcrun devicectl device install app --device "$device" "$IPA" 2>&1 | grep -E "App installed|ERROR|NSLocalizedRecoverySuggestion" || true

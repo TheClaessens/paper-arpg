@@ -38,6 +38,10 @@ window/handheld/orientation=4
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[gui]
+
+theme/custom="res://ui/theme/paper.tres"
+
 [input]
 
 ui_accept={

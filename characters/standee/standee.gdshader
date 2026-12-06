@@ -1,12 +1,12 @@
-// A Standee's card: the current frame plus a white cut-out border, drawn on a quad
-// padded by `pad_px` on every side so the border has room. Unshaded: paper ignores scene lighting (revisit when lighting matters).
+// A Standee's card: the current frame plus its white Cut edge, drawn on a quad
+// padded by `pad_px` on every side so the Cut edge has room. Unshaded: paper ignores scene lighting (revisit when lighting matters).
 shader_type spatial;
 render_mode cull_disabled, unshaded;
 
 uniform sampler2D tex : source_color, filter_nearest_mipmap;
 uniform float pad_px = 8.0; // set by standee.gd, which also sizes the quad
-uniform float outline_px = 5.0;
-uniform vec4 outline_color : source_color = vec4(1.0);
+uniform float cut_edge_px = 5.0;
+uniform vec4 cut_edge_color : source_color = vec4(1.0);
 uniform bool flip = false;
 uniform bool flash = false; // a hit: the whole cut-out turns white
 
@@ -25,10 +25,10 @@ void fragment() {
 	float border = 0.0;
 	for (int i = 0; i < 16; i++) {
 		vec2 dir = vec2(cos(TAU * float(i) / 16.0), sin(TAU * float(i) / 16.0)) / size;
-		border = max(border, max(alpha_at(uv + dir * outline_px), alpha_at(uv + dir * outline_px * 0.5)));
+		border = max(border, max(alpha_at(uv + dir * cut_edge_px), alpha_at(uv + dir * cut_edge_px * 0.5)));
 	}
 
-	ALBEDO = flash ? vec3(1.0) : mix(outline_color.rgb, c.rgb, c.a);
+	ALBEDO = flash ? vec3(1.0) : mix(cut_edge_color.rgb, c.rgb, c.a);
 	ALPHA = max(c.a, border);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }
