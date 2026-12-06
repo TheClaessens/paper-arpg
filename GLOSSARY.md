@@ -191,3 +191,23 @@ _Avoid_: Targeting mode, aim type, cast mode
 **Auto-aim**:
 Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range and near Facing, or straight along Facing when there is none.
 _Avoid_: Aim assist, lock-on, soft target
+
+**Minimap**:
+The small map of the **Dungeon** in the HUD's top-right corner, centred on the player's **Character**, showing only what is within **Map reach**. It turns the same way as the camera, so up on the map is up on the screen.
+_Avoid_: Radar, mini-map, map (alone)
+
+**Map overlay**:
+The large map of the **Dungeon** drawn over the game, centred on the player's **Character**, showing every **Explored** cell. Tab, the controller's Back button or the Map button turns it on and off, and play goes on beneath it. While it shows, the **Minimap** doesn't.
+_Avoid_: Big map, full map, world map, overlay (alone)
+
+**Map reach**:
+How far from the player's **Character** the **Minimap** draws the **Dungeon**, and how far cells become **Explored**.
+_Avoid_: Map range, map radius, view distance (**Range** is a Skill's)
+
+**Explored**:
+A floor or wall cell of a **Dungeon** that has been within **Map reach** of the player's **Character**. The **Map overlay** draws only Explored cells.
+_Avoid_: Discovered, revealed, seen, visited
+
+**Fog of war**:
+The part of a **Dungeon** that isn't **Explored**, or lies beyond **Map reach** on the **Minimap**. A map fades out where it meets the Fog of war, and draws a solid **Cut edge** only along walls, so a wall and the Fog of war never look alike.
+_Avoid_: Fog (alone), shroud, darkness, unexplored area
