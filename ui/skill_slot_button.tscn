@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://ui/skill_slot_button.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/cooldown_sweep.gd" id="4_sweep"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_ui-pack-adventure/PNG/Double/round_brown_dark.png" id="2_round"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Highlights A/Large (2×)/button_circle_highlight.png" id="3_ring"]
 
 [node name="SkillSlotButton" type="Control"]
 layout_mode = 3
@@ -22,7 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Face"]
+[node name="Background" type="Panel" parent="Face"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,8 +28,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_round")
-expand_mode = 1
+theme_type_variation = &"SkillSlot"
 
 [node name="Icon" type="TextureRect" parent="Face"]
 layout_mode = 1
@@ -56,21 +53,32 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_sweep")
 
-[node name="Ring" type="TextureRect" parent="."]
+[node name="Count" type="Label" parent="Face"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"SkillSlotCount"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ring" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("3_ring")
-expand_mode = 1
+theme_type_variation = &"SkillSlotRing"
 
 [node name="Choose" type="Button" parent="."]
 visible = false
@@ -80,4 +88,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"SkillSlotChoose"
 flat = true
