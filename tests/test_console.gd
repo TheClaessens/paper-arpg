@@ -143,12 +143,12 @@ func test_command_word_ignores_case() -> void:
 	assert_string_contains(console.execute("Help"), "settings  List every setting")
 
 
-func test_the_button_sits_in_the_safe_areas_top_right_corner() -> void:
+func test_the_button_sits_at_the_safe_areas_top_centre() -> void:
 	var shown: DevConsole = add_child_autofree(ConsoleScene.instantiate())
 	var button: Button = shown.get_node("%Button")
 	var panel: Control = shown.get_node("Panel")
 	var safe := SafeArea.of(shown.get_viewport())
 	var rect := button.get_global_rect()
-	assert_eq(Vector2(rect.end.x, rect.position.y), Vector2(safe.end.x, safe.position.y))
+	assert_eq(Vector2(rect.get_center().x, rect.position.y), Vector2(safe.get_center().x, safe.position.y))
 	assert_eq(panel.get_global_rect().position, safe.position, "the panel starts at the top left")
 	assert_eq(panel.get_global_rect().end.x, rect.position.x, "and stops at the button")

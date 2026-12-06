@@ -89,6 +89,11 @@ func ground_axes() -> Array[Vector3]:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return [Vector3.RIGHT, Vector3.BACK]
+	return axes_of(camera)
+
+
+## A camera's right and back axes flattened onto the ground, in that order: what the maps read too.
+static func axes_of(camera: Camera3D) -> Array[Vector3]:
 	var view := camera.global_basis
 	return [Vector3(view.x.x, 0.0, view.x.z).normalized(), Vector3(view.z.x, 0.0, view.z.z).normalized()]
 

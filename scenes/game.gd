@@ -12,6 +12,7 @@ const NO_SEED := -1
 @export var world: Node3D
 @export var player: Player
 @export var pause_menu: PauseMenu
+@export var map_hud: MapHud
 ## How long after the player's Standee has sunk the Level restarts, in seconds.
 @export var restart_delay := 1.5
 
@@ -61,6 +62,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
 	player.health.restore() # even from 0, which ends the player's death
+	map_hud.show_level(level) # after the player is on the Entrance, where the Explored cells start
 	if _seed == NO_SEED:
 		pause_menu.hide_seed()
 	else:

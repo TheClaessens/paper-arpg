@@ -118,12 +118,12 @@ func _toggle_panel() -> void:
 
 
 ## Keeps the button and the panel clear of an iPhone's notch and rounded corners (SafeArea),
-## the button in the top-right corner, where the game's own UI leaves room for it, and the panel
-## to its left.
+## the button at the top centre, where the game's own UI leaves room for it (Pause is at the top
+## left, the Map button and the Minimap at the top right), and the panel to its left.
 func _fit_safe_area() -> void:
 	var safe := SafeArea.of(get_viewport())
 	var height := _panel.offset_bottom - _panel.offset_top # set in the editor
-	_button.position = Vector2(safe.end.x - _button.size.x, safe.position.y)
+	_button.position = Vector2(safe.get_center().x - _button.size.x / 2.0, safe.position.y)
 	# The panel spans the width (anchors 0 to 1), so its right offset is measured from the right edge.
 	_panel.offset_left = safe.position.x
 	_panel.offset_right = _button.position.x - get_viewport().get_visible_rect().size.x

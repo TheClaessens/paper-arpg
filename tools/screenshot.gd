@@ -5,6 +5,9 @@ extends SceneTree
 ##   godot --path . --resolution 1280x720 --script res://tools/screenshot.gd -- \
 ##       res://scenes/game.tscn "level res://scenes/sandbox.tscn" "tp 16 7.5" "set pixelated 0"
 ##
+## A step "action <name>" presses that input action (e.g. "action toggle_map"); a step "touch" taps
+## the screen once, so touch counts as used.
+##
 ## Writes 0_start.png, 1_level-res___scenes_sandbox.tscn.png, 2_tp-16-7.5.png, ... to
 ## user://screenshots/ and prints each path.
 ## Needs a window (no --headless): headless runs render nothing.
@@ -27,7 +30,18 @@ func _initialize() -> void:
 	_shot("0_start")
 	var console: Node = root.get_node("Console")
 	for i in range(1, args.size()):
-		print("> %s\n%s" % [args[i], console.call("execute", args[i])])
+		if args[i].begins_with("action "): # presses an input action, e.g. "action toggle_map"
+			var press := InputEventAction.new()
+			press.action = args[i].trim_prefix("action ")
+			press.pressed = true
+			Input.parse_input_event(press)
+		elif args[i] == "touch": # a finger lands and lifts at the corner, so touch counts as used
+			for pressed: bool in [true, false]:
+				var tap := InputEventScreenTouch.new()
+				tap.pressed = pressed
+				Input.parse_input_event(tap)
+		else:
+			print("> %s\n%s" % [args[i], console.call("execute", args[i])])
 		await _frames(COMMAND_FRAMES)
 		_shot("%d_%s" % [i, args[i].to_lower().replace(" ", "-").validate_filename()]) # a path's slashes too
 	quit()
