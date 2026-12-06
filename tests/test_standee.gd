@@ -58,3 +58,12 @@ func test_play_restarts_from_first_frame() -> void:
 func test_face_without_camera_does_nothing() -> void:
 	standee.face(Vector3.LEFT) # the test scene has no Camera3D
 	assert_eq(standee._material.get_shader_parameter("flip"), null)
+
+
+func test_the_texture_uniform_follows_an_animation_switch() -> void:
+	var other := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
+	frames.add_animation(&"hit")
+	frames.add_frame(&"hit", other)
+	standee.play(&"hit")
+	standee._process(0.0)
+	assert_eq(standee._material.get_shader_parameter("tex"), other)

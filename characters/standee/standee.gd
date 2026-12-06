@@ -31,6 +31,8 @@ var _frame := 0
 var _frame_elapsed := 0.0
 var _wobble_phase := 0.0
 var _flash_left := 0.0
+var _flashing := false # what the shader's `flash` holds
+var _shown_texture: Texture2D # what the shader's `tex` holds
 var _squash_amount := 0.0
 var _squash_elapsed := SQUASH_TIME # done
 var _sink := 0.0 # how far through sink(): 0 standing, 1 below the ground
@@ -136,7 +138,10 @@ func _process(delta: float) -> void:
 ## Runs after the rotation is set, which resets the card's scale.
 func _show_hit(delta: float) -> void:
 	_flash_left = maxf(0.0, _flash_left - delta)
-	_material.set_shader_parameter("flash", _flash_left > 0.0)
+	var flashing := _flash_left > 0.0
+	if flashing != _flashing:
+		_flashing = flashing
+		_material.set_shader_parameter("flash", flashing)
 	_squash_elapsed = minf(SQUASH_TIME, _squash_elapsed + delta)
 	var s := _squash_amount * sin(PI * _squash_elapsed / SQUASH_TIME)
 	_card.scale = Vector3(1.0 + s, 1.0 - s, 1.0)
@@ -165,4 +170,7 @@ func _advance(delta: float) -> void:
 
 
 func _show_frame() -> void:
-	_material.set_shader_parameter("tex", frames.get_frame_texture(_animation, _frame))
+	var texture := frames.get_frame_texture(_animation, _frame)
+	if texture != _shown_texture:
+		_shown_texture = texture
+		_material.set_shader_parameter("tex", texture)

@@ -22,7 +22,8 @@ extends Resource
 @export var pack_inset := 0.4
 ## How far apart two Packs' centres are, at least, in metres.
 @export var pack_spacing := 3.0
-## How far from the Entrance every Enemy starts, at least, in metres: the zombie's Aggro radius.
-@export var safe_radius := 6.0
+## How far from the Entrance every Enemy starts, at least, in metres: clears the zombie's Aggro radius
+## plus the player's body radius, since Aggro notices the body, not the player's centre.
+@export var safe_radius := 6.5
 ## How far from the stairs cell every Enemy starts, at least, in metres.
 @export var exit_clearance := 1.5
