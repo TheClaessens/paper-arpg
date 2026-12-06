@@ -23,8 +23,11 @@ const NONE := -1
 ## A press without its own aim.
 const NO_AIM := Vector3.INF
 
-## The Skill in the main slot at the start. The small slots start empty.
+## The Skill in the main slot at the start.
 @export var main_skill: Skill
+## The Skills in the small slots at the start, in fan order: the first goes in slot 1. Slots past
+## the last start empty.
+@export var small_skills: Array[Skill] = []
 
 var _slots: Array[Skill] = []
 var _pressed: Array[int] = [] # slots pressed since the last advance(), in press order
@@ -39,6 +42,8 @@ func _init() -> void:
 func _ready() -> void:
 	if main_skill:
 		set_skill(0, main_skill)
+	for i in small_skills.size():
+		set_skill(i + 1, small_skills[i])
 
 
 ## The Skill in `slot`, or null when it is empty.

@@ -101,7 +101,7 @@ func test_its_skills_are_the_skill_nodes_it_holds() -> void:
 	var titles: Array[String] = []
 	for skill in player.skills:
 		titles.append(skill.title)
-	assert_eq(titles, ["Attack", "Fireball"] as Array[String])
+	assert_eq(titles, ["Attack", "Fireball", "Teleport"] as Array[String])
 
 
 func test_its_skills_stand_where_it_stands() -> void:
@@ -161,6 +161,14 @@ func _elapse(seconds: float) -> void:
 	for skill in player.skills:
 		skill.cool_down(seconds)
 	player.skill_bar.advance()
+
+
+func test_teleport_starts_in_slot_2_and_goes_its_whole_range_along_facing() -> void:
+	assert_eq(player.skill_bar.skill_in(1).title, "Teleport")
+	player.facing = Vector3.BACK
+	Console.execute("activate 2")
+	_elapse(0.0)
+	assert_almost_eq(player.global_position, Vector3(0.0, 0.0, 6.0), Vector3.ONE * 0.01, "open floor")
 
 
 func test_activate_presses_a_slot_with_or_without_an_aim() -> void:
@@ -223,6 +231,8 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Attack › Projectiles pierce an Enemy: missed, not Projectile",
 		"Fireball › Spells have 50% reduced cooldown: applied",
 		"Fireball › Projectiles pierce an Enemy: applied, adds Pierce",
+		"Teleport › Spells have 50% reduced cooldown: applied",
+		"Teleport › Projectiles pierce an Enemy: missed, not Projectile",
 	]))
 
 

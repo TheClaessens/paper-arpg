@@ -97,7 +97,7 @@ func test_controller_focus_follows_each_step() -> void:
 	_button("SkillBarItem").pressed.emit()
 	assert_eq(_focused(), hud.find_child("Slot0", true, false).find_child("Choose", true, false), "the main slot")
 	_choose_slot(1)
-	assert_eq(_focused(), _button("Empty"), "the slot's current tile in the drawer")
+	assert_eq(_focused(), _button("Teleport"), "the slot's current tile in the drawer")
 	_button("Fireball").pressed.emit()
 	assert_eq(_focused(), hud.find_child("Slot1", true, false).find_child("Choose", true, false), "back on the slot")
 
@@ -174,8 +174,8 @@ func test_a_click_on_a_slot_opens_the_drawer_with_its_focus_hidden() -> void:
 	menu.open()
 	_button("SkillBarItem").pressed.emit()
 	_click(hud.find_child("Slot1", true, false).find_child("Choose", true, false) as Control)
-	assert_true(_button("Empty").has_focus(), "the slot's current tile has focus")
-	assert_false(_button("Empty").has_focus(true), "but doesn't show it")
+	assert_true(_button("Teleport").has_focus(), "the slot's current tile has focus")
+	assert_false(_button("Teleport").has_focus(true), "but doesn't show it")
 
 
 func test_the_system_buttons_are_a_touch_target_across() -> void:
