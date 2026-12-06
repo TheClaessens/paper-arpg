@@ -59,7 +59,7 @@ func _show() -> void:
 	var ring := minf(_elapsed / ring_time, 1.0)
 	_ring.visible = ring < 1.0
 	_ring.scale = Vector3.ONE * lerpf(ring_start_size, ring_end_size, ease(ring, 0.5)) # fast, then slow
-	_ring.transparency = ring
+	_ring.set_instance_shader_parameter(&"opacity", 1.0 - ring)
 	var scrap := minf(_elapsed / scraps_time, 1.0)
 	for i in _scraps.size():
 		var piece := _scraps[i] as Node3D
