@@ -287,18 +287,99 @@ func test_the_players_skills_never_aim_at_the_players_faction() -> void:
 	assert_null(Hurtbox.nearest(player.get_world_3d(), friend.global_position, 1.0, Faction.hostile_mask(player.faction)), "nothing to ring")
 
 
-# `damage` and `heal` change the player's Health, which stays between 0 and 100 and doesn't
-# come back from 0.
+# `damage` and `heal` change the player's Health, which stays between 0 and 100, and healing
+# doesn't restore it from 0.
 
 func test_damage_and_heal_change_the_players_health() -> void:
 	assert_eq(Console.execute("damage 12.4"), "Health 88")
 	assert_eq(Console.execute("heal 5"), "Health 93")
 	assert_eq(Console.execute("heal 50"), "Health 100", "no higher than 100")
 	assert_eq(Console.execute("damage 150"), "Health 0", "no lower than 0")
-	assert_eq(Console.execute("heal 30"), "Health 0", "healing doesn't bring the player back")
+	assert_eq(Console.execute("heal 30"), "Health 0", "healing doesn't restore the player")
 
 
 func test_damage_and_heal_need_an_amount() -> void:
 	assert_eq(Console.execute("damage"), "Usage: damage <amount>")
 	assert_eq(Console.execute("heal lots"), "Usage: heal <amount>")
 	assert_eq(Console.execute("damage -5"), "Usage: damage <amount>", "not below 0")
+
+
+# Rule 27: at 0 Health the player dies, once, as an Enemy does, but isn't freed. Rule 30: restoring
+# their Health ends their death.
+
+func test_at_0_health_the_player_dies_and_sinks_but_stays() -> void:
+	watch_signals(player)
+	player.health.damage(40.0)
+	assert_true(player.health_bar.visible, "the Health bar shows below the maximum")
+	Console.execute("damage 60")
+	assert_eq(player.collision_layer, 0, "their body blocks no one and draws no Aggro")
+	assert_false(player.health_bar.visible, "the Health bar hides")
+	assert_signal_not_emitted(player, "sunk", "still sinking")
+	await wait_seconds(Standee.SINK_TIME + 0.05)
+	assert_signal_emit_count(player, "sunk", 1)
+	assert_not_freed(player, "the player's Character carries over")
+
+
+func test_a_dead_player_activates_no_skill() -> void:
+	var activated: Array[int] = []
+	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
+	Console.execute("damage 100")
+	(player.get_node("Controls") as Controls).slot_pressed.emit(0)
+	assert_eq(Console.execute("activate 1"), "activate 1")
+	_elapse(0.016)
+	assert_eq(activated, [] as Array[int])
+
+
+# Rule 27: a dead player's Controls and Skills stop. A key press, a hold or an aim the HUD sends
+# while dead does nothing, then or once restored, and the Cooldowns hold where they were.
+func test_a_dead_players_controls_and_skills_stop() -> void:
+	var activated: Array[int] = []
+	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	assert_true(fireball.try_activate(Vector3.RIGHT, player.modifiers), "a Cooldown under way")
+	var controls: Controls = player.get_node("Controls")
+	watch_signals(controls)
+	Console.execute("damage 100")
+	var key := InputEventAction.new()
+	key.action = Controls.SLOT_ACTIONS[0]
+	key.pressed = true
+	get_viewport().push_input(key, true)
+	assert_signal_not_emitted(controls, "slot_pressed", "the Controls hear no key")
+	player.skill_bar.set_held(0, true) # as the HUD does for a thumb on the main slot
+	player.skill_bar.press(0)
+	player.show_aim(fireball, Vector3.RIGHT, false)
+	assert_false((player.get_node("AimMarker") as Node3D).visible, "no aim shows")
+	var cooldown_left := fireball.cooldown_left
+	await wait_physics_frames(3)
+	assert_eq(fireball.cooldown_left, cooldown_left, "the Cooldown holds")
+	player.health.restore()
+	player.skill_bar.advance()
+	assert_eq(activated, [] as Array[int], "nothing pressed or held while dead goes off")
+
+
+func test_a_restored_player_is_alive_again() -> void:
+	var layer := player.collision_layer
+	Console.execute("damage 100")
+	player.health.restore()
+	assert_eq(player.collision_layer, layer, "back on their layer")
+	assert_true(player.is_physics_processing(), "walking again")
+	var activated: Array[int] = []
+	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
+	Console.execute("activate 1 1 0")
+	_elapse(0.016)
+	assert_eq(activated, [0] as Array[int], "activating Skills again")
+	watch_signals(player)
+	await wait_seconds(Standee.SINK_TIME + 0.05)
+	assert_signal_not_emitted(player, "sunk", "the sink was called off")
+
+
+# Rule 31: `immortal` keeps the player's Health at 1 or above, until it is toggled off.
+
+func test_immortal_keeps_the_player_alive_and_toggles_off() -> void:
+	assert_eq(Console.execute("immortal"), "immortal on")
+	assert_eq(Console.execute("damage 150"), "Health 1")
+	assert_false(player.health.is_dead())
+	assert_eq(Console.execute("immortal"), "immortal off")
+	assert_eq(Console.execute("damage 5"), "Health 0")
+	assert_true(player.health.is_dead())
+	assert_eq(Console.execute("immortal now"), "Usage: immortal")

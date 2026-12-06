@@ -40,6 +40,26 @@ _Avoid_: Detection range, sight radius
 One place the player plays through, with its own ground, walls, props, light and Enemies. The player's Character, the camera and the HUD are not part of a Level: they carry over from one Level to the next.
 _Avoid_: Map, stage, zone, scene
 
+**Dungeon**:
+A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon.
+_Avoid_: Floor (a floor is a tile), run, generated map, procedural level
+
+**Seed**:
+The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon.
+_Avoid_: Map code, dungeon id
+
+**Entrance**:
+Where the player's **Character** starts in a **Dungeon**.
+_Avoid_: Spawn point, start, start marker
+
+**Exit**:
+The place in a **Dungeon** the player is trying to reach.
+_Avoid_: Goal, end, portal, finish
+
+**Pack**:
+**Enemies** placed together in a **Dungeon** as one cluster. Each Enemy of a Pack still takes **Aggro** on its own.
+_Avoid_: Group, cluster, squad, mob, spawn
+
 **Controls**:
 How the player tells their Character what to do: where to walk, where to aim and which Skill slot to activate, by keys and mouse, a controller or touch.
 _Avoid_: Input, player input, input handler
@@ -149,7 +169,7 @@ The short time after a Hit when a Character slides with the knockback and doesn'
 _Avoid_: Stun, hitstun, flinch
 
 **Health**:
-How much more Damage a Character can take before it dies. Damage lowers it, and healing raises it up to its maximum. At 0 an Enemy dies; the player, for now, stays at 0.
+How much more Damage a Character can take before it dies. Damage lowers it, and healing raises it up to its maximum. At 0 a Character dies, once: an Enemy is then gone, and the player is restored when their Level restarts.
 _Avoid_: HP, hit points, life
 
 **Health bar**:

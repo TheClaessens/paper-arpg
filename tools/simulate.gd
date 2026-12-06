@@ -4,7 +4,7 @@ extends SceneTree
 ## behave without playing: put the player somewhere with `tp`, then watch the numbers.
 ##
 ##   godot --headless --path . --script res://tools/simulate.gd -- \
-##       res://scenes/game.tscn 6 "tp 16 7.5"
+##       res://scenes/game.tscn 6 "level res://scenes/sandbox.tscn" "tp 16 7.5"
 ##
 ## To compare two runs, or to add a case of your own, use `tools/play_check.sh`: a comparison needs
 ## `--fixed-fps 60` (the number of physics steps before the first command otherwise varies with how

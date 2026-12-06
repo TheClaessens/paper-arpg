@@ -131,3 +131,13 @@ func test_resume_waits_for_the_console_to_close() -> void:
 	assert_not_null(_button("Resume"), "still in the pause menu")
 	Console._toggle_panel() # close
 	assert_true(get_tree().paused, "and still paused")
+
+
+func test_the_menu_shows_the_seed_it_is_handed_and_hides_it_for_none() -> void:
+	var seed_line: Label = menu.get_node("%Seed")
+	menu.show_seed(123456)
+	menu.open()
+	assert_true(seed_line.is_visible_in_tree(), "shown under the buttons")
+	assert_eq(seed_line.text, "Seed 123456")
+	menu.hide_seed()
+	assert_false(seed_line.is_visible_in_tree(), "hidden in a Level with no Seed")

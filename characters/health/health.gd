@@ -3,18 +3,22 @@ extends Node
 ## A Character's Health (see GLOSSARY.md): how much more Damage it can take before it dies.
 ## It lies between 0 and its maximum. Damage or healing of 0 or less changes nothing, so only
 ## Damage brings it to 0. At 0 the Character is dead, and Health ignores Damage and
-## healing from then on, so it dies once.
+## healing until it is restored, so it dies once. Restoring is the only way back from 0.
 
 ## Health went up or down: it is now `current` of `max_health`.
 signal changed(current: float, max_health: float)
 ## Health reached 0. Emitted once.
 signal died
+## Restored from 0: the Character is no longer dead. Restoring a living Health doesn't emit it.
+signal restored
 
 ## The most Health the Character can have. It starts with this much.
 @export var max_health := 100.0
 
-## How much Health the Character has now. Read only: damage() and heal() change it.
+## How much Health the Character has now. Read only: damage(), heal() and restore() change it.
 @onready var current := max_health
+## While true, Damage stops at 1, so the Character never dies. The `immortal` console command.
+var immortal := false
 
 
 ## Whether Health has reached 0.
@@ -22,12 +26,13 @@ func is_dead() -> bool:
 	return current <= 0.0
 
 
-## Takes `amount` of Damage, no lower than 0, and dies on reaching it. An amount of 0 or less
-## does nothing: Damage never raises Health.
+## Takes `amount` of Damage, no lower than 0 (1 while immortal), and dies on reaching 0. An
+## amount of 0 or less does nothing: Damage never raises Health.
 func damage(amount: float) -> void:
 	if amount <= 0.0 or is_dead():
 		return
-	_set_current(current - amount)
+	var lowest := minf(current, 1.0) if immortal else 0.0 # a Health already under 1 isn't raised
+	_set_current(maxf(current - amount, lowest))
 	if is_dead():
 		died.emit()
 
@@ -35,15 +40,24 @@ func damage(amount: float) -> void:
 ## Heals `amount`, no higher than the maximum. An amount of 0 or less does nothing: healing
 ## never lowers Health, so only Damage brings it to 0.
 func heal(amount: float) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or is_dead():
 		return
 	_set_current(current + amount)
 
 
-## Moves Health to `value` within 0 and the maximum, unless it is dead or nothing would change.
+## Brings Health back to full, even from 0, which ends death.
+func restore() -> void:
+	var was_dead := is_dead()
+	_set_current(max_health)
+	if was_dead:
+		restored.emit()
+
+
+## Moves Health to `value` within 0 and the maximum, unless nothing would change. Its callers
+## turn a dead Health away first, but restore().
 func _set_current(value: float) -> void:
 	value = clampf(value, 0.0, max_health)
-	if is_dead() or value == current:
+	if value == current:
 		return
 	current = value
 	changed.emit(current, max_health)

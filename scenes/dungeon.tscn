@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://c0jw6788gnv04"]
+
+[ext_resource type="Script" uid="uid://ct2sipfy10c5a" path="res://scenes/dungeon.gd" id="1_dungeon"]
+[ext_resource type="PackedScene" uid="uid://cech10ir0g2pw" path="res://characters/enemy/zombie.tscn" id="3_zombie"]
+[ext_resource type="MeshLibrary" uid="uid://d0x1kj10na74x" path="res://scenes/dungeon_tiles.tres" id="2_tiles"]
+[ext_resource type="Script" uid="uid://db276stks3jb0" path="res://scenes/dungeon_tuning.gd" id="4_tuning"]
+
+[sub_resource type="Resource" id="Resource_tuning"]
+script = ExtResource("4_tuning")
+
+[sub_resource type="Environment" id="Environment_dugpm"]
+background_mode = 1
+background_color = Color(0.08, 0.07, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.6, 0.7, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_dungeon"]
+resource_local_to_scene = true
+cell_size = 0.1
+cell_height = 0.1
+agent_height = 1.0
+agent_radius = 0.3
+agent_max_climb = 0.2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
+size = Vector3(1.4, 1, 1.4)
+
+[node name="Dungeon" type="Node3D"]
+script = ExtResource("1_dungeon")
+enemy_kind = ExtResource("3_zombie")
+tuning = SubResource("Resource_tuning")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.34202015, 0.7198463, -0.6040228, 0, 0.64278764, 0.76604444, 0.9396926, -0.26200265, 0.21984632, 0, 0, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_dugpm")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_dungeon")
+
+[node name="Tiles" type="GridMap" parent="NavigationRegion3D"]
+mesh_library = ExtResource("2_tiles")
+cell_size = Vector3(1, 1, 1)
+cell_center_y = false
+
+[node name="Entrance" type="Marker3D" parent="."]
+
+[node name="Exit" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Exit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_exit")
+
+[node name="Light" type="OmniLight3D" parent="Exit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 2.5
+omni_range = 4.5
+
+[node name="Packs" type="Node3D" parent="."]

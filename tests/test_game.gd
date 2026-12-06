@@ -1,16 +1,21 @@
 extends GutTest
 ## The main scene, run as the game runs it. Its HUD elements reach the player's Character through
 ## exports that the game scene sets by node path (the Skill bar HUD's and the pause menu's player,
-## and the pause menu's Skill bar HUD). A path that leads nowhere loads as null without an error:
-## instancing the scene leaves the export null, which the assertions catch, and running it catches
-## the errors its nodes log as they get ready. GUT fails a test on any engine error or warning too,
-## so this one also fails if the main scene logs one as it gets ready or in its first physics step.
+## and the pause menu's Skill bar HUD), and so does the game scene's own script. A path that leads
+## nowhere loads as null without an error: instancing the scene leaves the export null, which the
+## assertions catch, and running it catches the errors its nodes log as they get ready. GUT fails a
+## test on any engine error or warning too, so these also fail if the main scene logs one as it gets
+## ready or in its first physics step. Then changing Levels, step by step.
+
+const SANDBOX := "res://scenes/sandbox.tscn"
+const DUNGEON := "res://scenes/dungeon.tscn"
+## What every test seeds the game's source of random Seeds with, so the Dungeons they reach are
+## the same on every run.
+const SEEDS := 1
 
 
 func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
-	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
-	var game := main_scene.instantiate()
-	add_child_autofree(game)
+	var game := _start_game()
 	await wait_physics_frames(1)
 	var players := game.find_children("*", "Player", true, false)
 	assert_eq(players.size(), 1, "one player's Character in the running game")
@@ -21,3 +26,246 @@ func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
 	assert_eq(skill_bar_hud.player, player, "the Skill bar HUD's player")
 	assert_eq(menu.player, player, "the pause menu's player")
 	assert_eq(menu.hud, skill_bar_hud, "the pause menu's Skill bar HUD")
+	assert_eq(game.player, player, "the game scene's player")
+	assert_eq(game.pause_menu, menu, "the game scene's pause menu")
+	assert_eq(game.world, player.get_parent(), "the game scene's World")
+
+
+# Random Seeds come from the game's own source, so a test that seeds it pins them.
+func test_the_games_random_seeds_come_from_its_own_source() -> void:
+	var expected := RandomNumberGenerator.new()
+	expected.seed = SEEDS
+	var game := _start_game()
+	await wait_physics_frames(1)
+	assert_eq((game.world.get_child(1) as Dungeon).seed, expected.randi_range(0, 999_999), "the first")
+	Console.execute("dungeon")
+	assert_eq((game.world.get_child(1) as Dungeon).seed, expected.randi_range(0, 999_999), "the next")
+
+
+# Rule 23: a random Seed runs from 0 to 999 999.
+func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_between(dungeon.seed, 0, 999_999)
+	assert_true(_seed_line(game).visible, "a Dungeon has a Seed")
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
+
+
+# Rule 20's steps, each checked once the change is done, not their order: the old Level out of
+# the tree at once, the player's ball in flight freed, the new Level last in World, the player on
+# its Entrance, still and at full Health, and the pause menu handed no Seed.
+func test_level_changes_to_a_new_sandbox_with_every_step_of_changing_levels_done() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var world := game.world
+	var player := game.player
+	var old_level := world.get_child(1)
+	game.pause_menu.show_seed(7) # as if the old Level had one
+	player.global_position = Vector3(5.0, 0.0, 3.0)
+	player.velocity = Vector3(2.0, 0.0, 1.0)
+	player.health.damage(30.0)
+	(player.get_node("Skills/Fireball") as Skill).try_activate(Vector3.RIGHT, player.modifiers)
+	assert_eq(world.find_children("*", "Projectile", false, false).size(), 1, "a ball in flight")
+
+	assert_eq(Console.execute("level " + SANDBOX), "Level " + SANDBOX)
+
+	assert_false(old_level.is_inside_tree(), "the old Level is out of the tree at once")
+	assert_eq(world.find_children("*", "Projectile", false, false).size(), 0, "no ball of the player's left")
+	assert_eq(world.get_child_count(), 2, "the player's Character and one Level")
+	assert_eq(world.get_child(0), player, "the player's Character first, so it steps first")
+	var level := world.get_child(1)
+	assert_ne(level, old_level, "a new Level")
+	assert_eq(level.scene_file_path, SANDBOX)
+	assert_eq(player.global_position, (level.get_node("Entrance") as Node3D).global_position, "on the Entrance")
+	assert_eq(player.velocity, Vector3.ZERO, "with no velocity")
+	assert_eq(player.health.current, player.health.max_health, "at full Health")
+	assert_false(_seed_line(game).visible, "the sandbox has no Seed")
+	await wait_physics_frames(1)
+	assert_false(is_instance_valid(old_level), "the old Level is freed")
+
+
+func test_level_refuses_a_path_with_no_level() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var level := game.world.get_child(1)
+	assert_eq(Console.execute("level"), "Usage: level <res:// path>")
+	assert_eq(Console.execute("level res://scenes/nowhere.tscn"), "No Level at res://scenes/nowhere.tscn")
+	assert_eq(Console.execute("level res://ui/pause_menu.tscn"), "No Level at res://ui/pause_menu.tscn")
+	assert_true(level.is_inside_tree(), "still in the same Level")
+
+
+func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	game.player.health.damage(30.0)
+	assert_eq(Console.execute("dungeon 42"), "Level %s, Seed 42" % DUNGEON)
+	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_eq(dungeon.seed, 42)
+	assert_eq(_seed_line(game).text, "Seed 42")
+	assert_true(_seed_line(game).visible)
+	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
+	assert_eq(game.player.health.current, game.player.health.max_health, "at full Health")
+
+
+# Settled edge case D: with no Seed, a new random one, even while in a Dungeon.
+func test_dungeon_with_no_seed_changes_to_a_dungeon_with_a_random_one() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var old_level := game.world.get_child(1)
+	var answer := Console.execute("dungeon")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_ne(dungeon, old_level, "a new Dungeon")
+	assert_between(dungeon.seed, 0, 999_999)
+	assert_eq(answer, "Level %s, Seed %d" % [DUNGEON, dungeon.seed])
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+
+
+func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var level := game.world.get_child(1)
+	assert_eq(Console.execute("dungeon forty"), "Usage: dungeon [seed]")
+	assert_eq(Console.execute("dungeon 1 2"), "Usage: dungeon [seed]")
+	assert_eq(Console.execute("dungeon -3"), "Usage: dungeon [seed]", "a Seed is 0 or more")
+	assert_true(level.is_inside_tree(), "still in the same Level")
+
+
+# Rule 22: a Dungeon reached by `level` gets a random Seed.
+func test_level_gives_a_dungeon_a_random_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("level " + SANDBOX)
+	var answer := Console.execute("level " + DUNGEON)
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_between(dungeon.seed, 0, 999_999)
+	assert_eq(answer, "Level %s, Seed %d" % [DUNGEON, dungeon.seed])
+	assert_true(_seed_line(game).visible)
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+
+
+# Rule 21: at the end of the physics step that noticed it, not while the physics engine reports it.
+func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("dungeon 42")
+	var old_dungeon := game.world.get_child(1) as Dungeon
+	old_dungeon.exit_reached.emit()
+	assert_eq(game.world.get_child(1), old_dungeon, "not yet")
+	await wait_physics_frames(1)
+	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_ne(dungeon, old_dungeon, "a new Dungeon")
+	assert_ne(dungeon.seed, 42, "a new Seed")
+	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
+
+
+# Rules 27 and 28: at 0 Health the player dies once, and restart_delay after the sink ends the
+# Level restarts, a Dungeon from its own Seed, with the player restored on its Entrance. The test
+# waits for the sink, then for two timers of half the game's, started after it.
+func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("dungeon 42")
+	var old_dungeon := game.world.get_child(1)
+	var player := game.player
+	var layer := player.collision_layer
+	watch_signals(player.health)
+	player.global_position += Vector3(1.0, 0.0, 0.0) # off the Entrance
+	Console.execute("damage 100")
+	await wait_for_signal(player.sunk, 1.0)
+	assert_eq(game.world.get_child(1), old_dungeon, "not before the sink ends")
+	assert_true(player.health.is_dead(), "still dead")
+	await get_tree().create_timer(game.restart_delay / 2.0, false).timeout
+	assert_eq(game.world.get_child(1), old_dungeon, "not before restart_delay")
+	await get_tree().create_timer(game.restart_delay / 2.0, false).timeout
+	assert_signal_emit_count(player.health, "died", 1, "dies once")
+	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
+	var dungeon := game.world.get_child(1) as Dungeon
+	assert_not_null(dungeon, "a Dungeon")
+	if dungeon == null:
+		return
+	assert_ne(dungeon, old_dungeon, "rebuilt")
+	assert_eq(dungeon.seed, 42, "from its own Seed")
+	assert_eq(_seed_line(game).text, "Seed 42")
+	assert_eq(player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
+	assert_eq(player.health.current, player.health.max_health, "at full Health")
+	assert_eq(player.collision_layer, layer, "alive again")
+
+
+# Rule 28: any other Level restarts from its scene file.
+func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("level " + SANDBOX)
+	var old_level := game.world.get_child(1)
+	game.restart_delay = 0.1
+	Console.execute("damage 100")
+	await wait_for_signal(game.player.sunk, 1.0)
+	await get_tree().create_timer(game.restart_delay, false).timeout # started after the game's own
+	var level := game.world.get_child(1)
+	assert_ne(level, old_level, "a new sandbox")
+	assert_eq(level.scene_file_path, SANDBOX)
+	assert_false(game.player.health.is_dead())
+
+
+# Rule 20.5: changing Levels restores the player's Health, even from 0, and a restart the death
+# had set going doesn't follow.
+func test_changing_levels_restores_a_dead_player() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	game.restart_delay = 0.1
+	Console.execute("damage 100")
+	Console.execute("level " + SANDBOX)
+	var level := game.world.get_child(1)
+	assert_eq(game.player.health.current, game.player.health.max_health, "at full Health")
+	assert_false(game.player.health.is_dead())
+	await wait_seconds(Standee.SINK_TIME + 0.2)
+	assert_eq(game.world.get_child(1), level, "no restart")
+
+
+# Rule 28: a restart belongs to the death that set it going. Restored meanwhile, that restart is
+# called off, so a second death waits for its own sink and restart_delay. The delay here is shorter
+# than the sink, so a first restart left going would fire during the second sink.
+func test_a_second_death_waits_for_its_own_sink_and_delay() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	Console.execute("level " + SANDBOX)
+	var player := game.player
+	game.restart_delay = Standee.SINK_TIME / 2.0
+	Console.execute("damage 100")
+	await wait_for_signal(player.sunk, 1.0)
+	Console.execute("level " + SANDBOX) # restores the player
+	var level := game.world.get_child(1)
+	Console.execute("damage 100")
+	await wait_for_signal(player.sunk, 1.0)
+	assert_eq(game.world.get_child(1), level, "the first death's restart was called off")
+	var delay := get_tree().create_timer(game.restart_delay, false) # started after the game's own
+	await delay.timeout
+	assert_ne(game.world.get_child(1), level, "the second death's restart, after its delay")
+	assert_false(player.health.is_dead())
+
+
+func _start_game() -> Game:
+	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
+	var game: Game = main_scene.instantiate()
+	game.seeds.seed = SEEDS
+	add_child_autofree(game)
+	return game
+
+
+func _seed_line(game: Game) -> Label:
+	return game.pause_menu.get_node("%Seed")
