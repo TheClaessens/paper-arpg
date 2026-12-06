@@ -83,6 +83,7 @@ func _process(_delta: float) -> void:
 			var is_cell := _layout.floor_cells.has(near) or _layout.wall_cells.has(near) or near == _layout.stairs
 			if is_cell and Vector2(x + 0.5, z + 0.5).distance_to(at) <= reach:
 				explored[near] = true
+	_overlay.build_fog()
 
 
 # The Minimap's box: 218 × 137, its top on the safe-area margin and its right side 16 left of

@@ -179,6 +179,26 @@ func test_the_overlay_draws_the_explored_cells_and_the_strong_ones_are_the_room_
 	assert_eq(overlay.strong.size(), area_cells)
 
 
+func test_the_exits_are_floor_cells_not_explored_beside_explored_ground_and_never_walls() -> void:
+	var dungeon := _enter_dungeon(7)
+	var overlay: MapView = hud.get_node("Overlay")
+	var exits := overlay.exits()
+	assert_gt(exits.size(), 0, "the reach ends inside the Dungeon")
+	for exit in exits:
+		assert_true(dungeon.layout.floor_cells.has(exit), "%s is ground" % exit)
+		assert_false(hud.explored.has(exit), "%s is not Explored" % exit)
+		var beside := DungeonLayout.SIDES.any(func(side: Vector2i) -> bool: return hud.explored.has(exit + side) and dungeon.layout.floor_cells.has(exit + side))
+		assert_true(beside, "%s touches Explored ground" % exit)
+	assert_true(overlay._fog != null, "and the fade is built from them")
+
+
+func test_the_overlay_keeps_a_clear_zone_and_the_minimap_has_none() -> void:
+	var overlay: MapView = hud.get_node("Overlay")
+	var minimap: MapView = hud.get_node("Minimap")
+	assert_gt(overlay.clear_zone.size.x, 0.0)
+	assert_eq(minimap.clear_zone, Rect2())
+
+
 func test_in_a_corridor_the_strong_cells_are_it_and_the_rooms_it_joins() -> void:
 	var layout := _enter_dungeon(7).layout
 	var corridor := layout.corridors[0]

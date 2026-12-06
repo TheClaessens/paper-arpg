@@ -22,10 +22,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 units_a_metre = 16.0
-floor_fade = Vector2(100, 101)
-wall_fade = Vector2(100, 101)
 arrow_length = 17.0
 dot_width = 11.0
+clear_zone = Rect2(-50, -108, 100, 128)
 all_explored = true
 
 [node name="Minimap" parent="." instance=ExtResource("2_view")]

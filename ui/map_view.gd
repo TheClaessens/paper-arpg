@@ -6,8 +6,10 @@ extends Control
 ## joined Surface-dark piece, the walls are the Cut edge along the floor's sides that meet a wall
 ## cell, each with the Ink shadow below, and the Character is an
 ## arrow along its Facing. All of it follows the camera, so up on the map is up on the screen.
-## The floor and the walls are drawn by two children behind this control, each with a shader that
-## fades it out into the Fog of war (the Enemies and the arrow stay as they are).
+## The floor and the walls are drawn by children behind this control, each a CanvasGroup (drawn
+## whole, so overlapping lines don't add up) with a shader that fades it out into the Fog of war
+## (the Enemies and the arrow stay as they are). The Minimap fades by distance from the Character;
+## the overlay fades by distance from the exits, read from `fog`.
 
 ## How much the camera's tilt shortens the screen-down axis of the ground.
 const SQUASH := 0.6
@@ -20,6 +22,11 @@ const SQUASH := 0.6
 @export var floor_fade := Vector2(0.85, 1.0)
 ## The same for the walls, which let go earlier so the last thing to dissolve is the dark floor.
 @export var wall_fade := Vector2(0.79, 0.97)
+## The overlay's fade at an exit: how far from the exit the Explored ground fades out, in metres.
+@export var exit_fade := 3.0
+## Where no wall line is drawn, around the Character and its Health bar: a box in viewport units,
+## from the map's centre. Empty for none.
+@export var clear_zone := Rect2()
 ## The arrow's length, in viewport units.
 @export var arrow_length := 14.0
 
@@ -44,14 +51,30 @@ var explored: Dictionary[Vector2i, bool] = {}
 var strong: Dictionary[Vector2i, bool] = {}
 
 var _origin := Vector3.ZERO # the Character's ground position while drawing
+var _fog: ImageTexture # per cell, 0 at an exit rising to 1 `exit_fade` metres away
+var _fog_cells := Rect2i() # the cells `_fog` covers, one texel each
 
-@onready var _floor: Control = $Floor
-@onready var _walls: Control = $Walls
+@onready var _floor: CanvasGroup = $Floor
+@onready var _walls: CanvasGroup = $Walls
+@onready var _weak_walls: CanvasGroup = $WeakWalls # the walls at half strength, as a whole
+# What each group holds to draw on (a CanvasGroup's own drawing doesn't show).
+@onready var _floor_lines: Control = $Floor/Lines
+@onready var _wall_lines: Control = $Walls/Lines
+@onready var _weak_lines: Control = $WeakWalls/Lines
 
 
 func _ready() -> void:
-	_floor.draw.connect(_draw_floor)
-	_walls.draw.connect(_draw_walls)
+	_floor_lines.draw.connect(_draw_floor)
+	_wall_lines.draw.connect(_draw_walls.bind(_wall_lines, false))
+	_weak_lines.draw.connect(_draw_walls.bind(_weak_lines, true))
+	resized.connect(_fit_lines)
+	_fit_lines()
+
+
+# A CanvasGroup is as big as its children's rects: the drawing Controls are as big as the map.
+func _fit_lines() -> void:
+	for lines: Control in [_floor_lines, _wall_lines, _weak_lines]:
+		lines.size = size
 
 
 func _process(_delta: float) -> void:
@@ -72,10 +95,12 @@ func _draw() -> void:
 	if layout == null or player == null or camera == null:
 		return
 	_origin = Vector3(player.global_position.x, 0.0, player.global_position.z)
-	_fade(_floor, floor_fade)
-	_fade(_walls, wall_fade)
-	_floor.queue_redraw()
-	_walls.queue_redraw()
+	_fade(_floor, floor_fade, Rect2(), 1.0)
+	_fade(_walls, wall_fade, clear_zone, 1.0)
+	_fade(_weak_walls, wall_fade, clear_zone, 0.5)
+	_floor_lines.queue_redraw()
+	_wall_lines.queue_redraw()
+	_weak_lines.queue_redraw()
 	var ink := get_theme_color(&"ink", &"Paper")
 	for enemy in enemies_in_reach():
 		var at := (size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
@@ -85,12 +110,65 @@ func _draw() -> void:
 	_draw_arrow(ink, get_theme_color(&"cut_edge", &"Paper"))
 
 
-# Gives a child's shader the ellipse reach makes on the map, and where its fade runs.
-func _fade(child: Control, fade: Vector2) -> void:
+# Gives a child's shader where its fade runs: the ellipse reach makes on the map, or, on the
+# overlay, the ground-to-map projection to read `fog` with. `clear` is the box
+# where it draws nothing; `strength` is how see-through it all is.
+func _fade(child: CanvasGroup, fade: Vector2, clear: Rect2, strength: float) -> void:
 	var material := child.material as ShaderMaterial
+	var view := camera.global_basis
+	var right := Vector2(view.x.x, view.x.z).normalized()
+	var back := Vector2(view.z.x, view.z.z).normalized()
 	material.set_shader_parameter(&"centre", size / 2.0)
 	material.set_shader_parameter(&"radii", Vector2(1.0, SQUASH) * reach * units_a_metre)
 	material.set_shader_parameter(&"fade", fade)
+	material.set_shader_parameter(&"radial", not all_explored)
+	var middle := size / 2.0 + clear.get_center()
+	material.set_shader_parameter(&"clear", Vector4(middle.x, middle.y, clear.size.x / 2.0, clear.size.y / 2.0))
+	material.set_shader_parameter(&"strength", strength)
+	if all_explored and _fog:
+		material.set_shader_parameter(&"fog", _fog)
+		material.set_shader_parameter(&"fog_cells", Vector4(_fog_cells.position.x, _fog_cells.position.y, _fog_cells.size.x, _fog_cells.size.y))
+		material.set_shader_parameter(&"right", right)
+		material.set_shader_parameter(&"back", back)
+		material.set_shader_parameter(&"per_unit", Vector2(1.0, 1.0 / SQUASH) / units_a_metre)
+		material.set_shader_parameter(&"origin", Vector2(_origin.x, _origin.z))
+
+
+## The exits of the Explored ground: the floor cells not Explored that touch Explored ground. A
+## wall is no exit.
+func exits() -> Array[Vector2i]:
+	var found: Dictionary[Vector2i, bool] = {}
+	for cell in explored:
+		if _is_ground(cell):
+			for side: Vector2i in DungeonLayout.SIDES:
+				if _is_ground(cell + side) and not explored.has(cell + side):
+					found[cell + side] = true
+	return found.keys()
+
+
+## Builds `fog`, the overlay's fade: one texel per cell, 0 at an exit and rising linearly to 1
+## `exit_fade` metres away (from the Explored edge, half a cell nearer than the exit's centre), the
+## texture's linear filter keeping it smooth. Called by the map HUD when the Explored cells change.
+func build_fog() -> void:
+	if explored.is_empty() or layout == null:
+		return
+	var reach_cells := ceili(exit_fade) + 1
+	var low := Vector2i.MAX
+	var high := Vector2i.MIN
+	for cell in explored:
+		low = low.min(cell)
+		high = high.max(cell)
+	var pad := reach_cells + 1 # an exit is one cell beyond the Explored ones, its fade `reach_cells` more
+	_fog_cells = Rect2i(low - Vector2i.ONE * pad, high - low + Vector2i.ONE * (2 * pad + 1))
+	var image := Image.create_empty(_fog_cells.size.x, _fog_cells.size.y, false, Image.FORMAT_R8)
+	image.fill(Color.WHITE)
+	for exit in exits():
+		for x in range(-reach_cells, reach_cells + 1):
+			for z in range(-reach_cells, reach_cells + 1):
+				var at := exit + Vector2i(x, z) - _fog_cells.position
+				var value := clampf((Vector2(x, z).length() - 0.5) / exit_fade, 0.0, 1.0)
+				image.set_pixelv(at, Color(minf(value, image.get_pixelv(at).r), 0.0, 0.0))
+	_fog = ImageTexture.create_from_image(image)
 
 
 # The floor: one joined piece, each cell's Ink shadow first.
@@ -106,24 +184,25 @@ func _draw_floor() -> void:
 	if all_explored:
 		var ink := get_theme_color(&"ink", &"Paper")
 		for piece in floors:
-			_floor.draw_colored_polygon(piece, Color(ink, 0.14))
+			_floor_lines.draw_colored_polygon(piece, Color(ink, 0.14))
 		return
 	for piece in floors:
-		_floor.draw_colored_polygon(_moved(piece, shadow), get_theme_color(&"ink", &"Paper"))
+		_floor_lines.draw_colored_polygon(_moved(piece, shadow), get_theme_color(&"ink", &"Paper"))
 	for piece in floors:
-		_floor.draw_colored_polygon(piece, get_theme_color(&"surface_dark", &"Paper"))
+		_floor_lines.draw_colored_polygon(piece, get_theme_color(&"surface_dark", &"Paper"))
 
 
-# The walls: each side of a floor cell that meets a wall cell, every shadow first.
-func _draw_walls() -> void:
+# The walls: each side of a floor cell that meets a wall cell, every shadow first. The overlay's
+# walls are Surface, the Minimap's the Cut edge; `weak` draws the ones at half strength, into the
+# group that is half see-through as a whole.
+func _draw_walls(target: Control, weak: bool) -> void:
 	if layout == null or player == null or camera == null:
 		return
 	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
 	var edge := float(get_theme_constant(&"cut_edge", &"Paper"))
 	var walls: Array[PackedVector2Array] = []
-	var strengths: Array[float] = []
 	for cell in _cells():
-		if not _is_ground(cell):
+		if not _is_ground(cell) or (all_explored and strong.has(cell) == weak):
 			continue
 		for side: Vector2i in DungeonLayout.SIDES:
 			if layout.wall_cells.has(cell + side):
@@ -133,13 +212,12 @@ func _draw_walls() -> void:
 				var to := _at(a.x + along.x, a.y + along.y)
 				var cap := (to - from).normalized() * edge / 2.0
 				walls.append(PackedVector2Array([from - cap, to + cap])) # capped, so corners join
-				strengths.append(1.0 if strong.has(cell) or not all_explored else 0.5)
 	var ink := get_theme_color(&"ink", &"Paper")
-	var white := get_theme_color(&"cut_edge", &"Paper")
-	for i in walls.size():
-		_walls.draw_line(walls[i][0] + shadow, walls[i][1] + shadow, Color(ink, strengths[i]), edge)
-	for i in walls.size():
-		_walls.draw_line(walls[i][0], walls[i][1], Color(white, strengths[i]), edge)
+	var line := get_theme_color(&"surface" if all_explored else &"cut_edge", &"Paper")
+	for wall in walls:
+		target.draw_line(wall[0] + shadow, wall[1] + shadow, ink, edge)
+	for wall in walls:
+		target.draw_line(wall[0], wall[1], line, edge)
 
 
 ## The living Enemies whose centre is within reach of the Character, in a straight line: the ones
