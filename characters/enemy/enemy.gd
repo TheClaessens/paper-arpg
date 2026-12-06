@@ -6,6 +6,10 @@ extends Character
 ## Staggered, it slides with the knockback and doesn't chase until the Stagger ends. At 0
 ## Health it dies: it sinks through the floor where it stood and is gone.
 
+## How far the target moves before the Enemy asks the navmesh for a new path, in world units.
+## Each new target position costs a whole path search, so not every physics frame.
+const REPATH_DISTANCE := 0.25
+
 ## Stops chasing this close to the target, in world units.
 @export var reach_distance := 1.0
 ## Chases again once the target is this far away. Larger than `reach_distance`, so a small
@@ -14,6 +18,7 @@ extends Character
 
 var _target: Node3D
 var _chasing := false
+var _path_target := Vector3.INF # where the current path leads: nowhere yet
 
 @onready var _movement: Movement = $Movement
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
@@ -33,16 +38,27 @@ func should_chase(chasing: bool, distance: float) -> bool:
 	return distance > (reach_distance if chasing else resume_distance)
 
 
+## Whether a target now at `target` is far enough from where the path leads, `path_target`, to
+## search for a new path. With no path yet (Vector3.INF) it is.
+static func should_repath(path_target: Vector3, target: Vector3) -> bool:
+	return path_target.distance_to(target) > REPATH_DISTANCE
+
+
 func _physics_process(delta: float) -> void:
 	if _slide(delta):
+		_path_target = Vector3.INF # knocked off its path: search a new one once it chases again
 		return
 	var direction := Vector3.ZERO
 	# A dead player keeps the Enemy's Aggro, but it stops chasing until the Level restarts.
 	var target_alive := _target != null and not (_target is Character and (_target as Character).health.is_dead())
 	_chasing = target_alive and should_chase(_chasing, _flat(_target.global_position - global_position).length())
 	if _chasing:
-		_agent.target_position = _target.global_position
+		if should_repath(_path_target, _target.global_position):
+			_path_target = _target.global_position
+			_agent.target_position = _path_target
 		direction = _flat(_agent.get_next_path_position() - global_position).normalized()
+	else:
+		_path_target = Vector3.INF # a path it stopped on may be finished: search anew on resuming
 	# An agent ignores agents of lower priority. Within reach the Enemy holds its ground, and
 	# the ones still chasing walk around it instead of shoving it onto the player.
 	_agent.avoidance_priority = 0.5 if _chasing else 1.0

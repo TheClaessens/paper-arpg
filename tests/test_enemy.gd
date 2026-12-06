@@ -28,6 +28,20 @@ func test_chases_again_past_resume() -> void:
 	assert_true(enemy.should_chase(false, 1.4))
 
 
+# A new path only once the target has moved REPATH_DISTANCE from where the path leads, and always
+# when there is no path yet, wherever the target stands.
+
+func test_searches_a_path_when_it_has_none() -> void:
+	assert_true(Enemy.should_repath(Vector3.INF, Vector3.ZERO))
+
+
+func test_keeps_its_path_while_the_target_moves_a_little() -> void:
+	assert_false(Enemy.should_repath(Vector3.ZERO, Vector3(0.2, 0.0, 0.0)))
+
+
+func test_searches_again_once_the_target_moves_far_enough() -> void:
+	assert_true(Enemy.should_repath(Vector3.ZERO, Vector3(0.3, 0.0, 0.0)))
+
 
 # Rule 29: an aggroed Enemy stops chasing while the player is dead, and stays where it is.
 
