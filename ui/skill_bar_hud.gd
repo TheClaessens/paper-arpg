@@ -68,9 +68,18 @@ func _ready() -> void:
 	_layout()
 
 
-# Looked up every frame: focus hidden after a tap shows on the next key or controller press,
-# and nothing signals that.
+# Runs while paused too (process_mode ALWAYS). A pause lets go of every slot the Skill bar holds,
+# since a key let go while paused goes unheard, but a thumb this HUD follows through the pause is
+# still down: once play resumes, its slot is held again, steered as before.
+# The name tag is looked up every frame: focus hidden after a tap shows on the next key or
+# controller press, and nothing signals that.
 func _process(_delta: float) -> void:
+	var paused := get_tree().paused
+	if _was_paused and not paused:
+		for slot in SkillBar.SLOTS:
+			if _holding[slot]:
+				_steer(slot, _thumb[slot])
+	_was_paused = paused
 	var focused := SkillBar.NONE
 	for slot in _buttons.size():
 		if _buttons[slot].shows_focus():
@@ -183,18 +192,6 @@ func _on_touch_ended(at: Vector2, slot: int) -> void:
 		player.skill_bar.press(slot)
 	elif not _over_cancel(slot, at):
 		player.skill_bar.press(slot, player.aim_from_drag(skill, drag, drag_full_range))
-
-
-# Runs while paused too (process_mode ALWAYS). A pause lets go of every slot the Skill bar holds,
-# since a key let go while paused goes unheard, but a thumb this HUD follows through the pause is
-# still down: once play resumes, its slot is held again, steered as before.
-func _process(_delta: float) -> void:
-	var paused := get_tree().paused
-	if _was_paused and not paused:
-		for slot in SkillBar.SLOTS:
-			if _holding[slot]:
-				_steer(slot, _thumb[slot])
-	_was_paused = paused
 
 
 ## Steers a held slot's repeats along the drag, showing where they go; inside the deadzone
