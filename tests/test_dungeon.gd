@@ -20,19 +20,28 @@ func before_each() -> void:
 	add_child_autofree(_dungeon)
 
 
-# The tile library's items (rule 15): floor, cracked floor, full wall, half wall, stairs.
+# The tile library's items (rule 15): floor, cracked floor, full wall, half wall, stairs and corner half
+# wall, each with its orientation. A half wall whose east face alone is open is turned (rule 5).
 func test_its_tiles_match_its_layout_cell_for_cell() -> void:
 	var tiles: GridMap = _dungeon.get_node("NavigationRegion3D/Tiles")
+	var turned := tiles.get_orthogonal_index_from_basis(Basis(Vector3.UP, PI / 2))
 	var expected := {}
 	for cell in _layout.floor_cells:
-		expected[Vector3i(cell.x, 0, cell.y)] = 1 if _layout.floor_cells[cell] else 0
+		expected[Vector3i(cell.x, 0, cell.y)] = [1 if _layout.floor_cells[cell] else 0, 0]
 	for cell in _layout.wall_cells:
-		expected[Vector3i(cell.x, 0, cell.y)] = 3 if _layout.wall_cells[cell] else 2
+		var tile := [2, 0]
+		if _layout.wall_cells[cell]:
+			var walled_south := _layout.wall_cells.has(cell + Vector2i(0, 1))
+			var walled_east := _layout.wall_cells.has(cell + Vector2i(1, 0))
+			tile = [3, turned] if walled_south and not walled_east else [3, 0]
+			if not walled_south and not walled_east:
+				tile = [5, 0]
+		expected[Vector3i(cell.x, 0, cell.y)] = tile
 	var stairs := Vector3i(_layout.stairs.x, 0, _layout.stairs.y)
-	expected[stairs] = 4
+	expected[stairs] = [4, tiles.get_cell_item_orientation(stairs)] # its turn is checked below
 	var found := {}
 	for cell in tiles.get_used_cells():
-		found[cell] = tiles.get_cell_item(cell)
+		found[cell] = [tiles.get_cell_item(cell), tiles.get_cell_item_orientation(cell)]
 	assert_eq(found, expected)
 	# The stairs model climbs toward its own -z: turned, that points at the wall behind them.
 	var climb := tiles.get_basis_with_orthogonal_index(tiles.get_cell_item_orientation(stairs)) * Vector3.FORWARD

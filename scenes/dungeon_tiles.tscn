@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-dungeon/Models/GLB format/wall.glb" id="3_26wss"]
 [ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-dungeon/Models/GLB format/wall-half.glb" id="4_utefp"]
 [ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-dungeon/Models/GLB format/stairs.glb" id="5_stairs"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-dungeon/Models/GLB format/paper-wall-half-corner.glb" id="6_corner"]
 
 [node name="DungeonTiles" type="Node3D" unique_id=1921147512]
 
@@ -21,3 +22,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 
 [node name="stairs" type="Node3D" parent="." instance=ExtResource("5_stairs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+
+[node name="paper-wall-half-corner" type="Node3D" parent="." instance=ExtResource("6_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
