@@ -3,7 +3,8 @@ extends Control
 ## The Skill bar on screen (see GLOSSARY.md): the main slot in the bottom right and the four
 ## small slots fanned around it, inside the safe-area margin. It follows the player's Skill bar.
 ## While the Skill bar is being changed (`editing`), each slot can be chosen; `slot_chosen` says
-## which. Each slot shows its Skill's cooldown, presses in when activated and flashes when ready.
+## which, and the focused slot's Skill is named beside the bar. Each slot shows its Skill's
+## cooldown, presses in when activated and flashes when ready.
 ##
 ## On touch, tapping a slot activates it (auto-aimed). Holding a Skill that repeats while held
 ## (the Attack) keeps activating it, even when the thumb lands during its Cooldown, and dragging
@@ -38,6 +39,9 @@ var _left_slot := false # the thumb has been off the slot, so coming back onto i
 var _holding: Array[bool] = [] # per slot: its thumb holds it down to repeat its Skill
 var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are measured from here
 
+@onready var _name_tag: Control = $NameTag
+@onready var _name: Label = $NameTag/Name
+
 
 func _enter_tree() -> void:
 	Console.register(&"touch", _cmd_touch, "touch <1-5> [<dx> <dy>]: a finger lands on a Skill slot, moves by the offset and lifts (a tap without one).")
@@ -59,6 +63,24 @@ func _ready() -> void:
 	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].press_in())
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+
+# Looked up every frame: focus hidden after a tap shows on the next key or controller press,
+# and nothing signals that.
+func _process(_delta: float) -> void:
+	var focused := SkillBar.NONE
+	for slot in _buttons.size():
+		if _buttons[slot].shows_focus():
+			focused = slot
+	_name_tag.visible = focused != SkillBar.NONE
+	if focused == SkillBar.NONE:
+		return
+	var skill := player.skill_bar.skill_in(focused)
+	var text := skill.title if skill else "Empty"
+	if _name.text != text:
+		_name.text = text
+		_name_tag.reset_size() # shrinks to a shorter name too
+		_layout()
 
 
 ## While on, each slot can be chosen instead of activated.
@@ -192,5 +214,10 @@ func _layout() -> void:
 		reach = reach.max(offset + Vector2.ONE * small_size / 2.0)
 	var centre := SafeArea.within_margin(self).end - reach
 	_buttons[0].place(centre, main_size)
+	var left := centre.x - main_size / 2.0
 	for i in fan.size():
 		_buttons[i + 1].place(centre + fan[i], small_size)
+		left = minf(left, centre.x + fan[i].x - small_size / 2.0)
+	# The name tag sits left of the whole bar, level with the main slot.
+	var gap := get_theme_constant(&"space_m", &"Paper")
+	_name_tag.position = Vector2(left - gap - _name_tag.size.x, centre.y - _name_tag.size.y / 2.0)

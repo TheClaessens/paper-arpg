@@ -24,6 +24,30 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="Strip" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 120.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HeaderStrip"
+
+[node name="Title" type="Label" parent="Strip"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_type_variation = &"StripTitle"
+text = "Skill bar"
+
+[node name="Hint" type="Label" parent="Strip"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_type_variation = &"StripHint"
+text = "Choose a slot to change its Skill"
+horizontal_alignment = 2
+
 [node name="Corner" type="Button" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
@@ -35,14 +59,6 @@ tooltip_text = "Pause"
 theme_type_variation = &"SystemButton"
 icon = ExtResource("3_pause")
 
-[node name="Hint" type="Label" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-offset_right = 360.0
-offset_bottom = 28.0
-theme_type_variation = &"StripHint"
-text = "Choose a slot to change its Skill"
 
 [node name="Menu" type="CenterContainer" parent="."]
 unique_name_in_owner = true

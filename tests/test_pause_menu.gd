@@ -184,3 +184,37 @@ func test_the_system_buttons_are_a_touch_target_across() -> void:
 	menu.open()
 	assert_eq(_button("Corner").text, "Back")
 	assert_true(_button("Corner").size >= Vector2.ONE * target, "Back")
+
+
+# The Skill bar view: a header strip across the top, and the focused slot's Skill named beside
+# the Skill bar.
+
+func _name_tag() -> String:
+	hud._process(0.0) # where the HUD looks for the focused slot
+	var tag := hud.get_node("NameTag") as Control
+	return (tag.get_node("Name") as Label).text if tag.visible else ""
+
+
+func test_the_skill_bar_view_names_the_focused_slots_skill() -> void:
+	player.skill_bar.set_skill(1, player.get_node("Skills/Fireball") as Skill)
+	player.skill_bar.set_skill(2, null)
+	assert_eq(_name_tag(), "", "not in play")
+	menu.open()
+	_button("SkillBarItem").pressed.emit()
+	assert_eq(_name_tag(), "Attack", "the main slot")
+	hud.focus_slot(1)
+	assert_eq(_name_tag(), "Fireball", "follows focus")
+	hud.focus_slot(2)
+	assert_eq(_name_tag(), "Empty")
+	hud.focus_slot(1, true)
+	assert_eq(_name_tag(), "", "hidden with the focus")
+
+
+func test_the_header_strip_shows_in_the_skill_bar_view_and_back_returns_to_the_menu() -> void:
+	var strip := menu.get_node("%Strip") as Control
+	menu.open()
+	assert_false(strip.visible, "not on the pause menu")
+	_button("SkillBarItem").pressed.emit()
+	assert_true(strip.visible)
+	_button("Corner").pressed.emit()
+	assert_not_null(_button("SkillBarItem"), "back on the pause menu")

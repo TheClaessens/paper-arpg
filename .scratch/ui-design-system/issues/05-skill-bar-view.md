@@ -8,7 +8,13 @@
 
 **Blocked by:** 03, 04.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The new tests pass; every other test passes.
-- [ ] `tools/check.sh` passes.
+- [x] The new tests pass; every other test passes.
+- [x] `tools/check.sh` passes.
+
+## Comments
+
+- **The strip** is a full-width `Panel` of type `HeaderStrip`, under the Back button (the corner button, which stays one node for every view). It reaches as far below Back as Back is from the top. `_layout()` puts the title 16 after Back and ends the hint at the margin; the hint's text is right-aligned, so a shorter hint after a longer one still ends there. The drawer now opens 16 under the strip; ticket 06 restyles it.
+- **The name tag** lives in the HUD (`ui/skill_bar_hud.tscn`), which knows its slots and where they sit: a `PanelContainer` of the new type `NameTag` (surface, Cut edge, shadow, 16 by 8 inside), left of the whole bar and level with the main slot. `SkillBarHud._process()` looks for the slot that shows its focus (`SkillSlotButton.shows_focus()`, which is `has_focus(true)`) each frame: hidden focus shows on the next key press without a signal. While the drawer is open focus is on a tile, so the tag hides.
+- In a debug build the Console's button sits over the strip's top-right corner, above the hint. Release builds have no button.

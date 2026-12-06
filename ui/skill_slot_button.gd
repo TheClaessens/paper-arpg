@@ -86,6 +86,11 @@ func focus(hidden := false) -> void:
 	_choose.grab_focus(hidden)
 
 
+## Whether the slot has focus and shows it: not after a tap or a click (see focus()).
+func shows_focus() -> bool:
+	return _choose.has_focus(true)
+
+
 ## Presses the button in and lets it spring back, for an activation.
 func press_in() -> void:
 	_face.scale = Vector2.ONE * PRESS_SCALE

@@ -26,6 +26,8 @@ var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 @onready var _dim: ColorRect = %Dim
 @onready var _menu: Control = %Menu
 @onready var _skill_bar_item: Button = %SkillBarItem
+@onready var _strip: Control = %Strip
+@onready var _title: Label = %Title
 @onready var _hint: Label = %Hint
 @onready var _drawer: Control = %Drawer
 @onready var _tiles: GridContainer = %Tiles
@@ -42,6 +44,7 @@ func _ready() -> void:
 	hud.slot_chosen.connect(_on_slot_chosen)
 	get_viewport().size_changed.connect(_layout)
 	_corner.resized.connect(_layout) # Back is wider than Pause
+	_hint.resized.connect(_layout) # it grows with a longer hint
 	_layout()
 	_show(View.PLAY)
 
@@ -104,7 +107,7 @@ func _show(view: View) -> void:
 	_close_drawer()
 	_dim.visible = view != View.PLAY
 	_menu.visible = view == View.MENU
-	_hint.visible = view == View.SKILL_BAR
+	_strip.visible = view == View.SKILL_BAR
 	_corner.icon = PAUSE_ICON if view == View.PLAY else _back_icon
 	_corner.text = "" if view == View.PLAY else "Back"
 	_corner.tooltip_text = "Pause" if view == View.PLAY else "Back"
@@ -167,8 +170,15 @@ func _close_drawer() -> void:
 	_hint.text = "Choose a slot to change its Skill"
 
 
+# The header strip runs across the top, reaching as far below Back as Back is from the top. Its
+# title follows Back, its hint ends at the margin; the drawer opens under it.
 func _layout() -> void:
-	var corner := SafeArea.within_margin(self).position
-	_corner.position = corner
-	_hint.position = corner + Vector2(_corner.size.x + 20.0, (_corner.size.y - _hint.size.y) / 2.0)
-	_drawer.position = corner + Vector2(0.0, _corner.size.y + 20.0)
+	var inside := SafeArea.within_margin(self)
+	var gap := get_theme_constant(&"space_m", &"Paper")
+	_corner.position = inside.position
+	var back := _corner.get_rect()
+	_strip.offset_bottom = back.end.y + back.position.y
+	_title.position = Vector2(back.end.x + gap, back.get_center().y - _title.size.y / 2.0)
+	# The hint's text sits at its right edge, so a shorter hint after a longer one still ends there.
+	_hint.position = Vector2(inside.end.x - _hint.size.x, back.get_center().y - _hint.size.y / 2.0)
+	_drawer.position = Vector2(inside.position.x, _strip.offset_bottom + gap)
