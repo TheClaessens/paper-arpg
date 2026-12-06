@@ -170,7 +170,8 @@ func test_teleport_starts_in_slot_2_and_goes_its_whole_range_along_facing() -> v
 	player.facing = Vector3.BACK
 	Console.execute("activate 2")
 	_elapse(0.0)
-	assert_almost_eq(player.global_position, Vector3(0.0, 0.0, 6.0), Vector3.ONE * 0.01, "open floor")
+	var reach := player.skill_bar.skill_in(1).range
+	assert_almost_eq(player.global_position, Vector3(0.0, 0.0, reach), Vector3.ONE * 0.01, "open floor")
 
 
 func test_a_new_teleport_cuts_the_old_animation_off() -> void:
@@ -179,7 +180,8 @@ func test_a_new_teleport_cuts_the_old_animation_off() -> void:
 	_elapse(1.0) # past the Cooldown, but not the animation: _process hasn't run
 	Console.execute("activate 2 1 0")
 	_elapse(0.0)
-	assert_almost_eq(player.global_position, Vector3(12.0, 0.0, 0.0), Vector3.ONE * 0.01, "teleported twice")
+	var reach := player.skill_bar.skill_in(1).range
+	assert_almost_eq(player.global_position, Vector3(2.0 * reach, 0.0, 0.0), Vector3.ONE * 0.01, "teleported twice")
 	assert_eq(find_children("*", "TeleportAnimation", false, false).size(), 1)
 
 

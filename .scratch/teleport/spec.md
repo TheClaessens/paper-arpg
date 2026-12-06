@@ -6,7 +6,7 @@ README step 1, "Blink/Teleport Abilities". The first movement Skill, used to tes
 
 ## The rules
 
-1. **Teleport puts the player on a Landing spot, instantly.** It is a Skill with the Skill tags **Movement** and **Spell**, Range 6 and Cooldown 0.5 s, both tuned in the editor. Range Modifiers lengthen the teleport.
+1. **Teleport puts the player on a Landing spot, instantly.** It is a Skill with the Skill tags **Movement** and **Spell**, Range 4.8 and Cooldown 0.5 s, both tuned in the editor (Range was 6 until the first playtest on mobile, 2026-12-06). Range Modifiers lengthen the teleport.
 2. **It goes the whole Range along Facing, on every Controls scheme.** The player doesn't choose the distance. The direction is Facing as the glossary has it: the mouse cursor once the mouse moves, otherwise the right stick, otherwise the walking direction, keeping its last direction when let go. Standing still, it goes where the player last faced.
 3. **Its Aim mode is Around** (`skills/aim_modes/around.tres`): it goes off on the press, and on touch as the thumb lands. No drag and no Auto-aim. `Player._aim_for()` already sends `facing * Range` for Around.
 4. **The Landing spot** (see GLOSSARY.md) is worked out from the line: the player's position, plus Range along Facing.
@@ -25,10 +25,10 @@ Decoration only. It starts the moment the player is already on the Landing spot,
 
 | Part | Where | When | What |
 |---|---|---|---|
-| Pop-up | Landing spot | 0–120 ms | The Standee flips up from flat on the floor, hinged at its feet, to standing. It stays rigid, with no stretch or squash. |
-| Ring | Landing spot | 0–200 ms | Kenney `circle_03`, flat on the floor, grows out from the feet and fades. |
-| Scraps | Landing spot | 0–200 ms | Three small pieces of Kenney `dirt_02` kick out from the feet and fall. |
-| Empty cut-out | Start spot | 0–~110 ms | A copy of the player's cut-out, greyed and quieter than the landing, tips over flat and is gone. |
+| Pop-up | Landing spot | 0–210 ms | The Standee flips up from flat on the floor, hinged at its feet, to standing. It stays rigid, with no stretch or squash. |
+| Ring | Landing spot | 0–350 ms | Kenney `circle_03`, flat on the floor, grows out from the feet and fades. |
+| Scraps | Landing spot | 0–350 ms | Three small pieces of Kenney `dirt_02` kick out from the feet and fall. |
+| Empty cut-out | Start spot | 0–190 ms | A copy of the player's cut-out, greyed and quieter than the landing, tips over flat and is gone. |
 
 - **Drawn like paper.** Every Kenney sprite is cut with alpha scissor (hard edges, no glow, no additive blend), in one flat warm cream (the aim marker's colour), with a white Cut edge about half as thick as the Standee's. Reuse `standee.gdshader`'s `tex`, `pad_px` and `cut_edge_px` uniforms for this rather than writing a new shader.
 - **Numbers in the editor.** Sizes, colour, Cut edge width and the durations are exported numbers, tuned in the editor.

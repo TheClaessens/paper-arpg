@@ -7,19 +7,19 @@ extends Node3D
 ## itself when every part is done. Teleport frees the one before when it plays a new one.
 
 ## How long the Standee takes to flip up on the Landing spot, in seconds.
-@export var pop_up_time := 0.12
+@export var pop_up_time := 0.21
 ## How long the ring grows and fades, in seconds.
-@export var ring_time := 0.2
+@export var ring_time := 0.35
 ## How wide the ring is at the start and at the end, in world units.
 @export var ring_start_size := 0.4
 @export var ring_end_size := 1.4
 ## How long the scraps fly, in seconds.
-@export var scraps_time := 0.2
+@export var scraps_time := 0.35
 ## How far out from the feet the scraps land, and how high they kick, in world units.
 @export var scraps_reach := 0.6
 @export var scraps_height := 0.35
 ## How long the empty cut-out takes to tip over flat, in seconds; then it is gone.
-@export var empty_cut_out_time := 0.11
+@export var empty_cut_out_time := 0.19
 ## The empty cut-out's colour: greyed, quieter than the landing.
 @export var empty_cut_out_colour := Color(0.8, 0.8, 0.82)
 

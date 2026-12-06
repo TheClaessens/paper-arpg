@@ -11,4 +11,4 @@ cooldown = 0.5
 tags = Array[StringName]([&"Movement", &"Spell"])
 title = "Teleport"
 icon = ExtResource("3_icon")
-range = 6.0
+range = 4.8
