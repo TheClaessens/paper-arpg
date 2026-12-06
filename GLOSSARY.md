@@ -92,6 +92,14 @@ _Avoid_: Keyword, category, skill type
 A Skill tag that is also a behaviour: a Pierce projectile passes through the first Enemy its Hit lands on and stops at the next. An Enemy it touches without its Hit landing, such as one killed a moment before, doesn't count. It never passes through a wall.
 _Avoid_: Penetrate, pass-through
 
+**Movement**:
+A Skill tag for a Skill that moves its own Character, such as Teleport. A movement Skill puts its Character on a Landing spot.
+_Avoid_: Mobility, dash, traversal skill
+
+**Landing spot**:
+Where a movement Skill puts its Character: the end of its line, its Range away along Facing. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
+_Avoid_: Destination, target point, landing (alone)
+
 **Modifier**:
 A change that a game system, such as gear or a talent, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill.
 _Avoid_: Mod, affix, stat
@@ -201,7 +209,7 @@ Where an activation of a Skill is sent: a direction on the ground, and for a Ski
 _Avoid_: Target, heading, direction
 
 **Aim mode**:
-How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Attack goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there. Around: the Skill goes off around the player, with no Aim.
+How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Attack goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere.
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
