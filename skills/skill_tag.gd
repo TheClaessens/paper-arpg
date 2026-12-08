@@ -16,7 +16,7 @@ const PIERCE := &"Pierce"
 ## activation of one doesn't squash its Standee.
 const MOVEMENT := &"Movement"
 
-## A Skill whose activation lands its Hit itself, not only through a Burst (a proposed name).
+## A Skill whose activation lands its Hit itself, not only through a Burst.
 const DAMAGING := &"Damaging"
 ## Behaviours, each saying where a Skill bursts (see Burst; placeholder names): where its ball ends,
 ## where its Hit kills a Character, where a movement Skill lands, and where it starts.
