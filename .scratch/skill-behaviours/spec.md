@@ -1,6 +1,6 @@
 # Skill behaviours: Projectile count, Chain and Burst
 
-Status: **step 1 (Projectile count) settled and ready to build; steps 2 and 3 draft, with their edge cases open** (21 open, 7 to 27; see "Settled edge cases" and "Open edge cases"). In steps 2 and 3, every "recommended" answer is a proposal until the developer answers it.
+Status: **steps 1 (Projectile count) and 2 (Chain) settled; step 3 (Burst) draft, with its edge cases open** (14 open, 14 to 27; see "Settled edge cases" and "Open edge cases"). In step 3, every "recommended" answer is a proposal until the developer answers it.
 
 This spec covers the first behaviour pieces for Forks and Sockets (`.scratch/skill-system/spec.md`), taken from `behaviour-catalogue.md` and `concept-c-hybrid.md` (rows 8 and 9): the cheapest ways for a Support or a Branch to change what a Skill **does**, not only its numbers. It covers the system only. Every Support and Branch named here is a **placeholder** that exists to prove a rule and to be easy to see in the sandbox; names, numbers and flavour are the developer's to write (README, the AI column). It is built in three steps, cheapest first, each on its own branch off `master`:
 
@@ -115,36 +115,38 @@ Checked against the files named. These hold for all three steps.
 
 ### Rules
 
-1. **Chain is a number of a Skill that has a projectile**: how many times a ball flies on to another Enemy after its Hit lands (edge case 7: recommended a number, not a tag). Fireball's is 0.
-2. **It is read as a count** (`Snapshot.count()`, settled 2), with a least of 0 as drafted here; Chain's least is open with this step.
+1. **Chain is a number of a Skill that has a projectile**: how many times a ball flies on to another Enemy after its Hit lands (settled 7). Fireball's is 0. Pierce stays a tag, so the two differ in kind.
+2. **It is read as a count** (`Snapshot.count()`, settled 2), with a least of 0 (settled 7): 2.9 chains twice, 0.9 never.
 3. **A chain starts only from a landing.** A Hurtbox the ball touches without its Hit landing (a Character killed a moment before) spends nothing, as for Pierce (glossary, Pierce).
-4. **When a ball chains, it turns toward the next Enemy and flies on straight** from where it is (edge case 8: recommended the nearest hostile Hurtbox to the one just hit; edge case 10: recommended no homing).
-5. **How far it reaches** (edge case 9: recommended its Range again, from where it chained). The next Enemy must be within that reach; the ball's new flight is that reach.
-6. **It never chains to a Hurtbox its Hit already landed on** (edge case 11). With none left in reach, the ball ends where it is.
-7. **Pierce, Chain and the end of a ball combine in one order** (edge case 12: recommended Pierce first): each landing is spent on Pierce while the ball has one left, then on Chain while it has chains left; after both, the ball ends.
-8. **Walls still stop it.** A ball chaining toward an Enemy behind a wall flies into the wall and ends (edge case 13).
-9. **With Projectile count, each ball chains on its own**, with its own count and its own list of Hurtboxes hit.
+4. **When a ball chains, it turns toward the next Enemy and flies on straight** from where it is: the nearest hostile Hurtbox to the one its Hit just landed on (settled 8), at where that Hurtbox stood when it chained, with no homing (settled 10).
+5. **How far it reaches** (settled 9): the Skill's Range again, measured from where the ball is when it chains. The next Enemy must have some part within that Range, and the ball's new flight takes its front that far from there, whether or not the Enemy is still where it stood.
+6. **Only Enemies in sight are candidates** (settled 13): one ray per candidate, from the ball to the candidate at the ball's height, on the `world` layer. A candidate behind a wall or a prop is skipped, so a chain is never spent on it.
+7. **It never chains to a Hurtbox its Hit already landed on** (settled 11). With no candidate left within Range and in sight, the ball ends where it is, even with chains left.
+8. **Pierce, Chain and the end of a ball combine in one order** (settled 12): each landing is spent on Pierce while the ball has one left, then on Chain while it has chains left; after both, the ball ends. A ball with Pierce and Chain passes through the first Enemy its Hit lands on, and chains from the next. Any landing counts, including one on an Enemy a chained ball meets on its way to the Enemy it chains to: it chains on from there.
+9. **Walls still stop it.** A chained ball that meets a wall or a prop ends there, as any ball does; rule 6 only keeps it from choosing a target it can't see.
+10. **With Projectile count, each ball chains on its own** (settled 12), with its own count and its own list of Hurtboxes hit; two balls may chain to the same Enemy (settled 5).
+11. **A ball that can't fly never chains.** At Projectile speed 0 it ends where it starts and lands nothing (glossary, Projectile speed), so it never reaches a chain. `test_a_ball_that_cant_fly_never_chains` guards this; it passed without a code change.
 
 ### The data
 
-- New number **`Chain`**, declared as `const CHAIN := &"Chain"` on `Fireball`, `@export var chain := 0.0`, one line in `Fireball.numbers()`. Default 0: no file changes meaning.
+- New number **`Chain`**, declared as `const CHAIN := &"Chain"` on `Fireball` beside `PROJECTILE_COUNT`, `@export var chain := 0.0`, one line in `Fireball.numbers()`. Default 0: no file changes meaning (`fireball.tscn` sets none, and that is wanted).
 - Modifiers change it like any number; each entry counts.
-- If the developer chooses a tag instead (edge case 7), it is declared in `skills/skill_tag.gd` and added to `SkillTag.ALL`, and the rest of this step reads "one chain" for "Chain".
+- Read with `Snapshot.count(Fireball.CHAIN, 0)`.
 
 ### Fit with the code
 
-- The ball reads it where it reads Pierce (`skills/fireball/projectile.gd:88-90`). Today: after a landing, end if the landings exceed the Pierce allowance. With Chain: if a pierce is left, fly on as today; else if a chain is left, pick the next Hurtbox, turn, and reset the flight; else end.
-- **Picking:** `Hurtbox.around(world, hit_spot, reach, mask)` then `Hurtbox.nearest_to()` over those not in `_hurtboxes_hit` (`characters/hurtbox/hurtbox.gd:49-81`). The ball needs the hostile mask on its own: today it only ORs it into `collision_mask` (`projectile.gd:50`), so it keeps it in a field too.
-- **Flight:** `_flight` and `_flown` (`projectile.gd:28-29`) are measured from the thrower's centre. A chained ball restarts them: `_flown = 0`, `_flight` = the new reach. The glossary's Range entry ("how far a projectile's front gets" from the Character's centre) gains a line for a chained ball (see Glossary).
-- **Queries in a physics callback.** The chain is picked inside `_on_area_entered`, a physics signal. `intersect_shape` there must be checked in the build (Godot 4.7); if refused, the pick is deferred to the ball's next `_physics_process`. A build note, not a design question.
+- The ball reads it where it reads Pierce (`skills/fireball/projectile.gd`, `_on_area_entered`). Today: after a landing, end if the landings exceed the Pierce allowance. With Chain: if a pierce is left, fly on as today; else if a chain is left and a next Hurtbox is found, turn and restart the flight; else end. The allowance for chains is `Pierce allowance + Chain`, so the landings past Pierce are the ones spent on Chain.
+- **Picking:** `Hurtbox.around(world, where the ball is, Range, mask)`, dropping those in `_hurtboxes_hit` and those out of sight, then `Hurtbox.nearest_to()` from the Hurtbox just hit (`characters/hurtbox/hurtbox.gd:49-81`). The ball needs the hostile mask on its own: today it only ORs it into `collision_mask`, so it keeps it in a field too. The sight ray asks for bodies on `LandingSpot.WORLD`, the `world` layer that stops the ball.
+- **Flight:** `_flight` and `_flown` are measured from where the flight starts. A chained ball restarts them: `_flown = 0`, `_flight = Range − radius`, so its front reaches Range from where it chained. The glossary's Range entry gains a line for a chained ball (see Glossary).
+- **Queries in a physics callback.** The chain is picked inside `_on_area_entered`, a physics signal, with `intersect_shape` and `intersect_ray`. With Jolt in Godot 4.7 both answer there (checked when the step was built), so the pick is not deferred.
 
 ### Files
 
 - `skills/fireball/fireball.gd`: the number.
-- `skills/fireball/projectile.gd`: the mask field, the chain branch after a landing, the restart of the flight; its header comment.
+- `skills/fireball/projectile.gd`: the mask field, the chain branch after a landing, the pick, the restart of the flight; its header comment.
 - New `skills/modifiers/placeholder_chain.tres`.
 - `characters/player/player.gd`: `PROOF_MODIFIERS`.
-- Tests: `tests/test_projectile.gd`, `tests/test_player.gd` (usage strings).
+- Tests: `tests/test_projectile.gd`, `tests/test_player.gd` (listing and usage strings, and the unknown-name lines).
 - `tools/play_check.sh`: a `chain` case.
 - `GLOSSARY.md`: Chain; Pierce and Range changed.
 
@@ -152,32 +154,36 @@ Checked against the files named. These hold for all three steps.
 
 | Placeholder | Support or Branch | Made of | What the developer sees when it works |
 |---|---|---|---|
-| `placeholder_chain.tres` (Console name `chain`) | **Support**, filter Projectile | +2 Chain | In Fireball's Socket: from `tp 14 6`, `activate 2 1 0` hits the nearest pack zombie, then the ball turns to a second zombie, then a third, then ends. With `pierce` in Socket 2, it passes through the first zombie it hits, lands on the next, and only then starts chaining: four zombies hit in all. |
+| `placeholder_chain.tres` (Console name `chain`), titled "Placeholder: +2 Chain" | **Support**, filter Projectile | +2 Chain | In Fireball's Socket: from `tp 14 6`, `activate 2 1 0` hits the nearest pack zombie, then the ball turns to a second zombie, then a third, then ends. With `pierce` in Socket 2, it passes through the first zombie it hits, lands on the next, and only then starts chaining: four zombies hit in all. (Checked with `tools/simulate.gd` when the step was built: from `tp 14 6` the ball lands on PackZombie5, chains to PackZombie3, then PackZombie2, each left at 30; so do `tp 14 5.75`, `14 6.25`, `13.5 6` and `15 6`. With `pierce` in Socket 2 it passes PackZombie5, lands on PackZombie4, chains to 3, then 2: four left at 30. From `tp 14 6` the pack is below the HUD's buttons; from `tp 17 5.5` the same chain of three, on PackZombie5, 3 and 4, is in frame, and the screenshots are taken there.) |
 
-**Why a Support:** a ball flying on to more Enemies makes sense on any Projectile Skill and isn't written for one Skill, so it is a Support. No Branch is needed to prove a rule; the existing Branch "Placeholder: the ball pierces" (`fireball.tscn:16-19`) can stand in for Pierce when showing rule 7 through a Branch.
+**Why a Support:** a ball flying on to more Enemies makes sense on any Projectile Skill and isn't written for one Skill, so it is a Support. No Branch is needed to prove a rule; the existing Branch "Placeholder: the ball pierces" (`fireball.tscn:16-19`) can stand in for Pierce when showing rule 8 through a Branch.
 
-`tests/test_player.gd:292` and `:328` use `chain` as the example of an unknown name (`modifier chain on`, `support chain`). Those two lines need another unknown name once `chain` is a proof Modifier.
+`tests/test_player.gd` uses `chain` as the example of an unknown name (`modifier chain on`, `socket fireball 1 chain`, `support chain`). Those lines take another unknown name, `bounce`, once `chain` is a proof Modifier.
 
 ### Tests
 
+In `tests/test_projectile.gd` unless marked.
+
 | Test | Proves |
 |---|---|
-| `test_without_chain_it_stops_at_the_first_enemy` | Existing `test_without_pierce_it_stops_at_the_first_enemy` (`test_projectile.gd:92`) still passes: Chain 0 changes nothing. |
+| `test_without_chain_it_stops_at_the_first_enemy` | Existing `test_without_pierce_it_stops_at_the_first_enemy` still passes: Chain 0 changes nothing. |
 | `test_a_chaining_ball_flies_on_to_the_nearest_enemy_not_yet_hit` | Chain 1, three zombies placed so the nearest to the first is not the nearest to the thrower: it lands on the first, then that one's nearest, then ends. |
 | `test_it_chains_as_many_times_as_its_chain` | Chain 2: three landings, then it ends. |
 | `test_it_never_chains_back_to_an_enemy_it_hit` | Two zombies only, Chain 3: two landings, then it ends where the second stood. |
-| `test_it_ends_with_no_enemy_in_reach` | Chain 1, the second zombie beyond the reach: one landing, then it ends. |
-| `test_a_chain_is_spent_only_on_a_landing` | A zombie killed a moment before is passed through without spending a chain (copy of `test_a_ball_flies_on_past_a_zombie_its_hit_missed`, `:253`). |
+| `test_it_ends_with_no_enemy_within_its_range` | Chain 1, the second zombie beyond its Range: one landing, then it ends. |
+| `test_a_chain_is_spent_only_on_a_landing` | A zombie killed a moment before is passed through without spending a chain (copy of `test_a_ball_flies_on_past_a_zombie_its_hit_missed`). |
 | `test_pierce_is_spent_before_chain` | Pierce and Chain 1 on four zombies in a line and one off to the side: through the first, lands on the second, chains to the side one, ends. |
-| `test_a_chaining_ball_still_stops_at_a_wall` | Next zombie behind a wall: the ball ends at the wall. |
-| `test_a_chained_flight_is_its_reach_from_where_it_chained` | With no Enemy beyond the target, the ball ends its reach from the chain point, never farther. |
+| `test_a_chain_skips_an_enemy_out_of_sight` | The nearest zombie behind a wall, a farther one in sight: the ball chains to the one in sight, and the one behind the wall is never hit. |
+| `test_a_chained_ball_flies_its_range_from_where_it_chained` | With no Enemy beyond the one it chains to, the ball ends its Range from the chain point, never farther. |
 | `test_each_ball_chains_on_its_own` | Projectile count 2, Chain 1: both balls chain, and may chain to the same zombie (each ball lands on its own, settled 5). |
-| Console (`test_player.gd`) | `support chain`, `socket fireball 1 chain`; unknown-name lines use another word. |
+| `test_a_ball_that_cant_fly_never_chains` | Projectile speed 0, a zombie touching where it starts, Chain 1, a second zombie within Range: nothing hit, and it ends. Passed before any change (rule 11). |
+| `test_the_chain_support_adds_two_chains` | Fireball with the placeholder socketed: Chain 2. |
+| Console (`test_player.gd`) | `support chain`, `socket fireball 1 chain`; the listing shows it; the usage lines name it; unknown-name lines use `bounce`. |
 
 ### Done when
 
 - Every test above failed before its change and passes after, `tools/check.sh` passes, `/code-review` has run.
-- `tools/play_check.sh swing ball pierce` matches `master`.
+- `tools/play_check.sh swing ball pierce fan` matches the Projectile count branch (`master` once it is merged): nothing changes without Chain.
 - In the sandbox the placeholder shows what its table says, with and without `pierce` beside it.
 - **Screenshots for the PR:** the ball mid-turn between two zombies (a sequence of two frames if one can't show the turn); the pack after a chain of three, with three Health bars showing.
 
@@ -277,26 +283,23 @@ In `tests/test_burst.gd` unless marked.
 Numbered as they were while open.
 
 1. **Where does Projectile count live?** On Fireball, beside Projectile speed, moving to the shared projectile piece with the second projectile Skill, as `projectile.gd:11-12` already plans (rule 1). _Orchestrator's default, developer may overrule._
-2. **How is a count that stacks to a fraction read?** Rounded down, never below its least; Projectile count's least is 1 (rule 2). One reading, `Snapshot.count(name, least)`, so a later count can use it; Chain's least is not decided here.
+2. **How is a count that stacks to a fraction read?** Rounded down, never below its least; Projectile count's least is 1 (rule 2). One reading, `Snapshot.count(name, least)`, so a later count can use it; Chain's least is 0 (settled 7).
 3. **How are several balls spread and aimed?** A fan with a fixed angle between neighbours, 15° as a placeholder, centred on the Aim; a constant, not a number Modifiers change (rule 4).
    - **The fan cap:** the angle between neighbours is 15° or 360° ÷ count, whichever is smaller, so the fan never passes a full circle (rule 5). _Orchestrator's default, developer may overrule._
 4. **What is each ball's Damage?** The Skill's full Damage, each. A Support or Branch that adds balls carries its own less Damage in its file; the rule has no built-in price (rule 3). The placeholder Support shows it.
 5. **Can one Enemy be hit by several balls of one activation?** Yes: each ball lands on its own (rule 7).
 6. **What does aiming show with several balls?** One line along the Aim, as now (rule 8). _Orchestrator's default, developer may overrule._
+7. **Is Chain a number or a tag?** A number, how many times the ball flies on to another Enemy; Pierce stays a tag. Read through `Snapshot.count()` with a least of 0 (step 2, rules 1 and 2).
+8. **How does a chain pick its next Enemy?** The nearest hostile Hurtbox to the one just hit that this ball has not hit yet (step 2, rule 4).
+9. **How far does a chain reach, and how far does the ball then fly?** The Skill's Range again, measured from where it chained, and the ball then flies that far (step 2, rule 5).
+10. **Does a chaining ball home in?** No: it flies straight at where its target stood when it chained (step 2, rule 4).
+11. **Can a ball chain back to an Enemy it already hit?** Never; with none in reach, the ball ends even with chains left (step 2, rule 7).
+12. **How do Pierce, Chain and Projectile count combine?** Pierce first, then Chain: the ball passes through its first Enemy, and chains from the next one it hits. Projectile count makes more balls, each doing this on its own (step 2, rules 8 and 10).
+13. **A chain target behind a wall?** Only Enemies in sight are candidates: the ball needs a clear line to them (one ray per candidate), so a chain is never spent on an Enemy behind a wall (step 2, rule 6).
 
 ## Open edge cases
 
-Each with its options, the recommended one first. Numbered for answering by number; 1 to 6 are settled above.
-
-**Chain**
-
-7. **Is Chain a number or a tag?** (a) A number, how many times (the task's "a number of times"). (b) A tag meaning once, as Pierce is (the concept's row 9). Choosing (a) leaves Pierce a tag; the two then differ in kind.
-8. **How does a chain pick its next Enemy?** (a) The nearest hostile Hurtbox to the one just hit, not yet hit. (b) Nearest to the ball's line ahead. (c) At random within reach (needs a seeded generator, as Dungeons have).
-9. **How far does a chain reach, and how far does the ball then fly?** (a) Its Range again, from where it chained, for both. (b) A fixed reach (placeholder 5), a constant. (c) What is left of its first Range.
-10. **Does a chaining ball home in?** (a) No: it flies straight at where its target stood when it chained. (b) Yes, it follows the target.
-11. **Can a ball chain back to an Enemy it already hit?** (a) Never; with none left, it ends. (b) Only when no other Enemy is in reach.
-12. **How do Pierce, Chain and Projectile count combine on a ball, and in what order?** (a) Pierce first, then Chain; Projectile count makes more balls, each doing both on its own. (b) Chain first, then Pierce. (c) Chain replaces Pierce (a chaining ball can't pierce), as `test_snapshot.gd:176` imagines through a Modifier.
-13. **A chain target behind a wall?** (a) No sight check: the ball flies at it and ends at the wall. (b) Pick only Enemies in sight (one ray per candidate).
+Each with its options, the recommended one first. Numbered for answering by number; 1 to 13 are settled above.
 
 **Burst**
 
@@ -339,7 +342,7 @@ How many projectiles one activation of a Skill sends out, such as Fireball's bal
 _Avoid_: Multishot, extra projectiles, ball count
 
 **Chain** (step 2):
-A number of a Skill that has a projectile: how many times its projectile flies on to another Enemy after its Hit lands. It turns toward [the nearest Enemy its Hit hasn't landed on, within its Range of where it is], and ends with none left. A Hurtbox it touches without its Hit landing doesn't count. [Pierce is spent before Chain.]
+A number of a Skill that has a projectile: how many times its projectile flies on to another Enemy after its Hit lands, rounded down and never below 0. It turns toward the Enemy nearest the one it just hit that its Hit hasn't landed on, in sight and within its Range of where it is, and flies straight at where that Enemy stood. With none, it ends even with chains left. A Hurtbox it touches without its Hit landing doesn't count. Pierce is spent before Chain.
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst** (step 3):
@@ -354,8 +357,8 @@ The three Burst tags, when their names are chosen, are each one line in the Burs
 
 **Changes to existing entries:**
 
-- **Pierce** (step 2) gains a last sentence: "[A projectile that can both pierce and chain spends its Pierce first.]"
-- **Range** (step 2) gains: "A projectile that chains flies [its Range again] from where it chained." _Avoid_ is unchanged.
+- **Pierce** (step 2) gains a last sentence: "A projectile that can both pierce and chain spends its Pierce first."
+- **Range** (step 2) gains: "A projectile that chains reaches its Range again from where it chained." _Avoid_ is unchanged.
 - **Hit** (step 1) gains: "Every projectile of an activation carries the same Hit." (Step 3, by edge case 14 (a)): "A Burst lands it again on what it reaches." If edge case 14 is (b), Hit and ADR 0004 change instead: an activation can make a second Hit for its Bursts.
 - **Hit feedback** (step 3), by edge case 22 (a): "A Burst plays its own impact, as any landing does." Otherwise unchanged: it already says a projectile's Hit doesn't freeze, which a ball's Burst follows.
 - **Projectile speed**, **Snapshot**, **Skill tag**, **Modifier**, **Support**, **Branch**, **Synergy**, **Fork**: true as written. Fork's _Avoid_ already says "A projectile that splits is not a fork".

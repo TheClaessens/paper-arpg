@@ -14,6 +14,8 @@ const PlayerScene := preload("res://characters/player/player.tscn")
 const FireballScene := preload("res://skills/fireball/fireball.tscn")
 ## The placeholder Support that adds Projectile count.
 const COUNT_SUPPORT := preload("res://skills/modifiers/placeholder_projectile_count.tres")
+## The placeholder Support that adds Chain.
+const CHAIN_SUPPORT := preload("res://skills/modifiers/placeholder_chain.tres")
 
 var hits: Array[Hurtbox] = [] # every Hurtbox a Hit landed on, in order, read from the zombies
 
@@ -68,22 +70,23 @@ func _balls() -> Array[Node]:
 	return find_children("*", "Projectile", false, false)
 
 
-## A zombie at `x`, by its Hurtbox. A Hit landing on it is recorded in `hits`.
-func _zombie_at(x: float) -> Hurtbox:
+## A zombie at `x`, `z`, by its Hurtbox. A Hit landing on it is recorded in `hits`.
+func _zombie_at(x: float, z := 0.0) -> Hurtbox:
 	var zombie: Enemy = ZombieScene.instantiate()
 	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, 0.0)
+	zombie.global_position = Vector3(x, 0.0, z)
 	var hurtbox := zombie.hurtbox
 	hurtbox.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void: hits.append(hurtbox))
 	return hurtbox
 
 
 ## A ball thrown from the origin along `Vector3.RIGHT`, looking on the layers hostile to the
-## player's Faction (so its Hit lands on Enemies), carrying a Hit with `tags` and `projectile_speed`
-## (0.25 units a frame at 15) that does `damage` and no knockback or stagger: a Range of 12.
-func _fire(tags: Array[StringName], projectile_speed := 15.0, damage := 0.0) -> Projectile:
+## player's Faction (so its Hit lands on Enemies), carrying a Hit with `tags`, `projectile_speed`
+## (0.25 units a frame at 15) and `chain` that does `damage` and no knockback or stagger: a Range of 12.
+func _fire(tags: Array[StringName], projectile_speed := 15.0, damage := 0.0, chain := 0.0) -> Projectile:
 	var numbers: Dictionary[StringName, float] = {
 		Fireball.PROJECTILE_SPEED: projectile_speed, Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0,
+		Fireball.CHAIN: chain,
 	}
 	var hit := Hit.new(Snapshot.new(tags, numbers, []), null, false)
 	var ball: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
@@ -319,8 +322,13 @@ func test_a_ball_frozen_by_a_hitstop_flies_on_after_it() -> void:
 
 ## A Modifier made for a test: `amount` more Projectile count, and nothing else.
 func _more_balls(amount: float) -> Modifier:
+	return _more(Fireball.PROJECTILE_COUNT, amount)
+
+
+## A Modifier made for a test: `amount` more of the number called `number`, and nothing else.
+func _more(number: StringName, amount: float) -> Modifier:
 	var change := NumberChange.new()
-	change.number = Fireball.PROJECTILE_COUNT
+	change.number = number
 	change.amount = amount
 	var modifier := Modifier.new()
 	modifier.number_changes = [change]
@@ -464,3 +472,153 @@ func test_the_count_support_stacks_with_the_same_character_modifier() -> void:
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 7.2, 0.001, "20 × 0.6 × 0.6")
 	fireball.try_activate(Vector3.RIGHT, player.modifiers)
 	assert_eq(_balls().size(), 5)
+
+
+# Chain (see GLOSSARY.md): after its Hit lands, and once its Pierce is spent, a ball flies on Chain
+# times, each time straight at where the nearest Enemy in sight to the one it just hit stood, never
+# one it has hit, and its Range again from where it chained. With none, it ends. In these tests a
+# zombie's Hurtbox is touched when the ball's centre is 0.45 from the zombie's (0.2 + 0.25).
+
+
+func test_a_chaining_ball_flies_on_to_the_nearest_enemy_not_yet_hit() -> void:
+	var first := _zombie_at(2.0)
+	_zombie_at(0.5, -3.0) # the nearest to the thrower after the first, 3.35 from the first
+	var nearest := _zombie_at(2.0, 2.5) # 2.5 from the first, 3.2 from the thrower
+	await wait_physics_frames(2)
+	var ball := _fire([], 15.0, 0.0, 1.0)
+	await wait_physics_frames(40)
+	assert_eq(hits, [first, nearest], "then it has no chain left")
+	assert_freed(ball)
+
+
+func test_it_chains_as_many_times_as_its_chain() -> void:
+	var first := _zombie_at(2.0)
+	var second := _zombie_at(2.0, 2.5)
+	var third := _zombie_at(4.5, 2.5)
+	_zombie_at(4.5, 5.0) # 2.5 from the third: next, had it a chain left
+	await wait_physics_frames(2)
+	var ball := _fire([], 15.0, 0.0, 2.0)
+	await wait_physics_frames(60)
+	assert_eq(hits, [first, second, third])
+	assert_freed(ball)
+
+
+func test_it_never_chains_back_to_an_enemy_it_hit() -> void:
+	var first := _zombie_at(2.0)
+	var second := _zombie_at(2.0, 2.5)
+	await wait_physics_frames(2)
+	var ball := _fire([], 15.0, 0.0, 3.0)
+	await wait_physics_frames(40)
+	assert_eq(hits, [first, second], "the first is the only Enemy left, and it was hit")
+	assert_freed(ball, "it ends where the second stood, with chains left")
+
+
+func test_it_ends_with_no_enemy_within_its_range() -> void:
+	var first := _zombie_at(2.0)
+	_zombie_at(2.0, 14.0) # its near side 13.75 from where the ball chains: past the Range of 12
+	await wait_physics_frames(2)
+	var ball := _fire([], 15.0, 0.0, 1.0)
+	await wait_physics_frames(15) # about 7 frames to the first; a flight to the other would take 47
+	assert_eq(hits, [first])
+	assert_freed(ball, "it ended at the first instead of flying on")
+
+
+func test_a_chain_is_spent_only_on_a_landing() -> void:
+	var first := _zombie_at(2.0)
+	(first.get_parent() as Enemy).health.damage(40.0) # 10 left: one ball's Hit kills it
+	var second := _zombie_at(4.0)
+	var third := _zombie_at(4.0, 2.0) # the nearest to the second
+	await wait_physics_frames(2)
+	_fire([], 15.0, 10.0, 1.0)
+	_fire([], 15.0, 10.0, 1.0) # side by side: one lands on the first, the other's Hit misses it
+	await wait_physics_frames(40)
+	# The one that landed chains to the second and ends there; the one that missed flies on
+	# along its line with its chain, lands on the second and chains to the third.
+	assert_eq(hits.size(), 4, "the first (freed since it died), the second twice, the third")
+	assert_eq(hits.count(second), 2)
+	assert_eq(hits.count(third), 1, "the miss spent no chain")
+
+
+func test_pierce_is_spent_before_chain() -> void:
+	var first := _zombie_at(2.0)
+	var second := _zombie_at(4.0)
+	_zombie_at(6.0)
+	_zombie_at(8.0)
+	var side := _zombie_at(4.0, 1.5) # 1.5 from the second; the third is 2 from it
+	await wait_physics_frames(2)
+	var ball := _fire([&"Pierce"], 15.0, 0.0, 1.0)
+	await wait_physics_frames(40)
+	assert_eq(hits, [first, second, side], "through the first, lands on the second, chains to the side one")
+	assert_freed(ball)
+
+
+func test_a_chain_skips_an_enemy_out_of_sight() -> void:
+	var first := _zombie_at(2.0)
+	var wall := StaticBody3D.new() # on the `world` layer, as walls are
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(1.0, 1.0, 0.4)
+	wall.add_child(shape)
+	add_child_autofree(wall)
+	wall.global_position = Vector3(2.0, 0.5, 1.0) # between the first and the nearest to it
+	var hidden := _zombie_at(2.0, 2.0)
+	var seen := _zombie_at(2.0, -3.0)
+	await wait_physics_frames(2)
+	var ball := _fire([], 15.0, 0.0, 1.0)
+	await wait_physics_frames(40)
+	assert_eq(hits, [first, seen], "the chain went to the one in sight")
+	assert_does_not_have(hits, hidden)
+	assert_freed(ball)
+
+
+func test_a_chained_ball_flies_its_range_from_where_it_chained() -> void:
+	var first := _zombie_at(2.0)
+	var chained_to := _zombie_at(2.0, 3.0) # the Enemy it chains to
+	await wait_physics_frames(2)
+	var ball := _fire([], 15.0, 0.0, 1.0)
+	var chained_at: Array[Vector3] = []
+	first.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void:
+		chained_at.append(ball.global_position)
+		# Out of the way once the ball has turned toward it: the ball flies on to its Range.
+		(chained_to.get_parent() as Node3D).set_deferred(&"global_position", Vector3(30.0, 0.0, 30.0)))
+	var ended_at: Array[Vector3] = []
+	ball.tree_exiting.connect(func() -> void: ended_at.append(ball.global_position))
+	await wait_physics_frames(80) # about 7 frames to the first, 48 of flight after the chain; the rest is slack
+	assert_freed(ball)
+	assert_eq(hits, [first], "the Enemy it chained to moved away and was never hit")
+	var flown := Vector3(ended_at[0].x - chained_at[0].x, 0.0, ended_at[0].z - chained_at[0].z)
+	# Its front, its radius 0.2 ahead of its centre, reaches the Range of 12 from where it chained.
+	assert_almost_eq(flown.length(), 11.8, 0.001)
+	var toward := Vector3(2.0 - chained_at[0].x, 0.0, 3.0 - chained_at[0].z)
+	assert_almost_eq(flown.angle_to(toward), 0.0, 0.001, "straight at where the Enemy it chained to stood, no homing")
+
+
+func test_each_ball_chains_on_its_own() -> void:
+	var fireball := _players_fireball()
+	var firsts: Array[Hurtbox] = [_zombie_along(-7.5, 5.0).hurtbox, _zombie_along(7.5, 5.0).hurtbox]
+	var shared := _zombie_at(5.8) # 1.06 from each first zombie, nearer than they are to each other
+	await wait_physics_frames(2)
+	fireball.try_activate(Vector3.RIGHT, [_more_balls(1.0), _more(Fireball.CHAIN, 1.0)])
+	await wait_physics_frames(40)
+	for hurtbox in firsts:
+		assert_eq(hits.count(hurtbox), 1)
+	assert_eq(hits.count(shared), 2, "both balls chain to it, each landing on its own")
+
+
+func test_the_chain_support_adds_two_chains() -> void:
+	var fireball := _players_fireball()
+	var player := fireball.character as Player
+	assert_eq(fireball.number(Fireball.CHAIN, player.modifiers), 0.0, "none without it")
+	player.supports.append(CHAIN_SUPPORT)
+	assert_true(player.socket_support(fireball, 0, CHAIN_SUPPORT))
+	assert_eq(fireball.number(Fireball.CHAIN, player.modifiers), 2.0)
+
+
+func test_a_ball_that_cant_fly_never_chains() -> void:
+	_zombie_at(0.6) # its Hurtbox overlaps the ball where it starts, 0.45 out
+	_zombie_at(2.0, 2.0) # within Range, to chain to
+	await wait_physics_frames(2)
+	var ball := _fire([], 0.0, 0.0, 1.0)
+	await wait_physics_frames(10)
+	assert_eq(hits, [] as Array[Hurtbox], "it ends where it starts before it lands anything")
+	assert_freed(ball)
