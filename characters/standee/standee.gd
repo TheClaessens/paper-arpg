@@ -2,7 +2,9 @@ class_name Standee
 extends Node3D
 ## A character drawn as a paper cut-out (see GLOSSARY.md). Owns everything visual about a
 ## character: the card and its Cut edge, animation, facing, walk wobble and Blob shadow.
-## The character tells it what to show with play() and face().
+## The character tells it what to show with play() and face(), and what happened to it with
+## flash(), squash(), sink() and stand_up(); a movement Skill pops it up with pop_up() and copies
+## its card with cut_out().
 
 ## sink() has ended: the card is below the ground.
 signal sunk
@@ -38,6 +40,8 @@ var _squash_elapsed := SQUASH_TIME # done
 var _sink := 0.0 # how far through sink(): 0 standing, 1 below the ground
 var _card_height := 0.0
 var _sink_tween: Tween # the sink under way or done, until stand_up()
+var _pop := 1.0 # how far through pop_up(): 0 flat on the floor, 1 standing
+var _pop_tween: Tween # the pop-up under way
 
 @onready var _card: Node3D = $Card
 @onready var _sprite: MeshInstance3D = $Card/Sprite
@@ -103,6 +107,28 @@ func sink() -> void:
 	_sink_tween.finished.connect(sunk.emit)
 
 
+## Flips the card up from flat on the floor, hinged at its feet, to standing over `duration`
+## seconds, rigid: no stretch or squash. A new pop-up starts over from flat.
+func pop_up(duration: float) -> void:
+	if _pop_tween:
+		_pop_tween.kill()
+	_pop = 0.0
+	_pop_tween = create_tween()
+	_pop_tween.tween_property(self, ^"_pop", 1.0, duration).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
+## A copy of the card as it shows now (its frame, side and size), its picture painted one flat
+## `colour`, on its own and standing on its origin: Teleport's empty cut-out, left behind.
+func cut_out(colour: Color) -> MeshInstance3D:
+	var copy := MeshInstance3D.new()
+	copy.mesh = _sprite.mesh
+	var material := _material.duplicate() as ShaderMaterial
+	material.set_shader_parameter("fill", colour)
+	copy.material_override = material
+	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return copy
+
+
 ## Calls off sink(), even one under way, and stands the card back up at once, its Blob shadow
 ## whole. No `sunk` follows.
 func stand_up() -> void:
@@ -130,7 +156,8 @@ func _process(delta: float) -> void:
 	# rocking one and a half times, less as it goes, and ending upright.
 	_card.position.y = -_card_height * ease(_sink, 2.0)
 	wobble -= deg_to_rad(SINK_WOBBLE) * (1.0 - _sink / 2.0) * sin(_sink * 3.0 * PI)
-	_card.global_rotation = Vector3(0.0, camera.global_rotation.y, wobble)
+	# Popping up: tipped back away from the camera, about the feet, by what is left of the pop-up.
+	_card.global_rotation = Vector3(-PI / 2.0 * (1.0 - _pop), camera.global_rotation.y, wobble)
 	_show_hit(delta)
 
 

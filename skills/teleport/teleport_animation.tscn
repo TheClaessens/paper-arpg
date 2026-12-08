@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://chla1yutanipc"]
+
+[ext_resource type="Script" path="res://skills/teleport/teleport_animation.gd" id="1_script"]
+[ext_resource type="Shader" path="res://characters/standee/standee.gdshader" id="2_paper"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_particle-pack/PNG (Transparent)/circle_03.png" id="3_circle"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_particle-pack/PNG (Transparent)/dirt_02.png" id="4_dirt"]
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+render_priority = 0
+shader = ExtResource("2_paper")
+shader_parameter/tex = ExtResource("3_circle")
+shader_parameter/pad_px = 12.0
+shader_parameter/cut_edge_px = 8.0
+shader_parameter/fill = Color(1, 0.82, 0.48, 1)
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+material = SubResource("ring_material")
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="scrap_material"]
+render_priority = 0
+shader = ExtResource("2_paper")
+shader_parameter/tex = ExtResource("4_dirt")
+shader_parameter/pad_px = 36.0
+shader_parameter/cut_edge_px = 32.0
+shader_parameter/fill = Color(1, 0.82, 0.48, 1)
+
+[sub_resource type="QuadMesh" id="scrap_mesh"]
+material = SubResource("scrap_material")
+size = Vector2(0.3, 0.3)
+center_offset = Vector3(0, 0.15, 0)
+
+[node name="TeleportAnimation" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="Scraps" type="Node3D" parent="."]
+
+[node name="Scrap" type="MeshInstance3D" parent="Scraps"]
+cast_shadow = 0
+mesh = SubResource("scrap_mesh")
+
+[node name="Scrap2" type="MeshInstance3D" parent="Scraps"]
+cast_shadow = 0
+mesh = SubResource("scrap_mesh")
+
+[node name="Scrap3" type="MeshInstance3D" parent="Scraps"]
+cast_shadow = 0
+mesh = SubResource("scrap_mesh")
