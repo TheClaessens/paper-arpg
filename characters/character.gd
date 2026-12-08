@@ -30,6 +30,11 @@ var skills: Array[Skill]:
 				found.append(child as Skill)
 		return found
 
+## The Character's Standee, for a Skill that shows something on it: Teleport's pop-up.
+var standee: Standee:
+	get:
+		return _standee
+
 ## How much more Damage it can take.
 @onready var health: Health = $Health
 ## Shows its Health while it is below the maximum.

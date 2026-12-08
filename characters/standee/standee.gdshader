@@ -9,6 +9,13 @@ uniform float cut_edge_px = 5.0;
 uniform vec4 cut_edge_color : source_color = vec4(1.0);
 uniform bool flip = false;
 uniform bool flash = false; // a hit: the whole cut-out turns white
+// Paints the picture (not its Cut edge) one flat colour, as much as fill's alpha: a Kenney sprite in
+// cream, or Teleport's grey empty cut-out. The default leaves the picture as it is.
+uniform vec4 fill : source_color = vec4(0.0);
+// How much of the cut-out shows, 1 all of it, 0 none: a fade that keeps hard edges by leaving out
+// a scattered share of its pixels (a dither), since alpha scissor can't draw it see-through. Set
+// per mesh with set_instance_shader_parameter(): Teleport's ring fades with it.
+instance uniform float opacity = 1.0;
 
 float alpha_at(vec2 uv) {
 	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
@@ -28,7 +35,9 @@ void fragment() {
 		border = max(border, max(alpha_at(uv + dir * cut_edge_px), alpha_at(uv + dir * cut_edge_px * 0.5)));
 	}
 
-	ALBEDO = flash ? vec3(1.0) : mix(cut_edge_color.rgb, c.rgb, c.a);
+	ALBEDO = flash ? vec3(1.0) : mix(cut_edge_color.rgb, mix(c.rgb, fill.rgb, fill.a), c.a);
 	ALPHA = max(c.a, border);
+	// Interleaved gradient noise: a threshold from 0 to 1 that changes from pixel to pixel.
+	if (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) >= opacity) ALPHA = 0.0;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }

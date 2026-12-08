@@ -12,5 +12,9 @@ const ELEMENTAL := &"Elemental"
 ## Also a behaviour: a projectile with it passes through the first Hurtbox its Hit lands on.
 const PIERCE := &"Pierce"
 
+## A Skill that moves its own Character onto a Landing spot. Also a behaviour: the player's
+## activation of one doesn't squash its Standee.
+const MOVEMENT := &"Movement"
+
 ## Every Skill tag.
-const ALL: Array[StringName] = [SPELL, ATTACK, MELEE, PROJECTILE, FIRE, ELEMENTAL, PIERCE]
+const ALL: Array[StringName] = [SPELL, ATTACK, MELEE, PROJECTILE, FIRE, ELEMENTAL, PIERCE, MOVEMENT]

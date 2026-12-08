@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://y4k7t2l0tssu" path="res://skills/skill_bar.gd" id="6_slot"]
 [ext_resource type="PackedScene" path="res://skills/fireball/fireball.tscn" id="7_fireball"]
 [ext_resource type="PackedScene" path="res://characters/player/aim_marker.tscn" id="8_aim_marker"]
+[ext_resource type="PackedScene" uid="uid://caqrj84mhkha7" path="res://skills/teleport/teleport.tscn" id="9_teleport"]
 [ext_resource type="Script" uid="uid://3ho826ejxaw4" path="res://characters/player/controls.gd" id="11_controls"]
 [ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="12_health"]
 [ext_resource type="PackedScene" path="res://characters/health_bar/health_bar.tscn" id="13_health_bar"]
@@ -72,9 +73,12 @@ mesh = SubResource("arrow_mesh")
 
 [node name="Fireball" parent="Skills" unique_id=877120161 instance=ExtResource("7_fireball")]
 
-[node name="SkillBar" type="Node" parent="." unique_id=807985351 node_paths=PackedStringArray("main_skill")]
+[node name="Teleport" parent="Skills" instance=ExtResource("9_teleport")]
+
+[node name="SkillBar" type="Node" parent="." unique_id=807985351 node_paths=PackedStringArray("main_skill", "small_skills")]
 script = ExtResource("6_slot")
 main_skill = NodePath("../Skills/Attack")
+small_skills = [NodePath("../Skills/Teleport")]
 
 [node name="AimMarker" parent="." unique_id=359261295 instance=ExtResource("8_aim_marker")]
 
