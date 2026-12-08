@@ -119,12 +119,13 @@ Checked against the files named. These hold for all three steps.
 2. **It is read as a count** (`Snapshot.count()`, settled 2), with a least of 0 (settled 7): 2.9 chains twice, 0.9 never.
 3. **A chain starts only from a landing.** A Hurtbox the ball touches without its Hit landing (a Character killed a moment before) spends nothing, as for Pierce (glossary, Pierce).
 4. **When a ball chains, it turns toward the next Enemy and flies on straight** from where it is: the nearest hostile Hurtbox to the one its Hit just landed on (settled 8), at where that Hurtbox stood when it chained, with no homing (settled 10).
-5. **How far it reaches** (settled 9): the Skill's Range again, measured from where the ball is when it chains. The next Enemy must have some part within that reach, and the ball's new flight takes its front that far from there, whether or not the Enemy is still where it stood.
+5. **How far it reaches** (settled 9): the Skill's Range again, measured from where the ball is when it chains. The next Enemy must have some part within that Range, and the ball's new flight takes its front that far from there, whether or not the Enemy is still where it stood.
 6. **Only Enemies in sight are candidates** (settled 13): one ray per candidate, from the ball to the candidate at the ball's height, on the `world` layer. A candidate behind a wall or a prop is skipped, so a chain is never spent on it.
-7. **It never chains to a Hurtbox its Hit already landed on** (settled 11). With no candidate left in reach and in sight, the ball ends where it is, even with chains left.
-8. **Pierce, Chain and the end of a ball combine in one order** (settled 12): each landing is spent on Pierce while the ball has one left, then on Chain while it has chains left; after both, the ball ends. A ball with Pierce and Chain passes through the first Enemy its Hit lands on, and chains from the next. Any landing counts, including one on an Enemy a chained ball meets on its way to its target: it chains on from there.
+7. **It never chains to a Hurtbox its Hit already landed on** (settled 11). With no candidate left within Range and in sight, the ball ends where it is, even with chains left.
+8. **Pierce, Chain and the end of a ball combine in one order** (settled 12): each landing is spent on Pierce while the ball has one left, then on Chain while it has chains left; after both, the ball ends. A ball with Pierce and Chain passes through the first Enemy its Hit lands on, and chains from the next. Any landing counts, including one on an Enemy a chained ball meets on its way to the Enemy it chains to: it chains on from there.
 9. **Walls still stop it.** A chained ball that meets a wall or a prop ends there, as any ball does; rule 6 only keeps it from choosing a target it can't see.
 10. **With Projectile count, each ball chains on its own** (settled 12), with its own count and its own list of Hurtboxes hit; two balls may chain to the same Enemy (settled 5).
+11. **A ball that can't fly never chains.** At Projectile speed 0 it ends where it starts and lands nothing (glossary, Projectile speed), so it never reaches a chain. `test_a_ball_that_cant_fly_never_chains` guards this; it passed without a code change.
 
 ### The data
 
@@ -169,12 +170,13 @@ In `tests/test_projectile.gd` unless marked.
 | `test_a_chaining_ball_flies_on_to_the_nearest_enemy_not_yet_hit` | Chain 1, three zombies placed so the nearest to the first is not the nearest to the thrower: it lands on the first, then that one's nearest, then ends. |
 | `test_it_chains_as_many_times_as_its_chain` | Chain 2: three landings, then it ends. |
 | `test_it_never_chains_back_to_an_enemy_it_hit` | Two zombies only, Chain 3: two landings, then it ends where the second stood. |
-| `test_it_ends_with_no_enemy_in_reach` | Chain 1, the second zombie beyond the reach: one landing, then it ends. |
+| `test_it_ends_with_no_enemy_within_its_range` | Chain 1, the second zombie beyond its Range: one landing, then it ends. |
 | `test_a_chain_is_spent_only_on_a_landing` | A zombie killed a moment before is passed through without spending a chain (copy of `test_a_ball_flies_on_past_a_zombie_its_hit_missed`). |
 | `test_pierce_is_spent_before_chain` | Pierce and Chain 1 on four zombies in a line and one off to the side: through the first, lands on the second, chains to the side one, ends. |
 | `test_a_chain_skips_an_enemy_out_of_sight` | The nearest zombie behind a wall, a farther one in sight: the ball chains to the one in sight, and the one behind the wall is never hit. |
-| `test_a_chained_flight_is_its_reach_from_where_it_chained` | With no Enemy beyond the target, the ball ends its reach from the chain point, never farther. |
+| `test_a_chained_ball_flies_its_range_from_where_it_chained` | With no Enemy beyond the one it chains to, the ball ends its Range from the chain point, never farther. |
 | `test_each_ball_chains_on_its_own` | Projectile count 2, Chain 1: both balls chain, and may chain to the same zombie (each ball lands on its own, settled 5). |
+| `test_a_ball_that_cant_fly_never_chains` | Projectile speed 0, a zombie touching where it starts, Chain 1, a second zombie within Range: nothing hit, and it ends. Passed before any change (rule 11). |
 | `test_the_chain_support_adds_two_chains` | Fireball with the placeholder socketed: Chain 2. |
 | Console (`test_player.gd`) | `support chain`, `socket fireball 1 chain`; the listing shows it; the usage lines name it; unknown-name lines use `bounce`. |
 

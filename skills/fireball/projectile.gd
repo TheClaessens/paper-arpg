@@ -5,9 +5,10 @@ extends Area3D
 ## centre of the Character that threw it, or it touches a wall or a prop. With Pierce among its
 ## Hit's Snapshot's tags it passes through the first Hurtbox its Hit lands on; a Hurtbox its Hit
 ## misses doesn't count. After that, each landing spends one Chain: the ball turns toward the
-## nearest Enemy in sight to the one just hit that it hasn't hit, and flies straight at where that
-## Enemy stood until its front is its Range from where it chained. With no Chain left, or no Enemy to
-## chain to, it ends at that landing. It looks for walls and props on the `world` layer and for
+## nearest hostile Hurtbox in sight to the one just hit that it hasn't hit, and flies straight at
+## where that Hurtbox stood until its front is its Range from where it chained. With no Chain left,
+## or no Hurtbox to chain to, it ends at that landing. It looks for walls and props on the `world`
+## layer and for
 ## Hurtboxes on the layers launch() adds. It lives in the world beside that Character (see
 ## Skill._add_to_world()) and needs neither the Skill nor the Character once thrown, so it flies on
 ## and lands its Hit after they are gone.

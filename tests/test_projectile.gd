@@ -513,7 +513,7 @@ func test_it_never_chains_back_to_an_enemy_it_hit() -> void:
 	assert_freed(ball, "it ends where the second stood, with chains left")
 
 
-func test_it_ends_with_no_enemy_in_reach() -> void:
+func test_it_ends_with_no_enemy_within_its_range() -> void:
 	var first := _zombie_at(2.0)
 	_zombie_at(2.0, 14.0) # its near side 13.75 from where the ball chains: past the Range of 12
 	await wait_physics_frames(2)
@@ -571,26 +571,26 @@ func test_a_chain_skips_an_enemy_out_of_sight() -> void:
 	assert_freed(ball)
 
 
-func test_a_chained_flight_is_its_reach_from_where_it_chained() -> void:
+func test_a_chained_ball_flies_its_range_from_where_it_chained() -> void:
 	var first := _zombie_at(2.0)
-	var target := _zombie_at(2.0, 3.0)
+	var chained_to := _zombie_at(2.0, 3.0) # the Enemy it chains to
 	await wait_physics_frames(2)
 	var ball := _fire([], 15.0, 0.0, 1.0)
 	var chained_at: Array[Vector3] = []
 	first.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void:
 		chained_at.append(ball.global_position)
-		# Out of the way once the ball has turned toward it: the ball flies on to its reach.
-		(target.get_parent() as Node3D).set_deferred(&"global_position", Vector3(30.0, 0.0, 30.0)))
+		# Out of the way once the ball has turned toward it: the ball flies on to its Range.
+		(chained_to.get_parent() as Node3D).set_deferred(&"global_position", Vector3(30.0, 0.0, 30.0)))
 	var ended_at: Array[Vector3] = []
 	ball.tree_exiting.connect(func() -> void: ended_at.append(ball.global_position))
 	await wait_physics_frames(80) # about 7 frames to the first, 48 of flight after the chain; the rest is slack
 	assert_freed(ball)
-	assert_eq(hits, [first], "the target moved away and was never hit")
+	assert_eq(hits, [first], "the Enemy it chained to moved away and was never hit")
 	var flown := Vector3(ended_at[0].x - chained_at[0].x, 0.0, ended_at[0].z - chained_at[0].z)
 	# Its front, its radius 0.2 ahead of its centre, reaches the Range of 12 from where it chained.
 	assert_almost_eq(flown.length(), 11.8, 0.001)
 	var toward := Vector3(2.0 - chained_at[0].x, 0.0, 3.0 - chained_at[0].z)
-	assert_almost_eq(flown.angle_to(toward), 0.0, 0.001, "straight at where the target stood, no homing")
+	assert_almost_eq(flown.angle_to(toward), 0.0, 0.001, "straight at where the Enemy it chained to stood, no homing")
 
 
 func test_each_ball_chains_on_its_own() -> void:
@@ -612,3 +612,13 @@ func test_the_chain_support_adds_two_chains() -> void:
 	player.supports.append(CHAIN_SUPPORT)
 	assert_true(player.socket_support(fireball, 0, CHAIN_SUPPORT))
 	assert_eq(fireball.number(Fireball.CHAIN, player.modifiers), 2.0)
+
+
+func test_a_ball_that_cant_fly_never_chains() -> void:
+	_zombie_at(0.6) # its Hurtbox overlaps the ball where it starts, 0.45 out
+	_zombie_at(2.0, 2.0) # within Range, to chain to
+	await wait_physics_frames(2)
+	var ball := _fire([], 0.0, 0.0, 1.0)
+	await wait_physics_frames(10)
+	assert_eq(hits, [] as Array[Hurtbox], "it ends where it starts before it lands anything")
+	assert_freed(ball)
