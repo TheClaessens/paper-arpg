@@ -29,6 +29,15 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 ## What the Console says when a change to a Skill is refused inside a Dungeon.
 const LOCKED := "Changes wait until you are outside a Dungeon"
 
+
+## What lowering a Skill level took out (see lower_skill_level()).
+class Lowered:
+	## The Branches cleared from the Forks it closed, in Fork order.
+	var branches: Array[Branch] = []
+	## The Supports that stopped fitting and went back to the collection.
+	var supports: Array[Modifier] = []
+
+
 ## The player's Facing (see GLOSSARY.md): a unit direction on the ground. It follows the right
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
 var facing := Vector3.RIGHT
@@ -36,8 +45,11 @@ var facing := Vector3.RIGHT
 ## The player's collection of Supports (see GLOSSARY.md): one entry per copy that sits in no
 ## Socket. A copy is here or in one Socket, never both, and never lost (see socket_support()).
 var supports: Array[Modifier] = []
-## Whether its Skills' Sockets can change: false while the Level is a Dungeon, which the game
-## scene says (see Game.change_level()).
+## The points it has left to buy Skill levels with. Granted by the `points` Console command, a
+## stand-in until Character levels exist.
+var points := 0
+## Whether its Skills' Sockets, Branches and Skill levels can change: false while the Level is a
+## Dungeon, which the game scene says (see Game.change_level()).
 var can_customise := true
 
 ## The player's Skill bar.
@@ -65,6 +77,10 @@ func _enter_tree() -> void:
 	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them, each Skill's Sockets, and why each applies to each Skill.")
 	Console.register(&"support", _cmd_support, "support <name>: add a copy of a proof Modifier to the player's collection of Supports.")
 	Console.register(&"socket", _cmd_socket, "socket <skill> <1-n> <name|empty>: put a Support from the collection in a Skill's Socket, or empty it.")
+	Console.register(&"points", _cmd_points, "points <n>: grant points to buy Skill levels with (a stand-in for Character levels).")
+	Console.register(&"raise", _cmd_raise, "raise <skill>: spend a point to raise a Skill's Skill level by one.")
+	Console.register(&"lower", _cmd_lower, "lower <skill>: lower a Skill's Skill level by one, getting its point back.")
+	Console.register(&"branch", _cmd_branch, "branch <skill> <fork> <n|none>: choose a Branch in a Skill's Fork, or empty it.")
 
 
 func _ready() -> void:
@@ -100,13 +116,13 @@ func _physics_process(delta: float) -> void:
 func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	var skill := skill_bar.skill_in(slot)
 	var aim := given_aim if given_aim.is_finite() else _aim_for(skill)
-	if not skill.try_activate(aim, modifiers):
+	if not skill.try_activate(aim, modifiers_with_synergies()):
 		return
 	facing = aim.normalized() # turn to what it was aimed at, for a moment
 	_face_aim_left = FACE_AIM_TIME
 	# A movement Skill shows its own pop-up instead. The tags are the activation's Snapshot's, after
 	# Modifiers: the same Modifiers make the same Snapshot.
-	if SkillTag.MOVEMENT not in skill.snapshot(modifiers).tags:
+	if SkillTag.MOVEMENT not in skill.snapshot(modifiers_with_synergies()).tags:
 		_standee.squash(ACTIVATE_STRETCH)
 	skill_activated.emit(slot)
 
@@ -198,10 +214,25 @@ func _auto_aim(reach: float) -> Vector3:
 	return auto_aim(facing, reach, offsets)
 
 
-## `skill`'s Range as it stands now, with the player's Modifiers: aiming isn't an activation,
-## so it follows Modifiers that come and go.
+## `skill`'s Range as it stands now, with the player's Modifiers and Synergies: aiming isn't an
+## activation, so it follows Modifiers that come and go.
 func _range_of(skill: Skill) -> float:
-	return skill.number(Skill.RANGE, modifiers)
+	return skill.number(Skill.RANGE, modifiers_with_synergies())
+
+
+## The list every activation of its Skills is made with: its Modifiers, then the Synergies of each
+## Skill in its Skill bar, once for a Skill in several slots. Worked out when asked, so emptying a
+## slot takes a Synergy away from the next activation.
+func modifiers_with_synergies() -> Array[Modifier]:
+	var all: Array[Modifier] = []
+	all.append_array(modifiers)
+	var slotted: Array[Skill] = []
+	for slot in SkillBar.SLOTS:
+		var skill := skill_bar.skill_in(slot)
+		if skill and skill not in slotted:
+			slotted.append(skill)
+			all.append_array(skill.synergies())
+	return all
 
 
 ## Puts a copy of `support` in `skill`'s Socket `index`: from the collection, or moved from the
@@ -246,6 +277,49 @@ func unsocket_support(skill: Skill, index: int) -> bool:
 	if out:
 		supports.append(out)
 	return true
+
+
+## Spends a point to raise `skill`'s Skill level by one, on any of its Skills, slotted or not.
+## Whether it was raised: not while can_customise is false, nor without a point, nor at the Skill's
+## highest Skill level (see Skill.highest_skill_level()), so no point buys a Skill level that opens
+## nothing (see why_not_raised()).
+func raise_skill_level(skill: Skill) -> bool:
+	if not can_customise or points < 1 or skill.skill_level >= skill.highest_skill_level():
+		return false
+	points -= 1
+	skill.skill_level += 1
+	return true
+
+
+## Lowers `skill`'s Skill level by one and gives its point back. The Forks that open at the Skill
+## level it leaves close: their Branches are cleared, with their Synergies, and Supports that stop
+## fitting go back to the collection. What it took out, or null when refused: while can_customise
+## is false, or at Skill level 1.
+func lower_skill_level(skill: Skill) -> Lowered:
+	if not can_customise or skill.skill_level <= 1:
+		return null
+	var lowered := Lowered.new()
+	for fork in skill.forks.size():
+		var branch := skill.chosen[fork]
+		# Only a Fork that opens at the level it leaves can hold a Branch, as those above are closed.
+		if branch and skill.forks[fork].skill_level >= skill.skill_level:
+			lowered.branches.append(branch)
+			lowered.supports.append_array(skill.choose(fork, null)) # while the Fork is still open
+	skill.skill_level -= 1
+	supports.append_array(lowered.supports)
+	points += 1
+	return lowered
+
+
+## Chooses `branch` in `skill`'s Fork `fork`, or empties the Fork with null (see Skill.choose()).
+## Supports that stop fitting go back to the collection: they are what it returns. Refused,
+## changing nothing and returning none, while can_customise is false or when the Skill refuses.
+func choose_branch(skill: Skill, fork: int, branch: Branch) -> Array[Modifier]:
+	if not can_customise:
+		return []
+	var out := skill.choose(fork, branch)
+	supports.append_array(out)
+	return out
 
 
 func _cmd_tp(args: PackedStringArray) -> String:
@@ -328,7 +402,7 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 			for index in skill.sockets:
 				var support := skill.socketed[index]
 				lines.append("%s › Socket %d: %s" % [skill.title, index + 1, support.title if support else "empty"])
-			for line in skill.snapshot(modifiers).why:
+			for line in skill.snapshot(modifiers_with_synergies()).why:
 				lines.append("%s › %s" % [skill.title, line])
 		return "\n".join(lines)
 	if args.size() != 2 or args[0] not in PROOF_MODIFIERS or args[1] not in ["on", "off"]:
@@ -368,6 +442,100 @@ func _cmd_socket(args: PackedStringArray) -> String:
 		if not socket_support(skill, index, support):
 			return "No %s in the collection: add one with `support %s`" % [args[2], args[2]]
 	return "socket %s %d %s" % [skill.title, index + 1, args[2]]
+
+
+func _cmd_points(args: PackedStringArray) -> String:
+	if args.size() != 1 or not args[0].is_valid_int() or args[0].to_int() < 1:
+		return "Usage: points <n>"
+	points += args[0].to_int()
+	return "Points: %d" % points
+
+
+func _cmd_raise(args: PackedStringArray) -> String:
+	if args.size() != 1:
+		return "Usage: raise <skill>"
+	var skill := _skill_named(args[0])
+	if skill == null:
+		return _unknown_skill(args[0])
+	if not raise_skill_level(skill):
+		return why_not_raised(skill)
+	return "%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points]
+
+
+## Why raise_skill_level() refuses `skill` now, as the Console and the Skill page say it, or empty
+## when it wouldn't.
+func why_not_raised(skill: Skill) -> String:
+	if not can_customise:
+		return LOCKED
+	if skill.skill_level >= skill.highest_skill_level():
+		return "%s is at its highest Skill level, %d" % [skill.title, skill.skill_level]
+	if points < 1:
+		return "No points left: grant some with `points <n>`"
+	return ""
+
+
+func _cmd_lower(args: PackedStringArray) -> String:
+	if args.size() != 1:
+		return "Usage: lower <skill>"
+	var skill := _skill_named(args[0])
+	if skill == null:
+		return _unknown_skill(args[0])
+	if not can_customise:
+		return LOCKED
+	var lowered := lower_skill_level(skill)
+	if lowered == null:
+		return "%s is at Skill level 1, the lowest" % skill.title
+	return _and_took_out("%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points], lowered.branches, lowered.supports)
+
+
+func _cmd_branch(args: PackedStringArray) -> String:
+	var usage := "Usage: branch <skill> <fork> <n|none>"
+	if args.size() != 3 or not args[1].is_valid_int() or not (args[2].is_valid_int() or args[2] == "none"):
+		return usage
+	var skill := _skill_named(args[0])
+	if skill == null:
+		return _unknown_skill(args[0])
+	var fork := args[1].to_int() - 1
+	if fork not in range(skill.forks.size()):
+		return "%s has %d Forks" % [skill.title, skill.forks.size()]
+	var offered := skill.forks[fork].branches
+	var branch: Branch = null
+	if args[2] != "none":
+		var index := args[2].to_int() - 1
+		if index not in range(offered.size()):
+			return "Fork %d of %s has %d Branches" % [fork + 1, skill.title, offered.size()]
+		branch = offered[index]
+	if not can_customise:
+		return LOCKED
+	if not skill.is_open(fork):
+		return "Fork %d of %s opens at Skill level %d" % [fork + 1, skill.title, skill.forks[fork].skill_level]
+	var out := choose_branch(skill, fork, branch)
+	return _and_took_out("branch %s %d: %s" % [skill.title, fork + 1, branch.title if branch else "none"], [], out)
+
+
+## What a change took out, as the Console and the Skill page say it: the Branches it cleared and
+## the Supports that went back to the collection. Empty when it took nothing out.
+static func took_out(branches: Array[Branch], out: Array[Modifier]) -> String:
+	var parts: PackedStringArray = []
+	if not branches.is_empty():
+		parts.append("Cleared %s" % _titles(branches))
+	if not out.is_empty():
+		parts.append("Back in the collection: %s" % _titles(out))
+	return ". ".join(parts)
+
+
+## `said`, then what the change took out, if anything (see took_out()).
+static func _and_took_out(said: String, branches: Array[Branch], out: Array[Modifier]) -> String:
+	var report := took_out(branches, out)
+	return said if report.is_empty() else "%s. %s" % [said, report]
+
+
+## The titles of `items`, Branches or Modifiers, joined with commas.
+static func _titles(items: Array) -> String:
+	var titles: PackedStringArray = []
+	for item: Resource in items:
+		titles.append(str(item.get(&"title")))
+	return ", ".join(titles)
 
 
 ## The Facing from `from` toward `to`, flattened onto the ground. A point right under `from`

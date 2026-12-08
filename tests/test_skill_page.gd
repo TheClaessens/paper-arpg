@@ -1,7 +1,9 @@
 extends GutTest
-## The Skill page, its Sockets: it opens from the Skill drawer, steps through every Skill the
-## player has, shows each Socket, and lists the player's Supports for the chosen one, putting the
-## one tapped or chosen with A in at once. Inside a Dungeon it opens to look only.
+## The Skill page: it opens from the Skill drawer, steps through every Skill the player has, shows
+## each Socket, and lists the player's Supports for the chosen one, putting the one tapped or chosen
+## with A in at once. It shows the Skill level, the points left and each Fork with its Branches: a
+## tap or A chooses a Branch, and on the chosen one empties the Fork; Raise and Lower change the
+## Skill level. Inside a Dungeon it opens to look only.
 
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
@@ -61,13 +63,29 @@ func _readings(grid: String) -> Array[String]:
 	return readings
 
 
-## The tile of the page that reads `reading`.
+## The tile of the page that reads `reading`: a Branch, a Socket or a Support.
 func _tile(reading: String) -> SkillTile:
-	for grid: NodePath in [^"%Sockets", ^"%Supports"]:
-		for tile: SkillTile in page.get_node(grid).get_children():
-			if tile.tooltip_text == reading and not tile.is_queued_for_deletion():
-				return tile
+	for tile: SkillTile in page.find_children("*", "SkillTile", true, false):
+		if tile.tooltip_text == reading and not tile.is_queued_for_deletion():
+			return tile
 	return null
+
+
+## Each Fork as the page shows it: its title, then each Branch tile as it reads out in full.
+func _forks() -> Array[String]:
+	var shown: Array[String] = []
+	for part: Control in page.get_node("%Forks").get_children():
+		if part.is_queued_for_deletion():
+			continue
+		if part is Label:
+			shown.append((part as Label).text)
+		for tile: SkillTile in part.get_children():
+			shown.append(tile.tooltip_text)
+	return shown
+
+
+func _said(label: String) -> String:
+	return (page.get_node("%" + label) as Label).text
 
 
 func _pad(button: JoyButton, pressed := true) -> void:
@@ -252,3 +270,129 @@ func _tap(control: Control) -> void:
 		event.position = control.get_global_rect().get_center()
 		event.pressed = pressed
 		get_viewport().push_input(event, true)
+
+
+# Its Skill level and Forks (step 2).
+
+const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
+
+
+func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() -> void:
+	player.points = 3
+	_open_page(0)
+	assert_eq(_said("SkillLevel"), "Skill level 1. Points left: 3")
+	assert_eq(_forks(), ["Fork 1", "Placeholder: lance", "Placeholder: counts as a Spell"] as Array[String])
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	assert_eq(_forks(), [
+		"Fork 1: closed until Skill level 2",
+		"Placeholder: wide swings: closed",
+		"Placeholder: the ball pierces: closed",
+	] as Array[String])
+	assert_eq(_tile("Placeholder: wide swings: closed").modulate, SkillPage.DIM, "a closed Fork's Branches are dimmed")
+	(page.get_node("%Next") as Button).pressed.emit() # Teleport
+	assert_eq(_forks(), [] as Array[String], "Teleport has no Forks")
+
+
+func test_a_tap_chooses_a_branch_another_replaces_it_and_the_chosen_one_empties_the_fork() -> void:
+	var attack: Skill = player.get_node("Skills/Attack")
+	_open_page(0)
+	await _tap(_tile("Placeholder: lance"))
+	assert_eq(attack.chosen, [attack.forks[0].branches[0]] as Array[Branch], "chosen at once")
+	assert_true(_tile("Placeholder: lance").current, "and shown as chosen")
+	assert_eq(_focused(), _tile("Placeholder: lance"), "focus stays on it")
+	assert_false(_focused().has_focus(true), "hidden after a tap")
+	await _tap(_tile("Placeholder: counts as a Spell"))
+	assert_eq(attack.chosen, [attack.forks[0].branches[1]] as Array[Branch], "replaced")
+	assert_false(_tile("Placeholder: lance").current)
+	await _tap(_tile("Placeholder: counts as a Spell"))
+	assert_eq(attack.chosen, [null] as Array[Branch], "a tap on the chosen one empties the Fork")
+
+
+func test_a_chooses_the_focused_branch() -> void:
+	var attack: Skill = player.get_node("Skills/Attack")
+	_open_page(0)
+	_tile("Placeholder: lance").grab_focus()
+	_press_pad(JOY_BUTTON_A)
+	assert_eq(attack.chosen, [attack.forks[0].branches[0]] as Array[Branch])
+	assert_eq(_focused(), _tile("Placeholder: lance"))
+	assert_true(_focused().has_focus(true), "focus shows after a press")
+
+
+func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	player.points = 1
+	_open_page(0)
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq(fireball.skill_level, 2)
+	assert_eq(_said("SkillLevel"), "Skill level 2. Points left: 0")
+	assert_eq(_forks(), ["Fork 1", "Placeholder: wide swings", "Placeholder: the ball pierces"] as Array[String], "the Fork opened")
+	_tile("Placeholder: wide swings").pressed.emit()
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq(fireball.skill_level, 2, "no higher: no Fork opens above it")
+	(page.get_node("%Lower") as Button).pressed.emit()
+	assert_eq([fireball.skill_level, player.points], [1, 1], "the point is back")
+	assert_eq(fireball.chosen, [null] as Array[Branch])
+	assert_eq(_said("Report"), "Cleared Placeholder: wide swings", "it says what lowering took out")
+	(page.get_node("%Next") as Button).pressed.emit()
+	assert_eq(_said("Report"), "", "said once, for that Skill")
+
+
+func test_a_branch_change_says_which_supports_came_out() -> void:
+	var attack: Skill = player.get_node("Skills/Attack")
+	player.supports.append(SPELL_RANGE)
+	_open_page(0)
+	_tile("Placeholder: counts as a Spell").pressed.emit()
+	_tile("Socket 1: empty").pressed.emit()
+	_tile("Placeholder: Spells have 100% more range").pressed.emit()
+	assert_eq(attack.socketed[0], SPELL_RANGE, "it fits once the Attack counts as a Spell")
+	_tile("Placeholder: lance").pressed.emit()
+	assert_eq(_readings("Sockets"), ["Socket 1: empty", "Socket 2: empty"] as Array[String])
+	assert_eq(_said("Report"), "Back in the collection: Placeholder: Spells have 100% more range")
+
+
+func test_inside_a_dungeon_branches_and_skill_levels_dont_change() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	var attack: Skill = player.get_node("Skills/Attack")
+	player.points = 2
+	player.raise_skill_level(fireball)
+	player.can_customise = false
+	_open_page(0)
+	_tile("Placeholder: lance").pressed.emit()
+	assert_eq(attack.chosen, [null] as Array[Branch], "no Branch is chosen")
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Lower") as Button).pressed.emit()
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq([fireball.skill_level, player.points], [2, 1], "nor does the Skill level change")
+	assert_true((page.get_node("%Lock") as Label).is_visible_in_tree(), "and it says why")
+
+
+func test_socketing_or_unsocketing_clears_what_the_last_change_said() -> void:
+	player.points = 1
+	player.supports.append(PIERCE)
+	_open_page(0)
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Raise") as Button).pressed.emit()
+	_tile("Placeholder: wide swings").pressed.emit()
+	(page.get_node("%Lower") as Button).pressed.emit()
+	assert_eq(_said("Report"), "Cleared Placeholder: wide swings")
+	_tile("Socket 1: empty").pressed.emit()
+	_tile("Projectiles pierce an Enemy").pressed.emit()
+	assert_eq(_said("Report"), "", "socketing clears it")
+	(page.get_node("%Raise") as Button).pressed.emit()
+	(page.get_node("%Raise") as Button).pressed.emit() # refused: says why
+	assert_ne(_said("Report"), "")
+	_tile("Socket 1: Projectiles pierce an Enemy").pressed.emit()
+	_tile("Empty").pressed.emit()
+	assert_eq(_said("Report"), "", "and so does unsocketing")
+
+
+func test_a_refused_raise_says_why() -> void:
+	_open_page(0) # the Attack: its Fork opens at Skill level 1
+	player.points = 1
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq(_said("Report"), "Attack is at its highest Skill level, 1")
+	player.points = 0
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq(_said("Report"), "No points left: grant some with `points <n>`")

@@ -31,6 +31,8 @@ func test_every_skill_and_modifier_file_is_well_made() -> void:
 				for problem in _skill_problems(skill):
 					var place := "" if skill == root else " › %s" % root.get_path_to(skill)
 					problems.append("%s%s: %s" % [path, place, problem])
+				for modifier in _branch_modifiers(skill): # checked as any Modifier file (rule 14)
+					modifiers[modifier.resource_path] = modifier
 			root.free()
 		elif resource is Modifier:
 			modifiers[path] = resource as Modifier
@@ -107,6 +109,28 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	assert_eq(_modifier_problems(fine, [Skill.COOLDOWN]), [] as Array[String])
 
 
+func test_a_broken_fork_gives_a_problem_for_each_fault() -> void:
+	var neither := Branch.new()
+	var filtered := Branch.new()
+	filtered.modifier = Modifier.new()
+	filtered.modifier.filter = [SkillTag.SPELL]
+	var fork := Fork.new()
+	fork.skill_level = 0
+	fork.branches = [neither, filtered]
+	var lonely := Fork.new()
+	lonely.branches = [_fine_branch()]
+	var problems := _fork_problems(fork, 1)
+	problems.append_array(_fork_problems(lonely, 2))
+	assert_eq(problems.size(), 4, str(problems))
+	_assert_says(problems, "Fork 1 opens at Skill level 0")
+	_assert_says(problems, "Fork 1 › Branch 1 has neither an own Modifier nor a Synergy")
+	_assert_says(problems, "Fork 1 › Branch 2's own Modifier has a filter")
+	_assert_says(problems, "Fork 2 has 1 Branch")
+	var fine := Fork.new()
+	fine.branches = [_fine_branch(), _fine_branch()]
+	assert_eq(_fork_problems(fine, 1), [] as Array[String])
+
+
 func test_an_implied_tag_that_implies_more_gives_a_problem() -> void:
 	var table: Dictionary[StringName, Array] = {
 		SkillTag.FIRE: [SkillTag.ELEMENTAL],
@@ -132,7 +156,43 @@ func _skill_problems(skill: Skill) -> Array[String]:
 			problems.append("tag '%s' %s" % [tag, tag_problem])
 	if skill.cooldown <= 0.0:
 		problems.append("Cooldown is %s, it needs one above 0" % skill.cooldown)
+	for index in skill.forks.size():
+		problems.append_array(_fork_problems(skill.forks[index], index + 1))
 	return problems
+
+
+## Each problem with `fork`, the Skill's Fork number `number` (spec rule 14): it opens at a Skill
+## level of 1 or more and has two or more Branches, each made of an own Modifier with no filter, a
+## Synergy, or both.
+func _fork_problems(fork: Fork, number: int) -> Array[String]:
+	if fork == null:
+		return ["Fork %d is empty" % number]
+	var problems: Array[String] = []
+	if fork.skill_level < 1:
+		problems.append("Fork %d opens at Skill level %d, it needs 1 or more" % [number, fork.skill_level])
+	if fork.branches.size() < 2:
+		problems.append("Fork %d has %d Branch, it needs two or more" % [number, fork.branches.size()])
+	for index in fork.branches.size():
+		var branch := fork.branches[index]
+		var place := "Fork %d › Branch %d" % [number, index + 1]
+		if branch == null:
+			problems.append("%s is empty" % place)
+		elif branch.modifier == null and branch.synergy == null:
+			problems.append("%s has neither an own Modifier nor a Synergy" % place)
+		elif branch.modifier and not branch.modifier.filter.is_empty():
+			problems.append("%s's own Modifier has a filter: it always applies to its Skill" % place)
+	return problems
+
+
+## Every own Modifier and Synergy of `skill`'s Branches.
+func _branch_modifiers(skill: Skill) -> Array[Modifier]:
+	var found: Array[Modifier] = []
+	for fork in skill.forks:
+		for branch in fork.branches if fork else []:
+			for modifier: Modifier in [branch.modifier, branch.synergy] if branch else []:
+				if modifier:
+					found.append(modifier)
+	return found
 
 
 ## Each problem with `modifier`, where `numbers` holds every number some Skill has (rules 1, 4).
@@ -199,6 +259,13 @@ func _tag_problem(tag: StringName) -> String:
 	if _is_implied(tag):
 		return "is implied by another tag"
 	return ""
+
+
+## A Branch made of a Synergy alone, which is well made.
+func _fine_branch() -> Branch:
+	var branch := Branch.new()
+	branch.synergy = Modifier.new()
+	return branch
 
 
 func _number_change(number: StringName) -> NumberChange:

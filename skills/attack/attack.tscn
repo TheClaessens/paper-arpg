@@ -4,6 +4,10 @@
 [ext_resource type="Resource" uid="uid://l378k54yqy7o" path="res://skills/aim_modes/steer.tres" id="3_steer"]
 [ext_resource type="Shader" path="res://skills/attack/swing.gdshader" id="2_swing"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_sword.png" id="4_icon"]
+[ext_resource type="Script" path="res://skills/fork.gd" id="5_fork"]
+[ext_resource type="Script" path="res://skills/branch.gd" id="6_branch"]
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_lance.tres" id="7_lance"]
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_counts_as_a_spell.tres" id="8_spell"]
 
 [sub_resource type="ShaderMaterial" id="swing_material"]
 resource_local_to_scene = true
@@ -13,6 +17,20 @@ shader = ExtResource("2_swing")
 [sub_resource type="PlaneMesh" id="swing_mesh"]
 size = Vector2(2, 2)
 
+[sub_resource type="Resource" id="lance"]
+script = ExtResource("6_branch")
+title = "Placeholder: lance"
+modifier = ExtResource("7_lance")
+
+[sub_resource type="Resource" id="counts_as_a_spell"]
+script = ExtResource("6_branch")
+title = "Placeholder: counts as a Spell"
+modifier = ExtResource("8_spell")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("5_fork")
+branches = Array[ExtResource("6_branch")]([SubResource("lance"), SubResource("counts_as_a_spell")])
+
 [node name="Attack" type="Node3D"]
 script = ExtResource("1_attack")
 aim_mode = ExtResource("3_steer")
@@ -20,6 +38,7 @@ tags = Array[StringName]([&"Attack", &"Melee"])
 title = "Attack"
 cooldown = 0.4
 sockets = 2
+forks = Array[ExtResource("5_fork")]([SubResource("fork_1")])
 icon = ExtResource("4_icon")
 range = 1.6
 damage = 10.0

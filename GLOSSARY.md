@@ -41,7 +41,7 @@ The distance from an Enemy within which the player draws its Aggro.
 _Avoid_: Detection range, sight radius
 
 **Level**:
-One place the player plays through, with its own ground, walls, props, light and Enemies. The player's Character, the camera and the HUD are not part of a Level: they carry over from one Level to the next.
+One place the player plays through, with its own ground, walls, props, light and Enemies. The player's Character, the camera and the HUD are not part of a Level: they carry over from one Level to the next. A Skill's or Character's level is always said in full, Skill level or Character level; Level alone is a place.
 _Avoid_: Map, stage, zone, scene
 
 **Dungeon**:
@@ -101,7 +101,7 @@ Where a movement Skill puts its Character: the end of its line, its Range away a
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
-A change that a game system, such as gear or a Support, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support changes only its own Skill.
+A change that a game system, such as gear, a Support or a Branch, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Branch's own Modifier changes only its own Skill.
 _Avoid_: Mod, affix, stat
 
 **Socket**:
@@ -109,12 +109,32 @@ A place on a Skill that holds one Support or is empty. How many Sockets a Skill 
 _Avoid_: Slot (that is the Skill slot), link, gem socket
 
 **Support**:
-A Modifier the player owns and puts in a Socket. It fits a Skill whose tags match its filter, and then changes only that Skill. A Skill holds one copy of a Support; other copies can sit on other Skills.
+A Modifier the player owns and puts in a Socket. It fits a Skill whose tags, with that Skill's chosen Branches, match its filter, and then changes only that Skill. A Skill holds one copy of a Support; other copies can sit on other Skills.
 _Avoid_: Gem, rune, augment, mod
 
 **Collection**:
 The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back.
 _Avoid_: Inventory, stash, bag
+
+**Fork**:
+One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon.
+_Avoid_: Node, talent, choice point. A projectile that splits is not a fork.
+
+**Branch**:
+One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not.
+_Avoid_: Node, perk, upgrade, talent
+
+**Skill level**:
+How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels, and giving one back closes the Forks above it.
+_Avoid_: Level (alone: that is a place), rank, mastery
+
+**Character level**:
+How far the player's Character has grown. Each one will give points to buy Skill levels.
+_Avoid_: Level (alone), experience level, XP level
+
+**Synergy**:
+A Branch's Modifier that applies by its filter to every Skill of the Character, its own Skill included, while that Branch is chosen and its Skill sits in a Skill slot.
+_Avoid_: Link, aura, combo
 
 **Tag pass**:
 The first step of making a Snapshot: Modifiers that add, replace or remove Skill tags apply round after round, each once, so every other Modifier is judged on the final tags. A removed tag can't come back in the same activation.
@@ -169,7 +189,7 @@ One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot b
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player puts Supports in its Sockets. Inside a Dungeon it opens to look only.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. Inside a Dungeon it opens to look only.
 _Avoid_: Skill screen, Skill tree, Skill menu
 
 **System button**:

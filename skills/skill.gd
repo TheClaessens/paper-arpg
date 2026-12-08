@@ -55,6 +55,11 @@ const SHORTEST_COOLDOWN := 0.1
 	set(value):
 		sockets = value
 		socketed.resize(value)
+## Its Forks (see GLOSSARY.md), in order. None unless its scene sets some.
+@export var forks: Array[Fork] = []:
+	set(value):
+		forks = value
+		chosen.resize(value.size())
 
 ## The Character that has the Skill, set by that Character when it is ready and by
 ## Character.add_skill(). The Skill hits only Hurtboxes hostile to the Character's Faction, as it
@@ -69,6 +74,12 @@ var cooldown_left := 0.0
 ## What each of its Sockets holds, in order: a Support, or null when empty. One entry per Socket.
 ## Changed only through socket() and unsocket(); the player's through Player.socket_support().
 var socketed: Array[Modifier] = []
+## The Branch chosen in each of its Forks, in order: null when none. One entry per Fork. Changed
+## only through choose(); the player's through Player.choose_branch().
+var chosen: Array[Branch] = []
+## Its Skill level (see GLOSSARY.md), from 1 up to highest_skill_level(). It only opens Forks: no
+## number changes with it. The player's changes through Player.raise_skill_level().
+var skill_level := 1
 
 var _cooldown_length := 0.0 # how long the running cooldown is in all
 
@@ -140,21 +151,72 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 
 
 ## The Skill as one activation sees it: a Snapshot of its tags and numbers with every one of
-## `modifiers` that applies, then each Support in its Sockets, in Socket order: one list, so a
-## Support stacks and meets the tag pass as any Modifier does (see Snapshot.of()).
+## `modifiers` that applies, then each Support in its Sockets, in Socket order, then the own
+## Modifier of each chosen Branch, in Fork order: one list, so a Support or a Branch stacks and
+## meets the tag pass as any Modifier does (see Snapshot.of()).
 func snapshot(modifiers: Array[Modifier]) -> Snapshot:
 	var entries: Array[Modifier] = []
 	entries.append_array(modifiers)
 	for support in socketed:
 		if support:
 			entries.append(support)
+	entries.append_array(_branch_modifiers())
 	return Snapshot.of(tags, numbers(), entries)
 
 
-## The tags of `support`'s filter that the Skill lacks, as it stands on its own: its own tags and
-## the tags they imply, never the Character's Modifiers or its other Supports. Empty: it fits.
+## The tags of `support`'s filter that the Skill lacks, as it stands on its own: its own tags, the
+## tags they imply and its chosen Branches' tag changes, never the Character's Modifiers, Synergies
+## or its other Supports. Empty: it fits.
 func fits(support: Modifier) -> Array[StringName]:
-	return support.missing(TagPass.with_implied(tags))
+	return support.missing(TagPass.new(tags, _branch_modifiers()).tags)
+
+
+## The own Modifier of each chosen Branch that has one, in Fork order.
+func _branch_modifiers() -> Array[Modifier]:
+	var found: Array[Modifier] = []
+	for branch in chosen:
+		if branch and branch.modifier:
+			found.append(branch.modifier)
+	return found
+
+
+## The Synergy of each chosen Branch that has one, in Fork order. The Character adds them to its
+## Modifiers while the Skill is slotted (see Player.modifiers_with_synergies()).
+func synergies() -> Array[Modifier]:
+	var found: Array[Modifier] = []
+	for branch in chosen:
+		if branch and branch.synergy:
+			found.append(branch.synergy)
+	return found
+
+
+## Whether Fork `fork` is open: the Skill level is at least the one it opens at.
+func is_open(fork: int) -> bool:
+	return forks[fork].skill_level <= skill_level
+
+
+## The highest its Skill level goes: the Skill level its highest Fork opens at, or 1 without Forks.
+func highest_skill_level() -> int:
+	var highest := 1
+	for fork in forks:
+		highest = maxi(highest, fork.skill_level)
+	return highest
+
+
+## Chooses `branch` in Fork `fork`, replacing the one chosen there, or empties the Fork with null.
+## Refused, changing nothing, for a Fork it doesn't have, a closed Fork, or a Branch the Fork
+## doesn't offer. Each Support that stops fitting comes out of its Socket, so every socketed
+## Support fits: what came out, in Socket order.
+func choose(fork: int, branch: Branch) -> Array[Modifier]:
+	var out: Array[Modifier] = []
+	if fork not in range(forks.size()) or not is_open(fork) or (branch and branch not in forks[fork].branches):
+		return out
+	chosen[fork] = branch
+	for index in sockets:
+		var support := socketed[index]
+		if support and not fits(support).is_empty():
+			out.append(unsocket(index))
+	return out
 
 
 ## Puts `support` in Socket `index`. A Support already in another of its Sockets moves, leaving

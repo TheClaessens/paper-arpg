@@ -3,12 +3,32 @@
 [ext_resource type="Script" path="res://skills/fireball/fireball.gd" id="1_fireball"]
 [ext_resource type="Resource" uid="uid://h0dl72cs6ogq" path="res://skills/aim_modes/line.tres" id="2_line"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_fire.png" id="3_icon"]
+[ext_resource type="Script" path="res://skills/fork.gd" id="4_fork"]
+[ext_resource type="Script" path="res://skills/branch.gd" id="5_branch"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_wide_swings.tres" id="6_wide"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_the_ball_pierces.tres" id="7_pierces"]
+
+[sub_resource type="Resource" id="wide_swings"]
+script = ExtResource("5_branch")
+title = "Placeholder: wide swings"
+synergy = ExtResource("6_wide")
+
+[sub_resource type="Resource" id="the_ball_pierces"]
+script = ExtResource("5_branch")
+title = "Placeholder: the ball pierces"
+modifier = ExtResource("7_pierces")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("4_fork")
+skill_level = 2
+branches = Array[ExtResource("5_branch")]([SubResource("wide_swings"), SubResource("the_ball_pierces")])
 
 [node name="Fireball" type="Node3D"]
 script = ExtResource("1_fireball")
 aim_mode = ExtResource("2_line")
 cooldown = 4.0
 sockets = 2
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
 tags = Array[StringName]([&"Spell", &"Projectile", &"Fire"])
 title = "Fireball"
 icon = ExtResource("3_icon")
