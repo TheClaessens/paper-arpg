@@ -147,8 +147,8 @@ func _show(view: View) -> void:
 	# its slots are chosen.
 	hud.z_index = -1 if view == View.MENU or view == View.SKILL_PAGE else 0
 	if view == View.MENU:
-		var level := player.character_level
-		_character_level.text = "Character level %d · Experience %d / %d · Points %d" % [level.level, level.experience, level.needed(), player.points]
+		var character_level := player.character_level
+		_character_level.text = "Character level %d · Experience %d / %d · Points %d" % [character_level.current, character_level.experience, character_level.needed(), player.points]
 		_skill_bar_item.grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR:
 		hud.focus_slot(0, _by_pointer)

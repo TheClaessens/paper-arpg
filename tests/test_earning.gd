@@ -49,26 +49,51 @@ func test_experience_raises_the_character_level_at_what_it_needs() -> void:
 	var level := CharacterLevel.new()
 	for kill in 4:
 		assert_eq(level.earn_kill(), 0)
-	assert_eq([level.level, level.experience], [1, 4], "Character level 1 needs 5")
+	assert_eq([level.current, level.experience], [1, 4], "Character level 1 needs 5")
 	assert_eq(level.earn_kill(), 1, "the 5th kill raises it")
-	assert_eq([level.level, level.experience, level.needed()], [2, 0, 10], "Character level 2 needs 10")
+	assert_eq([level.current, level.experience, level.needed()], [2, 0, 10], "Character level 2 needs 10")
 	level.free()
 
 
 func test_experience_past_the_need_counts_toward_the_next_character_level() -> void:
 	var level := CharacterLevel.new()
 	assert_eq(level.earn(7), 1)
-	assert_eq([level.level, level.experience], [2, 2])
+	assert_eq([level.current, level.experience], [2, 2])
 	assert_eq(level.earn(45), 3, "one large gain raises several: 47 is 10, 15 and 20, with 2 past them")
-	assert_eq([level.level, level.experience], [5, 2])
+	assert_eq([level.current, level.experience], [5, 2])
 	level.free()
 
 
 func test_a_kill_by_the_players_hit_earns_experience_and_a_point_per_character_level() -> void:
 	for kill in 5:
 		_kill(_zombie_at(2.0 + kill), player)
-	assert_eq(player.character_level.level, 2)
+	assert_eq(player.character_level.current, 2)
 	assert_eq(player.points, 1, "one point for the Character level gained")
+
+
+func test_a_kill_by_the_attack_counts() -> void:
+	var zombie := _zombie_at(1.0)
+	zombie.health.damage(zombie.health.current - 1.0) # one Health left
+	await wait_physics_frames(2) # the physics world learns where it stands
+	var attack: Skill = player.get_node("Skills/Attack")
+	assert_true(attack.try_activate(Vector3.RIGHT, player.activation_modifiers()))
+	assert_true(zombie.health.is_dead())
+	assert_eq(player.character_level.experience, 1)
+
+
+func test_a_kill_by_a_ball_counts_even_after_its_skill_is_unslotted() -> void:
+	var zombie := _zombie_at(3.0)
+	zombie.health.damage(zombie.health.current - 1.0)
+	await wait_physics_frames(2)
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	assert_true(fireball.try_activate(Vector3.RIGHT, player.activation_modifiers()))
+	for slot in SkillBar.SLOTS:
+		player.skill_bar.set_skill(slot, null) # the Skill changes while the ball flies
+	await wait_physics_frames(30)
+	assert_true(zombie.health.is_dead())
+	assert_eq(player.character_level.experience, 1)
+	for ball in find_children("*", "Projectile", false, false):
+		ball.free()
 
 
 func test_a_bursts_kill_counts_for_the_player() -> void:
@@ -94,6 +119,9 @@ func test_a_kill_dealt_by_anyone_else_earns_the_player_nothing() -> void:
 
 func test_a_kill_can_leave_a_drop_where_the_killed_character_stood() -> void:
 	player.drops.chance = 1.0
+	player.drops.rolls.seed = 3
+	var rolled := player.drops.roll() # what the seed rolls first
+	player.drops.rolls.seed = 3
 	var zombie := _zombie_at(3.0)
 	_kill(zombie, player)
 	assert_eq(_drops().size(), 0, "added at the end of the step, not while the physics engine reports")
@@ -102,7 +130,20 @@ func test_a_kill_can_leave_a_drop_where_the_killed_character_stood() -> void:
 	assert_eq(drops.size(), 1, "beside the killed Character")
 	var drop: Drop = drops[0]
 	assert_eq(drop.position, zombie.position)
-	assert_has(Player.PROOF_MODIFIERS.values(), drop.support)
+	assert_eq(drop.support, rolled, "the seed decides it")
+
+
+func test_a_drop_whose_level_is_freed_first_is_never_made() -> void:
+	player.drops.chance = 1.0
+	var level: Node3D = Node3D.new()
+	add_child(level)
+	var zombie: Enemy = ZombieScene.instantiate()
+	level.add_child(zombie)
+	zombie.set_physics_process(false)
+	_kill(zombie, player)
+	level.free() # the Level changed in the same step
+	await wait_process_frames(1)
+	assert_eq(_drops().size(), 0, "and none was made to be left out of the tree")
 
 
 func test_a_kill_leaves_no_drop_at_chance_0() -> void:

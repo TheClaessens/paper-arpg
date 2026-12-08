@@ -10,14 +10,14 @@ extends Node
 @export_range(1, 1000, 1, "or_greater") var experience_per_level := 5
 
 ## The Character level now, from 1 up, with no highest.
-var level := 1
+var current := 1
 ## The Experience earned toward the next Character level.
 var experience := 0
 
 
 ## The Experience the Character level now needs to rise by one.
 func needed() -> int:
-	return level * experience_per_level
+	return current * experience_per_level
 
 
 ## Earns one kill's Experience (see earn()). How many Character levels it raised.
@@ -32,6 +32,6 @@ func earn(amount: int) -> int:
 	var raised := 0
 	while experience >= needed():
 		experience -= needed()
-		level += 1
+		current += 1
 		raised += 1
 	return raised

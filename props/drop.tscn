@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jy0dpfj6i6dq"]
 
-[ext_resource type="Script" path="res://props/drop.gd" id="1_drop"]
+[ext_resource type="Script" uid="uid://ci86tmdkbkjmw" path="res://props/drop.gd" id="1_drop"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 0.5

@@ -88,7 +88,7 @@ The developer asked for this run to settle every edge case without asking. Each 
 11. **Duplicates**: each Drop picked up is one more copy in the Collection (skill-system rule 3: one entry per copy).
 12. **Enemies killed by something other than the player** earn nothing and drop nothing. Today nothing else kills an Enemy: Enemies can't hit each other (Faction), and there are no traps. A future ally's kill would need its own rule.
 13. **Only the player's Character picks up**: a Drop sees only the player's body layer. A dead player's body is on no layer (`Character._die()`), so a dead player walks over nothing.
-14. **Where the Drop lands**: where the killed Character stood when its Hit killed it, beside it in the Level, added at the end of the physics step (a Hit can land while the physics engine is reporting, when an Area can't enter the tree). A Drop on a spot the player stands on is picked up at once.
+14. **Where the Drop lands**: where the killed Character stood when its Hit killed it, beside it in the Level, made and added at the end of the physics step (a Hit can land while the physics engine is reporting, when an Area can't enter the tree). If the Level was freed by then, no Drop is made. A Drop on a spot the player stands on is picked up at once.
 15. **The Console stand-ins stay** as debug tools: `points <n>` and `support <name>` still add to the same points and Collection; their help no longer calls them stand-ins. The Skill page's "No points left" refusal now says a Character level gives one.
 16. **The Drop's look**: a plain white disc and a `Label3D` with its Support's title, labelled a placeholder in its scene. No prop is reused: a chest or a pot would say something about the world, which is the developer's to say.
 

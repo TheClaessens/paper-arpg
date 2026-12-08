@@ -27,9 +27,16 @@ func roll() -> Modifier:
 ## when an Area can't enter the tree.
 func leave(killed: Character) -> void:
 	var support := roll()
-	if support == null:
-		return
+	if support != null:
+		_put.call_deferred(support, weakref(killed.get_parent()), killed.position)
+
+
+## Puts a Drop of `support` at `at` in `level`'s space, unless its Level was freed first.
+func _put(support: Modifier, level: WeakRef, at: Vector3) -> void:
+	var parent := level.get_ref() as Node
+	if parent == null:
+		return # nothing made, so nothing is left out of the tree
 	var drop: Drop = DropScene.instantiate()
 	drop.support = support
-	drop.position = killed.position # its sibling, so the same parent's space
-	killed.add_sibling.call_deferred(drop)
+	drop.position = at
+	parent.add_child(drop)
