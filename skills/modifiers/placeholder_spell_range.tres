@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://du25jnakvhv48"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+
+[sub_resource type="Resource" id="double_range"]
+script = ExtResource("2_number_change")
+number = &"Range"
+kind = 2
+amount = 100.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: Spells have 100% more range"
+filter = Array[StringName]([&"Spell"])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("double_range")])

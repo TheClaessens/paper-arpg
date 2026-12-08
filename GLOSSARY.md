@@ -101,8 +101,20 @@ Where a movement Skill puts its Character: the end of its line, its Range away a
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
-A change that a game system, such as gear or a talent, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill.
+A change that a game system, such as gear or a Support, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support changes only its own Skill.
 _Avoid_: Mod, affix, stat
+
+**Socket**:
+A place on a Skill that holds one Support or is empty. How many Sockets a Skill has is the Skill's own.
+_Avoid_: Slot (that is the Skill slot), link, gem socket
+
+**Support**:
+A Modifier the player owns and puts in a Socket. It fits a Skill whose tags match its filter, and then changes only that Skill. A Skill holds one copy of a Support; other copies can sit on other Skills.
+_Avoid_: Gem, rune, augment, mod
+
+**Collection**:
+The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back.
+_Avoid_: Inventory, stash, bag
 
 **Tag pass**:
 The first step of making a Snapshot: Modifiers that add, replace or remove Skill tags apply round after round, each once, so every other Modifier is judged on the final tags. A removed tag can't come back in the same activation.
@@ -149,12 +161,16 @@ The screen, opened from the pause menu, where the player changes what is in each
 _Avoid_: Loadout screen, edit mode, Skill menu
 
 **Skill drawer**:
-The list of the player's Skills that opens when they choose a Skill slot to change, to pick what goes in it.
+The list of the player's Skills that opens when they choose a Skill slot to change, to pick what goes in it. It also opens the Skill page.
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead.
+One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead. The Skill page draws Sockets and Supports as the same tiles.
 _Avoid_: Skill card, Skill icon, cell
+
+**Skill page**:
+The screen for one of the player's Skills, opened from the Skill drawer, where the player puts Supports in its Sockets. Inside a Dungeon it opens to look only.
+_Avoid_: Skill screen, Skill tree, Skill menu
 
 **System button**:
 A button that runs the game rather than a Skill, such as Pause and Back. It looks quieter than a Skill slot, so the two are never mistaken.

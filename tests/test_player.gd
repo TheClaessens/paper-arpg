@@ -246,16 +246,30 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 	assert_eq(Console.execute("modifier"), "\n".join([
 		"spell-cooldown: off (Spells have 50% reduced cooldown)",
 		"pierce: off (Projectiles pierce an Enemy)",
+		"spell-range: off (Placeholder: Spells have 100% more range)",
+		"Attack › Socket 1: empty",
+		"Attack › Socket 2: empty",
+		"Fireball › Socket 1: empty",
+		"Fireball › Socket 2: empty",
+		"Teleport › Socket 1: empty",
+		"Teleport › Socket 2: empty",
 	]))
 	Console.execute("modifier spell-cooldown on")
 	Console.execute("modifier pierce on")
 	assert_eq(Console.execute("modifier"), "\n".join([
 		"spell-cooldown: on (Spells have 50% reduced cooldown)",
 		"pierce: on (Projectiles pierce an Enemy)",
+		"spell-range: off (Placeholder: Spells have 100% more range)",
+		"Attack › Socket 1: empty",
+		"Attack › Socket 2: empty",
 		"Attack › Spells have 50% reduced cooldown: missed, not Spell",
 		"Attack › Projectiles pierce an Enemy: missed, not Projectile",
+		"Fireball › Socket 1: empty",
+		"Fireball › Socket 2: empty",
 		"Fireball › Spells have 50% reduced cooldown: applied",
 		"Fireball › Projectiles pierce an Enemy: applied, adds Pierce",
+		"Teleport › Socket 1: empty",
+		"Teleport › Socket 2: empty",
 		"Teleport › Spells have 50% reduced cooldown: applied",
 		"Teleport › Projectiles pierce an Enemy: missed, not Projectile",
 	]))
@@ -275,9 +289,56 @@ func test_modifier_switches_a_proof_modifier_on_and_off() -> void:
 
 
 func test_modifier_needs_a_known_name_and_on_or_off() -> void:
-	assert_eq(Console.execute("modifier chain on"), "Usage: modifier [<spell-cooldown|pierce> on|off]")
-	assert_eq(Console.execute("modifier spell-cooldown maybe"), "Usage: modifier [<spell-cooldown|pierce> on|off]")
+	assert_eq(Console.execute("modifier chain on"), "Usage: modifier [<spell-cooldown|pierce|spell-range> on|off]")
+	assert_eq(Console.execute("modifier spell-cooldown maybe"), "Usage: modifier [<spell-cooldown|pierce|spell-range> on|off]")
 	assert_eq(player.modifiers.size(), 0)
+
+
+# Supports: the `support` command adds a copy of a proof Modifier to the collection, `socket` puts
+# one in a Skill's Socket or empties it, and the `modifier` listing shows each Skill's Sockets.
+
+const PIERCE := preload("res://skills/modifiers/pierce.tres")
+const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
+
+
+func test_support_and_socket_put_a_copy_in_a_socket_and_the_listing_shows_it() -> void:
+	assert_eq(Console.execute("support pierce"), "support pierce")
+	assert_eq(player.supports, [PIERCE] as Array[Modifier], "a copy in the collection")
+	assert_eq(Console.execute("socket fireball 1 pierce"), "socket Fireball 1 pierce")
+	var listing := Console.execute("modifier")
+	assert_string_contains(listing, "Fireball › Socket 1: Projectiles pierce an Enemy")
+	assert_string_contains(listing, "Fireball › Projectiles pierce an Enemy: applied, adds Pierce")
+	assert_eq(Console.execute("socket fireball 1 empty"), "socket Fireball 1 empty")
+	assert_eq(player.supports, [PIERCE] as Array[Modifier], "back in the collection")
+
+
+func test_socket_prints_the_tag_a_support_lacks() -> void:
+	Console.execute("support pierce")
+	assert_eq(Console.execute("socket attack 1 pierce"), "Projectiles pierce an Enemy doesn't fit Attack: not Projectile")
+	assert_eq(player.supports, [PIERCE] as Array[Modifier], "it stays in the collection")
+
+
+func test_socket_refuses_what_it_cant_do() -> void:
+	var usage := "Usage: socket <skill> <1-n> <spell-cooldown|pierce|spell-range|empty>"
+	assert_eq(Console.execute("socket fireball 1"), usage)
+	assert_eq(Console.execute("socket fireball 1 chain"), usage)
+	assert_string_starts_with(Console.execute("socket hammer 1 pierce"), "Unknown Skill 'hammer'")
+	assert_eq(Console.execute("socket fireball 3 pierce"), "Fireball has 2 Sockets")
+	assert_eq(Console.execute("socket fireball 1 pierce"), "No pierce in the collection: add one with `support pierce`")
+	assert_eq(Console.execute("support chain"), "Usage: support <spell-cooldown|pierce|spell-range>")
+
+
+func test_no_changes_inside_a_dungeon() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	player.supports.append_array([PIERCE, SPELL_COOLDOWN])
+	player.socket_support(fireball, 0, PIERCE)
+	player.can_customise = false
+	assert_false(player.socket_support(fireball, 1, SPELL_COOLDOWN), "socketing is refused")
+	assert_false(player.unsocket_support(fireball, 0), "and so is unsocketing")
+	assert_eq(fireball.socketed, [PIERCE, null] as Array[Modifier], "nothing moved")
+	assert_eq(player.supports, [SPELL_COOLDOWN] as Array[Modifier])
+	assert_eq(Console.execute("socket fireball 2 spell-cooldown"), "Changes wait until you are outside a Dungeon")
+	assert_eq(Console.execute("socket fireball 1 empty"), "Changes wait until you are outside a Dungeon")
 
 
 # Auto-aim: the nearest hostile Hurtbox within 60° of Facing, no farther than the Range; with none, along

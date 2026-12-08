@@ -8,6 +8,7 @@
 script = ExtResource("1_fireball")
 aim_mode = ExtResource("2_line")
 cooldown = 4.0
+sockets = 2
 tags = Array[StringName]([&"Spell", &"Projectile", &"Fire"])
 title = "Fireball"
 icon = ExtResource("3_icon")

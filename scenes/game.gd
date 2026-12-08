@@ -50,6 +50,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		# Deferred to the end of the physics step that noticed it: the physics engine is still
 		# reporting, and a Level's colliders can't leave the tree then.
 		dungeon.exit_reached.connect(_to_new_dungeon, CONNECT_DEFERRED)
+	player.can_customise = dungeon == null # no changes to Skills inside a Dungeon
 	if _level:
 		world.remove_child(_level) # now, so two Levels' navmeshes and colliders never overlap for a frame
 		_level.queue_free()

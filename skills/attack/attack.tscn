@@ -19,6 +19,7 @@ aim_mode = ExtResource("3_steer")
 tags = Array[StringName]([&"Attack", &"Melee"])
 title = "Attack"
 cooldown = 0.4
+sockets = 2
 icon = ExtResource("4_icon")
 range = 1.6
 damage = 10.0

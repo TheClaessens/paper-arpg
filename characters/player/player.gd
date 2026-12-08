@@ -19,15 +19,26 @@ const HOVER_REACH := 1.0
 const FACE_AIM_TIME := 0.35
 ## Auto-aim takes a Hurtbox at most this far either side of Facing.
 const AUTO_AIM_ANGLE := 60.0
-## The proof Modifiers the `modifier` console command switches, by the name it takes.
+## The proof Modifiers the `modifier` console command switches, and the `support` and `socket`
+## commands take as Supports, by the name they take.
 const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 	"spell-cooldown": preload("res://skills/modifiers/spell_cooldown.tres"),
 	"pierce": preload("res://skills/modifiers/pierce.tres"),
+	"spell-range": preload("res://skills/modifiers/placeholder_spell_range.tres"),
 }
+## What the Console says when a change to a Skill is refused inside a Dungeon.
+const LOCKED := "Changes wait until you are outside a Dungeon"
 
 ## The player's Facing (see GLOSSARY.md): a unit direction on the ground. It follows the right
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
 var facing := Vector3.RIGHT
+
+## The player's collection of Supports (see GLOSSARY.md): one entry per copy that sits in no
+## Socket. A copy is here or in one Socket, never both, and never lost (see socket_support()).
+var supports: Array[Modifier] = []
+## Whether its Skills' Sockets can change: false while the Level is a Dungeon, which the game
+## scene says (see Game.change_level()).
+var can_customise := true
 
 ## The player's Skill bar.
 var skill_bar: SkillBar:
@@ -51,7 +62,9 @@ func _enter_tree() -> void:
 	Console.register(&"damage", _cmd_damage, "damage <amount>: take Damage off the player's Health.")
 	Console.register(&"heal", _cmd_heal, "heal <amount>: heal the player's Health.")
 	Console.register(&"immortal", _cmd_immortal, "immortal: toggle keeping the player's Health at 1 or above.")
-	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them and why each applies to each Skill.")
+	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them, each Skill's Sockets, and why each applies to each Skill.")
+	Console.register(&"support", _cmd_support, "support <name>: add a copy of a proof Modifier to the player's collection of Supports.")
+	Console.register(&"socket", _cmd_socket, "socket <skill> <1-n> <name|empty>: put a Support from the collection in a Skill's Socket, or empty it.")
 
 
 func _ready() -> void:
@@ -191,6 +204,50 @@ func _range_of(skill: Skill) -> float:
 	return skill.number(Skill.RANGE, modifiers)
 
 
+## Puts a copy of `support` in `skill`'s Socket `index`: from the collection, or moved from the
+## Skill's other Socket, where it already sits (see Skill.socket()). Whatever the Socket held goes
+## back to the collection. Whether it went in: not while can_customise is false, nor without a copy
+## in the collection or on the Skill, nor when the Skill refuses it.
+func socket_support(skill: Skill, index: int, support: Modifier) -> bool:
+	var moving := support in skill.socketed
+	if not can_customise or not (moving or support in supports):
+		return false
+	var left_over := skill.socket(index, support)
+	if left_over == support:
+		return false
+	if not moving:
+		supports.erase(support) # one copy
+	if left_over:
+		supports.append(left_over)
+	return true
+
+
+## The copies of Supports socketed on the player's Skills other than `skill`: each Skill that
+## holds any, with its Supports in Socket order. Found by walking the Sockets; nothing is stored.
+func socketed_elsewhere(skill: Skill) -> Dictionary[Skill, Array]:
+	var found: Dictionary[Skill, Array] = {}
+	for other in skills:
+		if other == skill:
+			continue
+		for support in other.socketed:
+			if support:
+				if other not in found:
+					found[other] = []
+				found[other].append(support)
+	return found
+
+
+## Empties `skill`'s Socket `index`, putting what it held back in the collection. Whether it was
+## allowed: not while can_customise is false.
+func unsocket_support(skill: Skill, index: int) -> bool:
+	if not can_customise:
+		return false
+	var out := skill.unsocket(index)
+	if out:
+		supports.append(out)
+	return true
+
+
 func _cmd_tp(args: PackedStringArray) -> String:
 	if args.size() != 2 or not args[0].is_valid_float() or not args[1].is_valid_float():
 		return "Usage: tp <x> <z>"
@@ -206,11 +263,23 @@ func _cmd_bar(args: PackedStringArray) -> String:
 	if args[1].to_lower() == "empty":
 		skill_bar.set_skill(slot, null)
 		return "bar %d empty" % (slot + 1)
+	var skill := _skill_named(args[1])
+	if skill == null:
+		return _unknown_skill(args[1])
+	skill_bar.set_skill(slot, skill)
+	return "bar %d %s" % [slot + 1, skill.title]
+
+
+## The player's Skill whose node name is `name`, in any case, or null.
+func _skill_named(name: String) -> Skill:
 	for skill in skills:
-		if String(skill.name).to_lower() == args[1].to_lower():
-			skill_bar.set_skill(slot, skill)
-			return "bar %d %s" % [slot + 1, skill.title]
-	return "Unknown Skill '%s'. The player has: %s" % [args[1], ", ".join(skills.map(func(skill: Skill) -> String: return skill.name))]
+		if String(skill.name).to_lower() == name.to_lower():
+			return skill
+	return null
+
+
+func _unknown_skill(name: String) -> String:
+	return "Unknown Skill '%s'. The player has: %s" % [name, ", ".join(skills.map(func(skill: Skill) -> String: return skill.name))]
 
 
 func _cmd_activate(args: PackedStringArray) -> String:
@@ -255,7 +324,10 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 		for name in PROOF_MODIFIERS:
 			var modifier := PROOF_MODIFIERS[name]
 			lines.append("%s: %s (%s)" % [name, "on" if modifier in modifiers else "off", modifier.title])
-		for skill in skills: # why each Modifier the player has applies to each Skill or not
+		for skill in skills: # what its Sockets hold, and why each Modifier applies to it or not
+			for index in skill.sockets:
+				var support := skill.socketed[index]
+				lines.append("%s › Socket %d: %s" % [skill.title, index + 1, support.title if support else "empty"])
 			for line in skill.snapshot(modifiers).why:
 				lines.append("%s › %s" % [skill.title, line])
 		return "\n".join(lines)
@@ -266,6 +338,36 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 	if args[1] == "on":
 		modifiers.append(modifier)
 	return "modifier %s %s" % [args[0], args[1]]
+
+
+func _cmd_support(args: PackedStringArray) -> String:
+	if args.size() != 1 or args[0] not in PROOF_MODIFIERS:
+		return "Usage: support <%s>" % "|".join(PROOF_MODIFIERS.keys())
+	supports.append(PROOF_MODIFIERS[args[0]])
+	return "support %s" % args[0]
+
+
+func _cmd_socket(args: PackedStringArray) -> String:
+	if args.size() != 3 or not args[1].is_valid_int() or not (args[2] in PROOF_MODIFIERS or args[2] == "empty"):
+		return "Usage: socket <skill> <1-n> <%s|empty>" % "|".join(PROOF_MODIFIERS.keys())
+	var skill := _skill_named(args[0])
+	if skill == null:
+		return _unknown_skill(args[0])
+	var index := args[1].to_int() - 1
+	if index not in range(skill.sockets):
+		return "%s has %d Sockets" % [skill.title, skill.sockets]
+	if not can_customise:
+		return LOCKED
+	if args[2] == "empty":
+		unsocket_support(skill, index)
+	else:
+		var support := PROOF_MODIFIERS[args[2]]
+		var lacking := skill.fits(support)
+		if not lacking.is_empty():
+			return "%s doesn't fit %s: not %s" % [support.title, skill.title, ", ".join(lacking)]
+		if not socket_support(skill, index, support):
+			return "No %s in the collection: add one with `support %s`" % [args[2], args[2]]
+	return "socket %s %d %s" % [skill.title, index + 1, args[2]]
 
 
 ## The Facing from `from` toward `to`, flattened onto the ground. A point right under `from`

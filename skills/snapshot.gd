@@ -18,7 +18,8 @@ var numbers: Dictionary[StringName, float]:
 		return _numbers
 	set(_value):
 		assert(false, "A Snapshot never changes")
-## One line per Modifier the Character has: whether it applied, and why not when it missed.
+## One line per Modifier it was made with, the Character's and then the Skill's Supports: whether
+## it applied, and why not when it missed.
 var why: Array[String]:
 	get:
 		return _why
