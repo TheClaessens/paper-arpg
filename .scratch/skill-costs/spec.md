@@ -19,6 +19,7 @@ The code facts below were checked against `master` at `e620539`.
 - **Health has no cost path.** `Health.damage()` (`characters/health/health.gd`) lowers Health, stops at 1 while `immortal`, and emits `died` at 0. `Health.changed` shows the Health bar. It knows nothing of Hits: Hit feedback, Stagger and Burst on kill are `Character._on_hit_taken()`'s, so calling `damage()` directly takes Health and nothing else.
 - **No Enemy activates a Skill today.** `enemy.tscn`'s `Skills` node is empty and `enemy.gd` activates nothing.
 - **Nothing in the UI reads a Skill's numbers.** The Skill bar asks only `is_ready()` and `cooldown_fraction()`; the Skill page shows Skill level, Forks and Sockets, no numbers.
+- **The behaviour catalogue saw this coming.** `.scratch/skill-system/behaviour-catalogue.md`, group (4), lists three ways a cost could sit with Cooldown. This step is the third, a cost that stands in for the Cooldown on what it is put on (its #41), so the Cooldown entry changes; it also asks whether paying can kill or stops at 1, settled below as neither (settled 1).
 - **A test stand-in Character has no Health.** `tests/test_skill.gd` gives Skills `Character.new()` kept out of the tree, whose `health` is null.
 
 ## Rules

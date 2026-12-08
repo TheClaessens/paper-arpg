@@ -10,7 +10,8 @@ func before_each() -> void:
 	add_child_autofree(skill)
 
 
-# Every Skill needs a Cooldown: it is the only thing that limits how often a Skill is activated.
+# Every Skill needs a Cooldown: it is the one limit on how often a Skill is activated that every
+# Skill has.
 
 func test_a_skill_without_a_cooldown_warns() -> void:
 	skill.cooldown = 0.0
@@ -124,6 +125,68 @@ func test_a_skill_without_a_character_fails_loudly() -> void:
 	assert_engine_error("has no Character")
 	assert_eq(recording.snapshots.size(), 0, "nothing happened")
 	assert_eq(recording.cooldown_left, 0.0, "and no Cooldown started")
+
+
+# Health cost (.scratch/skill-costs/spec.md): an activation takes its Snapshot's Health cost from
+# its Character's Health, and is refused unless that Health is above the cost.
+
+## A zombie with a Skill that records its activations and costs `cost` Health.
+func _costing(cost: float) -> RecordingSkill:
+	var zombie: Enemy = add_child_autofree(preload("res://characters/enemy/zombie.tscn").instantiate())
+	var recording := RecordingSkill.new()
+	recording.cooldown = 1.0
+	recording.health_cost = cost
+	zombie.add_skill(recording)
+	return recording
+
+
+func test_activating_pays_the_health_cost() -> void:
+	var recording := _costing(10.0)
+	var health := recording.character.health
+	assert_true(recording.try_activate(Vector3.RIGHT, []))
+	assert_eq(health.current, health.max_health - 10.0)
+	assert_eq(recording.snapshots.size(), 1)
+
+
+func test_a_cost_not_below_the_health_left_is_refused() -> void:
+	var recording := _costing(10.0)
+	var health := recording.character.health
+	health.damage(health.max_health - 10.0) # exactly the cost left
+	assert_false(recording.try_activate(Vector3.RIGHT, []))
+	assert_eq(health.current, 10.0, "nothing paid")
+	assert_false(health.is_dead())
+	assert_eq(recording.snapshots.size(), 0, "nothing happened")
+	assert_true(recording.is_ready(), "and no Cooldown started")
+	health.heal(0.5)
+	assert_true(recording.try_activate(Vector3.RIGHT, []), "above the cost, it activates")
+	assert_eq(health.current, 0.5)
+
+
+func test_immortal_changes_nothing_about_the_cost() -> void:
+	var recording := _costing(10.0)
+	var health := recording.character.health
+	health.immortal = true
+	health.damage(health.max_health) # held at 1
+	assert_false(recording.try_activate(Vector3.RIGHT, []))
+	assert_eq(health.current, 1.0)
+
+
+func test_the_cost_is_no_hit() -> void:
+	var recording := _costing(10.0)
+	assert_true(recording.try_activate(Vector3.RIGHT, []))
+	assert_false((recording.character.get_node("Stagger") as Stagger).is_active(), "no Stagger")
+
+
+func test_a_skill_that_costs_nothing_never_reads_health() -> void:
+	var recording := _recording(1.0, []) # its stand-in Character has no Health
+	assert_true(recording.try_activate(Vector3.RIGHT, []))
+
+
+func test_the_placeholder_costs_health_and_takes_the_cooldown_away() -> void:
+	var fireball: Skill = autofree(preload("res://skills/fireball/fireball.tscn").instantiate())
+	var made := fireball.snapshot([preload("res://skills/modifiers/placeholder_health_cost.tres")])
+	assert_eq(made.number(Skill.HEALTH_COST), 10.0)
+	assert_eq(made.number(Skill.COOLDOWN), 0.0, "the Cooldown that runs is the shortest")
 
 
 func test_a_skill_with_its_own_physics_process_still_cools_down() -> void:
