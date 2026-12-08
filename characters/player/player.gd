@@ -27,6 +27,8 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 	"spell-range": preload("res://skills/modifiers/placeholder_spell_range.tres"),
 	"projectile-count": preload("res://skills/modifiers/placeholder_projectile_count.tres"),
 	"chain": preload("res://skills/modifiers/placeholder_chain.tres"),
+	"burst-at-end": preload("res://skills/modifiers/placeholder_burst_at_end.tres"),
+	"burst-on-kill": preload("res://skills/modifiers/placeholder_burst_on_kill.tres"),
 }
 ## What the Console says when a change to a Skill is refused inside a Dungeon.
 const LOCKED := "Changes wait until you are outside a Dungeon"

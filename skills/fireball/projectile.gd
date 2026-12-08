@@ -7,11 +7,11 @@ extends Area3D
 ## misses doesn't count. After that, each landing spends one Chain: the ball turns toward the
 ## nearest hostile Hurtbox in sight to the one just hit that it hasn't hit, and flies straight at
 ## where that Hurtbox stood until its front is its Range from where it chained. With no Chain left,
-## or no Hurtbox to chain to, it ends at that landing. It looks for walls and props on the `world`
-## layer and for
-## Hurtboxes on the layers launch() adds. It lives in the world beside that Character (see
-## Skill._add_to_world()) and needs neither the Skill nor the Character once thrown, so it flies on
-## and lands its Hit after they are gone.
+## or no Hurtbox to chain to, it ends at that landing. With Burst at end among its tags it bursts
+## (see Burst) wherever it ends, skipping the Hurtboxes its Hit landed on. It looks for walls and
+## props on the `world` layer and for Hurtboxes on the layers launch() adds. It lives in the world
+## beside that Character (see Skill._add_to_world()) and needs neither the Skill nor the Character
+## once thrown, so it flies on and lands its Hit after they are gone.
 ## It is Fireball's ball for now. With the second projectile Skill it becomes a piece Skills share,
 ## in a folder of its own and with its own Projectile speed name.
 
@@ -69,7 +69,7 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3, mask: int) -> vo
 # touches before that point, taken in travel order.
 func _physics_process(delta: float) -> void:
 	if _flown >= _flight: # at its end, which the last physics step has looked at
-		queue_free()
+		_end()
 		return
 	var step := minf(hit.snapshot.number(Fireball.PROJECTILE_SPEED) * delta, _flight - _flown)
 	global_position += _direction * step
@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 
 ## A wall or a prop: it stops the ball.
 func _on_body_entered(_body: Node3D) -> void:
-	queue_free()
+	_end()
 
 
 func _on_area_entered(area: Area3D) -> void:
@@ -95,16 +95,26 @@ func _on_area_entered(area: Area3D) -> void:
 	if _hurtboxes_hit.size() <= passes_through:
 		return
 	if _hurtboxes_hit.size() > passes_through + hit.snapshot.count(Fireball.CHAIN, 0):
-		queue_free()
+		_end()
 		return
 	var next := _next_after(hurtbox)
 	if not next:
-		queue_free()
+		_end()
 		return
 	# Straight at where it stands now, its Range again from here.
 	_direction = Vector3(next.global_position.x - global_position.x, 0.0, next.global_position.z - global_position.z).normalized()
 	_flown = 0.0
 	_flight = hit.snapshot.number(Skill.RANGE) - _shape.radius
+
+
+## Ends it where it is, bursting first, on the ground under it, if its Hit has Burst at end. Once:
+## a ball already ending (a second wall in the same physics step) does nothing more.
+func _end() -> void:
+	if is_queued_for_deletion():
+		return
+	if SkillTag.BURST_AT_END in hit.snapshot.tags:
+		Burst.land(hit, self, global_position - Vector3.UP * FLIGHT_HEIGHT, _direction, _hurtboxes_hit)
+	queue_free()
 
 
 ## The Hurtbox to chain to from `landed_on`: of those on its layers with any part within its Range

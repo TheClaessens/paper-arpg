@@ -34,7 +34,7 @@ branches = Array[ExtResource("6_branch")]([SubResource("lance"), SubResource("co
 [node name="Attack" type="Node3D"]
 script = ExtResource("1_attack")
 aim_mode = ExtResource("3_steer")
-tags = Array[StringName]([&"Attack", &"Melee"])
+tags = Array[StringName]([&"Attack", &"Melee", &"Damaging"])
 title = "Attack"
 cooldown = 0.4
 sockets = 2

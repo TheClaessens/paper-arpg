@@ -3,12 +3,31 @@
 [ext_resource type="Script" path="res://skills/teleport/teleport.gd" id="1_teleport"]
 [ext_resource type="Resource" uid="uid://c7fpd4n4trf7l" path="res://skills/aim_modes/around.tres" id="2_around"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_jump.png" id="3_icon"]
+[ext_resource type="Script" path="res://skills/fork.gd" id="4_fork"]
+[ext_resource type="Script" path="res://skills/branch.gd" id="5_branch"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_arrival_burst.tres" id="6_arrival"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_departure_burst.tres" id="7_departure"]
+
+[sub_resource type="Resource" id="arrival_burst"]
+script = ExtResource("5_branch")
+title = "Placeholder: arrival burst"
+modifier = ExtResource("6_arrival")
+
+[sub_resource type="Resource" id="departure_burst"]
+script = ExtResource("5_branch")
+title = "Placeholder: departure burst"
+modifier = ExtResource("7_departure")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("4_fork")
+branches = Array[ExtResource("5_branch")]([SubResource("arrival_burst"), SubResource("departure_burst")])
 
 [node name="Teleport" type="Node3D"]
 script = ExtResource("1_teleport")
 aim_mode = ExtResource("2_around")
 cooldown = 0.5
 sockets = 2
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
 tags = Array[StringName]([&"Movement", &"Spell"])
 title = "Teleport"
 icon = ExtResource("3_icon")

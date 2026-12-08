@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://334sdmq4sxnp"]
+
+[ext_resource type="Script" path="res://skills/burst/burst.gd" id="1_burst"]
+[ext_resource type="Shader" path="res://skills/attack/swing.gdshader" id="2_swing"]
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_swing")
+shader_parameter/half_sweep = 3.1416
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+size = Vector2(2, 2)
+
+[node name="Burst" type="MeshInstance3D"]
+cast_shadow = 0
+material_override = SubResource("ring_material")
+mesh = SubResource("ring_mesh")
+script = ExtResource("1_burst")

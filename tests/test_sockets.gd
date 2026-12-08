@@ -7,6 +7,8 @@ const PlayerScene := preload("res://characters/player/player.tscn")
 const PIERCE := preload("res://skills/modifiers/pierce.tres")
 const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
 const SPELL_RANGE := preload("res://skills/modifiers/placeholder_spell_range.tres")
+const BURST_AT_END := preload("res://skills/modifiers/placeholder_burst_at_end.tres")
+const BURST_ON_KILL := preload("res://skills/modifiers/placeholder_burst_on_kill.tres")
 
 var player: Player
 var attack: Skill
@@ -65,6 +67,18 @@ func test_a_support_that_doesnt_fit_is_refused_with_the_tag_it_lacks() -> void:
 	assert_false(player.socket_support(attack, 0, PIERCE))
 	assert_eq(attack.socketed, [null, null] as Array[Modifier], "nothing went in")
 	assert_eq(player.supports, [PIERCE] as Array[Modifier], "the copy stays in the collection")
+
+
+func test_the_burst_supports_fit_where_their_filters_say() -> void:
+	assert_eq(fireball.fits(BURST_AT_END), [] as Array[StringName])
+	assert_eq(attack.fits(BURST_AT_END), [&"Projectile"] as Array[StringName])
+	assert_eq(teleport.fits(BURST_AT_END), [&"Projectile"] as Array[StringName])
+	assert_eq(attack.fits(BURST_ON_KILL), [] as Array[StringName])
+	assert_eq(fireball.fits(BURST_ON_KILL), [] as Array[StringName])
+	assert_eq(teleport.fits(BURST_ON_KILL), [&"Damaging"] as Array[StringName], "Teleport lacks it")
+	for branch in teleport.forks[0].branches:
+		teleport.choose(0, branch)
+		assert_eq(teleport.fits(BURST_ON_KILL), [&"Damaging"] as Array[StringName], "even with %s" % branch.title)
 
 
 func test_two_copies_sit_on_two_skills() -> void:

@@ -85,7 +85,7 @@ func test_raising_stops_at_the_highest_fork() -> void:
 	_open_fireballs_fork()
 	assert_false(player.raise_skill_level(fireball), "its Fork opens at 2")
 	assert_false(player.raise_skill_level(attack), "its Fork opens at 1")
-	assert_false(player.raise_skill_level(teleport), "it has no Forks")
+	assert_false(player.raise_skill_level(teleport), "its Fork opens at 1")
 	assert_eq([fireball.skill_level, attack.skill_level, teleport.skill_level], [2, 1, 1])
 	assert_eq(player.points, 5, "no point spent on a Skill level that opens nothing")
 	var skill := _skill_with_a_fork(3, SkillTag.SPELL)

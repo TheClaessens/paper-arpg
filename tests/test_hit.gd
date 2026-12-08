@@ -84,6 +84,16 @@ func test_a_hits_fields_cannot_be_replaced() -> void:
 	assert_true(hit.freezes)
 
 
+func test_a_hit_carries_its_hostile_mask() -> void:
+	var player: Player = add_child_autofree(PlayerScene.instantiate())
+	player.set_physics_process(false)
+	var attack: Skill = player.get_node("Skills/Attack")
+	var hit := attack._hit(_snapshot(10.0, 0.0, 0.0))
+	assert_eq(hit.mask, attack.hostile_mask())
+	assert_ne(hit.mask, 0)
+	assert_eq(Hit.new(_snapshot(10.0, 0.0, 0.0), null, true).mask, 0, "none unless given")
+
+
 func test_a_dealer_that_is_freed_reads_as_none() -> void:
 	var dealer := Character.new()
 	var hit := Hit.new(_snapshot(10.0, 0.0, 0.0), dealer, true)

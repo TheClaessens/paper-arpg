@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bgrplho7jr3qs"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://c5d1544p2bau3" path="res://skills/tag_change.gd" id="3_tag_change"]
+
+[sub_resource type="Resource" id="add_burst"]
+script = ExtResource("3_tag_change")
+tag = &"Burst on landing"
+
+[sub_resource type="Resource" id="damage"]
+script = ExtResource("2_number_change")
+number = &"Damage"
+amount = 15.0
+
+[sub_resource type="Resource" id="knockback"]
+script = ExtResource("2_number_change")
+number = &"Knockback"
+amount = 0.35
+
+[sub_resource type="Resource" id="stagger"]
+script = ExtResource("2_number_change")
+number = &"Stagger"
+amount = 0.05
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: arrival burst"
+tag_changes = Array[ExtResource("3_tag_change")]([SubResource("add_burst")])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("damage"), SubResource("knockback"), SubResource("stagger")])

@@ -24,20 +24,30 @@ var freezes: bool:
 		return _freezes
 	set(_value):
 		assert(false, "A Hit never changes")
+## The layers of every Faction hostile to the Character that dealt it, as that Character was when
+## its Skill made it: where a Burst of it looks (see Burst). 0 when none was given.
+var mask: int:
+	get:
+		return _mask
+	set(_value):
+		assert(false, "A Hit never changes")
 
 var _snapshot: Snapshot
 # The dealer can be freed while a Hit naming it lives on (an Enemy dying before its ball lands). A
 # plain reference would hold a freed object, an error to read through a typed property; this reads null.
 var _dealer: WeakRef
 var _freezes: bool
+var _mask: int
 
 
 ## A Hit made as `hit_snapshot`, dealt by `hit_dealer` (or null for none), whose impact freezes
-## the world if `hit_freezes`. Skills make theirs with Skill._hit().
-func _init(hit_snapshot: Snapshot, hit_dealer: Character, hit_freezes: bool) -> void:
+## the world if `hit_freezes`, and whose Bursts land on the layers of `hit_mask`. Skills make theirs
+## with Skill._hit().
+func _init(hit_snapshot: Snapshot, hit_dealer: Character, hit_freezes: bool, hit_mask := 0) -> void:
 	_snapshot = hit_snapshot
 	_dealer = weakref(hit_dealer) # an empty WeakRef for null
 	_freezes = hit_freezes
+	_mask = hit_mask
 
 
 ## Lands it on each Hurtbox in `pushes`, pushing each along its direction (a unit vector on the

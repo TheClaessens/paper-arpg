@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints a checksum of a short headless play, to compare a branch with master: the lines differ
-# only when play does. Usage: tools/play_check.sh [swing|ball|pierce|fan|chain]...   (all five by default)
+# only when play does. Usage: tools/play_check.sh [swing|ball|pierce|fan|chain|burst]...   (all six by default)
 # Writes an override.cfg next to project.godot (single-threaded avoidance, so runs repeat) and
 # removes it on exit. Refuses to run when one already exists: it is the developer's own.
 # Set GODOT to use a Godot binary that isn't on PATH as `godot`.
@@ -16,6 +16,7 @@ set_commands() {
 	pierce) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "modifier pierce on" "activate 2 1 0") ;;
 	fan) commands=("level res://scenes/sandbox.tscn" "tp 17 5.5" "bar 2 Fireball" "modifier projectile-count on" "activate 2 1 0") ;;
 	chain) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "modifier chain on" "activate 2 1 0") ;;
+	burst) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "modifier burst-at-end on" "activate 2 1 0") ;;
 	*) return 1 ;;
 	esac
 }
@@ -25,10 +26,10 @@ checksum() {
 }
 
 cases=("$@")
-((${#cases[@]} > 0)) || cases=(swing ball pierce fan chain)
+((${#cases[@]} > 0)) || cases=(swing ball pierce fan chain burst)
 for name in "${cases[@]}"; do
 	if ! set_commands "$name"; then
-		echo "Usage: tools/play_check.sh [swing|ball|pierce|fan|chain]..." >&2
+		echo "Usage: tools/play_check.sh [swing|ball|pierce|fan|chain|burst]..." >&2
 		exit 1
 	fi
 done
