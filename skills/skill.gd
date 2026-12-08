@@ -49,6 +49,12 @@ const SHORTEST_COOLDOWN := 0.1
 @export var knockback := 0.0
 ## How long a hit Enemy slides without chasing (its Stagger), in seconds.
 @export var stagger := 0.0
+## How many Sockets it has (see GLOSSARY.md). None unless its scene sets some, so a Skill only an
+## Enemy has takes no Supports.
+@export var sockets := 0:
+	set(value):
+		sockets = value
+		socketed.resize(value)
 
 ## The Character that has the Skill, set by that Character when it is ready and by
 ## Character.add_skill(). The Skill hits only Hurtboxes hostile to the Character's Faction, as it
@@ -59,6 +65,10 @@ var character: Character
 
 ## Seconds until the Skill can be activated again. The Skill runs this clock itself.
 var cooldown_left := 0.0
+
+## What each of its Sockets holds, in order: a Support, or null when empty. One entry per Socket.
+## Changed only through socket() and unsocket(); the player's through Player.socket_support().
+var socketed: Array[Modifier] = []
 
 var _cooldown_length := 0.0 # how long the running cooldown is in all
 
@@ -130,9 +140,45 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 
 
 ## The Skill as one activation sees it: a Snapshot of its tags and numbers with every one of
-## `modifiers` that applies (see Snapshot.of()).
+## `modifiers` that applies, then each Support in its Sockets, in Socket order: one list, so a
+## Support stacks and meets the tag pass as any Modifier does (see Snapshot.of()).
 func snapshot(modifiers: Array[Modifier]) -> Snapshot:
-	return Snapshot.of(tags, numbers(), modifiers)
+	var entries: Array[Modifier] = []
+	entries.append_array(modifiers)
+	for support in socketed:
+		if support:
+			entries.append(support)
+	return Snapshot.of(tags, numbers(), entries)
+
+
+## The tags of `support`'s filter that the Skill lacks, as it stands on its own: its own tags and
+## the tags they imply, never the Character's Modifiers or its other Supports. Empty: it fits.
+func fits(support: Modifier) -> Array[StringName]:
+	return support.missing(TagPass.with_implied(tags))
+
+
+## Puts `support` in Socket `index`. A Support already in another of its Sockets moves, leaving
+## that one empty: a Skill holds one copy. What is left over: what the Socket held (null if
+## empty), or `support` itself when refused, for an `index` it has no Socket for or a Support
+## that doesn't fit (see fits()).
+func socket(index: int, support: Modifier) -> Modifier:
+	if index not in range(sockets) or not fits(support).is_empty():
+		return support
+	var was_at := socketed.find(support)
+	if was_at != -1:
+		socketed[was_at] = null
+	var out := socketed[index] # read after the move, so a Support put where it already is gives null
+	socketed[index] = support
+	return out
+
+
+## Empties Socket `index`. What came out, or null for an empty Socket or one it doesn't have.
+func unsocket(index: int) -> Modifier:
+	if index not in range(sockets):
+		return null
+	var out := socketed[index]
+	socketed[index] = null
+	return out
 
 
 ## The number called `name` as it stands now with `modifiers`, outside any activation: for
