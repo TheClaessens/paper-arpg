@@ -66,11 +66,12 @@ func _wall_at(x: float, z := 0.0) -> void:
 
 
 ## A Hit dealt by the player's Faction (it lands on Enemies) with `tags`, doing `damage`, no
-## knockback or stagger, a Burst radius of 2, and the ball's numbers for when a ball carries it.
-func _hit(tags: Array[StringName], damage := 20.0, freezes := false, projectile_speed := 12.0) -> Hit:
+## knockback or stagger, a Burst radius of 2, and the ball's numbers (`chain` among them) for when a
+## ball carries it.
+func _hit(tags: Array[StringName], damage := 20.0, freezes := false, projectile_speed := 12.0, chain := 0.0) -> Hit:
 	var numbers: Dictionary[StringName, float] = {
 		Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
-		Fireball.PROJECTILE_SPEED: projectile_speed, Fireball.CHAIN: 0.0,
+		Fireball.PROJECTILE_SPEED: projectile_speed, Fireball.CHAIN: chain,
 	}
 	return Hit.new(Snapshot.new(tags, numbers, []), null, freezes, Faction.hostile_mask(Faction.Id.PLAYER))
 
@@ -78,7 +79,7 @@ func _hit(tags: Array[StringName], damage := 20.0, freezes := false, projectile_
 ## A ball carrying `hit`, thrown from `from` along `Vector3.RIGHT`: 0.2 a frame at 12.
 func _fire(hit: Hit, from := Vector3.ZERO) -> Projectile:
 	var ball: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
-	ball.launch(hit, from, Vector3.RIGHT, hit.mask)
+	ball.launch(hit, from, Vector3.RIGHT)
 	return ball
 
 
@@ -224,6 +225,24 @@ func test_a_piercing_ball_bursts_only_where_it_finally_ends() -> void:
 	assert_almost_eq(rings[0].global_position.x, 7.0, 0.8, "at the second zombie")
 	assert_eq(_health(by_first), 50.0, "passing through the first isn't an end")
 	assert_eq(_health(second), 30.0)
+
+
+func test_a_chaining_ball_bursts_only_where_it_finally_ends() -> void:
+	_zombie_at(2.0)
+	_zombie_at(2.0, 3.0) # the one it chains to
+	await wait_physics_frames(2)
+	_fire(_hit([SkillTag.BURST_AT_END], 20.0, false, 12.0, 1.0))
+	assert_eq(await _balls_end_then_count(), 1, "chaining from a landing isn't an end")
+	assert_gt(rings[0].global_position.z, 1.5, "at the one it chained to")
+
+
+func test_a_ball_that_kills_its_last_enemy_bursts_twice() -> void:
+	_weak_zombie_at(2.0)
+	var neighbour := _zombie_at(2.0, 1.5)
+	await wait_physics_frames(2)
+	_fire(_hit([SkillTag.BURST_AT_END, SkillTag.BURST_ON_KILL]))
+	assert_eq(await _balls_end_then_count(), 2, "one for the kill, one for its end")
+	assert_eq(_health(neighbour), 10.0, "it takes both")
 
 
 func test_each_ball_bursts() -> void:

@@ -10,7 +10,10 @@ const SCENE := "res://skills/burst/burst.tscn" # loaded, not preloaded: the scen
 ## looks, so a table (0.31 high) protects nothing and a wall does.
 const SIGHT_HEIGHT := 0.5
 
-static var _landing := false # true only while land() lands its Hit
+# True only while land() lands its Hit, so a Character it kills doesn't burst. A flag, not a mark on
+# the Hit (a Hit never changes, ADR 0004) nor an argument of take_hit() (every receiver would change).
+# Safe because Hit.land() runs in one go, with no await: nothing else lands while it is set.
+static var _landing := false
 
 
 ## Whether a Burst is landing its Hit right now: a Character killed by it reads this, and doesn't

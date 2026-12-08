@@ -33,7 +33,7 @@ func after_each() -> void:
 func test_flies_along_its_direction_then_disappears_after_its_range() -> void:
 	var projectile: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
 	var snapshot := Snapshot.new([], {Fireball.PROJECTILE_SPEED: 60.0, Skill.RANGE: 5.0}, []) # 1 unit per frame at 60 Hz
-	projectile.launch(Hit.new(snapshot, null, false), Vector3.ZERO, Vector3.LEFT, 0)
+	projectile.launch(Hit.new(snapshot, null, false), Vector3.ZERO, Vector3.LEFT)
 	await wait_physics_frames(2)
 	assert_lt(projectile.global_position.x, -0.5, "moving left")
 	assert_almost_eq(projectile.global_position.z, 0.0, 0.001, "straight")
@@ -88,9 +88,9 @@ func _fire(tags: Array[StringName], projectile_speed := 15.0, damage := 0.0, cha
 		Fireball.PROJECTILE_SPEED: projectile_speed, Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0,
 		Fireball.CHAIN: chain,
 	}
-	var hit := Hit.new(Snapshot.new(tags, numbers, []), null, false)
+	var hit := Hit.new(Snapshot.new(tags, numbers, []), null, false, Faction.hostile_mask(Faction.Id.PLAYER))
 	var ball: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
-	ball.launch(hit, Vector3.ZERO, Vector3.RIGHT, Faction.hostile_mask(Faction.Id.PLAYER))
+	ball.launch(hit, Vector3.ZERO, Vector3.RIGHT)
 	return ball
 
 

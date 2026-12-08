@@ -9,7 +9,7 @@ extends Area3D
 ## where that Hurtbox stood until its front is its Range from where it chained. With no Chain left,
 ## or no Hurtbox to chain to, it ends at that landing. With Burst at end among its tags it bursts
 ## (see Burst) wherever it ends, skipping the Hurtboxes its Hit landed on. It looks for walls and
-## props on the `world` layer and for Hurtboxes on the layers launch() adds. It lives in the world
+## props on the `world` layer and for Hurtboxes on its Hit's hostile layers (Hit.mask). It lives in the world
 ## beside that Character (see Skill._add_to_world()) and needs neither the Skill nor the Character
 ## once thrown, so it flies on and lands its Hit after they are gone.
 ## It is Fireball's ball for now. With the second projectile Skill it becomes a piece Skills share,
@@ -32,7 +32,6 @@ var _direction := Vector3.FORWARD # a unit vector on the ground
 var _flight := 0.0 # how far its centre flies before it ends
 var _flown := 0.0
 var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on
-var _mask := 0 # the layers of the Hurtboxes it lands on
 
 @onready var _shape: SphereShape3D = ($CollisionShape3D as CollisionShape3D).shape
 
@@ -45,15 +44,15 @@ func _ready() -> void:
 ## Throws it, once it is in the world (see Skill._add_to_world(); it sets its position and reads its
 ## shape, which need the tree), from `centre`, the centre of the Character that throws it, along
 ## `direction` (a unit vector on the ground). It carries `ball_hit`, which it lands on each Hurtbox
-## it touches on the layers of `mask`. It starts LAUNCH_OFFSET along `direction` and FLIGHT_HEIGHT
-## up, and flies until its front is its Hit's Range from `centre` (see GLOSSARY.md, Range). With a
-## Projectile speed of 0, or a Range that ends inside it, it ends where it starts.
-func launch(ball_hit: Hit, centre: Vector3, direction: Vector3, mask: int) -> void:
+## it touches on that Hit's hostile layers (Hit.mask). It starts LAUNCH_OFFSET along `direction`
+## and FLIGHT_HEIGHT up, and flies until its front is its Hit's Range from `centre` (see
+## GLOSSARY.md, Range). With a Projectile speed of 0, or a Range that ends inside it, it ends where
+## it starts.
+func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	assert(is_inside_tree(), "A ball is launched once it is in the world: Skill._add_to_world() first.")
 	_hit = ball_hit
 	_direction = direction
-	_mask = mask
-	collision_mask |= mask
+	collision_mask |= hit.mask
 	global_position = centre + direction * LAUNCH_OFFSET + Vector3.UP * FLIGHT_HEIGHT
 	var can_fly := hit.snapshot.number(Fireball.PROJECTILE_SPEED) > 0.0
 	# Its front is its radius ahead of its centre, and its centre starts LAUNCH_OFFSET out.
@@ -126,7 +125,7 @@ func _next_after(landed_on: Hurtbox) -> Hurtbox:
 	var reach := hit.snapshot.number(Skill.RANGE)
 	var candidates: Array[Hurtbox] = []
 	var positions: Array[Vector3] = []
-	for candidate in Hurtbox.around(get_world_3d(), ground, reach, _mask):
+	for candidate in Hurtbox.around(get_world_3d(), ground, reach, hit.mask):
 		if candidate in _hurtboxes_hit:
 			continue
 		var at_height := Vector3(candidate.global_position.x, global_position.y, candidate.global_position.z)

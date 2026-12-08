@@ -214,7 +214,7 @@ In `tests/test_projectile.gd` unless marked.
 - New number **`Burst radius`**: `const BURST_RADIUS := &"Burst radius"` on `Skill`, `@export var burst_radius := 2.0`, one more key in `Skill.numbers()` (`skills/skill.gd:131-132`), so every Skill has it and one Modifier widens every Burst. No file sets it: every Skill gets the default.
 - Four new **Skill tags**, declared in `skills/skill_tag.gd` and added to `ALL`: `Burst at end`, `Burst on kill`, `Burst on landing`, `Burst on departure`. Each is a behaviour, as Pierce is. No Skill's scene has one; only Modifiers add them.
 - New **Skill tag `Damaging`** (a proposed name; the developer's to choose, others `Hits`, `Striking`): the Skill's activation lands its Hit itself, not only through a Burst (settled 29). `Burst on kill`'s Support filters by it (settled 23). The Attack's and Fireball's scenes list it; Teleport never has it, and its burst Branches don't add it, so the kill-burst Support is greyed on Teleport's page with "Damaging" as the tag it lacks.
-- **`Hit` gains `mask`**: the layers of every Faction hostile to the Character that dealt it, filled by `Skill._hit()` from `hostile_mask()`, so a Burst knows what is hostile after its Skill and Character are gone. ADR 0004's consequence: "a new field on the Hit, filled where the Skill makes it". An optional fourth argument of `Hit.new()`, 0 when left out, so the tests that make a Hit for something else don't change.
+- **`Hit` gains `mask`**: the layers of every Faction hostile to the Character that dealt it, filled by `Skill._hit()` from `hostile_mask()`, so a Burst knows what is hostile after its Skill and Character are gone. ADR 0004's consequence: "a new field on the Hit, filled where the Skill makes it". An optional fourth argument of `Hit.new()`, 0 when left out, so the tests that make a Hit for something else don't change. `Projectile.launch()` reads it instead of taking the same layers as an argument, so the hostile layers travel once.
 - **Teleport gains a Fork** in `teleport.tscn`, opening at Skill level 1, with two Branches whose own Modifiers live in a new `skills/teleport/branches/`.
 
 ### Fit with the code
@@ -274,6 +274,8 @@ In `tests/test_burst.gd` unless marked.
 | `test_a_ball_without_burst_at_end_doesnt_burst` | The same throw with no tag: no ring, the zombie beside the one hit untouched. |
 | `test_a_balls_burst_skips_what_its_hit_landed_on` | The zombie the ball hit loses 20, not 40 (rule 6). |
 | `test_a_piercing_ball_bursts_only_where_it_finally_ends` | Pierce with Burst at end, two zombies in a line far apart: one ring, at the second. |
+| `test_a_chaining_ball_bursts_only_where_it_finally_ends` | Chain 1 with Burst at end: one ring, where it ends after the chain, none at the landing it chains from. |
+| `test_a_ball_that_kills_its_last_enemy_bursts_twice` | Burst at end and Burst on kill, the ball's Hit killing its last Enemy: two rings, and a neighbour takes both (rule 11). |
 | `test_each_ball_bursts` | Projectile count 3 with Burst at end: three rings. |
 | `test_a_ball_that_cant_fly_bursts_where_it_starts` | Projectile speed 0 with Burst at end and a zombie touching where it starts: one ring there, the zombie loses 20 once (from the Burst; the ball itself lands nothing). |
 | `test_a_kill_bursts_where_the_character_died` | A Hit with `Burst on kill` that kills a zombie: its neighbour within 2 loses the Damage, one farther doesn't, and the killed one isn't hit again. |
