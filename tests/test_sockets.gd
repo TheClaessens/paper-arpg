@@ -78,11 +78,11 @@ func test_two_copies_sit_on_two_skills() -> void:
 
 
 func test_a_support_moves_to_the_skills_other_socket() -> void:
-	player.supports.append(PIERCE)
+	player.supports.append_array([PIERCE, SPELL_COOLDOWN])
 	player.socket_support(fireball, 0, PIERCE)
 	assert_true(player.socket_support(fireball, 1, PIERCE), "chosen for the other Socket")
 	assert_eq(fireball.socketed, [null, PIERCE] as Array[Modifier], "it moved, and Socket 1 is empty")
-	assert_eq(player.supports, [] as Array[Modifier], "the collection is unchanged")
+	assert_eq(player.supports, [SPELL_COOLDOWN] as Array[Modifier], "the collection is unchanged")
 	assert_eq(fireball.snapshot(player.modifiers).tags.count(&"Pierce"), 1, "Pierce once")
 
 

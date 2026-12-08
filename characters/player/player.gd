@@ -222,6 +222,21 @@ func socket_support(skill: Skill, index: int, support: Modifier) -> bool:
 	return true
 
 
+## The copies of Supports socketed on the player's Skills other than `skill`: each Skill that
+## holds any, with its Supports in Socket order. Found by walking the Sockets; nothing is stored.
+func socketed_elsewhere(skill: Skill) -> Dictionary[Skill, Array]:
+	var found: Dictionary[Skill, Array] = {}
+	for other in skills:
+		if other == skill:
+			continue
+		for support in other.socketed:
+			if support:
+				if other not in found:
+					found[other] = []
+				found[other].append(support)
+	return found
+
+
 ## Empties `skill`'s Socket `index`, putting what it held back in the collection. Whether it was
 ## allowed: not while can_customise is false.
 func unsocket_support(skill: Skill, index: int) -> bool:

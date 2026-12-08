@@ -112,6 +112,10 @@ _Avoid_: Slot (that is the Skill slot), link, gem socket
 A Modifier the player owns and puts in a Socket. It fits a Skill whose tags match its filter, and then changes only that Skill. A Skill holds one copy of a Support; other copies can sit on other Skills.
 _Avoid_: Gem, rune, augment, mod
 
+**Collection**:
+The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back.
+_Avoid_: Inventory, stash, bag
+
 **Tag pass**:
 The first step of making a Snapshot: Modifiers that add, replace or remove Skill tags apply round after round, each once, so every other Modifier is judged on the final tags. A removed tag can't come back in the same activation.
 _Avoid_: Tag resolution, tag phase

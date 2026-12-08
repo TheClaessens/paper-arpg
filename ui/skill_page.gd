@@ -96,12 +96,10 @@ func _refresh() -> void:
 		if not lacking.is_empty():
 			tile.modulate = DIM
 	# Each copy on another Skill, which can't be chosen until it is taken out there.
-	for other in player.skills:
-		if other == _skill:
-			continue
-		for support in other.socketed:
-			if support:
-				_add_tile(_supports, support, false, _reading(support, _skill.fits(support), other)).modulate = DIM
+	var elsewhere := player.socketed_elsewhere(_skill)
+	for other in elsewhere:
+		for support: Modifier in elsewhere[other]:
+			_add_tile(_supports, support, false, _reading(support, _skill.fits(support), other)).modulate = DIM
 
 
 ## A tile in `grid` for `support`, or the Empty tile for null, read out in full as `reading`.
