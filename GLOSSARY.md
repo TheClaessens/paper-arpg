@@ -96,6 +96,10 @@ _Avoid_: Penetrate, pass-through
 A Skill tag for a Skill that moves its own Character, such as Teleport. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
 _Avoid_: Mobility, dash, traversal skill
 
+**Damaging**:
+A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it. (A proposed name.)
+_Avoid_: Offensive, harmful, attack (the Attack is a Skill)
+
 **Landing spot**:
 Where a movement Skill puts its Character: the end of its line, its Range away along Facing. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
 _Avoid_: Destination, target point, landing (alone)
@@ -220,16 +224,24 @@ _Avoid_: Multishot, extra projectiles, ball count
 A number of a Skill that has a projectile: how many times its projectile flies on to another Enemy after its Hit lands, rounded down and never below 0. It turns toward the Enemy nearest the one it just hit that its Hit hasn't landed on, in sight and within its Range of where it is, and flies straight at where that Enemy stood. With none, it ends even with chains left. A Hurtbox it touches without its Hit landing doesn't count. Pierce is spent before Chain.
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
+**Burst**:
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Skill tags say, one tag per place: where its projectile ends (Burst at end), where its Hit kills a Character (Burst on kill), where a movement Skill lands (Burst on landing) or where it starts (Burst on departure). It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+_Avoid_: Explosion, nova, area of effect, AoE, blast
+
+**Burst radius**:
+How far a Skill's Burst reaches from its point. A number of every Skill, so one Modifier widens every Burst. A Hurtbox is within it when any part of it is.
+_Avoid_: Radius (alone), area, AoE size, Range (Range is how far a Skill reaches from its Character)
+
 **Sweep**:
 The angle a melee swing covers, centred on Facing.
 _Avoid_: Arc, cone, angle
 
 **Hit**:
-What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit.
+What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches.
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 
 **Hit feedback**:
-How the game shows the moment a Hit lands so it feels solid: the Character hit flashes and squashes, and if it is an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. It is the same for every Skill otherwise, and no game system changes it. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
+How the game shows the moment a Hit lands so it feels solid: the Character hit flashes and squashes, and if it is an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill otherwise, and no game system changes it. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
 _Avoid_: Juice, game feel, impact effects
 
 **Stagger**:

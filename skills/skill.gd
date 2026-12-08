@@ -18,6 +18,7 @@ const RANGE := &"Range"
 const DAMAGE := &"Damage"
 const KNOCKBACK := &"Knockback"
 const STAGGER := &"Stagger"
+const BURST_RADIUS := &"Burst radius"
 
 ## The shortest a Cooldown runs, in seconds, however short Modifiers make it: a held Skill
 ## activates at most 10 times a second.
@@ -49,6 +50,8 @@ const SHORTEST_COOLDOWN := 0.1
 @export var knockback := 0.0
 ## How long a hit Enemy slides without chasing (its Stagger), in seconds.
 @export var stagger := 0.0
+## How far its Burst reaches from its point (see Burst), in world units. Every Skill has it.
+@export var burst_radius := 2.0
 ## How many Sockets it has (see GLOSSARY.md). None unless its scene sets some, so a Skill only an
 ## Enemy has takes no Supports.
 @export var sockets := 0:
@@ -129,7 +132,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 ## The Skill's numbers by name, for Modifiers to change. A Skill with numbers of its own adds
 ## them to these.
 func numbers() -> Dictionary[StringName, float]:
-	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger}
+	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius}
 
 
 ## Activates the Skill aimed at `aim` with the Character's `modifiers`: makes the activation's
@@ -272,9 +275,10 @@ func hostile_mask() -> int:
 ## This activation's Hit: made as `snapshot` and dealt by the Skill's Character. A Skill that hits
 ## makes one per activation and lands that one on every Hurtbox it reaches (see Hit.land()), at
 ## once or, for a ball, as it flies. `freezes`: whether its impact freezes the world; a
-## projectile's doesn't. For the Skills themselves.
+## projectile's doesn't. It carries hostile_mask(), for a Burst after the Skill is gone. For the
+## Skills themselves.
 func _hit(snapshot: Snapshot, freezes := true) -> Hit:
-	return Hit.new(snapshot, character, freezes)
+	return Hit.new(snapshot, character, freezes, hostile_mask())
 
 
 ## Puts `node` in the world beside the Skill's Character, where it lives on by itself and outlives

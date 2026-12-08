@@ -1,12 +1,12 @@
 # Skill behaviours: Projectile count, Chain and Burst
 
-Status: **steps 1 (Projectile count) and 2 (Chain) settled; step 3 (Burst) draft, with its edge cases open** (14 open, 14 to 27; see "Settled edge cases" and "Open edge cases"). In step 3, every "recommended" answer is a proposal until the developer answers it.
+Status: **all three steps settled** (edge cases 1 to 29; see "Settled edge cases"). The name of the Damaging tag stays a proposal for the developer.
 
 This spec covers the first behaviour pieces for Forks and Sockets (`.scratch/skill-system/spec.md`), taken from `behaviour-catalogue.md` and `concept-c-hybrid.md` (rows 8 and 9): the cheapest ways for a Support or a Branch to change what a Skill **does**, not only its numbers. It covers the system only. Every Support and Branch named here is a **placeholder** that exists to prove a rule and to be easy to see in the sandbox; names, numbers and flavour are the developer's to write (README, the AI column). It is built in three steps, cheapest first, each on its own branch off `master`:
 
 1. **Projectile count**: one activation sends out several balls.
 2. **Chain**: after its Hit lands, a ball flies on to another Enemy, a number of times.
-3. **Burst**: one Hit landed on every hostile Hurtbox within a radius of a point, where a ball ends, where an Enemy is killed, and where Teleport lands.
+3. **Burst**: one Hit landed on every hostile Hurtbox within a radius of a point, where a ball ends, where a Hit kills a Character, and where Teleport lands or starts.
 
 The code facts below were checked against `master` at `3c63fa5`.
 
@@ -193,60 +193,70 @@ In `tests/test_projectile.gd` unless marked.
 
 ### Rules
 
-1. **A Burst lands a Hit on every hostile Hurtbox within its radius of a point**: one `Hit.land()` call, so the impact plays once however many it reaches (`skills/hit.gd:48-60`). "Within" means any part of the Hurtbox, as for Range.
-2. **What a Burst's Hit is** (edge case 14: recommended the activation's own Hit, landed again: its Snapshot's Damage, Damage type, Knockback and Stagger, and its `freezes`). It pushes each Hurtbox straight away from the point; one at the point is pushed along the Skill's direction (edge case 15).
-3. **Its radius is one number, Burst radius** (edge case 16: recommended one number on every Skill, in `Skill.numbers()`, default 2 as a placeholder).
-4. **Three places set a Burst off**, each declared by a Skill tag (edge case 17: recommended three tags, placeholder names below):
-   - **Where a ball ends**: at the end of its flight, at a wall or prop, or after its last landing (catalogue #20). With Projectile count, each ball bursts.
-   - **Where its Hit kills a Character**: centred on the Character killed (catalogue #21).
-   - **Where a movement Skill lands**: centred on the Landing spot (catalogue #22).
-5. **A ball's Burst skips the Hurtboxes that ball's Hit already landed on** (edge case 18: recommended skip). A kill Burst skips the Character killed, which is off every layer already (`characters/character.gd:77`).
-6. **A Burst's kills don't set off more Bursts** (edge case 19: recommended no chain reaction).
-7. **A Burst shows as a white ring** of its radius on the ground at its point, fading as the Attack's swing does (edge case 20).
-8. **A Burst counts for nothing else**: it doesn't spend Pierce or Chain, and a chained ball's landings are not Bursts.
+1. **A Burst lands a Hit on every hostile Hurtbox within its Burst radius of a point**: one `Hit.land()` call, so its impact plays once however many it reaches (`skills/hit.gd:48-60`). "Within" means any part of the Hurtbox, as for Range. **Only Hurtboxes in sight of the point** (settled 28): one ray each, from the point to the Hurtbox at body height (0.5 up), on the `world` layer, as Chain picks its next Enemy (step 2, rule 6). Walls and props a ray meets protect what is behind them. This holds for every Burst.
+2. **A Burst's Hit is the activation's own Hit, landed again** (settled 14): its full Damage, Damage type, Knockback and Stagger, carrying its Snapshot. ADR 0004 stands; there is no new Damage number. A Support or Branch that wants its Burst to cost something carries its own less Damage in its file, as the Projectile count placeholder does.
+3. **It pushes each Hurtbox straight away from its point** (settled 15). One at the point (closer than 0.01) is pushed along the Skill's direction: the ball's flight, Teleport's Aim, or for a kill the killing Hit's push.
+4. **Its radius is one number, `Burst radius`** (settled 16): named the same on every Skill, 2 unless Modifiers change it (a placeholder).
+5. **A Skill tag says where a Skill bursts, one tag per place** (settled 17; placeholder names, the developer's to rename):
+   - **`Burst at end`: where a ball ends**, at every end (settled 26): after the landing that ends it, at a wall or a prop, and where its Range runs out in empty air. A ball that can't fly (Projectile speed 0) ends where it starts and bursts there, at once (settled 27); it still lands nothing itself (step 2, rule 11). With Pierce or Chain, a ball bursts once, when it finally ends: the landings it passes through or chains from are not ends. With Projectile count, each ball bursts where it ends.
+   - **`Burst on kill`: where its Hit kills a Character**, centred on the Character killed. Set off where every Hit lands on a Character (settled 21), so it works for every Skill, the Attack's swing and a ball alike.
+   - **`Burst on landing`: where Teleport lands**, centred on the Landing spot, after its Character is put there.
+   - **`Burst on departure`: where Teleport starts**, centred on where its Character stood before it moved (settled 24).
+6. **A ball's Burst skips every Hurtbox that ball's Hit landed on** (settled 18). A kill Burst skips the Character killed, which is off every layer already (`characters/character.gd:77`). A Teleport Burst skips nothing.
+7. **A Burst never sets off another Burst** (settled 19): a Character killed by a Burst doesn't burst, whatever the Hit's tags.
+8. **A Burst plays its own impact** (settled 22): its own screen shake, and its own hitstop when its Hit freezes (the Attack's and Teleport's do, a ball's doesn't). A hitstop that overlaps another keeps the world frozen until the last ends (`skills/hit_feedback.gd`).
+9. **A Burst shows as a full white ring** of its Burst radius, flat on the ground at its point, fading as the Attack's swing does, in 0.16 s (settled 20). No new art: the swing's shader with no gap.
+10. **A Burst counts for nothing else**: it doesn't spend Pierce or Chain, and what it lands on is not added to the ball's Hurtboxes hit.
+11. **Tags combine as they say.** A ball with both `Burst at end` and `Burst on kill` that kills its last Enemy bursts twice where it ends: once for the kill, once for its end, and the Enemies there take both. Nothing in this step prices that.
 
 ### The data
 
-- New number **`Burst radius`**, `const BURST_RADIUS := &"Burst radius"` on `Skill` with `@export var burst_radius := 2.0` and one more key in `Skill.numbers()` (`skills/skill.gd:131-132`), so every Skill has it and one Modifier can widen every Burst (edge case 16). No file sets it today, so the default is what every Skill gets: write it into no file.
-- Three new **Skill tags**, declared in `skills/skill_tag.gd` and added to `ALL`. Placeholder names, the developer's to rename: `Burst at end` (read by the ball), `Burst on kill` (read where a Hit kills), `Burst on landing` (read by Teleport). Each is a behaviour, as Pierce and Movement are.
-- Teleport gains **Forks** in `teleport.tscn`, with Branch Modifier files in a new `skills/teleport/branches/`.
+- New number **`Burst radius`**: `const BURST_RADIUS := &"Burst radius"` on `Skill`, `@export var burst_radius := 2.0`, one more key in `Skill.numbers()` (`skills/skill.gd:131-132`), so every Skill has it and one Modifier widens every Burst. No file sets it: every Skill gets the default.
+- Four new **Skill tags**, declared in `skills/skill_tag.gd` and added to `ALL`: `Burst at end`, `Burst on kill`, `Burst on landing`, `Burst on departure`. Each is a behaviour, as Pierce is. No Skill's scene has one; only Modifiers add them.
+- New **Skill tag `Damaging`** (a proposed name; the developer's to choose, others `Hits`, `Striking`): the Skill's activation lands its Hit itself, not only through a Burst (settled 29). `Burst on kill`'s Support filters by it (settled 23). The Attack's and Fireball's scenes list it; Teleport never has it, and its burst Branches don't add it, so the kill-burst Support is greyed on Teleport's page with "Damaging" as the tag it lacks.
+- **`Hit` gains `mask`**: the layers of every Faction hostile to the Character that dealt it, filled by `Skill._hit()` from `hostile_mask()`, so a Burst knows what is hostile after its Skill and Character are gone. ADR 0004's consequence: "a new field on the Hit, filled where the Skill makes it". An optional fourth argument of `Hit.new()`, 0 when left out, so the tests that make a Hit for something else don't change. `Projectile.launch()` reads it instead of taking the same layers as an argument, so the hostile layers travel once.
+- **Teleport gains a Fork** in `teleport.tscn`, opening at Skill level 1, with two Branches whose own Modifiers live in a new `skills/teleport/branches/`.
 
 ### Fit with the code
 
-- **One shared piece**, new `skills/burst.gd` (`class_name Burst`): a static `land(hit, world, point, radius, mask, skip, along) -> Array[Hurtbox]` that asks `Hurtbox.around()`, drops `skip`, builds the pushes and calls `hit.land()`; and `skills/burst.tscn`, the ring: a `MeshInstance3D` with the swing's plane and `swing.gdshader` at `half_sweep` = π, scaled to the radius, that fades and frees itself. No new art.
-- **The hostile mask must travel with the Hit**, because a ball or a dead Enemy has no Skill to ask. ADR 0004's consequence covers this: "A fact a later system needs ... is a new field on the Hit, filled where the Skill makes it (`Skill._hit()`)". So `Hit` gains a read-only `mask`, filled from `hostile_mask()` in `Skill._hit()` (`skills/skill.gd:276-277`). `Hit.new()` is called in tests (`tests/test_projectile.gd:31` and others), which gain the argument.
-- **Where a ball ends** (`skills/fireball/projectile.gd:65-66`, `:74-75`, `:89-90`): each of the three ends calls one `_end()` that bursts if the tag is in the Snapshot, then frees. The ring goes in with `add_sibling()` on the ball, which is already in the world.
-- **Where a Hit kills** (edge case 21: recommended in `Character._on_hit_taken()`, `characters/character.gd:97-104`): after `health.damage()`, if Health is 0 and the Snapshot has `Burst on kill`, the Character bursts at its own position with the same Hit, and puts the ring beside itself with `add_sibling()`. That is the one place every Hit lands on a Character, so every Skill gets it, the Attack included. For rule 6, the Burst's own landings must be told apart: `Burst.land()` passes a flag that the Character reads (a field on a second Hit would break "one Hit"; a flag argument on `take_hit()` changes its callers, listed under Files).
-- **Where Teleport lands** (`skills/teleport/teleport.gd:17`): after the Character is put on the Landing spot, if the tag is there, Teleport makes its Hit with `_hit(snapshot)` and bursts at the Landing spot along the Aim. The ring goes in through `_add_to_world()` as today.
-- **Convention:** godot-conventions ("Call down, signal up") gains: "A Burst's ring goes into the world beside what set it off: through `Skill._add_to_world()` from a Skill, or with `add_sibling()` from a ball or a Character, which are already in the world."
-- **The impact:** a Burst is its own `Hit.land()` call, so it plays its own impact: a second shake (and, for a Hit that freezes, a second hitstop that overlaps the first; `HitFeedback` keeps the game frozen until the last ends, `skills/hit_feedback.gd:33-55`). Edge case 22.
+- **One shared piece: `skills/burst/`**, beside the other pieces in their own folders. `burst.tscn` is the ring: a `MeshInstance3D` with the swing's 2×2 plane and `skills/attack/swing.gdshader` at `half_sweep` 3.1416 (the whole disc, keeping its 15% hole), 0.04 above the ground as the swing is. Its script `burst.gd` (`class_name Burst`) has one static function, `Burst.land(hit, beside, point, along, skip)`: it puts a ring beside `beside` at `point`, scaled to the Hit's Burst radius, which fades and frees itself; asks `Hurtbox.around(world, point, radius, hit.mask)`; drops those in `skip` and those out of sight of `point` (rule 1); pushes each away from `point` (rule 3, the Attack's line, `skills/attack/attack.gd:47`); and calls `hit.land()`. Everything that bursts calls it, and nothing else.
+- **The sight check is a second copy of Chain's three lines** (`skills/fireball/projectile.gd`, `_next_after()`), not a shared function: sharing would add a function and change Chain's code for a saving of two lines, a larger diff than the copy.
+- **A ball's Burst at a wall** starts its rays from the ball's centre, which is outside the wall when the ball first touches it (its radius 0.2 is at least the 0.2 it moves in a physics step at Fireball's Projectile speed). With the first Modifier on Projectile speed, this falls under the sweep already listed in "Out of scope".
+- **Telling a Burst's landings apart** (rule 7): `Burst` holds one static flag, true only while its `hit.land()` runs, read through `Burst.is_landing()`. Landing is synchronous: a kill inside a Burst reaches `Character._on_hit_taken()` before `hit.land()` returns, so the Character reads the flag there. That keeps "one Hit" (no second Hit marked as a Burst) and leaves `take_hit()`, `hit_taken` and their callers unchanged.
+- **Where a ball ends** (`skills/fireball/projectile.gd`): its three ends (end of flight, a wall or prop, its last landing) each call one new `_end()`, which bursts if `Burst at end` is in the Snapshot, then frees the ball. `_end()` does nothing on a ball already ending, so two walls in one physics step burst once. The point is on the ground under the ball (its position less `FLIGHT_HEIGHT`), `along` its direction, `skip` its `_hurtboxes_hit`, `beside` itself.
+- **Where a Hit kills** (`Character._on_hit_taken()`, `characters/character.gd:97-104`): after `health.damage()`, if Health is now 0, the Hit's Snapshot has `Burst on kill` and no Burst is landing, the Character bursts at its own position, along the killing Hit's push, beside itself. It is off every layer already, so the Burst skips it with no list.
+- **Where Teleport lands and starts** (`skills/teleport/teleport.gd`): after the Character is put on the Landing spot, Teleport makes its one Hit with `_hit(snapshot)` (it freezes, as a Skill's own Hit does) and, with `Burst on departure`, bursts at `from`, then with `Burst on landing` at the Landing spot, along the Aim, beside its Character. A Teleport with neither lands its Hit nowhere, so nothing changes.
+- **Convention:** godot-conventions ("Call down, signal up") gains: "A Burst puts its ring in the world itself, beside the node handed to `Burst.land()`: the ball, the Character killed, or a Skill's Character, where `Skill._add_to_world()` would put it."
+- **Queries in a physics callback.** A ball's last landing and a kill by a ball happen inside `_on_area_entered`, a physics signal. `Hurtbox.around()` answers there with Jolt (step 2, "Queries in a physics callback"), and the ring is a `MeshInstance3D`, not a physics object, so adding it there is allowed.
 
 ### Files
 
-- New `skills/burst.gd`, `skills/burst.tscn`.
-- `skills/hit.gd`: the `mask` field. `skills/skill.gd`: `burst_radius`, the number, `_hit()` passes the mask.
-- `skills/skill_tag.gd`: three tags.
-- `skills/fireball/projectile.gd`: `_end()` and the burst.
-- `characters/character.gd`: the kill burst. `characters/hurtbox/hurtbox.gd` if the Burst flag goes through `take_hit()`.
-- `skills/teleport/teleport.gd`: the landing burst. `skills/teleport/teleport.tscn`: its Fork. New `skills/teleport/branches/*.tres`.
-- New `skills/modifiers/placeholder_burst_at_end.tres`. `characters/player/player.gd`: `PROOF_MODIFIERS`.
-- Tests: new `tests/test_burst.gd`; every test that calls `Hit.new()` (10 calls today, in `tests/` and `skills/skill.gd:277`) gains the mask argument; `tests/test_player.gd` (usage strings); `tests/test_skill_page.gd:292-293` asserts "Teleport has no Forks" and changes. `tests/test_forks.gd:88` still holds (a Fork at Skill level 1 still can't be raised to), but its message "it has no Forks" becomes stale. If the Burst flag goes through `take_hit()`, its callers change too: `skills/hit.gd:54`, `tests/test_enemy_death.gd:65`, `tests/test_character.gd:43`.
+- New `skills/burst/burst.gd`, `skills/burst/burst.tscn`.
+- `skills/hit.gd`: `mask`. `skills/skill.gd`: `BURST_RADIUS`, `burst_radius`, `numbers()`, `_hit()` passes the mask.
+- `skills/skill_tag.gd`: five tags (four Burst tags and `Damaging`).
+- `skills/attack/attack.tscn`, `skills/fireball/fireball.tscn`: `Damaging`.
+- `skills/fireball/projectile.gd`: `_end()`; its header comment.
+- `characters/character.gd`: the kill burst in `_on_hit_taken()`; its header comment.
+- `skills/teleport/teleport.gd`: the two bursts. `skills/teleport/teleport.tscn`: its Fork. New `skills/teleport/branches/placeholder_arrival_burst.tres`, `placeholder_departure_burst.tres`.
+- New `skills/modifiers/placeholder_burst_at_end.tres`, `placeholder_burst_on_kill.tres`. `characters/player/player.gd`: `PROOF_MODIFIERS`.
+- Tests: new `tests/test_burst.gd`; `tests/test_hit.gd` (the mask); `tests/test_skill_tags.gd` (the Attack's and Fireball's tags gain Damaging); `tests/test_sockets.gd` (the burst Supports' fit); `tests/test_player.gd` (listing and usage strings; `branch teleport 1 1` at `:409` no longer refused); `tests/test_skill_page.gd:293` ("Teleport has no Forks"); `tests/test_forks.gd:88`'s message ("it has no Forks" becomes "its Fork opens at 1").
 - `docs/agents/godot-conventions.md`: the ring line.
 - `tools/play_check.sh`: a `burst` case.
-- `GLOSSARY.md`: Burst, Burst radius; Hit, Snapshot and Hit feedback checked.
+- `GLOSSARY.md`: Burst, Burst radius; Damaging (proposed name); Hit and Hit feedback changed.
 
 ### Placeholders
 
 | Placeholder | Support or Branch | Made of | What the developer sees when it works |
 |---|---|---|---|
-| `placeholder_burst_at_end.tres` (Console name `burst-at-end`) | **Support**, filter Projectile | adds `Burst at end` | In Fireball's Socket, from `tp 14 6`, `activate 2 1 0`: the ball hits the first pack zombie and a white ring flashes there; the zombies standing within 2 of it lose Health too, the one hit loses it once. Thrown at empty floor, it rings where its Range ends. |
-| Teleport, Fork 1 at Skill level 1: "Placeholder: arrival burst" | **Branch** (own Modifier) | adds `Burst on landing`; +15 Damage, +0.35 Knockback, +0.05 Stagger (Teleport has none) | `bar 2 Teleport`, `tp 16 5`, `activate 2 1 0`: the player lands beside the pack, a ring flashes round them, and the zombies near the landing lose 15 and are pushed off. |
-| Teleport, Fork 1: "Placeholder: kills burst" | **Branch** (Synergy, no filter) | adds `Burst on kill` to every Skill while Teleport is slotted | With Teleport slotted and this Branch chosen, swing at a zombie until it dies (5 Attacks of 10 on 50 Health): a ring flashes where it falls and its neighbours lose 10. Teleport out of the Skill bar: no ring. |
+| `placeholder_burst_at_end.tres` (Console name `burst-at-end`), titled "Placeholder: the ball bursts where it ends" | **Support**, filter Projectile | adds `Burst at end` | In Fireball's Socket, from `tp 14 6`, `activate 2 1 0`: the ball hits the first pack zombie and a white ring flashes there; the zombies standing within 2 of it lose 20 too, the one hit loses it once. Thrown at empty floor, it rings where its Range ends. (Checked with a headless run when the step was built: from `tp 14 6` the ball lands on PackZombie5, which has walked out of the pack toward the player, and PackZombie, 3 and 4 beside it each lose 20 too: four left at 30; without the Support only PackZombie5 drops. From `tp 17 5.5` the ring is in frame, and the screenshot is taken there.) |
+| `placeholder_burst_on_kill.tres` (Console name `burst-on-kill`), titled "Placeholder: kills burst" | **Support**, filter Damaging | adds `Burst on kill` | In the Attack's Socket, swing at a zombie until it dies (5 swings of 10 on 50 Health): a ring flashes where it falls and its neighbours within 2 lose 10. (Checked headless from `tp 19 4`, five Attacks 0.5 s apart along +x: without the Support PackZombie dies and the rest are left at 10, 10, 20 and 50; with it PackZombie's kill burst also kills PackZombie2 and 3, which don't burst, and leaves PackZombie4 at 10 and PackZombie5 at 40.) |
+| Teleport, Fork 1 at Skill level 1: "Placeholder: arrival burst" | **Branch** (own Modifier) | adds `Burst on landing`; +15 Damage, +0.35 Knockback, +0.05 Stagger (settled 25; Teleport has none) | `bar 2 Teleport`, `tp 16 5`, `activate 2 1 0`: the player lands beside the pack, a ring flashes round them, and the zombies near the landing lose 15 and are pushed off. (Checked headless: from `tp 16 5` the player lands at x 20.75 and all five pack zombies drop to 35; without the Branch none does.) |
+| Teleport, Fork 1: "Placeholder: departure burst" | **Branch** (own Modifier) | adds `Burst on departure`; +15 Damage, +0.35 Knockback, +0.05 Stagger | Standing in the pack, `activate 2 1 0`: a ring flashes where the player stood, the zombies round it lose 15 and are pushed off, and the player is already away. (Checked headless: from `tp 19 5.5`, `activate 2 -1 0` lands at x 14.2, and PackZombie, 2, 3 and 5 drop to 35; PackZombie4, at 21.5, is beyond the radius. A Landing spot needs the sandbox's navmesh: a Teleport in the first physics frames after `level` stays put.) |
 
 **Why these are Supports or Branches.**
-- **Burst at end is a Support:** exploding where it ends makes sense on any Projectile Skill.
-- **Arrival burst is a Branch:** it is written for Teleport (it gives a Skill with no Damage a Hit) and changes how the player uses it: Teleport becomes something to jump *into* a pack with. It passes the Branch test.
-- **Kills burst is a Branch with a Synergy:** it changes how the player uses their other Skills (finish Enemies inside packs), which is behaviour, not numbers, so it passes the test's "a Synergy that only raises another Skill's numbers does not". It is also the cheapest legal second Branch for Teleport's Fork (rule 14 needs two), and it avoids a kill-burst Support with no filter that would fit Teleport and do nothing there, against the Support rule (edge case 23).
+- **Burst at end is a Support:** bursting where it ends makes sense on any Projectile Skill.
+- **Kills burst is a Support** (settled 23), filtered by Damaging: bursting where its Hit kills makes sense on any Skill whose Hit can kill.
+- **Arrival and departure burst are Branches:** written for Teleport (each gives a Skill with no Damage a Hit) and each changes how the player uses it, in opposite ways: arrival jumps *into* a pack, departure jumps *out* of one. Each passes the Branch test, and together they make the Fork's two (skill-system rule 14).
 
 ### Tests
 
@@ -254,25 +264,34 @@ In `tests/test_burst.gd` unless marked.
 
 | Test | Proves |
 |---|---|
-| `test_a_burst_lands_its_hit_on_every_hostile_hurtbox_in_its_radius` | Three zombies at 1, 1.9 and 3 from the point, radius 2: the first two lose the Damage, the third doesn't; a player-Faction Hurtbox inside is not hit. |
-| `test_a_burst_pushes_away_from_its_point` | Each zombie's Stagger starts along its offset from the point. |
-| `test_a_burst_plays_one_impact` | Three Enemies reached: one shake. |
-| `test_a_ball_with_burst_at_end_bursts_where_it_ends` | Three cases: after a landing, at a wall, at the end of its Range on empty floor: a ring each time, and a zombie near the end loses Health. |
-| `test_a_balls_burst_skips_what_its_hit_landed_on` | The zombie the ball hit loses 20, not 40 (by edge case 18). |
-| `test_each_ball_bursts` | Projectile count 3 with Burst at end: three rings. |
-| `test_a_kill_bursts_where_the_character_died` | A Hit with `Burst on kill` that kills a zombie: its neighbours lose the Damage, the killed one isn't hit again. |
-| `test_a_bursts_kills_dont_burst` | A pack where the kill Burst kills a neighbour: only one ring (by edge case 19). |
-| `test_teleport_bursts_where_it_lands` | Teleport with "arrival burst": zombies within 2 of the Landing spot lose 15. Without it, nothing. |
-| `test_a_hit_carries_its_hostile_mask` (`test_hit.gd`) | `Skill._hit()` fills `mask` with `hostile_mask()`. |
+| `test_a_burst_lands_its_hit_on_every_hostile_hurtbox_in_its_radius` | Zombies at 1, 1.9 and 3 from the point, radius 2: the first two lose the Damage, the third doesn't (its body's edge is 0.3 from centre, so it is put at 3); a player-Faction Hurtbox inside is not hit. |
+| `test_a_burst_doesnt_reach_behind_a_wall` | Two zombies within the radius, one behind a wall from the point and one beside it in sight: only the one in sight is hit. Also for a ball bursting at a wall: the zombie on the wall's far side within 2 is untouched. |
+| `test_a_burst_pushes_away_from_its_point` | Each zombie hit is pushed along its offset from the point; one at the point along `along`. |
+| `test_a_burst_plays_one_impact` | Three Enemies reached: one call to `hit.land()`, so the Hurtboxes all take it in one landing (one shake). |
 | `test_burst_radius_is_a_number_of_every_skill` | Attack, Fireball and Teleport all have `Burst radius` 2; a +1 flat Modifier makes it 3. |
-| `test_the_kills_burst_synergy_applies_while_teleport_is_slotted` (`test_forks.gd`) | Attack's Snapshot has `Burst on kill` only while Teleport is slotted with the Branch chosen. |
-| `test_content.gd` | Passes: the new tags are declared, Teleport's Fork has two Branches. |
+| `test_a_hit_carries_its_hostile_mask` (`test_hit.gd`) | `Skill._hit()` fills `mask` with `hostile_mask()`. |
+| `test_a_ball_with_burst_at_end_bursts_where_it_ends` | Three cases: after its landing, at a wall, at the end of its Range on empty floor: a ring each time, and a zombie within 2 of the end loses Health. |
+| `test_a_ball_without_burst_at_end_doesnt_burst` | The same throw with no tag: no ring, the zombie beside the one hit untouched. |
+| `test_a_balls_burst_skips_what_its_hit_landed_on` | The zombie the ball hit loses 20, not 40 (rule 6). |
+| `test_a_piercing_ball_bursts_only_where_it_finally_ends` | Pierce with Burst at end, two zombies in a line far apart: one ring, at the second. |
+| `test_a_chaining_ball_bursts_only_where_it_finally_ends` | Chain 1 with Burst at end: one ring, where it ends after the chain, none at the landing it chains from. |
+| `test_a_ball_that_kills_its_last_enemy_bursts_twice` | Burst at end and Burst on kill, the ball's Hit killing its last Enemy: two rings, and a neighbour takes both (rule 11). |
+| `test_each_ball_bursts` | Projectile count 3 with Burst at end: three rings. |
+| `test_a_ball_that_cant_fly_bursts_where_it_starts` | Projectile speed 0 with Burst at end and a zombie touching where it starts: one ring there, the zombie loses 20 once (from the Burst; the ball itself lands nothing). |
+| `test_a_kill_bursts_where_the_character_died` | A Hit with `Burst on kill` that kills a zombie: its neighbour within 2 loses the Damage, one farther doesn't, and the killed one isn't hit again. |
+| `test_a_hit_that_doesnt_kill_doesnt_burst` | The same Hit on a zombie it doesn't kill: no ring. |
+| `test_a_bursts_kills_dont_burst` | The kill Burst kills two neighbours at once, each with a further neighbour within 2 of it: one ring, and the further ones untouched (rule 7). Then a normal kill with `Burst on kill` right after that Burst has finished bursts: a ring, so a flag left set would fail. |
+| `test_teleport_bursts_where_it_lands` | Teleport with "arrival burst": zombies within 2 of the Landing spot lose 15. Without it, nothing. |
+| `test_teleport_bursts_where_it_starts` | Teleport with "departure burst": zombies within 2 of where it started lose 15, one beside the Landing spot doesn't. |
+| `test_the_burst_supports_fit_where_their_filters_say` (`test_sockets.gd`) | `burst-at-end` fits Fireball and not the Attack or Teleport; `burst-on-kill` fits the Attack and Fireball and not Teleport, whose page shows it greyed, lacking Damaging (settled 29). |
+| `test_content.gd` | Passes: the new tags are declared, the new files name only numbers and tags that exist, Teleport's Fork has two Branches. |
 | Changed: the Skill page's Teleport case (`test_skill_page.gd:293`) | Teleport's page shows its Fork and its two Branches. |
+| Console (`test_player.gd`) | `support burst-at-end`, `support burst-on-kill`; the listing shows them; the usage lines name them; `branch teleport 1 1` chooses "arrival burst". |
 
 ### Done when
 
 - Every test above failed before its change and passes after, `tools/check.sh` passes, `/code-review` has run.
-- `tools/play_check.sh swing ball pierce` matches `master`: nothing changes without a Burst tag.
+- `tools/play_check.sh swing ball pierce fan chain` matches the Chain branch: nothing changes without a Burst tag.
 - In the sandbox, through the Skill page and the Console, each placeholder shows what its table says.
 - **Screenshots for the PR:** the ring where a ball hit the pack; the ring round the player after Teleport lands in the pack; Teleport's Skill page with its new Fork.
 
@@ -296,27 +315,22 @@ Numbered as they were while open.
 11. **Can a ball chain back to an Enemy it already hit?** Never; with none in reach, the ball ends even with chains left (step 2, rule 7).
 12. **How do Pierce, Chain and Projectile count combine?** Pierce first, then Chain: the ball passes through its first Enemy, and chains from the next one it hits. Projectile count makes more balls, each doing this on its own (step 2, rules 8 and 10).
 13. **A chain target behind a wall?** Only Enemies in sight are candidates: the ball needs a clear line to them (one ray per candidate), so a chain is never spent on an Enemy behind a wall (step 2, rule 6).
-
-## Open edge cases
-
-Each with its options, the recommended one first. Numbered for answering by number; 1 to 13 are settled above.
-
-**Burst**
-
-14. **What is a Burst's Hit?** (a) The activation's own Hit landed again: its full Damage, Damage type, Knockback and Stagger, carrying its Snapshot. ADR 0004 stands. (b) A share of the Damage (catalogue #21 says "part of"), from a new number such as "Burst damage" as a More: that needs a second Snapshot and so a second Hit per activation, which amends ADR 0004. (c) No Knockback or Stagger, Damage only.
-15. **Which way does a Burst push?** (a) Away from its point; one at the point along the Skill's direction (the ball's flight, Teleport's Aim, the killing Hit's push). (b) No push from a Burst.
-16. **Is Burst radius one number named the same on every Skill?** (a) Yes, `Burst radius` in `Skill.numbers()`, default 2: one Modifier widens every Burst. (b) A number per place (end, kill, landing). (c) A constant, not a number.
-17. **How is "this Skill bursts here" declared?** (a) A tag per place, read where that place is: `Burst at end`, `Burst on kill`, `Burst on landing` (placeholder names). (b) One `Burst` tag, read everywhere a Skill can burst. (c) A radius of 0 means no Burst, so the radius number is the switch and there is no tag.
-18. **Does a ball's Burst hit the Enemy the ball just hit?** (a) No, it skips every Hurtbox that ball landed on. (b) Yes, it lands again (double Damage on the one hit). (c) Skip only the last one.
-19. **Can a Burst set off another Burst?** (a) No: a kill by a Burst doesn't burst. (b) Yes: a chain reaction through a pack, which ends because each Enemy dies once. (c) Yes, up to a depth.
-20. **How is a Burst shown with no new art?** (a) The Attack's swing shader as a full white ring at the radius, fading in 0.16 s. (b) Nothing: only the hit Standees flash. (c) The ring and a shake (the shake comes from edge case 22).
-21. **Where is the kill burst set off?** (a) In `Character._on_hit_taken()`, the one place every Hit lands, so every Skill gets it. (b) In `Hit.land()`, which would need a world and a place for the ring. (c) In each Skill and the ball, which miss Hits other code lands.
-22. **Does a Burst play its own impact?** (a) Yes: its own shake, and its own hitstop when its Hit freezes (the Attack's and Teleport's do, a ball's doesn't). (b) Never a hitstop, only the shake. (c) No impact at all.
-23. **Is "burst on kill" a Support or a Branch?** (a) A Synergy on Teleport's Branch (as above). (b) A Support with no filter: it then fits Teleport and does nothing there, which breaks "makes sense on any Skill with the tag its filter names". (c) A Support filtered by a new tag that means "has a Hit", given to the Attack and Fireball.
-24. **Teleport's Fork: at which Skill level, and with which second Branch?** (a) Skill level 1, "arrival burst" and "kills burst". (b) Skill level 2, so a point is spent first. (c) Another second Branch, such as a departure burst where Teleport starts (more code).
-25. **What Damage, Knockback and Stagger does the arrival burst give Teleport?** (a) +15 Damage, +0.35 Knockback, +0.05 Stagger flat in the Branch's own Modifier: the Attack's push, between the Attack's and Fireball's Damage. (b) The Attack's 10. Placeholder numbers only; real ones are the developer's.
-26. **Does a ball that ends at Range in empty air burst?** (a) Yes, all three ends (catalogue #20). (b) Only after a landing or at a wall.
-27. **A ball at Projectile speed 0 with Burst at end?** (a) It bursts where it starts, at once: the "Burst in hand" idea of catalogue #3 for free. (b) It doesn't burst.
+14. **What is a Burst's Hit?** The activation's own Hit landed again: its full Damage, Damage type, Knockback and Stagger, carrying its Snapshot. ADR 0004 stands; no new Damage number. A content file may carry its own less Damage, as the Projectile count placeholder does (step 3, rule 2).
+15. **Which way does a Burst push?** Away from its point; an Enemy at the point is pushed along the Skill's direction (step 3, rule 3).
+16. **Is Burst radius one number named the same on every Skill?** Yes, `Burst radius`, placeholder default 2, changed by Modifiers (step 3, rule 4).
+17. **How is "this Skill bursts here" declared?** A tag per place, read where that place is (step 3, rule 5; placeholder names). _Orchestrator's default, developer may overrule._
+18. **Does a ball's Burst hit the Enemy the ball just hit?** No: it skips every Hurtbox that ball's Hit already landed on (step 3, rule 6).
+19. **Can a Burst set off another Burst?** No: a kill by a Burst doesn't burst (step 3, rule 7).
+20. **How is a Burst shown with no new art?** The Attack's swing shader as a full white ring at the radius, fading quickly (step 3, rule 9). _Orchestrator's default, developer may overrule._
+21. **Where is the kill burst set off?** Where every Hit lands on a Character, `Character._on_hit_taken()`, so every Skill gets it (step 3, rule 5). _Orchestrator's default, developer may overrule._
+22. **Does a Burst play its own impact?** Yes: its own shake, and a hitstop when its Skill's Hit freezes (step 3, rule 8). _Orchestrator's default, developer may overrule._
+23. **Is "burst on kill" a Support or a Branch?** A Support, filtered by a new Skill tag meaning the Skill has a Hit, given to the Attack and Fireball (step 3, Placeholders). Its name and Teleport are settled 29.
+24. **Teleport's Fork: at which Skill level, and with which second Branch?** Skill level 1, with "arrival burst" and "departure burst" (a Burst where Teleport starts), since "kills burst" became a Support (step 3, rule 5 and Placeholders). _Orchestrator's default, developer may overrule._
+25. **What Damage, Knockback and Stagger do Teleport's Bursts give it?** +15 Damage, +0.35 Knockback, +0.05 Stagger, flat in each Branch's own Modifier: the Attack's push. Placeholder numbers. _Orchestrator's default, developer may overrule._
+26. **Does a ball that ends at Range in empty air burst?** Yes: a ball bursts at every end, on its last landing, at a wall or prop, and at the end of its Range (step 3, rule 5).
+27. **A ball at Projectile speed 0 with Burst at end?** It bursts where it starts. Step 2's rule that such a ball lands nothing stays true of the ball's own landing (step 3, rule 5).
+28. **Does a Burst reach through walls and props?** No: a Burst hits only hostile Hurtboxes in sight of its point, one ray each on the `world` layer, as Chain picks the Enemy it chains to. Every Burst: a ball's, a kill's, Teleport's (step 3, rule 1).
+29. **The "has a Hit" tag, and Teleport.** Teleport never gets it, Branch or not: it means the activation lands its Hit itself, not only through a Burst, and the burst Branches don't add it. The kill-burst Support is greyed on Teleport with the tag it lacks. Its name, `Damaging`, is a proposal for the developer (others: `Hits`, `Striking`) (step 3, The data).
 
 ## Out of scope
 
@@ -335,7 +349,7 @@ Listed, not designed:
 
 ## Glossary entries
 
-Final proposed text. `GLOSSARY.md` is edited on each step's branch with that step's entries. Text in [brackets] follows the recommended answer and changes with the developer's.
+Final text. `GLOSSARY.md` is edited on each step's branch with that step's entries.
 
 **Projectile count** (step 1):
 How many projectiles one activation of a Skill sends out, such as Fireball's balls: one unless Modifiers change it, rounded down and never below 1. A number of the Skill, named the same on every Skill that has a projectile. Every projectile of an activation carries its one Hit, with its full Damage, and they fan out around the Aim a fixed angle apart, never past a full circle.
@@ -346,20 +360,24 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst** (step 3):
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, shown as a ring on the ground. [It is the activation's own Hit, and skips what that projectile's Hit already landed on.] A Skill bursts where Skill tags say: [where its projectile ends, where its Hit kills a Character, or where a movement Skill lands]. [A Burst's kills don't burst.]
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Skill tags say, one tag per place: where its projectile ends (Burst at end), where its Hit kills a Character (Burst on kill), where a movement Skill lands (Burst on landing) or where it starts (Burst on departure). It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Burst radius** (step 3):
-How far a Skill's Burst reaches from its point. A number of [every Skill], so one Modifier widens every Burst. A Hurtbox is within it when any part of it is.
+How far a Skill's Burst reaches from its point. A number of every Skill, so one Modifier widens every Burst. A Hurtbox is within it when any part of it is.
 _Avoid_: Radius (alone), area, AoE size, Range (Range is how far a Skill reaches from its Character)
 
-The three Burst tags, when their names are chosen, are each one line in the Burst entry, as Pierce and Movement are each entries of their own only because they predate this one. If the developer prefers, each gets an entry like Pierce's.
+The four Burst tags are placeholder names, each a line in the Burst entry; if the developer prefers, each gets an entry like Pierce's.
+
+**Damaging** (step 3, a proposed name; others `Hits`, `Striking`):
+A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
+_Avoid_: Offensive, harmful, attack (the Attack is a Skill)
 
 **Changes to existing entries:**
 
 - **Pierce** (step 2) gains a last sentence: "A projectile that can both pierce and chain spends its Pierce first."
 - **Range** (step 2) gains: "A projectile that chains reaches its Range again from where it chained." _Avoid_ is unchanged.
-- **Hit** (step 1) gains: "Every projectile of an activation carries the same Hit." (Step 3, by edge case 14 (a)): "A Burst lands it again on what it reaches." If edge case 14 is (b), Hit and ADR 0004 change instead: an activation can make a second Hit for its Bursts.
-- **Hit feedback** (step 3), by edge case 22 (a): "A Burst plays its own impact, as any landing does." Otherwise unchanged: it already says a projectile's Hit doesn't freeze, which a ball's Burst follows.
+- **Hit** (step 1) gains: "Every projectile of an activation carries the same Hit." (Step 3, settled 14): "A Burst lands it again on what it reaches."
+- **Hit feedback** (step 3, settled 22) gains: "A Burst plays its own impact, as any landing does." Otherwise unchanged: it already says a projectile's Hit doesn't freeze, which a ball's Burst follows.
 - **Projectile speed**, **Snapshot**, **Skill tag**, **Modifier**, **Support**, **Branch**, **Synergy**, **Fork**: true as written. Fork's _Avoid_ already says "A projectile that splits is not a fork".
 - **Activate**: its _Avoid_ keeps "trigger (kept for a Skill set off by another event)"; a Burst is not a trigger, since it is part of the activation's Hit, not a new activation.

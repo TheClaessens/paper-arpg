@@ -249,6 +249,8 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"spell-range: off (Placeholder: Spells have 100% more range)",
 		"projectile-count: off (Placeholder: +2 Projectile count, 40% less Damage)",
 		"chain: off (Placeholder: +2 Chain)",
+		"burst-at-end: off (Placeholder: the ball bursts where it ends)",
+		"burst-on-kill: off (Placeholder: kills burst)",
 		"Attack › Socket 1: empty",
 		"Attack › Socket 2: empty",
 		"Fireball › Socket 1: empty",
@@ -264,6 +266,8 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"spell-range: off (Placeholder: Spells have 100% more range)",
 		"projectile-count: off (Placeholder: +2 Projectile count, 40% less Damage)",
 		"chain: off (Placeholder: +2 Chain)",
+		"burst-at-end: off (Placeholder: the ball bursts where it ends)",
+		"burst-on-kill: off (Placeholder: kills burst)",
 		"Attack › Socket 1: empty",
 		"Attack › Socket 2: empty",
 		"Attack › Spells have 50% reduced cooldown: missed, not Spell",
@@ -293,8 +297,8 @@ func test_modifier_switches_a_proof_modifier_on_and_off() -> void:
 
 
 func test_modifier_needs_a_known_name_and_on_or_off() -> void:
-	assert_eq(Console.execute("modifier bounce on"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain> on|off]")
-	assert_eq(Console.execute("modifier spell-cooldown maybe"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain> on|off]")
+	assert_eq(Console.execute("modifier bounce on"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill> on|off]")
+	assert_eq(Console.execute("modifier spell-cooldown maybe"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill> on|off]")
 	assert_eq(player.modifiers.size(), 0)
 
 
@@ -328,6 +332,15 @@ func test_the_chain_support_goes_in_a_socket_by_its_console_name() -> void:
 	assert_string_contains(Console.execute("modifier"), "Fireball › Socket 1: Placeholder: +2 Chain")
 
 
+func test_the_burst_supports_go_in_a_socket_by_their_console_names() -> void:
+	assert_eq(Console.execute("support burst-at-end"), "support burst-at-end")
+	assert_eq(Console.execute("socket fireball 1 burst-at-end"), "socket Fireball 1 burst-at-end")
+	assert_eq(Console.execute("support burst-on-kill"), "support burst-on-kill")
+	assert_eq(Console.execute("socket attack 1 burst-on-kill"), "socket Attack 1 burst-on-kill")
+	assert_string_contains(Console.execute("modifier"), "Attack › Socket 1: Placeholder: kills burst")
+	assert_eq(Console.execute("branch teleport 1 1"), "branch Teleport 1: Placeholder: arrival burst")
+
+
 func test_socket_prints_the_tag_a_support_lacks() -> void:
 	Console.execute("support pierce")
 	assert_eq(Console.execute("socket attack 1 pierce"), "Projectiles pierce an Enemy doesn't fit Attack: not Projectile")
@@ -335,13 +348,13 @@ func test_socket_prints_the_tag_a_support_lacks() -> void:
 
 
 func test_socket_refuses_what_it_cant_do() -> void:
-	var usage := "Usage: socket <skill> <1-n> <spell-cooldown|pierce|spell-range|projectile-count|chain|empty>"
+	var usage := "Usage: socket <skill> <1-n> <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|empty>"
 	assert_eq(Console.execute("socket fireball 1"), usage)
 	assert_eq(Console.execute("socket fireball 1 bounce"), usage)
 	assert_string_starts_with(Console.execute("socket hammer 1 pierce"), "Unknown Skill 'hammer'")
 	assert_eq(Console.execute("socket fireball 3 pierce"), "Fireball has 2 Sockets")
 	assert_eq(Console.execute("socket fireball 1 pierce"), "No pierce in the collection: add one with `support pierce`")
-	assert_eq(Console.execute("support bounce"), "Usage: support <spell-cooldown|pierce|spell-range|projectile-count|chain>")
+	assert_eq(Console.execute("support bounce"), "Usage: support <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill>")
 
 
 func test_no_changes_inside_a_dungeon() -> void:
@@ -406,7 +419,6 @@ func test_branch_refuses_what_it_cant_do() -> void:
 	var usage := "Usage: branch <skill> <fork> <n|none>"
 	assert_eq(Console.execute("branch attack 1"), usage)
 	assert_eq(Console.execute("branch attack one 1"), usage)
-	assert_eq(Console.execute("branch teleport 1 1"), "Teleport has 0 Forks")
 	assert_eq(Console.execute("branch attack 1 3"), "Fork 1 of Attack has 2 Branches")
 
 

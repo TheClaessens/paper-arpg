@@ -50,4 +50,4 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 		var ball: Projectile = ProjectileScene.instantiate()
 		_add_to_world(ball)
 		var turn := (i - (count - 1) / 2.0) * apart # from the Aim: the middle ball's is 0
-		ball.launch(hit, global_position, aim.normalized().rotated(Vector3.UP, turn), hostile_mask())
+		ball.launch(hit, global_position, aim.normalized().rotated(Vector3.UP, turn))

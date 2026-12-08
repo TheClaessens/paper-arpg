@@ -14,11 +14,11 @@ func _tags_of(scene: PackedScene) -> Array[StringName]:
 
 
 func test_fireball_is_a_fire_projectile_spell() -> void:
-	assert_eq(_tags_of(FireballScene), [&"Spell", &"Projectile", &"Fire"] as Array[StringName])
+	assert_eq(_tags_of(FireballScene), [&"Spell", &"Projectile", &"Fire", &"Damaging"] as Array[StringName])
 
 
 func test_attack_is_a_melee_attack() -> void:
-	assert_eq(_tags_of(AttackScene), [&"Attack", &"Melee"] as Array[StringName])
+	assert_eq(_tags_of(AttackScene), [&"Attack", &"Melee", &"Damaging"] as Array[StringName])
 
 
 func test_fireball_is_also_elemental() -> void:
@@ -32,4 +32,4 @@ func test_attack_is_not_elemental() -> void:
 func test_replacing_fire_drops_elemental() -> void:
 	var tags := _tags_of(FireballScene)
 	tags[tags.find(&"Fire")] = &"Cold"
-	assert_eq(TagPass.with_implied(tags), [&"Spell", &"Projectile", &"Cold"] as Array[StringName])
+	assert_eq(TagPass.with_implied(tags), [&"Spell", &"Projectile", &"Cold", &"Damaging"] as Array[StringName])
