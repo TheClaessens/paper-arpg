@@ -96,6 +96,10 @@ _Avoid_: Penetrate, pass-through
 A Skill tag for a Skill that moves its own Character, such as Teleport. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
 _Avoid_: Mobility, dash, traversal skill
 
+**Damaging**:
+A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it. (A proposed name.)
+_Avoid_: Offensive, harmful, attack (the Attack is a Skill)
+
 **Landing spot**:
 Where a movement Skill puts its Character: the end of its line, its Range away along Facing. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
 _Avoid_: Destination, target point, landing (alone)
@@ -221,7 +225,7 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Skill tags say, one tag per place: where its projectile ends (Burst at end), where its Hit kills a Character (Burst on kill), where a movement Skill lands (Burst on landing) or where it starts (Burst on departure). A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Skill tags say, one tag per place: where its projectile ends (Burst at end), where its Hit kills a Character (Burst on kill), where a movement Skill lands (Burst on landing) or where it starts (Burst on departure). It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Burst radius**:
