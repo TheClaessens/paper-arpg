@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, and
 ## a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes and squashes its
 ## Standee. At 0 Health it dies (see _die()); restored, it stands up again (see _restore()). A
-## killing Hit fires its kill Triggers where it stood (see Trigger).
+## killing Hit fires its kill Triggers where it stood (see Trigger) and tells its dealer (killed).
 ## Wiring and identity only: Player and Enemy decide where it walks, what it activates and what
 ## follows its death, and the script driving the body (the Enemy) slides with the Stagger.
 ## Without a Hurtbox it can't be hit; without a Stagger it is never staggered. It puts its Hurtbox
@@ -15,6 +15,8 @@ extends CharacterBody3D
 
 ## It died, and its Standee has sunk through the floor.
 signal sunk
+## Its Hit killed `victim`. Emitted by the Character killed, on the Hit's dealer (see _on_hit_taken()).
+signal killed(victim: Character)
 
 ## Its Faction: its Hurtbox goes on that Faction's layer, and its Skills hit only Hurtboxes
 ## hostile to it. The Enemies' unless its scene says otherwise, as the player's scene does.
@@ -132,6 +134,9 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 	# Only the Hit that killed it gets here dead: a Hit on a dead Hurtbox misses before this.
 	if health.is_dead():
 		Trigger.fire(Trigger.When.KILL, hit, self, global_position, direction)
+		var dealer := hit.dealer
+		if dealer:
+			dealer.killed.emit(self)
 	if _stagger:
 		_stagger.start(direction * snapshot.number(Skill.KNOCKBACK), snapshot.number(Skill.STAGGER))
 	var feedback := HitFeedback.shared()

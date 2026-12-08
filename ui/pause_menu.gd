@@ -7,7 +7,8 @@ extends Control
 ## page (see SkillPage) on the slot's Skill, or on the player's first Skill from an empty slot. The
 ## corner button then reads Back. Back, Esc, Start and the controller's B step out one level: the
 ## page's list of Supports, the page, the drawer, then the view, then the menu. Under its
-## buttons the menu shows the Level's Seed, which the game scene hands it (see show_seed()).
+## buttons the menu shows the Level's Seed, which the game scene hands it (see show_seed()), and the
+## player's Character level, Experience and points, read each time it opens.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
@@ -34,6 +35,7 @@ var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 @onready var _title: Label = %Title
 @onready var _hint: Label = %Hint
 @onready var _seed: Label = %Seed
+@onready var _character_level: Label = %CharacterLevel
 @onready var _drawer: Control = %Drawer
 @onready var _drawer_title: Label = %DrawerTitle
 @onready var _tiles: GridContainer = %Tiles
@@ -145,6 +147,8 @@ func _show(view: View) -> void:
 	# its slots are chosen.
 	hud.z_index = -1 if view == View.MENU or view == View.SKILL_PAGE else 0
 	if view == View.MENU:
+		var level := player.character_level
+		_character_level.text = "Character level %d · Experience %d / %d · Points %d" % [level.level, level.experience, level.needed(), player.points]
 		_skill_bar_item.grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR:
 		hud.focus_slot(0, _by_pointer)
