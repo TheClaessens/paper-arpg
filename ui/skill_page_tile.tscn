@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://bqnfn48rmy3l5"]
+
+[ext_resource type="Script" uid="uid://bh776e40v48hy" path="res://ui/skill_tile.gd" id="1_script"]
+
+[node name="SkillPageTile" type="Button"]
+custom_minimum_size = Vector2(160, 72)
+size_flags_horizontal = 3
+theme_type_variation = &"PageTile"
+script = ExtResource("1_script")
+hexagon = false
+
+[node name="Face" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Face"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 4.0
+offset_right = -12.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"TileLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 2

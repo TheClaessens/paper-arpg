@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bqv0a4x35rbr2"]
 
 [ext_resource type="Script" path="res://ui/skill_page.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/theme/clean.tres" id="2_clean"]
 
 [sub_resource type="InputEventJoypadButton" id="lb"]
 button_index = 9
@@ -18,111 +19,162 @@ events = [SubResource("rb")]
 
 [node name="SkillPage" type="PanelContainer"]
 visible = false
+theme = ExtResource("2_clean")
 script = ExtResource("1_script")
 
 [node name="Items" type="VBoxContainer" parent="."]
 layout_mode = 2
+theme_type_variation = &"Groups"
 
-[node name="Header" type="HBoxContainer" parent="Items"]
+[node name="Body" type="HBoxContainer" parent="Items"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Columns"
+
+[node name="SkillColumn" type="VBoxContainer" parent="Items/Body"]
+custom_minimum_size = Vector2(216, 0)
 layout_mode = 2
 
-[node name="Previous" type="Button" parent="Items/Header"]
+[node name="StepRow" type="HBoxContainer" parent="Items/Body/SkillColumn"]
+layout_mode = 2
+
+[node name="Previous" type="Button" parent="Items/Body/SkillColumn/StepRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 tooltip_text = "Previous Skill (LB)"
-theme_type_variation = &"SystemButton"
 shortcut = SubResource("previous")
 text = "<"
 
-[node name="SkillName" type="Label" parent="Items/Header"]
-unique_name_in_owner = true
+[node name="SkillsTitle" type="Label" parent="Items/Body/SkillColumn/StepRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
+theme_type_variation = &"CaptionLabel"
+text = "Skills"
 horizontal_alignment = 1
 
-[node name="Next" type="Button" parent="Items/Header"]
+[node name="Next" type="Button" parent="Items/Body/SkillColumn/StepRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 tooltip_text = "Next Skill (RB)"
-theme_type_variation = &"SystemButton"
 shortcut = SubResource("next")
 text = ">"
 
-[node name="Lock" type="Label" parent="Items"]
+[node name="Skills" type="VBoxContainer" parent="Items/Body/SkillColumn"]
 unique_name_in_owner = true
-visible = false
+layout_mode = 2
+
+[node name="Main" type="VBoxContainer" parent="Items/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Groups"
+
+[node name="Header" type="HBoxContainer" parent="Items/Body/Main"]
+layout_mode = 2
+
+[node name="SkillName" type="Label" parent="Items/Body/Main/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text_overrun_behavior = 3
+
+[node name="Points" type="VBoxContainer" parent="Items/Body/Main/Header"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="SkillLevel" type="Label" parent="Items/Body/Main/Header/Points"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="CharacterLevel" type="Label" parent="Items/Body/Main/Header/Points"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
-[node name="Columns" type="HBoxContainer" parent="Items"]
-layout_mode = 2
-
-[node name="ForkColumn" type="VBoxContainer" parent="Items/Columns"]
-layout_mode = 2
-
-[node name="SkillLevelRow" type="HBoxContainer" parent="Items/Columns/ForkColumn"]
-layout_mode = 2
-alignment = 1
-
-[node name="Lower" type="Button" parent="Items/Columns/ForkColumn/SkillLevelRow"]
+[node name="Lower" type="Button" parent="Items/Body/Main/Header"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 tooltip_text = "Lower the Skill level, getting its point back"
-theme_type_variation = &"SystemButton"
 text = "-"
 
-[node name="SkillLevel" type="Label" parent="Items/Columns/ForkColumn/SkillLevelRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-horizontal_alignment = 1
-
-[node name="Raise" type="Button" parent="Items/Columns/ForkColumn/SkillLevelRow"]
+[node name="Raise" type="Button" parent="Items/Body/Main/Header"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 tooltip_text = "Raise the Skill level with a point"
-theme_type_variation = &"SystemButton"
 text = "+"
 
-[node name="Forks" type="VBoxContainer" parent="Items/Columns/ForkColumn"]
+[node name="Columns" type="HBoxContainer" parent="Items/Body/Main"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Columns"
+
+[node name="SocketColumn" type="VBoxContainer" parent="Items/Body/Main/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Groups"
+
+[node name="SocketGroup" type="VBoxContainer" parent="Items/Body/Main/Columns/SocketColumn"]
+layout_mode = 2
+
+[node name="SocketsTitle" type="Label" parent="Items/Body/Main/Columns/SocketColumn/SocketGroup"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "Sockets"
+
+[node name="Sockets" type="GridContainer" parent="Items/Body/Main/Columns/SocketColumn/SocketGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="Forks" type="VBoxContainer" parent="Items/Body/Main/Columns/SocketColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Report" type="Label" parent="Items/Columns/ForkColumn"]
+[node name="CollectionColumn" type="VBoxContainer" parent="Items/Body/Main/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle" type="Label" parent="Items/Body/Main/Columns/CollectionColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
-horizontal_alignment = 1
+text = "Collection"
 
-[node name="SocketColumn" type="VBoxContainer" parent="Items/Columns"]
+[node name="Scroll" type="ScrollContainer" parent="Items/Body/Main/Columns/CollectionColumn"]
 layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="Sockets" type="GridContainer" parent="Items/Columns/SocketColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-columns = 6
-
-[node name="ListTitle" type="Label" parent="Items/Columns/SocketColumn"]
+[node name="Supports" type="GridContainer" parent="Items/Body/Main/Columns/CollectionColumn/Scroll"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+columns = 2
 
-[node name="Supports" type="GridContainer" parent="Items/Columns/SocketColumn"]
-unique_name_in_owner = true
-visible = false
+[node name="Status" type="HBoxContainer" parent="Items"]
 layout_mode = 2
-columns = 6
+theme_type_variation = &"Columns"
 
-[node name="Detail" type="Label" parent="Items"]
+[node name="Detail" type="Label" parent="Items/Status"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"CaptionLabel"
-horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Report" type="Label" parent="Items/Status"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Lock" type="Label" parent="Items/Status"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

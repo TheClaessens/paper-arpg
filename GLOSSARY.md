@@ -201,7 +201,7 @@ The list of the player's Skills that opens when they choose a Skill slot to chan
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead. The Skill page draws Sockets and Supports as the same tiles.
+One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead. The Skill page draws its Sockets, Supports and Branches as the same kind of tile, flat and rectangular.
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill page**:

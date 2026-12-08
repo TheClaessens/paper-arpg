@@ -487,6 +487,12 @@ func _cmd_raise(args: PackedStringArray) -> String:
 	return "%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points]
 
 
+## The player's Character level, Experience and points, as the pause menu and the Skill page show
+## them.
+func character_level_line() -> String:
+	return "Character level %d · Experience %d / %d · Points %d" % [character_level.current, character_level.experience, character_level.needed(), points]
+
+
 ## Why raise_skill_level() refuses `skill` now, as the Console and the Skill page say it, or empty
 ## when it wouldn't.
 func why_not_raised(skill: Skill) -> String:
