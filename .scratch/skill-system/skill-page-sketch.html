@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill page sketch</title>
+<meta name="claude:search" content="A first low-fidelity sketch of a game's Skill page, where the player picks a Branch at each of a Skill's Forks and puts Supports in its Sockets. Annotated landscape screen frames at phone and Steam Deck size mark touch targets and controller buttons, with layout alternatives side by side and open questions at the end. Like a UI wireframe sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review sheet for one developer, plain and exact
+   IDEA a wireframe sheet pinned up for review: device frames with markup over them
+   PICTURE the screen frames themselves, drawn in the game's Paper cut-out palette, markup in cyan
+   COLOUR white sheet, game ink and cream inside frames, cyan for markup, amber only for "being changed"
+   TYPE Fredoka inside frames (the game's face) + Figtree for the sheet
+   LAYOUT each screen a band: phone frame wide, Deck frame beside its notes; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121119);--ink:light-dark(#1D1C2B,#ecebf3);--muted:light-dark(#5d5a70,#a9a6bd);--line:light-dark(#e3e1ea,#2c2a3a);--mark:#14B4F0;--card:light-dark(#f6f5f9,#1b1a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,48px)/1.05 Figtree,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font:800 26px/1.15 Figtree,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+h3{font:600 17px/1.3 Figtree,sans-serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{font-size:17px;color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.frame{background:#0d0c14;border-radius:22px;padding:12px;margin:0}
+.frame svg{display:block;width:100%;height:auto;border-radius:12px}
+.cap{font-size:13px;color:var(--muted);margin:6px 4px 0}
+.row{display:grid;grid-template-columns:minmax(0,1037fr) minmax(0,560fr);gap:24px;margin-top:20px;align-items:start}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:16px}
+.alt{font:600 14px Figtree,sans-serif;display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;margin-right:6px}
+.notes{background:var(--card);border-radius:14px;padding:18px 20px}
+.notes ul{margin:0;padding-left:18px}.notes li{margin-bottom:6px}
+ol.q{padding-left:22px;max-width:80ch}ol.q li{margin-bottom:10px}
+kbd{font:600 13px Figtree,sans-serif;background:var(--ink);color:var(--bg);border-radius:20px;padding:0 7px}
+@media(max-width:900px){.row,.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band" style="border:0">
+<div class="wrap">
+<h1>Skill page: first sketch</h1>
+<p class="lede">Where the player chooses a Branch at each of a Skill's Forks and puts Supports in its Sockets, for concept C. Static and low fidelity, to react to before anything clickable. Every frame is landscape: phone frames are 1408 × 648 viewport units (iPhone 17 Pro), Steam Deck frames 1037 × 648, so sizes match the HUD's own units.</p>
+<p class="small">All Branch and Support names and effects are placeholders, and so is the Skill level each Fork opens at. Fireball's own numbers (Damage 20, Cooldown 4 s, Range 10, Projectile speed 12) are the game's today.</p>
+<div class="legend" id="legend"></div>
+</div>
+</section>
+
+<section class="band"><div class="wrap">
+<h2>1. The Skill page</h2>
+<p>Fireball at Skill level 6. Fork 1 and Fork 2 have a chosen Branch (check badge), Fork 3 is locked until level 9. Socket 1 holds a Support, Socket 2 is empty, Socket 3 is locked. The panel on the right always explains whatever has focus, so nothing needs hover. The concept leaves the arrangement open, so here are both.</p>
+<div class="pair">
+<figure class="frame" style="margin:0"><svg id="f1a"></svg></figure>
+<figure class="frame" style="margin:0"><svg id="f1b"></svg></figure>
+</div>
+<p class="cap"><span class="alt">A</span>Forks as rows of hexagon tiles, as the concept describes. <span class="alt">B</span>Forks as columns of rectangular cards, which can carry a line of text on a phone. Phone size.</p>
+<div class="pair">
+<figure class="frame" style="margin:0"><svg id="f1c"></svg></figure>
+<figure class="frame" style="margin:0"><svg id="f1d"></svg></figure>
+</div>
+<p class="cap">The same two at Steam Deck size: the middle gets narrower, the cards in B lose their text line.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>2. A Branch in focus</h2>
+<p>Focus on Branch 1B, not chosen. The panel shows its full text and Fireball's numbers before and after, with 1B replacing 1A at Fork 1. Only changed numbers are bold.</p>
+<figure class="frame"><svg id="f2a"></svg></figure>
+<div class="row">
+<figure class="frame" style="margin:0"><svg id="f2b"></svg></figure>
+<div class="notes"><h3>How it is driven</h3><ul>
+<li><kbd>D-pad</kbd> or the left stick moves focus between tiles, rows and Sockets; focus never chooses.</li>
+<li><kbd>A</kbd> on a Branch chooses it at once, swapping out the Fork's chosen Branch. Free and undoable, so no confirm.</li>
+<li>Touch: a tap on a Branch focuses it, and <b>Choose</b> in the panel chooses it. The alternative is a tap that chooses at once (question 3).</li>
+<li><kbd>LB</kbd> <kbd>RB</kbd> or the arrows by the title go to the previous or next Skill.</li>
+<li><kbd>B</kbd> or Back returns to where the page was opened from.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>3. The Support list, opened from a Socket</h2>
+<p>Choosing Socket 2 rings it in amber (the Skill bar's "being changed") and opens the Support list as a drawer, the way a Skill slot opens the Skill drawer: the Empty tile first, then Supports that fit Fireball's tags, then the rest greyed with the tag each lacks. The panel explains the focused Support with a before and after.</p>
+<figure class="frame"><svg id="f3a"></svg></figure>
+<div class="row">
+<figure class="frame" style="margin:0"><svg id="f3b"></svg></figure>
+<div class="notes"><h3>Rules drawn here</h3><ul>
+<li>Fits: Fireball's tags with its chosen Branches (Spell, Projectile, Fire, Elemental) match the Support's filter.</li>
+<li>Support P sits in Socket 1, so it shows faded with "in Socket 1": one Skill can't hold it twice. A second copy would show ×2.</li>
+<li><kbd>A</kbd> or a tap on a tile puts it in the Socket and closes the list; the Empty tile takes the Support out. <kbd>B</kbd> closes.</li>
+<li>A greyed Support can still take focus, so its text and missing tag can be read, but <kbd>A</kbd> does nothing.</li>
+</ul></div>
+</div>
+<figure class="frame" style="margin-top:20px"><svg id="f3c"></svg></figure>
+<p class="cap"><span class="alt">B</span>The list replaces the panel on the right instead, so the Forks stay in view. Rows rather than tiles, so each Support carries its effect and why it doesn't fit; it scrolls with the D-pad or a swipe. Phone size.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>4. Inside a Dungeon</h2>
+<p>Look only. Everything can still take focus and the panel still explains it, but Branches not chosen are faded, the Choose button becomes a flat neutral line, and the hint says why.</p>
+<figure class="frame"><svg id="f4a"></svg></figure>
+<div class="row">
+<figure class="frame" style="margin:0"><svg id="f4b"></svg></figure>
+<div class="notes"><h3>Inside a Dungeon</h3><ul>
+<li><kbd>A</kbd> on a Branch or Socket does nothing; a tap only focuses.</li>
+<li>The padlock by the title is the one new mark; locked Forks keep their own "opens at level".</li>
+<li>Today a Dungeon's Exit starts the next Dungeon, so there is no "outside" yet (question 8).</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>5. Getting there from the Skill bar view</h2>
+<p>Today: pause menu, "Skill bar", choose a slot, Skill drawer. Two ways in, which can also live together.</p>
+<div class="pair">
+<figure class="frame" style="margin:0"><svg id="f5a"></svg></figure>
+<figure class="frame" style="margin:0"><svg id="f5b"></svg></figure>
+</div>
+<p class="cap"><span class="alt">A</span>The Skill drawer gets one more menu item: the Skill page of the Skill in the ringed slot (<kbd>Y</kbd>). <span class="alt">B</span>The pause menu gets "Skills", which opens the first Skill's page; <kbd>LB</kbd> <kbd>RB</kbd> move through the rest. Phone size.</p>
+<div class="pair">
+<figure class="frame" style="margin:0"><svg id="f5c"></svg></figure>
+<figure class="frame" style="margin:0"><svg id="f5d"></svg></figure>
+</div>
+<p class="cap">The same two at Steam Deck size.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Questions for you</h2>
+<ol class="q">
+<li><b>Shapes.</b> The shape rule says a hexagon is a Skill to pick. Branches as hexagons (A) break it; cards (B) don't. And Sockets: hexagons as the concept says, or a shape of their own?</li>
+<li><b>Rows or columns.</b> Forks as rows of tiles (1A) or as columns of cards (1B)?</li>
+<li><b>Tapping a Branch.</b> Does a tap choose it at once (fastest, and changes are free), or focus it and leave choosing to the panel's Choose button (as sketched)?</li>
+<li><b>The way in.</b> From the Skill drawer (5A), from a "Skills" item on the pause menu (5B), or both? With 5B, can a Skill that isn't on the Skill bar be set up?</li>
+<li><b>LB and RB.</b> Do they step through the Skills on the Skill bar, or through every Skill the player has?</li>
+<li><b>The Support list.</b> A drawer of tiles on the left like the Skill drawer (3A), or a list of rows in the panel (3B)? And should choosing a Support that sits in the other Socket move it, instead of showing it faded?</li>
+<li><b>Before and after.</b> Show every number of the Skill, or only the ones that change? A Synergy changes other Skills' numbers: show those too, and mark a Synergy Branch apart from the others?</li>
+<li><b>Outside a Dungeon.</b> Reaching an Exit starts a new Dungeon today, so where is the player when changes are allowed: between two Dungeons, before the first, a place that doesn't exist yet? And inside a Dungeon, is the page open to look at (as sketched) or closed?</li>
+</ol>
+</div></section>
+
+<script>
+{
+const C={surf:'#F2E6C9',dark:'#2A2940',ink:'#1D1C2B',muted:'#6D6A80',neut:'#585B7C',amber:'#FFB224',mark:'#14B4F0',white:'#ffffff',game:'#3b3950'};
+const H=648,M=24;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-family="Fredoka,sans-serif" font-size="${o.size||22}" font-weight="${o.w||500}" fill="${o.fill||C.ink}" text-anchor="${o.a||'start'}"${o.op?` opacity="${o.op}"`:''}>${esc(s)}</text>`;
+const wrap=(s,width,size)=>{const max=Math.floor(width/(size*.5));const out=[];let line='';for(const w of s.split(' ')){if((line+' '+w).trim().length>max){out.push(line);line=w}else line=(line+' '+w).trim()}if(line)out.push(line);return out};
+const para=(x,y,s,width,o={})=>wrap(s,width,o.size||22).map((l,i)=>T(x,y+i*(o.lh||30),l,o)).join('');
+const lines=(s,width,size=22)=>wrap(s,width,size).length;
+const hexPts=(cx,cy,r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-90);return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`}).join(' ');
+// Markup: touch target (dashed cyan) and controller button (dark pill)
+const touch=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${C.mark}" stroke-width="3" stroke-dasharray="9 7"/>`;
+const pad=(x,y,b)=>{const w=Math.max(34,b.length*15+16);return `<g><rect x="${x-w/2}" y="${y-17}" width="${w}" height="34" rx="17" fill="${C.ink}" stroke="${C.mark}" stroke-width="3"/>${T(x,y+7,b,{size:18,w:600,fill:C.white,a:'middle'})}</g>`};
+const focusRing=pts=>`<polygon points="${pts}" fill="none" stroke="${C.ink}" stroke-width="12" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="${C.white}" stroke-width="5" stroke-linejoin="round"/>`;
+// A hexagon tile: state normal | chosen | locked | empty | faded; flags focus, ring
+function hex(cx,cy,r,label,o={}){
+  const st=o.state||'normal';let g='';
+  const face=st==='locked'?C.neut:st==='empty'?C.dark:C.surf;
+  if(o.ring)g+=`<polygon points="${hexPts(cx,cy,r+14)}" fill="none" stroke="${C.amber}" stroke-width="8"/>`;
+  if(o.focus)g+=focusRing(hexPts(cx,cy,r+10));
+  if(st!=='empty')g+=`<polygon points="${hexPts(cx,cy+5,r)}" fill="${C.ink}"/>`;
+  g+=`<g opacity="${st==='faded'?0.42:1}"><polygon points="${hexPts(cx,cy,r)}" fill="${face}" stroke="${C.white}" stroke-width="4"/>`;
+  const fg=st==='locked'||st==='empty'?C.surf:C.ink;
+  if(o.icon!==false)g+=st==='locked'?lock(cx,cy-r*.28,fg):`<circle cx="${cx}" cy="${cy-r*.28}" r="${r*.22}" fill="none" stroke="${fg}" stroke-width="3" stroke-dasharray="${st==='empty'?'5 5':''}"/>`;
+  g+=T(cx,cy+r*.3,label,{size:18,w:600,fill:fg,a:'middle'});
+  if(o.sub)g+=T(cx,cy+r*.3+20,o.sub,{size:15,fill:fg,a:'middle'});
+  g+='</g>';
+  if(st==='chosen')g+=badge(cx+r*.62,cy-r*.62);
+  if(o.count)g+=`<circle cx="${cx-r*.62}" cy="${cy-r*.62}" r="15" fill="${C.ink}" stroke="${C.white}" stroke-width="3"/>`+T(cx-r*.62,cy-r*.62+6,o.count,{size:15,w:600,fill:C.white,a:'middle'});
+  return g;
+}
+const badge=(x,y)=>`<circle cx="${x}" cy="${y}" r="16" fill="${C.ink}" stroke="${C.white}" stroke-width="4"/><path d="M${x-7} ${y} l5 5 l9 -10" fill="none" stroke="${C.white}" stroke-width="4" stroke-linecap="round"/>`;
+const lock=(x,y,c)=>`<rect x="${x-10}" y="${y-3}" width="20" height="16" rx="3" fill="${c}"/><path d="M${x-6} ${y-3} v-5 a6 6 0 0 1 12 0 v5" fill="none" stroke="${c}" stroke-width="3"/>`;
+const panel=(x,y,w,h)=>`<rect x="${x}" y="${y+8}" width="${w}" height="${h}" rx="10" fill="${C.ink}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${C.surf}" stroke="${C.white}" stroke-width="4"/>`;
+const btn=(x,y,w,label,o={})=>(o.flat?`<rect x="${x}" y="${y}" width="${w}" height="72" rx="8" fill="${C.neut}" stroke="${C.white}" stroke-width="4" opacity=".75"/>`:`<rect x="${x}" y="${y+4}" width="${w}" height="72" rx="8" fill="${C.ink}"/><rect x="${x}" y="${y}" width="${w}" height="72" rx="8" fill="${o.fill||C.surf}" stroke="${C.white}" stroke-width="4"/>`)+T(x+w/2,y+45,label,{size:o.size||24,w:600,fill:o.flat?C.surf:C.ink,a:'middle'});
+const sysBtn=(x,y,label)=>`<rect x="${x}" y="${y+4}" width="${label?130:72}" height="64" rx="12" fill="${C.ink}"/><rect x="${x}" y="${y}" width="${label?130:72}" height="64" rx="12" fill="${C.neut}" stroke="${C.white}" stroke-width="4"/><path d="M${x+30} ${y+20} l-12 12 l12 12" fill="none" stroke="${C.white}" stroke-width="5" stroke-linecap="round"/>`+(label?T(x+50,y+40,label,{size:22,w:600,fill:C.white}):'');
+function header(W,title,hint,o={}){
+  let g=`<rect x="0" y="0" width="${W}" height="88" fill="${C.dark}"/>`+sysBtn(M,12,'Back')+touch(M-4,8,138,74)+pad(M+150,44,'B');
+  if(o.arrows){const cx=W/2-60;
+    g+=`<path d="M${cx-140} 30 l-14 14 l14 14" fill="none" stroke="${C.surf}" stroke-width="5"/><path d="M${cx+140} 30 l14 14 l-14 14" fill="none" stroke="${C.surf}" stroke-width="5"/>`+touch(cx-186,8,72,72)+touch(cx+114,8,72,72)+pad(cx-150,76,'LB')+pad(cx+150,76,'RB');
+    g+=T(cx,57,title,{size:36,w:600,fill:C.surf,a:'middle'});if(o.locked)g+=lock(cx+84,40,C.surf);
+  }else g+=T(220,57,title,{size:36,w:600,fill:C.surf});
+  g+=T(W-M,52,hint,{size:18,fill:'#cfc7b0',a:'end'});
+  return g;
+}
+const bg=W=>`<rect width="${W}" height="${H}" fill="${C.game}"/>`+[...Array(12)].map((_,i)=>`<line x1="${i*130-200}" y1="${H}" x2="${i*130+200}" y2="0" stroke="#45435c" stroke-width="2"/>`).join('');
+const svgOut=(id,W,body)=>{const s=document.getElementById(id);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=body};
+
+// Placeholder content
+const forks=[{n:1,opens:2,chosen:0,b:[['1A','25% increased Projectile speed'],['1B','40% reduced Cooldown, 20% less Damage'],['1C','A behaviour change, such as three balls in a fan']]},
+ {n:2,opens:5,chosen:1,b:[['2A','Synergy: other Fire Skills deal 20% increased Damage while Fireball is on the Skill bar'],['2B','+2 Range']]},
+ {n:3,opens:9,chosen:null,b:[['3A',''],['3B',''],['3C','']]}];
+const now={Damage:'20',Cooldown:'4.0 s',Range:'12','Projectile speed':'15'};
+const geo=W=>{const big=W>1200;const lw=big?300:250,rw=big?400:290;return {big,lw,rw,mx0:M+lw+24,mx1:W-M-rw-24,px:W-M-rw}};
+
+function skillCard(W,o={}){
+  const g=geo(W);const x=M,w=g.lw,cx=x+w/2;let s=panel(x,112,w,512);
+  s+=hex(cx,186,54,'Fireball',{icon:true});
+  s+=T(cx,280,'Fireball',{size:30,w:600,a:'middle'})+T(cx,312,'Skill level 6',{size:20,fill:C.muted,a:'middle'});
+  s+=`<rect x="${x+24}" y="324" width="${w-48}" height="10" rx="5" fill="${C.dark}"/><rect x="${x+24}" y="324" width="${(w-48)*.4}" height="10" rx="5" fill="${C.muted}"/>`;
+  let tx=x+24,ty=352;for(const t of ['Spell','Projectile','Fire']){const tw=t.length*9+20;if(tx+tw>x+w-24){tx=x+24;ty+=36}s+=`<rect x="${tx}" y="${ty}" width="${tw}" height="28" rx="14" fill="none" stroke="${C.muted}" stroke-width="2"/>`+T(tx+tw/2,ty+20,t,{size:16,fill:C.muted,a:'middle'});tx+=tw+8}
+  s+=T(x+24,446,'Sockets',{size:20,w:600});
+  const sp=g.big?92:78,r=g.big?44:41;
+  const socks=[{l:'Socket 1',st:'normal',sub:'P'},{l:'Socket 2',st:'empty',sub:'Empty'},{l:'Socket 3',st:'locked',sub:'Lv 15'}];
+  socks.forEach((k,i)=>{const sx=cx+(i-1)*sp,sy=524;
+    s+=hex(sx,sy,r,k.sub,{state:k.st,ring:o.ring&&i===1,focus:o.focusSock===i,icon:k.st!=='normal'?(k.st==='locked'):true});
+    s+=T(sx,sy+r+30,k.l,{size:15,fill:C.muted,a:'middle'});
+    if(k.st!=='locked'||o.touchLocked)s+=touch(sx-r*.87-2,sy-r-2,r*1.74+4,r*2+4);
+  });
+  return s;
+}
+function forkRows(W,o={}){
+  const g=geo(W);let s='';const r=58,sp=g.big?128:118;
+  forks.forEach((f,i)=>{const y=112+i*168;const x0=g.mx0;
+    s+=T(x0,y+22,`Fork ${f.n}`,{size:22,w:600,fill:C.surf})+T(x0+92,y+22,f.chosen===null?`opens at Skill level ${f.opens}`:`opened at Skill level ${f.opens}`,{size:18,fill:'#cfc7b0'});
+    f.b.forEach((b,j)=>{const cx=x0+r*.87+6+j*sp,cy=y+36+r+6;const locked=f.chosen===null;
+      let st=locked?'locked':f.chosen===j?'chosen':(o.dungeon?'faded':'normal');
+      s+=hex(cx,cy,r,'Branch '+b[0],{state:st,focus:o.focus===b[0],icon:true});
+      s+=touch(cx-r*.87-3,cy-r-3,r*1.74+6,r*2+6);
+      if(o.focus===b[0])s+=pad(cx+r*.87+16,cy+r-6,'A');
+    });
+  });
+  if(!o.noPad)s+=pad(g.mx1-30,104,'D-pad');
+  return s;
+}
+function forkCols(W,o={}){
+  const g=geo(W);let s='';const cw=(g.mx1-g.mx0-32)/3,text=cw>160;
+  forks.forEach((f,i)=>{const x=g.mx0+i*(cw+16);
+    s+=T(x,134,`Fork ${f.n}`,{size:22,w:600,fill:C.surf})+T(x,160,f.chosen===null?`opens at level ${f.opens}`:`level ${f.opens}`,{size:17,fill:'#cfc7b0'});
+    f.b.forEach((b,j)=>{const y=180+j*112;const locked=f.chosen===null,chosen=f.chosen===j;
+      if(o.focus===b[0])s+=`<rect x="${x-10}" y="${y-10}" width="${cw+20}" height="104" rx="14" fill="none" stroke="${C.ink}" stroke-width="12"/><rect x="${x-10}" y="${y-10}" width="${cw+20}" height="104" rx="14" fill="none" stroke="${C.white}" stroke-width="5"/>`;
+      s+=`<rect x="${x}" y="${y+4}" width="${cw}" height="84" rx="8" fill="${C.ink}"/><rect x="${x}" y="${y}" width="${cw}" height="84" rx="8" fill="${locked?C.neut:C.surf}" stroke="${C.white}" stroke-width="4"/>`;
+      const fg=locked?C.surf:C.ink;
+      s+=T(x+16,y+34,'Branch '+b[0],{size:20,w:600,fill:fg});
+      if(locked)s+=lock(x+cw-26,y+26,C.surf);
+      else if(text)s+=T(x+16,y+62,wrap(b[1],cw-32,16)[0]+(lines(b[1],cw-32,16)>1?'…':''),{size:16,fill:C.muted});
+      if(chosen)s+=badge(x+cw-4,y+4);
+      s+=touch(x-3,y-3,cw+6,90);
+    });
+  });
+  s+=pad(g.mx1-24,104,'D-pad');
+  return s;
+}
+// Focus panel: title, kind, text, numbers, optional button
+function focusPanel(W,o){
+  const g=geo(W);const x=g.px,w=g.rw,ix=x+24,iw=w-48;let s=panel(x,112,w,512);
+  s+=T(ix,160,o.title,{size:28,w:600})+T(ix,190,o.kind,{size:17,fill:C.muted});
+  let y=232;s+=para(ix,y,o.text,iw,{size:21,lh:28});y+=lines(o.text,iw,21)*28+18;
+  if(o.nums){s+=T(ix,y,o.numsHead||'Fireball',{size:17,w:600,fill:C.muted});y+=10;
+    for(const [k,a,b] of o.nums){y+=32;const ch=b!==undefined&&a!==b;s+=T(ix,y,k,{size:19});
+      if(b===undefined)s+=T(ix+iw,y,a,{size:19,w:600,a:'end'});
+      else s+=T(ix+iw-104,y,a,{size:19,a:'end',fill:ch?C.muted:C.ink})+T(ix+iw-80,y,'→',{size:19,fill:C.muted})+T(ix+iw,y,b,{size:19,w:ch?600:500,a:'end'});
+      s+=`<line x1="${ix}" y1="${y+10}" x2="${ix+iw}" y2="${y+10}" stroke="#d9cdb0" stroke-width="2"/>`;}
+  }
+  if(o.button){const by=624-24-72;s+=btn(ix,by,iw,o.button,{flat:o.flat,size:g.big?24:21});if(!o.flat)s+=touch(ix-4,by-4,iw+8,82)+pad(ix+iw-10,by-2,'A')}
+  return s;
+}
+const beforeAfter=[['Damage','20','16'],['Cooldown','4.0 s','2.4 s'],['Range','12','12'],['Projectile speed','15','12']];
+const nowNums=Object.entries(now).map(([k,v])=>[k,v]);
+
+function skillPage(id,W,o={}){
+  let s=bg(W)+header(W,'Fireball',o.dungeon?'Inside a Dungeon: change it outside':o.list?'Pick a Support for Socket 2':'Choose a Branch at each Fork',{arrows:true,locked:o.dungeon});
+  if(o.list==='drawer'){s+=forkRows(W,{noPad:true});s+=`<rect x="0" y="88" width="${W}" height="${H-88}" fill="${C.ink}" opacity=".55"/>`+supportDrawer(W)}
+  else{s+=skillCard(W,{ring:!!o.list,focusSock:o.focusSock});s+=(o.cols?forkCols:forkRows)(W,{focus:o.focus,dungeon:o.dungeon})}
+  if(o.list==='panel')s+=supportRows(W);else s+=focusPanel(W,o.panel);
+  svgOut(id,W,s);
+}
+const supports=[{n:'Empty',st:'empty'},{n:'Support A',f:'Spell',t:'30% increased Damage',sub:'fits',count:'×2'},{n:'Support B',f:'Projectile',t:'+1 to a new number, Projectile count',sub:'fits'},{n:'Support C',f:'Fire',t:'25% increased Range',sub:'fits'},{n:'Support P',f:'Projectile',t:'Projectiles Pierce',sub:'in Socket 1',st:'faded'},{n:'Support D',f:'Melee',t:'60% increased Sweep',sub:'needs Melee',st:'faded'},{n:'Support E',f:'Movement',t:'+3 Range on landing',sub:'needs Movement',st:'faded'},{n:'Support F',f:'Attack',t:'Hits knock back further',sub:'needs Attack',st:'faded'}];
+function supportDrawer(W){
+  const g=geo(W);const w=g.mx1-M+24,x=M;let s=panel(x,112,w,512);
+  s+=T(x+24,156,'Socket 2',{size:30,w:600})+T(x+150,156,'Supports that fit come first',{size:17,fill:C.muted});
+  const per=g.big?6:4,r=52,sp=(w-48)/per;
+  supports.forEach((k,i)=>{const cx=x+24+sp*(i%per)+sp/2,cy=250+Math.floor(i/per)*180;
+    s+=hex(cx,cy,r,k.n,{state:k.st||'normal',focus:i===1,count:k.count,icon:k.st!=='faded'||true});
+    s+=T(cx,cy+r+30,k.sub||'',{size:16,w:k.st==='faded'?600:500,fill:k.st==='faded'?C.neut:C.muted,a:'middle'});
+    s+=touch(cx-r*.87-3,cy-r-3,r*1.74+6,r*2+6);
+    if(i===1)s+=pad(cx+r+14,cy+r-4,'A');
+  });
+  return s;
+}
+function supportRows(W){
+  const g=geo(W);const x=g.px,w=g.rw,ix=x+16,iw=w-32;let s=panel(x,112,w,512);
+  s+=T(ix+8,154,'Socket 2',{size:28,w:600})+T(ix+140,154,'D-pad or swipe to scroll',{size:16,fill:C.muted});
+  supports.slice(0,6).forEach((k,i)=>{const y=176+i*76;const fade=k.st==='faded';
+    if(i===1)s+=`<rect x="${ix-6}" y="${y-6}" width="${iw+12}" height="80" rx="12" fill="none" stroke="${C.ink}" stroke-width="10"/><rect x="${ix-6}" y="${y-6}" width="${iw+12}" height="80" rx="12" fill="none" stroke="${C.white}" stroke-width="4"/>`;
+    s+=`<rect x="${ix}" y="${y}" width="${iw}" height="68" rx="8" fill="${k.st==='empty'?C.dark:fade?'#d8d2c0':'#fbf5e6'}" stroke="${C.white}" stroke-width="3"/>`;
+    s+=T(ix+16,y+30,k.n+(k.count?'  '+k.count:''),{size:20,w:600,fill:k.st==='empty'?C.surf:fade?C.neut:C.ink});
+    if(k.t)s+=T(ix+16,y+55,k.t,{size:16,fill:fade?C.neut:C.muted});
+    if(k.sub&&k.sub!=='fits')s+=T(ix+iw-14,y+30,k.sub,{size:16,w:600,fill:C.neut,a:'end'});
+    s+=touch(ix-3,y-3,iw+6,74);
+  });
+  s+=pad(ix+iw-20,176+76+60,'A');
+  return s;
+}
+// Skill bar view pieces
+function skillBar(W,ringSlot){
+  const cx=W-104,cy=544;let s='';
+  [170,206.7,243.3,280].forEach((a,i)=>{const r=a*Math.PI/180,x=cx+190*Math.cos(r),y=cy+190*Math.sin(r);
+    if(ringSlot===i+2)s+=`<circle cx="${x}" cy="${y}" r="58" fill="none" stroke="${C.amber}" stroke-width="8"/>`;
+    s+=`<circle cx="${x}" cy="${y+4}" r="44" fill="${i===0?'none':C.ink}"/><circle cx="${x}" cy="${y}" r="44" fill="${i===0?C.surf:C.dark}" stroke="${C.white}" stroke-width="4"/>`+(i===0?`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${C.ink}" stroke-width="3"/>`:T(x,y+9,'+',{size:28,fill:C.surf,a:'middle'}));});
+  s+=`<circle cx="${cx}" cy="${cy+4}" r="68" fill="${C.ink}"/><circle cx="${cx}" cy="${cy}" r="68" fill="${C.surf}" stroke="${C.white}" stroke-width="4"/>`+T(cx,cy+8,'Attack',{size:20,w:600,a:'middle'});
+  return s;
+}
+function reachA(id,W){
+  let s=bg(W)+`<rect width="${W}" height="${H}" fill="${C.ink}" opacity=".72"/>`+header(W,'Skill bar','Pick a Skill for this slot')+skillBar(W,2);
+  const pw=W>1200?520:440,x=M;s+=panel(x,112,pw,512)+T(x+24,160,'Slot 2',{size:30,w:600});
+  const r=52,sp=(pw-48)/3;[['Empty','empty'],['Attack','normal'],['Fireball','chosen']].forEach(([n,st],i)=>{const cx=x+24+sp*i+sp/2;s+=hex(cx,260,r,n,{state:st,focus:i===2})+touch(cx-r*.87-3,257-r,r*1.74+6,r*2+6)});
+  const by=624-24-72;s+=btn(x+24,by,pw-48,"Fireball's Skill page")+touch(x+20,by-4,pw-40,82)+pad(x+pw-34,by-2,'Y');
+  s+=T(x+24,by-26,'For the Skill in this slot',{size:17,fill:C.muted});
+  svgOut(id,W,s);
+}
+function reachB(id,W){
+  let s=bg(W)+`<rect width="${W}" height="${H}" fill="${C.ink}" opacity=".72"/>`+skillBar(W).replace(/<g/g,'<g opacity=".5"');
+  s+=sysBtn(M,M,'')+touch(M-4,M-4,80,72);
+  const pw=440,x=(W-pw)/2-(W>1200?0:80),y=150;s+=panel(x,y,pw,360)+T(x+pw/2,y+60,'Paused',{size:40,w:600,a:'middle'});
+  ['Skill bar','Skills','Resume'].forEach((l,i)=>{const by=y+92+i*88;if(i===1)s+=`<rect x="${x+14}" y="${by-10}" width="${pw-28}" height="92" rx="12" fill="none" stroke="${C.ink}" stroke-width="10"/><rect x="${x+14}" y="${by-10}" width="${pw-28}" height="92" rx="12" fill="none" stroke="${C.white}" stroke-width="4"/>`;s+=btn(x+24,by,pw-48,l)+touch(x+20,by-4,pw-40,82)});
+  s+=pad(x+40,y+400,'A')+T(x+70,y+407,'Skills is new: it opens the first Skill\'s page',{size:18,fill:C.surf});
+  svgOut(id,W,s);
+}
+
+// Panels for each screen
+const p1={title:'Branch 1A',kind:'Chosen at Fork 1',text:'Placeholder: 25% increased Projectile speed.',nums:nowNums,numsHead:'Fireball now'};
+const p2={title:'Branch 1B',kind:'Fork 1, not chosen',text:'Placeholder: 40% reduced Cooldown, 20% less Damage.',nums:beforeAfter,numsHead:'Fireball with 1B instead of 1A',button:'Choose Branch 1B'};
+const p3={title:'Support A',kind:'Filter: Spell. 2 copies, 1 free',text:'Placeholder: 30% increased Damage.',nums:[['Damage','20','26'],['Cooldown','4.0 s','4.0 s']],numsHead:'Fireball with Support A',button:'Put in Socket 2'};
+const p4={title:'Branch 1B',kind:'Fork 1, not chosen',text:'Placeholder: 40% reduced Cooldown, 20% less Damage.',nums:beforeAfter,numsHead:'Fireball with 1B instead of 1A',button:'Change it outside a Dungeon',flat:true};
+
+skillPage('f1a',1408,{focus:'1A',panel:p1});
+skillPage('f1b',1408,{cols:true,focus:'1A',panel:p1});
+skillPage('f1c',1037,{focus:'1A',panel:p1});
+skillPage('f1d',1037,{cols:true,focus:'1A',panel:p1});
+skillPage('f2a',1408,{focus:'1B',panel:p2});
+skillPage('f2b',1037,{focus:'1B',panel:p2});
+skillPage('f3a',1408,{list:'drawer',panel:p3});
+skillPage('f3b',1037,{list:'drawer',panel:p3});
+skillPage('f3c',1408,{list:'panel',focusSock:1});
+skillPage('f4a',1408,{focus:'1B',dungeon:true,panel:p4});
+skillPage('f4b',1037,{focus:'1B',dungeon:true,panel:p4});
+reachA('f5a',1408);reachB('f5b',1408);reachA('f5c',1037);reachB('f5d',1037);
+
+// Legend
+const L=(svg,txt)=>`<span><svg width="44" height="32" viewBox="0 0 44 32">${svg}</svg>${txt}</span>`;
+document.getElementById('legend').innerHTML=
+ L(`<rect x="3" y="3" width="38" height="26" rx="5" fill="none" stroke="${C.mark}" stroke-width="2.5" stroke-dasharray="6 4"/>`,'Touch target, 72 units (44 pt) or more')+
+ L(`<rect x="4" y="6" width="36" height="20" rx="10" fill="${C.ink}" stroke="${C.mark}" stroke-width="2"/><text x="22" y="21" font-size="12" font-weight="600" fill="#fff" text-anchor="middle" font-family="Fredoka">A</text>`,'Controller button')+
+ L(`<polygon points="${hexPts(22,16,13)}" fill="${C.surf}" stroke="${C.ink}" stroke-width="2"/><circle cx="32" cy="7" r="6" fill="${C.ink}"/>`,'Check badge: chosen')+
+ L(`<polygon points="${hexPts(22,16,13)}" fill="none" stroke="${C.amber}" stroke-width="4"/>`,'Amber ring: being changed')+
+ L(`<polygon points="${hexPts(22,16,12)}" fill="${C.surf}" stroke="${C.white}" stroke-width="4"/><polygon points="${hexPts(22,16,15)}" fill="none" stroke="${C.ink}" stroke-width="1.5"/>`,'White outline: controller focus')+
+ L(`<polygon points="${hexPts(22,16,13)}" fill="${C.neut}"/>`,'Neutral or faded: locked, or not available');
+}
+</script>
+</body>
+</html>

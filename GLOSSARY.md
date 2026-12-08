@@ -101,8 +101,16 @@ Where a movement Skill puts its Character: the end of its line, its Range away a
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
-A change that a game system, such as gear or a talent, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill.
+A change that a game system, such as gear or a Support, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support changes only its own Skill.
 _Avoid_: Mod, affix, stat
+
+**Socket**:
+A place on a Skill that holds one Support or is empty. How many Sockets a Skill has is the Skill's own.
+_Avoid_: Slot (that is the Skill slot), link, gem socket
+
+**Support**:
+A Modifier the player owns and puts in a Socket. It fits a Skill whose tags match its filter, and then changes only that Skill. A Skill holds one copy of a Support; other copies can sit on other Skills.
+_Avoid_: Gem, rune, augment, mod
 
 **Tag pass**:
 The first step of making a Snapshot: Modifiers that add, replace or remove Skill tags apply round after round, each once, so every other Modifier is judged on the final tags. A removed tag can't come back in the same activation.
