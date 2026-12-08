@@ -89,7 +89,7 @@ A word on a Skill that says what kind of Skill it is, such as Spell, Projectile 
 _Avoid_: Keyword, category, skill type
 
 **Pierce**:
-A Skill tag that is also a behaviour: a Pierce projectile passes through the first Enemy its Hit lands on and stops at the next. An Enemy it touches without its Hit landing, such as one killed a moment before, doesn't count. It never passes through a wall.
+A Skill tag that is also a behaviour: a Pierce projectile passes through the first Enemy its Hit lands on and stops at the next. An Enemy it touches without its Hit landing, such as one killed a moment before, doesn't count. It never passes through a wall. A projectile that can both pierce and chain spends its Pierce first.
 _Avoid_: Penetrate, pass-through
 
 **Movement**:
@@ -205,7 +205,7 @@ A Skill with every Modifier that applied when it was activated, fixed from that 
 _Avoid_: Activation, cast, invocation, instance
 
 **Range**:
-How far a Skill reaches from the centre of the Character that has it: the length of a swing, how far a projectile's front gets, or how far a movement Skill's line goes before its Landing spot is worked out. A Hurtbox is within Range when any part of it is.
+How far a Skill reaches from the centre of the Character that has it: the length of a swing, how far a projectile's front gets, or how far a movement Skill's line goes before its Landing spot is worked out. A Hurtbox is within Range when any part of it is. A projectile that chains reaches its Range again from where it chained.
 _Avoid_: Reach, distance, radius
 
 **Projectile speed**:
@@ -215,6 +215,10 @@ _Avoid_: Speed, ball speed, velocity
 **Projectile count**:
 How many projectiles one activation of a Skill sends out, such as Fireball's balls: one unless Modifiers change it, rounded down and never below 1. A number of the Skill, named the same on every Skill that has a projectile. Every projectile of an activation carries its one Hit, with its full Damage, and they fan out around the Aim a fixed angle apart, never past a full circle.
 _Avoid_: Multishot, extra projectiles, ball count
+
+**Chain**:
+A number of a Skill that has a projectile: how many times its projectile flies on to another Enemy after its Hit lands, rounded down and never below 0. It turns toward the Enemy nearest the one it just hit that its Hit hasn't landed on, in sight and within its Range of where it is, and flies straight at where that Enemy stood. With none, it ends even with chains left. A Hurtbox it touches without its Hit landing doesn't count. Pierce is spent before Chain.
+_Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Sweep**:
 The angle a melee swing covers, centred on Facing.
