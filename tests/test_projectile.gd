@@ -12,6 +12,8 @@ const ProjectileScene := preload("res://skills/fireball/projectile.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
 const FireballScene := preload("res://skills/fireball/fireball.tscn")
+## The placeholder Support that adds Projectile count.
+const COUNT_SUPPORT := preload("res://skills/modifiers/placeholder_projectile_count.tres")
 
 var hits: Array[Hurtbox] = [] # every Hurtbox a Hit landed on, in order, read from the zombies
 
@@ -314,8 +316,6 @@ func test_a_ball_frozen_by_a_hitstop_flies_on_after_it() -> void:
 # activation's one Hit with its full Damage, fanned FAN_ANGLE apart around the Aim, never past a
 # full circle. Each ball is a ball as before: its own Pierce and its own list of Hurtboxes hit.
 
-const PROJECTILE_COUNT := preload("res://skills/modifiers/placeholder_projectile_count.tres")
-
 
 ## A Modifier made for a test: `amount` more Projectile count, and nothing else.
 func _more_balls(amount: float) -> Modifier:
@@ -363,11 +363,12 @@ func test_projectile_count_is_one_by_default() -> void:
 
 func test_each_count_throws_that_many_balls() -> void:
 	var fireball := _players_fireball()
-	fireball.try_activate(Vector3.RIGHT, [_more_balls(2.0)])
-	var balls := _balls()
-	assert_eq(balls.size(), 3)
-	for ball: Projectile in balls:
-		assert_same(ball.hit, (balls[0] as Projectile).hit, "the activation's one Hit")
+	for count: int in [2, 3, 5]:
+		_throw(fireball, count)
+		var balls := _balls()
+		assert_eq(balls.size(), count)
+		for ball: Projectile in balls:
+			assert_same(ball.hit, (balls[0] as Projectile).hit, "%d balls: the activation's one Hit" % count)
 
 
 func test_the_balls_fan_around_the_aim() -> void:
@@ -441,8 +442,8 @@ func test_each_ball_pierces_on_its_own() -> void:
 func test_the_count_support_carries_its_own_price() -> void:
 	var fireball := _players_fireball()
 	var player := fireball.character as Player
-	player.supports.append(PROJECTILE_COUNT)
-	assert_true(player.socket_support(fireball, 0, PROJECTILE_COUNT))
+	player.supports.append(COUNT_SUPPORT)
+	assert_true(player.socket_support(fireball, 0, COUNT_SUPPORT))
 	assert_eq(fireball.number(Fireball.PROJECTILE_COUNT, player.modifiers), 3.0)
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 12.0, 0.001, "20 × 0.6")
 	var zombies: Array[Enemy] = [_zombie_along(-15.0, 5.0), _zombie_along(0.0, 5.0), _zombie_along(15.0, 5.0)]
@@ -456,9 +457,9 @@ func test_the_count_support_carries_its_own_price() -> void:
 func test_the_count_support_stacks_with_the_same_character_modifier() -> void:
 	var fireball := _players_fireball()
 	var player := fireball.character as Player
-	player.supports.append(PROJECTILE_COUNT)
-	player.socket_support(fireball, 0, PROJECTILE_COUNT)
-	player.modifiers.append(PROJECTILE_COUNT)
+	player.supports.append(COUNT_SUPPORT)
+	player.socket_support(fireball, 0, COUNT_SUPPORT)
+	player.modifiers.append(COUNT_SUPPORT)
 	assert_eq(fireball.number(Fireball.PROJECTILE_COUNT, player.modifiers), 5.0, "1 + 2 + 2")
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 7.2, 0.001, "20 × 0.6 × 0.6")
 	fireball.try_activate(Vector3.RIGHT, player.modifiers)

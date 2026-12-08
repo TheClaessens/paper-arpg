@@ -247,7 +247,7 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"spell-cooldown: off (Spells have 50% reduced cooldown)",
 		"pierce: off (Projectiles pierce an Enemy)",
 		"spell-range: off (Placeholder: Spells have 100% more range)",
-		"projectile-count: off (Placeholder: projectiles +2, 40% less Damage)",
+		"projectile-count: off (Placeholder: +2 Projectile count, 40% less Damage)",
 		"Attack › Socket 1: empty",
 		"Attack › Socket 2: empty",
 		"Fireball › Socket 1: empty",
@@ -261,7 +261,7 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"spell-cooldown: on (Spells have 50% reduced cooldown)",
 		"pierce: on (Projectiles pierce an Enemy)",
 		"spell-range: off (Placeholder: Spells have 100% more range)",
-		"projectile-count: off (Placeholder: projectiles +2, 40% less Damage)",
+		"projectile-count: off (Placeholder: +2 Projectile count, 40% less Damage)",
 		"Attack › Socket 1: empty",
 		"Attack › Socket 2: empty",
 		"Attack › Spells have 50% reduced cooldown: missed, not Spell",
@@ -314,11 +314,11 @@ func test_support_and_socket_put_a_copy_in_a_socket_and_the_listing_shows_it() -
 	assert_eq(player.supports, [PIERCE] as Array[Modifier], "back in the collection")
 
 
-
 func test_the_projectile_count_support_goes_in_a_socket_by_its_console_name() -> void:
 	assert_eq(Console.execute("support projectile-count"), "support projectile-count")
 	assert_eq(Console.execute("socket fireball 1 projectile-count"), "socket Fireball 1 projectile-count")
-	assert_string_contains(Console.execute("modifier"), "Fireball › Socket 1: Placeholder: projectiles +2, 40% less Damage")
+	assert_string_contains(Console.execute("modifier"), "Fireball › Socket 1: Placeholder: +2 Projectile count, 40% less Damage")
+
 
 func test_socket_prints_the_tag_a_support_lacks() -> void:
 	Console.execute("support pierce")

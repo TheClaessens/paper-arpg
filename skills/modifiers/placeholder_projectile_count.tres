@@ -16,6 +16,6 @@ amount = -40.0
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: projectiles +2, 40% less Damage"
+title = "Placeholder: +2 Projectile count, 40% less Damage"
 filter = Array[StringName]([&"Projectile"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("two_more_balls"), SubResource("less_damage")])
