@@ -365,3 +365,34 @@ func test_inside_a_dungeon_branches_and_skill_levels_dont_change() -> void:
 	(page.get_node("%Raise") as Button).pressed.emit()
 	assert_eq([fireball.skill_level, player.points], [2, 1], "nor does the Skill level change")
 	assert_true((page.get_node("%Lock") as Label).is_visible_in_tree(), "and it says why")
+
+
+func test_socketing_or_unsocketing_clears_what_the_last_change_said() -> void:
+	player.points = 1
+	player.supports.append(PIERCE)
+	_open_page(0)
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Raise") as Button).pressed.emit()
+	_tile("Placeholder: wide swings").pressed.emit()
+	(page.get_node("%Lower") as Button).pressed.emit()
+	assert_eq(_said("Report"), "Cleared Placeholder: wide swings")
+	_tile("Socket 1: empty").pressed.emit()
+	_tile("Projectiles pierce an Enemy").pressed.emit()
+	assert_eq(_said("Report"), "", "socketing clears it")
+	(page.get_node("%Raise") as Button).pressed.emit()
+	(page.get_node("%Raise") as Button).pressed.emit() # refused: says why
+	assert_ne(_said("Report"), "")
+	_tile("Socket 1: Projectiles pierce an Enemy").pressed.emit()
+	_tile("Empty").pressed.emit()
+	assert_eq(_said("Report"), "", "and so does unsocketing")
+
+
+func test_a_refused_raise_says_why() -> void:
+	_open_page(0) # the Attack: its Fork opens at Skill level 1
+	player.points = 1
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq(_said("Report"), "Attack is at its highest Skill level, 1")
+	player.points = 0
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq(_said("Report"), "No points left: grant some with `points <n>`")

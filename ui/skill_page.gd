@@ -171,6 +171,7 @@ func _choose_socket(index: int) -> void:
 func _choose(support: Modifier) -> void:
 	var done := player.socket_support(_skill, _socket, support) if support else player.unsocket_support(_skill, _socket)
 	if done:
+		_report.text = "" # what the last change took out may be back in a Socket now
 		back()
 
 
@@ -184,9 +185,9 @@ func _choose_branch(fork: int, branch: Branch) -> void:
 	(tiles.get_child(_skill.forks[fork].branches.find(branch)) as Control).grab_focus(_by_pointer)
 
 
+## Raises the Skill level with a point, or says why it can't (see Player.why_not_raised()).
 func _raise() -> void:
-	player.raise_skill_level(_skill)
-	_report.text = ""
+	_report.text = "" if player.raise_skill_level(_skill) else player.why_not_raised(_skill)
 	_refresh()
 
 

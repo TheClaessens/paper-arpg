@@ -64,11 +64,11 @@ layout_mode = 2
 [node name="ForkColumn" type="VBoxContainer" parent="Items/Columns"]
 layout_mode = 2
 
-[node name="Level" type="HBoxContainer" parent="Items/Columns/ForkColumn"]
+[node name="SkillLevelRow" type="HBoxContainer" parent="Items/Columns/ForkColumn"]
 layout_mode = 2
 alignment = 1
 
-[node name="Lower" type="Button" parent="Items/Columns/ForkColumn/Level"]
+[node name="Lower" type="Button" parent="Items/Columns/ForkColumn/SkillLevelRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
@@ -76,13 +76,13 @@ tooltip_text = "Lower the Skill level, getting its point back"
 theme_type_variation = &"SystemButton"
 text = "-"
 
-[node name="SkillLevel" type="Label" parent="Items/Columns/ForkColumn/Level"]
+[node name="SkillLevel" type="Label" parent="Items/Columns/ForkColumn/SkillLevelRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 horizontal_alignment = 1
 
-[node name="Raise" type="Button" parent="Items/Columns/ForkColumn/Level"]
+[node name="Raise" type="Button" parent="Items/Columns/ForkColumn/SkillLevelRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2

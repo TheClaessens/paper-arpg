@@ -70,6 +70,8 @@ func test_a_closed_fork_refuses_a_branch() -> void:
 
 
 func test_raising_a_skill_level_spends_a_point() -> void:
+	for slot in SkillBar.SLOTS:
+		assert_ne(player.skill_bar.skill_in(slot), fireball, "Fireball starts in no Skill slot")
 	assert_false(player.raise_skill_level(fireball), "no point to spend")
 	assert_eq(fireball.skill_level, 1)
 	player.points = 1

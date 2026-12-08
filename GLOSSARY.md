@@ -117,7 +117,7 @@ The Supports the player owns that sit in no Socket, one entry per copy. Socketin
 _Avoid_: Inventory, stash, bag
 
 **Fork**:
-One of a Skill's choice points. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon.
+One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon.
 _Avoid_: Node, talent, choice point. A projectile that splits is not a fork.
 
 **Branch**:

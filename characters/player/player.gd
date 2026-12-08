@@ -281,7 +281,8 @@ func unsocket_support(skill: Skill, index: int) -> bool:
 
 ## Spends a point to raise `skill`'s Skill level by one, on any of its Skills, slotted or not.
 ## Whether it was raised: not while can_customise is false, nor without a point, nor at the Skill's
-## highest Skill level (see Skill.highest_skill_level()), so no point buys a level that opens nothing.
+## highest Skill level (see Skill.highest_skill_level()), so no point buys a Skill level that opens
+## nothing (see why_not_raised()).
 func raise_skill_level(skill: Skill) -> bool:
 	if not can_customise or points < 1 or skill.skill_level >= skill.highest_skill_level():
 		return false
@@ -456,13 +457,21 @@ func _cmd_raise(args: PackedStringArray) -> String:
 	var skill := _skill_named(args[0])
 	if skill == null:
 		return _unknown_skill(args[0])
+	if not raise_skill_level(skill):
+		return why_not_raised(skill)
+	return "%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points]
+
+
+## Why raise_skill_level() refuses `skill` now, as the Console and the Skill page say it, or empty
+## when it wouldn't.
+func why_not_raised(skill: Skill) -> String:
 	if not can_customise:
 		return LOCKED
 	if skill.skill_level >= skill.highest_skill_level():
 		return "%s is at its highest Skill level, %d" % [skill.title, skill.skill_level]
-	if not raise_skill_level(skill):
+	if points < 1:
 		return "No points left: grant some with `points <n>`"
-	return "%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points]
+	return ""
 
 
 func _cmd_lower(args: PackedStringArray) -> String:
