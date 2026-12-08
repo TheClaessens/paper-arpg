@@ -22,7 +22,7 @@ The page fills the space under the pause menu's header strip, inside the safe-ar
 
 | Place | What it holds |
 |---|---|
-| Left column, 200 wide | `<` "Skills" `>` (Previous and Next, LB and RB), then one button per Skill the player has, the shown one marked as chosen. |
+| Left column, 216 wide (`<`, "Skills" and `>` side by side) | `<` "Skills" `>` (Previous and Next, LB and RB), then one button per Skill the player has, the shown one marked as chosen. |
 | Top of the right part | The Skill's name; on the right, "Skill level 2. Points left: 2" over the Character level line, then `-` and `+`. |
 | Middle column | "Sockets" and the Sockets, two to a row; under them each Fork: its heading ("Fork 1", or "Fork 1: closed until Skill level 2") and its Branches, two to a row. |
 | Right column | "Collection" while no Socket is chosen; with one chosen, its title ("Socket 2") and the list for it, two to a row: Empty, the Supports that fit, those that don't (faded), then copies on other Skills (faded). It scrolls when the list is longer than the column, inset 6 so a focused tile's ring isn't cut off. |
@@ -38,9 +38,9 @@ A theme of the page's own, `ui/theme/clean.tres`, set on the page's root. Every 
 |---|---|---|
 | Panel | `#1B1D22`, corner radius 2, 16 padding | The page |
 | Tile | `#2A2D34`; hover `#33363E`; pressed `#24272D`; corner radius 2 | Every tile and button on the page |
-| Text | `#E8E9EC` | The Skill's name, tiles, buttons, the refusal line |
+| Text | `#E8E9EC` | The Skill's name, tiles, buttons, the refusal line (the Empty tile's word is Muted: it is no item) |
 | Muted | `#9A9EA8` | Section headings, the Character level line, the focus reading |
-| Accent | `#FFB224` (the game's amber, already "selected") | A 3-unit border inside what is chosen (the shown Skill, the Branch chosen in its Fork, the Support in the listed Socket); a 3-unit ring just outside what has focus (2 to 5 units out). Nothing else. |
+| Accent | `#FFB224` (the game's amber, already "selected") | A 3-unit border inside what is chosen (the shown Skill, the listed Socket, the Branch chosen in its Fork, the Support in the listed Socket); a 3-unit ring just outside what has focus (2 to 5 units out). Nothing else. |
 | Faded | the tile at 40% (`SkillPage.DIM`, unchanged) | What can't be chosen |
 
 | Size | Value |
@@ -48,8 +48,8 @@ A theme of the page's own, `ui/theme/clean.tres`, set on the page's root. Every 
 | Skill's name | 40 (title), SemiBold |
 | Buttons, Skill buttons, refusal line, Skill level | 22 |
 | Tiles, headings, Character level line, focus reading | 18 |
-| Touch targets | every tile and button at least 72 tall (44 pt), as the design system asks |
-| Spacing | 8 between tiles, 8 under a heading, 16 between groups, 24 between columns |
+| Touch targets | every tile and button at least 72 tall (44 pt), as the design system asks; the Skill buttons read it from the clean Theme's `Clean` `touch_target` |
+| Spacing | 8 between tiles, 8 under a heading and between Forks, 16 between groups, 24 between columns |
 
 No borders but the accent, no shadows, no textures, no hexagons, no new icons: the Skill buttons show each Skill's existing icon. The font stays Fredoka, the game's one family.
 

@@ -421,7 +421,7 @@ func test_the_skill_list_shows_every_skill_marks_the_shown_one_and_a_tap_shows_i
 	assert_eq(_focused(), _tile("Socket 1: empty"), "focus on its first Socket, as Next leaves it")
 
 
-func test_it_shows_the_character_level_line_as_the_pause_menu_does() -> void:
+func test_it_shows_the_character_level_line() -> void:
 	player.points = 2
 	_open_page(0)
 	assert_eq(_said("CharacterLevel"), "Character level 1 · Experience 0 / 5 · Points 2")

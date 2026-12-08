@@ -175,6 +175,7 @@ CaptionOnDark/base_type = &"Label"
 CaptionOnDark/colors/font_color = Color(0.6039, 0.6196, 0.6588, 1)
 CaptionOnDark/font_sizes/font_size = 18
 ChosenButton/base_type = &"Button"
+Clean/constants/touch_target = 72
 ChosenButton/styles/hover = SubResource("chosen_tile_hover")
 ChosenButton/styles/hover_pressed = SubResource("chosen_tile")
 ChosenButton/styles/normal = SubResource("chosen_tile")

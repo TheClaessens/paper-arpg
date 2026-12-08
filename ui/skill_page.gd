@@ -144,7 +144,7 @@ func _list_skills() -> void:
 		button.text = skill.title
 		button.icon = skill.icon
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size.y = get_theme_constant(&"touch_target", &"Paper")
+		button.custom_minimum_size.y = get_theme_constant(&"touch_target", &"Clean")
 		button.theme_type_variation = &"ChosenButton" if skill == _skill else &""
 		button.pressed.connect(show_skill.bind(skill))
 		_skills.add_child(button)

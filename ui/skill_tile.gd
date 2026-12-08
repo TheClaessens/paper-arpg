@@ -43,16 +43,16 @@ func show_skill(skill: Skill, is_current: bool) -> void:
 	queue_redraw()
 
 
-## Shows `support` by its title alone, on a new tile, as the Skill page does; `is_current` gives it
-## the check badge.
+## Shows `support` by its title alone, on a new tile, as the Skill page does; `is_current` marks it
+## as the Support in the listed Socket.
 func show_support(support: Modifier, is_current: bool) -> void:
 	current = is_current
 	_name.text = support.title
 	queue_redraw()
 
 
-## Shows `branch` by its title alone, on a new tile, as the Skill page does; `is_current` gives it
-## the check badge: the Branch chosen in its Fork.
+## Shows `branch` by its title alone, on a new tile, as the Skill page does; `is_current` marks it
+## as the Branch chosen in its Fork.
 func show_branch(branch: Branch, is_current: bool) -> void:
 	current = is_current
 	_name.text = branch.title
