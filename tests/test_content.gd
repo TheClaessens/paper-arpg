@@ -95,6 +95,13 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	_assert_says(problems, "replaces Fire with nothing")
 	_assert_says(problems, "the into 'Elemental' is implied by another tag")
 	_assert_says(problems, "has an into (Fire) without replacing")
+	var never_lasts := Modifier.new()
+	never_lasts.after_activation = Modifier.new()
+	never_lasts.after_kill = Modifier.new()
+	var gives_problems := _modifier_problems(never_lasts, [])
+	assert_eq(gives_problems.size(), 2, str(gives_problems))
+	_assert_says(gives_problems, "its after_activation lasts 0.0 s")
+	_assert_says(gives_problems, "its after_kill lasts 0.0 s")
 	# A Spell filter halving Cooldown, adding Melee and replacing Fire with Pierce.
 	var fine := Modifier.new()
 	fine.filter = [SkillTag.SPELL]
@@ -106,6 +113,8 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 		_tag_change(TagChange.Kind.ADD, SkillTag.MELEE),
 		_tag_change(TagChange.Kind.REPLACE, SkillTag.FIRE, SkillTag.PIERCE),
 	]
+	fine.after_kill = Modifier.new()
+	fine.after_kill.lasts = 2.0
 	assert_eq(_modifier_problems(fine, [Skill.COOLDOWN]), [] as Array[String])
 
 
@@ -195,7 +204,8 @@ func _branch_modifiers(skill: Skill) -> Array[Modifier]:
 	return found
 
 
-## Each problem with `modifier`, where `numbers` holds every number some Skill has (rules 1, 4).
+## Each problem with `modifier`, where `numbers` holds every number some Skill has (rules 1, 4),
+## and a Timed Modifier it gives that doesn't last above 0 s.
 func _modifier_problems(modifier: Modifier, numbers: Array[StringName]) -> Array[String]:
 	var problems: Array[String] = []
 	for tag in modifier.filter:
@@ -221,6 +231,10 @@ func _modifier_problems(modifier: Modifier, numbers: Array[StringName]) -> Array
 				problems.append("replaces %s; the into '%s' %s" % [change.tag, change.into, into_problem])
 		elif not change.into.is_empty():
 			problems.append("has an into (%s) without replacing" % change.into)
+	var gives: Dictionary[String, Modifier] = {"after_activation": modifier.after_activation, "after_kill": modifier.after_kill}
+	for source in gives:
+		if gives[source] and gives[source].lasts <= 0.0:
+			problems.append("its %s lasts %s s, it needs above 0" % [source, gives[source].lasts])
 	return problems
 
 

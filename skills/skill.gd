@@ -144,7 +144,8 @@ func numbers() -> Dictionary[StringName, float]:
 ## Snapshot's, never shorter than SHORTEST_COOLDOWN), then does what the Skill does. Whether it
 ## activated. A Skill still cooling down doesn't, nor does one whose Health cost is not below the
 ## Character's Health, so a cost never kills, nor one aimed with no direction on the ground, which
-## also prints an error. A Skill without a Character fails an assertion.
+## also prints an error. A Skill without a Character fails an assertion. Once it has activated, its
+## Character is given the after_activation of each Modifier that applied (see Character.give()).
 func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
 	if not is_ready():
@@ -160,6 +161,9 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 		character.health.damage(cost) # plain Health loss, not a Hit: nothing staggers or bursts
 	start_cooldown(made.number(COOLDOWN))
 	_activate(made, aim)
+	for modifier in made.applied:
+		if modifier.after_activation:
+			character.give(modifier.after_activation)
 	return true
 
 
@@ -194,7 +198,7 @@ func _branch_modifiers() -> Array[Modifier]:
 
 
 ## The Synergy of each chosen Branch that has one, in Fork order. The Character adds them to its
-## Modifiers while the Skill is slotted (see Player.modifiers_with_synergies()).
+## Modifiers while the Skill is slotted (see Player.activation_modifiers()).
 func synergies() -> Array[Modifier]:
 	var found: Array[Modifier] = []
 	for branch in chosen:

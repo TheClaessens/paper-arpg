@@ -105,8 +105,12 @@ Where a movement Skill puts its Character: the end of its line, its Range away a
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
-A change that a game system, such as gear, a Support or a Branch, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Branch's own Modifier changes only its own Skill.
+A change that a game system, such as gear, a Support or a Branch, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Branch's own Modifier changes only its own Skill. A Modifier can also be given to a Character for a while, as a Timed Modifier.
 _Avoid_: Mod, affix, stat
+
+**Timed Modifier**:
+A Modifier a Character is given for a while, such as after one of its Skills activates or after its Hit kills a Character. Every activation of the Character's Skills made meanwhile is made with it, by its filter, and once its time is up it is gone. How long it lasts is its own, not a number Modifiers change; given again while it lasts, its time starts over. Its time stops while the game does, and death ends it. A Skill already in flight keeps its Snapshot, so it never counts there.
+_Avoid_: Buff, aura, effect, status
 
 **Socket**:
 A place on a Skill that holds one Support or is empty. How many Sockets a Skill has is the Skill's own.

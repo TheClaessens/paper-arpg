@@ -30,6 +30,7 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 	"burst-at-end": preload("res://skills/modifiers/placeholder_burst_at_end.tres"),
 	"burst-on-kill": preload("res://skills/modifiers/placeholder_burst_on_kill.tres"),
 	"health-cost": preload("res://skills/modifiers/placeholder_health_cost.tres"),
+	"after-kill": preload("res://skills/modifiers/placeholder_after_kill.tres"),
 }
 ## What the Console says when a change to a Skill is refused inside a Dungeon.
 const LOCKED := "Changes wait until you are outside a Dungeon"
@@ -79,7 +80,7 @@ func _enter_tree() -> void:
 	Console.register(&"damage", _cmd_damage, "damage <amount>: take Damage off the player's Health.")
 	Console.register(&"heal", _cmd_heal, "heal <amount>: heal the player's Health.")
 	Console.register(&"immortal", _cmd_immortal, "immortal: toggle keeping the player's Health at 1 or above.")
-	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them, each Skill's Sockets, and why each applies to each Skill.")
+	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them, its Timed Modifiers, each Skill's Sockets, and why each applies to each Skill.")
 	Console.register(&"support", _cmd_support, "support <name>: add a copy of a proof Modifier to the player's collection of Supports.")
 	Console.register(&"socket", _cmd_socket, "socket <skill> <1-n> <name|empty>: put a Support from the collection in a Skill's Socket, or empty it.")
 	Console.register(&"points", _cmd_points, "points <n>: grant points to buy Skill levels with (a stand-in for Character levels).")
@@ -121,13 +122,15 @@ func _physics_process(delta: float) -> void:
 func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	var skill := skill_bar.skill_in(slot)
 	var aim := given_aim if given_aim.is_finite() else _aim_for(skill)
-	if not skill.try_activate(aim, modifiers_with_synergies()):
+	# One list for both: the activation may give a Timed Modifier, which its own Snapshot doesn't have.
+	var made_with := activation_modifiers()
+	if not skill.try_activate(aim, made_with):
 		return
 	facing = aim.normalized() # turn to what it was aimed at, for a moment
 	_face_aim_left = FACE_AIM_TIME
 	# A movement Skill shows its own pop-up instead. The tags are the activation's Snapshot's, after
 	# Modifiers: the same Modifiers make the same Snapshot.
-	if SkillTag.MOVEMENT not in skill.snapshot(modifiers_with_synergies()).tags:
+	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
 		_standee.squash(ACTIVATE_STRETCH)
 	skill_activated.emit(slot)
 
@@ -219,18 +222,21 @@ func _auto_aim(reach: float) -> Vector3:
 	return auto_aim(facing, reach, offsets)
 
 
-## `skill`'s Range as it stands now, with the player's Modifiers and Synergies: aiming isn't an
+## `skill`'s Range as it stands now, with the list its activations are made with: aiming isn't an
 ## activation, so it follows Modifiers that come and go.
 func _range_of(skill: Skill) -> float:
-	return skill.number(Skill.RANGE, modifiers_with_synergies())
+	return skill.number(Skill.RANGE, activation_modifiers())
 
 
-## The list every activation of its Skills is made with: its Modifiers, then the Synergies of each
-## Skill in its Skill bar, once for a Skill in several slots. Worked out when asked, so emptying a
-## slot takes a Synergy away from the next activation.
-func modifiers_with_synergies() -> Array[Modifier]:
+## The list every activation of its Skills is made with: its Modifiers, then its Timed Modifiers,
+## then the Synergies of each Skill in its Skill bar, once for a Skill in several slots. Worked out
+## when asked, so emptying a slot or a Timed Modifier wearing off takes it away from the next
+## activation.
+func activation_modifiers() -> Array[Modifier]:
 	var all: Array[Modifier] = []
 	all.append_array(modifiers)
+	for modifier in timed:
+		all.append(modifier)
 	var slotted: Array[Skill] = []
 	for slot in SkillBar.SLOTS:
 		var skill := skill_bar.skill_in(slot)
@@ -403,11 +409,13 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 		for name in PROOF_MODIFIERS:
 			var modifier := PROOF_MODIFIERS[name]
 			lines.append("%s: %s (%s)" % [name, "on" if modifier in modifiers else "off", modifier.title])
+		for modifier in timed:
+			lines.append("Timed: %s, %.1f s left" % [modifier.title, timed[modifier]])
 		for skill in skills: # what its Sockets hold, and why each Modifier applies to it or not
 			for index in skill.sockets:
 				var support := skill.socketed[index]
 				lines.append("%s › Socket %d: %s" % [skill.title, index + 1, support.title if support else "empty"])
-			for line in skill.snapshot(modifiers_with_synergies()).why:
+			for line in skill.snapshot(activation_modifiers()).why:
 				lines.append("%s › %s" % [skill.title, line])
 		return "\n".join(lines)
 	if args.size() != 2 or args[0] not in PROOF_MODIFIERS or args[1] not in ["on", "off"]:

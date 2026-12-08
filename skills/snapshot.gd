@@ -25,19 +25,29 @@ var why: Array[String]:
 		return _why
 	set(_value):
 		assert(false, "A Snapshot never changes")
+## The Modifiers it was made with that applied, in list order: what an activation gives after it
+## activates or kills reads them (see Modifier.after_activation, Modifier.after_kill).
+var applied: Array[Modifier]:
+	get:
+		return _applied
+	set(_value):
+		assert(false, "A Snapshot never changes")
 
 var _tags: Array[StringName]
 var _numbers: Dictionary[StringName, float]
 var _why: Array[String]
+var _applied: Array[Modifier]
 
 
-func _init(snapshot_tags: Array[StringName], snapshot_numbers: Dictionary[StringName, float], snapshot_why: Array[String]) -> void:
+func _init(snapshot_tags: Array[StringName], snapshot_numbers: Dictionary[StringName, float], snapshot_why: Array[String], snapshot_applied: Array[Modifier] = []) -> void:
 	_tags = snapshot_tags
 	_numbers = snapshot_numbers
 	_why = snapshot_why
+	_applied = snapshot_applied
 	_tags.make_read_only()
 	_numbers.make_read_only()
 	_why.make_read_only()
+	_applied.make_read_only()
 
 
 ## The Snapshot of a Skill whose own tags are `own_tags` and own numbers `own_numbers`, with the
@@ -49,16 +59,18 @@ static func of(own_tags: Array[StringName], own_numbers: Dictionary[StringName, 
 	var tag_pass := TagPass.new(own_tags, modifiers)
 	var changes: Array[NumberChange] = []
 	var why: Array[String] = []
+	var applied: Array[Modifier] = []
 	for modifier in modifiers:
 		# ponytail: every Snapshot writes a why line per Modifier, even one made only to aim;
 		# write them only when read, if a profile on the phone points here.
 		why.append(tag_pass.explain(modifier))
 		if tag_pass.applies(modifier):
+			applied.append(modifier)
 			changes.append_array(modifier.number_changes)
 	var result: Dictionary[StringName, float] = {}
 	for name in own_numbers:
 		result[name] = _stack(own_numbers[name], name, changes)
-	return Snapshot.new(tag_pass.tags, result, why)
+	return Snapshot.new(tag_pass.tags, result, why, applied)
 
 
 ## The number called `name`, `value` at first, with each of `changes` to it: flat additions
