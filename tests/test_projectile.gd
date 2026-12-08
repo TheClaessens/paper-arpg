@@ -308,3 +308,158 @@ func test_a_ball_frozen_by_a_hitstop_flies_on_after_it() -> void:
 	Engine.time_scale = 1.0
 	await wait_physics_frames(30)
 	assert_eq(hits, [zombie], "it flew on and hit the zombie")
+
+
+# Projectile count (see GLOSSARY.md): one activation throws that many balls, each carrying the
+# activation's one Hit with its full Damage, fanned FAN_ANGLE apart around the Aim, never past a
+# full circle. Each ball is a ball as before: its own Pierce and its own list of Hurtboxes hit.
+
+const PROJECTILE_COUNT := preload("res://skills/modifiers/placeholder_projectile_count.tres")
+
+
+## A Modifier made for a test: `amount` more Projectile count, and nothing else.
+func _more_balls(amount: float) -> Modifier:
+	var change := NumberChange.new()
+	change.number = Fireball.PROJECTILE_COUNT
+	change.amount = amount
+	var modifier := Modifier.new()
+	modifier.number_changes = [change]
+	return modifier
+
+
+## Throws `count` balls along +X from the player's `fireball` at the origin, first freeing the
+## balls already thrown and running its Cooldown out, so one test can throw again.
+func _throw(fireball: Fireball, count: int) -> void:
+	for ball in _balls():
+		ball.free()
+	fireball.cool_down(100.0)
+	fireball.try_activate(Vector3.RIGHT, [_more_balls(count - 1)])
+
+
+## Each ball's direction as its angle from +X about the up axis, in degrees, smallest first. Read
+## the moment it is thrown from the origin: it starts LAUNCH_OFFSET out along its direction.
+func _ball_angles() -> Array[float]:
+	var angles: Array[float] = []
+	for ball: Projectile in _balls():
+		var out := Vector3(ball.global_position.x, 0.0, ball.global_position.z)
+		angles.append(rad_to_deg(Vector3.RIGHT.signed_angle_to(out, Vector3.UP)))
+	angles.sort()
+	return angles
+
+
+## A zombie `distance` from the origin, `degrees` from +X about the up axis: where the ball
+## thrown that way meets it.
+func _zombie_along(degrees: float, distance: float) -> Enemy:
+	var zombie: Enemy = _zombie_at(0.0).get_parent()
+	zombie.global_position = Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(degrees)) * distance
+	return zombie
+
+
+func test_projectile_count_is_one_by_default() -> void:
+	var fireball := _players_fireball()
+	fireball.try_activate(Vector3.RIGHT, [])
+	assert_eq(_balls().size(), 1)
+
+
+func test_each_count_throws_that_many_balls() -> void:
+	var fireball := _players_fireball()
+	fireball.try_activate(Vector3.RIGHT, [_more_balls(2.0)])
+	var balls := _balls()
+	assert_eq(balls.size(), 3)
+	for ball: Projectile in balls:
+		assert_same(ball.hit, (balls[0] as Projectile).hit, "the activation's one Hit")
+
+
+func test_the_balls_fan_around_the_aim() -> void:
+	var fireball := _players_fireball()
+	_throw(fireball, 3)
+	var angles := _ball_angles()
+	assert_eq(angles.size(), 3)
+	var expected: Array[float] = [-15.0, 0.0, 15.0]
+	for i in 3:
+		assert_almost_eq(angles[i], expected[i], 0.01, "one along the Aim, the others 15° either side")
+	_throw(fireball, 2)
+	angles = _ball_angles()
+	assert_eq(angles.size(), 2)
+	assert_almost_eq(angles[0], -7.5, 0.01, "none along the Aim: it lies between the two")
+	assert_almost_eq(angles[1], 7.5, 0.01)
+
+
+func test_the_fan_never_passes_a_full_circle() -> void:
+	var fireball := _players_fireball()
+	var apart: Dictionary[int, float] = {24: 15.0, 30: 12.0} # balls: degrees between neighbours
+	for count in apart:
+		_throw(fireball, count)
+		var angles := _ball_angles()
+		assert_eq(angles.size(), count)
+		for i in range(1, count):
+			assert_almost_eq(angles[i] - angles[i - 1], apart[count], 0.01, "%d balls: neighbours %s° apart" % [count, apart[count]])
+		# Round the back, from the last to the first: the same gap, so no two share a direction.
+		assert_almost_eq(angles[0] + 360.0 - angles[-1], apart[count], 0.01, "%d balls: and round the back" % count)
+
+
+func test_each_ball_lands_the_full_hit() -> void:
+	var fireball := _players_fireball()
+	var zombies: Array[Enemy] = [_zombie_along(-15.0, 5.0), _zombie_along(0.0, 5.0), _zombie_along(15.0, 5.0)]
+	await wait_physics_frames(2)
+	fireball.try_activate(Vector3.RIGHT, [_more_balls(2.0)])
+	await wait_physics_frames(40)
+	for zombie in zombies:
+		assert_eq(zombie.health.current, 30.0, "50 less Fireball's full Damage of 20")
+
+
+func test_several_balls_can_land_on_one_enemy() -> void:
+	var fireball := _players_fireball()
+	var zombie: Enemy = _zombie_at(1.2).get_parent() # all three balls touch it, the side ones 0.3 off their middle
+	zombie.health.max_health = 100.0 # so the third landing isn't on a dead zombie
+	zombie.health.restore()
+	await wait_physics_frames(2)
+	fireball.try_activate(Vector3.RIGHT, [_more_balls(2.0)])
+	await wait_physics_frames(20)
+	assert_eq(hits.size(), 3, "each ball lands on it")
+	assert_eq(zombie.health.current, 40.0, "60 Damage")
+
+
+func test_each_ball_pierces_on_its_own() -> void:
+	var fireball := _players_fireball()
+	var hit_zombies: Array[Hurtbox] = []
+	var missed: Array[Hurtbox] = []
+	for degrees: float in [-7.5, 7.5]:
+		hit_zombies.append(_zombie_along(degrees, 3.0).hurtbox)
+		hit_zombies.append(_zombie_along(degrees, 6.0).hurtbox)
+		missed.append(_zombie_along(degrees, 9.0).hurtbox)
+	await wait_physics_frames(2)
+	fireball.try_activate(Vector3.RIGHT, [load("res://skills/modifiers/pierce.tres"), _more_balls(1.0)])
+	await wait_physics_frames(50)
+	assert_eq(hits.size(), 4, "each ball passes its first and stops at its second")
+	for hurtbox in hit_zombies:
+		assert_has(hits, hurtbox)
+	for hurtbox in missed:
+		assert_does_not_have(hits, hurtbox, "neither ball reaches its third")
+
+
+func test_the_count_support_carries_its_own_price() -> void:
+	var fireball := _players_fireball()
+	var player := fireball.character as Player
+	player.supports.append(PROJECTILE_COUNT)
+	assert_true(player.socket_support(fireball, 0, PROJECTILE_COUNT))
+	assert_eq(fireball.number(Fireball.PROJECTILE_COUNT, player.modifiers), 3.0)
+	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 12.0, 0.001, "20 × 0.6")
+	var zombies: Array[Enemy] = [_zombie_along(-15.0, 5.0), _zombie_along(0.0, 5.0), _zombie_along(15.0, 5.0)]
+	await wait_physics_frames(2)
+	fireball.try_activate(Vector3.RIGHT, player.modifiers)
+	await wait_physics_frames(40)
+	for zombie in zombies:
+		assert_almost_eq(zombie.health.current, 38.0, 0.001, "50 less 12")
+
+
+func test_the_count_support_stacks_with_the_same_character_modifier() -> void:
+	var fireball := _players_fireball()
+	var player := fireball.character as Player
+	player.supports.append(PROJECTILE_COUNT)
+	player.socket_support(fireball, 0, PROJECTILE_COUNT)
+	player.modifiers.append(PROJECTILE_COUNT)
+	assert_eq(fireball.number(Fireball.PROJECTILE_COUNT, player.modifiers), 5.0, "1 + 2 + 2")
+	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 7.2, 0.001, "20 × 0.6 × 0.6")
+	fireball.try_activate(Vector3.RIGHT, player.modifiers)
+	assert_eq(_balls().size(), 5)

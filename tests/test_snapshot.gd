@@ -287,3 +287,16 @@ func test_a_tag_changer_listed_twice_changes_the_tags_once_and_its_numbers_twice
 		"Fire spells are now Holy: applied, replaces Fire with Holy",
 		"Fire spells are now Holy: applied, replaces Fire with Holy",
 	] as Array[String])
+
+
+func test_a_count_is_rounded_down_never_below_its_least() -> void:
+	assert_eq(_count(3.0, 1), 3)
+	assert_eq(_count(2.9, 1), 2)
+	assert_eq(_count(1.5, 1), 1)
+	assert_eq(_count(0.0, 1), 1, "never below its least")
+	assert_eq(_count(0.9, 0), 0)
+
+
+## A Snapshot's number of `value` read as a count with `least`.
+func _count(value: float, least: int) -> int:
+	return Snapshot.new([], {&"Balls": value}, []).count(&"Balls", least)
