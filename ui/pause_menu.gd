@@ -3,13 +3,15 @@ extends Control
 ## Pausing, and changing the Skill bar (see GLOSSARY.md). The corner button (top left, inside the
 ## safe-area margin), Esc or Start pauses the game and shows the pause menu. Its "Skill bar" item opens
 ## the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile there puts
-## that Skill in the slot, or empties it. The corner button then reads Back. Back, Esc, Start
-## and the controller's B step out one level: the drawer, then the view, then the menu. Under its
+## that Skill in the slot, or empties it. The drawer's "Skill page" item, or Y, opens the Skill
+## page (see SkillPage) on the slot's Skill, or on the player's first Skill from an empty slot. The
+## corner button then reads Back. Back, Esc, Start and the controller's B step out one level: the
+## page's list of Supports, the page, the drawer, then the view, then the menu. Under its
 ## buttons the menu shows the Level's Seed, which the game scene hands it (see show_seed()).
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
-enum View { PLAY, MENU, SKILL_BAR }
+enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE }
 
 const SkillTileScene := preload("res://ui/skill_tile.tscn")
 const PAUSE_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png")
@@ -20,6 +22,7 @@ const BACK_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/I
 
 var _view := View.PLAY
 var _drawer_slot := SkillBar.NONE # the slot the drawer is open for
+var _page_slot := SkillBar.NONE # the slot whose drawer opened the Skill page
 var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
 var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 
@@ -34,6 +37,7 @@ var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 @onready var _drawer: Control = %Drawer
 @onready var _drawer_title: Label = %DrawerTitle
 @onready var _tiles: GridContainer = %Tiles
+@onready var _page: SkillPage = %SkillPage
 
 
 func _ready() -> void:
@@ -44,6 +48,8 @@ func _ready() -> void:
 	_corner.pressed.connect(_on_corner_pressed)
 	_skill_bar_item.pressed.connect(_show.bind(View.SKILL_BAR))
 	(%Resume as Button).pressed.connect(close)
+	(%SkillPageItem as Button).pressed.connect(_open_page)
+	_page.player = player
 	hud.slot_chosen.connect(_on_slot_chosen)
 	get_viewport().size_changed.connect(_layout)
 	_corner.resized.connect(_layout) # Back is wider than Pause
@@ -80,9 +86,14 @@ func hide_seed() -> void:
 	_seed.hide()
 
 
-## Steps out one level: the drawer, then the Skill bar view, then the pause menu.
+## Steps out one level: the Skill page's list of Supports, the page (back to its drawer), the
+## drawer, then the Skill bar view, then the pause menu.
 func back() -> void:
-	if _drawer_slot != SkillBar.NONE:
+	if _view == View.SKILL_PAGE:
+		if not _page.back():
+			_show(View.SKILL_BAR)
+			_open_drawer(_page_slot)
+	elif _drawer_slot != SkillBar.NONE:
 		_close_drawer()
 	elif _view == View.SKILL_BAR:
 		_show(View.MENU)
@@ -121,13 +132,18 @@ func _show(view: View) -> void:
 	_close_drawer()
 	_dim.visible = view != View.PLAY
 	_menu.visible = view == View.MENU
-	_strip.visible = view == View.SKILL_BAR
+	_strip.visible = view == View.SKILL_BAR or view == View.SKILL_PAGE
+	_page.visible = view == View.SKILL_PAGE
+	_title.text = "Skill page" if view == View.SKILL_PAGE else "Skill bar"
+	if view == View.SKILL_PAGE:
+		_hint.text = "Choose a Socket to change its Support"
 	_corner.icon = PAUSE_ICON if view == View.PLAY else _back_icon
 	_corner.text = "" if view == View.PLAY else "Back"
 	_corner.tooltip_text = "Pause" if view == View.PLAY else "Back"
 	hud.set_editing(view == View.SKILL_BAR)
-	# Under the scrim behind the pause menu; over it in the Skill bar view, where its slots are chosen.
-	hud.z_index = -1 if view == View.MENU else 0
+	# Under the scrim behind the pause menu and the Skill page; over it in the Skill bar view, where
+	# its slots are chosen.
+	hud.z_index = -1 if view == View.MENU or view == View.SKILL_PAGE else 0
 	if view == View.MENU:
 		_skill_bar_item.grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR:
@@ -177,6 +193,15 @@ func _choose(skill: Skill) -> void:
 	hud.focus_slot(slot, _by_pointer)
 
 
+## Opens the Skill page from the drawer, on the Skill in the drawer's slot, or on the player's
+## first Skill from an empty slot.
+func _open_page() -> void:
+	_page_slot = _drawer_slot
+	var skill := player.skill_bar.skill_in(_page_slot)
+	_show(View.SKILL_PAGE)
+	_page.show_skill(skill if skill else player.skills[0])
+
+
 func _close_drawer() -> void:
 	if _drawer_slot != SkillBar.NONE and _view == View.SKILL_BAR:
 		hud.focus_slot(_drawer_slot, _by_pointer)
@@ -198,3 +223,4 @@ func _layout() -> void:
 	# The hint's text sits at its right edge, so a shorter hint after a longer one still ends there.
 	_hint.position = Vector2(inside.end.x - _hint.size.x, back.get_center().y - _hint.size.y / 2.0)
 	_drawer.position = Vector2(inside.position.x, _strip.offset_bottom + gap)
+	_page.position = _drawer.position

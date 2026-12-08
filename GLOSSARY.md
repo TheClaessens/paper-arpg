@@ -157,12 +157,16 @@ The screen, opened from the pause menu, where the player changes what is in each
 _Avoid_: Loadout screen, edit mode, Skill menu
 
 **Skill drawer**:
-The list of the player's Skills that opens when they choose a Skill slot to change, to pick what goes in it.
+The list of the player's Skills that opens when they choose a Skill slot to change, to pick what goes in it. It also opens the Skill page.
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead.
+One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead. The Skill page draws Sockets and Supports as the same tiles.
 _Avoid_: Skill card, Skill icon, cell
+
+**Skill page**:
+The screen for one of the player's Skills, opened from the Skill drawer, where the player puts Supports in its Sockets. Inside a Dungeon it opens to look only.
+_Avoid_: Skill screen, Skill tree, Skill menu
 
 **System button**:
 A button that runs the game rather than a Skill, such as Pause and Back. It looks quieter than a Skill slot, so the two are never mistaken.

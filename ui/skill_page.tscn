@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://bqv0a4x35rbr2"]
+
+[ext_resource type="Script" path="res://ui/skill_page.gd" id="1_script"]
+
+[sub_resource type="InputEventJoypadButton" id="lb"]
+button_index = 9
+pressed = true
+
+[sub_resource type="Shortcut" id="previous"]
+events = [SubResource("lb")]
+
+[sub_resource type="InputEventJoypadButton" id="rb"]
+button_index = 10
+pressed = true
+
+[sub_resource type="Shortcut" id="next"]
+events = [SubResource("rb")]
+
+[node name="SkillPage" type="PanelContainer"]
+visible = false
+script = ExtResource("1_script")
+
+[node name="Items" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Items"]
+layout_mode = 2
+
+[node name="Previous" type="Button" parent="Items/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+tooltip_text = "Previous Skill (LB)"
+theme_type_variation = &"SystemButton"
+shortcut = SubResource("previous")
+text = "<"
+
+[node name="SkillName" type="Label" parent="Items/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+horizontal_alignment = 1
+
+[node name="Next" type="Button" parent="Items/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+tooltip_text = "Next Skill (RB)"
+theme_type_variation = &"SystemButton"
+shortcut = SubResource("next")
+text = ">"
+
+[node name="Lock" type="Label" parent="Items"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+horizontal_alignment = 1
+
+[node name="Sockets" type="GridContainer" parent="Items"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 6
+
+[node name="ListTitle" type="Label" parent="Items"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+horizontal_alignment = 1
+
+[node name="Supports" type="GridContainer" parent="Items"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 6
+
+[node name="Detail" type="Label" parent="Items"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+horizontal_alignment = 1
