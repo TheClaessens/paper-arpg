@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill page, clean look</title>
+<style>
+/* Sizes are the game's viewport units: the base viewport is 1152 x 648. Each frame is drawn at half size. */
+:root {
+  --bg: #121317; --panel: #1b1d22; --tile: #2a2d34; --tile-hover: #33363e; --line: #24262c;
+  --text: #e8e9ec; --muted: #9a9ea8; --accent: #ffb224;
+  --strip: #2a2940;
+}
+body { margin: 0; padding: 16px; background: #0b0b0d; color: #ddd; font: 15px/1.4 system-ui, sans-serif; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 28px 0 8px; font-weight: 600; }
+p.note { margin: 4px 0 0; color: #aaa; max-width: 720px; }
+.frame { width: 576px; height: 324px; position: relative; background: #3a3846; overflow: hidden; font-family: "Fredoka", system-ui, sans-serif; }
+.frame.iphone { width: 704px; }
+.scale { position: absolute; left: 0; top: 0; width: 1152px; height: 648px; transform: scale(.5); transform-origin: 0 0; }
+.iphone .scale { width: 1408px; }
+/* The pause menu's header strip, unchanged by this step (still the old look). */
+.strip { position: absolute; left: 0; right: 0; top: 0; height: 120px; background: var(--strip); border-bottom: 4px solid #fff; }
+.strip .back { position: absolute; left: 24px; top: 24px; width: 120px; height: 72px; background: #585b7c; border: 4px solid #fff; border-radius: 10px; box-sizing: border-box; color: #fff; font-size: 22px; display: grid; place-items: center; }
+.strip .title { position: absolute; left: 160px; top: 38px; font-size: 40px; color: #f2e6c9; font-weight: 600; }
+.strip .hint { position: absolute; right: 24px; top: 50px; font-size: 18px; color: #f2e6c9; }
+.iphone .strip .back { left: 119px; } .iphone .strip .title { left: 255px; } .iphone .strip .hint { right: 119px; }
+/* The Skill page: fills the space under the strip, inside the safe-area margin. */
+.page { position: absolute; left: 24px; right: 24px; top: 136px; bottom: 24px; background: var(--panel); border-radius: 2px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; color: var(--text); }
+.iphone .page { left: 119px; right: 119px; }
+.body { flex: 1; display: flex; gap: 24px; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.skills { width: 200px; flex: none; }
+.main { flex: 1; }
+.cap { font-size: 18px; color: var(--muted); height: 24px; line-height: 24px; }
+.step { display: flex; align-items: center; gap: 8px; }
+.step .cap { flex: 1; text-align: center; }
+.btn { height: 72px; min-width: 72px; background: var(--tile); border-radius: 2px; display: grid; place-items: center; font-size: 26px; box-sizing: border-box; }
+.skill { height: 72px; background: var(--tile); border-radius: 2px; display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 22px; box-sizing: border-box; }
+.skill i { width: 40px; height: 40px; background: #5a5e68; border-radius: 2px; flex: none; }
+.chosen { box-shadow: inset 0 0 0 3px var(--accent); }
+.focus { outline: 3px solid var(--accent); outline-offset: 5px; }
+.header { display: flex; align-items: center; gap: 8px; height: 72px; }
+.header .name { flex: 1; font-size: 40px; font-weight: 600; }
+.header .pts { text-align: right; margin-right: 8px; }
+.header .pts b { display: block; font-size: 22px; font-weight: 500; }
+.header .pts span { font-size: 18px; color: var(--muted); }
+.cols { flex: 1; display: flex; gap: 24px; min-height: 0; }
+.cols > .col { flex: 1; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { height: 72px; background: var(--tile); border-radius: 2px; display: grid; place-items: center; text-align: center; padding: 0 12px; font-size: 18px; box-sizing: border-box; line-height: 22px; }
+.tile.empty { color: var(--muted); }
+.dim { opacity: .4; }
+.status { height: 40px; flex: none; display: flex; align-items: center; gap: 24px; border-top: 2px solid var(--line); padding-top: 8px; font-size: 22px; }
+.status .detail { flex: 1; color: var(--muted); font-size: 18px; }
+.legend td { padding: 2px 12px 2px 0; vertical-align: top; }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 6px; border: 1px solid #555; }
+</style>
+</head>
+<body>
+<h1>Skill page: a clean look</h1>
+<p class="note">Design pass for <code>.scratch/skill-page-look/spec.md</code>. Each frame is the game's 1152 × 648 viewport (the iPhone one 1408 × 648 with its notch insets), drawn at half size. The header strip with Back is the pause menu's and keeps its old look in this step. Grey squares stand for the Skills' existing icons; nothing new is drawn.</p>
+
+<h2>1 · A Skill picked, its Fork open with a Branch chosen</h2>
+<div class="frame"><div class="scale">
+  <div class="strip"><div class="back">Back</div><div class="title">Skill page</div><div class="hint">Choose a Branch, or a Socket to change its Support</div></div>
+  <div class="page">
+    <div class="body">
+      <div class="col skills">
+        <div class="step"><div class="btn">&lt;</div><div class="cap">Skills</div><div class="btn">&gt;</div></div>
+        <div class="skill"><i></i>Attack</div>
+        <div class="skill chosen"><i></i>Fireball</div>
+        <div class="skill"><i></i>Teleport</div>
+      </div>
+      <div class="col main">
+        <div class="header"><div class="name">Fireball</div><div class="pts"><b>Skill level 2. Points left: 2</b><span>Character level 1 · Experience 0 / 5 · Points 2</span></div><div class="btn">-</div><div class="btn">+</div></div>
+        <div class="cols">
+          <div class="col">
+            <div class="cap">Sockets</div>
+            <div class="grid"><div class="tile focus">Projectiles pierce an Enemy</div><div class="tile empty">Empty</div></div>
+            <div class="cap" style="margin-top:8px">Fork 1</div>
+            <div class="grid"><div class="tile">Placeholder: wide swings</div><div class="tile chosen">Placeholder: the ball pierces</div><div class="tile">Placeholder: where a ball ends, Melee Skills swing…</div></div>
+          </div>
+          <div class="col"><div class="cap">Collection</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="status"><div class="detail">Socket 1: Projectiles pierce an Enemy</div></div>
+  </div>
+</div></div>
+
+<h2>2 · A Socket chosen: the Collection lists what fits first</h2>
+<div class="frame"><div class="scale">
+  <div class="strip"><div class="back">Back</div><div class="title">Skill page</div><div class="hint">Choose a Branch, or a Socket to change its Support</div></div>
+  <div class="page">
+    <div class="body">
+      <div class="col skills">
+        <div class="step"><div class="btn">&lt;</div><div class="cap">Skills</div><div class="btn">&gt;</div></div>
+        <div class="skill"><i></i>Attack</div>
+        <div class="skill chosen"><i></i>Fireball</div>
+        <div class="skill"><i></i>Teleport</div>
+      </div>
+      <div class="col main">
+        <div class="header"><div class="name">Fireball</div><div class="pts"><b>Skill level 2. Points left: 2</b><span>Character level 1 · Experience 0 / 5 · Points 2</span></div><div class="btn">-</div><div class="btn">+</div></div>
+        <div class="cols">
+          <div class="col">
+            <div class="cap">Sockets</div>
+            <div class="grid"><div class="tile">Projectiles pierce an Enemy</div><div class="tile empty chosen">Empty</div></div>
+            <div class="cap" style="margin-top:8px">Fork 1</div>
+            <div class="grid"><div class="tile">Placeholder: wide swings</div><div class="tile chosen">Placeholder: the ball pierces</div><div class="tile">Placeholder: where a ball ends, Melee Skills swing…</div></div>
+          </div>
+          <div class="col">
+            <div class="cap">Socket 2</div>
+            <div class="grid">
+              <div class="tile empty chosen focus">Empty</div><div class="tile">Projectiles pierce an Enemy</div>
+              <div class="tile">Placeholder: Spells have 100% more range</div><div class="tile">Placeholder: chain</div>
+              <div class="tile">Placeholder: more projectiles</div><div class="tile">Placeholder: health cost</div>
+              <div class="tile dim">Placeholder: Spells have 100% more range</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status"><div class="detail">Empty</div></div>
+  </div>
+</div></div>
+<p class="note">The faded tile is the copy on Teleport; its reason ("on Teleport") reads out on the bottom line when it has focus, as today. Supports whose tags don't fit fade the same way, with "not Projectile" as the reason. Titles longer than two lines end in "…"; the bottom line reads the whole title.</p>
+
+<h2>3 · Inside a Dungeon: the page opens to look only</h2>
+<div class="frame"><div class="scale">
+  <div class="strip"><div class="back">Back</div><div class="title">Skill page</div><div class="hint">Choose a Branch, or a Socket to change its Support</div></div>
+  <div class="page">
+    <div class="body">
+      <div class="col skills">
+        <div class="step"><div class="btn">&lt;</div><div class="cap">Skills</div><div class="btn">&gt;</div></div>
+        <div class="skill"><i></i>Attack</div>
+        <div class="skill chosen"><i></i>Fireball</div>
+        <div class="skill"><i></i>Teleport</div>
+      </div>
+      <div class="col main">
+        <div class="header"><div class="name">Fireball</div><div class="pts"><b>Skill level 2. Points left: 2</b><span>Character level 1 · Experience 0 / 5 · Points 2</span></div><div class="btn focus">+</div><div class="btn">-</div></div>
+        <div class="cols">
+          <div class="col">
+            <div class="cap">Sockets</div>
+            <div class="grid"><div class="tile">Projectiles pierce an Enemy</div><div class="tile empty">Empty</div></div>
+            <div class="cap" style="margin-top:8px">Fork 1</div>
+            <div class="grid"><div class="tile">Placeholder: wide swings</div><div class="tile chosen">Placeholder: the ball pierces</div><div class="tile">Placeholder: where a ball ends, Melee Skills swing…</div></div>
+          </div>
+          <div class="col"><div class="cap">Collection</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="status"><div class="detail">Raise the Skill level with a point</div><div>Changes wait until you are outside a Dungeon</div></div>
+  </div>
+</div></div>
+<p class="note">The one line at the bottom right says why a change is refused: the Dungeon lock, no points, the highest Skill level, or what a change took out. A refused Raise inside a Dungeon says the lock once, not twice.</p>
+
+<h2>4 · iPhone landscape (1408 × 648, notch insets on both sides)</h2>
+<div class="frame iphone"><div class="scale">
+  <div class="strip"><div class="back">Back</div><div class="title">Skill page</div><div class="hint">Choose a Branch, or a Socket to change its Support</div></div>
+  <div class="page">
+    <div class="body">
+      <div class="col skills">
+        <div class="step"><div class="btn">&lt;</div><div class="cap">Skills</div><div class="btn">&gt;</div></div>
+        <div class="skill"><i></i>Attack</div>
+        <div class="skill chosen"><i></i>Fireball</div>
+        <div class="skill"><i></i>Teleport</div>
+      </div>
+      <div class="col main">
+        <div class="header"><div class="name">Fireball</div><div class="pts"><b>Skill level 2. Points left: 2</b><span>Character level 1 · Experience 0 / 5 · Points 2</span></div><div class="btn">-</div><div class="btn">+</div></div>
+        <div class="cols">
+          <div class="col">
+            <div class="cap">Sockets</div>
+            <div class="grid"><div class="tile">Projectiles pierce an Enemy</div><div class="tile empty chosen">Empty</div></div>
+            <div class="cap" style="margin-top:8px">Fork 1</div>
+            <div class="grid"><div class="tile">Placeholder: wide swings</div><div class="tile chosen">Placeholder: the ball pierces</div><div class="tile">Placeholder: where a ball ends, Melee Skills swing…</div></div>
+          </div>
+          <div class="col">
+            <div class="cap">Socket 2</div>
+            <div class="grid">
+              <div class="tile empty chosen">Empty</div><div class="tile">Projectiles pierce an Enemy</div>
+              <div class="tile">Placeholder: Spells have 100% more range</div><div class="tile">Placeholder: chain</div>
+              <div class="tile dim">Placeholder: Spells have 100% more range</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status"><div class="detail">Socket 2: empty</div></div>
+  </div>
+</div></div>
+<p class="note">The page keeps the same places at every width: the safe area and the 24 margin shrink it from both sides, and the columns share what is left. On a 16:9 phone it is the 1152 frame above.</p>
+
+<h2>Style</h2>
+<table class="legend">
+<tr><td><span class="sw" style="background:#1b1d22"></span>Panel</td><td>#1B1D22, the page's one flat panel, corner radius 2</td></tr>
+<tr><td><span class="sw" style="background:#2a2d34"></span>Tile</td><td>#2A2D34 every tile and button; hover #33363E, pressed #24272D</td></tr>
+<tr><td><span class="sw" style="background:#e8e9ec"></span>Text</td><td>#E8E9EC titles, body; muted #9A9EA8 for section captions and the focus reading</td></tr>
+<tr><td><span class="sw" style="background:#ffb224"></span>Accent</td><td>#FFB224 (the game's amber, already "selected"): a 3 border inside what is chosen, a 3 ring 5 outside what has focus. Nothing else.</td></tr>
+</table>
+</body>
+</html>
