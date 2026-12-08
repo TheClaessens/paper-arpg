@@ -1,6 +1,6 @@
 # Skill behaviours: Projectile count, Chain and Burst
 
-Status: **all three steps settled** (edge cases 1 to 29; see "Settled edge cases"). The name of the Damaging tag stays a proposal for the developer.
+Status: **all three steps settled** (edge cases 1 to 29; see "Settled edge cases").
 
 This spec covers the first behaviour pieces for Forks and Sockets (`.scratch/skill-system/spec.md`), taken from `behaviour-catalogue.md` and `concept-c-hybrid.md` (rows 8 and 9): the cheapest ways for a Support or a Branch to change what a Skill **does**, not only its numbers. It covers the system only. Every Support and Branch named here is a **placeholder** that exists to prove a rule and to be easy to see in the sandbox; names, numbers and flavour are the developer's to write (README, the AI column). It is built in three steps, cheapest first, each on its own branch off `master`:
 
@@ -213,7 +213,7 @@ In `tests/test_projectile.gd` unless marked.
 
 - New number **`Burst radius`**: `const BURST_RADIUS := &"Burst radius"` on `Skill`, `@export var burst_radius := 2.0`, one more key in `Skill.numbers()` (`skills/skill.gd:131-132`), so every Skill has it and one Modifier widens every Burst. No file sets it: every Skill gets the default.
 - Four new **Skill tags**, declared in `skills/skill_tag.gd` and added to `ALL`: `Burst at end`, `Burst on kill`, `Burst on landing`, `Burst on departure`. Each is a behaviour, as Pierce is. No Skill's scene has one; only Modifiers add them.
-- New **Skill tag `Damaging`** (a proposed name; the developer's to choose, others `Hits`, `Striking`): the Skill's activation lands its Hit itself, not only through a Burst (settled 29). `Burst on kill`'s Support filters by it (settled 23). The Attack's and Fireball's scenes list it; Teleport never has it, and its burst Branches don't add it, so the kill-burst Support is greyed on Teleport's page with "Damaging" as the tag it lacks.
+- New **Skill tag `Damaging`**: the Skill's activation lands its Hit itself, not only through a Burst (settled 29). `Burst on kill`'s Support filters by it (settled 23). The Attack's and Fireball's scenes list it; Teleport never has it, and its burst Branches don't add it, so the kill-burst Support is greyed on Teleport's page with "Damaging" as the tag it lacks.
 - **`Hit` gains `mask`**: the layers of every Faction hostile to the Character that dealt it, filled by `Skill._hit()` from `hostile_mask()`, so a Burst knows what is hostile after its Skill and Character are gone. ADR 0004's consequence: "a new field on the Hit, filled where the Skill makes it". An optional fourth argument of `Hit.new()`, 0 when left out, so the tests that make a Hit for something else don't change. `Projectile.launch()` reads it instead of taking the same layers as an argument, so the hostile layers travel once.
 - **Teleport gains a Fork** in `teleport.tscn`, opening at Skill level 1, with two Branches whose own Modifiers live in a new `skills/teleport/branches/`.
 
@@ -242,7 +242,7 @@ In `tests/test_projectile.gd` unless marked.
 - Tests: new `tests/test_burst.gd`; `tests/test_hit.gd` (the mask); `tests/test_skill_tags.gd` (the Attack's and Fireball's tags gain Damaging); `tests/test_sockets.gd` (the burst Supports' fit); `tests/test_player.gd` (listing and usage strings; `branch teleport 1 1` at `:409` no longer refused); `tests/test_skill_page.gd:293` ("Teleport has no Forks"); `tests/test_forks.gd:88`'s message ("it has no Forks" becomes "its Fork opens at 1").
 - `docs/agents/godot-conventions.md`: the ring line.
 - `tools/play_check.sh`: a `burst` case.
-- `GLOSSARY.md`: Burst, Burst radius; Damaging (proposed name); Hit and Hit feedback changed.
+- `GLOSSARY.md`: Burst, Burst radius; Damaging; Hit and Hit feedback changed.
 
 ### Placeholders
 
@@ -369,7 +369,7 @@ _Avoid_: Radius (alone), area, AoE size, Range (Range is how far a Skill reaches
 
 The four Burst tags are placeholder names, each a line in the Burst entry; if the developer prefers, each gets an entry like Pierce's.
 
-**Damaging** (step 3, a proposed name; others `Hits`, `Striking`):
+**Damaging** (step 3):
 A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
 _Avoid_: Offensive, harmful, attack (the Attack is a Skill)
 
