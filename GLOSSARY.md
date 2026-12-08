@@ -121,7 +121,7 @@ A Modifier the player owns and puts in a Socket. It fits a Skill whose tags, wit
 _Avoid_: Gem, rune, augment, mod
 
 **Collection**:
-The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back.
+The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back, and picking up a Drop adds one.
 _Avoid_: Inventory, stash, bag
 
 **Fork**:
@@ -137,8 +137,16 @@ How far one of the player's Skills has grown, from 1 up to the Skill level its h
 _Avoid_: Level (alone: that is a place), rank, mastery
 
 **Character level**:
-How far the player's Character has grown. Each one will give points to buy Skill levels.
+How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one, and each Character level gained gives one point to buy Skill levels.
 _Avoid_: Level (alone), experience level, XP level
+
+**Experience**:
+What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
+_Avoid_: XP, exp, souls
+
+**Drop**:
+A Support lying on the ground where a Character the player killed stood. Walking over it puts a copy in the Collection, inside a Dungeon too. It stays with its Level: changing Levels or restarting one leaves it behind.
+_Avoid_: Loot, pickup, item (alone), reward
 
 **Synergy**:
 A Branch's Modifier that applies by its filter to every Skill of the Character, its own Skill included, while that Branch is chosen and its Skill sits in a Skill slot.
