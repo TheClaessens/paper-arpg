@@ -19,6 +19,7 @@ const DAMAGE := &"Damage"
 const KNOCKBACK := &"Knockback"
 const STAGGER := &"Stagger"
 const BURST_RADIUS := &"Burst radius"
+const HEALTH_COST := &"Health cost"
 
 ## The shortest a Cooldown runs, in seconds, however short Modifiers make it: a held Skill
 ## activates at most 10 times a second.
@@ -35,9 +36,9 @@ const SHORTEST_COOLDOWN := 0.1
 ## needs one (see SkillBar.set_skill()); a Skill only an Enemy has needs none.
 @export var aim_mode: AimMode
 ## The Skill's Cooldown: how long after an activation starts before it can be activated again,
-## from any slot. The only thing that limits how often it is activated, so every Skill needs one
-## above 0. Modifiers can change it: the Cooldown that runs is the activation's Snapshot's, never
-## shorter than SHORTEST_COOLDOWN.
+## from any slot. The one limit on how often it is activated that every Skill has (a Health cost
+## is another), so every Skill needs one above 0. Modifiers can change it: the Cooldown that runs
+## is the activation's Snapshot's, never shorter than SHORTEST_COOLDOWN.
 @export var cooldown := 0.0:
 	set(value):
 		cooldown = value
@@ -52,6 +53,9 @@ const SHORTEST_COOLDOWN := 0.1
 @export var stagger := 0.0
 ## How far its Burst reaches from its point (see Burst), in world units. Every Skill has it.
 @export var burst_radius := 2.0
+## How much Health one activation takes from its Character (its Health cost). An activation
+## whose Health cost is not below the Health left is refused (see try_activate()).
+@export var health_cost := 0.0
 ## How many Sockets it has (see GLOSSARY.md). None unless its scene sets some, so a Skill only an
 ## Enemy has takes no Supports.
 @export var sockets := 0:
@@ -132,14 +136,15 @@ func _get_configuration_warnings() -> PackedStringArray:
 ## The Skill's numbers by name, for Modifiers to change. A Skill with numbers of its own adds
 ## them to these.
 func numbers() -> Dictionary[StringName, float]:
-	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius}
+	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius, HEALTH_COST: health_cost}
 
 
 ## Activates the Skill aimed at `aim` with the Character's `modifiers`: makes the activation's
-## Snapshot, starts its Cooldown (the Snapshot's, never shorter than SHORTEST_COOLDOWN), then does
-## what the Skill does. Whether it activated. A Skill still cooling down doesn't, and nor does one
-## aimed with no direction on the ground, which also prints an error. A Skill without a Character
-## fails an assertion.
+## Snapshot, pays its Health cost from the Character's Health, starts its Cooldown (the
+## Snapshot's, never shorter than SHORTEST_COOLDOWN), then does what the Skill does. Whether it
+## activated. A Skill still cooling down doesn't, nor does one whose Health cost is not below the
+## Character's Health, so a cost never kills, nor one aimed with no direction on the ground, which
+## also prints an error. A Skill without a Character fails an assertion.
 func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
 	if not is_ready():
@@ -148,6 +153,11 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 		push_error("%s: an Aim needs a direction on the ground." % name)
 		return false
 	var made := snapshot(modifiers)
+	var cost := made.number(HEALTH_COST)
+	if cost > 0.0: # a Skill that costs nothing never reads its Character's Health
+		if character.health.current <= cost:
+			return false
+		character.health.damage(cost) # plain Health loss, not a Hit: nothing staggers or bursts
 	start_cooldown(made.number(COOLDOWN))
 	_activate(made, aim)
 	return true

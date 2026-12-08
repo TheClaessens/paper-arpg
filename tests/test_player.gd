@@ -251,6 +251,7 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"chain: off (Placeholder: +2 Chain)",
 		"burst-at-end: off (Placeholder: the ball bursts where it ends)",
 		"burst-on-kill: off (Placeholder: kills burst)",
+		"health-cost: off (Placeholder: Spells cost 10 Health, shortest Cooldown)",
 		"Attack › Socket 1: empty",
 		"Attack › Socket 2: empty",
 		"Fireball › Socket 1: empty",
@@ -268,6 +269,7 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"chain: off (Placeholder: +2 Chain)",
 		"burst-at-end: off (Placeholder: the ball bursts where it ends)",
 		"burst-on-kill: off (Placeholder: kills burst)",
+		"health-cost: off (Placeholder: Spells cost 10 Health, shortest Cooldown)",
 		"Attack › Socket 1: empty",
 		"Attack › Socket 2: empty",
 		"Attack › Spells have 50% reduced cooldown: missed, not Spell",
@@ -297,8 +299,8 @@ func test_modifier_switches_a_proof_modifier_on_and_off() -> void:
 
 
 func test_modifier_needs_a_known_name_and_on_or_off() -> void:
-	assert_eq(Console.execute("modifier bounce on"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill> on|off]")
-	assert_eq(Console.execute("modifier spell-cooldown maybe"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill> on|off]")
+	assert_eq(Console.execute("modifier bounce on"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost> on|off]")
+	assert_eq(Console.execute("modifier spell-cooldown maybe"), "Usage: modifier [<spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost> on|off]")
 	assert_eq(player.modifiers.size(), 0)
 
 
@@ -348,13 +350,13 @@ func test_socket_prints_the_tag_a_support_lacks() -> void:
 
 
 func test_socket_refuses_what_it_cant_do() -> void:
-	var usage := "Usage: socket <skill> <1-n> <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|empty>"
+	var usage := "Usage: socket <skill> <1-n> <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost|empty>"
 	assert_eq(Console.execute("socket fireball 1"), usage)
 	assert_eq(Console.execute("socket fireball 1 bounce"), usage)
 	assert_string_starts_with(Console.execute("socket hammer 1 pierce"), "Unknown Skill 'hammer'")
 	assert_eq(Console.execute("socket fireball 3 pierce"), "Fireball has 2 Sockets")
 	assert_eq(Console.execute("socket fireball 1 pierce"), "No pierce in the collection: add one with `support pierce`")
-	assert_eq(Console.execute("support bounce"), "Usage: support <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill>")
+	assert_eq(Console.execute("support bounce"), "Usage: support <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost>")
 
 
 func test_no_changes_inside_a_dungeon() -> void:
