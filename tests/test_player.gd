@@ -394,7 +394,7 @@ func test_no_branch_changes_inside_a_dungeon() -> void:
 
 
 func test_points_raise_and_lower_change_a_skill_level() -> void:
-	assert_eq(Console.execute("raise fireball"), "No points left: grant some with `points <n>`")
+	assert_eq(Console.execute("raise fireball"), "No points left: each Character level gives one, or grant some with `points <n>`")
 	assert_eq(Console.execute("points 1"), "Points: 1")
 	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 2. Points: 0")
 	assert_eq(Console.execute("points 1"), "Points: 1")

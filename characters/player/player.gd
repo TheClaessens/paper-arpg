@@ -51,8 +51,8 @@ var facing := Vector3.RIGHT
 ## The player's collection of Supports (see GLOSSARY.md): one entry per copy that sits in no
 ## Socket. A copy is here or in one Socket, never both, and never lost (see socket_support()).
 var supports: Array[Modifier] = []
-## The points it has left to buy Skill levels with. Granted by the `points` Console command, a
-## stand-in until Character levels exist.
+## The points it has left to buy Skill levels with: one per Character level gained (see
+## _on_killed()), and any the `points` Console command grants.
 var points := 0
 ## Whether its Skills' Sockets, Branches and Skill levels can change: false while the Level is a
 ## Dungeon, which the game scene says (see Game.change_level()).
@@ -70,6 +70,10 @@ var _face_aim_left := 0.0 # time left facing the last activation's aim
 @onready var _facing_arrow: Node3D = $FacingArrow
 @onready var _aim_marker: AimMarker = $AimMarker
 @onready var _hover_ring: Node3D = $HoverRing
+## Its Character level and Experience.
+@onready var character_level: CharacterLevel = $CharacterLevel
+## Which Drops its kills leave.
+@onready var drops: Drops = $Drops
 
 
 # Registered while in the tree, so a reloaded scene's new Player takes the command over.
@@ -81,9 +85,9 @@ func _enter_tree() -> void:
 	Console.register(&"heal", _cmd_heal, "heal <amount>: heal the player's Health.")
 	Console.register(&"immortal", _cmd_immortal, "immortal: toggle keeping the player's Health at 1 or above.")
 	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them, its Timed Modifiers, each Skill's Sockets, and why each applies to each Skill.")
-	Console.register(&"support", _cmd_support, "support <name>: add a copy of a proof Modifier to the player's collection of Supports.")
+	Console.register(&"support", _cmd_support, "support <name>: add a copy of a proof Modifier to the player's collection of Supports (debug: Drops add them in play).")
 	Console.register(&"socket", _cmd_socket, "socket <skill> <1-n> <name|empty>: put a Support from the collection in a Skill's Socket, or empty it.")
-	Console.register(&"points", _cmd_points, "points <n>: grant points to buy Skill levels with (a stand-in for Character levels).")
+	Console.register(&"points", _cmd_points, "points <n>: grant points to buy Skill levels with (debug: Character levels grant them in play).")
 	Console.register(&"raise", _cmd_raise, "raise <skill>: spend a point to raise a Skill's Skill level by one.")
 	Console.register(&"lower", _cmd_lower, "lower <skill>: lower a Skill's Skill level by one, getting its point back.")
 	Console.register(&"branch", _cmd_branch, "branch <skill> <fork> <n|none>: choose a Branch in a Skill's Fork, or empty it.")
@@ -96,6 +100,14 @@ func _ready() -> void:
 	_controls.slot_pressed.connect(skill_bar.press)
 	_controls.slot_pressed.connect(skill_bar.set_held.bind(true))
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
+	killed.connect(_on_killed)
+
+
+## Its Hit killed `victim`: it earns the kill's Experience, a point per Character level that raised,
+## and a roll for a Drop where `victim` stands.
+func _on_killed(victim: Character) -> void:
+	points += character_level.earn_kill()
+	drops.leave(victim)
 
 
 func _physics_process(delta: float) -> void:
@@ -483,7 +495,7 @@ func why_not_raised(skill: Skill) -> String:
 	if skill.skill_level >= skill.highest_skill_level():
 		return "%s is at its highest Skill level, %d" % [skill.title, skill.skill_level]
 	if points < 1:
-		return "No points left: grant some with `points <n>`"
+		return "No points left: each Character level gives one, or grant some with `points <n>`"
 	return ""
 
 

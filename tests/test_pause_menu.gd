@@ -261,3 +261,12 @@ func test_the_menu_shows_the_seed_it_is_handed_and_hides_it_for_none() -> void:
 	assert_eq(seed_line.text, "Seed 123456")
 	menu.hide_seed()
 	assert_false(seed_line.is_visible_in_tree(), "hidden in a Level with no Seed")
+
+
+func test_the_menu_shows_the_character_level_experience_and_points_as_it_opens() -> void:
+	player.points = 2
+	player.character_level.earn(7) # 5 to reach Character level 2, 2 toward 3
+	menu.open()
+	var line: Label = menu.get_node("%CharacterLevel")
+	assert_true(line.is_visible_in_tree())
+	assert_eq(line.text, "Character level 2 · Experience 2 / 10 · Points 2")

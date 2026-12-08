@@ -401,4 +401,4 @@ func test_a_refused_raise_says_why() -> void:
 	player.points = 0
 	(page.get_node("%Next") as Button).pressed.emit() # Fireball
 	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_eq(_said("Report"), "No points left: grant some with `points <n>`")
+	assert_eq(_said("Report"), "No points left: each Character level gives one, or grant some with `points <n>`")
