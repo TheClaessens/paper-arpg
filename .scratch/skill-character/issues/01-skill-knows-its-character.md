@@ -8,7 +8,7 @@
 
 **Blocked by:** None. The branch starts from step 6's (`character`).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The spec folder and the Skill glossary entry are the branch's first commit.
 - [x] `skill.gd` has `character` with the spec's doc and no `faction`; its class doc is the spec's, except the clause "and no Skill script can stop it" (ticket 03); `hostile_mask()` reads `character.faction`.

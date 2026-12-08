@@ -6,7 +6,7 @@
 
 **Blocked by:** 05.
 
-**Status:** ready-for-human
+**Status:** done
 
 In order:
 
@@ -19,3 +19,7 @@ In order:
 - [ ] Swings and a Pierce Fireball hit the pack as on the base.
 - [ ] `activate 1 0 0`: nothing swings, and "Attack: an Aim needs a direction on the ground." shows in the output.
 - [ ] `/code-review`'s findings are handled and the PR is open.
+
+## Comments
+
+2026-12-06: closed. The PR is merged and the base this check compared against is gone, and the step changed nothing in play.

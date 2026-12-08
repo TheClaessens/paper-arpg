@@ -1,6 +1,6 @@
 # Aiming and cooldowns
 
-Status: ready-for-human
+Status: done
 
 On touch and controller, Facing follows movement, so a Skill can only go where the player walks. This step separates aiming from moving, adds per-Skill cooldowns with feedback on the Skill bar, and adds a few throwaway test Skills to try every combination. Agreed in chat on 2026-11-16; the drag-to-aim gesture gets a design pass first.
 

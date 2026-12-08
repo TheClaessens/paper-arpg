@@ -8,7 +8,7 @@
 
 **Blocked by:** 01 (both change `hurtbox.gd`); open rule 6 (recommended: 128 and a warning; under option b, `push_error` and `assert_push_error`).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `MOST_FOUND` is 128, with its doc and `ponytail:` comment; `around()` asks for that many and warns when it gets that many.
 - [x] `nearest()` and `nearest_to()` are unchanged.

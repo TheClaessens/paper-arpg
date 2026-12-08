@@ -1,6 +1,6 @@
 # Skill tags
 
-Status: ready-for-agent
+Status: done
 
 A framework that later game systems use to change Skills: **Skill tags** say what a Skill is, **Modifiers** change Skills by their tags, and each activation builds a **Snapshot** (see GLOSSARY.md). The framework is the point; the Modifiers and tags here are examples that prove it and may not ship. Comes after `.scratch/remove-use-time/spec.md`. Worked out on the Skill Tags whiteboard (https://claude.ai/artifact/KWxxh9kBRFQeMnqhwE7Kr4) and the Skill Tag Rules page with its sandbox (https://claude.ai/artifact/CPo9u5o4VqzvxPbCE7CVQH), then grilled on 2026-11-21. Why the rules are shaped this way: `docs/adr/0002-skill-modifiers-resolve-in-pools.md`.
 

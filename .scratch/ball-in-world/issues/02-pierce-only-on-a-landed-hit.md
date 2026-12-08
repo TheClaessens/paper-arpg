@@ -8,7 +8,7 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `_on_area_entered` reads as the spec's sketch: the deletion check, the Hurtbox check, the landing, then the count.
 - [x] The new test failed before the change and passes after; every other test still passes; `tools/check.sh` passes.

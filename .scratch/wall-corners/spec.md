@@ -1,6 +1,6 @@
 # Wall corners: no brickless wall faces
 
-Status: ready-for-agent
+Status: done
 
 At some wall corners in a Dungeon, and in the sandbox, walls show the camera a flat, dark face with no bricks. This fixes it with a quarter turn for some half walls and one new piece for the rest. Settled with the developer on 2026-12-06, after a survey and renders from the game camera. No new glossary entries: "half wall", "full wall" and "corner half wall" are plain words, explained in rule 5 of `.scratch/dungeon/spec.md`.
 

@@ -6,7 +6,7 @@
 
 **Blocked by:** 04.
 
-**Status:** ready-for-human
+**Status:** done
 
 In order:
 
@@ -21,3 +21,7 @@ In order:
 - [ ] The swing screenshots match, the wedge drawn at the player.
 - [ ] Played: a zombie hit slides back and walks back; five swings kill one, which sinks where it stood; a Pierce Fireball passes one zombie and stops at the second; the Skill drawer lists Attack and Fireball; `bar 2 fireball` and `damage 10` work.
 - [ ] `/code-review`'s findings are handled and the PR is open.
+
+## Comments
+
+2026-12-06: closed. The PR is merged and the base this check compared against is gone, and the step changed nothing in play.

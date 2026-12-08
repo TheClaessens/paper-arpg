@@ -1,6 +1,6 @@
 # Agent guardrails
 
-Status: ready-for-agent
+Status: done
 
 From the retro of the future-proofing session (2026-11-22). Four things that session did by hand, or got wrong and caught late, become scripts and checks. No game code changes.
 

@@ -4,7 +4,7 @@
 
 **Blocked by:** step 1, `number-bounds` (`.scratch/number-bounds/`): this branch is built on it (plan.md, decision 8), and both change `skills/snapshot.gd`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `skills/snapshot.gd` (`of()` and its doc only: `:25-28`, `:31-32`, `:39`, `:42` as numbered on `master`), `tests/test_snapshot.gd` (`:186-194`, and a new test after it), `.scratch/skill-tags/spec.md` (`:18`, and a new line after `:64`), `docs/adr/0002-skill-modifiers-resolve-in-pools.md` (a third consequence).
 

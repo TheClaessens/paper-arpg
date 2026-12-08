@@ -1,6 +1,6 @@
 # Touch interruptions
 
-Status: ready-for-agent
+Status: ready-for-human
 
 Tickets 01 to 03 are built on the recommended answers to open rules 2 and 3, which the developer confirms when reading this step's PR. Ticket 05 waits for open rule 1.
 

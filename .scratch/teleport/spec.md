@@ -1,6 +1,6 @@
 # Teleport
 
-Status: ready-for-agent
+Status: done (merged with PR #43 on 2026-12-08)
 
 README step 1, "Blink/Teleport Abilities". The first movement Skill, used to test traversal. Agreed in a grilling session on 2026-12-06. Sneak, the second movement Skill, gets its own session and branch after this one is merged.
 

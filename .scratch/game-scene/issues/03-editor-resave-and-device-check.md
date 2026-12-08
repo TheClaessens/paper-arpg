@@ -4,7 +4,7 @@
 
 **Blocked by:** 02.
 
-**Status:** ready-for-human
+**Status:** done
 
 **Files:** `scenes/game.tscn` and `scenes/sandbox.tscn` (the resave), and the first line of any file they now name a uid for. Results go under `## Comments` below.
 
@@ -28,3 +28,7 @@ If ticket 02 went the editor route, skip step 3: the files are in the editor's f
 - [ ] The bake printed the walkable area and left `scenes/sandbox_navmesh.tres` as committed, or printed the same area as `master`'s bake.
 - [ ] On the iPhone the game opens in the start room and plays as before: the pixelated world and sharp HUD, the Touch stick, Fireball's aim line and its 4 s Cooldown, a Skill put in a slot from the pause menu, the pack chasing, a zombie killed with its Health bar showing.
 - [ ] F5 in the editor runs `game.tscn`.
+
+## Comments
+
+2026-12-06: closed. The PR is merged and the base this check compared against is gone, and the step changed nothing in play.

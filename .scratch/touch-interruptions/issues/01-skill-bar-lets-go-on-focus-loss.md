@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `skills/skill_bar.gd`, line 11 and lines 72-75 only (the spec's Seams); `tests/test_skill_bar.gd`.
 

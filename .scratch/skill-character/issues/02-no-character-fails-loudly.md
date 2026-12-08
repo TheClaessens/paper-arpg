@@ -8,7 +8,7 @@
 
 **Blocked by:** 01; open rule 5 (recommended: an assertion, as written).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The assertion is the first line of `try_activate()`, with the message above.
 - [x] Every test that activates a Skill gives it a Character; `test_skill.gd`'s `before_each` Skill and `test_skill_slot_button.gd`, which never activate one, are unchanged.

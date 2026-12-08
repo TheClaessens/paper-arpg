@@ -1,6 +1,6 @@
 # Rules engine and content data: analysis
 
-Status: needs-triage
+Status: done
 
 One of four analyses of `fable-report.md` and `sol-report.md`. This one covers the rules engine and content data: `skills/snapshot.gd`, `tag_pass.gd`, `modifier.gd`, `number_change.gd`, `tag_change.gd`, `skills/modifiers/*.tres`, the numbers, tags, Cooldown, `is_ready` and `@tool` parts of `skills/skill.gd`, Health's negative-number question, `tools/load_all.gd`, `tools/check.sh`, their tests, ADR 0002 and 0003, and the skill-tags and deepen-skills specs.
 

@@ -1,6 +1,6 @@
 # Art style slice
 
-Status: ready-for-human
+Status: done
 
 Turns the art style spike (`.scratch/art-style-spike/`) into real project code, following ADR 0001. Agreed in a grilling session on 2026-11-15. Ready for the developer's review and first commit.
 

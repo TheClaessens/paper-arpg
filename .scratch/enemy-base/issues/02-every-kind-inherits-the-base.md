@@ -8,7 +8,7 @@
 
 **Blocked by:** 01: on the zombie before the split the first test fails, so it lands after it and no commit holds a failing test. Open rules 3, 4 and 5 take their recommended answers unless the developer says otherwise: under 3 b the walk is `characters/enemy/` alone, under 4 b the test walks down the base scenes until it reaches the base, under 5 c the frames check goes.
 
-**Status:** ready-for-agent
+**Status:** done
 
 The three breakages from the spec's "It can fail", each run on its own and reverted before the next. None is committed:
 

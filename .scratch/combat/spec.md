@@ -1,6 +1,6 @@
 # Combat: the first slice
 
-Status: ready-for-human
+Status: done
 
 The first piece of README step 3 (Basic Combat). The player has one **Skill slot** (see GLOSSARY.md) holding either **Attack** (a sword swing) or **Fireball**, and can swap between them from the pause screen. The point is **Hit feedback**: Skills must feel good to use. Agreed in a grilling session on 2026-11-16.
 

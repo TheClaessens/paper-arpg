@@ -8,7 +8,7 @@
 
 **Blocked by:** 01 (`find_files`); 02 (`SkillTag`).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The content test passes on today's content and finds Attack and Fireball in `attack.tscn`, `fireball.tscn`, `player.tscn` and `sandbox.tscn`, and both Modifier files.
 - [x] Each of C1–C14 fails it with a problem naming the file, the place and the word; C2 fails for `player.tscn` and `sandbox.tscn` and not for `attack.tscn`.

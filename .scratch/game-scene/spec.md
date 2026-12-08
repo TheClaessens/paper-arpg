@@ -1,6 +1,6 @@
 # The game scene and its first Level
 
-Status: ready-for-agent
+Status: done
 
 Tickets 01 and 02 are built on the recommended answers to the open rules, by the text route; the developer confirms them when reading this step's PR. Ticket 03 is the developer's.
 

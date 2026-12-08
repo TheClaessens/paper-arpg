@@ -1,6 +1,6 @@
 # Skill HUD
 
-Status: needs-triage
+Status: done
 
 The **Skill bar** (see GLOSSARY.md): five Skill slots on screen, a pause menu, and a Skill bar view for changing what's in each slot. It follows the Skill HUD design (https://claude.ai/artifact/EVbnRWbdTyzc8k8w3FULp8, the UI Pack Adventure look; sketches at https://claude.ai/artifact/YTSamv7cey2tfkxsGPdGSp). Only the two Skills we have, Attack and Fireball. Mobile leads. Agreed in a grilling session on 2026-11-16.
 

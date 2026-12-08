@@ -8,7 +8,7 @@
 
 **Blocked by:** 03.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Each passage reads as the spec gives it, and the paragraphs around it are not reflowed.
 - [x] `.scratch/enemies/spec.md` and `docs/adr/` are unchanged.

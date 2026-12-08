@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Damage and Health; 03: Enemy death.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] At full Health no bar shows, for the player or a zombie.
 - [x] Hitting a zombie shows its bar and drops it by the hit's share.

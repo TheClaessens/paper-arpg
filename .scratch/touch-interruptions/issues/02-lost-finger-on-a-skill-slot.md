@@ -8,7 +8,7 @@ The conventions gain the rule for the next touch control, and two specs get thei
 
 **Blocked by:** 01: The Skill bar lets go when the app loses focus (the aiming spec's new wording describes both).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Files:** `ui/skill_slot_button.gd`, `ui/skill_bar_hud.gd`, `tests/test_skill_slot_button.gd`, `tests/test_skill_bar_hud.gd`, `docs/agents/godot-conventions.md`, `.scratch/aiming/spec.md`, `.scratch/touch-controls/spec.md`. No scenes.
 

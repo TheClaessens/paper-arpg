@@ -8,7 +8,7 @@
 
 **Blocked by:** 01; open rules 4 and 5 (recommended: the killing Hit plays like any other; a pet's Hits are left to pets). Under open rule 4's option b, the layer is asked after `take_hit()` and the killing-Hit test asserts the time scale stays 1 instead.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `land()` reads each Hurtbox's layer before calling its `take_hit()`, and plays the impact once, only for a landing on the Enemies' layer.
 - [x] A Hit landed on the player's Faction leaves the time scale at 1 and the camera still; the killing Hit on a zombie freezes the world.

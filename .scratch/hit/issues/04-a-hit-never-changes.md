@@ -8,7 +8,7 @@
 
 **Blocked by:** 02 (both change `skills/hit.gd`); open rules 2 and 3 (recommended: refusing setters with the dealer held weakly; a Hit may be made with no dealer). Under open rule 2's option b, the fields stay plain: this ticket keeps only the `dealer` doc ("or null; check `is_instance_valid()` before using it, since it can be a freed Character") and the freed-dealer test, which then asserts `is_instance_valid(hit.dealer)` is false.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Assigning `snapshot`, `dealer` or `freezes` reports "A Hit never changes" and leaves the Hit as it was.
 - [x] A Hit's dealer is the Character it was made with while that Character exists, and null after it is freed, with no error on reading it.

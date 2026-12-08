@@ -6,7 +6,7 @@
 
 **Blocked by:** 05.
 
-**Status:** ready-for-human
+**Status:** done
 
 In order:
 
@@ -22,3 +22,7 @@ In order:
 - [ ] A ball freezes with a swing's hitstop and flies on.
 - [ ] The open rules are answered.
 - [ ] `/code-review`'s findings are handled and the PR is open.
+
+## Comments
+
+2026-12-06: closed. The PR is merged and the base this check compared against is gone.

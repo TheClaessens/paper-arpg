@@ -1,6 +1,6 @@
 # Factions and Health
 
-Status: ready-for-agent
+Status: done
 
 Two things Characters get: a **Faction**, the side they fight on, and **Health**, which a Skill's **Damage** lowers until an Enemy dies (see GLOSSARY.md). Skills stop looking for the `Enemy` class and hit whatever **Hurtbox** is hostile to their Character's Faction, so a later pet of the player's Faction is safe from the player's Skills. Grilled on 2026-11-22; the look was picked on the Health Bars & Death canvas (https://claude.ai/artifact/UaRp1inUAJSG34dUsLbrta, the Prototype artboard is the agreed result). Comes after `.scratch/skill-tags/spec.md`.
 

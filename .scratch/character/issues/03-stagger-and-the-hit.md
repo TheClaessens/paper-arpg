@@ -8,7 +8,7 @@
 
 **Blocked by:** 02; open rule 1 (its working answer, a, unless the developer says otherwise; under c, `start()` keeps today's 0.02 s floor and `test_a_stagger_of_0_does_nothing` says so).
 
-**Status:** ready-for-agent
+**Status:** done
 
 The scene edit is made in text and checked with the spec's scene check. After the commit the developer reloads the project.
 

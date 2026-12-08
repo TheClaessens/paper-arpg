@@ -1,6 +1,6 @@
 # Remove Use time
 
-Status: ready-for-agent
+Status: done
 
 Skills are limited only by their own **Cooldown** (see GLOSSARY.md). The shared Use time, which blocked the whole Skill bar after any use, goes, and so does its press buffer. The throwaway test Skills Nova and Mark go too. This step comes before Skill tags (`.scratch/skill-tags/spec.md`), which builds on cooldowns alone. Agreed in a grilling session on 2026-11-21.
 
