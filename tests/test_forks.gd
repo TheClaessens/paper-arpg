@@ -31,7 +31,7 @@ func before_each() -> void:
 	the_ball_pierces = fireball.forks[0].branches[1]
 
 
-## `skill`'s number called `name` as it stands now, with the player's Modifiers and Synergies.
+## `skill`'s number called `name` as it stands now, with the list the player's activations are made with.
 func _number(skill: Skill, name: StringName) -> float:
 	return skill.number(name, player.activation_modifiers())
 

@@ -22,6 +22,7 @@ class RecordingSkill extends Skill:
 ## Teleport's animation lives beside the player, not under it: free it, or it goes on into the next test.
 func after_each() -> void:
 	get_tree().paused = false
+	Engine.time_scale = 1.0 # in case a test failed while frozen
 	for animation in find_children("*", "TeleportAnimation", false, false):
 		animation.free()
 
@@ -89,6 +90,16 @@ func test_it_wears_off_by_itself_but_not_while_the_game_is_paused() -> void:
 	get_tree().paused = false
 	await wait_physics_frames(6)
 	assert_false(player.timed.has(timed), "gone after its 0.05 s")
+
+
+func test_it_doesnt_wear_off_during_a_hitstop() -> void:
+	var player := _player()
+	var timed := _timed(0.05)
+	player.give(timed)
+	Engine.time_scale = 0.0 # as a hitstop sets it
+	await wait_physics_frames(6)
+	Engine.time_scale = 1.0
+	assert_eq(player.timed.get(timed), 0.05, "a frozen frame passes no time")
 
 
 func test_death_ends_it_and_the_dead_are_given_none() -> void:
@@ -182,12 +193,15 @@ func test_a_kill_gives_the_dealer_its_after_kill() -> void:
 	assert_eq(dealer.timed, {timed: 4.0} as Dictionary[Modifier, float], "the killing Hit gives it")
 
 
-func test_a_kill_whose_dealer_is_gone_gives_nothing() -> void:
+func test_a_kill_whose_dealer_was_freed_still_kills() -> void:
 	var giver := Modifier.new()
 	giver.after_kill = _timed(4.0)
+	var dealer := Character.new()
+	var hit := _hit_by(dealer, 5.0, giver)
+	dealer.free() # an Enemy freed once it has sunk, its ball still in flight
 	var zombie := _zombie_at(0.0, 5.0)
-	_hit_by(null, 5.0, giver).land({zombie.hurtbox: Vector3.RIGHT})
-	assert_true(zombie.health.is_dead(), "it still killed")
+	hit.land({zombie.hurtbox: Vector3.RIGHT})
+	assert_true(zombie.health.is_dead(), "it killed, with no dealer to give to")
 
 
 # The placeholders.

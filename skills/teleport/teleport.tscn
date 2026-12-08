@@ -21,7 +21,7 @@ modifier = ExtResource("7_departure")
 
 [sub_resource type="Resource" id="swing_all_round"]
 script = ExtResource("5_branch")
-title = "Placeholder: after Teleport, swing all round"
+title = "Placeholder: after Teleport, Melee Skills swing all round for 3 s"
 modifier = ExtResource("8_all_round")
 
 [sub_resource type="Resource" id="fork_1"]
