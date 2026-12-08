@@ -81,7 +81,7 @@ Something a Character activates, such as Fireball or Attack; the player activate
 _Avoid_: Ability, spell, action, power
 
 **Activate**:
-To set a Skill off: it checks its Cooldown, makes a Snapshot, starts the Snapshot's Cooldown and does what it does. One such time is an activation.
+To set a Skill off: it checks its Cooldown, makes a Snapshot, pays the Snapshot's Health cost, starts the Snapshot's Cooldown and does what it does. One such time is an activation.
 _Avoid_: Use, cast, invoke, trigger (kept for a Skill set off by another event)
 
 **Skill tag**:
@@ -201,8 +201,12 @@ A button that runs the game rather than a Skill, such as Pause and Back. It look
 _Avoid_: Nav button, menu button, corner button
 
 **Cooldown**:
-How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the only thing that limits how often a Skill is activated. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.
+How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the one limit on how often a Skill is activated that every Skill has; a Health cost can limit it too. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.
 _Avoid_: Recharge, refresh, timer, global cooldown, use time
+
+**Health cost**:
+How much Health one activation of a Skill takes from the Character that activates it. A number of every Skill, 0 unless Modifiers or the Skill change it, read from the activation's Snapshot. An activation whose Health cost is not below the Health left is refused, so a cost never kills. It is plain Health loss, not a Hit: nothing staggers, bursts or shows Hit feedback.
+_Avoid_: Life cost, blood cost, price
 
 **Snapshot**:
 A Skill with every Modifier that applied when it was activated, fixed from that moment for everything the activation causes, such as a projectile in flight, even after its Skill and Character are gone, or a burn left on an Enemy.
