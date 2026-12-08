@@ -1,5 +1,7 @@
 # Skill behaviours: Projectile count, Chain and Burst
 
+> Since `.scratch/skill-triggers/spec.md`: the tags `Burst at end`, `Burst on kill`, `Burst on landing`, `Burst on departure` and the Modifier fields `after_activation`, `after_kill` are Triggers on a Modifier (`Modifier.triggers`). This spec keeps the words of its step.
+
 Status: **all three steps settled** (edge cases 1 to 29; see "Settled edge cases").
 
 This spec covers the first behaviour pieces for Forks and Sockets (`.scratch/skill-system/spec.md`), taken from `behaviour-catalogue.md` and `concept-c-hybrid.md` (rows 8 and 9): the cheapest ways for a Support or a Branch to change what a Skill **does**, not only its numbers. It covers the system only. Every Support and Branch named here is a **placeholder** that exists to prove a rule and to be easy to see in the sandbox; names, numbers and flavour are the developer's to write (README, the AI column). It is built in three steps, cheapest first, each on its own branch off `master`:

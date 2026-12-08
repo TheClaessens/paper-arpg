@@ -1,5 +1,7 @@
 # Skill costs: Health cost
 
+> Since `.scratch/skill-triggers/spec.md`: "Burst on kill" is a kill Trigger that bursts, no longer a Skill tag. This spec keeps the words of its step.
+
 Status: **settled** (edge cases 1 to 10; see "Settled by Claude in the autonomous run").
 
 The first step of Skill costs: a Skill can cost something to activate. This step builds the smallest version, a **Health cost** paid from the Character's Health. It covers the system only: the one Support it adds is a **placeholder** that proves the rule and is easy to see in the sandbox; names, numbers and flavour are the developer's to write (README, the AI column).

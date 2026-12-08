@@ -1,14 +1,15 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bhl2dbchdxgyx"]
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
-[ext_resource type="Script" uid="uid://c5d1544p2bau3" path="res://skills/tag_change.gd" id="2_tag_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="2_trigger"]
 
-[sub_resource type="Resource" id="add_burst"]
-script = ExtResource("2_tag_change")
-tag = &"Burst on kill"
+[sub_resource type="Resource" id="burst_on_kill"]
+script = ExtResource("2_trigger")
+when = 1
+burst = true
 
 [resource]
 script = ExtResource("1_modifier")
 title = "Placeholder: kills burst"
 filter = Array[StringName]([&"Damaging"])
-tag_changes = Array[ExtResource("2_tag_change")]([SubResource("add_burst")])
+triggers = Array[ExtResource("2_trigger")]([SubResource("burst_on_kill")])

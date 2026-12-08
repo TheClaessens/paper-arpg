@@ -287,6 +287,7 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 		"Fork 1: closed until Skill level 2",
 		"Placeholder: wide swings: closed",
 		"Placeholder: the ball pierces: closed",
+		"Placeholder: where a ball ends, Melee Skills swing all round for 3 s: closed",
 	] as Array[String])
 	assert_eq(_tile("Placeholder: wide swings: closed").modulate, SkillPage.DIM, "a closed Fork's Branches are dimmed")
 	(page.get_node("%Next") as Button).pressed.emit() # Teleport
@@ -326,7 +327,12 @@ func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() 
 	(page.get_node("%Raise") as Button).pressed.emit()
 	assert_eq(fireball.skill_level, 2)
 	assert_eq(_said("SkillLevel"), "Skill level 2. Points left: 0")
-	assert_eq(_forks(), ["Fork 1", "Placeholder: wide swings", "Placeholder: the ball pierces"] as Array[String], "the Fork opened")
+	assert_eq(_forks(), [
+		"Fork 1",
+		"Placeholder: wide swings",
+		"Placeholder: the ball pierces",
+		"Placeholder: where a ball ends, Melee Skills swing all round for 3 s",
+	] as Array[String], "the Fork opened")
 	_tile("Placeholder: wide swings").pressed.emit()
 	(page.get_node("%Raise") as Button).pressed.emit()
 	assert_eq(fireball.skill_level, 2, "no higher: no Fork opens above it")

@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
-[ext_resource type="Script" uid="uid://c5d1544p2bau3" path="res://skills/tag_change.gd" id="3_tag_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
 
-[sub_resource type="Resource" id="add_burst"]
-script = ExtResource("3_tag_change")
-tag = &"Burst on landing"
+[sub_resource type="Resource" id="burst_on_landing"]
+script = ExtResource("3_trigger")
+when = 4
+burst = true
 
 [sub_resource type="Resource" id="damage"]
 script = ExtResource("2_number_change")
@@ -26,5 +27,5 @@ amount = 0.05
 [resource]
 script = ExtResource("1_modifier")
 title = "Placeholder: arrival burst"
-tag_changes = Array[ExtResource("3_tag_change")]([SubResource("add_burst")])
+triggers = Array[ExtResource("3_trigger")]([SubResource("burst_on_landing")])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("damage"), SubResource("knockback"), SubResource("stagger")])

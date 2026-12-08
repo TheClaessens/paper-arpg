@@ -1,10 +1,9 @@
 extends GutTest
 ## A Burst (see GLOSSARY.md): the activation's own Hit landed again, at once, on every hostile
 ## Hurtbox within its Burst radius of a point and in sight of it, pushing each away from the point,
-## with one impact and a white ring on the ground. Skill tags say where a Skill bursts: where its
-## ball ends (Burst at end), where its Hit kills (Burst on kill), where Teleport lands (Burst on
-## landing) or starts (Burst on departure). A ball's Burst skips what that ball's Hit landed on, and
-## a Burst's kills don't burst.
+## with one impact and a white ring on the ground. Triggers say where a Skill bursts: where its
+## ball ends (END), where its Hit kills (KILL), where Teleport lands (LANDING) or starts
+## (DEPARTURE). A ball's Burst skips what that ball's Hit landed on, and a Burst's kills don't burst.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 @warning_ignore_start("unsafe_call_argument")
 
@@ -65,15 +64,22 @@ func _wall_at(x: float, z := 0.0) -> void:
 	wall.global_position = Vector3(x, 0.5, z)
 
 
-## A Hit dealt by the player's Faction (it lands on Enemies) with `tags`, doing `damage`, no
-## knockback or stagger, a Burst radius of 2, and the ball's numbers (`chain` among them) for when a
-## ball carries it.
-func _hit(tags: Array[StringName], damage := 20.0, freezes := false, projectile_speed := 12.0, chain := 0.0) -> Hit:
+## A Hit dealt by the player's Faction (it lands on Enemies) that bursts at each of `bursts_at`
+## (one applied Modifier with a bursting Trigger for each), doing `damage`, no knockback or stagger,
+## a Burst radius of 2, with `tags`, and the ball's numbers (`chain` among them) for when a ball
+## carries it.
+func _hit(bursts_at: Array[Trigger.When], damage := 20.0, freezes := false, projectile_speed := 12.0, chain := 0.0, tags: Array[StringName] = []) -> Hit:
 	var numbers: Dictionary[StringName, float] = {
 		Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
 		Fireball.PROJECTILE_SPEED: projectile_speed, Fireball.CHAIN: chain,
 	}
-	return Hit.new(Snapshot.new(tags, numbers, []), null, freezes, Faction.hostile_mask(Faction.Id.PLAYER))
+	var bursting := Modifier.new()
+	for when in bursts_at:
+		var trigger := Trigger.new()
+		trigger.when = when
+		trigger.burst = true
+		bursting.triggers.append(trigger)
+	return Hit.new(Snapshot.new(tags, numbers, [], [bursting]), null, freezes, Faction.hostile_mask(Faction.Id.PLAYER))
 
 
 ## A ball carrying `hit`, thrown from `from` along `Vector3.RIGHT`: 0.2 a frame at 12.
@@ -137,7 +143,7 @@ func test_a_balls_burst_at_a_wall_doesnt_reach_behind_it() -> void:
 	var behind := _zombie_at(3.0) # its edge 1.25 past the wall's face
 	var beside := _zombie_at(1.0, 1.2)
 	await wait_physics_frames(2)
-	_fire(_hit([SkillTag.BURST_AT_END]))
+	_fire(_hit([Trigger.When.END]))
 	assert_eq(await _balls_end_then_count(), 1, "it burst at the wall")
 	assert_eq(_health(behind), 50.0, "the wall protects it")
 	assert_eq(_health(beside), 30.0, "on the ball's side, hit")
@@ -179,7 +185,7 @@ func test_burst_radius_is_a_number_of_every_skill() -> void:
 
 # Where a ball ends.
 
-func test_a_ball_with_burst_at_end_bursts_where_it_ends() -> void:
+func test_a_ball_with_an_end_burst_bursts_where_it_ends() -> void:
 	# Three lanes, far enough apart that no Burst reaches another lane.
 	var landed_on := _zombie_at(2.0) # after its landing
 	var by_landing := _zombie_at(2.0, 1.5)
@@ -188,7 +194,7 @@ func test_a_ball_with_burst_at_end_bursts_where_it_ends() -> void:
 	var by_range_end := _zombie_at(11.6, 21.5) # at the end of its Range, on empty floor
 	await wait_physics_frames(2)
 	for lane: float in [0.0, 10.0, 20.0]:
-		_fire(_hit([SkillTag.BURST_AT_END]), Vector3(0.0, 0.0, lane))
+		_fire(_hit([Trigger.When.END]), Vector3(0.0, 0.0, lane))
 	assert_eq(await _balls_end_then_count(), 3, "a ring at each end")
 	assert_eq(_health(landed_on), 30.0)
 	assert_eq(_health(by_landing), 30.0)
@@ -196,7 +202,7 @@ func test_a_ball_with_burst_at_end_bursts_where_it_ends() -> void:
 	assert_eq(_health(by_range_end), 30.0)
 
 
-func test_a_ball_without_burst_at_end_doesnt_burst() -> void:
+func test_a_ball_without_an_end_burst_doesnt_burst() -> void:
 	_zombie_at(2.0)
 	var by_landing := _zombie_at(2.0, 1.5)
 	await wait_physics_frames(2)
@@ -208,7 +214,7 @@ func test_a_ball_without_burst_at_end_doesnt_burst() -> void:
 func test_a_balls_burst_skips_what_its_hit_landed_on() -> void:
 	var landed_on := _zombie_at(2.0)
 	await wait_physics_frames(2)
-	_fire(_hit([SkillTag.BURST_AT_END]))
+	_fire(_hit([Trigger.When.END]))
 	await _balls_end()
 	assert_eq(_health(landed_on), 30.0, "20, not 40")
 	assert_eq(landings[landed_on.hurtbox], 1)
@@ -219,7 +225,7 @@ func test_a_piercing_ball_bursts_only_where_it_finally_ends() -> void:
 	var by_first := _zombie_at(2.0, 1.5)
 	var second := _zombie_at(7.0)
 	await wait_physics_frames(2)
-	_fire(_hit([SkillTag.PIERCE, SkillTag.BURST_AT_END]))
+	_fire(_hit([Trigger.When.END], 20.0, false, 12.0, 0.0, [SkillTag.PIERCE]))
 	await _balls_end()
 	assert_eq(rings.size(), 1)
 	assert_almost_eq(rings[0].global_position.x, 7.0, 0.8, "at the second zombie")
@@ -231,7 +237,7 @@ func test_a_chaining_ball_bursts_only_where_it_finally_ends() -> void:
 	_zombie_at(2.0)
 	_zombie_at(2.0, 3.0) # the one it chains to
 	await wait_physics_frames(2)
-	_fire(_hit([SkillTag.BURST_AT_END], 20.0, false, 12.0, 1.0))
+	_fire(_hit([Trigger.When.END], 20.0, false, 12.0, 1.0))
 	assert_eq(await _balls_end_then_count(), 1, "chaining from a landing isn't an end")
 	assert_gt(rings[0].global_position.z, 1.5, "at the one it chained to")
 
@@ -240,7 +246,7 @@ func test_a_ball_that_kills_its_last_enemy_bursts_twice() -> void:
 	_weak_zombie_at(2.0)
 	var neighbour := _zombie_at(2.0, 1.5)
 	await wait_physics_frames(2)
-	_fire(_hit([SkillTag.BURST_AT_END, SkillTag.BURST_ON_KILL]))
+	_fire(_hit([Trigger.When.END, Trigger.When.KILL]))
 	assert_eq(await _balls_end_then_count(), 2, "one for the kill, one for its end")
 	assert_eq(_health(neighbour), 10.0, "it takes both")
 
@@ -262,7 +268,7 @@ func test_each_ball_bursts() -> void:
 func test_a_ball_that_cant_fly_bursts_where_it_starts() -> void:
 	var touching := _zombie_at(0.8) # touching where the ball starts, 0.45 out
 	await wait_physics_frames(2)
-	_fire(_hit([SkillTag.BURST_AT_END], 20.0, false, 0.0))
+	_fire(_hit([Trigger.When.END], 20.0, false, 0.0))
 	await _balls_end()
 	assert_eq(rings.size(), 1)
 	assert_almost_eq(rings[0].global_position.x, 0.45, 0.01, "where it starts")
@@ -284,7 +290,7 @@ func test_a_kill_bursts_where_the_character_died() -> void:
 	var neighbour := _zombie_at(1.5)
 	var farther := _zombie_at(3.0)
 	await wait_physics_frames(2)
-	_hit([SkillTag.BURST_ON_KILL], 10.0).land({killed.hurtbox: Vector3.RIGHT})
+	_hit([Trigger.When.KILL], 10.0).land({killed.hurtbox: Vector3.RIGHT})
 	assert_eq(rings.size(), 1)
 	assert_eq(_health(neighbour), 40.0)
 	assert_eq(_health(farther), 50.0)
@@ -295,7 +301,7 @@ func test_a_hit_that_doesnt_kill_doesnt_burst() -> void:
 	var hit_one := _zombie_at(0.0)
 	var neighbour := _zombie_at(1.5)
 	await wait_physics_frames(2)
-	_hit([SkillTag.BURST_ON_KILL], 10.0).land({hit_one.hurtbox: Vector3.RIGHT})
+	_hit([Trigger.When.KILL], 10.0).land({hit_one.hurtbox: Vector3.RIGHT})
 	assert_eq(rings.size(), 0)
 	assert_eq(_health(neighbour), 50.0)
 
@@ -307,7 +313,7 @@ func test_a_bursts_kills_dont_burst() -> void:
 	var past_right := _zombie_at(3.2) # within 2 of the right one, not of the first
 	var past_left := _zombie_at(-3.2)
 	await wait_physics_frames(2)
-	var hit := _hit([SkillTag.BURST_ON_KILL], 10.0)
+	var hit := _hit([Trigger.When.KILL], 10.0)
 	hit.land({killed.hurtbox: Vector3.RIGHT})
 	assert_true(right.health.is_dead() and left.health.is_dead(), "the Burst killed both")
 	assert_eq(rings.size(), 1, "only the first kill burst")

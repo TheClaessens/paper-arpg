@@ -4,8 +4,8 @@ extends Skill
 ## Teleport: puts its Character on the Landing spot (see LandingSpot) at the end of its line, its
 ## whole Range along where it is aimed, at once. Nothing else about the Character changes: its
 ## walking velocity carries through, and the camera, locked to it, snaps along. Then it plays its
-## animation (see TeleportAnimation), cutting off the one before. With Burst on departure or Burst
-## on landing among its tags, it bursts (see Burst) where its Character stood, or where it lands.
+## animation (see TeleportAnimation), cutting off the one before. Its departure Triggers fire where
+## its Character stood, then its landing Triggers where it lands (see Trigger).
 
 const AnimationScene := preload("res://skills/teleport/teleport_animation.tscn")
 
@@ -17,10 +17,8 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	var to := from + aim.normalized() * snapshot.number(RANGE)
 	character.global_position = LandingSpot.find(from, to, get_world_3d())
 	var hit := _hit(snapshot) # one activation, one Hit, landed by each of its Bursts
-	if SkillTag.BURST_ON_DEPARTURE in snapshot.tags:
-		Burst.land(hit, character, from, aim.normalized())
-	if SkillTag.BURST_ON_LANDING in snapshot.tags:
-		Burst.land(hit, character, character.global_position, aim.normalized())
+	Trigger.fire(Trigger.When.DEPARTURE, hit, character, from, aim.normalized())
+	Trigger.fire(Trigger.When.LANDING, hit, character, character.global_position, aim.normalized())
 	if is_instance_valid(_animation):
 		_animation.free()
 	_animation = AnimationScene.instantiate()

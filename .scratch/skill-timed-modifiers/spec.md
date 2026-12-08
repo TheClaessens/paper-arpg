@@ -1,5 +1,7 @@
 # Timed Modifiers
 
+> Since `.scratch/skill-triggers/spec.md`: the tags `Burst at end`, `Burst on kill`, `Burst on landing`, `Burst on departure` and the Modifier fields `after_activation`, `after_kill` are Triggers on a Modifier (`Modifier.triggers`). This spec keeps the words of its step.
+
 Status: **settled** (edge cases 1 to 14; see "Settled by Claude in the autonomous run").
 
 The next step of the skill system: a **Timed Modifier**, a Modifier a Character is given for a while, so a Support or a Branch can say "after Teleport, your Skills do X for N seconds" or "after a kill, Y for N seconds". This step builds the smallest version and wires exactly two hand-written sources, **after an activation** and **after a kill**, as fields on a Modifier, the way Burst's places are wired as tags. A general trigger system ("when X, do Y" as data) is the next step, by another session; these two fields are its first two cases. The two placeholders it adds prove the rule and are easy to see in the sandbox; names, numbers and flavour are the developer's to write (README, the AI column).

@@ -22,7 +22,7 @@ Build scenes as `.tscn` files and expose tuning values with `@export`, so they c
 
 A scene or resource file holds only the values written in it, an enum as its number; every other value is the script's default. Both the saved numbers and the script's defaults are content, as much as the code:
 
-- **An exported enum is only added to at the end.** `spot.tres` saves `holds = 2` and `spell_cooldown.tres` saves `kind = 1`; inserting, reordering or removing an entry changes what every such file says. Exported today: `AimMode.Holds`, `NumberChange.Kind`, `TagChange.Kind`, `Faction.Id`.
+- **An exported enum is only added to at the end.** `spot.tres` saves `holds = 2` and `spell_cooldown.tres` saves `kind = 1`; inserting, reordering or removing an entry changes what every such file says. Exported today: `AimMode.Holds`, `NumberChange.Kind`, `TagChange.Kind`, `Faction.Id`, `Trigger.When`.
 - **A default is part of every file that doesn't set it.** `steer.tres` holds a direction only because `AimMode.holds` defaults to `DIRECTION`; `pierce.tres` adds Pierce only because `TagChange.kind` defaults to `ADD`. Before changing a default, find the `.tscn` and `.tres` files that attach the script, or a script extending it, without a line for the property, and the scenes that instance or inherit those without overriding it. Write the old value into each one that should keep it, in the same commit as the new default.
 - **Renaming or removing an export** leaves every file that sets it with a line the script no longer has. Change those files in the same commit.
 - **A Skill tag is declared in `skills/skill_tag.gd`** before a scene or Modifier file writes it, and game code names it by its `SkillTag` constant, never as text.

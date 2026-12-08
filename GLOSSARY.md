@@ -82,7 +82,7 @@ _Avoid_: Ability, spell, action, power
 
 **Activate**:
 To set a Skill off: it checks its Cooldown, makes a Snapshot, pays the Snapshot's Health cost, starts the Snapshot's Cooldown and does what it does. One such time is an activation.
-_Avoid_: Use, cast, invoke, trigger (kept for a Skill set off by another event)
+_Avoid_: Use, cast, invoke, trigger (that is a Trigger's: a Skill set off by another event would be a Trigger that activates it)
 
 **Skill tag**:
 A word on a Skill that says what kind of Skill it is, such as Spell, Projectile or Fire. Some Skill tags imply others: a Fire Skill is also Elemental.
@@ -105,11 +105,11 @@ Where a movement Skill puts its Character: the end of its line, its Range away a
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
-A change that a game system, such as gear, a Support or a Branch, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Branch's own Modifier changes only its own Skill. A Modifier can also be given to a Character for a while, as a Timed Modifier.
+A change that a game system, such as gear, a Support or a Branch, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Branch's own Modifier changes only its own Skill. A Modifier can also be given to a Character for a while, as a Timed Modifier, and can carry Triggers.
 _Avoid_: Mod, affix, stat
 
 **Timed Modifier**:
-A Modifier a Character is given for a while, such as after one of its Skills activates or after its Hit kills a Character. Every activation of the Character's Skills made meanwhile is made with it, by its filter, and once its time is up it is gone. How long it lasts is its own, not a number Modifiers change; given again while it lasts, its time starts over. Its time stops while the game does, and death ends it. A Skill already in flight keeps its Snapshot, so it never counts there.
+A Modifier a Character is given for a while by a Trigger, such as after one of its Skills activates or after its Hit kills a Character. Every activation of the Character's Skills made meanwhile is made with it, by its filter, and once its time is up it is gone. How long it lasts is its own, not a number Modifiers change; given again while it lasts, its time starts over. Its time stops while the game does, and death ends it. A Skill already in flight keeps its Snapshot, so it never counts there.
 _Avoid_: Buff, aura, effect, status
 
 **Socket**:
@@ -233,8 +233,12 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Skill tags say, one tag per place: where its projectile ends (Burst at end), where its Hit kills a Character (Burst on kill), where a movement Skill lands (Burst on landing) or where it starts (Burst on departure). It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
+
+**Trigger**:
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation doesn't burst: its Hit is the Skill's own.
+_Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:
 How far a Skill's Burst reaches from its point. A number of every Skill, so one Modifier widens every Burst. A Hurtbox is within it when any part of it is.

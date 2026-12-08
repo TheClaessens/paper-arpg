@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://skills/branch.gd" id="5_branch"]
 [ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_wide_swings.tres" id="6_wide"]
 [ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_the_ball_pierces.tres" id="7_pierces"]
+[ext_resource type="Resource" uid="uid://b853uosddaric" path="res://skills/fireball/branches/placeholder_swing_after_the_ball.tres" id="8_swing_after"]
 
 [sub_resource type="Resource" id="wide_swings"]
 script = ExtResource("5_branch")
@@ -18,10 +19,15 @@ script = ExtResource("5_branch")
 title = "Placeholder: the ball pierces"
 modifier = ExtResource("7_pierces")
 
+[sub_resource type="Resource" id="swing_after_the_ball"]
+script = ExtResource("5_branch")
+title = "Placeholder: where a ball ends, Melee Skills swing all round for 3 s"
+modifier = ExtResource("8_swing_after")
+
 [sub_resource type="Resource" id="fork_1"]
 script = ExtResource("4_fork")
 skill_level = 2
-branches = Array[ExtResource("5_branch")]([SubResource("wide_swings"), SubResource("the_ball_pierces")])
+branches = Array[ExtResource("5_branch")]([SubResource("wide_swings"), SubResource("the_ball_pierces"), SubResource("swing_after_the_ball")])
 
 [node name="Fireball" type="Node3D"]
 script = ExtResource("1_fireball")

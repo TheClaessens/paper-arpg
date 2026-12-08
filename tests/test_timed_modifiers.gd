@@ -1,8 +1,8 @@
 extends GutTest
 ## Timed Modifiers (see GLOSSARY.md): a Modifier a Character is given for a while. Every
 ## activation made meanwhile is made with it; given again its time starts over; its time stops with
-## the game; death ends it. A Modifier gives one after an activation (after_activation) or after a
-## kill (after_kill), read from the activation's Snapshot.
+## the game; death ends it. A Modifier's Trigger gives one after an activation (ACTIVATION) or after
+## a kill (KILL), read from the activation's Snapshot.
 @warning_ignore_start("unsafe_call_argument")
 
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -37,6 +37,16 @@ func _timed(seconds: float) -> Modifier:
 	modifier.number_changes = [change]
 	modifier.lasts = seconds
 	return modifier
+
+
+## A Modifier whose one Trigger gives `timed` at `when`.
+func _giver(when: Trigger.When, timed: Modifier) -> Modifier:
+	var trigger := Trigger.new()
+	trigger.when = when
+	trigger.give = timed
+	var giver := Modifier.new()
+	giver.triggers = [trigger]
+	return giver
 
 
 ## A stand-in Character, kept out of the tree: it has no Health and doesn't tick.
@@ -131,11 +141,10 @@ func _recording(skill_tags: Array[StringName]) -> RecordingSkill:
 	return recording
 
 
-func test_an_activation_gives_its_after_activation_and_only_the_next_is_made_with_it() -> void:
+func test_an_activation_gives_its_timed_modifier_and_only_the_next_is_made_with_it() -> void:
 	var recording := _recording([SkillTag.SPELL])
 	var timed := _timed(3.0)
-	var giver := Modifier.new()
-	giver.after_activation = timed
+	var giver := _giver(Trigger.When.ACTIVATION, timed)
 	var made_with: Array[Modifier] = [giver]
 	recording.try_activate(Vector3.RIGHT, made_with)
 	assert_eq(recording.character.timed, {timed: 3.0} as Dictionary[Modifier, float])
@@ -148,17 +157,15 @@ func test_an_activation_gives_its_after_activation_and_only_the_next_is_made_wit
 
 func test_a_modifier_that_doesnt_apply_gives_nothing() -> void:
 	var recording := _recording([SkillTag.ATTACK])
-	var giver := Modifier.new()
+	var giver := _giver(Trigger.When.ACTIVATION, _timed(3.0))
 	giver.filter = [SkillTag.SPELL]
-	giver.after_activation = _timed(3.0)
 	recording.try_activate(Vector3.RIGHT, [giver])
 	assert_true(recording.character.timed.is_empty())
 
 
 func test_a_refused_activation_gives_nothing() -> void:
 	var recording := _recording([])
-	var giver := Modifier.new()
-	giver.after_activation = _timed(3.0)
+	var giver := _giver(Trigger.When.ACTIVATION, _timed(3.0))
 	recording.start_cooldown(1.0)
 	assert_false(recording.try_activate(Vector3.RIGHT, [giver]))
 	assert_true(recording.character.timed.is_empty())
@@ -181,11 +188,10 @@ func _hit_by(dealer: Character, damage: float, giver: Modifier) -> Hit:
 	return Hit.new(snapshot, dealer, false)
 
 
-func test_a_kill_gives_the_dealer_its_after_kill() -> void:
+func test_a_kill_gives_the_dealer_its_timed_modifier() -> void:
 	var dealer := _stand_in()
 	var timed := _timed(4.0)
-	var giver := Modifier.new()
-	giver.after_kill = timed
+	var giver := _giver(Trigger.When.KILL, timed)
 	var zombie := _zombie_at(0.0, 10.0)
 	_hit_by(dealer, 5.0, giver).land({zombie.hurtbox: Vector3.RIGHT})
 	assert_true(dealer.timed.is_empty(), "no kill, nothing given")
@@ -194,8 +200,7 @@ func test_a_kill_gives_the_dealer_its_after_kill() -> void:
 
 
 func test_a_kill_whose_dealer_was_freed_still_kills() -> void:
-	var giver := Modifier.new()
-	giver.after_kill = _timed(4.0)
+	var giver := _giver(Trigger.When.KILL, _timed(4.0))
 	var dealer := Character.new()
 	var hit := _hit_by(dealer, 5.0, giver)
 	dealer.free() # an Enemy freed once it has sunk, its ball still in flight
