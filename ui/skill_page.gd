@@ -2,17 +2,19 @@ class_name SkillPage
 extends PanelContainer
 ## The Skill page (see GLOSSARY.md): one of the player's Skills, its Skill level, Forks and Sockets,
 ## opened from the Skill drawer (see PauseMenu). Previous and Next, or LB and RB, step through every
-## Skill the player has. Raise spends a point on its Skill level and Lower gives it back (see
-## Player.raise_skill_level()). Choosing a Branch in an open Fork chooses it at once, and choosing
-## the chosen one empties the Fork (see Player.choose_branch()). A line says what a change took
-## out: the Branches lowering cleared, and Supports that stopped fitting. Choosing a Socket lists
-## the player's Supports under it: choosing one there puts it in at once (see
+## Skill the player has, and the list of them on the left shows any one of them. Raise spends a
+## point on its Skill level and Lower gives it back (see Player.raise_skill_level()). Choosing a
+## Branch in an open Fork chooses it at once, and choosing the chosen one empties the Fork (see
+## Player.choose_branch()). A line says what a change took out: the Branches lowering cleared,
+## and Supports that stopped fitting. Choosing a Socket lists the player's Supports beside the
+## Sockets: choosing one there puts it in at once (see
 ## Player.socket_support()), and the Empty tile takes it out. A Support that
 ## doesn't fit, or whose copy sits on another Skill, is listed dimmed and can't be chosen; its
 ## tile still takes focus, and the line at the bottom reads out the focused tile in full, the
-## reason included. Inside a Dungeon the page opens to look only, and says so.
+## reason included. Inside a Dungeon the page opens to look only, and says so. Its look is its
+## own Theme's, ui/theme/clean.tres; its tiles are the flat Skill tiles of skill_page_tile.tscn.
 
-const SkillTileScene := preload("res://ui/skill_tile.tscn")
+const SkillTileScene := preload("res://ui/skill_page_tile.tscn")
 ## How a tile that can't be chosen is dimmed: a tint, not a colour.
 const DIM := Color(1.0, 1.0, 1.0, 0.4)
 const NO_SOCKET := -1
@@ -24,9 +26,11 @@ var _skill: Skill # the Skill it shows
 var _socket := NO_SOCKET # the Socket whose Supports are listed
 var _by_pointer := false # the last press was a tap or a click, as the pause menu tracks it
 
+@onready var _skills: VBoxContainer = %Skills
 @onready var _name: Label = %SkillName
 @onready var _lock: Label = %Lock
 @onready var _skill_level: Label = %SkillLevel
+@onready var _character_level: Label = %CharacterLevel
 @onready var _forks: VBoxContainer = %Forks
 @onready var _report: Label = %Report
 @onready var _sockets: GridContainer = %Sockets
@@ -55,6 +59,7 @@ func show_skill(skill: Skill) -> void:
 	_skill = skill
 	_socket = NO_SOCKET
 	_report.text = ""
+	_list_skills()
 	_refresh()
 	_focus_socket(0)
 
@@ -81,7 +86,9 @@ func back() -> bool:
 func _refresh() -> void:
 	_name.text = _skill.title
 	_lock.visible = not player.can_customise
+	_report.visible = not (_lock.visible and _report.text == Player.LOCKED) # said once, by the lock
 	_skill_level.text = "Skill level %d. Points left: %d" % [_skill.skill_level, player.points]
+	_character_level.text = player.character_level_line()
 	_clear(_forks)
 	for fork in _skill.forks.size():
 		var opens_at := _skill.forks[fork].skill_level
@@ -104,11 +111,10 @@ func _refresh() -> void:
 		var tile := _add_tile(_sockets, support, index == _socket, "Socket %d: %s" % [index + 1, support.title if support else "empty"])
 		tile.pressed.connect(_choose_socket.bind(index))
 	_clear(_supports)
-	_list_title.visible = _socket != NO_SOCKET
+	_list_title.text = "Collection" if _socket == NO_SOCKET else "Socket %d" % (_socket + 1)
 	_supports.visible = _socket != NO_SOCKET
 	if _socket == NO_SOCKET:
 		return
-	_list_title.text = "Socket %d" % (_socket + 1)
 	var held := _skill.socketed[_socket]
 	_add_tile(_supports, null, held == null, "Empty").pressed.connect(_choose.bind(null))
 	# Each Support the player can put here once: from the collection or the Skill's other Socket.
@@ -127,6 +133,21 @@ func _refresh() -> void:
 	for other in elsewhere:
 		for support: Modifier in elsewhere[other]:
 			_add_tile(_supports, support, false, _reading(support, _skill.fits(support), other)).modulate = DIM
+
+
+## One button per Skill the player has, with its icon, the shown one marked as chosen: choosing one
+## shows it, as Previous and Next do.
+func _list_skills() -> void:
+	_clear(_skills)
+	for skill in player.skills:
+		var button := Button.new()
+		button.text = skill.title
+		button.icon = skill.icon
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.custom_minimum_size.y = get_theme_constant(&"touch_target", &"Paper")
+		button.theme_type_variation = &"ChosenButton" if skill == _skill else &""
+		button.pressed.connect(show_skill.bind(skill))
+		_skills.add_child(button)
 
 
 ## A tile in `grid` for `item`, a Branch or a Support, or the Empty tile for null, read out in full

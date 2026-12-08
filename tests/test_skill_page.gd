@@ -402,3 +402,39 @@ func test_a_refused_raise_says_why() -> void:
 	(page.get_node("%Next") as Button).pressed.emit() # Fireball
 	(page.get_node("%Raise") as Button).pressed.emit()
 	assert_eq(_said("Report"), "No points left: each Character level gives one, or grant some with `points <n>`")
+
+
+# The clean layout: the list of Skills, the Character level line, one line for the lock.
+
+func test_the_skill_list_shows_every_skill_marks_the_shown_one_and_a_tap_shows_it() -> void:
+	_open_page(0)
+	var titles: Array[String] = []
+	var chosen: Array[String] = []
+	for button: Button in page.get_node("%Skills").get_children():
+		titles.append(button.text)
+		if button.theme_type_variation == &"ChosenButton":
+			chosen.append(button.text)
+	assert_eq(titles, ["Attack", "Fireball", "Teleport"] as Array[String])
+	assert_eq(chosen, ["Attack"] as Array[String], "the shown one is marked")
+	await _tap(page.get_node("%Skills").get_child(2) as Control)
+	assert_eq(_shown_skill(), "Teleport")
+	assert_eq(_focused(), _tile("Socket 1: empty"), "focus on its first Socket, as Next leaves it")
+
+
+func test_it_shows_the_character_level_line_as_the_pause_menu_does() -> void:
+	player.points = 2
+	_open_page(0)
+	assert_eq(_said("CharacterLevel"), "Character level 1 · Experience 0 / 5 · Points 2")
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_eq(_said("CharacterLevel"), "Character level 1 · Experience 0 / 5 · Points 1", "after a point is spent")
+
+
+func test_inside_a_dungeon_a_refused_change_says_the_lock_once() -> void:
+	player.points = 1
+	player.can_customise = false
+	_open_page(0)
+	(page.get_node("%Next") as Button).pressed.emit() # Fireball
+	(page.get_node("%Raise") as Button).pressed.emit()
+	assert_true((page.get_node("%Lock") as Label).is_visible_in_tree())
+	assert_false((page.get_node("%Report") as Label).is_visible_in_tree(), "the report would only say it again")

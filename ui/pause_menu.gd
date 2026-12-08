@@ -147,8 +147,7 @@ func _show(view: View) -> void:
 	# its slots are chosen.
 	hud.z_index = -1 if view == View.MENU or view == View.SKILL_PAGE else 0
 	if view == View.MENU:
-		var character_level := player.character_level
-		_character_level.text = "Character level %d · Experience %d / %d · Points %d" % [character_level.current, character_level.experience, character_level.needed(), player.points]
+		_character_level.text = player.character_level_line()
 		_skill_bar_item.grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR:
 		hud.focus_slot(0, _by_pointer)
@@ -228,3 +227,4 @@ func _layout() -> void:
 	_hint.position = Vector2(inside.end.x - _hint.size.x, back.get_center().y - _hint.size.y / 2.0)
 	_drawer.position = Vector2(inside.position.x, _strip.offset_bottom + gap)
 	_page.position = _drawer.position
+	_page.size = inside.end - _page.position # the whole space under the strip, whatever it holds

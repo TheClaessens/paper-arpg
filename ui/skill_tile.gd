@@ -3,7 +3,8 @@ extends Button
 ## One tile in the Skill drawer (see GLOSSARY.md): a hexagon with a Skill's icon above its name,
 ## or the dark Empty tile, which empties the slot. The Skill already in the slot being changed
 ## has a check badge. A StyleBox can't be a hexagon, so the tile draws its face, Cut edge, shadow,
-## badge and focus outline itself, in the Theme's colours.
+## badge and focus outline itself, in the Theme's colours. The Skill page's tiles are flat
+## rectangles instead (see `hexagon`).
 
 const EMPTY_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_cross.png")
 const CHECK_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png")
@@ -11,6 +12,10 @@ const CHECK_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/
 const BADGE_RADIUS := 12.0
 ## How much further a hexagon's corner is than its sides, for a band of even width around it.
 const CORNER := 2.0 / sqrt(3.0)
+
+## Off for the Skill page's flat tile (`skill_page_tile.tscn`): the Theme's Button styles draw it,
+## and its Theme's `chosen` style marks it current instead of the check badge.
+@export var hexagon := true
 
 ## Whether this tile is the Skill already in the slot being changed.
 var current := false
@@ -55,12 +60,16 @@ func show_branch(branch: Branch, is_current: bool) -> void:
 
 
 func _press(down: bool) -> void:
-	_drop = get_theme_constant(&"shadow", &"Paper") if down else 0.0
+	_drop = get_theme_constant(&"shadow", &"Paper") if down and hexagon else 0.0
 	_face.position.y = _drop
 	queue_redraw()
 
 
 func _draw() -> void:
+	if not hexagon:
+		if current:
+			draw_style_box(get_theme_stylebox(&"chosen"), Rect2(Vector2.ZERO, size))
+		return
 	var white := get_theme_color(&"cut_edge", &"Paper")
 	var ink := get_theme_color(&"ink", &"Paper")
 	var shadow := get_theme_constant(&"shadow", &"Paper")
