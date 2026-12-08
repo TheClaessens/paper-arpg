@@ -18,15 +18,8 @@ const MOVEMENT := &"Movement"
 
 ## A Skill whose activation lands its Hit itself, not only through a Burst.
 const DAMAGING := &"Damaging"
-## Behaviours, each saying where a Skill bursts (see Burst; placeholder names): where its ball ends,
-## where its Hit kills a Character, where a movement Skill lands, and where it starts.
-const BURST_AT_END := &"Burst at end"
-const BURST_ON_KILL := &"Burst on kill"
-const BURST_ON_LANDING := &"Burst on landing"
-const BURST_ON_DEPARTURE := &"Burst on departure"
 
 ## Every Skill tag.
 const ALL: Array[StringName] = [
-	SPELL, ATTACK, MELEE, PROJECTILE, FIRE, ELEMENTAL, PIERCE, MOVEMENT,
-	DAMAGING, BURST_AT_END, BURST_ON_KILL, BURST_ON_LANDING, BURST_ON_DEPARTURE,
+	SPELL, ATTACK, MELEE, PROJECTILE, FIRE, ELEMENTAL, PIERCE, MOVEMENT, DAMAGING,
 ]

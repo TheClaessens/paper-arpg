@@ -1,0 +1,42 @@
+class_name Trigger
+extends Resource
+## A Trigger (see GLOSSARY.md): "when this happens, do that", carried by a Modifier. At its moment
+## it bursts there (see Burst), gives a Timed Modifier (see Character.give()), or both. It fires
+## from an activation's Snapshot, for the Modifiers that applied (see Snapshot.triggers()). Each
+## moment is one place in the code, which calls fire() or, after an activation, give_all().
+
+## The moments a Trigger fires at. Saved as numbers: only ever added to at the end.
+enum When {
+	ACTIVATION, ## A Skill activated, after it did what it does (see Skill.try_activate()).
+	KILL, ## Its Hit killed a Character, where that Character stood.
+	END, ## Its projectile ended, on the ground under it.
+	DEPARTURE, ## A movement Skill moved its Character, where it stood.
+	LANDING, ## A movement Skill moved its Character, on its Landing spot.
+}
+
+## When it fires.
+@export var when := When.ACTIVATION
+## Whether it bursts at its moment. An activation has no Hit to burst with, so never there.
+@export var burst := false
+## The Timed Modifier it gives the Character that activated, or null.
+@export var give: Modifier
+
+
+## Fires `hit`'s Triggers for `when` at `point`, on the ground: one Burst if any of them bursts
+## (see Burst.land() for `beside`, `along` and `skip`), unless a Burst is landing right now, so
+## nothing a Burst sets off bursts; then each Timed Modifier they give, to the Hit's dealer.
+static func fire(when: When, hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip: Array[Hurtbox] = []) -> void:
+	var triggers := hit.snapshot.triggers(when)
+	if not Burst.is_landing() and triggers.any(func(trigger: Trigger) -> bool: return trigger.burst):
+		Burst.land(hit, beside, point, along, skip)
+	give_all(triggers, hit.dealer)
+
+
+## Gives `receiver` the Timed Modifier of each of `triggers` that gives one, in order. A null
+## receiver (a dealer freed since) is given nothing.
+static func give_all(triggers: Array[Trigger], receiver: Character) -> void:
+	if receiver == null:
+		return
+	for trigger in triggers:
+		if trigger.give:
+			receiver.give(trigger.give)

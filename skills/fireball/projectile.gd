@@ -7,8 +7,8 @@ extends Area3D
 ## misses doesn't count. After that, each landing spends one Chain: the ball turns toward the
 ## nearest hostile Hurtbox in sight to the one just hit that it hasn't hit, and flies straight at
 ## where that Hurtbox stood until its front is its Range from where it chained. With no Chain left,
-## or no Hurtbox to chain to, it ends at that landing. With Burst at end among its tags it bursts
-## (see Burst) wherever it ends, skipping the Hurtboxes its Hit landed on. It looks for walls and
+## or no Hurtbox to chain to, it ends at that landing. Wherever it ends, its Hit's end Triggers fire
+## (see Trigger): a Burst there skips the Hurtboxes its Hit landed on. It looks for walls and
 ## props on the `world` layer and for Hurtboxes on its Hit's hostile layers (Hit.mask). It lives in the world
 ## beside that Character (see Skill._add_to_world()) and needs neither the Skill nor the Character
 ## once thrown, so it flies on and lands its Hit after they are gone.
@@ -106,13 +106,12 @@ func _on_area_entered(area: Area3D) -> void:
 	_flight = hit.snapshot.number(Skill.RANGE) - _shape.radius
 
 
-## Ends it where it is, bursting first, on the ground under it, if its Hit has Burst at end. Once:
-## a ball already ending (a second wall in the same physics step) does nothing more.
+## Ends it where it is, firing its Hit's end Triggers first, on the ground under it. Once: a ball
+## already ending (a second wall in the same physics step) does nothing more.
 func _end() -> void:
 	if is_queued_for_deletion():
 		return
-	if SkillTag.BURST_AT_END in hit.snapshot.tags:
-		Burst.land(hit, self, global_position - Vector3.UP * FLIGHT_HEIGHT, _direction, _hurtboxes_hit)
+	Trigger.fire(Trigger.When.END, hit, self, global_position - Vector3.UP * FLIGHT_HEIGHT, _direction, _hurtboxes_hit)
 	queue_free()
 
 

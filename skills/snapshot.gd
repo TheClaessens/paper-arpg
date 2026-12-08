@@ -25,8 +25,7 @@ var why: Array[String]:
 		return _why
 	set(_value):
 		assert(false, "A Snapshot never changes")
-## The Modifiers it was made with that applied, in list order: what an activation gives after it
-## activates or kills reads them (see Modifier.after_activation, Modifier.after_kill).
+## The Modifiers it was made with that applied, in list order: their Triggers fire (see triggers()).
 var applied: Array[Modifier]:
 	get:
 		return _applied
@@ -104,3 +103,13 @@ func number(name: StringName) -> float:
 ## below `least` (see GLOSSARY.md, Projectile count).
 func count(name: StringName, least: int) -> int:
 	return maxi(least, floori(number(name)))
+
+
+## The Triggers for `when` of the Modifiers that applied, in list order.
+func triggers(when: Trigger.When) -> Array[Trigger]:
+	var found: Array[Trigger] = []
+	for modifier in applied:
+		for trigger in modifier.triggers:
+			if trigger.when == when:
+				found.append(trigger)
+	return found

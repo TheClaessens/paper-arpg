@@ -95,13 +95,19 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	_assert_says(problems, "replaces Fire with nothing")
 	_assert_says(problems, "the into 'Elemental' is implied by another tag")
 	_assert_says(problems, "has an into (Fire) without replacing")
-	var never_lasts := Modifier.new()
-	never_lasts.after_activation = Modifier.new()
-	never_lasts.after_kill = Modifier.new()
-	var gives_problems := _modifier_problems(never_lasts, [])
-	assert_eq(gives_problems.size(), 2, str(gives_problems))
-	_assert_says(gives_problems, "its after_activation lasts 0.0 s")
-	_assert_says(gives_problems, "its after_kill lasts 0.0 s")
+	var bad_triggers := Modifier.new()
+	bad_triggers.triggers = [
+		_trigger(Trigger.When.KILL, false, Modifier.new()),
+		_trigger(Trigger.When.END, false, null),
+		_trigger(Trigger.When.ACTIVATION, true, null),
+		null,
+	]
+	var trigger_problems := _modifier_problems(bad_triggers, [])
+	assert_eq(trigger_problems.size(), 4, str(trigger_problems))
+	_assert_says(trigger_problems, "gives a Timed Modifier that lasts 0.0 s")
+	_assert_says(trigger_problems, "has a Trigger that does nothing")
+	_assert_says(trigger_problems, "bursts at an activation")
+	_assert_says(trigger_problems, "has an empty effect")
 	# A Spell filter halving Cooldown, adding Melee and replacing Fire with Pierce.
 	var fine := Modifier.new()
 	fine.filter = [SkillTag.SPELL]
@@ -113,8 +119,9 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 		_tag_change(TagChange.Kind.ADD, SkillTag.MELEE),
 		_tag_change(TagChange.Kind.REPLACE, SkillTag.FIRE, SkillTag.PIERCE),
 	]
-	fine.after_kill = Modifier.new()
-	fine.after_kill.lasts = 2.0
+	var lasting := Modifier.new()
+	lasting.lasts = 2.0
+	fine.triggers = [_trigger(Trigger.When.KILL, true, lasting), _trigger(Trigger.When.ACTIVATION, false, lasting)]
 	assert_eq(_modifier_problems(fine, [Skill.COOLDOWN]), [] as Array[String])
 
 
@@ -205,7 +212,8 @@ func _branch_modifiers(skill: Skill) -> Array[Modifier]:
 
 
 ## Each problem with `modifier`, where `numbers` holds every number some Skill has (rules 1, 4),
-## and a Timed Modifier it gives that doesn't last above 0 s.
+## and each Trigger that is empty, does nothing, bursts at an activation (which has no Hit) or gives
+## a Timed Modifier that doesn't last above 0 s.
 func _modifier_problems(modifier: Modifier, numbers: Array[StringName]) -> Array[String]:
 	var problems: Array[String] = []
 	for tag in modifier.filter:
@@ -231,10 +239,16 @@ func _modifier_problems(modifier: Modifier, numbers: Array[StringName]) -> Array
 				problems.append("replaces %s; the into '%s' %s" % [change.tag, change.into, into_problem])
 		elif not change.into.is_empty():
 			problems.append("has an into (%s) without replacing" % change.into)
-	var gives: Dictionary[String, Modifier] = {"after_activation": modifier.after_activation, "after_kill": modifier.after_kill}
-	for source in gives:
-		if gives[source] and gives[source].lasts <= 0.0:
-			problems.append("its %s lasts %s s, it needs above 0" % [source, gives[source].lasts])
+	for trigger in modifier.triggers:
+		if trigger == null:
+			problems.append("has an empty effect")
+		elif not trigger.burst and trigger.give == null:
+			problems.append("has a Trigger that does nothing")
+		else:
+			if trigger.burst and trigger.when == Trigger.When.ACTIVATION:
+				problems.append("has a Trigger that bursts at an activation, which has no Hit to burst")
+			if trigger.give and trigger.give.lasts <= 0.0:
+				problems.append("has a Trigger that gives a Timed Modifier that lasts %s s, it needs above 0" % trigger.give.lasts)
 	return problems
 
 
@@ -280,6 +294,14 @@ func _fine_branch() -> Branch:
 	var branch := Branch.new()
 	branch.synergy = Modifier.new()
 	return branch
+
+
+func _trigger(when: Trigger.When, burst: bool, give: Modifier) -> Trigger:
+	var trigger := Trigger.new()
+	trigger.when = when
+	trigger.burst = burst
+	trigger.give = give
+	return trigger
 
 
 func _number_change(number: StringName) -> NumberChange:

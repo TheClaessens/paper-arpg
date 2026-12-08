@@ -4,8 +4,7 @@ extends CharacterBody3D
 ## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, and
 ## a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes and squashes its
 ## Standee. At 0 Health it dies (see _die()); restored, it stands up again (see _restore()). A
-## killing Hit with Burst on kill bursts where it stood (see Burst), unless a Burst landed it, and a
-## killing Hit gives its dealer the Timed Modifiers its Snapshot gives on a kill (see give()).
+## killing Hit fires its kill Triggers where it stood (see Trigger).
 ## Wiring and identity only: Player and Enemy decide where it walks, what it activates and what
 ## follows its death, and the script driving the body (the Enemy) slides with the Stagger.
 ## Without a Hurtbox it can't be hit; without a Stagger it is never staggered. It puts its Hurtbox
@@ -131,13 +130,8 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 	var snapshot := hit.snapshot
 	health.damage(snapshot.number(Skill.DAMAGE))
 	# Only the Hit that killed it gets here dead: a Hit on a dead Hurtbox misses before this.
-	if health.is_dead() and SkillTag.BURST_ON_KILL in snapshot.tags and not Burst.is_landing():
-		Burst.land(hit, self, global_position, direction)
-	var dealer := hit.dealer
-	if health.is_dead() and dealer: # a kill: a Burst's counts too
-		for modifier in snapshot.applied:
-			if modifier.after_kill:
-				dealer.give(modifier.after_kill)
+	if health.is_dead():
+		Trigger.fire(Trigger.When.KILL, hit, self, global_position, direction)
 	if _stagger:
 		_stagger.start(direction * snapshot.number(Skill.KNOCKBACK), snapshot.number(Skill.STAGGER))
 	var feedback := HitFeedback.shared()
