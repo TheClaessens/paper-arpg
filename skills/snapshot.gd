@@ -86,3 +86,9 @@ static func _stack(value: float, name: StringName, changes: Array[NumberChange])
 func number(name: StringName) -> float:
 	assert(numbers.has(name), "The Snapshot has no number '%s'. It has: %s" % [name, numbers.keys()])
 	return numbers[name]
+
+
+## The number called `name` read as a count of something, such as balls: rounded down, and never
+## below `least` (see GLOSSARY.md, Projectile count).
+func count(name: StringName, least: int) -> int:
+	return maxi(least, floori(number(name)))
