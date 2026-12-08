@@ -16,6 +16,6 @@ amount = -100.0
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: Spells cost 10 Health, no Cooldown"
+title = "Placeholder: Spells cost 10 Health, shortest Cooldown"
 filter = Array[StringName]([&"Spell"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("ten_health"), SubResource("no_cooldown")])

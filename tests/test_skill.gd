@@ -173,8 +173,10 @@ func test_immortal_changes_nothing_about_the_cost() -> void:
 
 func test_the_cost_is_no_hit() -> void:
 	var recording := _costing(10.0)
+	var health := recording.character.health
 	assert_true(recording.try_activate(Vector3.RIGHT, []))
-	assert_false((recording.character.get_node("Stagger") as Stagger).is_active(), "no Stagger")
+	assert_eq(health.current, health.max_health - 10.0, "the Health drops")
+	assert_false((recording.character.get_node("Stagger") as Stagger).is_active(), "and nothing staggers")
 
 
 func test_a_skill_that_costs_nothing_never_reads_health() -> void:
@@ -186,7 +188,13 @@ func test_the_placeholder_costs_health_and_takes_the_cooldown_away() -> void:
 	var fireball: Skill = autofree(preload("res://skills/fireball/fireball.tscn").instantiate())
 	var made := fireball.snapshot([preload("res://skills/modifiers/placeholder_health_cost.tres")])
 	assert_eq(made.number(Skill.HEALTH_COST), 10.0)
-	assert_eq(made.number(Skill.COOLDOWN), 0.0, "the Cooldown that runs is the shortest")
+	assert_eq(made.number(Skill.COOLDOWN), 0.0)
+	var spell := _costing(0.0) # its cost comes from the placeholder
+	spell.tags = [SkillTag.SPELL]
+	spell.cooldown = 4.0
+	assert_true(spell.try_activate(Vector3.RIGHT, [preload("res://skills/modifiers/placeholder_health_cost.tres")]))
+	assert_eq(spell.cooldown_left, Skill.SHORTEST_COOLDOWN, "the Cooldown that runs is the shortest")
+	assert_eq(spell.character.health.current, spell.character.health.max_health - 10.0)
 
 
 func test_a_skill_with_its_own_physics_process_still_cools_down() -> void:

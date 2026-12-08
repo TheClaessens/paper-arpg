@@ -51,7 +51,7 @@ The code facts below were checked against `master` at `e620539`.
 
 ## Placeholder
 
-- **`health-cost` (`skills/modifiers/placeholder_health_cost.tres`), "Placeholder: Spells cost 10 Health, no Cooldown"**: filter Spell; Health cost +10 and Cooldown 100% More less, so the Cooldown that runs is the shortest, 0.1 s. A Spell with it is no longer held back by its Cooldown but by the player's Health: Fireball and Teleport can be pressed as fast as the player likes, each press paying 10. That is the change in how the Skill is used the Branch rule asks for, and it makes sense on any Spell (the Support rule). Taken as a Support (`support health-cost`, `socket fireball 1 health-cost`) or switched on the player for every Spell (`modifier health-cost on`).
+- **`health-cost` (`skills/modifiers/placeholder_health_cost.tres`), "Placeholder: Spells cost 10 Health, shortest Cooldown"**: filter Spell; Health cost +10 and Cooldown 100% More less, so the Cooldown that runs is the shortest, 0.1 s. A Spell with it is no longer held back by its Cooldown but by the player's Health: Fireball and Teleport can be pressed as fast as the player likes, each press paying 10. That is the change in how the Skill is used the Branch rule asks for, and it makes sense on any Spell (the Support rule). Taken as a Support (`support health-cost`, `socket fireball 1 health-cost`) or switched on the player for every Spell (`modifier health-cost on`).
 
 ## Tests
 
@@ -80,7 +80,7 @@ The developer asked for this run to settle every edge case without asking. Each 
 7. **The Skill bar and the Skill page show nothing new.** A Skill that can't be paid for looks ready, and its press does nothing, as a press on a Skill on Cooldown does nothing. Greying it out is UI work, which gets a design pass first (CLAUDE.md); it is out of scope here.
 8. **A held Skill that repeats while held is asked for again each physics frame while it can't be paid**, as the Skill bar already does for any repeat; each refused ask makes a Snapshot and does nothing else. No new code to stop it.
 9. **The cost reads the Snapshot like any number**, so it can't go below 0 (`Snapshot._stack()`), and a Modifier can raise or lower it, Increased and More included. Fractions are paid as they are (Health is a float).
-10. **The Cooldown's shortest still holds.** "No Cooldown" in the placeholder means the shortest Cooldown, 0.1 s: every Skill keeps one above 0 (`tests/test_content.gd`), and the cost does not replace it as the one limit every Skill has.
+10. **The Cooldown's shortest still holds.** The placeholder takes the Cooldown away down to the shortest Cooldown, 0.1 s: every Skill keeps one above 0 (`tests/test_content.gd`), and the cost does not replace it as the one limit every Skill has.
 
 ## Out of scope
 
@@ -94,3 +94,4 @@ The developer asked for this run to settle every edge case without asking. Each 
 - **Health cost** (new).
 - **Activate**: pays the Snapshot's Health cost.
 - **Cooldown**: no longer "the only thing that limits how often a Skill is activated"; it is the one limit every Skill has.
+- **Health**: Health costs lower it too.

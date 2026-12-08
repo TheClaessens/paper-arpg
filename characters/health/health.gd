@@ -2,7 +2,8 @@ class_name Health
 extends Node
 ## A Character's Health (see GLOSSARY.md): how much more Damage it can take before it dies.
 ## It lies between 0 and its maximum. Damage or healing of 0 or less changes nothing, so only
-## Damage brings it to 0. At 0 the Character is dead, and Health ignores Damage and
+## Damage brings it to 0: a Skill's Health cost, taken through damage(), never does (see
+## Skill.try_activate()). At 0 the Character is dead, and Health ignores Damage and
 ## healing until it is restored, so it dies once. Restoring is the only way back from 0.
 
 ## Health went up or down: it is now `current` of `max_health`.
@@ -26,8 +27,8 @@ func is_dead() -> bool:
 	return current <= 0.0
 
 
-## Takes `amount` of Damage, no lower than 0 (1 while immortal), and dies on reaching 0. An
-## amount of 0 or less does nothing: Damage never raises Health.
+## Takes `amount` of Damage, or a Health cost, no lower than 0 (1 while immortal), and dies on
+## reaching 0. An amount of 0 or less does nothing: Damage never raises Health.
 func damage(amount: float) -> void:
 	if amount <= 0.0 or is_dead():
 		return

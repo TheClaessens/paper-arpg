@@ -253,7 +253,7 @@ The short time after a Hit when a Character slides with the knockback and doesn'
 _Avoid_: Stun, hitstun, flinch
 
 **Health**:
-How much more Damage a Character can take before it dies. Damage lowers it, and healing raises it up to its maximum. At 0 a Character dies, once: an Enemy is then gone, and the player is restored when their Level restarts.
+How much more Damage a Character can take before it dies. Damage and Health costs lower it, and healing raises it up to its maximum. At 0 a Character dies, once: an Enemy is then gone, and the player is restored when their Level restarts.
 _Avoid_: HP, hit points, life
 
 **Health bar**:

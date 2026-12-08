@@ -37,8 +37,8 @@ const SHORTEST_COOLDOWN := 0.1
 @export var aim_mode: AimMode
 ## The Skill's Cooldown: how long after an activation starts before it can be activated again,
 ## from any slot. The one limit on how often it is activated that every Skill has (a Health cost
-## is another), so every Skill needs one above 0. Modifiers can change it: the Cooldown that runs is the activation's Snapshot's, never
-## shorter than SHORTEST_COOLDOWN.
+## is another), so every Skill needs one above 0. Modifiers can change it: the Cooldown that runs
+## is the activation's Snapshot's, never shorter than SHORTEST_COOLDOWN.
 @export var cooldown := 0.0:
 	set(value):
 		cooldown = value
