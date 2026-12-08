@@ -189,7 +189,7 @@ One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot b
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player puts Supports in its Sockets. Inside a Dungeon it opens to look only.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. Inside a Dungeon it opens to look only.
 _Avoid_: Skill screen, Skill tree, Skill menu
 
 **System button**:

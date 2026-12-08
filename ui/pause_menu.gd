@@ -136,7 +136,7 @@ func _show(view: View) -> void:
 	_page.visible = view == View.SKILL_PAGE
 	_title.text = "Skill page" if view == View.SKILL_PAGE else "Skill bar"
 	if view == View.SKILL_PAGE:
-		_hint.text = "Choose a Socket to change its Support"
+		_hint.text = "Choose a Branch, or a Socket to change its Support"
 	_corner.icon = PAUSE_ICON if view == View.PLAY else _back_icon
 	_corner.text = "" if view == View.PLAY else "Back"
 	_corner.tooltip_text = "Pause" if view == View.PLAY else "Back"

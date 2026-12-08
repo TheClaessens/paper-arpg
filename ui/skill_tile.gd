@@ -46,6 +46,14 @@ func show_support(support: Modifier, is_current: bool) -> void:
 	queue_redraw()
 
 
+## Shows `branch` by its title alone, on a new tile, as the Skill page does; `is_current` gives it
+## the check badge: the Branch chosen in its Fork.
+func show_branch(branch: Branch, is_current: bool) -> void:
+	current = is_current
+	_name.text = branch.title
+	queue_redraw()
+
+
 func _press(down: bool) -> void:
 	_drop = get_theme_constant(&"shadow", &"Paper") if down else 0.0
 	_face.position.y = _drop

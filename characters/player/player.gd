@@ -476,10 +476,7 @@ func _cmd_lower(args: PackedStringArray) -> String:
 	var lowered := lower_skill_level(skill)
 	if lowered == null:
 		return "%s is at Skill level 1, the lowest" % skill.title
-	var said := "%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points]
-	if not lowered.branches.is_empty():
-		said += ". Cleared %s" % _titles(lowered.branches)
-	return said + _back_in_the_collection(lowered.supports)
+	return _and_took_out("%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points], lowered.branches, lowered.supports)
 
 
 func _cmd_branch(args: PackedStringArray) -> String:
@@ -504,12 +501,24 @@ func _cmd_branch(args: PackedStringArray) -> String:
 	if not skill.is_open(fork):
 		return "Fork %d of %s opens at Skill level %d" % [fork + 1, skill.title, skill.forks[fork].skill_level]
 	var out := choose_branch(skill, fork, branch)
-	return "branch %s %d: %s%s" % [skill.title, fork + 1, branch.title if branch else "none", _back_in_the_collection(out)]
+	return _and_took_out("branch %s %d: %s" % [skill.title, fork + 1, branch.title if branch else "none"], [], out)
 
 
-## What the Console adds when Supports went back to the collection: nothing when none did.
-func _back_in_the_collection(out: Array[Modifier]) -> String:
-	return "" if out.is_empty() else ". Back in the collection: %s" % _titles(out)
+## What a change took out, as the Console and the Skill page say it: the Branches it cleared and
+## the Supports that went back to the collection. Empty when it took nothing out.
+static func took_out(branches: Array[Branch], out: Array[Modifier]) -> String:
+	var parts: PackedStringArray = []
+	if not branches.is_empty():
+		parts.append("Cleared %s" % _titles(branches))
+	if not out.is_empty():
+		parts.append("Back in the collection: %s" % _titles(out))
+	return ". ".join(parts)
+
+
+## `said`, then what the change took out, if anything (see took_out()).
+static func _and_took_out(said: String, branches: Array[Branch], out: Array[Modifier]) -> String:
+	var report := took_out(branches, out)
+	return said if report.is_empty() else "%s. %s" % [said, report]
 
 
 ## The titles of `items`, Branches or Modifiers, joined with commas.
