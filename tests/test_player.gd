@@ -341,6 +341,71 @@ func test_no_changes_inside_a_dungeon() -> void:
 	assert_eq(Console.execute("socket fireball 1 empty"), "Changes wait until you are outside a Dungeon")
 
 
+# Forks and Branches: `points` grants points (the stand-in for Character levels), `raise` and
+# `lower` change a Skill level, and `branch` chooses a Branch in a Fork or empties it.
+
+func test_no_branch_changes_inside_a_dungeon() -> void:
+	var attack: Skill = player.get_node("Skills/Attack")
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	player.points = 2
+	player.raise_skill_level(fireball)
+	player.can_customise = false
+	player.choose_branch(attack, 0, attack.forks[0].branches[0])
+	assert_eq(attack.chosen, [null] as Array[Branch], "choosing a Branch is refused")
+	assert_false(player.raise_skill_level(attack), "raising is refused")
+	assert_null(player.lower_skill_level(fireball), "and lowering")
+	assert_eq([fireball.skill_level, player.points], [2, 1], "nothing changed")
+	assert_eq(Console.execute("branch attack 1 1"), "Changes wait until you are outside a Dungeon")
+	assert_eq(Console.execute("raise fireball"), "Changes wait until you are outside a Dungeon")
+	assert_eq(Console.execute("lower fireball"), "Changes wait until you are outside a Dungeon")
+
+
+func test_points_raise_and_lower_change_a_skill_level() -> void:
+	assert_eq(Console.execute("raise fireball"), "No points left: grant some with `points <n>`")
+	assert_eq(Console.execute("points 1"), "Points: 1")
+	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 2. Points: 0")
+	assert_eq(Console.execute("points 1"), "Points: 1")
+	assert_eq(Console.execute("raise fireball"), "Fireball is at its highest Skill level, 2")
+	assert_eq(Console.execute("raise teleport"), "Teleport is at its highest Skill level, 1")
+	assert_eq(Console.execute("lower fireball"), "Fireball: Skill level 1. Points: 2")
+	assert_eq(Console.execute("lower fireball"), "Fireball is at Skill level 1, the lowest")
+	assert_eq(Console.execute("points"), "Usage: points <n>")
+	assert_eq(Console.execute("raise hammer").get_slice(".", 0), "Unknown Skill 'hammer'")
+
+
+func test_branch_chooses_a_branch_and_lower_says_what_it_cleared() -> void:
+	assert_eq(Console.execute("branch fireball 1 1"), "Fork 1 of Fireball opens at Skill level 2")
+	Console.execute("points 1")
+	Console.execute("raise fireball")
+	assert_eq(Console.execute("branch fireball 1 1"), "branch Fireball 1: Placeholder: wide swings")
+	assert_eq(Console.execute("lower fireball"), "Fireball: Skill level 1. Points: 1. Cleared Placeholder: wide swings")
+	assert_eq(Console.execute("branch attack 1 2"), "branch Attack 1: Placeholder: counts as a Spell")
+	Console.execute("support spell-range")
+	Console.execute("socket attack 1 spell-range")
+	assert_eq(Console.execute("branch attack 1 1"), "branch Attack 1: Placeholder: lance. Back in the collection: Placeholder: Spells have 100% more range")
+	assert_eq(Console.execute("branch attack 1 none"), "branch Attack 1: none")
+
+
+func test_branch_refuses_what_it_cant_do() -> void:
+	var usage := "Usage: branch <skill> <fork> <n|none>"
+	assert_eq(Console.execute("branch attack 1"), usage)
+	assert_eq(Console.execute("branch attack one 1"), usage)
+	assert_eq(Console.execute("branch teleport 1 1"), "Teleport has 0 Forks")
+	assert_eq(Console.execute("branch attack 1 3"), "Fork 1 of Attack has 2 Branches")
+
+
+func test_the_listing_shows_a_synergy_from_two_slots_once() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	Console.execute("points 1")
+	Console.execute("raise fireball")
+	Console.execute("branch fireball 1 1")
+	Console.execute("bar 3 fireball")
+	Console.execute("bar 4 fireball")
+	var listing := Console.execute("modifier")
+	assert_eq(listing.count("Attack › Placeholder: wide swings: applied"), 1)
+	assert_eq(fireball.skill_level, 2)
+
+
 # Auto-aim: the nearest hostile Hurtbox within 60° of Facing, no farther than the Range; with none, along
 # Facing. Its caller hands it the hostile Hurtboxes within Range.
 
