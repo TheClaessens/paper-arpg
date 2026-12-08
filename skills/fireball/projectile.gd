@@ -3,8 +3,11 @@ extends Area3D
 ## Fireball's ball. Thrown with launch(), it flies straight at its Hit's Projectile speed and lands
 ## its Hit on each hostile Hurtbox it touches, until its front reaches its Hit's Range from the
 ## centre of the Character that threw it, or it touches a wall or a prop. With Pierce among its
-## Hit's Snapshot's tags it passes through the first Hurtbox its Hit lands on and stops at the next;
-## a Hurtbox its Hit misses doesn't count. It looks for walls and props on the `world` layer and for
+## Hit's Snapshot's tags it passes through the first Hurtbox its Hit lands on; a Hurtbox its Hit
+## misses doesn't count. After that, each landing spends one Chain: the ball turns toward the
+## nearest Enemy in sight to the one just hit that it hasn't hit, and flies straight at where that
+## Enemy stood until its front is its Range from where it chained. With no Chain left, or no Enemy to
+## chain to, it ends at that landing. It looks for walls and props on the `world` layer and for
 ## Hurtboxes on the layers launch() adds. It lives in the world beside that Character (see
 ## Skill._add_to_world()) and needs neither the Skill nor the Character once thrown, so it flies on
 ## and lands its Hit after they are gone.
@@ -28,6 +31,7 @@ var _direction := Vector3.FORWARD # a unit vector on the ground
 var _flight := 0.0 # how far its centre flies before it ends
 var _flown := 0.0
 var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on
+var _mask := 0 # the layers of the Hurtboxes it lands on
 
 @onready var _shape: SphereShape3D = ($CollisionShape3D as CollisionShape3D).shape
 
@@ -47,6 +51,7 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3, mask: int) -> vo
 	assert(is_inside_tree(), "A ball is launched once it is in the world: Skill._add_to_world() first.")
 	_hit = ball_hit
 	_direction = direction
+	_mask = mask
 	collision_mask |= mask
 	global_position = centre + direction * LAUNCH_OFFSET + Vector3.UP * FLIGHT_HEIGHT
 	var can_fly := hit.snapshot.number(Fireball.PROJECTILE_SPEED) > 0.0
@@ -86,5 +91,38 @@ func _on_area_entered(area: Area3D) -> void:
 		return
 	_hurtboxes_hit.append(hurtbox)
 	var passes_through := 1 if SkillTag.PIERCE in hit.snapshot.tags else 0
-	if _hurtboxes_hit.size() > passes_through:
+	if _hurtboxes_hit.size() <= passes_through:
+		return
+	if _hurtboxes_hit.size() > passes_through + hit.snapshot.count(Fireball.CHAIN, 0):
 		queue_free()
+		return
+	var next := _next_after(hurtbox)
+	if not next:
+		queue_free()
+		return
+	# Straight at where it stands now, its Range again from here.
+	_direction = Vector3(next.global_position.x - global_position.x, 0.0, next.global_position.z - global_position.z).normalized()
+	_flown = 0.0
+	_flight = hit.snapshot.number(Skill.RANGE) - _shape.radius
+
+
+## The Hurtbox to chain to from `landed_on`: of those on its layers with any part within its Range
+## of where it is, that its Hit hasn't landed on and that it can see (no wall or prop between, one
+## ray each), the nearest `landed_on`; or null.
+func _next_after(landed_on: Hurtbox) -> Hurtbox:
+	var space := get_world_3d().direct_space_state
+	var ground := global_position - Vector3.UP * FLIGHT_HEIGHT
+	var reach := hit.snapshot.number(Skill.RANGE)
+	var candidates: Array[Hurtbox] = []
+	var positions: Array[Vector3] = []
+	for candidate in Hurtbox.around(get_world_3d(), ground, reach, _mask):
+		if candidate in _hurtboxes_hit:
+			continue
+		var at_height := Vector3(candidate.global_position.x, global_position.y, candidate.global_position.z)
+		var sight := PhysicsRayQueryParameters3D.create(global_position, at_height, LandingSpot.WORLD)
+		if space.intersect_ray(sight):
+			continue
+		candidates.append(candidate)
+		positions.append(candidate.global_position)
+	var i := Hurtbox.nearest_to(landed_on.global_position, positions, INF)
+	return candidates[i] if i >= 0 else null

@@ -16,6 +16,9 @@ const FREEZES := false
 const PROJECTILE_SPEED := &"Projectile speed"
 ## The name of how many balls one activation throws (see GLOSSARY.md, Projectile count).
 const PROJECTILE_COUNT := &"Projectile count"
+## The name of how many times a ball flies on to another Enemy after its Hit lands (see
+## GLOSSARY.md, Chain).
+const CHAIN := &"Chain"
 ## The angle between neighbouring balls of one activation, in degrees, unless that many would pass a
 ## full circle (see GLOSSARY.md, Projectile count). A placeholder; not a number Modifiers change.
 const FAN_ANGLE := 15.0
@@ -24,12 +27,15 @@ const FAN_ANGLE := 15.0
 @export var projectile_speed := 12.0
 ## How many balls one activation throws, read as a count (see Snapshot.count()).
 @export var projectile_count := 1.0
+## How many times a ball flies on to another Enemy, read as a count (see Snapshot.count()).
+@export var chain := 0.0
 
 
 func numbers() -> Dictionary[StringName, float]:
 	var all := super()
 	all[PROJECTILE_SPEED] = projectile_speed
 	all[PROJECTILE_COUNT] = projectile_count
+	all[CHAIN] = chain
 	return all
 
 
