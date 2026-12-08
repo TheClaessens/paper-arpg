@@ -104,7 +104,7 @@ func test_a_ball_whose_thrower_is_gone_still_ends() -> void:
 	var ball: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
 	ball.launch(hit, Vector3.ZERO, Vector3.RIGHT)
 	await wait_physics_frames(70)
-	assert_true(not is_instance_valid(ball) or ball.is_queued_for_deletion(), "it ended, giving nothing")
+	assert_true(not is_instance_valid(ball) or ball.is_queued_for_deletion(), "it ended")
 
 
 func test_a_bursts_kill_gives_but_doesnt_burst() -> void:
@@ -123,7 +123,7 @@ func test_a_bursts_kill_gives_but_doesnt_burst() -> void:
 	assert_eq(dealer.timed, {timed: 3.0} as Dictionary[Modifier, float], "its kill still gives")
 
 
-# The new case.
+# The placeholder Branch, end to end: a ball's end gives a Timed Modifier.
 
 func test_after_a_ball_ends_the_attack_swings_all_round() -> void:
 	var player: Player = add_child_autofree(PlayerScene.instantiate())

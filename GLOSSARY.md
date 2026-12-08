@@ -237,7 +237,7 @@ One Hit landed at once on every hostile Hurtbox within a Burst radius of a point
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When: a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation doesn't burst: its Hit is the Skill's own.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation doesn't burst: its Hit is the Skill's own.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:

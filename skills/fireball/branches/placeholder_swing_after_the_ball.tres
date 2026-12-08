@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://b853uosddaric"]
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
-[ext_resource type="Resource" path="res://skills/modifiers/placeholder_swing_all_round.tres" id="2_all_round"]
-[ext_resource type="Script" path="res://skills/trigger.gd" id="3_trigger"]
+[ext_resource type="Resource" uid="uid://byqktvvg546bp" path="res://skills/modifiers/placeholder_swing_all_round.tres" id="2_all_round"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
 
 [sub_resource type="Resource" id="all_round_at_end"]
 script = ExtResource("3_trigger")

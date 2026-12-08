@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://dov0v00vc48kl"]
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
-[ext_resource type="Script" path="res://skills/trigger.gd" id="2_trigger"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="2_trigger"]
 
 [sub_resource type="Resource" id="burst_at_end"]
 script = ExtResource("2_trigger")

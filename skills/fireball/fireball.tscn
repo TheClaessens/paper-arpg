@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://skills/branch.gd" id="5_branch"]
 [ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_wide_swings.tres" id="6_wide"]
 [ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_the_ball_pierces.tres" id="7_pierces"]
-[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_swing_after_the_ball.tres" id="8_swing_after"]
+[ext_resource type="Resource" uid="uid://b853uosddaric" path="res://skills/fireball/branches/placeholder_swing_after_the_ball.tres" id="8_swing_after"]
 
 [sub_resource type="Resource" id="wide_swings"]
 script = ExtResource("5_branch")

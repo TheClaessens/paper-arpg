@@ -107,7 +107,7 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	_assert_says(trigger_problems, "gives a Timed Modifier that lasts 0.0 s")
 	_assert_says(trigger_problems, "has a Trigger that does nothing")
 	_assert_says(trigger_problems, "bursts at an activation")
-	_assert_says(trigger_problems, "has an empty effect")
+	_assert_says(trigger_problems, "has an empty Trigger")
 	# A Spell filter halving Cooldown, adding Melee and replacing Fire with Pierce.
 	var fine := Modifier.new()
 	fine.filter = [SkillTag.SPELL]
@@ -241,7 +241,7 @@ func _modifier_problems(modifier: Modifier, numbers: Array[StringName]) -> Array
 			problems.append("has an into (%s) without replacing" % change.into)
 	for trigger in modifier.triggers:
 		if trigger == null:
-			problems.append("has an empty effect")
+			problems.append("has an empty Trigger")
 		elif not trigger.burst and trigger.give == null:
 			problems.append("has a Trigger that does nothing")
 		else:

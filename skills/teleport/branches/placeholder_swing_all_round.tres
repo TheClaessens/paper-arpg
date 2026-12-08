@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Resource" path="res://skills/modifiers/placeholder_swing_all_round.tres" id="2_all_round"]
-[ext_resource type="Script" path="res://skills/trigger.gd" id="3_trigger"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
 
-[sub_resource type="Resource" id="all_round_after_activation"]
+[sub_resource type="Resource" id="all_round_on_activation"]
 script = ExtResource("3_trigger")
 give = ExtResource("2_all_round")
 
 [resource]
 script = ExtResource("1_modifier")
 title = "Placeholder: after Teleport, Melee Skills swing all round for 3 s"
-triggers = Array[ExtResource("3_trigger")]([SubResource("all_round_after_activation")])
+triggers = Array[ExtResource("3_trigger")]([SubResource("all_round_on_activation")])
