@@ -4,7 +4,8 @@ extends CharacterBody3D
 ## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, and
 ## a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes and squashes its
 ## Standee. At 0 Health it dies (see _die()); restored, it stands up again (see _restore()). A
-## killing Hit with Burst on kill bursts where it stood (see Burst), unless a Burst landed it.
+## killing Hit with Burst on kill bursts where it stood (see Burst), unless a Burst landed it, and a
+## killing Hit gives its dealer the Timed Modifiers its Snapshot gives on a kill (see give()).
 ## Wiring and identity only: Player and Enemy decide where it walks, what it activates and what
 ## follows its death, and the script driving the body (the Enemy) slides with the Stagger.
 ## Without a Hurtbox it can't be hit; without a Stagger it is never staggered. It puts its Hurtbox
@@ -21,6 +22,10 @@ signal sunk
 @export var faction := Faction.Id.ENEMIES
 ## Its Modifiers: every activation of its Skills is made with them.
 @export var modifiers: Array[Modifier] = []
+
+## Its Timed Modifiers (see GLOSSARY.md), each with the seconds it has left. Changed only through
+## give() and wear_off(), and emptied when it dies.
+var timed: Dictionary[Modifier, float] = {}
 
 ## The Skills it has: every Skill under its Skills node.
 var skills: Array[Skill]:
@@ -57,6 +62,31 @@ func _ready() -> void:
 		hurtbox.hit_taken.connect(_on_hit_taken)
 	for skill in skills:
 		skill.character = self
+	set_physics_process_internal(true)
+
+
+# Timed Modifiers wear off on internal physics processing, as a Skill's Cooldown runs: a script that
+# extends this one has its own _physics_process(), which Player and Enemy stop when they die.
+# _notification() runs for every script in the chain, so none calls super() in it.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_INTERNAL_PHYSICS_PROCESS:
+		wear_off(get_physics_process_delta_time())
+
+
+## Gives it `modifier` as a Timed Modifier for the modifier's `lasts` seconds. Given again while it
+## lasts, its time starts over: held once, never stacked. A dead Character is given none.
+func give(modifier: Modifier) -> void:
+	if health and health.is_dead():
+		return
+	timed[modifier] = modifier.lasts
+
+
+## Runs its Timed Modifiers' time on by `delta` seconds, dropping each whose time is up.
+func wear_off(delta: float) -> void:
+	for modifier: Modifier in timed.keys():
+		timed[modifier] -= delta
+		if timed[modifier] <= 0.0:
+			timed.erase(modifier)
 
 
 ## Gives it `skill`: puts it under its Skills node, which stands where it stands and comes before
@@ -69,9 +99,11 @@ func add_skill(skill: Skill) -> void:
 
 ## At 0 Health: stops (its _physics_process no longer runs), leaves every collision layer so
 ## nothing can hit, aim at, ring or bump into it, hides its Health bar, and sinks through the
-## floor where it stood. A script that extends it adds what else stops, and what follows the sink.
+## floor where it stood, and loses its Timed Modifiers. A script that extends it adds what else
+## stops, and what follows the sink.
 func _die() -> void:
 	set_physics_process(false) # and no sliding, so the killing Hit doesn't knock it back
+	timed.clear() # death ends every Timed Modifier
 	_standee.play(&"idle") # no walk wobble on top of the sink's
 	collision_layer = 0
 	if hurtbox:
@@ -101,6 +133,11 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 	# Only the Hit that killed it gets here dead: a Hit on a dead Hurtbox misses before this.
 	if health.is_dead() and SkillTag.BURST_ON_KILL in snapshot.tags and not Burst.is_landing():
 		Burst.land(hit, self, global_position, direction)
+	var dealer := hit.dealer
+	if health.is_dead() and dealer: # a kill: a Burst's counts too
+		for modifier in snapshot.applied:
+			if modifier.after_kill:
+				dealer.give(modifier.after_kill)
 	if _stagger:
 		_stagger.start(direction * snapshot.number(Skill.KNOCKBACK), snapshot.number(Skill.STAGGER))
 	var feedback := HitFeedback.shared()

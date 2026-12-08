@@ -112,6 +112,14 @@ func test_a_snapshot_never_changes() -> void:
 	assert_true(snapshot.numbers.is_read_only(), "writing to it is an engine error")
 	assert_true(snapshot.tags.is_read_only())
 	assert_true(snapshot.why.is_read_only())
+	assert_true(snapshot.applied.is_read_only())
+
+
+func test_it_lists_the_modifiers_that_applied_in_order() -> void:
+	var spells := _modifier([&"Spell"], Skill.RANGE, NumberChange.Kind.FLAT, 1.0)
+	var attacks := _modifier([&"Attack"], Skill.RANGE, NumberChange.Kind.FLAT, 1.0)
+	var every := _modifier([], Skill.RANGE, NumberChange.Kind.FLAT, 1.0)
+	assert_eq(_snapshot(SPELL, [every, attacks, spells]).applied, [every, spells] as Array[Modifier])
 
 
 func test_a_snapshots_fields_cannot_be_replaced() -> void:
@@ -124,6 +132,8 @@ func test_a_snapshots_fields_cannot_be_replaced() -> void:
 	snapshot.numbers = {Skill.RANGE: 99.0}
 	assert_engine_error("A Snapshot never changes")
 	snapshot.why = ["replaced"]
+	assert_engine_error("A Snapshot never changes")
+	snapshot.applied = []
 	assert_engine_error("A Snapshot never changes")
 	assert_same(snapshot.tags, tags)
 	assert_same(snapshot.numbers, numbers)

@@ -290,7 +290,7 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 	] as Array[String])
 	assert_eq(_tile("Placeholder: wide swings: closed").modulate, SkillPage.DIM, "a closed Fork's Branches are dimmed")
 	(page.get_node("%Next") as Button).pressed.emit() # Teleport
-	assert_eq(_forks(), ["Fork 1", "Placeholder: arrival burst", "Placeholder: departure burst"] as Array[String])
+	assert_eq(_forks(), ["Fork 1", "Placeholder: arrival burst", "Placeholder: departure burst", "Placeholder: after Teleport, swing all round"] as Array[String])
 
 
 func test_a_tap_chooses_a_branch_another_replaces_it_and_the_chosen_one_empties_the_fork() -> void:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://c6hoskipuhrlr"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+
+[sub_resource type="Resource" id="two_more_balls"]
+script = ExtResource("2_number_change")
+number = &"Projectile count"
+amount = 2.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: Projectiles fan out"
+filter = Array[StringName]([&"Projectile"])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("two_more_balls")])
+lasts = 4.0

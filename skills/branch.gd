@@ -8,5 +8,5 @@ extends Resource
 ## Its own Modifier: changes only its Skill, always, so it has no filter. Null when it has none.
 @export var modifier: Modifier
 ## Its Synergy: applies by its filter to every Skill of the Character while this Branch is chosen
-## and its Skill sits in a Skill slot (see Player.modifiers_with_synergies()). Null when it has none.
+## and its Skill sits in a Skill slot (see Player.activation_modifiers()). Null when it has none.
 @export var synergy: Modifier

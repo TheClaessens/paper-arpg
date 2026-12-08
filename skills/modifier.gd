@@ -12,6 +12,15 @@ extends Resource
 ## Its effects on the Skill's tags. Its tag changes apply in the tag pass (see TagPass); its number
 ## changes stack with every other Modifier's.
 @export var tag_changes: Array[TagChange] = []
+## How long it lasts, in seconds, when a Character is given it as a Timed Modifier (see
+## Character.give()). Not a number Modifiers change.
+@export var lasts := 0.0
+## A Timed Modifier its Character is given each time a Skill this applies to activates, after the
+## Skill does what it does (see Skill.try_activate()). Null: none.
+@export var after_activation: Modifier
+## A Timed Modifier given to the Character that dealt a Hit, from a Skill this applied to, that
+## killed a Character (see Character._on_hit_taken()). Null: none.
+@export var after_kill: Modifier
 
 
 ## The tags of its filter that `tags` (implied ones already worked out) lack. Whether it

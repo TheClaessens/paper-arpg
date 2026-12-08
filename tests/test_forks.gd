@@ -33,7 +33,7 @@ func before_each() -> void:
 
 ## `skill`'s number called `name` as it stands now, with the player's Modifiers and Synergies.
 func _number(skill: Skill, name: StringName) -> float:
-	return skill.number(name, player.modifiers_with_synergies())
+	return skill.number(name, player.activation_modifiers())
 
 
 ## Raises Fireball to Skill level 2 with a point granted for it, opening its Fork.
@@ -146,7 +146,7 @@ func test_choosing_another_branch_replaces_the_first() -> void:
 	assert_eq(attack.chosen, [counts_as_a_spell] as Array[Branch])
 	assert_eq(_number(attack, Skill.RANGE), 1.6, "no lance")
 	assert_eq(_number(attack, Attack.SWEEP), 120.0)
-	assert_has(attack.snapshot(player.modifiers_with_synergies()).tags, SkillTag.SPELL)
+	assert_has(attack.snapshot(player.activation_modifiers()).tags, SkillTag.SPELL)
 	player.choose_branch(attack, 0, null)
 	assert_eq(attack.chosen, [null] as Array[Branch], "the Fork is empty again")
 
@@ -177,7 +177,7 @@ func test_a_synergy_applies_while_its_skill_is_slotted() -> void:
 	player.skill_bar.set_skill(2, fireball)
 	assert_eq(_number(attack, Attack.SWEEP), 240.0)
 	player.skill_bar.set_skill(3, fireball)
-	var why := attack.snapshot(player.modifiers_with_synergies()).why
+	var why := attack.snapshot(player.activation_modifiers()).why
 	assert_eq(why.count("Placeholder: wide swings: applied"), 1, "one why line from two slots")
 	assert_eq(_number(attack, Attack.SWEEP), 240.0, "and it counts once")
 	player.skill_bar.set_skill(2, null)
@@ -196,4 +196,4 @@ func test_a_tag_from_a_branch_and_a_support_counts_once() -> void:
 	player.choose_branch(fireball, 0, the_ball_pierces)
 	player.supports.append(PIERCE)
 	player.socket_support(fireball, 0, PIERCE)
-	assert_eq(fireball.snapshot(player.modifiers_with_synergies()).tags.count(SkillTag.PIERCE), 1)
+	assert_eq(fireball.snapshot(player.activation_modifiers()).tags.count(SkillTag.PIERCE), 1)
