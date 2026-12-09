@@ -1,6 +1,6 @@
 # Six new Skills
 
-Status: needs-triage. The scope is settled by the developer; the six Skills are **proposed by Claude** and wait for the developer's yes, Skill by Skill (see "Who decided what").
+Status: ready-for-agent. Settled: the developer accepted the six Skills and every default below on 2026-12-10 (see "Who decided what"). Each build step still starts only on the developer's word.
 
 Six Skills on top of Attack, Fireball and Teleport, two under each of three headings: warrior, mage, necromancer. Each is built as its own step, cheapest first. The code facts below were checked against `master` at `6b53097`.
 
@@ -14,7 +14,7 @@ Six Skills on top of Attack, Fireball and Teleport, two under each of three head
 4. **The player has all nine Skills from the start**, as they have the three today. The Skill bar stays at five Skill slots. Earning a Skill is a later step.
 5. **For this session Claude proposes the Skills**, with Diablo 2 as inspiration. This sets the README's AI column aside for this spec only, by the developer's word.
 
-**Proposed by Claude, not yet confirmed:** everything under "The six Skills", "Open questions" and "Build steps". Every name and number is a placeholder for the developer to set. The mechanics borrow from Diablo 2 (a leap, a war cry, a nova, a chaining bolt, a fan of teeth, a raised servant); no name, look or text is taken from it.
+**Proposed by Claude and accepted by the developer** (2026-12-10): everything under "The six Skills", "Settled questions" and "Build steps". Every name and number is a placeholder for the developer to set. The mechanics borrow from Diablo 2 (a leap, a war cry, a nova, a chaining bolt, a fan of teeth, a raised servant); no name, look or text is taken from it.
 
 ## What the game has today that matters here
 
@@ -63,7 +63,7 @@ A short, wide fan of five bone shards. At arm's length all five land on one Enem
 | Cooldown / Range / Damage | 1.5 s / 4 / 10 |
 | Knockback / Stagger | 0.2 / 0.05 s |
 | Projectile speed / count / Chain | 14 / 5 / 0 |
-| Health cost | 0 (open question 1) |
+| Health cost | 0 (question 1) |
 | Needs | Nothing new after Spark: data, and a ball scene from `kenney_particle-pack` (`trace_*` or `scratch_*`). |
 | Icon, colour | `icon_arrow`, teal |
 
@@ -82,7 +82,7 @@ Gives its own Character a Timed Modifier: for 6 s, Melee Skills have 50% reduced
 
 | | |
 |---|---|
-| Tags | none (open question 3) |
+| Tags | none (question 3) |
 | Aim mode | Around |
 | Cooldown | 12 s |
 | Damage, Knockback, Stagger | 0 |
@@ -112,7 +112,7 @@ A ring around the Character that pushes every Enemy near it away and staggers it
 | Needs | A Skill script of a few lines that calls `Burst.land()` around its Character. A glossary change: a Skill can burst by itself, not only by a Trigger (see "Glossary"). |
 | Icon, colour | `icon_burst`, blue |
 
-It is a Burst, so it reaches only what is in sight, a Modifier that widens Bursts widens it, and nothing it kills bursts. It is not Damaging: its Hit lands only through a Burst (open question 4).
+It is a Burst, so it reaches only what is in sight, a Modifier that widens Bursts widens it, and nothing it kills bursts. It is not Damaging: its Hit lands only through a Burst (question 4).
 
 Fork at Skill level 2:
 
@@ -132,7 +132,7 @@ Puts its Character on a spot the player aims, up to its Range, and bursts there.
 | Cooldown / Range / Damage | 5 s / 6 / 25 |
 | Burst radius | 2.0 |
 | Knockback / Stagger | 1.0 / 0.3 s |
-| Needs | A Skill script like Teleport's: `LandingSpot.find()`, then the departure and landing Triggers, then `Burst.land()` on the Landing spot. Its own animation. Whether it takes time in the air is open question 2. |
+| Needs | A Skill script like Teleport's: `LandingSpot.find()`, then the departure and landing Triggers, then `Burst.land()` on the Landing spot. Its own animation. Whether it takes time in the air is question 2. |
 | Icon, colour | `icon_arrow_curved`, red |
 
 Melee is there so the War cry's Timed Modifier shortens Leap's Cooldown too. A Support that bursts on landing also fits it; by the glossary a Skill bursts once at one place, so the two don't add up.
@@ -170,15 +170,15 @@ The rules, each written so the smallest thing is built:
 5. **An Ally stays until it is replaced or the Level changes.** It has Health, as every Character does, but nothing lowers it yet.
 6. **Enemies don't notice an Ally** and don't walk around it differently from one another. It never blocks the player's walking.
 7. **Its Hit doesn't freeze the world**, as a projectile's doesn't.
-8. **It looks like the zombie, with a ring on the ground under it in Raise's Skill colour** (open question 6).
+8. **It looks like the zombie, with a ring on the ground under it in Raise's Skill colour** (question 6).
 
-Its Fork is not designed here: what would make a good Branch depends on how an Ally plays (open question 7).
+Its Fork is not designed here: what would make a good Branch depends on how an Ally plays (question 7).
 
-## Open questions
+## Settled questions
 
-Each has the default this spec is written to. A "no" from the developer changes the Skill named.
+Each was open with a default; the developer accepted every default. Numbered as they were while open. Three still end in a later decision: the design passes of 6 and 8, and Raise's Fork (7).
 
-| # | Question | Default |
+| # | Question | Settled as |
 |---|---|---|
 | 1 | Does Shards cost Health? It would suit a necromancer and is built already. | No. Nothing heals the player in play, so a cost is only ever spent. Add it with the first healing. |
 | 2 | Is Leap in the air for a moment, or does it land at once as Teleport does? | At once, with an animation that drops the Standee onto the spot. Time in the air needs a state in which the player can't act and passes over Enemies: a step of its own, after Leap is felt. |
@@ -200,14 +200,14 @@ Cheapest first. Each is one branch off `master` and one PR, and starts only when
 
 | # | Step | What is new | Depends on |
 |---|---|---|---|
-| 1 | **Spark** | `Projectile` moves to `skills/projectile/` with the names of its numbers. The Skill script that throws it is shared, with the ball scene as an `@export`: Fireball and Spark are two scenes of it. Spark's ball scene. Glossary: Aim mode's Steer no longer names only the Attack. | open questions 5, 8, 13 |
+| 1 | **Spark** | `Projectile` moves to `skills/projectile/` with the names of its numbers. The Skill script that throws it is shared, with the ball scene as an `@export`: Fireball and Spark are two scenes of it. Spark's ball scene. Glossary: Aim mode's Steer no longer names only the Attack. | questions 5, 8, 13 |
 | 2 | **Shards** | Data only: a scene, a ball scene, two Branch files. | 1 |
 | 3 | **War cry** | One short Skill script, two Modifier files that last. | - |
-| 4 | **Nova** | One short Skill script. Glossary: Burst. | open question 4 |
-| 5 | **Leap** | One Skill script, its animation. Glossary: Aim mode's Spot, Burst. | 4, open question 2 |
+| 4 | **Nova** | One short Skill script. Glossary: Burst. | question 4 |
+| 5 | **Leap** | One Skill script, its animation. Glossary: Aim mode's Spot, Burst. | 4, question 2 |
 | 6 | **Chasing, shared** | The path-following in `enemy.gd` moves into a component that is told its target. No change in play. | - |
-| 7 | **The Ally** | `characters/ally/`: a Character of the player's Faction that picks the nearest Enemy, chases it with step 6's component and follows the player otherwise. Put down by a Console command, landing a fixed Hit. Its look gets a design pass. | 6, open question 6 |
-| 8 | **Raise** | The Skill that puts the Ally down with its own Snapshot's Hit, the Ally cooldown number, one Ally at a time. Glossary: Hit. | 7, open questions 7, 10 |
+| 7 | **The Ally** | `characters/ally/`: a Character of the player's Faction that picks the nearest Enemy, chases it with step 6's component and follows the player otherwise. Put down by a Console command, landing a fixed Hit. Its look gets a design pass. | 6, question 6 |
+| 8 | **Raise** | The Skill that puts the Ally down with its own Snapshot's Hit, the Ally cooldown number, one Ally at a time. Glossary: Hit. | 7, questions 7, 10 |
 
 **Build Spark first.** It needs no new rule and no glossary term, and its one refactor is the one `projectile.gd` already asks for.
 
