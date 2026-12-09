@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://cyt2wfccqulen"]
 
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_money.png" id="icon"]
+[ext_resource type="Texture2D" path="res://standin_art/health_cost.svg" id="icon"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
 

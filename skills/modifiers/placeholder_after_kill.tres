@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://mpk6n71vffl1"]
 
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_crosshair.png" id="icon"]
+[ext_resource type="Texture2D" path="res://standin_art/after_kill.svg" id="icon"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Resource" path="res://skills/modifiers/placeholder_fan_for_a_while.tres" id="2_fan"]
 [ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
