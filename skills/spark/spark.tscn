@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://dikr4soookua1"]
+
+[ext_resource type="Script" path="res://skills/projectile/throw.gd" id="1_throw"]
+[ext_resource type="PackedScene" path="res://skills/spark/ball.tscn" id="2_ball"]
+[ext_resource type="Resource" uid="uid://l378k54yqy7o" path="res://skills/aim_modes/steer.tres" id="3_steer"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_star.png" id="4_icon"]
+[ext_resource type="Script" path="res://skills/fork.gd" id="5_fork"]
+[ext_resource type="Script" path="res://skills/branch.gd" id="6_branch"]
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_three_bolts.tres" id="7_three_bolts"]
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_long_chain.tres" id="8_long_chain"]
+[ext_resource type="Texture2D" path="res://standin_art/spark_three_bolts.svg" id="icon_1"]
+[ext_resource type="Texture2D" path="res://standin_art/spark_long_chain.svg" id="icon_2"]
+
+[sub_resource type="Resource" id="three_bolts"]
+script = ExtResource("6_branch")
+icon = ExtResource("icon_1")
+title = "Placeholder: three bolts"
+modifier = ExtResource("7_three_bolts")
+
+[sub_resource type="Resource" id="long_chain"]
+script = ExtResource("6_branch")
+icon = ExtResource("icon_2")
+title = "Placeholder: long chain"
+modifier = ExtResource("8_long_chain")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("5_fork")
+skill_level = 2
+branches = Array[ExtResource("6_branch")]([SubResource("three_bolts"), SubResource("long_chain")])
+
+[node name="Spark" type="Node3D"]
+script = ExtResource("1_throw")
+ball = ExtResource("2_ball")
+projectile_speed = 16.0
+chain = 2.0
+aim_mode = ExtResource("3_steer")
+cooldown = 0.6
+sockets = 2
+forks = Array[ExtResource("5_fork")]([SubResource("fork_1")])
+tags = Array[StringName]([&"Spell", &"Projectile", &"Damaging"])
+title = "Spark"
+icon = ExtResource("4_icon")
+range = 8.0
+damage = 8.0
+stagger = 0.05
