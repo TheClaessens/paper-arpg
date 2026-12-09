@@ -5,7 +5,7 @@ extends Control
 ## (.scratch/ui-overhaul/spec.md, "Skill page"). Back and the Skill's title head it, and the Points
 ## pill shows the points left. On the left, the Skill's disc, the Skill level between − and + under
 ## it, and its Cooldown and Damage. From the disc runs the line: a tick for Skill level 1, the
-## Sockets, then each Fork from the tick of the Skill level that opens it, fanning into one node per
+## Sockets, then each Fork from the tick of the Skill level that opens it, fanning into one button per
 ## Branch. The line is lit in the Skill's colour as far as the Skill level reaches and into each
 ## taken Branch; a closed Fork is dashed, with what opening it costs under its tick.
 ## + spends a point on the Skill level and − gives it back (see Player.raise_skill_level()). Choosing
@@ -22,11 +22,11 @@ extends Control
 ## Back was pressed.
 signal back_pressed
 
-const NodeScene := preload("res://ui/skill_page_node.tscn")
-const StickerScene := preload("res://ui/sticker.tscn")
+const ButtonScene := preload("res://ui/skill_page_button.tscn")
+const CostScene := preload("res://ui/skill_page_cost.tscn")
 ## How a piece that can't be chosen is faded: a tint, not a colour.
 const DIM := Color(1.0, 1.0, 1.0, 0.4)
-const NO_SOCKET := -1
+const NO_SOCKET := SkillPageButton.NO_SOCKET
 
 ## Where the pieces sit in the content (the safe area less its margin), from the frame.
 const LINE_Y := 316.0
@@ -38,7 +38,7 @@ const FIRST_TICK := 240.0
 const FIRST_SOCKET := 124.0
 const SOCKET_PITCH := 98.0
 const AFTER_SOCKETS := 74.0
-## How far a Fork's nodes stand from its start, at most: less when the line would run past the
+## How far a Fork's Branches stand from its start, at most: less when the line would run past the
 ## content's right edge, short of END_INSET.
 const FORK_HALF := 140.0
 const END_INSET := 8.0
@@ -59,7 +59,7 @@ const TICK_LINE := 3.0
 const END_RADIUS := 10.0
 ## The Socket picker: its tiles in two rows of four to seven, laid out from its padding and the
 ## caption's height; its pointer at this share of its width. It keeps PICKER_CLEAR short of the
-## first Fork's nodes, and right of the stepper (PICKER_LEFT) unless it needs the room.
+## first Fork's Branches, and right of the stepper (PICKER_LEFT) unless it needs the room.
 const PICKER_COLUMNS := Vector2i(4, 7)
 const PICKER_ROWS := 2
 const PICKER_PAD := 14.0
@@ -67,6 +67,8 @@ const PICKER_CAPTION := 62.0
 const PICKER_LEFT := 250.0
 const PICKER_CLEAR := 16.0
 const POINTER_AT := 0.58
+## How far the read-out line stops short of the Controller hints.
+const READOUT_GAP := 16.0
 
 ## How a stretch of the line is drawn: in the Skill's colour, open (Text faint), or closed (dashed).
 enum Stroke { LIT, OPEN, CLOSED }
@@ -80,9 +82,9 @@ var _by_pointer := false # the last press was a tap or a click, as the pause men
 var _strokes: Array[Array] = [] # each stretch of the line: its points, then its Stroke
 var _ticks: Array[Vector2] = [] # each tick: its x, then 1.0 when its Skill level is reached, else 0.0
 var _end := 0.0 # where the line ends
-var _room := 0.0 # how far right the picker may reach: short of the first Fork's nodes
-var _sockets: Array[SkillPageNode] = []
-var _branches: Dictionary[Branch, SkillPageNode] = {}
+var _room := 0.0 # how far right the picker may reach: short of the first Fork's Branches
+var _sockets: Array[SkillPageButton] = []
+var _branches: Dictionary[Branch, SkillPageButton] = {}
 
 @onready var _content: Control = %Content
 @onready var _name: Label = %SkillName
@@ -145,6 +147,8 @@ func show_skill(skill: Skill) -> void:
 ## Shows the Controller hints while a controller is the device in use. Handed by the pause menu.
 func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
+	# The read-out line runs to the hints, or to the right margin by touch.
+	_readout.offset_right = -(_hints.get_combined_minimum_size().x + READOUT_GAP) if _hints.visible else 0.0
 
 
 ## Closes the Socket picker, focusing its Socket again. Whether there was one to close.
@@ -192,17 +196,17 @@ func _build_line() -> void:
 	_add_tick(FIRST_TICK, 1, true)
 	var first := FIRST_TICK + FIRST_SOCKET
 	for index in _skill.sockets:
-		var node := _add_node()
-		node.tilt = SOCKET_TILTS[index % SOCKET_TILTS.size()]
-		node.show_socket(_skill, index, _skill.socketed[index])
-		node.position = Vector2(first + index * SOCKET_PITCH, LINE_Y) - node.size / 2.0
-		node.pressed.connect(_choose_socket.bind(index))
-		node.z_index = 1 if index == _socket else 0 # over the scrim, as the Socket being filled
-		_sockets.append(node)
+		var button := _add_button()
+		button.tilt = SOCKET_TILTS[index % SOCKET_TILTS.size()]
+		button.show_socket(_skill, index, _skill.socketed[index])
+		button.position = Vector2(first + index * SOCKET_PITCH, LINE_Y) - button.size / 2.0
+		button.pressed.connect(_choose_socket.bind(index))
+		button.z_index = 1 if index == _socket else 0 # over the scrim, as the Socket being filled
+		_sockets.append(button)
 	var x := first + (_skill.sockets - 1) * SOCKET_PITCH + AFTER_SOCKETS
 	var forks := _skill.forks.size()
 	var half := minf(FORK_HALF, (_content.size.x - END_INSET - x) / (2.0 * maxi(forks, 1)))
-	_room = x + half - SkillPageNode.BRANCH_SIZE / 2.0 - PICKER_CLEAR if forks > 0 else _content.size.x
+	_room = x + half - SkillPageButton.BRANCH_SIZE / 2.0 - PICKER_CLEAR if forks > 0 else _content.size.x
 	_strokes.append([PackedVector2Array([DISC_AT, Vector2(x, LINE_Y)]), Stroke.LIT])
 	var ticked := 1 # the Skill level of the last tick
 	for fork in forks:
@@ -229,25 +233,25 @@ func _build_line() -> void:
 			_strokes.append([_curve(Vector2(x, LINE_Y), at), into])
 			var out := Stroke.LIT if taken and onward else Stroke.OPEN if open else Stroke.CLOSED
 			_strokes.append([_curve(at, Vector2(join, LINE_Y)), out])
-			var node := _add_node()
-			var look := SkillPageNode.Look.TAKEN if taken else SkillPageNode.Look.UNTAKEN if open else SkillPageNode.Look.CLOSED
-			node.show_branch(_skill, branch, look, opens)
-			node.position = at - node.size / 2.0
-			node.theme_type_variation = &"PageNodeRound"
-			node.pressed.connect(_choose_branch.bind(fork, branch)) # refused while the Fork is closed
-			_branches[branch] = node
+			var button := _add_button()
+			var look := SkillPageButton.Look.TAKEN if taken else SkillPageButton.Look.UNTAKEN if open else SkillPageButton.Look.CLOSED
+			button.show_branch(_skill, branch, look, opens)
+			button.position = at - button.size / 2.0
+			button.theme_type_variation = &"PageButtonRound"
+			button.pressed.connect(_choose_branch.bind(fork, branch)) # refused while the Fork is closed
+			_branches[branch] = button
 		x = join
 	_end = x
 
 
-## A node of the line, read out while it has focus, and not focusable while the picker is open.
+## A button of the line, read out while it has focus, and not focusable while the picker is open.
 ## Placed by its centre once shown, when its size is its kind's.
-func _add_node() -> SkillPageNode:
-	var node: SkillPageNode = NodeScene.instantiate()
-	_tree.add_child(node)
-	node.focus_entered.connect(func() -> void: _read(node.title, node.state))
-	node.focus_mode = FOCUS_NONE if _socket != NO_SOCKET else FOCUS_ALL
-	return node
+func _add_button() -> SkillPageButton:
+	var button: SkillPageButton = ButtonScene.instantiate()
+	_tree.add_child(button)
+	button.focus_entered.connect(func() -> void: _read(button.title, button.state))
+	button.focus_mode = FOCUS_NONE if _socket != NO_SOCKET else FOCUS_ALL
+	return button
 
 
 ## A Skill level's tick at `x`, with its number above it, faint until the Skill level is `reached`.
@@ -266,22 +270,8 @@ func _add_tick(x: float, skill_level: int, reached: bool) -> void:
 
 ## The Purple pill under a closed Fork's tick: how many points opening it costs.
 func _add_cost(x: float, points: int) -> void:
-	var pill := PanelContainer.new()
-	pill.name = "Cost"
-	pill.theme_type_variation = &"Plate"
-	pill.mouse_filter = MOUSE_FILTER_IGNORE
-	var sticker: Sticker = StickerScene.instantiate()
-	sticker.face = &"purple"
-	sticker.corner_radius = 8
-	sticker.tilt = -3.0
-	pill.add_child(sticker)
-	var margin := MarginContainer.new()
-	margin.theme_type_variation = &"PillMargin"
-	pill.add_child(margin)
-	var words := Label.new()
-	words.theme_type_variation = &"PillTagInk"
-	words.text = "%d POINT%s" % [points, "" if points == 1 else "S"]
-	margin.add_child(words)
+	var pill: Control = CostScene.instantiate()
+	(pill.get_node(^"Margin/Points") as Label).text = "%d POINT%s" % [points, "" if points == 1 else "S"]
 	_tree.add_child(pill)
 	pill.position = Vector2(x - pill.get_combined_minimum_size().x / 2.0, LINE_Y + TICK.y / 2.0 + 8.0)
 
@@ -296,7 +286,7 @@ func _build_picker() -> void:
 	if not open:
 		return
 	_picker_socket.text = "SOCKET %d" % (_socket + 1)
-	var tiles: Array[SkillPageNode] = []
+	var tiles: Array[SkillPageButton] = []
 	# This Skill's own Supports, each in the Socket it sits in.
 	for index in _skill.sockets:
 		var held := _skill.socketed[index]
@@ -320,10 +310,10 @@ func _build_picker() -> void:
 	for other in elsewhere:
 		for support: Modifier in elsewhere[other]:
 			tiles.append(_add_tile(support, NO_SOCKET, _notes(support, other)))
-	var tile := SkillPageNode.TILE_SIZE
+	var tile := SkillPageButton.TILE_SIZE
 	var gap := float(_grid.get_theme_constant(&"h_separation"))
 	var fit := floori((_room - PICKER_PAD * 2.0 + gap) / (tile + gap))
-	var columns := clampi(ceili(tiles.size() / float(PICKER_ROWS)), PICKER_COLUMNS.x, mini(PICKER_COLUMNS.y, fit))
+	var columns := clampi(ceili(tiles.size() / float(PICKER_ROWS)), mini(PICKER_COLUMNS.x, fit), mini(PICKER_COLUMNS.y, fit))
 	_grid.columns = columns
 	var rows := maxi(ceili(tiles.size() / float(columns)), 1) # more than two rows grow upward (Q57)
 	_picker.size = Vector2(columns * tile + (columns - 1) * gap, rows * tile + (rows - 1) * gap) \
@@ -338,7 +328,7 @@ func _build_picker() -> void:
 
 ## Focuses the tile of the Support in the open Socket, else the first from the collection that
 ## fits, else the first.
-func _focus_tile(tiles: Array[SkillPageNode]) -> void:
+func _focus_tile(tiles: Array[SkillPageButton]) -> void:
 	if tiles.is_empty():
 		_read("", "")
 		return
@@ -349,7 +339,7 @@ func _focus_tile(tiles: Array[SkillPageNode]) -> void:
 			break
 	if focused.support != _skill.socketed[_socket]:
 		for tile in tiles:
-			if tile.modulate == Color.WHITE and tile.look == SkillPageNode.Look.TILE:
+			if tile.state == "": # a tile with nothing to say is one that fits
 				focused = tile
 				break
 	focused.grab_focus(_by_pointer)
@@ -357,8 +347,8 @@ func _focus_tile(tiles: Array[SkillPageNode]) -> void:
 
 ## A tile of the picker for `support`, sunk with its pill when it sits in this Skill's Socket
 ## `in_socket`, faded when `notes` say why it can't be chosen.
-func _add_tile(support: Modifier, in_socket: int, notes: Array[String]) -> SkillPageNode:
-	var tile: SkillPageNode = NodeScene.instantiate()
+func _add_tile(support: Modifier, in_socket: int, notes: Array[String]) -> SkillPageButton:
+	var tile: SkillPageButton = ButtonScene.instantiate()
 	tile.tilt = TILE_TILTS[_grid.get_child_count() % TILE_TILTS.size()]
 	_grid.add_child(tile)
 	tile.show_support(_skill, support, in_socket, notes)
@@ -414,7 +404,7 @@ func _choose(support: Modifier) -> void:
 
 
 ## Takes `branch` in Fork `fork`, or empties the Fork when `branch` is the taken one, then says which
-## Supports stopped fitting and keeps focus on its node. A refused change changes nothing.
+## Supports stopped fitting and keeps focus on its button. A refused change changes nothing.
 func _choose_branch(fork: int, branch: Branch) -> void:
 	var out := player.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch)
 	_report.text = Player.took_out([], out)

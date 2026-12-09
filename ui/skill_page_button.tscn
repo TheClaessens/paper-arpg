@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://bagfme3g4d3jl"]
 
-[ext_resource type="Script" path="res://ui/skill_page_node.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/skill_page_button.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png" id="3_tick"]
 
-[node name="SkillPageNode" type="Button"]
+[node name="SkillPageButton" type="Button"]
 custom_minimum_size = Vector2(72, 72)
 offset_right = 72.0
 offset_bottom = 72.0
-theme_type_variation = &"PageNode"
+theme_type_variation = &"PageButton"
 script = ExtResource("1_script")
 
 [node name="Sticker" parent="." instance=ExtResource("2_sticker")]

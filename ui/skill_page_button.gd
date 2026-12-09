@@ -1,7 +1,7 @@
-class_name SkillPageNode
+class_name SkillPageButton
 extends Button
-## One piece of the Skill page's line that the player presses (see SkillPage): a Socket, a Branch's
-## node, or a tile of the Socket picker. It shows only an icon, the Support's or the Branch's,
+## One piece of the Skill page's line that the player presses (see SkillPage): a Socket, a Branch,
+## or a tile of the Socket picker. It shows only an icon, the Support's or the Branch's,
 ## with an Ink shadow as a Skill slot's; its title and its state are what the page's read-out line
 ## or the picker's caption say while it has focus, and `tooltip_text` says both in full.
 ## A taken Branch carries the white tick badge (Q48), and a Support in a Socket of this Skill a
@@ -24,6 +24,8 @@ const SUNK_FACE := 0.72
 ## The dashes of an empty Socket's and a closed Branch's outline: how long, and how thick.
 const DASH := 6.0
 const DASH_WIDTH := 4.0
+## The Socket of a Support in none of this Skill's Sockets.
+const NO_SOCKET := -1
 
 ## What the read-out line or the picker's caption says it is, and what state it is in.
 var title := ""
@@ -34,7 +36,7 @@ var look := Look.TILE
 ## Degrees, clockwise: its Sticker's tilt, drawn only, so the icon and the touch area stay upright.
 var tilt := 0.0
 
-var _previewing := false # an empty Socket whose picker is open
+var _previewing := false # a Socket whose picker is open
 
 @onready var _sticker: Sticker = $Sticker
 @onready var _icon: TextureRect = $Icon
@@ -67,29 +69,30 @@ func show_branch(skill: Skill, branch: Branch, shown: Look, opens_at: int) -> vo
 
 
 ## Shows `shown` on a picker tile for `skill`: sunk, with its pill, when it sits in this Skill's
-## Socket `in_socket` (-1 for none). `notes` say why it can't be chosen ("not Projectile").
+## Socket `in_socket`, or NO_SOCKET. `notes` say why it can't be chosen ("not Projectile").
 func show_support(skill: Skill, shown: Modifier, in_socket: int, notes: Array[String]) -> void:
-	_show(Look.SUNK if in_socket != -1 else Look.TILE, skill, shown.icon, TILE_SIZE, 17)
+	_show(Look.SUNK if in_socket != NO_SOCKET else Look.TILE, skill, shown.icon, TILE_SIZE, 17)
 	support = shown
-	_pill.visible = in_socket != -1
+	_pill.visible = in_socket != NO_SOCKET
 	_pill_name.text = "SOCKET %d" % (in_socket + 1)
 	title = shown.title
 	var said: Array[String] = []
 	said.assign(notes)
-	if in_socket != -1:
+	if in_socket != NO_SOCKET:
 		said.push_front("in Socket %d" % (in_socket + 1))
 	state = ", ".join(said)
 	state = state.left(1).to_upper() + state.substr(1) # "Not Projectile": it starts the line
 	tooltip_text = title if said.is_empty() else "%s: %s" % [title, ", ".join(said)]
 
 
-## Shows the Support `previewed` in an empty Socket at three quarters, while its picker is open.
+## Shows the Support `previewed` in this Socket while its picker is open: at three quarters, or
+## at full when it is the one already in it.
 func preview(previewed: Modifier) -> void:
-	if look == Look.EMPTY:
+	if look == Look.EMPTY or look == Look.FILLED:
 		_icon.texture = previewed.icon if previewed else null
-		_icon.modulate.a = 0.75
+		_icon.modulate.a = 1.0 if previewed == support else 0.75
 		_previewing = true
-		queue_redraw() # its dashes turn white
+		queue_redraw() # an empty Socket's dashes turn white
 
 
 func _show(shown: Look, skill: Skill, icon: Texture2D, across: float, corner: int) -> void:

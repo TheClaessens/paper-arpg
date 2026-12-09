@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="1_sticker"]
+
+[node name="Cost" type="PanelContainer"]
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="." instance=ExtResource("1_sticker")]
+layout_mode = 2
+face = &"purple"
+corner_radius = 8
+tilt = -3.0
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PillMargin"
+
+[node name="Points" type="Label" parent="Margin"]
+layout_mode = 2
+theme_type_variation = &"PillTagInk"
+text = "2 POINTS"
