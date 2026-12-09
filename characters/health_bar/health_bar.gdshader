@@ -2,7 +2,8 @@
 // `fraction` of it from the left and the lost chunk in surface up to `lost`. Under a quarter, the
 // fill blinks twice a second. The quad always faces the camera, so the bar reads flat on screen.
 // Unshaded, like the Standees.
-// The Theme (ui/theme/paper.tres) doesn't reach a shader, so its colours are copied here by hand.
+// A Theme doesn't reach a shader, so its colours are copied here by hand: still the old Paper
+// look's, until the Health bar takes the colours of ui/theme/sticker.tres (UI overhaul step 05).
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 

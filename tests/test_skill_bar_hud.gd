@@ -277,7 +277,7 @@ func test_a_skill_that_waits_for_the_lift_shows_no_aim_while_cooling_down() -> v
 
 
 func test_the_skill_bar_sits_inside_the_safe_area_margin_and_touches_it() -> void:
-	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Paper")
+	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Sticker")
 	assert_gt(margin, 0, "the Theme has the margin")
 	var inside := SafeArea.of(hud.get_viewport()).grow(-margin)
 	var bar := Rect2()

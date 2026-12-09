@@ -116,6 +116,6 @@ func _process(_delta: float) -> void:
 # side 16 left of the button (placed even while the button is hidden).
 func _layout_minimap() -> void:
 	var inside := SafeArea.within_margin(self)
-	var gap := float(get_theme_constant(&"space_m", &"Paper"))
+	var gap := float(get_theme_constant(&"space_m", &"Sticker"))
 	_button.position = Vector2(inside.end.x - _button.size.x, inside.position.y)
 	_minimap.position = Vector2(_button.position.x - gap - _minimap.size.x, inside.position.y)

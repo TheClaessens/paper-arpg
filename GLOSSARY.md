@@ -13,8 +13,16 @@ Anything that moves through the world as a Standee and has a Faction: the player
 _Avoid_: Actor, entity, unit
 
 **Cut edge**:
-The thick white border around a Standee, and around every piece of UI drawn to match it.
+The white edge around a Standee, and the 3-unit white edge around every Sticker, outside its ink line.
 _Avoid_: Outline, stroke, border (alone)
+
+**Sticker**:
+A piece of UI drawn as a die-cut sticker: a flat coloured face, a dark ink line, then a white Cut edge, its edge wobbling slightly on big shapes as if cut by hand. Text and icons sit on it and never wobble.
+_Avoid_: Card, panel (alone), badge, chip
+
+**Hatching**:
+Pencil shading drawn as slanted stripes on the lower part of a Sticker's face, on the base a Skill slot stands on, and on an empty Skill slot. The UI's only shading: no gradients, glows or blurred shadows.
+_Avoid_: Shading (alone), shadow, texture
 
 **Blob shadow**:
 The soft dark ellipse on the ground beneath a Standee that grounds it in the world.
@@ -144,6 +152,14 @@ _Avoid_: Level (alone), experience level, XP level
 What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
 _Avoid_: XP, exp, souls
 
+**Experience bar**:
+The bar under the player's Health in the HUD that shows the Experience gained toward the next Character level.
+_Avoid_: XP bar, progress bar
+
+**Level badge**:
+The round purple Sticker that shows the player's Character level, in the HUD beside the Health and on the pause menu's Character card.
+_Avoid_: Level icon, rank badge, LV
+
 **Drop**:
 A Support lying on the ground where a Character the player killed stood. Walking over it puts a copy in the Collection, inside a Dungeon too. It stays with its Level: changing Levels or restarting one leaves it behind.
 _Avoid_: Loot, pickup, item (alone), reward
@@ -204,13 +220,33 @@ _Avoid_: Skill picker, spellbook, inventory
 One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead. The Skill page draws its Sockets, Supports and Branches as the same kind of tile, flat and rectangular.
 _Avoid_: Skill card, Skill icon, cell
 
+**Skill colour**:
+The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc and its Cooldown wedge are drawn in it.
+_Avoid_: Element colour, Skill tint, theme colour
+
 **Skill page**:
 The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. Inside a Dungeon it opens to look only.
 _Avoid_: Skill screen, Skill tree, Skill menu
 
 **System button**:
-A button that runs the game rather than a Skill, such as Pause and Back. It looks quieter than a Skill slot, so the two are never mistaken.
+A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.
 _Avoid_: Nav button, menu button, corner button
+
+**Menu screen**:
+A screen that fills the whole game screen while the game is paused, on a dark striped ground, with a title and, below the first, a Back button: the pause menu, the Skill bar view and the Skill page.
+_Avoid_: Overlay, popup, panel, modal
+
+**Controller hint**:
+A controller button's glyph followed by its word, such as a green A and "Select", in a row at the bottom right of a Menu screen, or in the HUD in place of a button a controller doesn't press. Shown only while a controller is in use.
+_Avoid_: Button prompt, prompt bar, tooltip
+
+**Device in use**:
+Whether the player is on a controller or on touch, from the last input that says which: a controller button, or a stick pushed past half way, means a controller; a touch or a click means touch. A key press changes nothing, so keyboard and mouse play counts as touch.
+_Avoid_: Input mode, input method, platform
+
+**Button badge**:
+The small white badge on a Skill slot that names the controller button which activates it. Shown only while a controller is in use.
+_Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Cooldown**:
 How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the one limit on how often a Skill is activated that every Skill has; a Health cost can limit it too. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.

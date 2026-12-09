@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://be5qhuy5m4u6v"]
+
+[ext_resource type="Script" path="res://ui/button_badge.gd" id="1_badge"]
+
+[node name="ButtonBadge" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 34)
+mouse_filter = 2
+theme_type_variation = &"ButtonBadge"
+script = ExtResource("1_badge")
+
+[node name="Name" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ButtonBadgeLabel"
+horizontal_alignment = 1
+vertical_alignment = 1

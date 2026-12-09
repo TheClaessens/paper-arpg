@@ -5,7 +5,7 @@ extends Control
 ## does, and reports where it goes and where it lifts, or that the finger was lost without lifting;
 ## it takes a second finger while the thumb holds the stick. While the Skill bar is being changed it
 ## shows a focusable Button instead, which emits `chosen`.
-## It also shows the Skill's cooldown, drops onto its shadow under a finger, presses in when
+## It also shows the Skill's cooldown, drops onto its base under a finger, presses in when
 ## activated and flashes when ready again. Its look comes from the Theme (the SkillSlot types).
 
 signal chosen
@@ -39,7 +39,7 @@ var _finger := NO_FINGER # touch index that landed on the button
 
 func _ready() -> void:
 	_choose.pressed.connect(chosen.emit)
-	_icon.self_modulate = get_theme_color(&"ink", &"Paper") # the Skill icons are white
+	_icon.self_modulate = get_theme_color(&"text", &"Sticker")
 	set_editing(false)
 	set_ringed(false)
 
@@ -103,14 +103,14 @@ func _flash() -> void:
 	create_tween().set_ignore_time_scale().tween_property(_face, ^"modulate", Color.WHITE, FLASH_TIME)
 
 
-# An empty slot is a socket sunk in; a slot under a finger drops onto its shadow.
+# An empty slot is a socket sunk in; a slot under a finger drops onto its base.
 func _restyle() -> void:
 	var held := _skill != null and _finger != NO_FINGER
 	if _skill == null:
 		_background.theme_type_variation = &"SkillSlotEmpty"
 	else:
 		_background.theme_type_variation = &"SkillSlotPressed" if held else &"SkillSlot"
-	_face.position.y = get_theme_constant(&"shadow", &"Paper") if held else 0.0
+	_face.position.y = get_theme_constant(&"base", &"Sticker") if held else 0.0
 
 
 # _input, so the button claims its finger before the Touch stick or the world sees it.
