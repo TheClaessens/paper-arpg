@@ -117,13 +117,13 @@ func test_the_controller_chooses_with_a_and_steps_back_with_b() -> void:
 # The Console pauses the game while open and restores the pause it found, so the pause menu
 # stays out of the way meanwhile.
 
-func test_the_corner_button_waits_for_the_console_to_close() -> void:
+func test_the_pause_button_waits_for_the_console_to_close() -> void:
 	Console._toggle_panel() # open
-	_button("Corner").pressed.emit()
+	_button("Pause").pressed.emit()
 	assert_null(_button("SkillBarItem"), "no pause menu")
 	Console._toggle_panel() # close
 	assert_false(get_tree().paused, "the game runs again")
-	_button("Corner").pressed.emit()
+	_button("Pause").pressed.emit()
 	assert_not_null(_button("SkillBarItem"), "now it pauses")
 
 
@@ -136,10 +136,45 @@ func test_resume_waits_for_the_console_to_close() -> void:
 	assert_true(get_tree().paused, "and still paused")
 
 
-func test_the_corner_button_sits_in_the_safe_area_margins_corner() -> void:
+func test_the_pause_button_and_back_sit_in_the_safe_area_margins_corner() -> void:
 	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Sticker")
 	var inside := SafeArea.of(menu.get_viewport()).grow(-margin)
-	assert_eq(_button("Corner").get_global_rect().position, inside.position)
+	assert_eq(_button("Pause").get_global_rect().position, inside.position)
+	menu.open()
+	_button("SkillBarItem").pressed.emit()
+	assert_eq(_button("Back").get_global_rect().position, inside.position)
+
+
+func test_the_pause_button_shows_only_in_play_and_never_turns_into_back() -> void:
+	assert_not_null(_button("Pause"))
+	assert_null(_button("Back"))
+	menu.open()
+	assert_null(_button("Pause"), "not on the pause menu")
+	assert_null(_button("Back"), "which Resume and B leave")
+	_button("SkillBarItem").pressed.emit()
+	assert_null(_button("Pause"))
+	_button("Back").pressed.emit()
+	assert_not_null(_button("SkillBarItem"), "Back steps out of the Skill bar view")
+
+
+func test_on_a_controller_the_start_hint_stands_in_the_pause_buttons_place() -> void:
+	var hint: Control = menu.get_node("%StartHint")
+	assert_false(hint.visible, "touch at first")
+	menu.show_device(InputDevice.Device.CONTROLLER)
+	assert_null(_button("Pause"))
+	assert_true(hint.visible)
+	assert_eq(hint.position, _pause_button().position)
+	assert_eq((hint.get_node("Badge") as ButtonBadge).action, &"pause")
+	menu.open()
+	assert_false(hint.visible, "only in play")
+	menu.close()
+	menu.show_device(InputDevice.Device.TOUCH)
+	assert_false(hint.visible)
+	assert_not_null(_button("Pause"))
+
+
+func _pause_button() -> Button:
+	return menu.get_node("%Pause")
 
 
 # Focus shows only after a controller or key press, never after a tap or a click
@@ -155,7 +190,7 @@ func _click(control: Control) -> void:
 
 
 func test_a_click_on_pause_opens_the_menu_with_its_focus_hidden() -> void:
-	_click(_button("Corner"))
+	_click(_button("Pause"))
 	var item := _button("SkillBarItem")
 	assert_not_null(item, "the menu is open")
 	assert_true(item.has_focus(), "the first item has focus")
@@ -180,10 +215,10 @@ func test_a_click_on_a_slot_opens_the_drawer_with_its_focus_hidden() -> void:
 
 func test_the_system_buttons_are_a_touch_target_across() -> void:
 	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker")
-	assert_true(_button("Corner").size >= Vector2.ONE * target, "Pause")
+	assert_true(_button("Pause").size >= Vector2.ONE * target, "Pause")
 	menu.open()
-	assert_eq(_button("Corner").text, "Back")
-	assert_true(_button("Corner").size >= Vector2.ONE * target, "Back")
+	_button("SkillBarItem").pressed.emit()
+	assert_true(_button("Back").size >= Vector2.ONE * target, "Back")
 
 
 # The Skill bar view: a header strip across the top, and the focused slot's Skill named beside
@@ -216,7 +251,7 @@ func test_the_header_strip_shows_in_the_skill_bar_view_and_back_returns_to_the_m
 	assert_false(strip.visible, "not on the pause menu")
 	_button("SkillBarItem").pressed.emit()
 	assert_true(strip.visible)
-	_button("Corner").pressed.emit()
+	_button("Back").pressed.emit()
 	assert_not_null(_button("SkillBarItem"), "back on the pause menu")
 
 

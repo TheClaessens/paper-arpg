@@ -4,6 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://eqtvq5l1fw76" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png" id="3_pause"]
 [ext_resource type="PackedScene" path="res://ui/skill_page.tscn" id="4_skill_page"]
 [ext_resource type="LabelSettings" path="res://ui/theme/screen_title.tres" id="5_title"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="6_sticker"]
+[ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="7_back"]
+[ext_resource type="PackedScene" uid="uid://be5qhuy5m4u6v" path="res://ui/button_badge.tscn" id="8_badge"]
 
 [sub_resource type="InputEventJoypadButton" id="y"]
 button_index = 3
@@ -57,7 +60,7 @@ theme_type_variation = &"StripHint"
 text = "Choose a slot to change its Skill"
 horizontal_alignment = 2
 
-[node name="Corner" type="Button" parent="." unique_id=164199290]
+[node name="Pause" type="Button" parent="." unique_id=164199290]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 0
@@ -65,8 +68,52 @@ offset_right = 72.0
 offset_bottom = 72.0
 tooltip_text = "Pause"
 focus_mode = 0
-theme_type_variation = &"SystemButton"
+theme_type_variation = &"StickerButton"
 icon = ExtResource("3_pause")
+icon_alignment = 1
+
+[node name="Sticker" parent="Pause" instance=ExtResource("6_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"indigo"
+corner_radius = 16
+hatched = true
+wobble = 4.0
+tilt = -2.0
+
+[node name="Back" parent="." instance=ExtResource("7_back")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+focus_mode = 0
+
+[node name="StartHint" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 72.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_type_variation = &"HudHintColumn"
+alignment = 1
+
+[node name="Badge" parent="StartHint" instance=ExtResource("8_badge")]
+layout_mode = 2
+size_flags_horizontal = 4
+action = &"pause"
+
+[node name="Word" type="Label" parent="StartHint"]
+layout_mode = 2
+theme_type_variation = &"HudHintWord"
+text = "Pause"
+horizontal_alignment = 1
 
 [node name="Menu" type="CenterContainer" parent="." unique_id=2117263097]
 unique_name_in_owner = true

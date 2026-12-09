@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://cadoqdcc8aq6v"]
+
+[ext_resource type="Script" path="res://ui/status_hud.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+
+[node name="StatusHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Group" type="Control" parent="."]
+layout_mode = 0
+offset_right = 470.0
+offset_bottom = 110.0
+mouse_filter = 2
+
+[node name="LevelBadge" parent="Group" instance=ExtResource("2_sticker")]
+offset_left = 96.0
+offset_top = 16.0
+offset_right = 162.0
+offset_bottom = 82.0
+face = &"purple"
+corner_radius = 33
+tilt = -2.0
+
+[node name="Health" parent="Group" instance=ExtResource("2_sticker")]
+unique_name_in_owner = true
+offset_left = 178.0
+offset_top = 4.0
+offset_right = 448.0
+offset_bottom = 50.0
+corner_radius = 9
+tilt = -2.0
+slant = 12.0
+
+[node name="ExperiencePlate" parent="Group" instance=ExtResource("2_sticker")]
+unique_name_in_owner = true
+offset_left = 173.0
+offset_top = 62.0
+offset_right = 378.0
+offset_bottom = 96.0
+face = &"ink"
+corner_radius = 8
+tilt = -2.0
+slant = 12.0
+
+[node name="Fills" type="Control" parent="Group"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LevelTag" type="Label" parent="Group"]
+offset_left = 96.0
+offset_top = 25.0
+offset_right = 162.0
+offset_bottom = 43.0
+pivot_offset = Vector2(33, 24)
+rotation = -0.034906585
+theme_type_variation = &"LevelBadgeTag"
+text = "LV"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LevelNumber" type="Label" parent="Group"]
+unique_name_in_owner = true
+offset_left = 96.0
+offset_top = 38.0
+offset_right = 162.0
+offset_bottom = 74.0
+pivot_offset = Vector2(33, 11)
+rotation = -0.034906585
+theme_type_variation = &"LevelBadgeNumber"
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HealthNumber" type="Label" parent="Group"]
+unique_name_in_owner = true
+offset_left = 202.0
+offset_top = -4.0
+offset_right = 302.0
+offset_bottom = 56.0
+pivot_offset = Vector2(50, 30)
+rotation = -0.034906585
+theme_type_variation = &"HealthNumber"
+text = "100"
+vertical_alignment = 1
+
+[node name="ExperienceCount" type="Label" parent="Group"]
+unique_name_in_owner = true
+offset_left = 319.0
+offset_top = 62.0
+offset_right = 369.0
+offset_bottom = 96.0
+pivot_offset = Vector2(-43.5, 17)
+rotation = -0.034906585
+theme_type_variation = &"ExperienceCount"
+text = "0 / 5"
+vertical_alignment = 1

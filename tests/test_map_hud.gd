@@ -1,6 +1,7 @@
 extends GutTest
 ## The map HUD (.scratch/minimap/spec.md): what becomes Explored, when it starts empty, the
-## projection both maps share, and where the Minimap shows.
+## projection both maps share, and where the Minimap, the Map button and its hint show by the
+## device in use (.scratch/ui-overhaul/spec.md, Q19 and Q41).
 
 const HudScene := preload("res://ui/map_hud.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -116,14 +117,55 @@ func test_a_dead_enemy_is_gone_from_both_maps() -> void:
 		assert_false(map.enemies_in_reach().has(enemy))
 
 
-func test_the_minimap_box_sits_on_the_top_right_margin_16_left_of_the_map_button() -> void:
+func test_on_touch_the_minimap_box_sits_on_the_top_margin_and_runs_under_the_map_button() -> void:
 	var view: Control = hud.get_node("Minimap")
 	var button: Button = hud.get_node("MapButton")
 	var inside := SafeArea.within_margin(hud)
-	assert_eq(view.size, Vector2(218, 137))
+	assert_eq(view.size, Vector2(274, 172))
 	assert_eq(view.position.y, inside.position.y, "its top on the safe-area margin")
-	assert_eq(view.position.x + view.size.x + 16, button.position.x)
+	assert_eq(view.position.x + view.size.x, button.position.x + MapHud.UNDER_BUTTON)
 	assert_eq(button.position.x + button.size.x, inside.end.x, "the button on the right margin")
+	assert_eq(button.position.y, inside.position.y)
+
+
+func test_on_a_controller_the_minimap_moves_into_the_corner_with_the_hint_under_its_right_end() -> void:
+	_enter_dungeon(7)
+	hud.show_device(InputDevice.Device.CONTROLLER)
+	var view: Control = hud.get_node("Minimap")
+	var hint: Control = hud.get_node("MapHint")
+	var inside := SafeArea.within_margin(hud)
+	assert_eq(view.position, Vector2(inside.end.x - view.size.x, inside.position.y), "its right side on the margin")
+	await wait_process_frames(1) # the hint's size is known once its row is laid out
+	assert_gt(hint.size.x, 0.0)
+	assert_eq(hint.get_rect().end, view.get_rect().end, "the hint's lower right on the box's")
+	hud.show_device(InputDevice.Device.TOUCH)
+	assert_eq(view.position.x + view.size.x, (hud.get_node("MapButton") as Control).position.x + MapHud.UNDER_BUTTON, "back beside the button")
+
+
+func test_the_map_button_shows_on_touch_and_the_back_map_hint_on_a_controller() -> void:
+	_enter_dungeon(7)
+	var button: Button = hud.get_node("MapButton")
+	var hint: Control = hud.get_node("MapHint")
+	assert_true(button.is_visible_in_tree(), "touch is in use from the start, before any touch")
+	assert_false(hint.is_visible_in_tree())
+	hud.show_device(InputDevice.Device.CONTROLLER)
+	assert_false(button.is_visible_in_tree())
+	assert_true(hint.is_visible_in_tree())
+	assert_eq((hint.get_node("Badge") as ButtonBadge).action, &"toggle_map", "its button read from the input map")
+	hud.show_device(InputDevice.Device.TOUCH)
+	assert_true(button.is_visible_in_tree())
+	assert_false(hint.is_visible_in_tree())
+
+
+func test_the_controllers_back_button_toggles_the_map() -> void:
+	var back := InputEventJoypadButton.new()
+	back.button_index = JOY_BUTTON_BACK
+	back.pressed = true
+	assert_true(InputMap.event_is_action(back, &"toggle_map"))
+	var stick := InputEventJoypadButton.new()
+	stick.button_index = JOY_BUTTON_LEFT_STICK
+	stick.pressed = true
+	assert_false(InputMap.event_is_action(stick, &"toggle_map"), "L3 is free")
 
 
 ## A Dungeon of `seed` in the tree, with the player on its Entrance and the map HUD given it.
@@ -230,19 +272,8 @@ func _press_toggle_map() -> void:
 	hud._unhandled_input(press)
 
 
-func test_the_map_button_stays_hidden_until_the_first_touch_then_shows() -> void:
-	var button: Button = hud.get_node("MapButton")
-	_enter_dungeon(7)
-	assert_false(button.visible, "no touch yet")
-	_touch(Vector2(5, 5), true)
-	assert_true(button.visible, "after the first touch")
-	_touch(Vector2(5, 5), false)
-	assert_true(button.visible, "for the rest of the launch")
-
-
 func test_the_map_button_is_hidden_in_the_sandbox_and_comes_back_in_a_dungeon() -> void:
 	var button: Button = hud.get_node("MapButton")
-	_touch(Vector2(5, 5), true)
 	assert_false(button.is_visible_in_tree(), "the sandbox")
 	_enter_dungeon(7)
 	assert_true(button.is_visible_in_tree())
@@ -254,23 +285,15 @@ func test_the_map_button_is_hidden_in_the_sandbox_and_comes_back_in_a_dungeon() 
 func test_the_map_button_turns_the_overlay_on_and_off_and_latches() -> void:
 	_enter_dungeon(7)
 	var button: Button = hud.get_node("MapButton")
+	var sticker: Sticker = button.get_node("Sticker")
 	var overlay: MapView = hud.get_node("Overlay")
 	var touch: TouchScreenButton = button.get_node("Touch")
 	touch.pressed.emit()
 	assert_true(overlay.visible, "on")
-	assert_eq(button.theme_type_variation, &"SystemButtonLatched")
+	assert_eq(sticker.face, &"well", "latched")
 	touch.pressed.emit()
 	assert_false(overlay.visible, "off")
-	assert_eq(button.theme_type_variation, &"SystemButton")
+	assert_eq(sticker.face, &"indigo")
 	touch.pressed.emit()
 	hud.show_level(_enter_dungeon(8))
-	assert_eq(button.theme_type_variation, &"SystemButton", "a new Dungeon starts unlatched")
-
-
-func _touch(at: Vector2, pressed: bool, index := 0) -> void:
-	var touch := InputEventScreenTouch.new()
-	touch.index = index
-	touch.position = at
-	touch.pressed = pressed
-	Input.parse_input_event(touch)
-	Input.flush_buffered_events()
+	assert_eq(sticker.face, &"indigo", "a new Dungeon starts unlatched")
