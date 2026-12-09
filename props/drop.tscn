@@ -24,14 +24,15 @@ layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Ground" parent="Look/Place" instance=ExtResource("2_sticker")]
+[node name="Hatching" parent="Look/Place" instance=ExtResource("2_sticker")]
+editor_description = "Its line takes the stripes' transparent ground: no line."
 offset_left = -24.0
 offset_top = -7.0
 offset_right = 24.0
 offset_bottom = 7.0
 corner_radius = 7
-stripes = &"drop_ground"
-line = &"drop_ground"
+stripes = &"drop_hatching"
+line = &"drop_hatching"
 edged = false
 
 [node name="Token" parent="Look/Place" instance=ExtResource("2_sticker")]
