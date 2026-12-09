@@ -1,12 +1,12 @@
 class_name HealthBar
 extends MeshInstance3D
-## A Character's Health bar (see GLOSSARY.md): the flat strip over its Standee, filled by its
+## An Enemy's Health bar (see GLOSSARY.md): the small strip over its Standee, filled by its
 ## Health's share of the maximum. It shows only while Health is below its maximum. The
 ## Character connects its Health's `changed` to show_health().
 ## When Health drops, the lost chunk shows for a moment before it drops too; under a quarter of
 ## the maximum, the fill blinks. The shader draws both (health_bar.gdshader).
-## The quad is 100×15 viewport units on screen: the camera shows 6 world units over the
-## viewport's 648, so 0.926×0.139 in the world. Change the camera's size, change the quad.
+## The quad is 44×10 viewport units on screen, the shader's `size`: the camera shows 6 world units
+## over the viewport's 648, so 0.407×0.093 in the world. Change the camera's size, change the quad.
 
 ## How long the lost chunk shows, in seconds.
 const LOST_TIME := 0.4

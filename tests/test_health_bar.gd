@@ -1,6 +1,6 @@
 extends GutTest
-## The Health bar shows only while Health is below its maximum, filled by current over maximum,
-## and hides when its Enemy dies.
+## An Enemy's Health bar shows only while Health is below its maximum, filled by current over
+## maximum, and hides when its Enemy dies. The player's Character has none: the HUD shows its Health.
 
 var player: Player
 var attack: Attack
@@ -29,8 +29,14 @@ func _swing(times: int) -> void:
 
 
 func test_no_bar_at_full_health() -> void:
-	assert_false(zombie.health_bar.visible, "the zombie's")
-	assert_false(player.health_bar.visible, "the player's")
+	assert_false(zombie.health_bar.visible)
+
+
+func test_the_players_character_has_no_bar() -> void:
+	assert_null(player.health_bar)
+	player.health.damage(10.0)
+	player.health.damage(90.0) # hurt, then dead: neither reaches for a bar
+	assert_true(player.health.is_dead())
 
 
 func test_a_hit_shows_the_bar_dropped_by_its_share() -> void:
@@ -44,12 +50,12 @@ func test_a_dying_zombie_hides_its_bar() -> void:
 	assert_false(zombie.health_bar.visible)
 
 
-func test_the_players_bar_shows_while_hurt_and_hides_when_healed_to_full() -> void:
-	player.health.damage(10.0)
-	assert_true(player.health_bar.visible, "hurt")
-	assert_almost_eq(player.health_bar.fraction, 0.9, 0.001, "90 of 100")
-	player.health.heal(10.0)
-	assert_false(player.health_bar.visible, "back to full")
+func test_the_bar_shows_while_hurt_and_hides_when_healed_to_full() -> void:
+	zombie.health.damage(10.0)
+	assert_true(zombie.health_bar.visible, "hurt")
+	assert_almost_eq(zombie.health_bar.fraction, 0.8, 0.001, "40 of 50")
+	zombie.health.heal(10.0)
+	assert_false(zombie.health_bar.visible, "back to full")
 
 
 func test_the_lost_chunk_shows_for_a_moment_then_drops() -> void:
@@ -75,16 +81,16 @@ func test_a_second_hit_keeps_the_whole_chunk() -> void:
 
 
 func test_healing_shows_no_chunk() -> void:
-	player.health.damage(30.0)
-	player.health_bar._process(1.0)
-	player.health.heal(10.0)
-	assert_almost_eq(player.health_bar.lost, player.health_bar.fraction, 0.001)
+	zombie.health.damage(30.0)
+	zombie.health_bar._process(1.0)
+	zombie.health.heal(10.0)
+	assert_almost_eq(zombie.health_bar.lost, zombie.health_bar.fraction, 0.001)
 
 
 func test_the_bar_blinks_under_a_quarter() -> void:
-	player.health.damage(75.0)
-	var low: bool = player.health_bar.get_instance_shader_parameter(&"low")
+	zombie.health.damage(37.5)
+	var low: bool = zombie.health_bar.get_instance_shader_parameter(&"low")
 	assert_false(low, "at 25%")
-	player.health.damage(1.0)
-	low = player.health_bar.get_instance_shader_parameter(&"low")
+	zombie.health.damage(1.0)
+	low = zombie.health_bar.get_instance_shader_parameter(&"low")
 	assert_true(low, "under it")

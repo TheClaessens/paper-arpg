@@ -503,10 +503,8 @@ func test_damage_and_heal_need_an_amount() -> void:
 func test_at_0_health_the_player_dies_and_sinks_but_stays() -> void:
 	watch_signals(player)
 	player.health.damage(40.0)
-	assert_true(player.health_bar.visible, "the Health bar shows below the maximum")
 	Console.execute("damage 60")
 	assert_eq(player.collision_layer, 0, "their body blocks no one and draws no Aggro")
-	assert_false(player.health_bar.visible, "the Health bar hides")
 	assert_signal_not_emitted(player, "sunk", "still sinking")
 	await wait_seconds(Standee.SINK_TIME + 0.05)
 	assert_signal_emit_count(player, "sunk", 1)

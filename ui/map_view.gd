@@ -24,7 +24,7 @@ const SQUASH := 0.6
 @export var wall_fade := Vector2(0.79, 0.97)
 ## The overlay's fade at an exit: how far from the exit the Explored ground fades out, in metres.
 @export var exit_fade := 3.0
-## Where no wall line is drawn, around the Character and its Health bar: a box in viewport units,
+## Where no wall line is drawn, around the player's Character: a box in viewport units,
 ## from the map's centre. Empty for none.
 @export var clear_zone := Rect2()
 ## The arrow's length, in viewport units.
