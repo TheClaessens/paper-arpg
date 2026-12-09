@@ -29,7 +29,7 @@ The soft dark ellipse on the ground beneath a Standee that grounds it in the wor
 _Avoid_: Drop shadow, shadow decal
 
 **Enemy**:
-A Character of the Enemies' Faction, hostile to the player and their allies. Every Enemy is of an Enemy kind, such as the zombie. Later Enemies also come in rarities.
+A Character of the Enemies' Faction, hostile to the player and their Allies. Every Enemy is of an Enemy kind, such as the zombie. Later Enemies also come in rarities.
 _Avoid_: Monster, mob, creep
 
 **Enemy kind**:
@@ -37,8 +37,12 @@ A sort of Enemy, such as the zombie: how it looks, how fast it walks, how much H
 _Avoid_: Enemy type, monster type, archetype, variant
 
 **Faction**:
-The side a Character fights on: the player's or the Enemies'. Characters of different Factions are hostile, so their Skills hit each other. A pet the player summons would be of the player's Faction.
+The side a Character fights on: the player's or the Enemies'. Characters of different Factions are hostile, so their Skills hit each other. An Ally is of the player's Faction.
 _Avoid_: Team, allegiance, alignment, side
+
+**Ally**:
+A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player. Not built yet.
+_Avoid_: Minion, pet, summon, companion
 
 **Aggro**:
 The state of an Enemy that has noticed the player and chases them. Once an Enemy is aggroed, it stays aggroed.
