@@ -1,14 +1,14 @@
 class_name SkillSlotButton
 extends Control
 ## One Skill slot's button on the Skill bar HUD (see GLOSSARY.md). It shows the slot's Skill, or
-## an empty socket. In play it follows the finger that lands on it, like the Touch stick
+## an empty slot. In play it follows the finger that lands on it, like the Touch stick
 ## does, and reports where it goes and where it lifts, or that the finger was lost without lifting;
 ## it takes a second finger while the thumb holds the stick. While the Skill bar is being changed it
 ## shows a focusable Button instead, which emits `chosen`.
 ## It is drawn as a Sticker in its Skill colour, a disc or, for the main slot, a diamond, in one of
 ## the states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready; On cooldown, striped dark with
 ## the seconds left and a wedge in the Skill colour; Just came off cooldown, lit for a moment with
-## sparks; Held, a small face sunk into its base; and Empty, a faint hatched socket. Held and On
+## sparks; Held, a small face sunk into its base; and Empty, a faint hatched shape with no face. Held and On
 ## cooldown can show together. Its colours come from the Theme (the SkillColour and Sticker types).
 
 signal chosen
@@ -29,6 +29,9 @@ const FLASH_TIME := 0.3
 const HELD_SCALE := 0.74
 const HELD_ICON := 0.7
 const HELD_TINT := Color(0.85, 0.85, 0.85)
+## On cooldown: how far the face sinks into its base, on a disc and on the diamond.
+const COOLDOWN_SINK := 4.0
+const DIAMOND_COOLDOWN_SINK := 5.0
 ## Just came off cooldown: how far the face rises, and how much the icon grows.
 const FRESH_RISE := 5.0
 const FRESH_ICON := 1.12
@@ -188,9 +191,9 @@ func _restyle(states: Array[StringName]) -> void:
 	var base := get_theme_constant(&"base_large" if diamond else &"base", &"Sticker")
 	var drop := 0.0
 	if held or empty:
-		drop = base # sunk into its base, or a socket as low as a face on its base would be
+		drop = base # sunk into its base; an empty slot sits as low
 	elif cooling:
-		drop = 5.0 if diamond else 4.0
+		drop = DIAMOND_COOLDOWN_SINK if diamond else COOLDOWN_SINK
 	elif fresh:
 		drop = -FRESH_RISE
 	_face.position.y = _face_top + drop

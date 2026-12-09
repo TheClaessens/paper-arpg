@@ -20,38 +20,38 @@ func _cooling_skill() -> Skill:
 	return skill
 
 
-func _flashing(button: SkillSlotButton) -> bool:
+func _just_off_cooldown(button: SkillSlotButton) -> bool:
 	return &"just_came_off_cooldown" in button.state()
 
 
-func test_it_flashes_when_its_skill_is_ready_again() -> void:
+func test_it_shows_just_came_off_cooldown_when_its_skill_is_ready_again() -> void:
 	var button := _button()
 	var skill := _cooling_skill() # made after the button, as a Skill gained later is
 	button.show_skill(skill)
 	skill.cool_down(0.5)
-	assert_false(_flashing(button), "still cooling down")
+	assert_false(_just_off_cooldown(button), "still cooling down")
 	skill.cool_down(0.5)
-	assert_true(_flashing(button))
+	assert_true(_just_off_cooldown(button))
 
 
-func test_a_skill_swapped_out_no_longer_flashes_it() -> void:
+func test_a_skill_swapped_out_no_longer_shows_on_it() -> void:
 	var button := _button()
 	var old := _cooling_skill()
 	button.show_skill(old)
 	button.show_skill(null)
 	old.cool_down(1.0)
-	assert_false(_flashing(button))
+	assert_false(_just_off_cooldown(button))
 
 
-func test_a_skill_in_two_slots_flashes_both() -> void:
+func test_a_skill_in_two_slots_shows_on_both() -> void:
 	var first := _button()
 	var second := _button()
 	var skill := _cooling_skill()
 	first.show_skill(skill)
 	second.show_skill(skill)
 	skill.cool_down(1.0)
-	assert_true(_flashing(first))
-	assert_true(_flashing(second))
+	assert_true(_just_off_cooldown(first))
+	assert_true(_just_off_cooldown(second))
 
 
 func _push_touch(at: Vector2, pressed: bool, canceled := false) -> void:
@@ -234,7 +234,7 @@ func test_its_button_holds_it_too_even_while_it_cools_down() -> void:
 	assert_eq(button.state(), [&"on_cooldown"])
 
 
-func test_an_empty_slot_is_a_faint_hatched_socket_sitting_low_with_a_plus_while_changed() -> void:
+func test_an_empty_slot_is_faintly_hatched_sitting_low_with_a_plus_while_changed() -> void:
 	var button := _placed_watched_button()
 	button.show_skill(null)
 	var sticker := _sticker(button)
