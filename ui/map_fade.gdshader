@@ -1,23 +1,27 @@
 shader_type canvas_item;
-// What a map's floor or walls drew, as a whole (a CanvasGroup), in pencil and faded into the Fog of
-// war (see GLOSSARY.md).
+// What a map's floor or walls drew, as a whole (a CanvasGroup), in pencil and, on the Minimap,
+// faded into the Fog of war (see GLOSSARY.md).
 // The pencil is the Sticker's (ui/theme/pencil.gdshader), made to fit a drawing that is not a
 // rect: each pixel shows what the group drew at a place moved by the same noise, which wobbles every
 // edge; and with `hatched`, Ink stripes run over all of it, the Map's rooms' Hatching. Both are read
 // at the pixel's place on the Dungeon, `scroll` being where the Character stands on the map, so they
 // stay on the Dungeon as the map moves, and the floor and walls, moved alike, stay together.
-// The fade, the one gradient: on the Minimap (`radial`) alpha falls from 1 to 0 as the ground
+// The fade, the one gradient, only on the Minimap (`radial`): alpha falls from 1 to 0 as the ground
 // distance from the Character goes from `fade.x` to `fade.y` of Map reach; ground distance is an
 // ellipse on the map, its radii being reach in viewport units: across, and down shortened by the
-// camera's tilt. On the Map it is the `fog` texture's value at the pixel's ground point instead: one
-// texel per cell from `fog_cells.position`, 0 at an exit.
+// camera's tilt. The room the Character is in, `room`, is spared: within it alpha stays 1, falling to
+// 0 from `room_fade.x` to `room_fade.y` metres outside it, so a big room never fades under the
+// Character's feet. The Map draws everything at full strength.
 
 uniform vec2 centre;
 uniform vec2 radii;
 uniform vec2 fade = vec2(0.85, 1.0);
 uniform bool radial = true;
-uniform sampler2D fog : filter_linear, repeat_disable;
-uniform vec4 fog_cells;
+// The room or corridor the Character is in, on the ground: position, then size, in metres.
+uniform vec4 room;
+uniform vec2 room_fade = vec2(1.0, 2.0);
+// From the map to the ground: the camera's flattened axes, metres a unit along each, and the
+// Character's ground position.
 uniform vec2 right;
 uniform vec2 back;
 uniform vec2 per_unit;
@@ -62,10 +66,10 @@ void fragment() {
 	}
 	if (radial) {
 		float distance_fraction = length((at - centre) / radii);
-		COLOR.a *= 1.0 - smoothstep(fade.x, fade.y, distance_fraction);
-	} else {
 		vec2 offset = at - centre;
 		vec2 ground = origin + right * (offset.x * per_unit.x) + back * (offset.y * per_unit.y);
-		COLOR.a *= texture(fog, (ground - fog_cells.xy) / fog_cells.zw).r;
+		vec2 outside = max(abs(ground - room.xy - room.zw / 2.0) - room.zw / 2.0, 0.0);
+		COLOR.a *= max(1.0 - smoothstep(fade.x, fade.y, distance_fraction),
+				1.0 - smoothstep(room_fade.x, room_fade.y, length(outside)));
 	}
 }

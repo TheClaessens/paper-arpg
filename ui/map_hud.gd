@@ -107,8 +107,6 @@ func show_level(level: Node3D) -> void:
 ## Shows the Map, or hides it. Handed by the pause menu, which pauses the game while it shows.
 func show_map(on: bool) -> void:
 	_screen.visible = on
-	if on:
-		_map.build_fog() # the Explored cells only change in play, while it is hidden
 
 
 func _unhandled_input(event: InputEvent) -> void:

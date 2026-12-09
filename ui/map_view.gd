@@ -4,13 +4,14 @@ extends Control
 ## who is always at its centre. The Minimap is one; the Map is another, with its own scale and the
 ## Explored cells instead of the cells within reach. Both are drawn alike: the floor is one joined
 ## Indigo piece, Hatched, with the room the Character is in lighter; the walls are the Cut edge
-## outside an Ink line along the floor's sides that meet a wall cell; the Character is a white arrow
-## along its Facing and the Enemies within Map reach are Red dots, each with an Ink line. All of it
-## follows the camera, so up on the map is up on the screen.
+## outside an Ink line along the floor's sides that meet a wall cell, with a thin Ink rim outside the
+## Cut edge so it reads over a light world too; the Character is a white arrow along its Facing and
+## the Enemies within Map reach are Red dots, each with an Ink line, shown only on floor drawn at
+## full strength. All of it follows the camera, so up on the map is up on the screen.
 ## The floor and the walls are drawn by children behind this control, each a CanvasGroup (drawn
-## whole, so overlapping lines don't add up) with a shader that wobbles it in pencil and fades it out
-## into the Fog of war (the Enemies and the arrow stay as they are). The Minimap fades by distance
-## from the Character; the Map fades by distance from the exits, read from `fog`.
+## whole, so overlapping lines don't add up) with a shader that wobbles it in pencil and, on the
+## Minimap, fades it out into the Fog of war by distance from the Character, sparing the room the
+## Character is in. The Map draws every Explored cell at full strength.
 
 ## How much the camera's tilt shortens the screen-down axis of the ground.
 const SQUASH := 0.6
@@ -23,8 +24,9 @@ const SQUASH := 0.6
 @export var floor_fade := Vector2(0.85, 1.0)
 ## The same for the walls, which let go earlier so the last thing to dissolve is the floor.
 @export var wall_fade := Vector2(0.79, 0.97)
-## The Map's fade at an exit: how far from the exit the Explored ground fades out, in metres.
-@export var exit_fade := 3.0
+## How far outside the room the Character is in the Minimap's fade spares, from and to, in metres:
+## the room's walls stay whole, and a corridor leaving it fades out over a metre.
+@export var room_fade := Vector2(1.0, 2.0)
 ## How far the pencil's wobble moves the floor's and walls' edges, in viewport units.
 @export var wobble := 4.0
 ## The arrow's length, in viewport units.
@@ -52,8 +54,6 @@ var current: Dictionary[Vector2i, bool] = {}
 var _origin := Vector3.ZERO # the Character's ground position while drawing
 var _axes: Array[Vector3] = [] # the camera's ground axes for this frame's drawing
 var _frame_cells: Array[Vector2i] = [] # the cells drawn this frame
-var _fog: ImageTexture # per cell, 0 at an exit rising to 1 `exit_fade` metres away
-var _fog_cells := Rect2i() # the cells `_fog` covers, one texel each
 
 @onready var _floor: CanvasGroup = $Floor
 @onready var _walls: CanvasGroup = $Walls
@@ -103,7 +103,7 @@ func _draw() -> void:
 	_floor_lines.queue_redraw()
 	_wall_lines.queue_redraw()
 	var ink := get_theme_color(&"ink", &"Sticker")
-	for enemy in enemies_in_reach():
+	for enemy in enemies_shown():
 		var at := (size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
 				Vector2.ONE * dot_inset, size - Vector2.ONE * dot_inset)
 		draw_dot(self, at, dot_width, mark_line, ink, get_theme_color(&"red", &"Sticker"))
@@ -111,9 +111,9 @@ func _draw() -> void:
 			get_theme_color(&"cut_edge", &"Sticker"))
 
 
-# Gives a child's shader where the map is on the Dungeon, for the wobble and the Hatching, and where
-# its fade runs: the ellipse reach makes on the map, or, on the Map, the ground-to-map projection to
-# read `fog` with.
+# Gives a child's shader where the map is on the Dungeon, for the wobble and the Hatching, and, on
+# the Minimap, where its fade runs: the ellipse reach makes on the map, and the room it spares, with
+# the map-to-ground projection to find it.
 func _pencil(child: CanvasGroup, fade: Vector2, hatched: bool) -> void:
 	var material := child.material as ShaderMaterial
 	material.set_shader_parameter(&"centre", size / 2.0)
@@ -124,50 +124,14 @@ func _pencil(child: CanvasGroup, fade: Vector2, hatched: bool) -> void:
 	material.set_shader_parameter(&"radii", Vector2(1.0, SQUASH) * reach * units_a_metre)
 	material.set_shader_parameter(&"fade", fade)
 	material.set_shader_parameter(&"radial", not all_explored)
-	if all_explored and _fog:
-		material.set_shader_parameter(&"fog", _fog)
-		material.set_shader_parameter(&"fog_cells", Vector4(_fog_cells.position.x, _fog_cells.position.y, _fog_cells.size.x, _fog_cells.size.y))
+	if not all_explored:
+		var room := _current_area()
+		material.set_shader_parameter(&"room", Vector4(room.position.x, room.position.y, room.size.x, room.size.y))
+		material.set_shader_parameter(&"room_fade", room_fade)
 		material.set_shader_parameter(&"right", Vector2(_axes[0].x, _axes[0].z))
 		material.set_shader_parameter(&"back", Vector2(_axes[1].x, _axes[1].z))
 		material.set_shader_parameter(&"per_unit", Vector2(1.0, 1.0 / SQUASH) / units_a_metre)
 		material.set_shader_parameter(&"origin", Vector2(_origin.x, _origin.z))
-
-
-## The exits of the Explored ground: the floor cells not Explored that touch Explored ground. A
-## wall is no exit.
-func exits() -> Array[Vector2i]:
-	var found: Dictionary[Vector2i, bool] = {}
-	for cell in explored:
-		if dungeon.layout.is_ground(cell):
-			for side: Vector2i in DungeonLayout.SIDES:
-				if dungeon.layout.is_ground(cell + side) and not explored.has(cell + side):
-					found[cell + side] = true
-	return found.keys()
-
-
-## Builds `fog`, the Map's fade: one texel per cell, 0 at an exit and rising linearly to 1
-## `exit_fade` metres away (from the Explored edge, half a cell nearer than the exit's centre), the
-## texture's linear filter keeping it smooth. Called by the map HUD when the Map opens.
-func build_fog() -> void:
-	if explored.is_empty() or dungeon == null:
-		return
-	var reach_cells := ceili(exit_fade) + 1
-	var low := Vector2i.MAX
-	var high := Vector2i.MIN
-	for cell in explored:
-		low = low.min(cell)
-		high = high.max(cell)
-	var pad := reach_cells + 1 # an exit is one cell beyond the Explored ones, its fade `reach_cells` more
-	_fog_cells = Rect2i(low - Vector2i.ONE * pad, high - low + Vector2i.ONE * (2 * pad + 1))
-	var image := Image.create_empty(_fog_cells.size.x, _fog_cells.size.y, false, Image.FORMAT_R8)
-	image.fill(Color.WHITE)
-	for exit in exits():
-		for x in range(-reach_cells, reach_cells + 1):
-			for z in range(-reach_cells, reach_cells + 1):
-				var at := exit + Vector2i(x, z) - _fog_cells.position
-				var value := clampf((Vector2(x, z).length() - 0.5) / exit_fade, 0.0, 1.0)
-				image.set_pixelv(at, Color(minf(value, image.get_pixelv(at).r), 0.0, 0.0))
-	_fog = ImageTexture.create_from_image(image)
 
 
 # The floor: one joined Indigo piece, the current room's cells drawn after the rest in the lighter
@@ -183,14 +147,17 @@ func _draw_floor() -> void:
 						_at(cell.x + 1, cell.y), _at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]), colour)
 
 
-# The walls, behind the floor: each side of a floor cell that meets a wall cell, as a white line as
-# wide as the Ink line and the Cut edge on both sides, then an Ink line as wide as the Ink line on
-# both. The floor covers their inner halves, so outside it shows the Ink line, then the Cut edge.
+# The walls, behind the floor: each side of a floor cell that meets a wall cell, as an Ink rim, then a
+# white line as wide as the Ink line and the Cut edge on both sides, then an Ink line as wide as the
+# Ink line on both. The floor covers their inner halves, so outside it shows the Ink line, the Cut
+# edge, then the rim, half an Ink line wide, which keeps the white edge from vanishing into a light
+# world on the Minimap.
 func _draw_walls() -> void:
 	if not _ready_to_draw():
 		return
 	var ink_line := 2.0 * get_theme_constant(&"ink_line", &"Sticker")
 	var edge_line := ink_line + 2.0 * get_theme_constant(&"cut_edge", &"Sticker")
+	var rim_line := edge_line + ink_line / 2.0
 	var walls: Array[PackedVector2Array] = []
 	for cell in _frame_cells:
 		if not dungeon.layout.is_ground(cell):
@@ -200,6 +167,7 @@ func _draw_walls() -> void:
 				var a := cell + Vector2i(maxi(side.x, 0), maxi(side.y, 0)) # the side's first corner
 				var along := Vector2i(absi(side.y), absi(side.x))
 				walls.append(PackedVector2Array([_at(a.x, a.y), _at(a.x + along.x, a.y + along.y)]))
+	_draw_lines(walls, rim_line, get_theme_color(&"ink", &"Sticker"))
 	_draw_lines(walls, edge_line, get_theme_color(&"cut_edge", &"Sticker"))
 	_draw_lines(walls, ink_line, get_theme_color(&"ink", &"Sticker"))
 
@@ -221,6 +189,32 @@ func enemies_in_reach() -> Array[Enemy]:
 		if Vector2(enemy.global_position.x, enemy.global_position.z).distance_to(at) <= reach:
 			found.append(enemy)
 	return found
+
+
+## The Enemies it draws a dot for: those within reach that stand on floor drawn at full strength,
+## so a dot never shows off the floor, nor on floor fading out.
+func enemies_shown() -> Array[Enemy]:
+	var shown: Array[Enemy] = []
+	for enemy in enemies_in_reach():
+		if floor_strength(Vector2(enemy.global_position.x, enemy.global_position.z)) == 1.0:
+			shown.append(enemy)
+	return shown
+
+
+## How strongly the floor is drawn at a ground point, from 0 to 1: nothing off a floor cell or, on
+## the Map, off an Explored one; on the Minimap, the shader's fade (the larger of the fade at reach
+## and the room's).
+func floor_strength(point: Vector2) -> float:
+	var cell := Vector2i(floori(point.x), floori(point.y))
+	if not dungeon.layout.is_ground(cell):
+		return 0.0
+	if all_explored:
+		return 1.0 if explored.has(cell) else 0.0
+	var from := Vector2(player.global_position.x, player.global_position.z)
+	var room := _current_area()
+	var outside := ((point - room.get_center()).abs() - room.size / 2.0).max(Vector2.ZERO)
+	return maxf(1.0 - smoothstep(floor_fade.x, floor_fade.y, point.distance_to(from) / reach),
+			1.0 - smoothstep(room_fade.x, room_fade.y, outside.length()))
 
 
 ## An Enemy's Red dot, `width` across, its outer `line` Ink: on a map, and in the Map's legend.
@@ -256,20 +250,34 @@ func _at(x: int, z: int) -> Vector2:
 
 
 ## The cells it draws: every Explored one, or the cells whose centre is within reach of the
-## Character and the ring of cells around them, so the fade's shader is what cuts the map at
-## reach, not a cell's edge.
+## Character plus as far as the fade spares beyond the room the Character is in, and the ring of
+## cells around them, so the fade's shader is what cuts the map, not a cell's edge.
 func _cells() -> Array[Vector2i]:
 	if all_explored:
 		return explored.keys()
 	var cells: Array[Vector2i] = []
 	var middle := Vector2i(floori(_origin.x), floori(_origin.z))
-	var span := ceili(reach) + 1
+	var far := reach + room_fade.y + 1.0
+	var span := ceili(far)
 	for x in range(middle.x - span, middle.x + span + 1):
 		for z in range(middle.y - span, middle.y + span + 1):
 			var cell := Vector2i(x, z)
-			if Vector2(x + 0.5, z + 0.5).distance_to(Vector2(_origin.x, _origin.z)) <= reach + 1.0:
+			if Vector2(x + 0.5, z + 0.5).distance_to(Vector2(_origin.x, _origin.z)) <= far:
 				cells.append(cell)
 	return cells
+
+
+# The ground the current cells cover, in metres: the room or corridor the Character is in. With
+# none, an empty rect far off, so it spares nothing.
+func _current_area() -> Rect2:
+	if current.is_empty():
+		return Rect2(Vector2.ONE * 1e9, Vector2.ZERO)
+	var low := Vector2i.MAX
+	var high := Vector2i.MIN
+	for cell in current:
+		low = low.min(cell)
+		high = high.max(cell)
+	return Rect2(Vector2(low), Vector2(high - low + Vector2i.ONE))
 
 
 # Whether there is a Dungeon, a player and a camera to draw from.

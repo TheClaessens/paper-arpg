@@ -281,25 +281,65 @@ func test_the_minimap_stays_upright() -> void:
 	assert_eq(minimap.rotation, 0.0, "Q18: up on the map is up on the screen")
 
 
-func test_the_exits_are_floor_cells_not_explored_beside_explored_ground_and_never_walls() -> void:
+# A dot shows only on floor drawn at full strength: never on a wall cell, nor on the Minimap where
+# the floor fades out, nor on the Map off an Explored cell.
+func test_an_enemy_dot_never_shows_off_the_drawn_floor() -> void:
+	var dungeon := _enter_dungeon(7)
+	var minimap: MapView = hud.get_node("Minimap")
+	var map: MapView = hud.get_node("%Map")
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	var enemy := minimap.enemies_in_reach()[0]
+	enemy.global_position = player.global_position + Vector3(1.0, 0.0, 0.0) # in the Entrance's room
+	for view: MapView in [minimap, map]:
+		assert_true(view.enemies_shown().has(enemy), "on the floor near the Character")
+	var wall: Vector2i = dungeon.layout.wall_cells.keys().filter(func(cell: Vector2i) -> bool:
+			return Vector2(cell.x + 0.5, cell.y + 0.5).distance_to(at) < hud.reach / 2.0)[0]
+	enemy.global_position = Vector3(wall.x + 0.5, 0.0, wall.y + 0.5)
+	for view: MapView in [minimap, map]:
+		assert_true(view.enemies_in_reach().has(enemy), "still within reach")
+		assert_false(view.enemies_shown().has(enemy), "but in a wall cell")
+	var room := minimap._current_area().grow(minimap.room_fade.y)
+	var faded := Vector2.INF # a floor point near the end of reach, away from the room
+	for degrees in range(0, 360, 5):
+		var point := at + Vector2.from_angle(deg_to_rad(degrees)) * 0.9 * hud.reach
+		if dungeon.layout.is_ground(Vector2i(point.floor())) and not room.has_point(point):
+			faded = point
+	assert_ne(faded, Vector2.INF, "seed 7's Entrance has floor near the end of reach")
+	enemy.global_position = Vector3(faded.x, 0.0, faded.y)
+	assert_true(minimap.enemies_in_reach().has(enemy), "within reach")
+	assert_false(minimap.enemies_shown().has(enemy), "but where the Minimap's floor has faded out")
+	var edge := Vector2.INF # the nearest point to the Character of a floor cell not Explored, within reach
+	for cell: Vector2i in dungeon.layout.floor_cells:
+		var nearest := at.clamp(Vector2(cell) + Vector2.ONE * 0.01, Vector2(cell) + Vector2.ONE * 0.99)
+		if not hud.explored.has(cell) and nearest.distance_to(at) <= hud.reach:
+			edge = nearest
+	assert_ne(edge, Vector2.INF, "seed 7's Entrance has a cell within reach whose centre is beyond it")
+	enemy.global_position = Vector3(edge.x, 0.0, edge.y)
+	assert_true(map.enemies_in_reach().has(enemy), "within reach, its cell's centre just beyond it")
+	assert_false(map.enemies_shown().has(enemy), "but not on an Explored cell of the Map")
+
+
+# Seed 7's room at (1, -25), 8 by 9: from its corner, its far side is within reach but in the fade.
+func test_the_minimaps_fade_spares_the_room_the_character_is_in() -> void:
+	_enter_dungeon(7)
+	var minimap: MapView = hud.get_node("Minimap")
+	player.global_position = Vector3(1.5, 0.0, -24.5)
+	hud._process(0.0)
+	var far := Vector2(8.5, -16.5)
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	assert_gt(far.distance_to(at), minimap.floor_fade.x * hud.reach, "the room's far corner lies in the fade")
+	assert_eq(minimap.floor_strength(far), 1.0, "yet its floor is drawn at full strength")
+
+
+# The Map has no fade: every Explored floor cell at full strength, nothing else at all.
+func test_the_map_draws_every_explored_cell_at_full_strength_and_nothing_unexplored() -> void:
 	var dungeon := _enter_dungeon(7)
 	var map: MapView = hud.get_node("%Map")
-	var exits := map.exits()
-	assert_gt(exits.size(), 0, "the reach ends inside the Dungeon")
-	for exit in exits:
-		assert_true(dungeon.layout.floor_cells.has(exit), "%s is ground" % exit)
-		assert_false(hud.explored.has(exit), "%s is not Explored" % exit)
-		var beside := DungeonLayout.SIDES.any(func(side: Vector2i) -> bool: return hud.explored.has(exit + side) and dungeon.layout.floor_cells.has(exit + side))
-		assert_true(beside, "%s touches Explored ground" % exit)
-
-
-func test_opening_the_map_builds_its_fade_for_the_cells_explored_meanwhile() -> void:
-	_enter_dungeon(7)
-	var map: MapView = hud.get_node("%Map")
 	hud.show_map(true)
-	var before: ImageTexture = map._fog
-	hud.show_map(false)
-	player.global_position += Vector3(10, 0, 0)
-	hud._process(0.0)
-	hud.show_map(true)
-	assert_ne(map._fog, before, "rebuilt as it opens")
+	await wait_process_frames(2)
+	for group: String in ["Floor", "Walls"]:
+		var material := (map.get_node(group) as CanvasItem).material as ShaderMaterial
+		assert_false(material.get_shader_parameter(&"radial") as bool, "%s: no fade on the Map" % group)
+	for cell: Vector2i in dungeon.layout.floor_cells:
+		var strength := map.floor_strength(Vector2(cell.x + 0.5, cell.y + 0.5))
+		assert_eq(strength, 1.0 if hud.explored.has(cell) else 0.0, "cell %s" % cell)

@@ -245,7 +245,7 @@ Redrawn on 2026-12-09 with the page's real content. It is a full-screen menu scr
 **The Map, as drawn:** a full-screen menu screen with Back and "MAP" (Bowlby One 48), the Seed top right (Fredoka Medium 18, Text faint), a legend bottom left and the hint B "Back".
 
 - The ground is `#1C1833` with a faint grid of white lines at 3.5% along the two ground diagonals (±26.6°, 48 apart).
-- The Dungeon is drawn as on today's overlay, turned with the camera and centred on the player's Character. The floor is one joined Indigo piece (`#3A30AE`), hatched, with the room the Character is in lighter (`#6257E8`). The walls are a white Cut edge (15 wide) over an Ink line (8 wide), wobbled.
+- The Dungeon is drawn as on today's overlay, turned with the camera and centred on the player's Character. The floor is one joined Indigo piece (`#3A30AE`), hatched, with the room the Character is in lighter (`#6257E8`). The walls are a white Cut edge (15 wide) over an Ink line (8 wide), wobbled, with a thin Ink rim outside the Cut edge, as the HUD frames draw it, so the edge reads over a light world on the Minimap (refinement, 2026-12-09).
 - The player is a white arrowhead with a 4-unit Ink line. Enemies are Red dots (17 across) with a 4-unit Ink line.
 - Enemies show only near the player, within Map reach (Q14). There are no "?" markers (Q13).
 - The legend sits on a Well pill: "You" (the arrow) and "Enemy" (a dot) (Q15).
