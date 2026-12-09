@@ -2,31 +2,23 @@
 
 [ext_resource type="Script" path="res://ui/map_view.gd" id="1_view"]
 [ext_resource type="Shader" path="res://ui/map_fade.gdshader" id="2_fade"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
-resource_local_to_scene = true
-shader = ExtResource("2_fade")
+[ext_resource type="NoiseTexture2D" uid="uid://00uy85h0xcwe" path="res://ui/theme/pencil_noise.tres" id="9_noise"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_walls"]
 resource_local_to_scene = true
 shader = ExtResource("2_fade")
+shader_parameter/noise = ExtResource("9_noise")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_weak"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 resource_local_to_scene = true
 shader = ExtResource("2_fade")
+shader_parameter/noise = ExtResource("9_noise")
 
 [node name="MapView" type="Control"]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_view")
-
-[node name="Floor" type="CanvasGroup" parent="."]
-show_behind_parent = true
-material = SubResource("ShaderMaterial_floor")
-
-[node name="Lines" type="Control" parent="Floor"]
-mouse_filter = 2
 
 [node name="Walls" type="CanvasGroup" parent="."]
 show_behind_parent = true
@@ -35,9 +27,9 @@ material = SubResource("ShaderMaterial_walls")
 [node name="Lines" type="Control" parent="Walls"]
 mouse_filter = 2
 
-[node name="WeakWalls" type="CanvasGroup" parent="."]
+[node name="Floor" type="CanvasGroup" parent="."]
 show_behind_parent = true
-material = SubResource("ShaderMaterial_weak")
+material = SubResource("ShaderMaterial_floor")
 
-[node name="Lines" type="Control" parent="WeakWalls"]
+[node name="Lines" type="Control" parent="Floor"]
 mouse_filter = 2

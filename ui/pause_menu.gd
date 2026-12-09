@@ -6,8 +6,11 @@ extends Control
 ## The pause menu is a Menu screen that hides the game (Q11): "PAUSED", the Level's Seed, the
 ## Character card and three tiles. Resume lets the game run again; focus starts on it (Q10). The
 ## Skill bar tile, showing the player's slotted Skills, opens the Skill bar view. The Map tile
-## resumes the game with the Map overlay open; outside a Dungeon it is faded and skipped by focus
-## (Q9). On a controller its Controller hints show: A "Select", B "Resume".
+## opens the Map; outside a Dungeon it is faded and skipped by focus (Q9). On a controller its
+## Controller hints show: A "Select", B "Resume".
+## The Map (see MapHud) also opens from play, by the Map button or `toggle_map` (open_map()), and
+## pauses the game while it shows (Q12). Back returns to where it was opened from: play, or the
+## menu with focus on the Map tile.
 ## The Skill bar view (see SkillBarView) changes what is in each slot, and its page button opens the
 ## Skill page (see SkillPage), over the dimmed game with Back at the top left until step 08 rebuilds
 ## it. Back, Esc, Start and the controller's B step out one level: the page's list of Supports, the
@@ -17,10 +20,10 @@ extends Control
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
-## The Map tile was chosen: the game runs again, and the Map overlay should open.
-signal map_chosen
+## The Map opens (true) or closes (false): the map HUD shows or hides it.
+signal map_shown(on: bool)
 
-enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE }
+enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE, MAP }
 
 ## How faded the Map tile is outside a Dungeon (a tint, not a colour).
 const FADED := Color(1, 1, 1, 0.4)
@@ -39,6 +42,7 @@ const TILE_SLOT_GAP := 2.0
 @export var hud: SkillBarHud
 
 var _view := View.PLAY
+var _map_from := View.PLAY # where the Map was opened from, for Back
 var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
 var _device := InputDevice.Device.TOUCH
 
@@ -73,7 +77,7 @@ func _ready() -> void:
 	_back.pressed.connect(back)
 	_skill_bar_tile.pressed.connect(_show.bind(View.SKILL_BAR))
 	_resume.pressed.connect(close)
-	_map_tile.pressed.connect(_open_map)
+	_map_tile.pressed.connect(open_map)
 	_skill_bar.player = player
 	_skill_bar.back_pressed.connect(back)
 	_skill_bar.page_chosen.connect(_open_page)
@@ -131,10 +135,25 @@ func _set_map_tile(on: bool) -> void:
 	_map_tile.modulate = Color.WHITE if on else FADED
 
 
+## Opens the Map, pausing the game, from play or from the pause menu. Not while the Console is open,
+## as open() isn't.
+func open_map() -> void:
+	if Console.is_open():
+		return
+	_map_from = _view
+	get_tree().paused = true
+	_show(View.MAP)
+
+
 ## Steps out one level: the Skill page's list of Supports, the page (back to the Skill bar view),
-## then the view, then the pause menu (Q31).
+## then the view, then the pause menu (Q31); the Map, back to where it was opened from.
 func back() -> void:
-	if _view == View.SKILL_PAGE:
+	if _view == View.MAP and _map_from == View.MENU:
+		_show(View.MENU)
+		_map_tile.grab_focus(_by_pointer)
+	elif _view == View.MAP:
+		close()
+	elif _view == View.SKILL_PAGE:
 		if not _page.back():
 			_show(View.SKILL_BAR)
 	elif _view == View.SKILL_BAR:
@@ -157,7 +176,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"pause"):
 			get_viewport().set_input_as_handled()
 			open()
-	elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
+	elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel") \
+			or (_view == View.MAP and event.is_action_pressed(&"toggle_map")):
 		get_viewport().set_input_as_handled()
 		back()
 
@@ -171,6 +191,8 @@ func _show(view: View) -> void:
 	_strip.visible = view == View.SKILL_PAGE
 	_page.visible = view == View.SKILL_PAGE
 	_back.visible = view == View.SKILL_PAGE
+	if (view == View.MAP) != (from == View.MAP):
+		map_shown.emit(view == View.MAP)
 	_show_for_device()
 	hud.z_index = 0 if view == View.PLAY else -1 # under every Menu screen's ground and the scrim
 	if view == View.MENU:
@@ -228,14 +250,6 @@ func _show_slots() -> void:
 # How much of the Skill bar tile's row a slot takes.
 func _across(button: SkillSlotButton) -> float:
 	return TILE_DIAMOND_AREA if button.diamond else TILE_SLOT
-
-
-# The Map tile: the game runs again with the Map overlay open, until the Map is a screen (step 09).
-func _open_map() -> void:
-	if Console.is_open():
-		return
-	close()
-	map_chosen.emit()
 
 
 ## Opens `skill`'s Skill page, from the Skill bar view.

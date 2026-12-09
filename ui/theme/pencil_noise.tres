@@ -1,0 +1,10 @@
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://00uy85h0xcwe"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_pencil"]
+noise_type = 3
+frequency = 0.04
+fractal_octaves = 2
+
+[resource]
+seamless = true
+noise = SubResource("FastNoiseLite_pencil")

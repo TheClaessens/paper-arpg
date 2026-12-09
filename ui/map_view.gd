@@ -1,15 +1,16 @@
 class_name MapView
 extends Control
 ## One map of a Dungeon (see GLOSSARY.md), drawn from its layout around the player's Character,
-## who is always at its centre. The Minimap is one; the Map overlay is another, with its own
-## scale and the Explored cells instead of the cells within reach. On the Minimap the floor is one
-## joined Well piece, the walls are the Cut edge along the floor's sides that meet a wall
-## cell, each with the Ink base below, and the Character is an
-## arrow along its Facing. All of it follows the camera, so up on the map is up on the screen.
+## who is always at its centre. The Minimap is one; the Map is another, with its own scale and the
+## Explored cells instead of the cells within reach. Both are drawn alike: the floor is one joined
+## Indigo piece, Hatched, with the room the Character is in lighter; the walls are the Cut edge
+## outside an Ink line along the floor's sides that meet a wall cell; the Character is a white arrow
+## along its Facing and the Enemies within Map reach are Red dots, each with an Ink line. All of it
+## follows the camera, so up on the map is up on the screen.
 ## The floor and the walls are drawn by children behind this control, each a CanvasGroup (drawn
-## whole, so overlapping lines don't add up) with a shader that fades it out into the Fog of war
-## (the Enemies and the arrow stay as they are). The Minimap fades by distance from the Character;
-## the overlay fades by distance from the exits, read from `fog`.
+## whole, so overlapping lines don't add up) with a shader that wobbles it in pencil and fades it out
+## into the Fog of war (the Enemies and the arrow stay as they are). The Minimap fades by distance
+## from the Character; the Map fades by distance from the exits, read from `fog`.
 
 ## How much the camera's tilt shortens the screen-down axis of the ground.
 const SQUASH := 0.6
@@ -20,22 +21,22 @@ const SQUASH := 0.6
 @export var reach := 12.0
 ## Where the floor fades out into the Fog of war, from and to, as fractions of reach.
 @export var floor_fade := Vector2(0.85, 1.0)
-## The same for the walls, which let go earlier so the last thing to dissolve is the dark floor.
+## The same for the walls, which let go earlier so the last thing to dissolve is the floor.
 @export var wall_fade := Vector2(0.79, 0.97)
-## The overlay's fade at an exit: how far from the exit the Explored ground fades out, in metres.
+## The Map's fade at an exit: how far from the exit the Explored ground fades out, in metres.
 @export var exit_fade := 3.0
-## Where no wall line is drawn, around the player's Character: a box in viewport units,
-## from the map's centre. Empty for none.
-@export var clear_zone := Rect2()
+## How far the pencil's wobble moves the floor's and walls' edges, in viewport units.
+@export var wobble := 4.0
 ## The arrow's length, in viewport units.
-@export var arrow_length := 14.0
+@export var arrow_length := 20.0
 
-## Draw every Explored cell, not only those within reach: the Map overlay. Its floor is Ink at 14%
-## under the strong cells only, and the walls of the other cells are half strength.
+## Draw every Explored cell, not only those within reach: the Map.
 @export var all_explored := false
 
-## An Enemy dot's width across, in viewport units, including its 2-unit Ink edge.
-@export var dot_width := 8.0
+## An Enemy dot's width across, in viewport units, including its Ink line.
+@export var dot_width := 13.0
+## The Ink line around the arrow and the Enemy dots, in viewport units.
+@export var mark_line := 3.0
 ## How far inside the box an Enemy dot's centre is kept, in viewport units.
 @export var dot_inset := 7.0
 
@@ -43,10 +44,10 @@ const SQUASH := 0.6
 var dungeon: Dungeon
 var player: Player
 var camera: Camera3D
-## The Explored cells, and the ones among them at full strength: handed by the map HUD, for
-## `all_explored`.
+## The Explored cells, and the cells of the room the Character is in (or the corridor), drawn
+## lighter: handed by the map HUD.
 var explored: Dictionary[Vector2i, bool] = {}
-var strong: Dictionary[Vector2i, bool] = {}
+var current: Dictionary[Vector2i, bool] = {}
 
 var _origin := Vector3.ZERO # the Character's ground position while drawing
 var _axes: Array[Vector3] = [] # the camera's ground axes for this frame's drawing
@@ -56,24 +57,21 @@ var _fog_cells := Rect2i() # the cells `_fog` covers, one texel each
 
 @onready var _floor: CanvasGroup = $Floor
 @onready var _walls: CanvasGroup = $Walls
-@onready var _weak_walls: CanvasGroup = $WeakWalls # the walls at half strength, as a whole
 # What each group holds to draw on (a CanvasGroup's own drawing doesn't show).
 @onready var _floor_lines: Control = $Floor/Lines
 @onready var _wall_lines: Control = $Walls/Lines
-@onready var _weak_lines: Control = $WeakWalls/Lines
 
 
 func _ready() -> void:
 	_floor_lines.draw.connect(_draw_floor)
-	_wall_lines.draw.connect(_draw_walls.bind(_wall_lines, false))
-	_weak_lines.draw.connect(_draw_walls.bind(_weak_lines, true))
+	_wall_lines.draw.connect(_draw_walls)
 	resized.connect(_fit_lines)
 	_fit_lines()
 
 
 # A CanvasGroup is as big as its children's rects: the drawing Controls are as big as the map.
 func _fit_lines() -> void:
-	for lines: Control in [_floor_lines, _wall_lines, _weak_lines]:
+	for lines: Control in [_floor_lines, _wall_lines]:
 		lines.size = size
 
 
@@ -100,40 +98,37 @@ func _draw() -> void:
 	_origin = Vector3(player.global_position.x, 0.0, player.global_position.z)
 	_axes = ground_axes()
 	_frame_cells = _cells()
-	_fade(_floor, floor_fade, Rect2(), 1.0)
-	_fade(_walls, wall_fade, clear_zone, 1.0)
-	_fade(_weak_walls, wall_fade, clear_zone, 0.5)
+	_pencil(_floor, floor_fade, true)
+	_pencil(_walls, wall_fade, false)
 	_floor_lines.queue_redraw()
 	_wall_lines.queue_redraw()
-	_weak_lines.queue_redraw()
 	var ink := get_theme_color(&"ink", &"Sticker")
 	for enemy in enemies_in_reach():
 		var at := (size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
 				Vector2.ONE * dot_inset, size - Vector2.ONE * dot_inset)
-		draw_circle(at, dot_width / 2.0, ink)
-		draw_circle(at, dot_width / 2.0 - 2.0, get_theme_color(&"red", &"Sticker"))
-	_draw_arrow(ink, get_theme_color(&"cut_edge", &"Sticker"))
+		draw_dot(self, at, dot_width, mark_line, ink, get_theme_color(&"red", &"Sticker"))
+	draw_arrow(self, size / 2.0, to_map(player.facing), arrow_length, mark_line, ink,
+			get_theme_color(&"cut_edge", &"Sticker"))
 
 
-# Gives a child's shader where its fade runs: the ellipse reach makes on the map, or, on the
-# overlay, the ground-to-map projection to read `fog` with. `clear` is the box
-# where it draws nothing; `strength` is how see-through it all is.
-func _fade(child: CanvasGroup, fade: Vector2, clear: Rect2, strength: float) -> void:
+# Gives a child's shader where the map is on the Dungeon, for the wobble and the Hatching, and where
+# its fade runs: the ellipse reach makes on the map, or, on the Map, the ground-to-map projection to
+# read `fog` with.
+func _pencil(child: CanvasGroup, fade: Vector2, hatched: bool) -> void:
 	var material := child.material as ShaderMaterial
-	var right := Vector2(_axes[0].x, _axes[0].z)
-	var back := Vector2(_axes[1].x, _axes[1].z)
 	material.set_shader_parameter(&"centre", size / 2.0)
+	material.set_shader_parameter(&"scroll", to_map(_origin))
+	material.set_shader_parameter(&"wobble", wobble)
+	material.set_shader_parameter(&"hatched", hatched)
+	material.set_shader_parameter(&"ink", get_theme_color(&"ink", &"Sticker"))
 	material.set_shader_parameter(&"radii", Vector2(1.0, SQUASH) * reach * units_a_metre)
 	material.set_shader_parameter(&"fade", fade)
 	material.set_shader_parameter(&"radial", not all_explored)
-	var middle := size / 2.0 + clear.get_center()
-	material.set_shader_parameter(&"clear", Vector4(middle.x, middle.y, clear.size.x / 2.0, clear.size.y / 2.0))
-	material.set_shader_parameter(&"strength", strength)
 	if all_explored and _fog:
 		material.set_shader_parameter(&"fog", _fog)
 		material.set_shader_parameter(&"fog_cells", Vector4(_fog_cells.position.x, _fog_cells.position.y, _fog_cells.size.x, _fog_cells.size.y))
-		material.set_shader_parameter(&"right", right)
-		material.set_shader_parameter(&"back", back)
+		material.set_shader_parameter(&"right", Vector2(_axes[0].x, _axes[0].z))
+		material.set_shader_parameter(&"back", Vector2(_axes[1].x, _axes[1].z))
 		material.set_shader_parameter(&"per_unit", Vector2(1.0, 1.0 / SQUASH) / units_a_metre)
 		material.set_shader_parameter(&"origin", Vector2(_origin.x, _origin.z))
 
@@ -150,9 +145,9 @@ func exits() -> Array[Vector2i]:
 	return found.keys()
 
 
-## Builds `fog`, the overlay's fade: one texel per cell, 0 at an exit and rising linearly to 1
+## Builds `fog`, the Map's fade: one texel per cell, 0 at an exit and rising linearly to 1
 ## `exit_fade` metres away (from the Explored edge, half a cell nearer than the exit's centre), the
-## texture's linear filter keeping it smooth. Called by the map HUD when the Explored cells change.
+## texture's linear filter keeping it smooth. Called by the map HUD when the Map opens.
 func build_fog() -> void:
 	if explored.is_empty() or dungeon == null:
 		return
@@ -175,53 +170,44 @@ func build_fog() -> void:
 	_fog = ImageTexture.create_from_image(image)
 
 
-# The floor: one joined piece, each cell's Ink base first.
+# The floor: one joined Indigo piece, the current room's cells drawn after the rest in the lighter
+# Indigo. The shader Hatches it.
 func _draw_floor() -> void:
 	if not _ready_to_draw():
 		return
-	var base := Vector2(0.0, get_theme_constant(&"base", &"Sticker"))
-	var floors: Array[PackedVector2Array] = []
-	for cell in _frame_cells:
-		if dungeon.layout.is_ground(cell) and (not all_explored or strong.has(cell)):
-			floors.append(PackedVector2Array([_at(cell.x, cell.y), _at(cell.x + 1, cell.y),
-					_at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]))
-	if all_explored:
-		var ink := get_theme_color(&"ink", &"Sticker")
-		for piece in floors:
-			_floor_lines.draw_colored_polygon(piece, Color(ink, 0.14))
-		return
-	for piece in floors:
-		_floor_lines.draw_colored_polygon(_moved(piece, base), get_theme_color(&"ink", &"Sticker"))
-	for piece in floors:
-		_floor_lines.draw_colored_polygon(piece, get_theme_color(&"well", &"Sticker"))
+	for lighter: bool in [false, true]:
+		var colour := get_theme_color(&"map_room_current" if lighter else &"map_room", &"Sticker")
+		for cell in _frame_cells:
+			if dungeon.layout.is_ground(cell) and current.has(cell) == lighter:
+				_floor_lines.draw_colored_polygon(PackedVector2Array([_at(cell.x, cell.y),
+						_at(cell.x + 1, cell.y), _at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]), colour)
 
 
-# The walls: each side of a floor cell that meets a wall cell, every base first. The overlay's
-# walls are Text muted, the Minimap's the Cut edge; `weak` draws the ones at half strength, into the
-# group that is half see-through as a whole.
-func _draw_walls(target: Control, weak: bool) -> void:
-	if not _ready_to_draw() or (weak and not all_explored): # the Minimap has no weak walls
+# The walls, behind the floor: each side of a floor cell that meets a wall cell, as a white line as
+# wide as the Ink line and the Cut edge on both sides, then an Ink line as wide as the Ink line on
+# both. The floor covers their inner halves, so outside it shows the Ink line, then the Cut edge.
+func _draw_walls() -> void:
+	if not _ready_to_draw():
 		return
-	var base := Vector2(0.0, get_theme_constant(&"base", &"Sticker"))
-	var edge := float(get_theme_constant(&"cut_edge", &"Sticker"))
+	var ink_line := 2.0 * get_theme_constant(&"ink_line", &"Sticker")
+	var edge_line := ink_line + 2.0 * get_theme_constant(&"cut_edge", &"Sticker")
 	var walls: Array[PackedVector2Array] = []
 	for cell in _frame_cells:
-		if not dungeon.layout.is_ground(cell) or (all_explored and strong.has(cell) == weak):
+		if not dungeon.layout.is_ground(cell):
 			continue
 		for side: Vector2i in DungeonLayout.SIDES:
 			if dungeon.layout.wall_cells.has(cell + side):
 				var a := cell + Vector2i(maxi(side.x, 0), maxi(side.y, 0)) # the side's first corner
 				var along := Vector2i(absi(side.y), absi(side.x))
-				var from := _at(a.x, a.y)
-				var to := _at(a.x + along.x, a.y + along.y)
-				var cap := (to - from).normalized() * edge / 2.0
-				walls.append(PackedVector2Array([from - cap, to + cap])) # capped, so corners join
-	var ink := get_theme_color(&"ink", &"Sticker")
-	var line := get_theme_color(&"text_muted" if all_explored else &"cut_edge", &"Sticker")
+				walls.append(PackedVector2Array([_at(a.x, a.y), _at(a.x + along.x, a.y + along.y)]))
+	_draw_lines(walls, edge_line, get_theme_color(&"cut_edge", &"Sticker"))
+	_draw_lines(walls, ink_line, get_theme_color(&"ink", &"Sticker"))
+
+
+func _draw_lines(walls: Array[PackedVector2Array], width: float, colour: Color) -> void:
 	for wall in walls:
-		target.draw_line(wall[0] + base, wall[1] + base, ink, edge)
-	for wall in walls:
-		target.draw_line(wall[0], wall[1], line, edge)
+		var cap := (wall[1] - wall[0]).normalized() * width / 2.0 # capped, so corners join
+		_wall_lines.draw_line(wall[0] - cap, wall[1] + cap, colour, width)
 
 
 ## The living Enemies whose centre is within reach of the Character, in a straight line: the ones
@@ -237,26 +223,31 @@ func enemies_in_reach() -> Array[Enemy]:
 	return found
 
 
-func _moved(points: PackedVector2Array, by: Vector2) -> PackedVector2Array:
+## An Enemy's Red dot, `width` across, its outer `line` Ink: on a map, and in the Map's legend.
+static func draw_dot(on: CanvasItem, at: Vector2, width: float, line: float, ink: Color, red: Color) -> void:
+	on.draw_circle(at, width / 2.0, ink)
+	on.draw_circle(at, width / 2.0 - line, red)
+
+
+## The player's white arrowhead at `at`, pointing along `forward` (right if none), with an Ink
+## `line` outside the white: on a map, and in the Map's legend.
+static func draw_arrow(on: CanvasItem, at: Vector2, forward: Vector2, length: float, line: float,
+		ink: Color, white: Color) -> void:
+	var ahead := forward.normalized() if forward != Vector2.ZERO else Vector2.RIGHT
+	var side := ahead.orthogonal()
+	var half := length / 2.0
+	var shape := PackedVector2Array([ahead * half, -ahead * half + side * half * 0.8,
+			-ahead * half * 0.4, -ahead * half - side * half * 0.8])
+	var edge := Geometry2D.offset_polygon(shape, line, Geometry2D.JOIN_MITER)[0]
+	on.draw_colored_polygon(_moved(edge, at), ink)
+	on.draw_colored_polygon(_moved(shape, at), white)
+
+
+static func _moved(points: PackedVector2Array, by: Vector2) -> PackedVector2Array:
 	var moved := PackedVector2Array()
 	for point in points:
 		moved.append(point + by)
 	return moved
-
-
-## The player's arrowhead along its Facing, with a 2-unit Ink edge outside the white.
-func _draw_arrow(ink: Color, white: Color) -> void:
-	var forward := to_map(player.facing).normalized()
-	if forward == Vector2.ZERO:
-		forward = Vector2.RIGHT
-	var side := forward.orthogonal()
-	var half := arrow_length / 2.0
-	var shape := PackedVector2Array([forward * half, -forward * half + side * half * 0.8,
-			-forward * half * 0.4, -forward * half - side * half * 0.8])
-	var centre := size / 2.0
-	var edge := Geometry2D.offset_polygon(shape, 2.0, Geometry2D.JOIN_MITER)[0]
-	draw_colored_polygon(_moved(edge, centre), ink)
-	draw_colored_polygon(_moved(shape, centre), white)
 
 
 # A ground point of the layout, on the map.

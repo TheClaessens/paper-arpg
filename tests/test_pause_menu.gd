@@ -245,13 +245,47 @@ func test_outside_a_dungeon_the_map_tile_is_faded_and_skipped_by_focus() -> void
 	assert_eq(map_tile.modulate.a, 1.0)
 
 
-func test_in_a_dungeon_the_map_tile_resumes_and_asks_for_the_map() -> void:
+# The Map pauses the game, and Back returns to where it was opened from (Q12).
+func test_the_map_tile_opens_the_map_and_back_returns_to_the_menu_on_the_map_tile() -> void:
 	watch_signals(menu)
 	menu.show_seed(1)
 	menu.open()
 	_button("MapTile").pressed.emit()
-	assert_false(get_tree().paused, "the Map overlay is over the running game until step 09")
-	assert_signal_emitted(menu, "map_chosen")
+	assert_signal_emitted_with_parameters(menu, "map_shown", [true])
+	assert_true(get_tree().paused, "still paused")
+	assert_null(_button("Resume"), "the menu hides behind the Map")
+	assert_false(_shows("Pause"), "and so does the Pause button")
+	menu.back()
+	assert_signal_emitted_with_parameters(menu, "map_shown", [false])
+	assert_true(get_tree().paused, "back on the menu, still paused")
+	assert_true((menu.get_node("%MapTile") as Button).has_focus(), "focus back on the Map tile")
+
+
+func test_the_map_opened_from_play_pauses_and_back_returns_to_play() -> void:
+	watch_signals(menu)
+	menu.open_map()
+	assert_true(get_tree().paused)
+	assert_signal_emitted_with_parameters(menu, "map_shown", [true])
+	assert_false(_shows("Pause"), "no Pause button over the Map")
+	menu.back()
+	assert_false(get_tree().paused, "play again")
+	assert_signal_emitted_with_parameters(menu, "map_shown", [false])
+	assert_true(_shows("Pause"), "the Pause button is back")
+
+
+func test_escape_b_start_and_toggle_map_each_close_the_map() -> void:
+	for action: StringName in [&"ui_cancel", &"pause", &"toggle_map"]:
+		menu.open_map()
+		var press := InputEventAction.new()
+		press.action = action
+		press.pressed = true
+		menu._unhandled_input(press)
+		assert_false(get_tree().paused, "%s closed it" % action)
+
+
+# Whether a visible button of that node name shows.
+func _shows(name: String) -> bool:
+	return _button(name) != null
 
 
 func test_the_menu_hides_the_game_behind_an_opaque_ground() -> void:
