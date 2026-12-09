@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="20_pause_menu"]
 [ext_resource type="PackedScene" path="res://ui/map_hud.tscn" id="21_map_hud"]
 [ext_resource type="Script" uid="uid://cdbiriweush5" path="res://scenes/game.gd" id="22_game"]
+[ext_resource type="Script" path="res://ui/input_device.gd" id="23_input_device"]
 
 [node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud")]
 script = ExtResource("22_game")
@@ -50,3 +51,7 @@ hud = NodePath("../SkillBarHud")
 
 [node name="SkillBarHud" parent="HUD" unique_id=1041981244 node_paths=PackedStringArray("player") instance=ExtResource("17_skill_bar_hud")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
+
+[node name="InputDevice" type="Node" parent="HUD"]
+process_mode = 3
+script = ExtResource("23_input_device")

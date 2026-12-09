@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c1o4pmodxx6yl"]
+
+[ext_resource type="Script" path="res://ui/sticker.gd" id="1_sticker"]
+
+[node name="Sticker" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 200.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("1_sticker")

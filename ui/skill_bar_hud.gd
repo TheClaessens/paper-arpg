@@ -233,5 +233,5 @@ func _layout() -> void:
 		_buttons[i + 1].place(centre + fan[i], small_size)
 		left = minf(left, centre.x + fan[i].x - small_size / 2.0)
 	# The name tag sits left of the whole bar, level with the main slot.
-	var gap := get_theme_constant(&"space_m", &"Paper")
+	var gap := get_theme_constant(&"space_m", &"Sticker")
 	_name_tag.position = Vector2(left - gap - _name_tag.size.x, centre.y - _name_tag.size.y / 2.0)

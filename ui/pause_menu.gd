@@ -43,7 +43,7 @@ var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 
 
 func _ready() -> void:
-	_dim.color = get_theme_color(&"scrim", &"Paper")
+	_dim.color = get_theme_color(&"scrim", &"Sticker")
 	var arrow := BACK_ICON.get_image()
 	arrow.flip_x()
 	_back_icon = ImageTexture.create_from_image(arrow)
@@ -218,7 +218,7 @@ func _close_drawer() -> void:
 # title follows Back, its hint ends at the margin; the drawer opens under it.
 func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
-	var gap := get_theme_constant(&"space_m", &"Paper")
+	var gap := get_theme_constant(&"space_m", &"Sticker")
 	_corner.position = inside.position
 	var back := _corner.get_rect()
 	_strip.offset_bottom = back.end.y + back.position.y

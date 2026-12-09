@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://bitccews0ski"]
+
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow.png" id="1_arrow"]
+
+[node name="Back" type="Button"]
+custom_minimum_size = Vector2(72, 72)
+offset_right = 72.0
+offset_bottom = 72.0
+tooltip_text = "Back"
+theme_type_variation = &"SystemButton"
+
+[node name="Arrow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_arrow")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true

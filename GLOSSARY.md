@@ -13,7 +13,7 @@ Anything that moves through the world as a Standee and has a Faction: the player
 _Avoid_: Actor, entity, unit
 
 **Cut edge**:
-The thick white border around a Standee, and around every piece of UI drawn to match it.
+The white edge around a Standee, and the 3-unit white edge around every Sticker, outside its ink line.
 _Avoid_: Outline, stroke, border (alone)
 
 **Sticker**:
@@ -229,7 +229,7 @@ The screen for one of the player's Skills, opened from the Skill drawer, where t
 _Avoid_: Skill screen, Skill tree, Skill menu
 
 **System button**:
-A button that runs the game rather than a Skill, such as Pause and Back. It looks quieter than a Skill slot, so the two are never mistaken.
+A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
@@ -239,6 +239,10 @@ _Avoid_: Overlay, popup, panel, modal
 **Controller hint**:
 A controller button's glyph followed by its word, such as a green A and "Select", in a row at the bottom right of a Menu screen, or in the HUD in place of a button a controller doesn't press. Shown only while a controller is in use.
 _Avoid_: Button prompt, prompt bar, tooltip
+
+**Device in use**:
+Whether the player is on a controller or on touch, from the last input that says which: a controller button, or a stick pushed past half way, means a controller; a touch or a click means touch. A key press changes nothing, so keyboard and mouse play counts as touch.
+_Avoid_: Input mode, input method, platform
 
 **Button badge**:
 The small white badge on a Skill slot that names the controller button which activates it. Shown only while a controller is in use.

@@ -2,7 +2,7 @@ class_name SkillTile
 extends Button
 ## One tile in the Skill drawer (see GLOSSARY.md): a hexagon with a Skill's icon above its name,
 ## or the dark Empty tile, which empties the slot. The Skill already in the slot being changed
-## has a check badge. A StyleBox can't be a hexagon, so the tile draws its face, Cut edge, shadow,
+## has a check badge. A StyleBox can't be a hexagon, so the tile draws its face, Cut edge, base,
 ## badge and focus outline itself, in the Theme's colours. The Skill page's tiles are flat
 ## rectangles instead (see `hexagon`).
 
@@ -20,7 +20,7 @@ const CORNER := 2.0 / sqrt(3.0)
 ## Whether this tile is the Skill already in the slot being changed.
 var current := false
 var _empty := false
-var _drop := 0.0 # how far the face has dropped onto its shadow while pressed
+var _drop := 0.0 # how far the face has dropped onto its base while pressed
 
 @onready var _face: Control = $Face
 @onready var _icon: TextureRect = $Face/Icon
@@ -37,7 +37,7 @@ func show_skill(skill: Skill, is_current: bool) -> void:
 	current = is_current
 	_empty = skill == null
 	_icon.texture = skill.icon if skill else EMPTY_ICON
-	_icon.self_modulate = get_theme_color(&"surface" if _empty else &"ink", &"Paper") # icons are white
+	_icon.self_modulate = get_theme_color(&"text_faint" if _empty else &"text", &"Sticker") # icons are white
 	_name.text = skill.title if skill else "Empty"
 	_name.theme_type_variation = &"CaptionOnDark" if _empty else &"CaptionLabel"
 	queue_redraw()
@@ -60,7 +60,7 @@ func show_branch(branch: Branch, is_current: bool) -> void:
 
 
 func _press(down: bool) -> void:
-	_drop = get_theme_constant(&"shadow", &"Paper") if down and hexagon else 0.0
+	_drop = get_theme_constant(&"base", &"Sticker") if down and hexagon else 0.0
 	_face.position.y = _drop
 	queue_redraw()
 
@@ -70,26 +70,26 @@ func _draw() -> void:
 		if current:
 			draw_style_box(get_theme_stylebox(&"chosen"), Rect2(Vector2.ZERO, size))
 		return
-	var white := get_theme_color(&"cut_edge", &"Paper")
-	var ink := get_theme_color(&"ink", &"Paper")
-	var shadow := get_theme_constant(&"shadow", &"Paper")
-	# A pointy-topped hexagon as tall as the tile, less the shadow that hangs below it.
-	var radius := (size.y - shadow) / 2.0
+	var white := get_theme_color(&"cut_edge", &"Sticker")
+	var ink := get_theme_color(&"ink", &"Sticker")
+	var base := get_theme_constant(&"base", &"Sticker")
+	# A pointy-topped hexagon as tall as the tile, less the base that hangs below it.
+	var radius := (size.y - base) / 2.0
 	var centre := Vector2(size.x / 2.0, radius + _drop)
 	if _drop == 0.0:
-		_hexagon(centre + Vector2(0.0, shadow), radius, ink)
+		_hexagon(centre + Vector2(0.0, base), radius, ink)
 	_hexagon(centre, radius, white)
-	var fill := get_theme_color(&"surface_dark" if _empty else &"surface", &"Paper")
-	_hexagon(centre, radius - get_theme_constant(&"cut_edge", &"Paper") * CORNER, fill)
+	var fill := get_theme_color(&"well" if _empty else &"tile", &"Sticker")
+	_hexagon(centre, radius - get_theme_constant(&"cut_edge", &"Sticker") * CORNER, fill)
 	if current:
 		var at := centre + radius * Vector2.from_angle(-PI / 6.0) # the top-right corner
-		draw_circle(at, BADGE_RADIUS + get_theme_constant(&"cut_edge", &"Paper"), white, true, -1.0, true)
+		draw_circle(at, BADGE_RADIUS + get_theme_constant(&"cut_edge", &"Sticker"), white, true, -1.0, true)
 		draw_circle(at, BADGE_RADIUS, ink, true, -1.0, true)
 		draw_texture_rect(CHECK_ICON, Rect2(at - Vector2.ONE * BADGE_RADIUS * 0.7, Vector2.ONE * BADGE_RADIUS * 1.4), false)
 	if has_focus(true):
 		# Every focus outline's look, from the Theme's focus style: its rings, bottom first, each
-		# as a hexagon. Under Paper: the tile's own focus is empty.
-		var focus := get_theme_stylebox(&"focus", &"Paper") as StyleBoxLayers
+		# as a hexagon. Under Sticker: the tile's own focus is empty.
+		var focus := get_theme_stylebox(&"focus", &"Sticker") as StyleBoxLayers
 		for layer in focus.layers:
 			var ring := layer as StyleBoxFlat
 			var width := ring.border_width_left

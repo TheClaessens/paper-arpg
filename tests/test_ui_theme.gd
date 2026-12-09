@@ -1,5 +1,5 @@
 extends GutTest
-## Every piece of UI takes its look from the project Theme (ui/theme/paper.tres): a scene under
+## Every piece of UI takes its look from the project Theme (ui/theme/sticker.tres): a scene under
 ## ui/ picks a type variation and never overrides a colour, font, size or style itself.
 
 
@@ -10,20 +10,54 @@ func test_no_scene_under_ui_overrides_the_theme() -> void:
 			assert_false(text.contains("theme_override_"), "%s sets a theme_override_" % file)
 
 
-# A StyleBoxFlat's shadow fades out over its whole size, so the focus outline's ink edge is a ring
-# of its own: 2 past the white band, and running under it so no seam shows between them.
-func test_the_focus_outline_has_a_solid_ink_edge_outside_its_white_band() -> void:
+# Shared rule 7: outwards from the piece's Ink line (4 outside its rect), 4 Ink, 6 Focus yellow,
+# 4 Ink. The outer Ink ring is drawn 14 wide under the yellow band, so no seam shows between them.
+# On a menu button or a slot it hugs the base too.
+func test_the_focus_outline_is_yellow_between_two_ink_lines() -> void:
 	var theme := ThemeDB.get_project_theme()
-	var ink := theme.get_color(&"ink", &"Paper")
-	for type: StringName in [&"Paper", &"SkillSlotChoose"]:
+	var ink := theme.get_color(&"ink", &"Sticker")
+	var bases: Dictionary[StringName, float] = {&"Sticker": 0.0, &"SystemButton": 0.0, &"Button": 10.0, &"SkillSlotChoose": 7.0}
+	for type: StringName in bases:
 		var focus := theme.get_stylebox(&"focus", type) as StyleBoxLayers
 		assert_not_null(focus, "%s's focus is drawn in layers" % type)
 		if focus == null:
 			continue
-		var edge := focus.layers[0] as StyleBoxFlat
+		var outer := focus.layers[0] as StyleBoxFlat
 		var band := focus.layers[1] as StyleBoxFlat
-		assert_eq(edge.border_color, ink, "%s: the edge is ink" % type)
-		assert_eq(band.border_color, theme.get_color(&"cut_edge", &"Paper"), "%s: the band is white" % type)
-		assert_eq(edge.expand_margin_left - band.expand_margin_left, 2.0, "%s: the edge is 2 outside the band" % type)
-		assert_lt(edge.expand_margin_left - edge.border_width_left, band.expand_margin_left,
-				"%s: the edge runs under the band" % type)
+		assert_eq(outer.border_color, ink, "%s: the lines are Ink" % type)
+		assert_eq([outer.expand_margin_left, outer.border_width_left], [18.0, 14], "%s: Ink from 4 to 18 out" % type)
+		assert_eq(band.border_color, theme.get_color(&"focus", &"Sticker"), "%s: the band is Focus yellow" % type)
+		assert_eq([band.expand_margin_left, band.border_width_left], [14.0, 6], "%s: yellow from 8 to 14 out" % type)
+		assert_eq(outer.expand_margin_bottom - outer.expand_margin_left, bases[type], "%s: down past the base" % type)
+
+
+func test_the_fonts_are_bowlby_one_lilita_one_and_fredoka() -> void:
+	var theme := ThemeDB.get_project_theme()
+	assert_eq(theme.get_font(&"bowlby", &"Sticker").get_font_name(), "Bowlby One")
+	assert_eq(theme.get_font(&"lilita", &"Sticker").get_font_name(), "Lilita One")
+	assert_true(theme.default_font.get_font_name().begins_with("Fredoka"))
+
+
+func test_screen_titles_carry_an_ink_outline_and_a_white_cut_edge() -> void:
+	var theme := ThemeDB.get_project_theme()
+	var title := load("res://ui/theme/screen_title.tres") as LabelSettings
+	assert_eq(title.outline_color, theme.get_color(&"ink", &"Sticker"))
+	assert_eq(title.stacked_outline_count, 1)
+	assert_eq(title.get_stacked_outline_color(0), theme.get_color(&"cut_edge", &"Sticker"))
+
+
+func test_a_button_badge_reads_its_button_from_the_input_map() -> void:
+	assert_eq(ButtonBadge.button_name(&"pause"), "START")
+	assert_eq(ButtonBadge.button_name(&"toggle_map"), "L3")
+	assert_eq(ButtonBadge.button_name(&"move_left"), "", "a stick has no button")
+
+
+func test_controller_hints_build_one_hint_per_entry_in_order() -> void:
+	var hints := (load("res://ui/controller_hints.tscn") as PackedScene).instantiate() as ControllerHints
+	hints.hints = {"A": "Select", "B": "Resume"}
+	add_child_autofree(hints)
+	assert_eq(hints.get_child_count(), 2)
+	var first := hints.get_child(0)
+	assert_eq((first.get_child(0) as Control).theme_type_variation, &"ControllerHintA")
+	assert_eq((first.get_child(0).get_child(0) as Label).text, "A")
+	assert_eq((first.get_child(1) as Label).text, "Select")

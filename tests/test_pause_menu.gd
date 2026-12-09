@@ -137,7 +137,7 @@ func test_resume_waits_for_the_console_to_close() -> void:
 
 
 func test_the_corner_button_sits_in_the_safe_area_margins_corner() -> void:
-	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Paper")
+	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Sticker")
 	var inside := SafeArea.of(menu.get_viewport()).grow(-margin)
 	assert_eq(_button("Corner").get_global_rect().position, inside.position)
 
@@ -179,7 +179,7 @@ func test_a_click_on_a_slot_opens_the_drawer_with_its_focus_hidden() -> void:
 
 
 func test_the_system_buttons_are_a_touch_target_across() -> void:
-	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Paper")
+	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker")
 	assert_true(_button("Corner").size >= Vector2.ONE * target, "Pause")
 	menu.open()
 	assert_eq(_button("Corner").text, "Back")
@@ -249,7 +249,7 @@ func test_the_drawer_starts_with_the_empty_tile_and_checks_the_slots_skill() -> 
 		if tile.current:
 			checked.append(tile.name)
 	assert_eq(checked, [&"Attack"] as Array[StringName], "only the slot's own Skill")
-	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Paper")
+	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker")
 	assert_true((tiles[0] as Control).size >= Vector2.ONE * target, "a touch target across")
 
 
