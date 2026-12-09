@@ -2,19 +2,11 @@
 
 [ext_resource type="Script" path="res://ui/sticker.gd" id="1_sticker"]
 [ext_resource type="Shader" path="res://ui/theme/pencil.gdshader" id="2_pencil"]
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_pencil"]
-noise_type = 3
-frequency = 0.04
-fractal_octaves = 2
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pencil"]
-seamless = true
-noise = SubResource("FastNoiseLite_pencil")
+[ext_resource type="NoiseTexture2D" uid="uid://00uy85h0xcwe" path="res://ui/theme/pencil_noise.tres" id="9_noise"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pencil"]
 shader = ExtResource("2_pencil")
-shader_parameter/noise = SubResource("NoiseTexture2D_pencil")
+shader_parameter/noise = ExtResource("9_noise")
 
 [node name="Sticker" type="Control"]
 material = SubResource("ShaderMaterial_pencil")

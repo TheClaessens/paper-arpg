@@ -73,4 +73,4 @@ On the iPhone, in a Dungeon:
 
 ## Open
 
-- ~~**L3 and the Console**~~: settled 2026-12-09 by `.scratch/ui-overhaul/spec.md` Q19: `toggle_map` is on the controller's Back button, so L3 is free and pressing both sticks for the Console opens nothing else. The same spec's Q12 makes the Map overlay the **Map**, a Menu screen that pauses the game, and drops the latched button and the clear zone (rules 6, 8 and 10).
+- ~~**L3 and the Console**~~: settled 2026-12-09 by `.scratch/ui-overhaul/spec.md` Q19: `toggle_map` is on the controller's Back button, so L3 is free and pressing both sticks for the Console opens nothing else. The same spec's Q12 makes the Map overlay the **Map**, a Menu screen that pauses the game, and drops the latched button and the clear zone (rules 6, 8 and 10). Both maps now share the overhaul's drawing (its "Map and Minimap" section): an Indigo Hatched floor with the current room lighter, walls as a Cut edge outside an Ink line, and larger marks, in place of rule 5's floor and walls and rule 7's sizes.

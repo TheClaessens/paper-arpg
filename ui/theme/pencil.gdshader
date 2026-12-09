@@ -49,7 +49,7 @@ instance uniform vec3 wobbling;
 // as an SVG feDisplacementMap with scale `wobble` does in the reference frames (3 soft, 7 rough).
 #define wobble wobbling.z
 
-// The noise, one texel per unit. Its frequency and octaves are its FastNoiseLite's, in sticker.tscn.
+// The noise, one texel per unit. Its frequency and octaves are in ui/theme/pencil_noise.tres, shared with the maps.
 uniform sampler2D noise : filter_linear, repeat_enable;
 
 // Hatching on the face: Ink stripes at HATCH_ALPHA, below a line from HATCH_LEFT of the face's

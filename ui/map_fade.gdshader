@@ -28,12 +28,13 @@ uniform float wobble = 4.0;
 uniform bool hatched = false;
 uniform vec4 ink : source_color;
 
-// The noise, one texel per unit: the Sticker's, in map_view.tscn.
+// The noise, one texel per unit: the Sticker's, ui/theme/pencil_noise.tres.
 uniform sampler2D noise : filter_linear, repeat_enable;
 uniform sampler2D group : hint_screen_texture, filter_linear; // what the CanvasGroup drew
 
-// The Map's rooms' Hatching: Ink stripes HATCH_WIDTH wide, HATCH_STEP apart, at HATCH_ANGLE (CSS's:
-// 0 points across the stripes upward, clockwise), Ink at HATCH_ALPHA.
+// The Map's rooms' Hatching: Ink stripes HATCH_WIDTH wide, HATCH_STEP apart, Ink at HATCH_ALPHA.
+// HATCH_ANGLE is the direction across the stripes, CSS's way (0 up, clockwise): 122 is the frame's
+// upright stripes turned 32° clockwise, the same slant as the Sticker's Hatching at -58.
 const float HATCH_WIDTH = 2.5;
 const float HATCH_STEP = 8.0;
 const float HATCH_ANGLE = 122.0;
