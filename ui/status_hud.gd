@@ -69,8 +69,14 @@ func _show_character_level() -> void:
 	var level := player.character_level
 	_level_number.text = str(level.current)
 	_experience.text = "%d / %d" % [level.experience, level.needed()]
-	pips = floori(float(level.experience) * PIPS / level.needed()) # a pip fills only when whole
+	pips = full_pips(level)
 	_fills.queue_redraw()
+
+
+## How many of the PIPS are full for `level`: each is a fifth of the way to the next Character
+## level, and fills only when whole. The pause menu's Character card shows the same.
+static func full_pips(level: CharacterLevel) -> int:
+	return floori(float(level.experience) * PIPS / level.needed())
 
 
 func _process(delta: float) -> void:

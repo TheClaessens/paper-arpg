@@ -216,11 +216,13 @@ func _restyle(states: Array[StringName]) -> void:
 
 
 # _input, so the button claims its finger before the Touch stick or the world sees it.
-# A new finger only counts in play; one already held is followed to the end.
+# A new finger only counts in play, on a button that shows (the pause menu's Skill bar tile holds
+# hidden ones); one already held is followed to the end.
 func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch:
-		if touch.pressed and _finger == NO_FINGER and not _choose.visible and not get_tree().paused and covers(touch.position):
+		if touch.pressed and _finger == NO_FINGER and not _choose.visible and not get_tree().paused \
+				and is_visible_in_tree() and covers(touch.position):
 			_finger = touch.index
 			show_held()
 			get_viewport().set_input_as_handled()

@@ -41,7 +41,7 @@ func after_each() -> void:
 ## Opens the Skill page from the drawer of `slot`, by its item.
 func _open_page(slot: int) -> void:
 	menu.open()
-	(menu.get_node("%SkillBarItem") as Button).pressed.emit()
+	(menu.get_node("%SkillBarTile") as Button).pressed.emit()
 	_choose_slot(slot)
 	(menu.get_node("%SkillPageItem") as Button).pressed.emit()
 
@@ -114,7 +114,7 @@ func test_the_drawer_opens_the_page_on_the_slots_skill() -> void:
 
 func test_y_opens_the_page_and_lb_and_rb_step_through_every_skill() -> void:
 	menu.open()
-	(menu.get_node("%SkillBarItem") as Button).pressed.emit()
+	(menu.get_node("%SkillBarTile") as Button).pressed.emit()
 	_choose_slot(0) # holds the Attack
 	_press_pad(JOY_BUTTON_Y)
 	assert_eq(_shown_skill(), "Attack")

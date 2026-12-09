@@ -97,6 +97,16 @@ func test_a_touch_the_system_cancels_is_not_a_lift() -> void:
 	assert_signal_emit_count(button, "touch_lost", 4, "one finger is lost once")
 
 
+# The pause menu's Skill bar tile holds slot buttons that hide in play, where a finger may land on
+# their place.
+func test_a_hidden_button_takes_no_finger() -> void:
+	var button := _placed_watched_button()
+	button.hide()
+	_push_touch(button.centre(), true)
+	_push_touch(button.centre(), false)
+	assert_signal_emit_count(button, "touch_started", 0)
+
+
 func test_a_release_marked_canceled_is_not_a_lift() -> void:
 	var button := _placed_watched_button()
 	_push_touch(button.centre(), true)
