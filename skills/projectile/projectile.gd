@@ -1,19 +1,27 @@
 class_name Projectile
 extends Area3D
-## Fireball's ball. Thrown with launch(), it flies straight at its Hit's Projectile speed and lands
-## its Hit on each hostile Hurtbox it touches, until its front reaches its Hit's Range from the
-## centre of the Character that threw it, or it touches a wall or a prop. With Pierce among its
-## Hit's Snapshot's tags it passes through the first Hurtbox its Hit lands on; a Hurtbox its Hit
-## misses doesn't count. After that, each landing spends one Chain: the ball turns toward the
-## nearest hostile Hurtbox in sight to the one just hit that it hasn't hit, and flies straight at
-## where that Hurtbox stood until its front is its Range from where it chained. With no Chain left,
-## or no Hurtbox to chain to, it ends at that landing. Wherever it ends, its Hit's end Triggers fire
-## (see Trigger): a Burst there skips the Hurtboxes its Hit landed on. It looks for walls and
-## props on the `world` layer and for Hurtboxes on its Hit's hostile layers (Hit.mask). It lives in the world
-## beside that Character (see Skill._add_to_world()) and needs neither the Skill nor the Character
-## once thrown, so it flies on and lands its Hit after they are gone.
-## It is Fireball's ball for now. With the second projectile Skill it becomes a piece Skills share,
-## in a folder of its own and with its own Projectile speed name.
+## A ball a Throw Skill throws, such as Fireball's or Spark's: each Skill's ball is a scene with
+## this script at its root, and only its look differs. Thrown with launch(), it flies straight at
+## its Hit's Projectile speed and lands its Hit on each hostile Hurtbox it touches, until its front
+## reaches its Hit's Range from the centre of the Character that threw it, or it touches a wall or a
+## prop. With Pierce among its Hit's Snapshot's tags it passes through the first Hurtbox its Hit
+## lands on; a Hurtbox its Hit misses doesn't count. After that, each landing spends one Chain: the
+## ball turns toward the nearest hostile Hurtbox in sight to the one just hit that it hasn't hit,
+## and flies straight at where that Hurtbox stood until its front is its Range from where it
+## chained. With no Chain left, or no Hurtbox to chain to, it ends at that landing. Wherever it
+## ends, its Hit's end Triggers fire (see Trigger): a Burst there skips the Hurtboxes its Hit landed
+## on. It looks for walls and props on the `world` layer and for Hurtboxes on its Hit's hostile
+## layers (Hit.mask). It lives in the world beside that Character (see Skill._add_to_world()) and
+## needs neither the Skill nor the Character once thrown, so it flies on and lands its Hit after
+## they are gone.
+
+## The name of how fast the ball flies among the Skill's numbers (see GLOSSARY.md, Projectile speed).
+const PROJECTILE_SPEED := &"Projectile speed"
+## The name of how many balls one activation throws (see GLOSSARY.md, Projectile count).
+const PROJECTILE_COUNT := &"Projectile count"
+## The name of how many times a ball flies on to another Enemy after its Hit lands (see
+## GLOSSARY.md, Chain).
+const CHAIN := &"Chain"
 
 ## How far in front of its Character's centre it starts, and how high it flies.
 const LAUNCH_OFFSET := 0.45
@@ -54,7 +62,7 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	_direction = direction
 	collision_mask |= hit.mask
 	global_position = centre + direction * LAUNCH_OFFSET + Vector3.UP * FLIGHT_HEIGHT
-	var can_fly := hit.snapshot.number(Fireball.PROJECTILE_SPEED) > 0.0
+	var can_fly := hit.snapshot.number(Projectile.PROJECTILE_SPEED) > 0.0
 	# Its front is its radius ahead of its centre, and its centre starts LAUNCH_OFFSET out.
 	_flight = hit.snapshot.number(Skill.RANGE) - LAUNCH_OFFSET - _shape.radius if can_fly else 0.0
 
@@ -70,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	if _flown >= _flight: # at its end, which the last physics step has looked at
 		_end()
 		return
-	var step := minf(hit.snapshot.number(Fireball.PROJECTILE_SPEED) * delta, _flight - _flown)
+	var step := minf(hit.snapshot.number(Projectile.PROJECTILE_SPEED) * delta, _flight - _flown)
 	global_position += _direction * step
 	_flown += step
 
@@ -93,7 +101,7 @@ func _on_area_entered(area: Area3D) -> void:
 	var passes_through := 1 if SkillTag.PIERCE in hit.snapshot.tags else 0
 	if _hurtboxes_hit.size() <= passes_through:
 		return
-	if _hurtboxes_hit.size() > passes_through + hit.snapshot.count(Fireball.CHAIN, 0):
+	if _hurtboxes_hit.size() > passes_through + hit.snapshot.count(Projectile.CHAIN, 0):
 		_end()
 		return
 	var next := _next_after(hurtbox)

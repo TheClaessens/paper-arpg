@@ -7,7 +7,7 @@ extends GutTest
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 @warning_ignore_start("unsafe_call_argument")
 
-const ProjectileScene := preload("res://skills/fireball/projectile.tscn")
+const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
 const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
@@ -71,7 +71,7 @@ func _wall_at(x: float, z := 0.0) -> void:
 func _hit(bursts_at: Array[Trigger.When], damage := 20.0, freezes := false, projectile_speed := 12.0, chain := 0.0, tags: Array[StringName] = []) -> Hit:
 	var numbers: Dictionary[StringName, float] = {
 		Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
-		Fireball.PROJECTILE_SPEED: projectile_speed, Fireball.CHAIN: chain,
+		Projectile.PROJECTILE_SPEED: projectile_speed, Projectile.CHAIN: chain,
 	}
 	var bursting := Modifier.new()
 	for when in bursts_at:
@@ -254,10 +254,10 @@ func test_a_ball_that_kills_its_last_enemy_bursts_twice() -> void:
 func test_each_ball_bursts() -> void:
 	var player: Player = add_child_autofree(PlayerScene.instantiate())
 	player.set_physics_process(false)
-	var fireball: Fireball = player.get_node("Skills/Fireball")
+	var fireball: Throw = player.get_node("Skills/Fireball")
 	var more := Modifier.new()
 	var change := NumberChange.new()
-	change.number = Fireball.PROJECTILE_COUNT
+	change.number = Projectile.PROJECTILE_COUNT
 	change.amount = 2.0
 	more.number_changes = [change]
 	var modifiers: Array[Modifier] = [more, preload("res://skills/modifiers/placeholder_burst_at_end.tres")]
