@@ -15,8 +15,14 @@ const SEEDS := 1
 const PIERCE := preload("res://skills/modifiers/pierce.tres")
 
 
+# The Dungeon lock is what these tests check, and the testing-aid Setting is on by default: turn it
+# off for each test, and back on after, as the autoload outlives a test.
+func before_each() -> void:
+	Settings.set_value(&"customise_in_dungeon", false)
+
+
 func after_each() -> void:
-	Settings.set_value(&"customise_in_dungeon", false) # the autoload outlives a test
+	Settings.set_value(&"customise_in_dungeon", true)
 
 
 func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
@@ -71,7 +77,7 @@ func test_the_testing_aid_setting_lets_skills_change_inside_a_dungeon() -> void:
 	var player := game.player
 	var attack: Skill = player.get_node("Skills/Attack")
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	assert_false(player.can_customise, "locked by default")
+	assert_false(player.can_customise, "locked with the Setting off")
 	Settings.set_value(&"customise_in_dungeon", true)
 	assert_true(player.can_customise, "lifted at once")
 	player.points = 1

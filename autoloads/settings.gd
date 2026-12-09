@@ -13,11 +13,11 @@ const DEFINITIONS: Dictionary[StringName, Dictionary] = {
 		default = true,
 		description = "Render the world at low resolution with crisp, blocky upscaling.",
 	},
-	# shortcut: testing aid that lifts the Dungeon lock on Skill changes,
-	# remove it once the UI is tested on the phone.
+	# shortcut: testing aid that lifts the Dungeon lock on Skill changes and is on by default,
+	# set the default back to off (or remove it) once the UI is tested on the phone.
 	&"customise_in_dungeon": {
 		type = TYPE_BOOL,
-		default = false,
+		default = true,
 		description = "Testing aid: allow changes to Skills inside a Dungeon.",
 	},
 }
