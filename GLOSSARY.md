@@ -41,7 +41,7 @@ The side a Character fights on: the player's or the Enemies'. Characters of diff
 _Avoid_: Team, allegiance, alignment, side
 
 **Ally**:
-A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player. Not built yet.
+A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player.
 _Avoid_: Minion, pet, summon, companion
 
 **Aggro**:
@@ -51,6 +51,10 @@ _Avoid_: Alert, agitated, hostile
 **Aggro radius**:
 The distance from an Enemy within which the player draws its Aggro.
 _Avoid_: Detection range, sight radius
+
+**Chase**:
+A Character walking along the navmesh to a target picked by something else, standing once within reach and walking again once the target moves out of it. An aggroed Enemy chases the player; an Ally chases an Enemy, or follows the player.
+_Avoid_: Pathfinding, pursuit
 
 **Level**:
 One place the player plays through, with its own ground, walls, props, light and Enemies. The player's Character, the camera and the HUD are not part of a Level: they carry over from one Level to the next. A Skill's or Character's level is always said in full, Skill level or Character level; Level alone is a place.
