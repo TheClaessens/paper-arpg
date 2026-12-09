@@ -48,7 +48,7 @@ func test_screen_titles_carry_an_ink_outline_and_a_white_cut_edge() -> void:
 
 func test_a_button_badge_reads_its_button_from_the_input_map() -> void:
 	assert_eq(ButtonBadge.button_name(&"pause"), "START")
-	assert_eq(ButtonBadge.button_name(&"toggle_map"), "L3")
+	assert_eq(ButtonBadge.button_name(&"toggle_map"), "BACK")
 	assert_eq(ButtonBadge.button_name(&"move_left"), "", "a stick has no button")
 
 

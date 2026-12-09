@@ -6,7 +6,8 @@ extends SceneTree
 ##       res://scenes/game.tscn "level res://scenes/sandbox.tscn" "tp 16 7.5" "set pixelated 0"
 ##
 ## A step "action <name>" presses that input action (e.g. "action toggle_map"); a step "touch" taps
-## the screen once, so touch counts as used.
+## the screen once, so touch counts as used; a step "pad" presses the controller's Guide button,
+## bound to nothing, so a controller counts as used.
 ##
 ## Writes 0_start.png, 1_level-res___scenes_sandbox.tscn.png, 2_tp-16-7.5.png, ... to
 ## user://screenshots/ and prints each path.
@@ -40,6 +41,12 @@ func _initialize() -> void:
 				var tap := InputEventScreenTouch.new()
 				tap.pressed = pressed
 				Input.parse_input_event(tap)
+		elif args[i] == "pad":
+			for pressed: bool in [true, false]:
+				var button := InputEventJoypadButton.new()
+				button.button_index = JOY_BUTTON_GUIDE
+				button.pressed = pressed
+				Input.parse_input_event(button)
 		else:
 			print("> %s\n%s" % [args[i], console.call("execute", args[i])])
 		await _frames(COMMAND_FRAMES)

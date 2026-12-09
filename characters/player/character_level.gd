@@ -4,6 +4,9 @@ extends Node
 ## Each kill of the player's earns Experience (see earn_kill()); the Player turns each Character
 ## level gained into a point. The numbers are placeholders (.scratch/skill-earning/spec.md).
 
+## The Character level or the Experience changed.
+signal changed
+
 ## Placeholder: the Experience one kill earns.
 @export_range(0, 1000, 1, "or_greater") var experience_per_kill := 1
 ## Placeholder: Character level n needs n times this much Experience to reach n + 1.
@@ -34,4 +37,5 @@ func earn(amount: int) -> int:
 		experience -= needed()
 		current += 1
 		raised += 1
+	changed.emit()
 	return raised

@@ -75,6 +75,11 @@ extends Control
 	set(value):
 		edged = value
 		queue_redraw()
+## Degrees the upright sides lean, the top to the right: 12 on the HUD's Health and Experience plates.
+@export var slant := 0.0:
+	set(value):
+		slant = value
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -116,6 +121,12 @@ func _draw() -> void:
 	var area := Rect2(Vector2.ZERO, size).grow_side(SIDE_BOTTOM, base).grow(ink_line + cut_edge + wobble + turned)
 	var corners := PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end,
 			Vector2(area.position.x, area.end.y)])
-	var centre := size / 2.0
-	draw_set_transform_matrix(Transform2D(deg_to_rad(tilt), centre) * Transform2D(0.0, -centre))
+	draw_set_transform_matrix(drawn_at())
 	draw_polygon(corners, [Color.WHITE], corners)
+
+
+## Where the Sticker is drawn in its own rect: tilted and slanted about its centre. A piece drawn
+## on it from elsewhere (the HUD's Health fill) uses the same.
+func drawn_at() -> Transform2D:
+	var centre := size / 2.0
+	return Transform2D(deg_to_rad(tilt), Vector2.ONE, deg_to_rad(slant), centre) * Transform2D(0.0, -centre)
