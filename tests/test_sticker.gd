@@ -17,16 +17,6 @@ func test_a_sticker_carries_the_pencil_shader() -> void:
 	assert_true(pencil.get_shader_parameter(&"noise") is NoiseTexture2D, "the wobble's noise is made at run time")
 
 
-# Each Sticker hands the shader its own face and wobble, so no two may share one material.
-func test_two_stickers_never_share_a_material() -> void:
-	var scene := load(STICKER_SCENE) as PackedScene
-	var one := scene.instantiate() as Sticker
-	var two := scene.instantiate() as Sticker
-	add_child_autofree(one)
-	add_child_autofree(two)
-	assert_ne(one.material, two.material)
-
-
 func test_no_scene_attaches_the_sticker_script_without_its_scene() -> void:
 	for path in _scenes("res://"):
 		if path != STICKER_SCENE:

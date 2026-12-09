@@ -6,39 +6,43 @@ shader_type canvas_item;
 // its light and dark bands, the Ink base below it, then the Ink line and the white Cut edge around
 // both. Before any of that the pixel's position is moved by noise, which wobbles every edge.
 
-// Set by ui/sticker.gd from the Theme and the Sticker's exports.
-uniform vec2 face_size;
-uniform float corner_radius;
-uniform float base;
-uniform float ink_line;
-uniform float cut_edge;
-uniform float light_band;
-uniform float dark_band;
-uniform vec4 face_colour : source_color;
-uniform vec4 light_colour : source_color;
-uniform vec4 dark_colour : source_color;
-uniform vec4 ink : source_color;
-uniform vec4 cut_edge_colour : source_color;
-uniform bool hatched;
-
+// Each Sticker's own values, set by ui/sticker.gd from the Theme and its exports. They are instance
+// uniforms: every Sticker shares the one material in ui/sticker.tscn, and these are kept per Sticker
+// by the renderer, never written into the material or a scene file.
+instance uniform vec2 face_size;
+instance uniform float corner_radius;
+instance uniform float base;
+instance uniform float ink_line;
+instance uniform float cut_edge;
+instance uniform float light_band;
+instance uniform float dark_band;
+instance uniform vec4 face_colour;
+instance uniform vec4 light_colour;
+instance uniform vec4 dark_colour;
+instance uniform vec4 ink;
+instance uniform vec4 cut_edge_colour;
+instance uniform bool hatched;
 // The wobble: how far, in units, the noise moves a pixel, from -wobble/2 to +wobble/2 on each axis,
 // as an SVG feDisplacementMap with scale `wobble` does in the reference frames (3 soft, 7 rough).
-// The noise's frequency and octaves are its FastNoiseLite's, in ui/sticker.tscn.
-uniform float wobble = 3.0;
+instance uniform float wobble;
+// Where this Sticker reads the noise from, so two Stickers of one size don't wobble alike.
+instance uniform vec2 noise_start;
+
+// The noise, one texel per unit. Its frequency and octaves are its FastNoiseLite's, in sticker.tscn.
 uniform sampler2D noise : filter_linear, repeat_enable;
 
-// Hatching on the face: Ink stripes at `hatch_alpha`, below a line from `hatch_left` of the face's
-// height on its left to `hatch_right` on its right. Angles are CSS's: 0 points up, clockwise.
-uniform float hatch_width = 2.0;
-uniform float hatch_step = 6.0;
-uniform float hatch_angle = -58.0;
-uniform float hatch_alpha = 0.32;
-uniform float hatch_left = 0.68;
-uniform float hatch_right = 0.52;
-// Hatching on the base: solid Ink stripes `base_hatch_width` wide, Ink at `base_gap_alpha` between.
-uniform float base_hatch_width = 3.0;
-uniform float base_hatch_step = 5.5;
-uniform float base_gap_alpha = 0.25;
+// Hatching on the face: Ink stripes at HATCH_ALPHA, below a line from HATCH_LEFT of the face's
+// height on its left to HATCH_RIGHT on its right. Angles are CSS's: 0 points up, clockwise.
+const float HATCH_WIDTH = 2.0;
+const float HATCH_STEP = 6.0;
+const float HATCH_ANGLE = -58.0;
+const float HATCH_ALPHA = 0.32;
+const float HATCH_LEFT = 0.68;
+const float HATCH_RIGHT = 0.52;
+// Hatching on the base: solid Ink stripes BASE_HATCH_WIDTH wide, Ink at BASE_GAP_ALPHA between.
+const float BASE_HATCH_WIDTH = 3.0;
+const float BASE_HATCH_STEP = 5.5;
+const float BASE_GAP_ALPHA = 0.25;
 
 // Signed distance from `p` to a box from 0,0 to `box_size` with corners rounded by `radius`:
 // negative inside, 0 on the outline, positive outside. The standard rounded-box formula.
@@ -62,27 +66,30 @@ float stripes(vec2 p, float angle, float width, float step, float pixel) {
 }
 
 void fragment() {
-	float pixel = length(fwidth(UV)) * 0.7071; // units per screen pixel, so edges stay one pixel soft
-	// Two lookups half the texture apart give two unrelated noises, one per axis. The texture has one
-	// texel per unit, so the noise's frequency is per unit and the wobble looks the same at any size;
-	// it is read at the Sticker's own position, not the screen's, so it never swims or flickers.
+	// Units per screen pixel, the same at any tilt, so every edge stays one pixel soft.
+	float pixel = length(dFdx(UV));
+	// Two lookups half the texture apart give two unrelated noises, one per axis. With one texel per
+	// unit the noise's frequency is per unit, so the wobble looks the same at any size; it is read at
+	// the Sticker's own position, not the screen's, so it never swims or flickers.
 	vec2 noise_size = vec2(textureSize(noise, 0));
-	vec2 n = vec2(texture(noise, UV / noise_size).r, texture(noise, (UV + noise_size / 2.0) / noise_size).r);
-	vec2 p = UV + (n - 0.5) * wobble;
+	vec2 read_at = (UV + noise_start) / noise_size;
+	vec2 shift = vec2(texture(noise, read_at).r, texture(noise, read_at + 0.5).r) - 0.5;
+	vec2 at = UV + shift * wobble;
 
-	float face = rounded_box(p, face_size, corner_radius);
-	float plate = rounded_box(p, face_size + vec2(0.0, base), corner_radius); // the face and its base
+	float face = rounded_box(at, face_size, corner_radius);
+	float plate = rounded_box(at, face_size + vec2(0.0, base), corner_radius); // the face and its base
 
 	vec4 colour = face_colour;
-	colour = mix(colour, light_colour, inside(p.y - light_band, pixel));
-	colour = mix(colour, dark_colour, inside(face_size.y - dark_band - p.y, pixel));
+	colour = mix(colour, light_colour, inside(at.y - light_band, pixel));
+	colour = mix(colour, dark_colour, inside(face_size.y - dark_band - at.y, pixel));
 	if (hatched) {
-		float line = face_size.y * mix(hatch_left, hatch_right, p.x / face_size.x);
-		float hatch = stripes(p, hatch_angle, hatch_width, hatch_step, pixel) * inside(line - p.y, pixel);
-		colour.rgb = mix(colour.rgb, ink.rgb, hatch * hatch_alpha);
+		float hatch_top = face_size.y * mix(HATCH_LEFT, HATCH_RIGHT, at.x / face_size.x);
+		float hatch = stripes(at, HATCH_ANGLE, HATCH_WIDTH, HATCH_STEP, pixel) * inside(hatch_top - at.y, pixel);
+		colour.rgb = mix(colour.rgb, ink.rgb, hatch * HATCH_ALPHA);
 	}
-	vec4 under = vec4(ink.rgb, mix(base_gap_alpha, 1.0, stripes(p, hatch_angle, base_hatch_width, base_hatch_step, pixel)));
-	colour = mix(under, colour, inside(face, pixel));
+	float base_stripe = stripes(at, HATCH_ANGLE, BASE_HATCH_WIDTH, BASE_HATCH_STEP, pixel);
+	vec4 base_colour = vec4(ink.rgb, mix(BASE_GAP_ALPHA, 1.0, base_stripe));
+	colour = mix(base_colour, colour, inside(face, pixel));
 	colour = mix(ink, colour, inside(plate, pixel));
 	colour = mix(cut_edge_colour, colour, inside(plate - ink_line, pixel));
 	colour.a *= inside(plate - ink_line - cut_edge, pixel);

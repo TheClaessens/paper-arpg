@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://c1o4pmodxx6yl"]
+[gd_scene format=3 uid="uid://c1o4pmodxx6yl"]
 
 [ext_resource type="Script" path="res://ui/sticker.gd" id="1_sticker"]
 [ext_resource type="Shader" path="res://ui/theme/pencil.gdshader" id="2_pencil"]
@@ -13,7 +13,6 @@ seamless = true
 noise = SubResource("FastNoiseLite_pencil")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pencil"]
-resource_local_to_scene = true
 shader = ExtResource("2_pencil")
 shader_parameter/noise = SubResource("NoiseTexture2D_pencil")
 

@@ -41,32 +41,37 @@ extends Control
 		queue_redraw()
 
 
-
-
 func _draw() -> void:
-	var pencil := material as ShaderMaterial
-	assert(pencil != null, "a Sticker is painted by its scene's pencil material: instance ui/sticker.tscn")
-	var line := get_theme_constant(&"ink_line", &"Sticker")
-	var cut := get_theme_constant(&"cut_edge", &"Sticker")
+	assert(material is ShaderMaterial, "a Sticker is painted by its scene's pencil: instance ui/sticker.tscn")
+	var ink_line := get_theme_constant(&"ink_line", &"Sticker")
+	var cut_edge := get_theme_constant(&"cut_edge", &"Sticker")
 	var colour := get_theme_color(face, &"Sticker")
 	var light := StringName(face + "_light")
 	var dark := StringName(face + "_dark")
-	var parameters := {
-		&"face_size": size, &"corner_radius": corner_radius, &"base": base, &"hatched": hatched,
-		&"ink_line": line, &"cut_edge": cut, &"wobble": wobble,
-		&"light_band": get_theme_constant(&"light_band", &"Sticker"),
-		&"dark_band": get_theme_constant(&"dark_band", &"Sticker"),
+	var values := {
+		&"face_size": size, &"corner_radius": float(corner_radius), &"base": float(base),
+		&"hatched": hatched, &"wobble": wobble, &"ink_line": float(ink_line), &"cut_edge": float(cut_edge),
+		&"light_band": float(get_theme_constant(&"light_band", &"Sticker")),
+		&"dark_band": float(get_theme_constant(&"dark_band", &"Sticker")),
 		&"face_colour": colour, &"ink": get_theme_color(&"ink", &"Sticker"),
 		&"cut_edge_colour": get_theme_color(&"cut_edge", &"Sticker"),
 		# A face without a light or dark tone gets bands in its own colour, which don't show.
 		&"light_colour": get_theme_color(light, &"Sticker") if has_theme_color(light, &"Sticker") else colour,
 		&"dark_colour": get_theme_color(dark, &"Sticker") if has_theme_color(dark, &"Sticker") else colour,
+		# From the Sticker's place in the scene tree, so it reads the same noise every time it is drawn.
+		&"noise_start": Vector2(hash(get_path()) % 512, hash(get_path()) / 512 % 512),
 	}
-	for parameter: StringName in parameters:
-		pencil.set_shader_parameter(parameter, parameters[parameter])
+	# Through the renderer rather than the material, so nothing lands in the shared material or a file.
+	# Colours go as plain Vector4s: the renderer would turn a Color into linear light first.
+	for value: StringName in values:
+		var given: Variant = values[value]
+		if given is Color:
+			var colour_given := given as Color
+			given = Vector4(colour_given.r, colour_given.g, colour_given.b, colour_given.a)
+		RenderingServer.canvas_item_set_instance_shader_parameter(get_canvas_item(), value, given)
 	# One quad over the face, its base and its edges, with room for the wobble to spill out. Its UVs
 	# are its own corners, so the shader reads each pixel's place in the Sticker in units.
-	var area := Rect2(Vector2.ZERO, size).grow_side(SIDE_BOTTOM, base).grow(line + cut + wobble)
+	var area := Rect2(Vector2.ZERO, size).grow_side(SIDE_BOTTOM, base).grow(ink_line + cut_edge + wobble)
 	var corners := PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end,
 			Vector2(area.position.x, area.end.y)])
 	var centre := size / 2.0
