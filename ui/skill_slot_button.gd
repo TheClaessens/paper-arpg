@@ -108,6 +108,20 @@ func place(at: Vector2, diameter: float, face := diameter) -> void:
 	_look = [] # restyle with the new sizes
 
 
+## How far this slot's Sticker, `face` across, reaches right of and below the button's centre: its
+## face, its Ink line, Cut edge and wobble, and its base below. The same in every state, since a face
+## that sinks or rises takes its base along and the bottom stays put.
+# shortcut: the tilt is left out (a disc's 4° moves its base half a unit); count it if a tilt grows.
+func drawn_reach(face: float) -> Vector2:
+	var half := face / 2.0
+	if diamond: # its rounded corners' centres stand (half - corner)·√2 out on the axes
+		half = (half - DIAMOND_CORNER) * sqrt(2.0) + DIAMOND_CORNER
+	var edge := get_theme_constant(&"ink_line", &"Sticker") + get_theme_constant(&"cut_edge", &"Sticker") \
+			+ _sticker.wobble / 2.0 # the wobble moves an edge up to half of it either way
+	var base := get_theme_constant(&"base_large" if diamond else &"base", &"Sticker")
+	return Vector2(half + edge, half + base + edge)
+
+
 ## The button's centre, in viewport coordinates.
 func centre() -> Vector2:
 	return global_position + size / 2.0
@@ -246,9 +260,10 @@ func _process(_delta: float) -> void:
 	if states != _look:
 		_look = states
 		_restyle(states)
-	var left := _skill.cooldown_fraction() if _skill else 0.0
-	if _sticker.wedge != left:
-		_sticker.wedge = left
+	# The share of the Cooldown done: none as it starts, so the face is all dark, the whole face as it ends.
+	var done := 1.0 - _skill.cooldown_fraction() if _skill and _skill.cooldown_left > 0.0 else 0.0
+	if _sticker.wedge != done:
+		_sticker.wedge = done
 	# The seconds left, rounded up so 2.1 reads 3; under one second the wedge alone.
 	_count.text = str(ceili(_skill.cooldown_left)) if _skill and _skill.cooldown_left >= 1.0 else ""
 	_count.visible = _count.text != ""

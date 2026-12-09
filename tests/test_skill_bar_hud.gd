@@ -276,17 +276,34 @@ func test_a_skill_that_waits_for_the_lift_shows_no_aim_while_cooling_down() -> v
 	assert_eq(aims.size(), 1, "the lift activates nothing")
 
 
-func test_the_skill_bar_sits_inside_the_safe_area_margin_and_touches_it() -> void:
+func test_the_diamond_reaches_past_its_touch_area() -> void:
+	var diamond := hud.get_node("Slot0") as SkillSlotButton
+	# A 108 square with 24 corners, turned 45°: its corners' arcs reach 30·√2 + 24 = 66.4 out; then
+	# the 4 Ink line, the 3 Cut edge and half the 4 wobble, and the 10 base below.
+	var reach := diamond.drawn_reach(108.0)
+	assert_almost_eq(reach.x, 75.43, 0.01, "right of its centre")
+	assert_almost_eq(reach.y, 85.43, 0.01, "below it, base included")
+	assert_gt(reach.y, hud.main_size / 2.0, "past the round touch area")
+
+
+func test_every_sticker_on_the_skill_bar_sits_inside_the_safe_area_margin_and_touches_it() -> void:
 	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Sticker")
 	assert_gt(margin, 0, "the Theme has the margin")
-	var inside := SafeArea.of(hud.get_viewport()).grow(-margin)
-	var bar := Rect2()
-	for slot in SkillBar.SLOTS:
-		var rect := (hud.get_node("Slot%d" % slot) as Control).get_global_rect()
-		bar = rect if slot == 0 else bar.merge(rect)
-	assert_true(inside.encloses(bar), "every slot is inside the margin")
-	assert_almost_eq(bar.end.x, inside.end.x, 0.01, "the bar touches it on the right")
-	assert_almost_eq(bar.end.y, inside.end.y, 0.01, "and at the bottom")
+	var screen := SubViewport.new()
+	add_child_autofree(screen)
+	hud.reparent(screen)
+	# The base viewport, and an iPhone 17 Pro's 2622 × 1206 at the same 648 tall.
+	for size: Vector2i in [Vector2i(1152, 648), Vector2i(1409, 648)]:
+		screen.size = size
+		hud._layout()
+		var inside := SafeArea.of(screen).grow(-margin)
+		var end := Vector2(-INF, -INF)
+		for slot in SkillBar.SLOTS:
+			var slot_button := hud.get_node("Slot%d" % slot) as SkillSlotButton
+			var face := hud.main_face_size if slot == 0 else hud.small_size
+			end = end.max(slot_button.centre() + slot_button.drawn_reach(face))
+		# The furthest edge right and down sits on the margin's corner: nothing past it, none short.
+		assert_almost_eq(end, inside.end, Vector2.ONE * 0.01, "the bar touches the margin, at %s" % size)
 
 
 # Button badges (see .scratch/ui-overhaul/spec.md, shared rule 10, and Q20).

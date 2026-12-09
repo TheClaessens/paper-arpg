@@ -185,20 +185,23 @@ func test_a_skill_without_a_colour_is_indigo() -> void:
 	assert_eq([sticker.face_type, sticker.face], [&"Sticker", &"indigo"])
 
 
-func test_on_cooldown_the_face_sinks_striped_with_a_wedge_of_the_cooldown_left() -> void:
+func test_on_cooldown_the_face_sinks_striped_with_a_wedge_of_the_cooldown_done() -> void:
 	var button := _placed_watched_button()
 	var skill := _fireball()
 	button.show_skill(skill)
 	skill.start_cooldown(4.0)
+	assert_eq(_sticker(button).wedge, 0.0, "as it starts, no wedge: the face is all dark")
 	skill.cool_down(1.0)
 	var sticker := _sticker(button)
 	assert_eq(button.state(), [&"on_cooldown"])
 	assert_eq(sticker.stripes, &"cooldown", "dark stripes")
 	assert_eq(sticker.face, &"fireball", "the wedge in the Skill colour")
-	assert_almost_eq(sticker.wedge, 0.75, 0.001, "the share left")
+	assert_almost_eq(sticker.wedge, 0.25, 0.001, "the share done")
 	assert_eq((button.get_node("Face") as Control).position.y, 4.0, "sunk 4")
 	assert_eq(sticker.base, 3, "the base's bottom stays put")
 	assert_false((button.get_node("Face/Icon") as Control).visible, "the icon hides")
+	skill.cool_down(3.0)
+	assert_eq(_sticker(button).wedge, 0.0, "ready again: no wedge")
 
 
 func test_just_off_cooldown_the_face_rises_lit_with_sparks_for_a_moment() -> void:

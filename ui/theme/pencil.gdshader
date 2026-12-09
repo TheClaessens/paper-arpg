@@ -40,7 +40,7 @@ instance uniform vec2 slot;
 // The face is drawn at this share of its size about its centre, while the base keeps its full size.
 #define face_scale slot.x
 // The share of the face, from 12 o'clock clockwise, drawn in `face_colour` with a white line at
-// each end: the Cooldown left.
+// each end: the share of the Cooldown done.
 #define wedge slot.y
 instance uniform vec3 wobbling;
 // Where this Sticker reads the noise from, so two Stickers of one size don't wobble alike.

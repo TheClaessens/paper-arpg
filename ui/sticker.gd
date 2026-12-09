@@ -60,7 +60,8 @@ extends Control
 	set(value):
 		stripes = value
 		queue_redraw()
-## The share of the face, from 12 o'clock clockwise, drawn in `face`: a Skill slot's Cooldown left.
+## The share of the face, from 12 o'clock clockwise, drawn in `face`: the share of a Skill slot's
+## Cooldown done.
 @export_range(0.0, 1.0) var wedge := 0.0:
 	set(value):
 		wedge = value
