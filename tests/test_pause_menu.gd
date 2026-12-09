@@ -322,3 +322,12 @@ func test_on_a_controller_the_menu_shows_select_and_resume_hints() -> void:
 	assert_true(hints.visible)
 	menu.show_device(InputDevice.Device.TOUCH)
 	assert_false(hints.visible, "not by touch")
+
+
+func test_the_character_cards_level_badge_sits_wholly_inside_the_card() -> void:
+	menu.open()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var card := menu.find_child("Card", true, false) as Control
+	var badge := card.find_child("Badge", true, false) as Control
+	assert_true(card.get_global_rect().grow(-16.0).encloses(badge.get_global_rect()), "inside, with room to spare")

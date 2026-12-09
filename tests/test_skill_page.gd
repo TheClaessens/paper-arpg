@@ -633,10 +633,12 @@ func test_the_picker_clears_the_disc_the_stepper_the_stat_line_and_the_branches_
 			var kept := {"its Socket": _reading("Socket %d: empty" % (socket + 1))}
 			for name: String in ["Disc", "Lower", "Level", "Raise", "Stats"]:
 				kept[name] = page.get_node("%Content/" + name)
-			for reading in _branches():
-				kept[reading] = _reading(reading)
 			for name: String in kept:
 				assert_false(picker.intersects((kept[name] as Control).get_global_rect()), "%s: clear of %s" % [skill.title, name])
+			# A Branch stands PICKER_CLEAR clear, not just apart: a rect that only just misses still looks like a hit.
+			var wider := picker.grow_individual(SkillPage.PICKER_CLEAR, 0.0, SkillPage.PICKER_CLEAR, 0.0)
+			for reading in _branches():
+				assert_false(wider.intersects(_reading(reading).get_global_rect()), "%s: %s keeps its distance" % [skill.title, reading])
 			page.back()
 
 

@@ -305,3 +305,14 @@ func test_back_sits_in_the_safe_area_margins_corner_and_is_a_touch_target() -> v
 	assert_eq(back.get_global_rect().position, inside.position)
 	assert_true(back.size >= Vector2.ONE * theme.get_constant(&"touch_target", &"Sticker"))
 	assert_true(_tile("Empty").size >= Vector2.ONE * theme.get_constant(&"touch_target", &"Sticker"), "a tile too")
+
+
+func test_a_tiles_title_stands_clear_of_its_disc_and_the_texts_stay_inside_the_tile() -> void:
+	_open()
+	for tile in _tiles():
+		var disc := tile.get_node("Disc") as Control
+		var title := tile.get_node("Title") as Control
+		var level := tile.get_node("Level") as Control
+		var name := tile.name
+		assert_gte(title.get_global_rect().position.y - disc.get_global_rect().end.y, 10.0, "%s: room under its disc" % name)
+		assert_lte(level.get_global_rect().end.y, tile.get_global_rect().end.y, "%s: its level stays in the tile" % name)
