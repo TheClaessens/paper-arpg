@@ -77,7 +77,7 @@ func _skill(title: String) -> Skill:
 func test_it_opens_on_the_main_slot_with_focus_on_its_skills_tile() -> void:
 	_open()
 	assert_true(view.is_visible_in_tree())
-	assert_eq(view.slot, 0)
+	assert_eq(view.chosen_slot, 0)
 	assert_eq(_text("DrawerTitle"), "Main slot")
 	assert_eq(_focused(), _tile("Attack"), "the main slot holds the Attack")
 	assert_true((_cell(0).get_node("Well") as Control).visible, "the chosen slot sits in a Well")
@@ -107,7 +107,7 @@ func test_picking_a_tile_fills_the_slot_and_the_drawer_stays_open() -> void:
 	_cell(1).pressed.emit()
 	_tile("Fireball").pressed.emit()
 	assert_eq(player.skill_bar.skill_in(1), _skill("Fireball"))
-	assert_eq(view.slot, 1, "still the same slot")
+	assert_eq(view.chosen_slot, 1, "still the same slot")
 	assert_true(_tile("Fireball").is_visible_in_tree(), "the drawer stays open")
 	assert_eq((_cell(1).get_node("Title") as Label).text, "Fireball", "the tray shows it")
 
@@ -126,7 +126,7 @@ func test_back_returns_to_the_pause_menu_in_one_step() -> void:
 	assert_false(view.is_visible_in_tree())
 	assert_true((menu.get_node("%Resume") as Button).is_visible_in_tree(), "the pause menu")
 	_open()
-	assert_eq(view.slot, 0, "and it opens on the main slot again")
+	assert_eq(view.chosen_slot, 0, "and it opens on the main slot again")
 
 
 func test_b_and_esc_step_back_too() -> void:
@@ -184,6 +184,10 @@ func test_the_page_button_follows_the_focused_tile_and_hides_on_the_empty_tile()
 	_tile("Fireball").grab_focus()
 	assert_eq(_text("PageTitle"), "Fireball page")
 	assert_eq(_text("PageLevel"), "Skill level 1", "as its tile reads (Q33)")
+	_skill("Fireball").skill_level = 3
+	_cell(1).pressed.emit()
+	_tile("Fireball").grab_focus()
+	assert_eq(_text("PageLevel"), "Skill level 3", "its Skill level as it is now")
 	_tile("Empty").grab_focus()
 	assert_false(_page().is_visible_in_tree(), "hidden on the Empty tile")
 
@@ -198,7 +202,7 @@ func test_the_page_button_opens_its_skills_page_and_back_returns_to_the_view() -
 	assert_eq((page.get_node("%SkillName") as Label).text, "Teleport", "the focused tile's Skill")
 	menu.back()
 	assert_true(view.is_visible_in_tree(), "back in the view")
-	assert_eq(view.slot, 2, "on the same slot")
+	assert_eq(view.chosen_slot, 2, "on the same slot")
 	assert_eq(_focused(), _tile("Teleport"), "on the tile whose page was open")
 
 
@@ -234,6 +238,29 @@ func test_on_a_controller_it_shows_pick_back_and_the_page_hint() -> void:
 	assert_false((hints.get_child(2) as Control).visible, "no Y hint on the Empty tile")
 
 
+func _pad(action: StringName) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+
+func test_the_d_pad_moves_along_a_row_and_between_the_tray_and_the_drawer() -> void:
+	_open()
+	await wait_process_frames(1) # the row lays its new tiles out
+	assert_eq(_focused(), _tile("Attack"))
+	_pad(&"ui_right")
+	assert_eq(_focused(), _tile("Fireball"), "right along the tiles")
+	_pad(&"ui_up")
+	assert_true(_focused() is Button and _focused().get_parent().name == &"Tray", "up into the tray")
+	_pad(&"ui_right")
+	var cell := _focused()
+	_pad(&"ui_accept")
+	assert_eq(view.chosen_slot, cell.name.trim_prefix("Cell").to_int(), "A on a slot moves the drawer to it")
+	assert_eq(_focused().get_parent(), view.get_node("%Tiles"), "and focus down into it")
+
+
 # Focus shows only after a controller or key press: a tap moves it hidden.
 
 func _click(control: Control) -> void:
@@ -248,7 +275,7 @@ func _click(control: Control) -> void:
 func test_a_tap_on_a_slot_moves_the_drawer_with_its_focus_hidden() -> void:
 	_open()
 	_click(_cell(1))
-	assert_eq(view.slot, 1)
+	assert_eq(view.chosen_slot, 1)
 	assert_true(_tile("Teleport").has_focus(), "the slot's tile has focus")
 	assert_false(_tile("Teleport").has_focus(true), "but doesn't show it")
 

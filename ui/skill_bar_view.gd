@@ -33,7 +33,7 @@ const SMALL := 88.0
 ## Whose Skill bar it changes. The pause menu hands it its own.
 var player: Player
 ## The slot the drawer is open for.
-var slot := 0
+var chosen_slot := 0
 
 var _page_skill: Skill # the Skill the page button opens; null while it is hidden
 
@@ -54,7 +54,7 @@ func _ready() -> void:
 		var cell := _cell(i)
 		# Hidden focus after a tap stays hidden on the tile it moves to; after A it shows.
 		cell.pressed.connect(func() -> void: _choose_slot(i, not cell.has_focus(true)))
-		(cell.get_node("Tag/Margin/Name") as Label).text = "MAIN" if i == 0 else "SLOT %d" % (i + 1) # Q32
+		(cell.get_node("Tag/Margin/Name") as Label).text = _slot_name(i).trim_suffix(" slot").to_upper()
 		(cell.get_node("Tag/Sticker") as Sticker).tilt = TAG_TILT if i % 2 else -TAG_TILT
 		var button := cell.get_node("Slot") as SkillSlotButton
 		var at := Vector2(cell.size.x / 2.0, SLOT_Y)
@@ -68,9 +68,9 @@ func _ready() -> void:
 	_layout()
 
 
-## The name of `slot` in the drawer's head: "Main slot", or Slot 2 to Slot 5 in fan order from the
-## lowest up, as the Console's `bar` command numbers them.
-static func slot_name(of: int) -> String:
+# A slot's name: "Main slot", or Slot 2 to Slot 5 in fan order from the lowest up, as the Console's
+# `bar` command numbers them. Its tag on the tray is the short form in capitals, "MAIN" (Q32).
+static func _slot_name(of: int) -> String:
 	return "Main slot" if of == 0 else "Slot %d" % (of + 1)
 
 
@@ -121,14 +121,14 @@ func _tile_of(skill: Skill) -> SkillTile:
 
 
 func _choose_slot(chosen: int, hidden: bool) -> void:
-	slot = chosen
+	chosen_slot = chosen
 	_refresh()
-	_tile_of(player.skill_bar.skill_in(slot)).grab_focus(hidden)
+	_tile_of(player.skill_bar.skill_in(chosen_slot)).grab_focus(hidden)
 
 
 # A tap leaves focus on the tile it hit, which Godot gives it, and A leaves it where it is.
 func _pick(skill: Skill) -> void:
-	player.skill_bar.set_skill(slot, skill)
+	player.skill_bar.set_skill(chosen_slot, skill)
 	_refresh()
 
 
@@ -137,7 +137,7 @@ func _refresh() -> void:
 	for i in SkillBar.SLOTS:
 		var cell := _cell(i)
 		var skill := player.skill_bar.skill_in(i)
-		var chosen := i == slot
+		var chosen := i == chosen_slot
 		var button := cell.get_node("Slot") as SkillSlotButton
 		button.show_skill(skill)
 		button.on_dark = chosen # an empty slot in the dark Well
@@ -148,8 +148,8 @@ func _refresh() -> void:
 		(cell.get_node("Pointer") as Control).visible = chosen
 		(cell.get_node("Tag/Sticker") as Sticker).face = &"cut_edge" if chosen else &"ink"
 		(cell.get_node("Tag/Margin/Name") as Label).theme_type_variation = &"PillTagInk" if chosen else &"PillTag"
-	_drawer_title.text = slot_name(slot)
-	var current := player.skill_bar.skill_in(slot)
+	_drawer_title.text = _slot_name(chosen_slot)
+	var current := player.skill_bar.skill_in(chosen_slot)
 	for tile: SkillTile in _tiles.get_children():
 		tile.show_skill(tile.skill, tile.skill == current)
 	_show_page(_page_skill)
