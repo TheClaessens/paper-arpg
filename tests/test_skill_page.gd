@@ -16,6 +16,7 @@ var menu: PauseMenu
 var hud: SkillBarHud
 var player: Player
 var page: SkillPage
+var _test_size := Vector2i.ZERO # the test window's, while a test shows the game's shape
 
 
 func before_each() -> void:
@@ -37,6 +38,9 @@ func before_each() -> void:
 
 func after_each() -> void:
 	get_tree().paused = false
+	if _test_size != Vector2i.ZERO: # a test that showed the game's shape, even one that stopped early
+		get_tree().root.size = _test_size
+		_test_size = Vector2i.ZERO
 
 
 ## Opens the Skill page from the Skill bar view's drawer for `slot`, by its page button, which names
@@ -300,7 +304,8 @@ func test_the_socket_being_filled_previews_the_focused_tiles_icon() -> void:
 	assert_eq([icon.texture, icon.modulate.a], [SPELL_RANGE.icon, 0.75], "another Support, at three quarters")
 
 
-func test_more_supports_than_two_rows_of_five_grow_a_third_row_upward() -> void:
+func test_more_supports_widen_the_picker_rather_than_raise_it_over_its_socket() -> void:
+	await _at_game_size()
 	for index in 15:
 		var support := Modifier.new()
 		support.title = "Support %d" % index
@@ -311,9 +316,94 @@ func test_more_supports_than_two_rows_of_five_grow_a_third_row_upward() -> void:
 	_reading("Socket 1: empty").pressed.emit()
 	await get_tree().process_frame
 	var grid := page.get_node("%Grid") as GridContainer
-	assert_eq(ceili(grid.get_child_count() / float(grid.columns)), 3, "a third row (Q57)")
+	assert_eq(ceili(grid.get_child_count() / float(grid.columns)), 2, "still two rows, wider (Q57)")
 	var picker := (page.get_node("%Picker") as Control).get_global_rect()
 	assert_true((page.get_node("%Content") as Control).get_global_rect().encloses(picker), "inside the safe area")
+	assert_false(picker.intersects(_reading("Socket 1: empty").get_global_rect()), "clear of its Socket")
+	await _back_to_test_size()
+
+
+func test_every_socket_of_every_skill_at_every_skill_level_keeps_clear_of_its_picker() -> void:
+	await _at_game_size()
+	var skills: Array[Skill] = [player.get_node("Skills/Attack"), player.get_node("Skills/Fireball"), player.get_node("Skills/Teleport")]
+	# Supports that fit every Skill, with titles long enough to wrap the caption: the first sits in
+	# Socket 1 of the Skill shown, sunk with its pill.
+	var extra: Array[Modifier] = []
+	for index in 3:
+		var support := Modifier.new()
+		support.title = "Placeholder: a Support whose title runs long enough to wrap the caption %d" % index
+		support.icon = PIERCE.icon
+		extra.append(support)
+	# Ten tiles, where the cost pill clears too; then twelve, where it may give way.
+	for more: int in [0, 2]:
+		for sockets: int in [1, 2, 3]:
+			for skill in skills:
+				skill.sockets = sockets
+			for skill in skills:
+				player.supports.assign(Player.PROOF_MODIFIERS.values() + extra.slice(0, 1 + more))
+				player.socket_support(skill, 0, extra[0])
+				for skill_level in range(1, skill.highest_skill_level() + 1):
+					skill.skill_level = skill_level
+					_open_page(1)
+					page.show_skill(skill)
+					for socket: int in sockets:
+						_socket_button(socket).pressed.emit()
+						await get_tree().process_frame
+						assert_eq(page.get_node("%Grid").get_child_count(), 10 + more, "tiles")
+						_assert_picker_clear(skill, socket, more == 0)
+						page.back()
+				skill.sockets = 0 # empties its Sockets, so the next Skill has no copy elsewhere
+				skill.sockets = sockets
+	await _back_to_test_size()
+
+
+## The open picker for Socket `socket` of `skill`: on screen, clear of its Socket (neither covers
+## the other), its caption read in full above its tiles, and clear of the disc, the stepper, the
+## stat line and, by PICKER_CLEAR, the Branches, and the cost pills too when `cost` says they must.
+func _assert_picker_clear(skill: Skill, socket: int, cost: bool) -> void:
+	var where := "%s, %d Sockets, Skill level %d, Socket %d" % [skill.title, skill.sockets, skill.skill_level, socket + 1]
+	var picker := (page.get_node("%Picker") as Control).get_global_rect()
+	assert_true((page.get_node("%Content") as Control).get_global_rect().encloses(picker), "%s: on screen" % where)
+	# Its Sticker is tilted a few degrees: SOCKET_CLEAR keeps the drawn corner off the picker too.
+	var own := _socket_button(socket).get_global_rect().grow(SkillPage.SOCKET_CLEAR - 1.0)
+	assert_false(picker.intersects(own), "%s: picker and Socket apart" % where)
+	var grid := (page.get_node("%Grid") as Control).get_global_rect()
+	for label: Label in [page.get_node("%PickerTitle"), page.get_node("%PickerState")]:
+		var bottom := label.get_global_rect().position.y + label.get_line_count() * label.get_line_height()
+		assert_lte(bottom, grid.position.y, "%s: caption in full" % where)
+	for name: String in ["Disc", "Lower", "Level", "Raise", "Stats"]:
+		var kept := (page.get_node("%Content/" + name) as Control).get_global_rect()
+		assert_false(picker.intersects(kept), "%s: clear of %s" % [where, name])
+	var wider := picker.grow_individual(SkillPage.PICKER_CLEAR, 0.0, SkillPage.PICKER_CLEAR, 0.0)
+	for reading in _branches():
+		assert_false(wider.intersects(_reading(reading).get_global_rect()), "%s: clear of %s" % [where, reading])
+	for pill: Node in page.get_node("%Tree").get_children():
+		if cost and pill.name.begins_with("Cost") and not pill.is_queued_for_deletion():
+			assert_false(wider.intersects((pill as Control).get_global_rect()), "%s: clear of the cost pill" % where)
+	var points := (page.get_node("%Content/PointsPill") as Control).get_global_rect()
+	for reading in _branches():
+		assert_false(points.intersects(_reading(reading).get_global_rect()), "%s: %s clear of the Points pill" % [where, reading])
+
+
+## Socket `index` on the line, whatever it holds.
+func _socket_button(index: int) -> SkillPageButton:
+	for button in _buttons():
+		if button.title == "Socket %d" % (index + 1):
+			return button
+	return null
+
+
+## Shows the game at its own shape, 1152 × 648, rather than the test window's.
+func _at_game_size() -> void:
+	_test_size = get_tree().root.size
+	get_tree().root.size = Vector2i(1152, 648)
+	await get_tree().process_frame
+
+
+func _back_to_test_size() -> void:
+	get_tree().root.size = _test_size
+	_test_size = Vector2i.ZERO
+	await get_tree().process_frame
 
 
 func test_choosing_the_support_in_the_other_socket_moves_it() -> void:
