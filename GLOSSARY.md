@@ -245,7 +245,7 @@ A button that runs the game rather than a Skill, such as Pause, Map and Back: a 
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
-A screen that fills the whole game screen while the game is paused, on a dark striped ground, with a title and, below the first, a Back button: the pause menu, the Skill bar view, the Skill page and the **Map**, whose ground is a grid instead.
+A screen that fills the whole game screen while the game is paused, on a dark striped ground, with a title and, below the first, a Back button: the pause menu, the Skill bar view and the Skill page.
 _Avoid_: Overlay, popup, panel, modal
 
 **Controller hint**:
@@ -341,21 +341,21 @@ Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range 
 _Avoid_: Aim assist, lock-on, soft target
 
 **Minimap**:
-The small map of the **Dungeon** at the HUD's top right, drawn as the **Map** is, centred on the player's **Character**, showing only what is within **Map reach**. It sits beside the Map button while touch is the **Device in use**, and in the corner on a controller, over the "BACK Map" **Controller hint**. It turns the same way as the camera, so up on the map is up on the screen.
+The small map of the **Dungeon** at the HUD's top right, drawn as the **Map overlay** is, centred on the player's **Character**, showing only what is within **Map reach**. It sits beside the Map button while touch is the **Device in use**, and in the corner on a controller, over the "BACK Map" **Controller hint**. It turns the same way as the camera, so up on the map is up on the screen.
 _Avoid_: Radar, mini-map, map (alone)
 
-**Map**:
-The large map of the **Dungeon**, a **Menu screen** on its own grid ground, centred on the player's **Character**, showing every **Explored** cell and the **Enemies** within **Map reach**. The Map button, Tab or the controller's Back button opens it from play, and the pause menu's Map tile from the pause menu; the game is paused while it shows, and Back returns to where it was opened from.
-_Avoid_: Map overlay, big map, full map, world map
+**Map overlay**:
+The large map of the **Dungeon**, drawn over play while the game keeps running, centred on the player's **Character**, showing every **Explored** cell and the **Enemies** within **Map reach**. It is see-through, and draws nothing in a clear zone around the Character, so the fight shows under it. The Map button, Tab or the controller's Back button turns it on and off, the Map button latched while it shows; the pause menu's Map tile resumes the game with it on. While it shows, the **Minimap** doesn't.
+_Avoid_: Map (alone), Map screen, big map, full map, world map
 
 **Map reach**:
 How far from the player's **Character** the **Minimap** draws the **Dungeon**, and how far cells become **Explored**.
 _Avoid_: Map range, map radius, view distance (**Range** is a Skill's)
 
 **Explored**:
-A floor or wall cell of a **Dungeon** that has been within **Map reach** of the player's **Character**. The **Map** draws only Explored cells.
+A floor or wall cell of a **Dungeon** that has been within **Map reach** of the player's **Character**. The **Map overlay** draws only Explored cells.
 _Avoid_: Discovered, revealed, seen, visited
 
 **Fog of war**:
-The part of a **Dungeon** that isn't **Explored**, or lies beyond **Map reach** on the **Minimap**. The Minimap fades out where it meets the Fog of war, sparing the room the **Character** is in; the **Map** stops at it, drawing every Explored cell at full strength. A map draws a solid **Cut edge** only along walls, so a wall and the Fog of war never look alike.
+The part of a **Dungeon** that isn't **Explored**, or lies beyond **Map reach** on the **Minimap**. The Minimap fades out where it meets the Fog of war, sparing the room the **Character** is in; the **Map overlay** stops at it, drawing every Explored cell at full strength. A map draws a solid **Cut edge** only along walls, so a wall and the Fog of war never look alike.
 _Avoid_: Fog (alone), shroud, darkness, unexplored area
