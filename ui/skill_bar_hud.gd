@@ -195,11 +195,11 @@ func _layout() -> void:
 	for i in range(1, SkillBar.SLOTS):
 		var angle := deg_to_rad(start + (i - 1) * fan_spread / 3.0)
 		fan.append(-fan_radius * Vector2(cos(angle), sin(angle)))
-	# How far the bar reaches right of and below the main slot's centre: the outermost small
-	# slots stick out past the main slot, so they, not it, touch the margin.
-	var reach := Vector2.ONE * main_size / 2.0
-	for offset in fan:
-		reach = reach.max(offset + Vector2.ONE * small_size / 2.0)
+	# How far the bar's Stickers reach right of and below the main slot's centre, base and edges
+	# included: they reach past the round touch areas, so they, not those, touch the margin.
+	var reach := _buttons[0].drawn_reach(main_face_size)
+	for i in fan.size():
+		reach = reach.max(fan[i] + _buttons[i + 1].drawn_reach(small_size))
 	var centre := SafeArea.within_margin(self).end - reach
 	_buttons[0].place(centre, main_size, main_face_size)
 	_place_badge(0, centre + Vector2(0.0, main_size / 2.0)) # centred under the diamond
