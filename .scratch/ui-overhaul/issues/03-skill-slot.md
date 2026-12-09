@@ -6,7 +6,9 @@ See `.scratch/ui-overhaul/spec.md`: shared rules 9 to 11, "HUD by touch", "HUD o
 
 **Blocked by:** 01.
 
-**Status:** needs-info
+**Status:** ready-for-agent
+
+The developer settled Q20, Q24, Q26, Q27, Q28 and Q29 on 2026-12-09, each as the spec's proposed default.
 
 - [ ] Skill colours read from the Theme (Q24), with the fallback for a Skill without one.
 - [ ] The main slot is a 108-unit diamond; its touch area stays a circle (Q29). The fan keeps `fan_radius` 190 and `fan_spread` 110°.
