@@ -265,7 +265,7 @@ Redrawn on 2026-12-09 with the page's real content. It is a full-screen menu scr
 The HUD frames also draw two pieces that live in the world, not under `ui/`:
 
 - **Health bars over Enemies** (`characters/health_bar/`): small, upright and Red with an Ink line, about 44 × 8 on screen, with no white Cut edge, so they never look like the player's big green tilted bar. The lost chunk and the low-Health blink keep their rules (Q38).
-- **Drops** (`props/drop.tscn`): a small square token (32, corner radius 8, tilted 9°, 4-unit Ink line, white Cut edge) on a hatched ellipse of shadow (48 × 14), with the Support's title on a Well pill above it (Fredoka SemiBold 16, a 12-unit dot in the token's colour before it). The redrawn frames draw every token and dot white (Q25), and each title above its own token, shown only where it covers no other Drop's token or title (Q44).
+- **Drops** (`props/drop.tscn`): a small square token (32, corner radius 8, tilted 9°, 4-unit Ink line, white Cut edge) on a hatched ellipse of shadow (48 × 14), with the Support's title on a Well pill above it (Fredoka SemiBold 16, a 12-unit dot in the token's colour before it). The redrawn frames draw every token and dot white (Q25), and each title above its own token, shown only where it covers no other Drop's token or title (Q44). The look draws over the world, so while a wall, a prop or a Character stands between the camera and the Drop, the whole look (token, shadow and title) fades to 40% (`Drop.FADED`), picked by the developer (2026-12-09).
 
 ## The pencil technique: options
 

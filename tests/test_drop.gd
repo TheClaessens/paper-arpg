@@ -55,6 +55,22 @@ func test_of_two_drops_side_by_side_the_one_nearer_the_character_keeps_its_title
 	assert_false((farther.get_node("Look/Place/Title") as Control).visible, "its title would cover the nearer one's")
 
 
+func test_a_drop_behind_a_wall_fades_and_one_in_the_open_does_not() -> void:
+	var view := _pixelated_view()
+	var world := view.get_child(0) as SubViewport
+	var behind := _drop(world, Vector3(0.0, 0.0, 0.0))
+	var open := _drop(world, Vector3(3.0, 0.0, 0.0))
+	var wall := StaticBody3D.new() # on the world's layer, on the camera's line of sight to `behind`
+	var box := CollisionShape3D.new()
+	box.shape = BoxShape3D.new()
+	wall.add_child(box)
+	wall.position = Vector3(0.0, 1.7, 1.0)
+	world.add_child(wall)
+	await wait_physics_frames(3)
+	assert_almost_eq((behind.get_node("Look/Place") as Control).modulate.a, Drop.FADED, 0.001)
+	assert_eq((open.get_node("Look/Place") as Control).modulate.a, 1.0)
+
+
 ## A pixelated view, its world rendered at a quarter size, with a camera tilted down like the game's.
 func _pixelated_view() -> SubViewportContainer:
 	var view := SubViewportContainer.new()
