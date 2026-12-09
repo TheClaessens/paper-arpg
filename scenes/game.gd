@@ -41,9 +41,7 @@ func _ready() -> void:
 	input_device.changed.connect(pause_menu.show_device)
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
-	pause_menu.map_shown.connect(map_hud.show_map)
-	map_hud.map_pressed.connect(pause_menu.open_map)
-	map_hud.back_pressed.connect(pause_menu.back)
+	pause_menu.map_chosen.connect(map_hud.show_map)
 	change_level(_new_dungeon())
 
 

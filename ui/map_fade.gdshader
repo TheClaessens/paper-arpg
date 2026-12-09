@@ -3,7 +3,7 @@ shader_type canvas_item;
 // faded into the Fog of war (see GLOSSARY.md).
 // The pencil is the Sticker's (ui/theme/pencil.gdshader), made to fit a drawing that is not a
 // rect: each pixel shows what the group drew at a place moved by the same noise, which wobbles every
-// edge; and with `hatched`, Ink stripes run over all of it, the Map's rooms' Hatching. Both are read
+// edge; and with `hatched`, Ink stripes run over all of it, the maps' rooms' Hatching. Both are read
 // at the pixel's place on the Dungeon, `scroll` being where the Character stands on the map, so they
 // stay on the Dungeon as the map moves, and the floor and walls, moved alike, stay together.
 // The fade, the one gradient, only on the Minimap (`radial`): alpha falls from 1 to 0 as the ground
@@ -11,7 +11,8 @@ shader_type canvas_item;
 // ellipse on the map, its radii being reach in viewport units: across, and down shortened by the
 // camera's tilt. The room the Character is in, `room`, is spared: within it alpha stays 1, falling to
 // 0 from `room_fade.x` to `room_fade.y` metres outside it, so a big room never fades under the
-// Character's feet. The Map draws everything at full strength.
+// Character's feet. The Map overlay draws every Explored cell at `strength`, see-through so play
+// shows under it, and nothing inside the box `clear` around the Character, fading in over CLEAR_FADE.
 
 uniform vec2 centre;
 uniform vec2 radii;
@@ -31,18 +32,24 @@ uniform vec2 scroll;
 uniform float wobble = 4.0;
 uniform bool hatched = false;
 uniform vec4 ink : source_color;
+// How strongly the whole group is drawn: a uniform, not a colour's alpha, since lines that overlap
+// in one colour's alpha would add up.
+uniform float strength = 1.0;
+uniform vec4 clear; // the clear zone's centre and half-size, in units; none while its half-size is 0
 
 // The noise, one texel per unit: the Sticker's, ui/theme/pencil_noise.tres.
 uniform sampler2D noise : filter_linear, repeat_enable;
 uniform sampler2D group : hint_screen_texture, filter_linear; // what the CanvasGroup drew
 
-// The Map's rooms' Hatching: Ink stripes HATCH_WIDTH wide, HATCH_STEP apart, Ink at HATCH_ALPHA.
+// The maps' rooms' Hatching: Ink stripes HATCH_WIDTH wide, HATCH_STEP apart, Ink at HATCH_ALPHA.
 // HATCH_ANGLE is the direction across the stripes, CSS's way (0 up, clockwise): 122 is the frame's
 // upright stripes turned 32° clockwise, the same slant as the Sticker's Hatching at -58.
 const float HATCH_WIDTH = 2.5;
 const float HATCH_STEP = 8.0;
 const float HATCH_ANGLE = 122.0;
 const float HATCH_ALPHA = 0.3;
+// How far the clear zone's edge fades in, in units: MapView.CLEAR_FADE.
+const float CLEAR_FADE = 8.0;
 
 varying vec2 at;
 
@@ -71,5 +78,9 @@ void fragment() {
 		vec2 outside = max(abs(ground - room.xy - room.zw / 2.0) - room.zw / 2.0, 0.0);
 		COLOR.a *= max(1.0 - smoothstep(fade.x, fade.y, distance_fraction),
 				1.0 - smoothstep(room_fade.x, room_fade.y, length(outside)));
+	}
+	COLOR.a *= strength;
+	if (clear.z > 0.0) { // copied by hand in MapView.floor_strength(): keep in step
+		COLOR.a *= smoothstep(0.0, CLEAR_FADE, length(max(abs(at - clear.xy) - clear.zw, vec2(0.0))));
 	}
 }

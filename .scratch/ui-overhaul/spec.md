@@ -45,7 +45,7 @@ The look replaces two earlier ones: the Paper cut-out look of `.scratch/ui-desig
 | Tray | `#6E6A9A` | The Skill bar view's row of slots |
 | Text | `#FFFFFF` | Text on a dark piece |
 | Text muted | `#B9B3E0` | Captions and second lines on a dark piece |
-| Text faint | `#8F89B8` | Hints in an empty place ("More … land here"), the Map's Seed |
+| Text faint | `#8F89B8` | Hints in an empty place ("More … land here") |
 | Indigo | `#4A3FD0`, light `#7468F0`, dark `#3429A6` | System buttons (Pause, Map, Back), the Skill bar tile, Map rooms (`#3A30AE`, current room `#6257E8`) |
 | Yellow | `#FFC61A`, light `#FFE873`, dark `#E58F00` | The Attack's Skill colour |
 | Focus | `#FFCF26` | The focus outline, nothing else |
@@ -62,14 +62,14 @@ Every coloured face has a light and a dark tone. The light tone is a 5-unit band
 Every piece is a die-cut Sticker: a flat saturated face, a 4-unit Ink line, then a 3-unit white Cut edge outside it. There is no offset shadow, no glow, no blur and no gradient.
 
 - **Base.** A slot or a menu button stands on a hard Ink base that shows below its face: 7 units under a small slot, 10 under the main slot and a menu button. The base is hatched (rule 4).
-- **Wobble.** On big shapes (panels, buttons, slots, the Map's rooms) the edge wobbles slightly, as if cut by hand. In the frames this is noise displacement: frequency 0.03 to 0.05, 2 octaves, displacement 3 to 7 units (stronger on slots and the Pause and Map buttons, gentler on panels, text plates and the Health bar).
+- **Wobble.** On big shapes (panels, buttons, slots, the maps' rooms) the edge wobbles slightly, as if cut by hand. In the frames this is noise displacement: frequency 0.03 to 0.05, 2 octaves, displacement 3 to 7 units (stronger on slots, gentler on panels, text plates, the Health bar and the Pause and Map buttons, where 4 read ragged at play size).
 - **Crisp text.** Text, digits and icons never wobble. The wobble lives on a plate behind them, so every Sticker that holds text is a plate under its content.
 - **Tilt.** Pieces sit at small tilts: the HUD's status group shares −2°, menu panels and tiles sit between −1.5° and +1.6°, titles at −3° to −4°, pills at ±3°. A tilt is drawn only: hit areas and focus navigation stay upright rectangles (Q42).
 - **Speckle.** Menu screens carry a faint scatter of dots over everything, white and Ink at 10 to 50%, 1 to 3 units across. It is decoration, and it takes no input.
 
 ### 4. Hatching
 
-Pencil shading on the lower part of a face: Ink stripes at 32% opacity, 2 wide, 6 apart, at −58° (−103° on the diamond). They cover the face below a slanted line, from 68% of the height on the left to 52% on the right; on the diamond, the lower-right corner. Bases are hatched more densely (Ink 3 wide, then Ink at 25% for 2.5). An empty slot is a faint hatched base with no face. The Map's rooms are hatched all over (Ink at 30%, 2.5 wide, 8 apart, 32°). Q22 decides how the wobble and the hatching are made.
+Pencil shading on the lower part of a face: Ink stripes at 32% opacity, 2 wide, 6 apart, at −58° (−103° on the diamond). They cover the face below a slanted line, from 68% of the height on the left to 52% on the right; on the diamond, the lower-right corner. Bases are hatched more densely (Ink 3 wide, then Ink at 25% for 2.5). An empty slot is a faint hatched base with no face. The maps' rooms are hatched all over (Ink at 30%, 2.5 wide, 8 apart, 32°). Q22 decides how the wobble and the hatching are made.
 
 ### 5. Type
 
@@ -77,7 +77,7 @@ Three families, all under the SIL Open Font License. The developer downloads eac
 
 | Use | Face | Size |
 |---|---|---|
-| Screen titles, all capitals ("PAUSED", "SKILL BAR", "MAP", the Skill's name on its page) | Bowlby One | 68 (Pause menu, Skill page); 56 (Skill bar view); 48 (Map) |
+| Screen titles, all capitals ("PAUSED", "SKILL BAR", the Skill's name on its page) | Bowlby One | 68 (Pause menu, Skill page); 56 (Skill bar view) |
 | Big HUD numbers (Health), Points, stat numbers | Bowlby One | 48 (HUD Health); 34 to 40 (cards and pills) |
 | Small tags, all capitals on a pill ("MAIN", "SLOT 2", "IN SLOT", "LEVEL 1", "POINTS", "LV", button badges) | Bowlby One | 13 to 18 |
 | Headings and names ("Main slot", "Fireball page", a Skill's name on its card, stat values) | Lilita One | 22 to 40 |
@@ -186,7 +186,7 @@ The same HUD, with three changes while a controller is in use (rule 10):
 
 **Controller:** focus starts on Resume (Q10). The D-pad moves between tiles, A opens one, and B, Start or Esc resumes.
 
-**What changes from today's `ui/`:** today's small panel over the dimmed game, titled "Paused", with "Skill bar" and "Resume" and a text line under them, becomes this full screen. The corner button's role as Back moves to each screen's own Back (rule 8). The Map tile is new: it opens the Map (see Map and Minimap below).
+**What changes from today's `ui/`:** today's small panel over the dimmed game, titled "Paused", with "Skill bar" and "Resume" and a text line under them, becomes this full screen. The corner button's role as Back moves to each screen's own Back (rule 8). The Map tile is new: it resumes the game with the Map overlay on (see Map and Minimap below).
 
 ### Skill bar view and Skill drawer (`frame:n5tad14p66`)
 
@@ -277,23 +277,28 @@ The page is still a Menu screen for one Skill, opened from the Skill bar view's 
 
 ### Map and Minimap (`frame:9k782fntop`, and the HUD frames)
 
-**The Map, as drawn:** a full-screen menu screen with Back and "MAP" (Bowlby One 48), the Seed top right (Fredoka Medium 18, Text faint), a legend bottom left and the hint B "Back".
+**The Map overlay** (Q12): the frame draws the Map as a full-screen Menu screen; the game draws the frame's map over play instead, as the Map overlay of `.scratch/minimap/spec.md` did, and the game keeps running under it. There is no Ground, no Back, no "MAP" title, no B "Back" hint, no Seed and no legend.
 
-- The ground is `#1C1833` with a faint grid of white lines at 3.5% along the two ground diagonals (±26.6°, 48 apart).
-- The Dungeon is drawn as on today's overlay, turned with the camera and centred on the player's Character. The floor is one joined Indigo piece (`#3A30AE`), hatched, with the room the Character is in lighter (`#6257E8`). The walls are a white Cut edge (15 wide) over an Ink line (8 wide), wobbled, with a thin Ink rim outside the Cut edge, as the HUD frames draw it, so the edge reads over a light world on the Minimap (refinement, 2026-12-09).
-- The player is a white arrowhead with a 4-unit Ink line. Enemies are Red dots (17 across) with a 4-unit Ink line.
-- Enemies show only near the player, within Map reach (Q14). There are no "?" markers (Q13).
-- The legend sits on a Well pill: "You" (the arrow) and "Enemy" (a dot) (Q15).
+- The Dungeon is drawn turned with the camera, centred on the player's Character, over the whole game screen and under the HUD's buttons, and it takes no input, so the HUD stays usable. The floor is one joined Indigo piece (`#3A30AE`), hatched, with the room the Character is in lighter (`#6257E8`). The walls are a white Cut edge (15 wide) over an Ink line (8 wide), wobbled, with a thin Ink rim outside the Cut edge, as the HUD frames draw it, so the edge reads over a light world (refinement, 2026-12-09).
+- **See-through**: the floor and the walls are each drawn whole at half strength, so the fight shows under them; the marks are at full strength. This stands in for the old overlay's two strengths (the current room at full strength, the rest at half, the floor Ink at 14% under the current room only): the lighter current room is the step between them now.
+- **Clear zone**: around the Character neither floor nor wall is drawn, in a box 100 across and 128 tall, from 108 above the map's centre to 20 below it, fading in over 8 units: the old overlay's clear zone for its walls, now on the floor too, which the old overlay's faint fill didn't need. No Enemy dot shows in it, as none shows off the drawn floor.
+- The player is a white arrowhead (30 long) with a 4-unit Ink line, at the map's centre in the clear zone. Enemies are Red dots (21 across) with a 4-unit Ink line, only within Map reach (Q14) and only on Explored floor drawn at full strength. There are no "?" markers (Q13).
+- Every Explored cell at full strength and nothing else; the floor stops where the Explored cells end, with no line, so a solid line is only ever a wall.
+- While it shows, the Minimap doesn't. It turns off whenever the Level changes.
+- **The Map button latched**: while the overlay shows, the Map button's face is Well instead of Indigo, as before step 09, so it shows that the overlay is on. It never turns amber: amber stays "selected".
+- **No legend and no Seed** (Q15): the legend's place, bottom left, is the Touch stick's half of the screen, and it needs its Well plate to read over a light world, which hides play; the Seed's caption is drawn for a dark ground, and the pause menu shows the Seed.
 
 **The Minimap, as drawn:** the same drawing at the HUD's top right, upright, fading out around the player (see "HUD by touch").
 
-**States:** in a Dungeon only; Explored or not; the current room; Enemies within Map reach; touch or controller (the Minimap's place and its hint).
+**States:** in a Dungeon only; on or off; Explored or not; the current room; Enemies within Map reach; touch or controller (the Minimap's place and its hint, the Map button).
 
-**Touch:** the Map button opens the Map; Back closes it. Today the Map button turns the Map overlay on and off while play goes on (Q12).
+**Touch:** the Map button turns the Map overlay on and off while play goes on; a second finger can press it while the thumb holds the Touch stick.
 
-**Controller:** the Back button (today L3) opens the Map (Q19); B closes it.
+**Controller:** the Back button turns it on and off (Q19).
 
-**What changes from today's `ui/`:** today's Map overlay is drawn over the running game with no title, Back or legend, its floor fill only on the current room's cells (Ink at 14%), and the other rooms at half strength with no fill. The Map becomes a menu screen (Q12). Floors become Indigo and hatched, the current room lighter, on both maps (Q17). The Minimap grows from 218 × 137 to 274 × 172 and keeps its Fog of war fade (Q16). `MapView` keeps its projection and its Explored cells. The latched Map button (`SystemButtonLatched`) goes if the Map becomes a screen.
+**Pause menu:** the Map tile resumes the game with the Map overlay on.
+
+**What changes from step 09's `ui/`:** the Map screen (Ground, Back, title, Seed, legend, B hint) goes, and the game no longer pauses for it; the map is the Map overlay again, see-through, with its clear zone and its latched Map button. Its drawing stays: Indigo Hatched floor, the current room lighter, the walls' Ink rim and Cut edge, the marks' sizes, every Explored cell at full strength. `MapView` keeps its projection and its Explored cells.
 
 ### In the world: Health bars over Enemies, and Drops
 
@@ -328,13 +333,13 @@ Each has a proposed default. "State": **Settled** means the developer confirmed 
 | Q6 | The frames draw five pips, but Character level *n* needs 5 × *n* Experience. | Always five pips, each a fifth of the way to the next Character level. A pip fills only when whole. | **Settled** (2026-12-09) | 04, 06 |
 | Q7 | The Level badge reads "LV 1"; the first Pause frame's card read "Level 1". The glossary says Character level in full. | The badge keeps "LV", too small for more. Every line of text says "Character level 1". | **Settled** (2026-12-09) | 04, 06 |
 | Q8 | The first Pause menu frame had a "Skill page" tile. A Skill page belongs to one Skill, so a bare tile is unclear. | Leave it out. Keep Resume, Skill bar and Map. The Skill page opens from the Skill bar view. | **Settled** (2026-12-09) | 06 |
-| Q9 | The Map exists only in a Dungeon. What does the Map tile do elsewhere, such as in the sandbox? | Shown faded and skipped by focus, so the layout never moves (faded means unavailable). | **Settled** (2026-12-09) | 06 |
+| Q9 | The Map overlay exists only in a Dungeon. What does the Map tile do elsewhere, such as in the sandbox? | Shown faded and skipped by focus, so the layout never moves (faded means unavailable). | **Settled** (2026-12-09) | 06 |
 | Q10 | Focus on opening the pause menu: the frame puts it on Resume; the design system kept it on Skill bar. | Resume, as the frame draws it. | **Settled** (2026-12-09) | 06 |
 | Q11 | The menu screens hide the game behind an opaque Ground; today a scrim dims it. | Follow the frames: an opaque Ground on every menu screen. | **Settled** (2026-12-09) | 06, 07, 08, 09 |
-| Q12 | The frames draw the Map as a full-screen menu screen with Back; today it is the Map overlay, over the running game. Which is it? | Follow the frames. The Map is a menu screen that pauses the game. It opens from the Map button, `toggle_map` and the pause menu's Map tile, and Back returns to where it was opened from. The Map overlay and its latched button go. | **Settled** (2026-12-09) | 09 |
+| Q12 | The frames draw the Map as a full-screen menu screen with Back; today it is the Map overlay, over the running game. Which is it? | The Map overlay draws over play and does not pause, in the frames' look. The Map button and `toggle_map` turn it on and off, the button latched while it shows, and the pause menu's Map tile resumes the game with it on. Settled by the developer, overruling the first answer (a Menu screen that paused the game, built in step 09): "the map was always supposed to be overlay". | **Settled** (2026-12-09) | 09, map overlay |
 | Q13 | The first Map frame drew "?" markers at exits not yet seen: new behaviour. | Out of scope. No "?" markers, and no "Not seen yet" in the legend. | **Settled** (2026-12-09) | 09 |
 | Q14 | The first Map frame drew Enemies in rooms far from the player. Today a map shows only Enemies within Map reach. | Keep today's rule: only within Map reach. | **Settled** (2026-12-09) | 09 |
-| Q15 | The Map's legend. | "You" and "Enemy" only (see Q13). | **Settled** (2026-12-09) | 09 |
+| Q15 | The Map's legend. | "You" and "Enemy" only (see Q13). Dropped with the Map overlay (Q12), as is the Map's Seed: see "Map and Minimap". | **Settled** (2026-12-09) | 09 |
 | Q16 | The first HUD frames gave the Minimap a hard edge; the Minimap spec fades it out at Map reach. | Keep the fade. | **Settled** (2026-12-09) | 09 |
 | Q17 | The frames draw both maps with the current room lighter. Today only the overlay has two strengths, and the Minimap has one. | Follow the frames on both maps. | **Settled** (2026-12-09) | 09 |
 | Q18 | The first HUD frames tilted the Minimap 3°. Rule 4 of the Minimap spec says up on the map is up on the screen. | The Minimap's Dungeon stays upright. Only its place and size follow the frames. | **Settled** (2026-12-09) | 09 |
@@ -362,7 +367,7 @@ Each has a proposed default. "State": **Settled** means the developer confirmed 
 | Q40 | Where does "the device in use" live? Autoloads are reserved for `Settings` and `Console`. | A node, `InputDevice`, under `HUD` in `scenes/game.tscn`. It emits `changed(device)`, and the game scene hands it to the screens that need it, as it hands them the player. | **Settled** (2026-12-09) | 01 |
 | Q41 | The Map button today shows from the first touch of a launch. | It shows whenever touch is in use, by rule 10, and the first-touch rule goes. | **Settled** (2026-12-09) | 04 |
 | Q42 | Tilted pieces: does a tilt tilt what a finger can press? | No. Tilt is drawn only. Hit areas and focus neighbours stay upright. | **Settled** (2026-12-09) | 01 |
-| Q43 | Each menu frame has a slightly different ground (stripes at 118° or 135°, 28 to 46 wide). | One Ground for every menu screen: 135°, 36 wide, `#2B2548` and `#2F2950`. The Map keeps its own grid ground. | **Settled** (2026-12-09) | 01 |
+| Q43 | Each menu frame has a slightly different ground (stripes at 118° or 135°, 28 to 46 wide). | One Ground for every menu screen: 135°, 36 wide, `#2B2548` and `#2F2950`. | **Settled** (2026-12-09) | 01 |
 | Q44 | Two Drops near each other: the first fight frame put one title above and one below. Since step 10 the second Drop's title covered the first Drop's token. | Each title stays above its own Drop, and shows only where it covers no other Drop's token or title. Taking the Drops nearest the Character first, a title shows unless it would cover another Drop's token or a title already shown; a Drop without its title shows its token alone. A nearer Drop can lose its title to a farther one's token. | **Awaiting the developer's confirmation** (2026-12-09; was settled as "each title stays above its Drop, revisit if they overlap") | 10 |
 | Q45 | Text outlines: titles carry an Ink outline and a white Cut edge outside it. A `Label` draws one outline. | Use `LabelSettings` stacked outlines if Godot 4.7 has them (check in step 01). Otherwise a second `Label` behind, drawn only for screen titles. | **Settled** (2026-12-09) | 01 |
 | Q46 | Icons the frames draw for themselves: the Resume play triangle, the Map button's map, the Skill page's − and +, and its lock. | Kenney icons only: the Mobile Controls pack's play, minus, plus and lock icons where it has them, or the developer picks. `ui/icon_map.svg` stays for the Map button. Where no icon fits, words: "Changes wait until you leave the Dungeon" needs no lock. | **Settled** (2026-12-09) | 06, 08 |
@@ -406,13 +411,13 @@ To reword when their step lands, once the open questions settle them (not change
 - **Skill tile**: a rectangle with the Skill's colour disc, no longer a hexagon (07).
 - **Skill bar view**: a Menu screen with the Skill bar in a row, no longer over the dimmed game; the Skill drawer always open (Q31; 07).
 - **Skill drawer**: under the slots, holding the page button (07).
-- **Map overlay**: becomes the Map, a Menu screen, if Q12 holds; `toggle_map`'s controller button (Q19; 09).
+- **Map overlay**: kept, drawn over play in the new look (Q12); `toggle_map`'s controller button (Q19; 09).
 - **Minimap**: its place on a controller (04, 09).
 
 ## Out of scope
 
 - Any change to what a screen does beyond what the open questions settle: Skill rules, Cooldowns, Aim, Drops, Experience.
 - The Touch stick's look: no frame draws it.
-- "?" markers on the Map (Q13), a description per Skill (Q37), the unavailable slot state (Q30).
+- "?" markers on the Map overlay (Q13), a description per Skill (Q37), the unavailable slot state (Q30).
 - Sound, animation beyond the slot states and the Health bar's lost chunk, screen transitions.
 - New screens the frames don't show: settings, a level-up notice, a game over.
