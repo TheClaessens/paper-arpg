@@ -77,4 +77,3 @@ func _die() -> void:
 func _restore() -> void:
 	super()
 	_chase.avoidance_enabled = true
-

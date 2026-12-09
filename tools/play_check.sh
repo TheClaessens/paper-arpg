@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Prints a checksum of a short headless play, to compare a branch with master: the lines differ
-# only when play does. Usage: tools/play_check.sh [swing|ball|pierce|fan|chain|burst|detour]...   (all by default)
+# only when play does. Usage: tools/play_check.sh [<case>]...   (every case in all_cases by default)
 # Writes an override.cfg next to project.godot (single-threaded avoidance, so runs repeat) and
 # removes it on exit. Refuses to run when one already exists: it is the developer's own.
 # Set GODOT to use a Godot binary that isn't on PATH as `godot`.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
+all_cases=(swing ball pierce fan chain burst detour)
 
 # Sets `commands` to the console commands of the case and `seconds` to how long it plays, or
 # returns 1 for a name that is none.
@@ -30,10 +31,10 @@ checksum() {
 }
 
 cases=("$@")
-((${#cases[@]} > 0)) || cases=(swing ball pierce fan chain burst detour)
+((${#cases[@]} > 0)) || cases=("${all_cases[@]}")
 for name in "${cases[@]}"; do
 	if ! set_commands "$name"; then
-		echo "Usage: tools/play_check.sh [swing|ball|pierce|fan|chain|burst|detour]..." >&2
+		echo "Usage: tools/play_check.sh [$(IFS="|"; echo "${all_cases[*]}")]..." >&2
 		exit 1
 	fi
 done
