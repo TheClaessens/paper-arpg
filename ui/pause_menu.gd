@@ -1,22 +1,22 @@
 class_name PauseMenu
 extends Control
-## Pausing, and changing the Skill bar (see GLOSSARY.md). The corner button (top left, inside the
-## safe-area margin), Esc or Start pauses the game and shows the pause menu. Its "Skill bar" item opens
-## the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile there puts
-## that Skill in the slot, or empties it. The drawer's "Skill page" item, or Y, opens the Skill
-## page (see SkillPage) on the slot's Skill, or on the player's first Skill from an empty slot. The
-## corner button then reads Back. Back, Esc, Start and the controller's B step out one level: the
-## page's list of Supports, the page, the drawer, then the view, then the menu. Under its
-## buttons the menu shows the Level's Seed, which the game scene hands it (see show_seed()), and the
-## player's Character level, Experience and points, read each time it opens.
+## Pausing, and changing the Skill bar (see GLOSSARY.md). The Pause button (top left, inside the
+## safe-area margin), Esc or Start pauses the game and shows the pause menu; while a controller is
+## the device in use, a "START Pause" hint stands in the Pause button's place. The menu's "Skill
+## bar" item opens the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile
+## there puts that Skill in the slot, or empties it. The drawer's "Skill page" item, or Y, opens the
+## Skill page (see SkillPage) on the slot's Skill, or on the player's first Skill from an empty
+## slot. In the view and on the page, Back stands at the top left. Back, Esc, Start and the
+## controller's B step out one level: the page's list of Supports, the page, the drawer, then the
+## view, then the menu. Under its buttons the menu shows the Level's Seed, which the game scene
+## hands it (see show_seed()), and the player's Character level, Experience and points, read each
+## time it opens.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
 enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE }
 
 const SkillTileScene := preload("res://ui/skill_tile.tscn")
-const PAUSE_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png")
-const BACK_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow.png")
 
 @export var player: Player
 @export var hud: SkillBarHud
@@ -25,9 +25,11 @@ var _view := View.PLAY
 var _drawer_slot := SkillBar.NONE # the slot the drawer is open for
 var _page_slot := SkillBar.NONE # the slot whose drawer opened the Skill page
 var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
-var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
+var _device := InputDevice.Device.TOUCH
 
-@onready var _corner: Button = %Corner
+@onready var _pause: Button = %Pause
+@onready var _back: Button = %Back
+@onready var _start_hint: Control = %StartHint
 @onready var _dim: ColorRect = %Dim
 @onready var _menu: Control = %Menu
 @onready var _skill_bar_item: Button = %SkillBarItem
@@ -44,17 +46,14 @@ var _back_icon: Texture2D # BACK_ICON's arrow points right; Back points left
 
 func _ready() -> void:
 	_dim.color = get_theme_color(&"scrim", &"Sticker")
-	var arrow := BACK_ICON.get_image()
-	arrow.flip_x()
-	_back_icon = ImageTexture.create_from_image(arrow)
-	_corner.pressed.connect(_on_corner_pressed)
+	_pause.pressed.connect(open)
+	_back.pressed.connect(back)
 	_skill_bar_item.pressed.connect(_show.bind(View.SKILL_BAR))
 	(%Resume as Button).pressed.connect(close)
 	(%SkillPageItem as Button).pressed.connect(_open_page)
 	_page.player = player
 	hud.slot_chosen.connect(_on_slot_chosen)
 	get_viewport().size_changed.connect(_layout)
-	_corner.resized.connect(_layout) # Back is wider than Pause
 	_hint.resized.connect(_layout) # it grows with a longer hint
 	_layout()
 	_show(View.PLAY)
@@ -75,6 +74,13 @@ func close() -> void:
 		return
 	get_tree().paused = false
 	_show(View.PLAY)
+
+
+## Shows the Pause button while touch is the device in use, or the "START Pause" hint on a
+## controller. Handed by the game scene.
+func show_device(device: InputDevice.Device) -> void:
+	_device = device
+	_show_pause()
 
 
 ## Shows `seed` under the menu's buttons: the Seed of the Level the game is in.
@@ -122,13 +128,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		back()
 
 
-func _on_corner_pressed() -> void:
-	if _view == View.PLAY:
-		open()
-	else:
-		back()
-
-
 func _show(view: View) -> void:
 	_view = view
 	_close_drawer()
@@ -139,9 +138,8 @@ func _show(view: View) -> void:
 	_title.text = "Skill page" if view == View.SKILL_PAGE else "Skill bar"
 	if view == View.SKILL_PAGE:
 		_hint.text = "Choose a Branch, or a Socket to change its Support"
-	_corner.icon = PAUSE_ICON if view == View.PLAY else _back_icon
-	_corner.text = "" if view == View.PLAY else "Back"
-	_corner.tooltip_text = "Pause" if view == View.PLAY else "Back"
+	_back.visible = view == View.SKILL_BAR or view == View.SKILL_PAGE
+	_show_pause()
 	hud.set_editing(view == View.SKILL_BAR)
 	# Under the scrim behind the pause menu and the Skill page; over it in the Skill bar view, where
 	# its slots are chosen.
@@ -151,6 +149,12 @@ func _show(view: View) -> void:
 		_skill_bar_item.grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR:
 		hud.focus_slot(0, _by_pointer)
+
+
+# The Pause button and its hint show only in play, the one that fits the device in use.
+func _show_pause() -> void:
+	_pause.visible = _view == View.PLAY and _device == InputDevice.Device.TOUCH
+	_start_hint.visible = _view == View.PLAY and _device == InputDevice.Device.CONTROLLER
 
 
 func _on_slot_chosen(slot: int) -> void:
@@ -219,8 +223,10 @@ func _close_drawer() -> void:
 func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
 	var gap := get_theme_constant(&"space_m", &"Sticker")
-	_corner.position = inside.position
-	var back := _corner.get_rect()
+	_pause.position = inside.position
+	_start_hint.position = inside.position
+	_back.position = inside.position
+	var back := _back.get_rect()
 	_strip.offset_bottom = back.end.y + back.position.y
 	_title.position = Vector2(back.end.x + gap, back.get_center().y - _title.size.y / 2.0)
 	# The hint's text sits at its right edge, so a shorter hint after a longer one still ends there.

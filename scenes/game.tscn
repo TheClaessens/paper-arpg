@@ -8,13 +8,15 @@
 [ext_resource type="PackedScene" path="res://ui/map_hud.tscn" id="21_map_hud"]
 [ext_resource type="Script" uid="uid://cdbiriweush5" path="res://scenes/game.gd" id="22_game"]
 [ext_resource type="Script" path="res://ui/input_device.gd" id="23_input_device"]
+[ext_resource type="PackedScene" uid="uid://cadoqdcc8aq6v" path="res://ui/status_hud.tscn" id="24_status_hud"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud", "input_device")]
 script = ExtResource("22_game")
 world = NodePath("PixelatedView/SubViewport/World")
 player = NodePath("PixelatedView/SubViewport/World/Player")
 pause_menu = NodePath("HUD/PauseMenu")
 map_hud = NodePath("HUD/MapHud")
+input_device = NodePath("HUD/InputDevice")
 
 [node name="PixelatedView" type="SubViewportContainer" parent="." unique_id=1689867640]
 anchors_preset = 15
@@ -42,6 +44,9 @@ size = 6.0
 [node name="MapHud" parent="HUD" unique_id=1873020441 node_paths=PackedStringArray("player", "camera") instance=ExtResource("21_map_hud")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
 camera = NodePath("../../PixelatedView/SubViewport/World/Player/Camera")
+
+[node name="StatusHud" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("24_status_hud")]
+player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
 [node name="TouchStick" parent="HUD" unique_id=134011763 instance=ExtResource("16_touch_stick")]
 

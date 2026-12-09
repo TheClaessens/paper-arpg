@@ -329,11 +329,11 @@ Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range 
 _Avoid_: Aim assist, lock-on, soft target
 
 **Minimap**:
-The small map of the **Dungeon** in the HUD's top-right corner, centred on the player's **Character**, showing only what is within **Map reach**. It turns the same way as the camera, so up on the map is up on the screen.
+The small map of the **Dungeon** at the HUD's top right, centred on the player's **Character**, showing only what is within **Map reach**. It sits beside the Map button while touch is the **Device in use**, and in the corner on a controller, over the "BACK Map" **Controller hint**. It turns the same way as the camera, so up on the map is up on the screen.
 _Avoid_: Radar, mini-map, map (alone)
 
 **Map overlay**:
-The large map of the **Dungeon** drawn over the game, centred on the player's **Character**, showing every **Explored** cell. Tab, L3 or the Map button turns it on and off, and play goes on beneath it. While it shows, the **Minimap** doesn't.
+The large map of the **Dungeon** drawn over the game, centred on the player's **Character**, showing every **Explored** cell. Tab, the controller's Back button or the Map button turns it on and off, and play goes on beneath it. While it shows, the **Minimap** doesn't.
 _Avoid_: Big map, full map, world map, overlay (alone)
 
 **Map reach**:

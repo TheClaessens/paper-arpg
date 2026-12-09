@@ -285,13 +285,13 @@ Each has a proposed default. "State": **Settled** means the developer confirmed 
 
 | # | Question | Proposed default | State | Blocks |
 |---|---|---|---|---|
-| Q1 | The frames move the player's Health from over the Character to the HUD's top left, joined by a Level badge and an Experience bar. Does the player's Character still show a Health bar over its Standee? | Follow the frames. The player's Health shows only in the HUD, and its Character has no Health bar. Enemies keep theirs. | Frame matches | 04, 05 |
-| Q2 | Today a Health bar shows only while Health is below its maximum. Does the HUD's Health show at full? | Always shown: it is the HUD, not a bar over a Character. | Open | 04 |
-| Q3 | The Health number: Health is not always whole. | Rounded up, so a living Character never reads 0. | Open | 04 |
-| Q4 | Today the Health bar blinks under 25%. Does the HUD's? | Yes, the Green fill blinks twice a second under 25%, as today. | Open | 04 |
-| Q5 | The Experience bar read "0/5 XP" in the first frames. The glossary avoids "XP" and "exp". | "0 / 5" with no word: the Purple colour and its place under Health say what it is. | Frame matches | 04 |
-| Q6 | The frames draw five pips, but Character level *n* needs 5 × *n* Experience. | Always five pips, each a fifth of the way to the next Character level. A pip fills only when whole. | Open | 04, 06 |
-| Q7 | The Level badge reads "LV 1"; the first Pause frame's card read "Level 1". The glossary says Character level in full. | The badge keeps "LV", too small for more. Every line of text says "Character level 1". | Frame matches | 04, 06 |
+| Q1 | The frames move the player's Health from over the Character to the HUD's top left, joined by a Level badge and an Experience bar. Does the player's Character still show a Health bar over its Standee? | Follow the frames. The player's Health shows only in the HUD, and its Character has no Health bar. Enemies keep theirs. | **Settled** (2026-12-09) | 04, 05 |
+| Q2 | Today a Health bar shows only while Health is below its maximum. Does the HUD's Health show at full? | Always shown: it is the HUD, not a bar over a Character. | **Settled** (2026-12-09) | 04 |
+| Q3 | The Health number: Health is not always whole. | Rounded up, so a living Character never reads 0. | **Settled** (2026-12-09) | 04 |
+| Q4 | Today the Health bar blinks under 25%. Does the HUD's? | Yes, the Green fill blinks twice a second under 25%, as today. | **Settled** (2026-12-09) | 04 |
+| Q5 | The Experience bar read "0/5 XP" in the first frames. The glossary avoids "XP" and "exp". | "0 / 5" with no word: the Purple colour and its place under Health say what it is. | **Settled** (2026-12-09) | 04 |
+| Q6 | The frames draw five pips, but Character level *n* needs 5 × *n* Experience. | Always five pips, each a fifth of the way to the next Character level. A pip fills only when whole. | **Settled** (2026-12-09) | 04, 06 |
+| Q7 | The Level badge reads "LV 1"; the first Pause frame's card read "Level 1". The glossary says Character level in full. | The badge keeps "LV", too small for more. Every line of text says "Character level 1". | **Settled** (2026-12-09) | 04, 06 |
 | Q8 | The first Pause menu frame had a "Skill page" tile. A Skill page belongs to one Skill, so a bare tile is unclear. | Leave it out. Keep Resume, Skill bar and Map. The Skill page opens from the Skill bar view. | Frame matches | 06 |
 | Q9 | The Map exists only in a Dungeon. What does the Map tile do elsewhere, such as in the sandbox? | Shown faded and skipped by focus, so the layout never moves (faded means unavailable). | Open | 06 |
 | Q10 | Focus on opening the pause menu: the frame puts it on Resume; the design system kept it on Skill bar. | Resume, as the frame draws it. | Frame matches | 06 |
@@ -303,7 +303,7 @@ Each has a proposed default. "State": **Settled** means the developer confirmed 
 | Q16 | The first HUD frames gave the Minimap a hard edge; the Minimap spec fades it out at Map reach. | Keep the fade. | Frame matches | 09 |
 | Q17 | The frames draw both maps with the current room lighter. Today only the overlay has two strengths, and the Minimap has one. | Follow the frames on both maps. | Frame matches | 09 |
 | Q18 | The first HUD frames tilted the Minimap 3°. Rule 4 of the Minimap spec says up on the map is up on the screen. | The Minimap's Dungeon stays upright. Only its place and size follow the frames. | Frame matches | 09 |
-| Q19 | The controller's map button: the frame says Back (Select); today `toggle_map` is on L3, an open stand-in. | Follow the frame. `toggle_map` moves to the controller's Back button, which frees L3 and settles the Minimap spec's open L3-and-Console question. | Frame matches | 04, 09 |
+| Q19 | The controller's map button: the frame says Back (Select); today `toggle_map` is on L3, an open stand-in. | Follow the frame. `toggle_map` moves to the controller's Back button, which frees L3 and settles the Minimap spec's open L3-and-Console question. | **Settled** (2026-12-09) | 04, 09 |
 | Q20 | The Button badges in the frame were guesses, except A on the main slot. | Read them from the input map, never written by hand. Today's bindings (A, X, Y, B, RB in fan order) match the frame. | Frame matches | 03 |
 | Q21 | The Console button is a debug tool, absent from the designs. | It already shows only in debug builds (`Console._enabled`), so nothing changes. It takes whatever the new Theme gives a plain `Button`, and no step styles it further. | **Settled** (2026-12-09) | 01 |
 | Q22 | How are the wobble and the hatching made? See "The pencil technique: options". | A, a shader written as code, picked by the developer. Step 01 builds C, and step 02 adds A. | **Settled** (2026-12-09) | — |
@@ -325,7 +325,7 @@ Each has a proposed default. "State": **Settled** means the developer confirmed 
 | Q38 | Health bars over Enemies: the frame shows no lost chunk and no blink. | Keep both, in the new colours: the lost chunk white, the blink under 25%. | Open | 05 |
 | Q39 | Keyboard and mouse: hints and badges are for controllers only. | Keyboard and mouse count as touch: no badges, no hints, and the buttons show for the mouse. A key press doesn't change the device. | **Settled** (2026-12-09) | 01 |
 | Q40 | Where does "the device in use" live? Autoloads are reserved for `Settings` and `Console`. | A node, `InputDevice`, under `HUD` in `scenes/game.tscn`. It emits `changed(device)`, and the game scene hands it to the screens that need it, as it hands them the player. | **Settled** (2026-12-09) | 01 |
-| Q41 | The Map button today shows from the first touch of a launch. | It shows whenever touch is in use, by rule 10, and the first-touch rule goes. | Open | 04 |
+| Q41 | The Map button today shows from the first touch of a launch. | It shows whenever touch is in use, by rule 10, and the first-touch rule goes. | **Settled** (2026-12-09) | 04 |
 | Q42 | Tilted pieces: does a tilt tilt what a finger can press? | No. Tilt is drawn only. Hit areas and focus neighbours stay upright. | **Settled** (2026-12-09) | 01 |
 | Q43 | Each menu frame has a slightly different ground (stripes at 118° or 135°, 28 to 46 wide). | One Ground for every menu screen: 135°, 36 wide, `#2B2548` and `#2F2950`. The Map keeps its own grid ground. | **Settled** (2026-12-09) | 01 |
 | Q44 | Two Drops near each other: the first fight frame put one title above and one below. | Out of scope for now: each title stays above its Drop. Revisit if they overlap in play. | Frame matches | 10 |
