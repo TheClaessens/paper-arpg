@@ -105,20 +105,21 @@ func show_device(device: InputDevice.Device) -> void:
 
 
 ## Shows `seed` at the menu's top right: the Seed of the Level the game is in. Only a Dungeon has a
-## Seed, so the Map tile opens the Map from here on.
+## Seed, so the Map tile turns the Map overlay on from here on.
 func show_seed(seed: int) -> void:
 	_seed_number.text = str(seed)
 	_seed.show()
 	_set_map_tile(true)
 
 
-## Hides the Seed, for a Level that has no Seed: one that isn't a Dungeon, so it has no Map either.
+## Hides the Seed, for a Level that has no Seed: one that isn't a Dungeon, so it has no Map overlay
+## either.
 func hide_seed() -> void:
 	_seed.hide()
 	_set_map_tile(false)
 
 
-# Faded and skipped by focus where there is no Map, so the tiles never move (Q9).
+# Faded and skipped by focus where there is no Map overlay, so the tiles never move (Q9).
 func _set_map_tile(on: bool) -> void:
 	_map_tile.disabled = not on
 	_map_tile.focus_mode = FOCUS_ALL if on else FOCUS_NONE

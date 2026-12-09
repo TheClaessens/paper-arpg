@@ -270,7 +270,7 @@ func test_the_overlay_keeps_a_clear_zone_around_the_character() -> void:
 	assert_eq(minimap.floor_strength(at), 1.0)
 
 
-func test_the_map_draws_every_explored_cell_and_only_the_enemies_within_reach() -> void:
+func test_the_overlay_draws_every_explored_cell_and_only_the_enemies_within_reach() -> void:
 	var dungeon := _enter_dungeon(7)
 	var map: MapView = hud.get_node("Overlay")
 	assert_true(map.all_explored)
@@ -365,7 +365,7 @@ func test_the_minimaps_fade_spares_the_room_the_character_is_in() -> void:
 
 # The Map overlay has no fade: every Explored floor cell at full strength, nothing else at all, but for
 # its clear zone (test above).
-func test_the_map_draws_every_explored_cell_at_full_strength_and_nothing_unexplored() -> void:
+func test_the_overlay_draws_every_explored_cell_alike_outside_its_clear_zone_and_nothing_unexplored() -> void:
 	var dungeon := _enter_dungeon(7)
 	var map: MapView = hud.get_node("Overlay")
 	map.clear_zone = Rect2()

@@ -1,5 +1,7 @@
 # 09: Map and Minimap
 
+> **Overruled (2026-12-09):** the developer settled Q12 the other way: the Map overlay draws over play and doesn't pause. The Map screen below was undone on the `ui-map-overlay` branch; see the spec's "Map and Minimap".
+
 **What to build:** Both maps in the locked look: an Indigo hatched floor with the current room lighter, a wobbled white Cut edge and Ink wall line, the white arrow and Red Enemy dots. The Map becomes a Menu screen with Back, title, Seed and legend (Q12); the Minimap keeps its Fog of war fade.
 
 See `.scratch/ui-overhaul/spec.md`: "Map and Minimap", Q11 to Q19.

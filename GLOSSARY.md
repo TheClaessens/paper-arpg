@@ -357,5 +357,5 @@ A floor or wall cell of a **Dungeon** that has been within **Map reach** of the 
 _Avoid_: Discovered, revealed, seen, visited
 
 **Fog of war**:
-The part of a **Dungeon** that isn't **Explored**, or lies beyond **Map reach** on the **Minimap**. The Minimap fades out where it meets the Fog of war, sparing the room the **Character** is in; the **Map overlay** stops at it, drawing every Explored cell at full strength. A map draws a solid **Cut edge** only along walls, so a wall and the Fog of war never look alike.
+The part of a **Dungeon** that isn't **Explored**, or lies beyond **Map reach** on the **Minimap**. The Minimap fades out where it meets the Fog of war, sparing the room the **Character** is in; the **Map overlay** stops at it, drawing every Explored cell alike, see-through. A map draws a solid **Cut edge** only along walls, so a wall and the Fog of war never look alike.
 _Avoid_: Fog (alone), shroud, darkness, unexplored area

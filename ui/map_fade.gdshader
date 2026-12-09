@@ -41,7 +41,7 @@ uniform vec4 clear; // the clear zone's centre and half-size, in units; none whi
 uniform sampler2D noise : filter_linear, repeat_enable;
 uniform sampler2D group : hint_screen_texture, filter_linear; // what the CanvasGroup drew
 
-// The Map's rooms' Hatching: Ink stripes HATCH_WIDTH wide, HATCH_STEP apart, Ink at HATCH_ALPHA.
+// The maps' rooms' Hatching: Ink stripes HATCH_WIDTH wide, HATCH_STEP apart, Ink at HATCH_ALPHA.
 // HATCH_ANGLE is the direction across the stripes, CSS's way (0 up, clockwise): 122 is the frame's
 // upright stripes turned 32° clockwise, the same slant as the Sticker's Hatching at -58.
 const float HATCH_WIDTH = 2.5;
