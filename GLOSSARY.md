@@ -225,7 +225,7 @@ One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its tit
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:
-The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc and its Cooldown wedge are drawn in it.
+The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the line as far as its Skill level reaches, its filled Sockets and its taken Branches are drawn in it.
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
