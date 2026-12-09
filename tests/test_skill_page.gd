@@ -1,9 +1,9 @@
 extends GutTest
 ## The Skill page: it opens from the Skill drawer's page button, shows each Socket, and opens the
-## Collection for the chosen one, putting the Support tapped or chosen with A in at once. It shows
-## the Skill level, the points left and each Fork with its Branches: a tap or A chooses a Branch,
-## and on the chosen one empties the Fork; + and − change the Skill level. Inside a Dungeon every
-## change is refused, and the read-out line says why.
+## list for the chosen one in the right-hand column, putting the Support tapped or chosen with A in
+## at once. It shows the Skill level, the points left and each Fork with its Branches: a tap or A
+## chooses a Branch, and on the chosen one empties the Fork; + and − change the Skill level. Inside
+## a Dungeon every change is refused, and the read-out line says why.
 
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
@@ -133,7 +133,7 @@ func test_its_own_back_steps_out_as_the_pause_menu_does() -> void:
 	_open_page(1)
 	_tile("Socket 1: empty").pressed.emit()
 	(page.get_node("%Back") as Button).pressed.emit()
-	assert_eq(_shown_skill(), "Teleport", "first the Collection closes")
+	assert_eq(_shown_skill(), "Teleport", "first the Socket's list closes")
 	(page.get_node("%Back") as Button).pressed.emit()
 	assert_eq(_shown_skill(), "", "then the page")
 
@@ -142,7 +142,7 @@ func test_back_steps_out_one_level_at_a_time() -> void:
 	_open_page(1)
 	_tile("Socket 1: empty").pressed.emit()
 	menu.back()
-	assert_eq((page.get_node("%ListTitle") as Label).text, "Collection", "first the Collection closes")
+	assert_eq((page.get_node("%ListTitle") as Label).text, "Collection", "first the Socket's list closes")
 	assert_eq(_shown_skill(), "Teleport", "on the page")
 	menu.back()
 	assert_eq(_shown_skill(), "", "then the page")
@@ -417,24 +417,27 @@ func test_inside_a_dungeon_a_refused_change_says_the_lock_once() -> void:
 func test_minus_and_plus_fade_only_for_their_own_reasons_and_stay_pressable() -> void:
 	var raise := page.get_node("%Raise") as Button
 	var lower := page.get_node("%Lower") as Button
-	player.points = 1
 	_open_page(0)
+	_show("Fireball") # Skill level 1 of 2, no points
+	assert_eq([lower.modulate, raise.modulate], [SkillPage.DIM, SkillPage.DIM], "− faded at Skill level 1, + with no points")
+	player.points = 1
 	_show("Fireball")
-	assert_eq([lower.modulate, raise.modulate], [SkillPage.DIM, Color.WHITE], "− faded at Skill level 1")
-	raise.pressed.emit()
-	assert_eq([lower.modulate, raise.modulate], [Color.WHITE, SkillPage.DIM], "+ faded at its highest, or with no points")
+	assert_eq(raise.modulate, Color.WHITE, "+ with a point to spend")
+	_show("Attack") # Skill level 1 of 1
+	assert_eq(raise.modulate, SkillPage.DIM, "+ faded at its highest Skill level, even with a point")
 	player.can_customise = false
 	_show("Fireball")
-	assert_eq(lower.modulate, Color.WHITE, "the Dungeon lock fades nothing (Q52)")
+	assert_eq(raise.modulate, Color.WHITE, "the Dungeon lock fades nothing (Q52)")
 	assert_false(lower.disabled or raise.disabled, "and both stay pressable")
-	lower.pressed.emit()
-	assert_eq((player.get_node("Skills/Fireball") as Skill).skill_level, 2, "a press is refused")
+	raise.pressed.emit()
+	assert_eq((player.get_node("Skills/Fireball") as Skill).skill_level, 1, "a press is refused")
 	assert_true((page.get_node("%Lock") as Label).is_visible_in_tree(), "and the read-out line says why")
 
 
 func test_the_page_has_no_character_level_line() -> void:
 	_open_page(0)
-	assert_null(page.find_child("CharacterLevel", true, false), "the pause menu shows it (Q51)")
+	for label: Label in page.find_children("*", "Label", true, false):
+		assert_false(label.text.contains("Character level"), "the pause menu shows it (Q51): %s" % label.name)
 
 
 func test_the_panel_shows_the_slot_the_skill_sits_in_and_its_numbers() -> void:
@@ -504,3 +507,39 @@ func test_on_a_controller_it_shows_select_and_back() -> void:
 	menu.show_device(InputDevice.Device.CONTROLLER)
 	assert_true(hints.visible)
 	assert_eq(hints.hints, {"A": "Select", "B": "Back"} as Dictionary[String, String])
+
+
+func test_every_tile_and_button_is_72_tall_and_support_titles_read_in_full() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	var longest := preload("res://skills/modifiers/placeholder_after_kill.tres")
+	player.supports.append_array([longest, PIERCE, SPELL_RANGE])
+	player.socket_support(fireball, 0, longest)
+	_open_page(0)
+	_show("Fireball")
+	_tile("Socket 2: empty").pressed.emit()
+	await get_tree().process_frame
+	for button: Button in page.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree() and not button.is_queued_for_deletion():
+			assert_gte(button.size.y, 72.0, "%s is a touch target" % button.tooltip_text)
+	for tile: SkillPageTile in page.find_children("*", "SkillPageTile", true, false):
+		if tile.support and not tile.is_queued_for_deletion():
+			var title := tile.get_node("%Title") as Label
+			assert_eq(title.get_visible_line_count(), title.get_line_count(), "%s reads in full" % tile.tooltip_text)
+
+
+func test_the_columns_keep_their_place_whatever_the_page_holds() -> void:
+	_open_page(0)
+	var places := _places()
+	player.supports.append_array([PIERCE, SPELL_RANGE])
+	_show("Fireball")
+	_tile("Socket 1: empty").pressed.emit()
+	await get_tree().process_frame
+	assert_eq(_places(), places)
+
+
+## Where the page's columns and read-out line sit, and how big they are.
+func _places() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for part: String in ["Panel", "Middle", "Collection", "Readout"]:
+		rects.append((page.get_node("%Content/Body/" + part) as Control).get_rect())
+	return rects

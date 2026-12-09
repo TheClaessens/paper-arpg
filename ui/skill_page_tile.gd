@@ -3,14 +3,14 @@ extends Button
 ## One tile on the Skill page (see SkillPage), on a Tile-coloured Sticker: a Socket, with its
 ## "SOCKET 1" tag and what it holds; a Branch, by its title alone; a Support; or the Empty tile,
 ## which empties a Socket. A Support's token is white (Q47), and an empty one is dashed. A
-## Collection tile carries no tag (Q49): the page's read-out line says why it can't be chosen.
-## The chosen one (the Socket whose Collection is open, the Branch chosen in its Fork, the Support
-## in that Socket) has a white Cut edge and a white tick badge at its top right (Q48). Focus is
-## only the yellow outline. Its height is fixed by its kind, so nothing on the page moves with
-## what a tile holds.
+## Support's tile in the right-hand column carries no tag (Q49): the page's read-out line says why
+## it can't be chosen. The chosen one (the Socket whose list is open, the Branch chosen in its
+## Fork, the Support in that Socket) has a white Cut edge and a white tick badge at its top right
+## (Q48). Focus is only the yellow outline. Its height is fixed by its kind, so nothing on the page
+## moves with what a tile holds.
 
 ## How tall each kind of tile is. A Support's title, the longest on four lines, reads in full: on a
-## Collection tile beside its token, at the frame's 104; on a Socket tile under its token and tag,
+## Support's tile beside its token, at the frame's 104; on a Socket tile under its token and tag,
 ## which needs more than the frame's 92.
 const SOCKET_HEIGHT := 124.0
 const BRANCH_HEIGHT := 72.0
@@ -23,8 +23,8 @@ const DASH_WIDTH := 2.0
 
 ## Whether it is chosen: the white Cut edge and the tick.
 var current := false
-## The Support it shows: in a Socket, or in the Collection. Null for a Branch, an empty Socket and
-## the Empty tile.
+## The Support it shows: in a Socket, or listed in the right-hand column. Null for a Branch, an
+## empty Socket and the Empty tile.
 var support: Modifier
 
 @onready var _sticker: Sticker = $Sticker
@@ -66,7 +66,8 @@ func show_empty(is_current: bool) -> void:
 	_title_beside_token()
 
 
-# A Collection tile has no tag, so its title takes the row beside the token, and the whole tile's height.
+# A Support's tile in the right-hand column has no tag, so its title takes the row beside the
+# token, and the whole tile's height.
 func _title_beside_token() -> void:
 	_title.reparent(_row)
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL

@@ -13,10 +13,10 @@ extends Control
 ## menu with focus on the Map tile.
 ## The Skill bar view (see SkillBarView) changes what is in each slot, and its page button opens the
 ## Skill page (see SkillPage), a Menu screen too. Back, Esc, Start and the controller's B step out
-## one level: the page's Collection, the page (back to the Skill bar view), then the view, then the
-## menu. The menu shows the Level's Seed,
-## which the game scene hands it (see show_seed()), and the Character card: the player's Character
-## level, Experience and points, read each time it opens.
+## one level: the page's list for a Socket, the page (back to the Skill bar view), then the view,
+## then the menu. The menu shows the Level's Seed, which the game scene hands it (see
+## show_seed()), and the Character card: the player's Character level, Experience and points, read
+## each time it opens.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
@@ -139,7 +139,7 @@ func open_map() -> void:
 	_show(View.MAP)
 
 
-## Steps out one level: the Skill page's Collection, the page (back to the Skill bar view),
+## Steps out one level: the Skill page's list for a Socket, the page (back to the Skill bar view),
 ## then the view, then the pause menu (Q31); the Map, back to where it was opened from.
 func back() -> void:
 	if _view == View.MAP and _map_from == View.MENU:

@@ -7,9 +7,9 @@ extends Control
 ## spends a point on its Skill level and − gives it back (see Player.raise_skill_level()). In the
 ## middle, the Sockets, then each Fork with its Branches: choosing a Branch in an open Fork chooses
 ## it at once, and choosing the chosen one empties the Fork (see Player.choose_branch()); a closed
-## Fork is faded, captioned with the Skill level that opens it. Choosing a Socket opens its
-## Collection on the right: Empty first, then each Support the player can put there, faded when it
-## doesn't fit, then faded copies on other Skills. Choosing one puts it in at once (see
+## Fork is faded, captioned with the Skill level that opens it. Choosing a Socket opens its list
+## in the right-hand column: Empty first, then each Support the player can put there, faded when
+## it doesn't fit, then faded copies on other Skills. Choosing one puts it in at once (see
 ## Player.socket_support()), and Empty takes it out. With no Socket chosen, the column shows the
 ## Supports in no Socket, which do nothing until a Socket is chosen (Q50). A faded tile still takes
 ## focus. The read-out line at the bottom reads out the focused tile in full, the reason included,
@@ -32,7 +32,7 @@ const DISC := 97.0
 var player: Player
 
 var _skill: Skill # the Skill it shows
-var _socket := NO_SOCKET # the Socket whose Collection is open
+var _socket := NO_SOCKET # the Socket whose list is open
 var _by_pointer := false # the last press was a tap or a click, as the pause menu tracks it
 
 @onready var _content: Control = %Content
@@ -95,7 +95,7 @@ func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
 
 
-## Closes the Collection, focusing its Socket again. Whether there was one to close.
+## Closes the Socket's list, focusing its Socket again. Whether there was one to close.
 func back() -> bool:
 	if _socket == NO_SOCKET:
 		return false
@@ -107,7 +107,7 @@ func back() -> bool:
 
 
 ## Builds the page again from the Skill as it stands: the panel, the Sockets, the Forks and the
-## Collection.
+## right-hand column.
 func _refresh() -> void:
 	_name.text = _skill.title
 	_title.text = _skill.title
@@ -115,7 +115,7 @@ func _refresh() -> void:
 	var slot := _slot_of(_skill)
 	_slot_chip.visible = slot != -1
 	if slot != -1:
-		_slot_name.text = SkillBarView.slot_name(slot).trim_suffix(" slot").to_upper() # "MAIN", "SLOT 3"
+		_slot_name.text = SkillBarView.slot_tag(slot)
 	_points.text = str(player.points)
 	_skill_level.text = str(_skill.skill_level)
 	# Faded only for their own reasons, never for the Dungeon lock: a press then says why (Q52).
@@ -125,7 +125,9 @@ func _refresh() -> void:
 	_damage.text = _number(_skill.damage)
 	_lock.visible = not player.can_customise
 	_lock_icon.visible = _lock.visible
-	_report.visible = not (_lock.visible and _report.text == Player.LOCKED) # said once, by the lock
+	# Shown only with something to say, so it leaves the focused tile's reading the whole line, and
+	# said once inside a Dungeon, by the lock. A long one shares the line, ending in "…".
+	_report.visible = _report.text != "" and not (_lock.visible and _report.text == Player.LOCKED)
 	_clear(_sockets)
 	for index in _skill.sockets:
 		var held := _skill.socketed[index]
@@ -232,7 +234,7 @@ static func _reading(support: Modifier, lacking: Array[StringName], on: Skill = 
 	return support.title if notes.is_empty() else "%s: %s" % [support.title, ", ".join(notes)]
 
 
-## Opens the Collection for Socket `index`, or closes it when it is already open for it.
+## Opens the list for Socket `index`, or closes it when it is already open for it.
 func _choose_socket(index: int) -> void:
 	if index == _socket:
 		back()
@@ -240,11 +242,11 @@ func _choose_socket(index: int) -> void:
 	_socket = index
 	_refresh()
 	(_supports.get_child(0) as Control).grab_focus(_by_pointer)
-	# Focus lands before the new tiles are laid out, which scrolls the Collection off its top.
+	# Focus lands before the new tiles are laid out, which scrolls the list off its top.
 	_scroll.set_deferred(&"scroll_vertical", 0)
 
 
-## Puts `support` in the chosen Socket, or empties it for null, then closes the Collection. A
+## Puts `support` in the chosen Socket, or empties it for null, then closes its list. A
 ## change the player refuses (inside a Dungeon, or a Support that doesn't fit) changes nothing here
 ## either.
 func _choose(support: Modifier) -> void:
