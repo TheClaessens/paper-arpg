@@ -329,6 +329,9 @@ func test_the_minimaps_fade_spares_the_room_the_character_is_in() -> void:
 	var at := Vector2(player.global_position.x, player.global_position.z)
 	assert_gt(far.distance_to(at), minimap.floor_fade.x * hud.reach, "the room's far corner lies in the fade")
 	assert_eq(minimap.floor_strength(far), 1.0, "yet its floor is drawn at full strength")
+	await wait_process_frames(2) # a draw, for the Character's place
+	for cell in minimap._cells():
+		assert_true(hud.explored.has(cell) or hud.current.has(cell), "rule 5: %s is Explored, or the room" % cell)
 
 
 # The Map has no fade: every Explored floor cell at full strength, nothing else at all.

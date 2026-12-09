@@ -202,8 +202,10 @@ func enemies_shown() -> Array[Enemy]:
 
 
 ## How strongly the floor is drawn at a ground point, from 0 to 1: nothing off a floor cell or, on
-## the Map, off an Explored one; on the Minimap, the shader's fade (the larger of the fade at reach
-## and the room's).
+## the Map, off an Explored one; on the Minimap, the fade of ui/map_fade.gdshader, copied by hand
+## (the larger of the fade at reach and the room's). The shader measures reach as an ellipse on the
+## map, which is the same as ground distance over reach while `_pencil` hands it `radii` and
+## `per_unit` as they are. Keep the two in step.
 func floor_strength(point: Vector2) -> float:
 	var cell := Vector2i(floori(point.x), floori(point.y))
 	if not dungeon.layout.is_ground(cell):
@@ -249,20 +251,23 @@ func _at(x: int, z: int) -> Vector2:
 	return size / 2.0 + to_map(Vector3(x, 0.0, z) - _origin)
 
 
-## The cells it draws: every Explored one, or the cells whose centre is within reach of the
-## Character plus as far as the fade spares beyond the room the Character is in, and the ring of
-## cells around them, so the fade's shader is what cuts the map, not a cell's edge.
+## The cells it draws: every Explored one, or, on the Minimap, the Explored cells and the room the
+## Character is in (which the fade spares) within a ring a cell beyond reach. A cell just beyond
+## reach isn't Explored, but the fade has all but taken the floor there, so leaving it out shows no
+## step.
+## shortcut: a corridor leaving the room beyond reach is cut at its cell's edge, half faded; only
+## when the room's far corner is beyond reach (rooms reach 9 by 9). Draw its cells if it shows.
 func _cells() -> Array[Vector2i]:
 	if all_explored:
 		return explored.keys()
 	var cells: Array[Vector2i] = []
 	var middle := Vector2i(floori(_origin.x), floori(_origin.z))
-	var far := reach + room_fade.y + 1.0
-	var span := ceili(far)
+	var span := ceili(reach) + 1
 	for x in range(middle.x - span, middle.x + span + 1):
 		for z in range(middle.y - span, middle.y + span + 1):
 			var cell := Vector2i(x, z)
-			if Vector2(x + 0.5, z + 0.5).distance_to(Vector2(_origin.x, _origin.z)) <= far:
+			if (explored.has(cell) or current.has(cell)) \
+					and Vector2(x + 0.5, z + 0.5).distance_to(Vector2(_origin.x, _origin.z)) <= reach + 1.0:
 				cells.append(cell)
 	return cells
 

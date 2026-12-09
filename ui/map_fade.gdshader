@@ -64,7 +64,7 @@ void fragment() {
 		float stripe = clamp(HATCH_WIDTH / 2.0 + 0.5 - from_middle, 0.0, 1.0); // one pixel soft
 		COLOR.rgb = mix(COLOR.rgb, ink.rgb, stripe * HATCH_ALPHA);
 	}
-	if (radial) {
+	if (radial) { // copied by hand in MapView.floor_strength(), which hides Enemy dots: keep in step
 		float distance_fraction = length((at - centre) / radii);
 		vec2 offset = at - centre;
 		vec2 ground = origin + right * (offset.x * per_unit.x) + back * (offset.y * per_unit.y);
