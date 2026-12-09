@@ -17,7 +17,7 @@ static func of(viewport: Viewport) -> Rect2:
 ## Where the HUD and every menu go: the clear rect of `control`'s viewport, less the Theme's
 ## safe-area margin on every side.
 static func within_margin(control: Control) -> Rect2:
-	return of(control.get_viewport()).grow(-control.get_theme_constant(&"safe_margin", &"Paper"))
+	return of(control.get_viewport()).grow(-control.get_theme_constant(&"safe_margin", &"Sticker"))
 
 
 ## The clear rect of a `viewport_size` viewport shown on a `screen_size` screen whose safe area

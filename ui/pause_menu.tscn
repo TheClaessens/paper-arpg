@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://gx0x4h48t08t" path="res://ui/pause_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://eqtvq5l1fw76" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png" id="3_pause"]
 [ext_resource type="PackedScene" path="res://ui/skill_page.tscn" id="4_skill_page"]
+[ext_resource type="LabelSettings" path="res://ui/theme/screen_title.tres" id="5_title"]
 
 [sub_resource type="InputEventJoypadButton" id="y"]
 button_index = 3
@@ -46,8 +47,8 @@ theme_type_variation = &"HeaderStrip"
 [node name="Title" type="Label" parent="Strip" unique_id=185954739]
 unique_name_in_owner = true
 layout_mode = 0
-theme_type_variation = &"StripTitle"
 text = "Skill bar"
+label_settings = ExtResource("5_title")
 
 [node name="Hint" type="Label" parent="Strip" unique_id=2132737712]
 unique_name_in_owner = true
@@ -87,8 +88,8 @@ layout_mode = 2
 
 [node name="Title" type="Label" parent="Menu/Panel/Items" unique_id=1438963365]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
 text = "Paused"
+label_settings = ExtResource("5_title")
 horizontal_alignment = 1
 
 [node name="SkillBarItem" type="Button" parent="Menu/Panel/Items" unique_id=1876089660]

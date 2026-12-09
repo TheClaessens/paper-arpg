@@ -4,7 +4,7 @@ extends Control
 ## who is always at its centre. The Minimap is one; the Map overlay is another, with its own
 ## scale and the Explored cells instead of the cells within reach. On the Minimap the floor is one
 ## joined Surface-dark piece, the walls are the Cut edge along the floor's sides that meet a wall
-## cell, each with the Ink shadow below, and the Character is an
+## cell, each with the Ink base below, and the Character is an
 ## arrow along its Facing. All of it follows the camera, so up on the map is up on the screen.
 ## The floor and the walls are drawn by children behind this control, each a CanvasGroup (drawn
 ## whole, so overlapping lines don't add up) with a shader that fades it out into the Fog of war
@@ -106,13 +106,13 @@ func _draw() -> void:
 	_floor_lines.queue_redraw()
 	_wall_lines.queue_redraw()
 	_weak_lines.queue_redraw()
-	var ink := get_theme_color(&"ink", &"Paper")
+	var ink := get_theme_color(&"ink", &"Sticker")
 	for enemy in enemies_in_reach():
 		var at := (size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
 				Vector2.ONE * dot_inset, size - Vector2.ONE * dot_inset)
 		draw_circle(at, dot_width / 2.0, ink)
-		draw_circle(at, dot_width / 2.0 - 2.0, get_theme_color(&"red", &"Paper"))
-	_draw_arrow(ink, get_theme_color(&"cut_edge", &"Paper"))
+		draw_circle(at, dot_width / 2.0 - 2.0, get_theme_color(&"red", &"Sticker"))
+	_draw_arrow(ink, get_theme_color(&"cut_edge", &"Sticker"))
 
 
 # Gives a child's shader where its fade runs: the ellipse reach makes on the map, or, on the
@@ -175,35 +175,35 @@ func build_fog() -> void:
 	_fog = ImageTexture.create_from_image(image)
 
 
-# The floor: one joined piece, each cell's Ink shadow first.
+# The floor: one joined piece, each cell's Ink base first.
 func _draw_floor() -> void:
 	if not _ready_to_draw():
 		return
-	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
+	var base := Vector2(0.0, get_theme_constant(&"base", &"Sticker"))
 	var floors: Array[PackedVector2Array] = []
 	for cell in _frame_cells:
 		if dungeon.layout.is_ground(cell) and (not all_explored or strong.has(cell)):
 			floors.append(PackedVector2Array([_at(cell.x, cell.y), _at(cell.x + 1, cell.y),
 					_at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]))
 	if all_explored:
-		var ink := get_theme_color(&"ink", &"Paper")
+		var ink := get_theme_color(&"ink", &"Sticker")
 		for piece in floors:
 			_floor_lines.draw_colored_polygon(piece, Color(ink, 0.14))
 		return
 	for piece in floors:
-		_floor_lines.draw_colored_polygon(_moved(piece, shadow), get_theme_color(&"ink", &"Paper"))
+		_floor_lines.draw_colored_polygon(_moved(piece, base), get_theme_color(&"ink", &"Sticker"))
 	for piece in floors:
-		_floor_lines.draw_colored_polygon(piece, get_theme_color(&"surface_dark", &"Paper"))
+		_floor_lines.draw_colored_polygon(piece, get_theme_color(&"well", &"Sticker"))
 
 
-# The walls: each side of a floor cell that meets a wall cell, every shadow first. The overlay's
-# walls are Surface, the Minimap's the Cut edge; `weak` draws the ones at half strength, into the
+# The walls: each side of a floor cell that meets a wall cell, every base first. The overlay's
+# walls are Text muted, the Minimap's the Cut edge; `weak` draws the ones at half strength, into the
 # group that is half see-through as a whole.
 func _draw_walls(target: Control, weak: bool) -> void:
 	if not _ready_to_draw() or (weak and not all_explored): # the Minimap has no weak walls
 		return
-	var shadow := Vector2(0.0, get_theme_constant(&"shadow", &"Paper"))
-	var edge := float(get_theme_constant(&"cut_edge", &"Paper"))
+	var base := Vector2(0.0, get_theme_constant(&"base", &"Sticker"))
+	var edge := float(get_theme_constant(&"cut_edge", &"Sticker"))
 	var walls: Array[PackedVector2Array] = []
 	for cell in _frame_cells:
 		if not dungeon.layout.is_ground(cell) or (all_explored and strong.has(cell) == weak):
@@ -216,10 +216,10 @@ func _draw_walls(target: Control, weak: bool) -> void:
 				var to := _at(a.x + along.x, a.y + along.y)
 				var cap := (to - from).normalized() * edge / 2.0
 				walls.append(PackedVector2Array([from - cap, to + cap])) # capped, so corners join
-	var ink := get_theme_color(&"ink", &"Paper")
-	var line := get_theme_color(&"surface" if all_explored else &"cut_edge", &"Paper")
+	var ink := get_theme_color(&"ink", &"Sticker")
+	var line := get_theme_color(&"text_muted" if all_explored else &"cut_edge", &"Sticker")
 	for wall in walls:
-		target.draw_line(wall[0] + shadow, wall[1] + shadow, ink, edge)
+		target.draw_line(wall[0] + base, wall[1] + base, ink, edge)
 	for wall in walls:
 		target.draw_line(wall[0], wall[1], line, edge)
 

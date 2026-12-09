@@ -18,7 +18,7 @@ func _draw() -> void:
 	if left <= 0.0:
 		return
 	var centre := size / 2.0
-	var radius := minf(size.x, size.y) / 2.0 - get_theme_constant(&"cut_edge", &"Paper") # inside the Cut edge
+	var radius := minf(size.x, size.y) / 2.0 # the face: its Ink line and Cut edge lie outside
 	# What's still cooling runs from the hand at 12 o'clock back round, anticlockwise, to 12.
 	var points := PackedVector2Array([centre])
 	var start := -PI / 2.0
@@ -26,4 +26,4 @@ func _draw() -> void:
 	for i in ARC_POINTS + 1:
 		var angle := start - sweep * i / ARC_POINTS
 		points.append(centre + Vector2(cos(angle), sin(angle)) * radius)
-	draw_colored_polygon(points, get_theme_color(&"scrim", &"Paper"))
+	draw_colored_polygon(points, get_theme_color(&"scrim", &"Sticker"))

@@ -125,10 +125,6 @@ func _count(button: SkillSlotButton) -> String:
 	return label.text if label.visible else ""
 
 
-func _paper_color(role: StringName) -> Color:
-	return ThemeDB.get_project_theme().get_color(role, &"Paper")
-
-
 func test_the_cooldown_counts_whole_seconds_rounded_up_and_none_under_one() -> void:
 	var button := _button()
 	var skill: Skill = autofree(Skill.new())
@@ -146,25 +142,24 @@ func test_an_empty_slot_is_a_dark_socket_at_full_opacity_with_a_plus_while_chang
 	var button := _button()
 	button.show_skill(null)
 	assert_eq((button.get_node("Face") as Control).modulate.a, 1.0, "not faded")
-	var fill := (button.get_node("Face/Background") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat
-	assert_eq(fill.bg_color, _paper_color(&"surface_dark"))
-	assert_eq(fill.shadow_size, 0, "sunk in: no shadow")
+	assert_eq((button.get_node("Face/Background") as Panel).theme_type_variation, &"SkillSlotEmpty",
+			"a faint socket, with no face or base")
 	assert_eq(_count(button), "", "no plus in play")
 	button.set_editing(true)
 	assert_eq(_count(button), "+", "a plus while the Skill bar is changed")
 
 
-func test_a_finger_on_the_slot_drops_it_onto_its_shadow() -> void:
+func test_a_finger_on_the_slot_drops_it_onto_its_base() -> void:
 	var button := _placed_watched_button()
 	button.show_skill(autofree(Skill.new()) as Skill)
 	var face := button.get_node("Face") as Control
 	var background := button.get_node("Face/Background") as Panel
 	_push_touch(button.centre(), true)
-	assert_eq(face.position.y, 4.0, "dropped by the shadow's depth")
-	assert_eq((background.get_theme_stylebox(&"panel") as StyleBoxFlat).shadow_size, 0, "onto its shadow")
+	assert_eq(face.position.y, 7.0, "dropped by the base's depth")
+	assert_eq(background.theme_type_variation, &"SkillSlotPressed", "onto its base")
 	_push_touch(button.centre(), false)
 	assert_eq(face.position.y, 0.0, "up again on the lift")
-	assert_gt((background.get_theme_stylebox(&"panel") as StyleBoxFlat).shadow_size, 0)
+	assert_eq(background.theme_type_variation, &"SkillSlot")
 
 
 func test_focus_moved_after_a_tap_stays_hidden() -> void:
