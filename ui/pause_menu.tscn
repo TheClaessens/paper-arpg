@@ -193,7 +193,7 @@ mouse_filter = 2
 [node name="Head" type="HBoxContainer" parent="Menu/Content/Card/Margin/Rows"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"DrawerHead"
+theme_type_variation = &"CardHead"
 
 [node name="Badge" type="Control" parent="Menu/Content/Card/Margin/Rows/Head"]
 custom_minimum_size = Vector2(104, 104)
