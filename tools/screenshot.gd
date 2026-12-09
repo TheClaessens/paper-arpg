@@ -76,7 +76,8 @@ func _hide_ui(node: Node) -> void:
 	if node is CanvasLayer:
 		(node as CanvasLayer).visible = false
 		return
-	if node is Label3D or (node.get_script() != null and (node.get_script() as Script).resource_path.ends_with("/health_bar.gd")):
+	var script := node.get_script() as Script
+	if node is Label3D or (script != null and script.resource_path.ends_with("/health_bar.gd")):
 		(node as VisualInstance3D).layers = 0
 	for child in node.get_children():
 		_hide_ui(child)
