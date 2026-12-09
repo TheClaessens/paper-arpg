@@ -5,7 +5,7 @@ extends Resource
 
 ## What it says, as the player would read it: "Spells have 50% reduced cooldown".
 @export var title := ""
-## What the player sees of it as a Support: a stand-in glyph (standin_art/), on the Skill page's Sockets and
+## What the player sees of it as a Support: a stand-in icon (standin_art/), on the Skill page's Sockets and
 ## Socket picker. Null for a Modifier that is never a Support.
 @export var icon: Texture2D
 ## The Skill tags a Skill needs, all of them, for this to apply. Empty: every Skill.
