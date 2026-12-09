@@ -76,13 +76,19 @@ func show_support(skill: Skill, shown: Modifier, in_socket: int, notes: Array[St
 	_pill.visible = in_socket != NO_SOCKET
 	_pill_name.text = "SOCKET %d" % (in_socket + 1)
 	title = shown.title
+	state = support_state(in_socket, notes)
+	tooltip_text = title if state == "" else "%s: %s" % [title, state.left(1).to_lower() + state.substr(1)]
+
+
+## What a picker tile says of its Support's state: the Socket of this Skill it sits in, or
+## NO_SOCKET, then `notes`, as one line starting with a capital ("In Socket 1", "Not Projectile").
+static func support_state(in_socket: int, notes: Array[String]) -> String:
 	var said: Array[String] = []
 	said.assign(notes)
 	if in_socket != NO_SOCKET:
 		said.push_front("in Socket %d" % (in_socket + 1))
-	state = ", ".join(said)
-	state = state.left(1).to_upper() + state.substr(1) # "Not Projectile": it starts the line
-	tooltip_text = title if said.is_empty() else "%s: %s" % [title, ", ".join(said)]
+	var line := ", ".join(said)
+	return line.left(1).to_upper() + line.substr(1)
 
 
 ## Shows the Support `previewed` in this Socket while its picker is open: at three quarters, or
