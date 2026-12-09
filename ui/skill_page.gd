@@ -28,8 +28,9 @@ const CostScene := preload("res://ui/skill_page_cost.tscn")
 const DIM := Color(1.0, 1.0, 1.0, 0.4)
 const NO_SOCKET := SkillPageButton.NO_SOCKET
 
-## Where the pieces sit in the content (the safe area less its margin), from the frame.
-const LINE_Y := 316.0
+## Where the pieces sit in the content (the safe area less its margin), from the frame, but for
+## the line, 38 higher, to leave the Socket picker room for a caption of two lines under its Socket.
+const LINE_Y := 278.0
 const DISC_AT := Vector2(116.0, LINE_Y)
 const DISC := 192.0
 ## Along the line: the tick for Skill level 1, the first Socket after it, the Sockets apart, and
@@ -57,16 +58,17 @@ const CURVE_STEPS := 20
 const TICK := Vector2(14.0, 38.0)
 const TICK_LINE := 3.0
 const END_RADIUS := 10.0
-## The Socket picker: its tiles in two rows of four to seven, laid out from its padding and the
-## caption's height; its pointer at this share of its width. It keeps PICKER_CLEAR short of the
-## first Fork's Branches, and right of the stepper (PICKER_LEFT) unless it needs the room.
-const PICKER_COLUMNS := Vector2i(4, 7)
-const PICKER_ROWS := 2
-const PICKER_PAD := 14.0
-const PICKER_CAPTION := 62.0
-const PICKER_LEFT := 250.0
+## Where the disc's column ends: the stepper and the stat line stay left of it, and the Socket
+## picker and the read-out line start PICKER_CLEAR right of it.
+const COLUMN_END := 250.0
+## The Socket picker: its tiles in rows of four, or five when there are more than eight, under its
+## caption, which is as tall as its longest title and state need. It sits PICKER_CLEAR right of
+## the disc's column, and the first Fork starts far enough along the line to leave it room for five
+## columns and PICKER_CLEAR more before its Branches.
+const PICKER_COLUMNS := Vector2i(4, 5)
+const PICKER_PAD := 12.0
+const CAPTION_GAP := 14.0
 const PICKER_CLEAR := 16.0
-const POINTER_AT := 0.58
 ## How far the read-out line stops short of the Controller hints.
 const READOUT_GAP := 16.0
 
@@ -82,7 +84,6 @@ var _by_pointer := false # the last press was a tap or a click, as the pause men
 var _strokes: Array[Array] = [] # each stretch of the line: its points, then its Stroke
 var _ticks: Array[Vector2] = [] # each tick: its x, then 1.0 when its Skill level is reached, else 0.0
 var _end := 0.0 # where the line ends
-var _room := 0.0 # how far right the picker may reach: short of the first Fork's Branches
 var _sockets: Array[SkillPageButton] = []
 var _branches: Dictionary[Branch, SkillPageButton] = {}
 
@@ -106,6 +107,7 @@ var _branches: Dictionary[Branch, SkillPageButton] = {}
 @onready var _picker: Control = %Picker
 @onready var _pointer: Control = %Pointer
 @onready var _picker_socket: Label = %PickerSocket
+@onready var _caption: Control = %Caption
 @onready var _picker_title: Label = %PickerTitle
 @onready var _picker_state: Label = %PickerState
 @onready var _grid: GridContainer = %Grid
@@ -205,8 +207,10 @@ func _build_line() -> void:
 		_sockets.append(button)
 	var x := first + (_skill.sockets - 1) * SOCKET_PITCH + AFTER_SOCKETS
 	var forks := _skill.forks.size()
+	if forks > 0: # far enough along for the widest picker to clear the first Fork's Branches
+		var picker_end := COLUMN_END + PICKER_CLEAR + _picker_width(PICKER_COLUMNS.y) + PICKER_CLEAR
+		x = maxf(x, picker_end + SkillPageButton.BRANCH_SIZE / 2.0 - FORK_HALF)
 	var half := minf(FORK_HALF, (_content.size.x - END_INSET - x) / (2.0 * maxi(forks, 1)))
-	_room = x + half - SkillPageButton.BRANCH_SIZE / 2.0 - PICKER_CLEAR if forks > 0 else _content.size.x
 	_strokes.append([PackedVector2Array([DISC_AT, Vector2(x, LINE_Y)]), Stroke.LIT])
 	var ticked := 1 # the Skill level of the last tick
 	for fork in forks:
@@ -310,20 +314,43 @@ func _build_picker() -> void:
 	for other in elsewhere:
 		for support: Modifier in elsewhere[other]:
 			tiles.append(_add_tile(support, NO_SOCKET, _notes(support, other)))
-	var tile := SkillPageButton.TILE_SIZE
-	var gap := float(_grid.get_theme_constant(&"h_separation"))
-	var fit := floori((_room - PICKER_PAD * 2.0 + gap) / (tile + gap))
-	var columns := clampi(ceili(tiles.size() / float(PICKER_ROWS)), mini(PICKER_COLUMNS.x, fit), mini(PICKER_COLUMNS.y, fit))
+	var columns := clampi(ceili(tiles.size() / 2.0), PICKER_COLUMNS.x, PICKER_COLUMNS.y)
 	_grid.columns = columns
 	var rows := maxi(ceili(tiles.size() / float(columns)), 1) # more than two rows grow upward (Q57)
-	_picker.size = Vector2(columns * tile + (columns - 1) * gap, rows * tile + (rows - 1) * gap) \
-			+ Vector2(PICKER_PAD * 2.0, PICKER_CAPTION + PICKER_PAD * 2.0)
+	var gap := float(_grid.get_theme_constant(&"v_separation"))
+	var width := _picker_width(columns)
+	# As tall as the longest title and state need, so nothing moves as focus does.
+	var titles: Array[String] = []
+	var states: Array[String] = [Player.LOCKED]
+	for tile in tiles:
+		titles.append(tile.title)
+		states.append(tile.state)
+	var caption := _tallest(_picker_title, titles, width - PICKER_PAD * 2.0) \
+			+ _caption.get_theme_constant(&"separation") + _tallest(_picker_state, states, width - PICKER_PAD * 2.0)
+	_caption.offset_bottom = PICKER_PAD + caption
+	var tall := rows * SkillPageButton.TILE_SIZE + (rows - 1) * gap
+	_picker.size = Vector2(width, PICKER_PAD * 2.0 + caption + CAPTION_GAP + tall)
+	_picker.position = Vector2(COLUMN_END + PICKER_CLEAR, _content.size.y - _picker.size.y)
 	var under := _sockets[_socket].position.x + _sockets[_socket].size.x / 2.0
-	var left := clampf(under - _picker.size.x * POINTER_AT, 0.0, _room - _picker.size.x)
-	_picker.position = Vector2(maxf(left, minf(PICKER_LEFT, _room - _picker.size.x)), _content.size.y - _picker.size.y)
 	_pointer.position.x = under - _picker.position.x - _pointer.size.x / 2.0
-	_grid.position = Vector2(PICKER_PAD, PICKER_PAD + PICKER_CAPTION)
+	_grid.position = Vector2(PICKER_PAD, PICKER_PAD + caption + CAPTION_GAP)
 	_focus_tile(tiles)
+
+
+## How wide the picker is with `columns` of tiles.
+func _picker_width(columns: int) -> float:
+	var gap := float(_grid.get_theme_constant(&"h_separation"))
+	return columns * SkillPageButton.TILE_SIZE + (columns - 1) * gap + PICKER_PAD * 2.0
+
+
+## How tall `label` stands at `width` with the longest of `texts`, wrapped.
+func _tallest(label: Label, texts: Array[String], width: float) -> float:
+	label.size.x = width
+	var tallest := 0.0
+	for text in texts:
+		label.text = text
+		tallest = maxf(tallest, label.get_minimum_size().y)
+	return tallest
 
 
 ## Focuses the tile of the Support in the open Socket, else the first from the collection that

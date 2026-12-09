@@ -620,9 +620,9 @@ func test_every_line_button_tile_and_stepper_is_at_least_72_across() -> void:
 			assert_gte(minf(button.size.x, button.size.y), 72.0, "%s is a touch target" % button.tooltip_text)
 
 
-func test_the_picker_clears_the_branches_and_stays_on_screen() -> void:
+func test_the_picker_clears_the_disc_the_stepper_the_stat_line_and_the_branches_on_screen() -> void:
 	player.supports.append_array(Player.PROOF_MODIFIERS.values())
-	for skill: Skill in [player.get_node("Skills/Teleport"), player.get_node("Skills/Fireball")]:
+	for skill: Skill in [player.get_node("Skills/Teleport"), player.get_node("Skills/Fireball"), player.get_node("Skills/Attack")]:
 		_open_page(1)
 		page.show_skill(skill)
 		for socket in skill.sockets:
@@ -630,6 +630,66 @@ func test_the_picker_clears_the_branches_and_stays_on_screen() -> void:
 			await get_tree().process_frame
 			var picker := (page.get_node("%Picker") as Control).get_global_rect()
 			assert_true((page.get_node("%Content") as Control).get_global_rect().encloses(picker), "inside the safe area")
+			var kept := {"its Socket": _reading("Socket %d: empty" % (socket + 1))}
+			for name: String in ["Disc", "Lower", "Level", "Raise", "Stats"]:
+				kept[name] = page.get_node("%Content/" + name)
 			for reading in _branches():
-				assert_false(picker.intersects(_reading(reading).get_global_rect()), "clear of %s" % reading)
+				kept[reading] = _reading(reading)
+			for name: String in kept:
+				assert_false(picker.intersects((kept[name] as Control).get_global_rect()), "%s: clear of %s" % [skill.title, name])
 			page.back()
+
+
+func test_the_picker_caption_reads_every_title_in_full_and_never_moves() -> void:
+	player.supports.append_array(Player.PROOF_MODIFIERS.values())
+	player.can_customise = false # so a refusal can be said under the longest title
+	_open_page(0)
+	_show("Fireball")
+	_reading("Socket 1: empty").pressed.emit()
+	await get_tree().process_frame
+	var title := page.get_node("%PickerTitle") as Label
+	var state := page.get_node("%PickerState") as Label
+	var grid := (page.get_node("%Grid") as Control).get_global_rect()
+	for tile: SkillPageButton in page.get_node("%Grid").get_children():
+		tile.grab_focus()
+		tile.pressed.emit() # refused inside a Dungeon: the caption says the lock under the title
+		await get_tree().process_frame
+		assert_eq(title.text, tile.title)
+		assert_eq(title.text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING, "never cut off")
+		assert_eq(state.text, Player.LOCKED)
+		for label: Label in [title, state]:
+			var lines := label.get_line_count() * label.get_line_height()
+			assert_lte(label.get_global_rect().position.y + lines, grid.position.y, "%s: read in full above the tiles" % tile.title)
+		assert_eq((page.get_node("%Grid") as Control).get_global_rect(), grid, "the tiles don't move")
+
+
+func test_a_sunk_tiles_socket_pill_shows_whole_in_every_focus_state() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	player.supports.append_array(Player.PROOF_MODIFIERS.values())
+	player.socket_support(fireball, 0, PIERCE)
+	_open_page(0)
+	_show("Fireball")
+	_reading("Socket 2: empty").pressed.emit()
+	await get_tree().process_frame
+	var sunk := _reading("Projectiles pierce an Enemy: in Socket 1")
+	var pill := sunk.get_node("Pill") as Control
+	var picker := (page.get_node("%Picker") as Control).get_global_rect()
+	for tile: SkillPageButton in page.get_node("%Grid").get_children():
+		tile.grab_focus()
+		await get_tree().process_frame
+		assert_true(picker.encloses(pill.get_global_rect()), "inside the picker")
+		assert_gt(pill.z_index, tile.z_index if tile != sunk else -1, "over %s's focus ring" % tile.title)
+
+
+func test_the_stat_line_and_the_read_out_line_never_touch() -> void:
+	var stats := page.get_node("%Stats") as Label
+	var readout := page.get_node("%Readout") as Control
+	for skill: Skill in [player.get_node("Skills/Teleport"), player.get_node("Skills/Fireball"), player.get_node("Skills/Attack")]:
+		skill.skill_level = skill.highest_skill_level() # its longest numbers
+		_open_page(1)
+		page.show_skill(skill)
+		for device: InputDevice.Device in [InputDevice.Device.TOUCH, InputDevice.Device.CONTROLLER]:
+			menu.show_device(device)
+			await get_tree().process_frame
+			assert_lte(stats.get_minimum_size().x, stats.size.x, "%s: the stat line fits its place" % skill.title)
+			assert_false(stats.get_global_rect().intersects(readout.get_global_rect()), "%s: apart" % skill.title)

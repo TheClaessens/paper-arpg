@@ -89,6 +89,7 @@ stretch_mode = 5
 
 [node name="Pill" type="PanelContainer" parent="."]
 visible = false
+z_index = 1
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
