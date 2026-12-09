@@ -1,10 +1,9 @@
 class_name SkillBarHud
 extends Control
 ## The Skill bar on screen (see GLOSSARY.md): the main slot in the bottom right and the four
-## small slots fanned around it, inside the safe-area margin. It follows the player's Skill bar.
-## While the Skill bar is being changed (`editing`), each slot can be chosen; `slot_chosen` says
-## which, and the focused slot's Skill is named beside the bar. Each slot shows its Skill's state
-## (SkillSlotButton). While a controller is the device in use, each slot carries its Button badge.
+## small slots fanned around it, inside the safe-area margin. It follows the player's Skill bar,
+## which the Skill bar view changes. Each slot shows its Skill's state (SkillSlotButton). While a
+## controller is the device in use, each slot carries its Button badge.
 ##
 ## On touch, tapping a slot activates it (auto-aimed). Holding a Skill that repeats while held
 ## (the Attack) keeps activating it, even when the thumb lands during its Cooldown, and dragging
@@ -14,8 +13,6 @@ extends Control
 ## the system cancelling the touch) ends its hold and its aim, and activates nothing. So does a
 ## change of the slot's Skill under the thumb.
 ## Sizes are in viewport units: on an iPhone 17 Pro, 1 pt is about 1.6 of them.
-
-signal slot_chosen(slot: int)
 
 @export var player: Player
 ## Diameter of the main slot's touch area and of the small slots.
@@ -44,9 +41,6 @@ var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are
 var _thumb: Array[Vector2] = [] # where each slot's thumb is now
 var _was_paused := false # the tree was paused last frame
 
-@onready var _name_tag: Control = $NameTag
-@onready var _name: Label = $NameTag/Name
-
 
 func _enter_tree() -> void:
 	Console.register(&"touch", _cmd_touch, "touch <1-5> [<dx> <dy>]: a finger lands on a Skill slot, moves by the offset and lifts (a tap without one).")
@@ -58,7 +52,6 @@ func _ready() -> void:
 	_holding.resize(SkillBar.SLOTS)
 	for slot in SkillBar.SLOTS:
 		var button := get_node("Slot%d" % slot) as SkillSlotButton
-		button.chosen.connect(slot_chosen.emit.bind(slot))
 		button.touch_started.connect(_on_touch_started.bind(slot))
 		button.touch_moved.connect(_on_touch_moved.bind(slot))
 		button.touch_ended.connect(_on_touch_ended.bind(slot))
@@ -75,8 +68,6 @@ func _ready() -> void:
 # Runs while paused too (process_mode ALWAYS). A pause lets go of every slot the Skill bar holds,
 # since a key let go while paused goes unheard, but a thumb this HUD follows through the pause is
 # still down: once play resumes, its slot is held again, steered as before.
-# The name tag is looked up every frame: focus hidden after a tap shows on the next key or
-# controller press, and nothing signals that.
 func _process(_delta: float) -> void:
 	var paused := get_tree().paused
 	if _was_paused and not paused:
@@ -86,36 +77,6 @@ func _process(_delta: float) -> void:
 	_was_paused = paused
 	for slot in _buttons.size():
 		_buttons[slot].button_held = Input.is_action_pressed(_badges[slot].action)
-	var focused := SkillBar.NONE
-	for slot in _buttons.size():
-		if _buttons[slot].shows_focus():
-			focused = slot
-	_name_tag.visible = focused != SkillBar.NONE
-	if focused == SkillBar.NONE:
-		return
-	var skill := player.skill_bar.skill_in(focused)
-	var text := skill.title if skill else "Empty"
-	if _name.text != text:
-		_name.text = text
-		_name_tag.reset_size() # shrinks to a shorter name too
-		_layout()
-
-
-## While on, each slot can be chosen instead of activated.
-func set_editing(on: bool) -> void:
-	for button in _buttons:
-		button.set_editing(on)
-
-
-## Rings `slot` as the one being changed; SkillBar.NONE rings none.
-func ring(slot: int) -> void:
-	for i in _buttons.size():
-		_buttons[i].set_ringed(i == slot)
-
-
-## Focuses `slot`; with `hidden`, it doesn't show until the next controller or key press.
-func focus_slot(slot: int, hidden := false) -> void:
-	_buttons[slot].focus(hidden)
 
 
 ## Shows each slot's Button badge while a controller is the device in use, none on touch (the
@@ -242,14 +203,9 @@ func _layout() -> void:
 	var centre := SafeArea.within_margin(self).end - reach
 	_buttons[0].place(centre, main_size, main_face_size)
 	_place_badge(0, centre + Vector2(0.0, main_size / 2.0)) # centred under the diamond
-	var left := centre.x - main_size / 2.0
 	for i in fan.size():
 		_buttons[i + 1].place(centre + fan[i], small_size)
 		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
-		left = minf(left, centre.x + fan[i].x - small_size / 2.0)
-	# The name tag sits left of the whole bar, level with the main slot.
-	var gap := get_theme_constant(&"space_m", &"Sticker")
-	_name_tag.position = Vector2(left - gap - _name_tag.size.x, centre.y - _name_tag.size.y / 2.0)
 
 
 func _place_badge(slot: int, at: Vector2) -> void:

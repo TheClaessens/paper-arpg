@@ -3,15 +3,14 @@ extends Control
 ## One Skill slot's button on the Skill bar HUD (see GLOSSARY.md). It shows the slot's Skill, or
 ## an empty slot. In play it follows the finger that lands on it, like the Touch stick
 ## does, and reports where it goes and where it lifts, or that the finger was lost without lifting;
-## it takes a second finger while the thumb holds the stick. While the Skill bar is being changed it
-## shows a focusable Button instead, which emits `chosen`.
+## it takes a second finger while the thumb holds the stick. The pause menu's Skill bar tile and the
+## Skill bar view show it too, only to draw a slot: while the game is paused it takes no finger.
 ## It is drawn as a Sticker in its Skill colour, a disc or, for the main slot, a diamond, in one of
 ## the states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready; On cooldown, striped dark with
 ## the seconds left and a wedge in the Skill colour; Just came off cooldown, lit for a moment with
 ## sparks; Held, a small face sunk into its base; and Empty, a faint hatched shape with no face. Held and On
 ## cooldown can show together. Its colours come from the Theme (the SkillColour and Sticker types).
 
-signal chosen
 ## A finger landed on the button at `at`, moved to `at`, or lifted at `at` (viewport coordinates).
 signal touch_started(at: Vector2)
 signal touch_moved(at: Vector2)
@@ -53,6 +52,12 @@ const DIAMOND_SPARK_REACH := 55.0 / 108.0
 ## stay upright.
 @export var tilt := 0.0
 
+## An empty slot drawn over a dark tile: its faint stripes and line are white, not Ink.
+@export var on_dark := false:
+	set(value):
+		on_dark = value
+		_look = []
+
 ## Whether the slot's controller button or key is down: the Skill bar HUD sets it each frame.
 var button_held := false
 
@@ -69,20 +74,15 @@ var _look := [] # the state last drawn, so the Sticker is only restyled when it 
 @onready var _shadow: TextureRect = $Face/Icon/Shadow
 @onready var _count: Label = $Face/Count
 @onready var _sparks: Control = $Face/Sparks
-@onready var _ring: Control = $Ring
-@onready var _choose: Button = $Choose
 
 
 func _ready() -> void:
-	_choose.pressed.connect(chosen.emit)
 	_icon.self_modulate = get_theme_color(&"text", &"Sticker")
 	_shadow.self_modulate = get_theme_color(&"ink", &"Sticker")
 	_sticker.diamond = diamond
 	_sticker.tilt = tilt
 	if diamond:
 		_count.theme_type_variation = &"SkillSlotCountMain"
-	set_editing(false)
-	set_ringed(false)
 
 
 ## Puts the button with its centre at `at`, `diameter` across: the round area a finger presses.
@@ -129,25 +129,6 @@ func show_skill(skill: Skill) -> void:
 	_icon.texture = skill.icon if skill else null
 	_shadow.texture = _icon.texture
 	_look = []
-
-
-## In play the slot is pressed by touch; while editing it is chosen with a tap, click or controller.
-func set_editing(on: bool) -> void:
-	_choose.visible = on
-
-
-## Rings the slot, marking it as the one being changed.
-func set_ringed(on: bool) -> void:
-	_ring.visible = on
-
-
-func focus(hidden := false) -> void:
-	_choose.grab_focus(hidden)
-
-
-## Whether the slot has focus and shows it: not after a tap or a click (see focus()).
-func shows_focus() -> bool:
-	return _choose.has_focus(true)
 
 
 ## Shows the slot Held for at least PRESS_TIME, for an activation however short its press.
@@ -201,15 +182,11 @@ func _restyle(states: Array[StringName]) -> void:
 	_sticker.edged = not (held or empty)
 	_sticker.hatched = not (held or empty)
 	_sticker.face_scale = HELD_SCALE if held else 1.0
-	_sticker.stripes = &"empty" if empty else &"cooldown" if cooling else &""
-	_sticker.line = &"empty_line" if empty else &"ink"
+	var faint := &"empty_on_dark" if on_dark else &"empty"
+	_sticker.stripes = faint if empty else &"cooldown" if cooling else &""
+	_sticker.line = StringName(faint + "_line") if empty else &"ink"
 	_sticker.self_modulate = HELD_TINT if held else Color.WHITE
-	# The Skill colour, named after the Skill's scene; Indigo for a Skill without one.
-	var colour := StringName(_skill.scene_file_path.get_file().get_basename()) if _skill else &""
-	_sticker.face_type = &"SkillColour" if has_theme_color(colour, &"SkillColour") else &"Sticker"
-	if _sticker.face_type == &"Sticker":
-		colour = &"indigo"
-	_sticker.face = StringName(colour + ("_dark" if held else "_light" if fresh else ""))
+	_sticker.paint_skill(_skill, "_dark" if held else "_light" if fresh else "")
 	_icon.visible = not (empty or cooling)
 	_icon.scale = Vector2.ONE * (HELD_ICON if held else FRESH_ICON if fresh else 1.0)
 	_sparks.visible = fresh
@@ -221,7 +198,7 @@ func _restyle(states: Array[StringName]) -> void:
 func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch:
-		if touch.pressed and _finger == NO_FINGER and not _choose.visible and not get_tree().paused \
+		if touch.pressed and _finger == NO_FINGER and not get_tree().paused \
 				and is_visible_in_tree() and covers(touch.position):
 			_finger = touch.index
 			show_held()
@@ -272,10 +249,6 @@ func _process(_delta: float) -> void:
 	var left := _skill.cooldown_fraction() if _skill else 0.0
 	if _sticker.wedge != left:
 		_sticker.wedge = left
-	# The seconds left, rounded up so 2.1 reads 3; under one second the wedge alone. An empty slot
-	# shows a plus while the Skill bar is changed.
-	if _skill == null:
-		_count.text = "+" if _choose.visible else ""
-	else:
-		_count.text = str(ceili(_skill.cooldown_left)) if _skill.cooldown_left >= 1.0 else ""
+	# The seconds left, rounded up so 2.1 reads 3; under one second the wedge alone.
+	_count.text = str(ceili(_skill.cooldown_left)) if _skill and _skill.cooldown_left >= 1.0 else ""
 	_count.visible = _count.text != ""

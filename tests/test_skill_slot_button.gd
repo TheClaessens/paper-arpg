@@ -244,7 +244,7 @@ func test_its_button_holds_it_too_even_while_it_cools_down() -> void:
 	assert_eq(button.state(), [&"on_cooldown"])
 
 
-func test_an_empty_slot_is_faintly_hatched_sitting_low_with_a_plus_while_changed() -> void:
+func test_an_empty_slot_is_faintly_hatched_sitting_low() -> void:
 	var button := _placed_watched_button()
 	button.show_skill(null)
 	var sticker := _sticker(button)
@@ -253,9 +253,10 @@ func test_an_empty_slot_is_faintly_hatched_sitting_low_with_a_plus_while_changed
 	assert_eq(sticker.base, 0, "no base")
 	assert_false(sticker.edged, "no Cut edge")
 	assert_eq((button.get_node("Face") as Control).position.y, 7.0, "7 low")
-	assert_eq(_count(button), "", "no plus in play")
-	button.set_editing(true)
-	assert_eq(_count(button), "+", "a plus while the Skill bar is changed")
+	assert_eq(_count(button), "", "no count")
+	button.on_dark = true
+	button._process(0.0)
+	assert_eq([sticker.stripes, sticker.line], [&"empty_on_dark", &"empty_on_dark_line"], "white over a dark tile")
 
 
 func test_the_main_slot_is_a_diamond_inside_its_round_touch_area() -> void:
@@ -270,14 +271,3 @@ func test_the_main_slot_is_a_diamond_inside_its_round_touch_area() -> void:
 	assert_eq(sticker.base, 10, "the main slot's deeper base")
 	assert_true(button.covers(Vector2(300 + 67, 300)), "a finger beside the diamond still presses it")
 	assert_eq((button.get_node("Face/Count") as Label).theme_type_variation, &"SkillSlotCountMain")
-
-
-func test_focus_moved_after_a_tap_stays_hidden() -> void:
-	var button := _button()
-	button.set_editing(true)
-	var choose := button.get_node("Choose") as Button
-	button.focus(true)
-	assert_true(choose.has_focus(), "focused")
-	assert_false(choose.has_focus(true), "but hidden")
-	button.focus()
-	assert_true(choose.has_focus(true), "shown")

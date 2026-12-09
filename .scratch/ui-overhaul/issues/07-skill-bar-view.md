@@ -6,14 +6,14 @@ See `.scratch/ui-overhaul/spec.md`: "Skill bar view and Skill drawer", Q31 to Q3
 
 **Blocked by:** 03, 06.
 
-**Status:** needs-info
+**Status:** ready-for-agent (Q31 to Q35 settled on 2026-12-09, as the spec's defaults)
 
-- [ ] New `ui/skill_bar_view.tscn` and `.gd`, opened from the pause menu's Skill bar tile.
-- [ ] Tags "MAIN", "SLOT 2" … "SLOT 5" (Q32). The chosen slot in its Well with the pointer.
-- [ ] Opens with the main slot chosen; picking keeps the drawer open; Back returns to the pause menu (Q31).
-- [ ] Skill tiles: Skill colour disc, title, Skill level line (Q33); the Skill in the slot white with "IN SLOT" (Q34).
-- [ ] The page button follows the focused tile and is hidden on the Empty tile; Y opens it (Q35).
-- [ ] `SkillBarHud` and `SkillSlotButton` lose their editing mode; their tests follow.
-- [ ] Tests: choosing slots and tiles by tap and controller, the page button's Skill, Back.
-- [ ] `GLOSSARY.md`: Skill tile, Skill bar view and Skill drawer reworded.
-- [ ] `tools/check.sh` passes; screenshots by touch and on a controller.
+- [x] New `ui/skill_bar_view.tscn` and `.gd`, opened from the pause menu's Skill bar tile.
+- [x] Tags "MAIN", "SLOT 2" … "SLOT 5" (Q32). The chosen slot in its Well with the pointer.
+- [x] Opens with the main slot chosen; picking keeps the drawer open; Back returns to the pause menu (Q31).
+- [x] Skill tiles: Skill colour disc, title, Skill level line (Q33); the Skill in the slot white with "IN SLOT" (Q34).
+- [x] The page button follows the focused tile and is hidden on the Empty tile; Y opens it (Q35).
+- [x] `SkillBarHud` and `SkillSlotButton` lose their editing mode; their tests follow.
+- [x] Tests: choosing slots and tiles by tap and controller, the page button's Skill, Back (`tests/test_skill_bar_view.gd`).
+- [x] `GLOSSARY.md`: Skill tile, Skill bar view and Skill drawer reworded.
+- [x] `tools/check.sh` passes; screenshots by touch and on a controller (`screenshots/07-*.png`).

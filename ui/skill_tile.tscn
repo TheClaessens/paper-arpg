@@ -1,45 +1,78 @@
 [gd_scene format=3 uid="uid://1cu1tjbv5nyg"]
 
 [ext_resource type="Script" uid="uid://bh776e40v48hy" path="res://ui/skill_tile.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="3_slot"]
 
-[node name="SkillTile" type="Button" unique_id=1512578685]
-custom_minimum_size = Vector2(96, 112)
-theme_type_variation = &"SkillTile"
-flat = true
+[node name="SkillTile" type="Button"]
+custom_minimum_size = Vector2(184, 166)
+theme_type_variation = &"MenuTile"
 script = ExtResource("1_script")
 
-[node name="Face" type="Control" parent="." unique_id=2014053756]
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+face = &"tile"
+base = 10
 
-[node name="Icon" type="TextureRect" parent="Face" unique_id=80257228]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.29
-anchor_top = 0.16
-anchor_right = 0.71
-anchor_bottom = 0.52
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+[node name="Disc" parent="." instance=ExtResource("3_slot")]
+layout_mode = 0
+on_dark = true
 
-[node name="Name" type="Label" parent="Face" unique_id=446412316]
+[node name="Title" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.06
-anchor_top = 0.55
-anchor_right = 0.94
-anchor_bottom = 0.76
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 102.0
+offset_right = -8.0
+offset_bottom = 132.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"CaptionLabel"
+theme_type_variation = &"SkillTileTitle"
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
+
+[node name="Level" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 130.0
+offset_right = -8.0
+offset_bottom = 154.0
+grow_horizontal = 2
+theme_type_variation = &"CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InSlot" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = -10.0
+offset_top = -14.0
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="InSlot" instance=ExtResource("2_sticker")]
+layout_mode = 2
+face = &"green"
+corner_radius = 8
+tilt = -6.0
+
+[node name="Margin" type="MarginContainer" parent="InSlot"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PillMargin"
+
+[node name="Name" type="Label" parent="InSlot/Margin"]
+layout_mode = 2
+theme_type_variation = &"PillTagInk"
+text = "IN SLOT"

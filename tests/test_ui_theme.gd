@@ -16,7 +16,7 @@ func test_no_scene_under_ui_overrides_the_theme() -> void:
 func test_the_focus_outline_is_yellow_between_two_ink_lines() -> void:
 	var theme := ThemeDB.get_project_theme()
 	var ink := theme.get_color(&"ink", &"Sticker")
-	var bases: Dictionary[StringName, float] = {&"Sticker": 0.0, &"SystemButton": 0.0, &"Button": 10.0, &"SkillSlotChoose": 7.0}
+	var bases: Dictionary[StringName, float] = {&"Sticker": 0.0, &"SystemButton": 0.0, &"Button": 10.0, &"TrayCell": 0.0}
 	for type: StringName in bases:
 		var focus := theme.get_stylebox(&"focus", type) as StyleBoxLayers
 		assert_not_null(focus, "%s's focus is drawn in layers" % type)
@@ -39,8 +39,12 @@ func test_the_fonts_are_bowlby_one_lilita_one_and_fredoka() -> void:
 
 
 func test_screen_titles_carry_an_ink_outline_and_a_white_cut_edge() -> void:
+	for path: String in ["res://ui/theme/screen_title.tres", "res://ui/theme/screen_title_56.tres"]:
+		_assert_title_edges(load(path) as LabelSettings)
+
+
+func _assert_title_edges(title: LabelSettings) -> void:
 	var theme := ThemeDB.get_project_theme()
-	var title := load("res://ui/theme/screen_title.tres") as LabelSettings
 	assert_eq(title.outline_color, theme.get_color(&"ink", &"Sticker"))
 	assert_eq(title.stacked_outline_count, 1)
 	assert_eq(title.get_stacked_outline_color(0), theme.get_color(&"cut_edge", &"Sticker"))

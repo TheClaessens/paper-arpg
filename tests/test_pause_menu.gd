@@ -1,7 +1,7 @@
 extends GutTest
-## The pause menu and the Skill bar view: pausing shows the menu, a full Menu screen with the
-## Character card and the Resume, Skill bar and Map tiles; "Skill bar" lets the player choose a
-## slot, and the Skill drawer puts a Skill in it or empties it. Back steps out one level at a time.
+## The pause menu: pausing shows the menu, a full Menu screen with the Character card and the
+## Resume, Skill bar and Map tiles. "Skill bar" opens the Skill bar view (test_skill_bar_view.gd).
+## Back steps out one level at a time.
 
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
@@ -36,15 +36,10 @@ func after_each() -> void:
 
 ## A visible button, found by its node name.
 func _button(name: String) -> Button:
-	for root: Node in [menu, hud]:
-		var found := root.find_child(name, true, false) as Button
-		if found and found.is_visible_in_tree():
+	for found in menu.find_children(name, "Button", true, false):
+		if (found as Button).is_visible_in_tree():
 			return found
 	return null
-
-
-func _choose_slot(slot: int) -> void:
-	(hud.find_child("Slot%d" % slot, true, false).find_child("Choose", true, false) as Button).pressed.emit()
 
 
 func test_pausing_shows_the_menu_and_resume_ends_it() -> void:
@@ -55,30 +50,10 @@ func test_pausing_shows_the_menu_and_resume_ends_it() -> void:
 	assert_false(get_tree().paused)
 
 
-func test_a_slot_takes_a_skill_from_the_drawer() -> void:
-	menu.open()
-	_button("SkillBarTile").pressed.emit()
-	_choose_slot(1)
-	_button("Fireball").pressed.emit()
-	assert_eq(player.skill_bar.skill_in(1), player.get_node("Skills/Fireball"))
-	assert_null(_button("Fireball"), "the drawer closed")
-
-
-func test_the_empty_tile_clears_a_slot() -> void:
-	menu.open()
-	_button("SkillBarTile").pressed.emit()
-	_choose_slot(0)
-	_button("Empty").pressed.emit()
-	assert_null(player.skill_bar.skill_in(0))
-
-
 func test_back_steps_out_one_level_at_a_time() -> void:
 	menu.open()
 	_button("SkillBarTile").pressed.emit()
-	_choose_slot(2)
-	menu.back()
-	assert_null(_button("Fireball"), "first the drawer closes")
-	assert_null(_button("SkillBarTile"), "still in the Skill bar view")
+	assert_null(_button("SkillBarTile"), "in the Skill bar view")
 	menu.back()
 	assert_not_null(_button("SkillBarTile"), "then the pause menu")
 	menu.back()
@@ -95,11 +70,9 @@ func test_controller_focus_follows_each_step() -> void:
 	menu.open()
 	assert_eq(_focused(), _button("Resume"), "Resume (Q10)")
 	_button("SkillBarTile").pressed.emit()
-	assert_eq(_focused(), hud.find_child("Slot0", true, false).find_child("Choose", true, false), "the main slot")
-	_choose_slot(1)
-	assert_eq(_focused(), _button("Teleport"), "the slot's current tile in the drawer")
-	_button("Fireball").pressed.emit()
-	assert_eq(_focused(), hud.find_child("Slot1", true, false).find_child("Choose", true, false), "back on the slot")
+	assert_eq(_focused(), _button("Attack"), "the tile of the main slot's Skill")
+	menu.back()
+	assert_eq(_focused(), _button("Resume"), "Resume again")
 
 
 func _pad(button: JoyButton) -> InputEventJoypadButton:
@@ -205,87 +178,12 @@ func test_the_pause_key_opens_the_menu_with_its_focus_shown() -> void:
 	assert_true(_button("Resume").has_focus(true))
 
 
-func test_a_click_on_a_slot_opens_the_drawer_with_its_focus_hidden() -> void:
-	menu.open()
-	_button("SkillBarTile").pressed.emit()
-	_click(hud.find_child("Slot1", true, false).find_child("Choose", true, false) as Control)
-	assert_true(_button("Teleport").has_focus(), "the slot's current tile has focus")
-	assert_false(_button("Teleport").has_focus(true), "but doesn't show it")
-
-
 func test_the_system_buttons_are_a_touch_target_across() -> void:
 	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker")
 	assert_true(_button("Pause").size >= Vector2.ONE * target, "Pause")
 	menu.open()
 	_button("SkillBarTile").pressed.emit()
 	assert_true(_button("Back").size >= Vector2.ONE * target, "Back")
-
-
-# The Skill bar view: a header strip across the top, and the focused slot's Skill named beside
-# the Skill bar.
-
-func _name_tag() -> String:
-	hud._process(0.0) # where the HUD looks for the focused slot
-	var tag := hud.get_node("NameTag") as Control
-	return (tag.get_node("Name") as Label).text if tag.visible else ""
-
-
-func test_the_skill_bar_view_names_the_focused_slots_skill() -> void:
-	player.skill_bar.set_skill(1, player.get_node("Skills/Fireball") as Skill)
-	player.skill_bar.set_skill(2, null)
-	assert_eq(_name_tag(), "", "not in play")
-	menu.open()
-	_button("SkillBarTile").pressed.emit()
-	assert_eq(_name_tag(), "Attack", "the main slot")
-	hud.focus_slot(1)
-	assert_eq(_name_tag(), "Fireball", "follows focus")
-	hud.focus_slot(2)
-	assert_eq(_name_tag(), "Empty")
-	hud.focus_slot(1, true)
-	assert_eq(_name_tag(), "", "hidden with the focus")
-
-
-func test_the_header_strip_shows_in_the_skill_bar_view_and_back_returns_to_the_menu() -> void:
-	var strip := menu.get_node("%Strip") as Control
-	menu.open()
-	assert_false(strip.visible, "not on the pause menu")
-	_button("SkillBarTile").pressed.emit()
-	assert_true(strip.visible)
-	_button("Back").pressed.emit()
-	assert_not_null(_button("SkillBarTile"), "back on the pause menu")
-
-
-# The Skill drawer: titled with the slot it changes, the Empty tile first, the slot's own Skill
-# marked with the check badge.
-
-func _drawer_title() -> String:
-	return (menu.get_node("%DrawerTitle") as Label).text
-
-
-func test_the_drawer_is_titled_with_its_slot() -> void:
-	menu.open()
-	_button("SkillBarTile").pressed.emit()
-	_choose_slot(0)
-	assert_eq(_drawer_title(), "Main slot")
-	_choose_slot(1)
-	assert_eq(_drawer_title(), "Slot 2", "the lowest small slot")
-	_choose_slot(4)
-	assert_eq(_drawer_title(), "Slot 5")
-
-
-func test_the_drawer_starts_with_the_empty_tile_and_checks_the_slots_skill() -> void:
-	menu.open()
-	_button("SkillBarTile").pressed.emit()
-	_choose_slot(0) # holds the Attack
-	var tiles := (menu.get_node("%Tiles") as Node).get_children()
-	assert_eq(tiles[0].name, &"Empty", "the Empty tile first")
-	var checked: Array[StringName] = []
-	for tile: SkillTile in tiles:
-		if tile.current:
-			checked.append(tile.name)
-	assert_eq(checked, [&"Attack"] as Array[StringName], "only the slot's own Skill")
-	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker")
-	assert_true((tiles[0] as Control).size >= Vector2.ONE * target, "a touch target across")
 
 
 func test_the_menu_shows_the_seed_it_is_handed_and_hides_it_for_none() -> void:

@@ -125,6 +125,14 @@ func _draw() -> void:
 	draw_polygon(corners, [Color.WHITE], corners)
 
 
+## Paints the face in `skill`'s Skill colour, in its `tone` ("", "_light" or "_dark"): the
+## SkillColour colour named after the Skill's scene, or Indigo for a Skill without one or for null.
+func paint_skill(skill: Skill, tone := "") -> void:
+	var colour := StringName(skill.scene_file_path.get_file().get_basename()) if skill else &""
+	face_type = &"SkillColour" if has_theme_color(colour, &"SkillColour") else &"Sticker"
+	face = StringName((colour if face_type == &"SkillColour" else &"indigo") + tone)
+
+
 ## Where the Sticker is drawn in its own rect: tilted and slanted about its centre. A piece drawn
 ## on it from elsewhere (the HUD's Health fill) uses the same.
 func drawn_at() -> Transform2D:
