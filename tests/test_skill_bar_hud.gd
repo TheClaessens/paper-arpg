@@ -8,7 +8,6 @@ const PlayerScene := preload("res://characters/player/player.tscn")
 
 var hud: SkillBarHud
 var player: Player
-var device: InputDevice
 var button: SkillSlotButton
 var aims: Array[Vector3] = []
 
@@ -23,11 +22,8 @@ func before_each() -> void:
 	add_child_autofree(player)
 	player.set_physics_process(false) # after add_child, or _ready turns it back on
 	player.skill_bar.set_skill(1, player.get_node("Skills/Fireball") as Skill)
-	device = InputDevice.new()
-	add_child_autofree(device)
 	hud = HudScene.instantiate()
 	hud.player = player
-	hud.input_device = device
 	add_child_autofree(hud)
 	button = hud.get_node("Slot1")
 	aims = []
@@ -308,10 +304,10 @@ func test_each_slot_s_badge_names_its_controller_button_from_the_input_map() -> 
 
 func test_the_badges_show_only_while_a_controller_is_in_use() -> void:
 	assert_false(_badge(0).visible, "touch at the start")
-	device._use(InputDevice.Device.CONTROLLER)
+	hud.show_device(InputDevice.Device.CONTROLLER)
 	for slot in SkillBar.SLOTS:
 		assert_true(_badge(slot).visible)
-	device._use(InputDevice.Device.TOUCH)
+	hud.show_device(InputDevice.Device.TOUCH)
 	assert_false(_badge(3).visible)
 
 

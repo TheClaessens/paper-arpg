@@ -21,9 +21,11 @@ diamond = true
 
 [node name="Slot1" parent="." unique_id=1762838747 instance=ExtResource("2_slot")]
 layout_mode = 0
+tilt = -4.0
 
 [node name="Slot2" parent="." unique_id=1017294775 instance=ExtResource("2_slot")]
 layout_mode = 0
+tilt = 3.0
 
 [node name="Slot3" parent="." unique_id=337889991 instance=ExtResource("2_slot")]
 layout_mode = 0

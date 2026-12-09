@@ -18,7 +18,6 @@ func before_each() -> void:
 	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
 	hud = HudScene.instantiate()
 	hud.player = player
-	hud.input_device = add_child_autofree(InputDevice.new())
 	menu = MenuScene.instantiate()
 	menu.player = player
 	menu.hud = hud

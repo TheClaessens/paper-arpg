@@ -18,8 +18,6 @@ extends Control
 signal slot_chosen(slot: int)
 
 @export var player: Player
-## The device in use, which shows or hides the Button badges.
-@export var input_device: InputDevice
 ## Diameter of the main slot's touch area and of the small slots.
 @export var main_size := 136.0
 @export var small_size := 88.0
@@ -70,8 +68,6 @@ func _ready() -> void:
 		_badges.append(get_node("Badge%d" % slot) as ButtonBadge)
 	player.skill_bar.changed.connect(_on_slot_changed)
 	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].show_held())
-	input_device.changed.connect(_show_badges)
-	_show_badges(input_device.device)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -122,7 +118,9 @@ func focus_slot(slot: int, hidden := false) -> void:
 	_buttons[slot].focus(hidden)
 
 
-func _show_badges(device: InputDevice.Device) -> void:
+## Shows each slot's Button badge while a controller is the device in use, none on touch (the
+## start). Handed by the game scene.
+func show_device(device: InputDevice.Device) -> void:
 	for badge in _badges:
 		badge.visible = device == InputDevice.Device.CONTROLLER
 

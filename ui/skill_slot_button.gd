@@ -46,6 +46,9 @@ const DIAMOND_SPARK_REACH := 55.0 / 108.0
 
 ## The main slot is a diamond; the others are discs.
 @export var diamond := false
+## Degrees, clockwise: the Sticker's tilt, drawn only, so the icon, the seconds and the touch area
+## stay upright.
+@export var tilt := 0.0
 
 ## Whether the slot's controller button or key is down: the Skill bar HUD sets it each frame.
 var button_held := false
@@ -72,6 +75,7 @@ func _ready() -> void:
 	_icon.self_modulate = get_theme_color(&"text", &"Sticker")
 	_shadow.self_modulate = get_theme_color(&"ink", &"Sticker")
 	_sticker.diamond = diamond
+	_sticker.tilt = tilt
 	if diamond:
 		_count.theme_type_variation = &"SkillSlotCountMain"
 	set_editing(false)
