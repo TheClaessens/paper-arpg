@@ -295,7 +295,6 @@ func test_it_hides_the_game_and_the_huds_skill_bar() -> void:
 	_open()
 	assert_true((view.get_node("Ground") as Control).is_visible_in_tree())
 	assert_lt(hud.z_index, view.z_index, "the HUD's Skill bar is under it")
-	assert_false((menu.get_node("%Dim") as Control).visible, "no scrim")
 
 
 func test_back_sits_in_the_safe_area_margins_corner_and_is_a_touch_target() -> void:

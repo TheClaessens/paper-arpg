@@ -12,11 +12,11 @@ extends Control
 ## pauses the game while it shows (Q12). Back returns to where it was opened from: play, or the
 ## menu with focus on the Map tile.
 ## The Skill bar view (see SkillBarView) changes what is in each slot, and its page button opens the
-## Skill page (see SkillPage), over the dimmed game with Back at the top left until step 08 rebuilds
-## it. Back, Esc, Start and the controller's B step out one level: the page's list of Supports, the
-## page (back to the Skill bar view), then the view, then the menu. The menu shows the Level's Seed,
-## which the game scene hands it (see show_seed()), and the Character card: the player's Character
-## level, Experience and points, read each time it opens.
+## Skill page (see SkillPage), a Menu screen too. Back, Esc, Start and the controller's B step out
+## one level: the page's list for a Socket, the page (back to the Skill bar view), then the view,
+## then the menu. The menu shows the Level's Seed, which the game scene hands it (see
+## show_seed()), and the Character card: the player's Character level, Experience and points, read
+## each time it opens.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
@@ -38,7 +38,7 @@ const TILE_DIAMOND_AREA := 88.0
 const TILE_SLOT_GAP := 2.0
 
 @export var player: Player
-## The HUD's Skill bar, kept under the Menu screens' ground and the Skill page's scrim.
+## The HUD's Skill bar, kept under the Menu screens' ground.
 @export var hud: SkillBarHud
 
 var _view := View.PLAY
@@ -47,9 +47,7 @@ var _by_pointer := false # the last press was a tap or a click, not a key or a c
 var _device := InputDevice.Device.TOUCH
 
 @onready var _pause: Button = %Pause
-@onready var _back: Button = %Back
 @onready var _start_hint: Control = %StartHint
-@onready var _dim: ColorRect = %Dim
 @onready var _menu: Control = %Menu
 @onready var _content: Control = %Content
 @onready var _resume: Button = %Resume
@@ -57,9 +55,6 @@ var _device := InputDevice.Device.TOUCH
 @onready var _map_tile: Button = %MapTile
 @onready var _slots: Control = %Slots
 @onready var _hints: Control = %Hints
-@onready var _strip: Control = %Strip
-@onready var _title: Label = %Title
-@onready var _hint: Label = %Hint
 @onready var _seed: Control = %Seed
 @onready var _seed_number: Label = %SeedNumber
 @onready var _level_number: Label = %LevelNumber
@@ -72,9 +67,7 @@ var _device := InputDevice.Device.TOUCH
 
 
 func _ready() -> void:
-	_dim.color = get_theme_color(&"scrim", &"Sticker")
 	_pause.pressed.connect(open)
-	_back.pressed.connect(back)
 	_skill_bar_tile.pressed.connect(_show.bind(View.SKILL_BAR))
 	_resume.pressed.connect(close)
 	_map_tile.pressed.connect(open_map)
@@ -82,8 +75,8 @@ func _ready() -> void:
 	_skill_bar.back_pressed.connect(back)
 	_skill_bar.page_chosen.connect(_open_page)
 	_page.player = player
+	_page.back_pressed.connect(back)
 	get_viewport().size_changed.connect(_layout)
-	_hint.resized.connect(_layout) # it grows with a longer hint
 	_layout()
 	hide_seed()
 	_show(View.PLAY)
@@ -112,6 +105,7 @@ func show_device(device: InputDevice.Device) -> void:
 	_device = device
 	_show_for_device()
 	_skill_bar.show_device(device)
+	_page.show_device(device)
 
 
 ## Shows `seed` at the menu's top right: the Seed of the Level the game is in. Only a Dungeon has a
@@ -145,7 +139,7 @@ func open_map() -> void:
 	_show(View.MAP)
 
 
-## Steps out one level: the Skill page's list of Supports, the page (back to the Skill bar view),
+## Steps out one level: the Skill page's list for a Socket, the page (back to the Skill bar view),
 ## then the view, then the pause menu (Q31); the Map, back to where it was opened from.
 func back() -> void:
 	if _view == View.MAP and _map_from == View.MENU:
@@ -185,16 +179,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show(view: View) -> void:
 	var from := _view
 	_view = view
-	_dim.visible = view == View.SKILL_PAGE # a Menu screen's ground hides the game
 	_menu.visible = view == View.MENU
 	_skill_bar.visible = view == View.SKILL_BAR
-	_strip.visible = view == View.SKILL_PAGE
 	_page.visible = view == View.SKILL_PAGE
-	_back.visible = view == View.SKILL_PAGE
 	if (view == View.MAP) != (from == View.MAP):
 		map_shown.emit(view == View.MAP)
 	_show_for_device()
-	hud.z_index = 0 if view == View.PLAY else -1 # under every Menu screen's ground and the scrim
+	hud.z_index = 0 if view == View.PLAY else -1 # under every Menu screen's ground
 	if view == View.MENU:
 		_show_character()
 		_show_slots()
@@ -258,20 +249,9 @@ func _open_page(skill: Skill) -> void:
 	_page.show_skill(skill)
 
 
-# The Skill page's header strip runs across the top, reaching as far below Back as Back is from the
-# top. Its title follows Back, its hint ends at the margin; the page fills the space under it.
 func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
-	var gap := get_theme_constant(&"space_m", &"Sticker")
 	_content.position = inside.position
 	_content.size = inside.size
 	_pause.position = inside.position
 	_start_hint.position = inside.position
-	_back.position = inside.position
-	var back := _back.get_rect()
-	_strip.offset_bottom = back.end.y + back.position.y
-	_title.position = Vector2(back.end.x + gap, back.get_center().y - _title.size.y / 2.0)
-	# The hint's text sits at its right edge, so a shorter hint after a longer one still ends there.
-	_hint.position = Vector2(inside.end.x - _hint.size.x, back.get_center().y - _hint.size.y / 2.0)
-	_page.position = Vector2(inside.position.x, _strip.offset_bottom + gap)
-	_page.size = inside.end - _page.position # the whole space under the strip, whatever it holds

@@ -1,36 +1,140 @@
 [gd_scene format=3 uid="uid://bqnfn48rmy3l5"]
 
 [ext_resource type="Script" path="res://ui/skill_page_tile.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png" id="3_tick"]
 
 [node name="SkillPageTile" type="Button"]
-custom_minimum_size = Vector2(160, 72)
+custom_minimum_size = Vector2(0, 72)
 size_flags_horizontal = 3
-theme_type_variation = &"PageTile"
+theme_type_variation = &"MenuTile"
 script = ExtResource("1_script")
 
-[node name="Face" type="Control" parent="."]
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+face = &"tile"
+corner_radius = 12
+base = 7
+edged = false
 
-[node name="Name" type="Label" parent="Face"]
+[node name="Words" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = 4.0
+offset_top = 8.0
 offset_right = -12.0
-offset_bottom = -4.0
+offset_bottom = -11.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"TileLabel"
-horizontal_alignment = 1
-vertical_alignment = 1
+mouse_filter = 2
+theme_type_variation = &"PageGroup"
+alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Token" type="Control" parent="Words/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Sticker" parent="Words/Row/Token" instance=ExtResource("2_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"cut_edge"
+corner_radius = 5
+edged = false
+
+[node name="Tag" type="PanelContainer" parent="Words/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Words/Row/Tag" instance=ExtResource("2_sticker")]
+layout_mode = 2
+face = &"ink"
+corner_radius = 8
+edged = false
+
+[node name="Margin" type="MarginContainer" parent="Words/Row/Tag"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PillMargin"
+
+[node name="TagName" type="Label" parent="Words/Row/Tag/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PillTag"
+text = "SOCKET 1"
+
+[node name="Title" type="Label" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"PageTileTitle"
 autowrap_mode = 3
 text_overrun_behavior = 3
-max_lines_visible = 2
+
+[node name="Tick" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 18.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Sticker" parent="Tick" instance=ExtResource("2_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"cut_edge"
+corner_radius = 15
+edged = false
+
+[node name="Icon" type="TextureRect" parent="Tick"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_top = 7.0
+offset_right = -7.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_tick")
+expand_mode = 1
+stretch_mode = 5

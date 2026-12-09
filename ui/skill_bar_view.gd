@@ -54,7 +54,7 @@ func _ready() -> void:
 		var cell := _cell(i)
 		# Hidden focus after a tap stays hidden on the tile it moves to; after A it shows.
 		cell.pressed.connect(func() -> void: _choose_slot(i, not cell.has_focus(true)))
-		(cell.get_node("Tag/Margin/Name") as Label).text = _slot_name(i).trim_suffix(" slot").to_upper()
+		(cell.get_node("Tag/Margin/Name") as Label).text = slot_tag(i)
 		(cell.get_node("Tag/Sticker") as Sticker).tilt = TAG_TILT if i % 2 else -TAG_TILT
 		var button := cell.get_node("Slot") as SkillSlotButton
 		var at := Vector2(cell.size.x / 2.0, SLOT_Y)
@@ -68,10 +68,16 @@ func _ready() -> void:
 	_layout()
 
 
-# A slot's name: "Main slot", or Slot 2 to Slot 5 in fan order from the lowest up, as the Console's
-# `bar` command numbers them. Its tag on the tray is the short form in capitals, "MAIN" (Q32).
-static func _slot_name(of: int) -> String:
+## A slot's name: "Main slot", or Slot 2 to Slot 5 in fan order from the lowest up, as the Console's
+## `bar` command numbers them.
+static func slot_name(of: int) -> String:
 	return "Main slot" if of == 0 else "Slot %d" % (of + 1)
+
+
+## A slot's tag on the tray and the Skill page's slot chip: its name's short form in capitals,
+## "MAIN", "SLOT 2" (Q32).
+static func slot_tag(of: int) -> String:
+	return slot_name(of).trim_suffix(" slot").to_upper()
 
 
 ## Opens on the main slot (Q31), with a tile for each Skill the player has now. With `hidden`
@@ -148,7 +154,7 @@ func _refresh() -> void:
 		(cell.get_node("Pointer") as Control).visible = chosen
 		(cell.get_node("Tag/Sticker") as Sticker).face = &"cut_edge" if chosen else &"ink"
 		(cell.get_node("Tag/Margin/Name") as Label).theme_type_variation = &"PillTagInk" if chosen else &"PillTag"
-	_drawer_title.text = _slot_name(chosen_slot)
+	_drawer_title.text = slot_name(chosen_slot)
 	var current := player.skill_bar.skill_in(chosen_slot)
 	for tile: SkillTile in _tiles.get_children():
 		tile.show_skill(tile.skill, tile.skill == current)

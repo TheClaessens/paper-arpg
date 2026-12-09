@@ -292,7 +292,6 @@ func test_the_menu_hides_the_game_behind_an_opaque_ground() -> void:
 	menu.open()
 	assert_true((menu.get_node("%Menu/Ground") as Control).is_visible_in_tree())
 	assert_eq(ThemeDB.get_project_theme().get_color(&"ground", &"Sticker").a, 1.0, "opaque (Q11)")
-	assert_false((menu.get_node("%Dim") as Control).visible, "no scrim behind it")
 
 
 func test_resume_carries_kenneys_play_icon() -> void:
