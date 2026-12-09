@@ -81,8 +81,15 @@ theme_type_variation = &"HudHintRow"
 [node name="Badge" parent="MapHint" instance=ExtResource("5_badge")]
 layout_mode = 2
 action = &"toggle_map"
+custom_minimum_size = Vector2(0, 0)
+theme_type_variation = &"KeyChip"
 
 [node name="Word" type="Label" parent="MapHint"]
 layout_mode = 2
 theme_type_variation = &"HudHintWord"
 text = "Map"
+
+[node name="Name" parent="MapHint/Badge" index="0"]
+theme_type_variation = &"KeyChipLabel"
+
+[editable path="MapHint/Badge"]

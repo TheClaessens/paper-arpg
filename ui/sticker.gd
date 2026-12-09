@@ -39,7 +39,7 @@ extends Control
 	set(value):
 		tilt = value
 		queue_redraw()
-## Degrees the upright sides lean, the top to the right: 12 on the HUD's Health and Experience bars.
+## Degrees the upright sides lean, the top to the right: 12 on the HUD's Health and Experience plates.
 @export var slant := 0.0:
 	set(value):
 		slant = value
@@ -84,7 +84,7 @@ func _draw() -> void:
 
 
 ## Where the Sticker is drawn in its own rect: tilted and slanted about its centre. A piece drawn
-## on it from elsewhere (the Health bar's fill) uses the same.
+## on it from elsewhere (the HUD's Health fill) uses the same.
 func drawn_at() -> Transform2D:
 	var centre := size / 2.0
 	return Transform2D(deg_to_rad(tilt), Vector2.ONE, deg_to_rad(slant), centre) * Transform2D(0.0, -centre)

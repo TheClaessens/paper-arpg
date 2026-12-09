@@ -108,6 +108,8 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 action = &"pause"
+custom_minimum_size = Vector2(0, 0)
+theme_type_variation = &"KeyChip"
 
 [node name="Word" type="Label" parent="StartHint"]
 layout_mode = 2
@@ -196,3 +198,8 @@ text = "Skill page"
 [node name="SkillPage" parent="." instance=ExtResource("4_skill_page")]
 unique_name_in_owner = true
 layout_mode = 0
+
+[node name="Name" parent="StartHint/Badge" index="0"]
+theme_type_variation = &"KeyChipLabel"
+
+[editable path="StartHint/Badge"]

@@ -128,7 +128,7 @@ func test_on_touch_the_minimap_box_sits_on_the_top_margin_and_runs_under_the_map
 	assert_eq(button.position.y, inside.position.y)
 
 
-func test_on_a_controller_the_minimap_moves_into_the_corner_with_the_hint_under_its_right_end() -> void:
+func test_on_a_controller_the_minimap_moves_into_the_corner_with_the_hint_on_its_lower_right() -> void:
 	_enter_dungeon(7)
 	hud.show_device(InputDevice.Device.CONTROLLER)
 	var view: Control = hud.get_node("Minimap")
@@ -157,7 +157,7 @@ func test_the_map_button_shows_on_touch_and_the_back_map_hint_on_a_controller() 
 	assert_false(hint.is_visible_in_tree())
 
 
-func test_the_controllers_back_button_toggles_the_map() -> void:
+func test_toggle_map_is_on_the_controllers_back_button_and_l3_is_free() -> void:
 	var back := InputEventJoypadButton.new()
 	back.button_index = JOY_BUTTON_BACK
 	back.pressed = true

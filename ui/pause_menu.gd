@@ -1,16 +1,16 @@
 class_name PauseMenu
 extends Control
 ## Pausing, and changing the Skill bar (see GLOSSARY.md). The Pause button (top left, inside the
-## safe-area margin), Esc or Start pauses the game and shows the pause menu. While a controller is
-## the device in use, a "START Pause" hint stands in the Pause button's place. Its "Skill bar" item opens
-## the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile there puts
-## that Skill in the slot, or empties it. The drawer's "Skill page" item, or Y, opens the Skill
-## page (see SkillPage) on the slot's Skill, or on the player's first Skill from an empty slot. In
-## the view and on the page, Back stands at the top left. Back, Esc, Start and the controller's B
-## step out one level: the
-## page's list of Supports, the page, the drawer, then the view, then the menu. Under its
-## buttons the menu shows the Level's Seed, which the game scene hands it (see show_seed()), and the
-## player's Character level, Experience and points, read each time it opens.
+## safe-area margin), Esc or Start pauses the game and shows the pause menu; while a controller is
+## the device in use, a "START Pause" hint stands in the Pause button's place. The menu's "Skill
+## bar" item opens the Skill bar view: choosing a slot opens the Skill drawer, and choosing a tile
+## there puts that Skill in the slot, or empties it. The drawer's "Skill page" item, or Y, opens the
+## Skill page (see SkillPage) on the slot's Skill, or on the player's first Skill from an empty
+## slot. In the view and on the page, Back stands at the top left. Back, Esc, Start and the
+## controller's B step out one level: the page's list of Supports, the page, the drawer, then the
+## view, then the menu. Under its buttons the menu shows the Level's Seed, which the game scene
+## hands it (see show_seed()), and the player's Character level, Experience and points, read each
+## time it opens.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
