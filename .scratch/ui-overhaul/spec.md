@@ -1,6 +1,6 @@
 # UI overhaul: bold arcade, pencil-drawn
 
-Status: **needs-info**. The look is locked. The developer settled step 01's questions on 2026-12-09 (Q21, Q23, Q39, Q40, Q42, Q43, Q45); the rest wait on the developer, each with a proposed default. The same day seven frames were redrawn in place to match this spec's defaults; the screen sections below follow the redrawn frames.
+Status: **needs-info**. The look is locked. The Skill page was rebuilt from the developer's frame `frame:5yyi7oxwfb` on 2026-12-09; its open edge cases are Q53 to Q59, in its section. The developer settled step 01's questions on 2026-12-09 (Q21, Q23, Q39, Q40, Q42, Q43, Q45); the rest wait on the developer, each with a proposed default. The same day seven frames were redrawn in place to match this spec's defaults; the screen sections below follow the redrawn frames.
 
 Every screen of the game gets one new look, made for touch and for a controller: chunky arcade **Stickers** drawn in pencil, on the muted pixel-art world. The UI is bold, but the game stays the loudest thing on screen. The developer locked the look on 2026-12-09 on the Paraframe board "Paper ARPG UI, bold arcade pencil" (id `01m9cqqp10q9ay7qcp166kgvz0`). These are the reference frames:
 
@@ -11,7 +11,7 @@ Every screen of the game gets one new look, made for touch and for a controller:
 | HUD on a controller | `frame:7v60m07r1k` |
 | Pause menu | `frame:rftxr29nd4` |
 | Skill bar view and Skill drawer | `frame:n5tad14p66` |
-| Skill page | `frame:95bxzz4bxp` |
+| Skill page | `frame:5yyi7oxwfb` (was `frame:95bxzz4bxp`) |
 | Map | `frame:9k782fntop` |
 
 This spec is written so a build session can start without the board. Every value below comes from those frames' CSS. The frames are 1440 × 900 with the game screen inside at 1152 × 648, so one frame pixel is one viewport unit at the base viewport. On a wider screen (the iPhone's 1408 × 648) the pieces keep to their corners, inside `SafeArea.within_margin()`.
@@ -210,35 +210,70 @@ The same HUD, with three changes while a controller is in use (rule 10):
 
 **What changes from today's `ui/`:** today the view is the HUD's own Skill bar (`SkillBarHud.set_editing()`) over the dimmed game, with a left-hand drawer of hexagon tiles that opens on choosing a slot and closes on picking. That goes. The view becomes a scene of its own with its own row of slots, so `SkillBarHud` loses `set_editing()`, `ring()`, `focus_slot()` and `slot_chosen`, and `SkillSlotButton` loses its editing `Button`. The Skill tile becomes a rectangle with a disc, no longer a hexagon, and the check badge becomes the white face and "IN SLOT". The drawer's "Skill page" item becomes the page button.
 
-### Skill page (`frame:95bxzz4bxp`)
+### Skill page (`frame:5yyi7oxwfb`, picker closed `frame:956yp2mpl4`)
 
-Redrawn on 2026-12-09 with the page's real content. It is a full-screen menu screen for one Skill, opened from the Skill bar view's page button. There is no list of Skills and no Previous or Next, by the developer's note on the board.
+Rebuilt on 2026-12-09 from the developer's own frame, "Skill page, wordless tree, Socket picker open" on the board, with the five changes of its design review in: the picker clears the tree, with 72-unit tiles; pierce and range have glyphs of their own; the Skill level stepper sits below the Skill's disc; the stat line is centred under it; a Support in another Socket of this Skill carries a "SOCKET 1" pill. It replaces the page of step 08 (`frame:95bxzz4bxp`: three columns of text tiles), which the developer found dense. Its sibling `frame:956yp2mpl4` is older (the stepper still on the disc) and is read only for the picker-closed state. The frame is drawn at 1152 × 648, so its numbers are viewport units. Its content is a stand-in (a second Fork at Skill level 3, its glyphs, "Wide swings"): the page shows the game's real Skills, Forks, Branches and Supports.
 
-**What is on it** (the frame shows Fireball inside a Dungeon, with the lock on the read-out line, Socket 2 chosen and focus in the Collection; Q52):
+The page is still a Menu screen for one Skill, opened from the Skill bar view's page button, with no list of Skills and no Previous or Next. Every rule of `.scratch/skill-system/spec.md` and of step 08 holds: raising and lowering the Skill level, choosing a Branch and emptying its Fork, filling and emptying a Socket, which Supports fit, copies on other Skills, the Dungeon lock and its refusal line, and Points. What changes is how they are drawn and reached.
 
-- **Header.** Back, then the Skill's title in capitals ("FIREBALL", Bowlby One 68, tilted −3°). Top right, the Purple **Points** pill: "POINTS" (Bowlby One 15, Ink) and the points left (Bowlby One 34, white, Ink outline), 60 tall, tilted 3°.
-- **Left: the Skill panel**, 272 × 388 at (24, 120), a Well plate tilted −0.4°:
-  - The Skill's colour disc (97 across) beside its title (Lilita One 32, Ink outline) and a white chip with the slot it sits in ("SLOT 3", Bowlby One 12).
-  - The **Skill level**: a 72-unit Indigo **−** button and **+** button either side of "Skill level" (Fredoka Medium 16, Text muted) over the number (Lilita One 44). A button that can't be pressed is faded to 40% (the frame fades **+** with no points left).
-  - Two stat boxes, 72 tall on a darker plate (`#15121F`): "Cooldown" "4 s" and "Damage" "30", read from the Skill's own numbers.
-- **Middle: Sockets and Forks**, 368 wide at (320, 120). Each group has a heading (Lilita One 24) with a caption on the right (Fredoka Medium 16, Text muted), and its tiles two to a row, 16 apart:
-  - **Sockets**: one tile per Socket, 92 tall: a 20-unit token, a "SOCKET 1" tag pill, then the Support in it (Fredoka SemiBold 16) or "Empty" (Text muted) with a dashed token.
-  - **Fork 1**, captioned "Choose one Branch": a tile per Branch, 72 tall, its name in Fredoka SemiBold 18.
-  - **Fork 2**, captioned "Closed until Skill level 3": its Branches faded to 40%.
-  - **Chosen** (the Socket whose list is open, the Branch chosen in its Fork): a Tile-coloured face with a white Cut edge and a white 30-unit tick badge at the top right (Q48).
-- **Right: the Collection for the chosen Socket**, 416 wide at (712, 120): a heading with the Socket's name ("Socket 2") and the caption "Collection", then tiles two to a row, 104 tall, 16 apart, scrolling with a 10-unit scroll bar at the right. Each tile: a token and a tag pill (Q49), then the Support's title. In order: the "Empty" tile (a dashed token, the tag "NOTHING"), the Supports that fit (tag "FITS"), then those that don't, faded to 40%, each tagged with why ("NOT MELEE", "NOT MOVEMENT", "ON ATTACK").
-- **Bottom: the read-out line**, 1104 × 44 at (24, 524), a Well plate: on the left the focused tile read out in full with its token ("Fireball burns the Enemy for 3 seconds" and "Fits Socket 2" in Text muted); on the right the one line for a refusal or the Dungeon lock, with a lock icon ("Changes wait until you leave the Dungeon", `#E4E0FA`).
+**What is on it** (the frame shows Fireball at Skill level 2 with Socket 2's picker open and focus on a Support):
+
+- **Header**, as before: Back, the Skill's title in capitals (Bowlby One 68, tilted −3°), and the Purple Points pill at the top right.
+- **The Skill's disc**, its Skill slot drawn Ready (`SkillSlotButton`), 192 across, its centre at (140, 340). It is the root of the line and takes no input.
+- **The Skill level stepper**, a row below the disc: a 72-unit Indigo **−** button at (24, 460), the Purple Skill level plate between them (84 × 70, "LEVEL" in Bowlby One 12, Ink, over the number in Lilita One 38, white with an Ink outline, tilted −3°), and a 72-unit **+** button at (184, 460). A button that can't be pressed is faded to 40% (Q52).
+- **The stat line**, centred under the disc at y 548: "4 s Cooldown · 20 Damage" (Fredoka SemiBold 22, white), read from the Skill's own numbers.
+- **The line**, from the disc's centre to the right: a 15-unit Ink line with a 6-unit colour line on it. It carries, from left to right:
+  - **Skill level ticks**, a white 14 × 38 tick with a 3-unit Ink line across the line, its number above it (Lilita One 26, white, Ink outline): "1" at 264, then one tick for each Skill level a Fork opens at, at the Fork's start. A tick for a Skill level the Skill hasn't reached is Text faint, its number too.
+  - **The Sockets**, between tick 1 and the next: one rounded square each, 76 across, 98 apart, tilted a few degrees. A filled Socket is a Sticker in the Skill colour with the Support's icon in white. An empty Socket is a dark Well square with a dashed Text muted outline and no icon.
+  - **The Forks**, each from its tick: the line fans into one curve per Branch, to the Branch's node, and the curves meet again at the next tick (or, after the last Fork, at a small ring at the end). Branch nodes are 100-unit discs, three to a Fork at rows 164, 340 and 516; a Fork of two puts them at 164 and 516.
+    - **An untaken Branch** of an open Fork: a Tile-coloured disc with its icon in Text muted.
+    - **The taken Branch**: a disc in the Skill colour, its icon white, a white Cut edge and the white 30-unit tick badge at its top right (Q48).
+    - **A closed Fork**: its curves and the line to it dashed in Text faint, with no Ink; its nodes a dark Well disc with a dashed Text faint outline and the icon in Text faint; under its tick a Purple pill with what opening it costs, "1 POINT" or "2 POINTS" (Bowlby One 13, Ink).
+  - **The colour of the line**: the Skill colour from the disc through every Skill level reached, and on into the curve of each taken Branch, up to its node. Everything else that is open is Text faint; what is closed is dashed.
+- **The read-out line** (picker closed only), a Well plate 44 tall at the bottom, from the stepper's right edge to the Controller hints (to the right margin by touch): the focused piece read out in full on the left (its title, then what state it is in in Text muted), and on the right the one line for a refusal or what a change took out, and the Dungeon lock with its lock icon (Q52).
+- **The Socket picker** (open only), hung below the Socket being filled, its pointer at the Socket's centre, its left edge never left of the stepper's right edge, its bottom on the safe-area margin. A Well plate with the Ink line and white Cut edge, a "SOCKET 2" pill at its top right (white, Ink, tilted 3°):
+  - **Its caption**, the one text in it: the focused tile's Support title (Fredoka SemiBold, wrapping to two lines) over its state in Text muted ("Fits", "In Socket 1", "Not Projectile", "On Teleport"). After a refused change the state line says why instead (inside a Dungeon, the lock), until focus moves.
+  - **Its tiles**, one per Support, 76 square, 12 apart, two rows, four to seven to a row by how many there are, and it scrolls past fourteen: an Indigo Sticker, slightly tilted, with the Support's icon in white, and no words. In order: the Supports in this Skill's other Sockets, then the collection's Supports that fit, then those that don't, then copies on other Skills. A Support that doesn't fit, and a copy on another Skill, is faded to 40%. The Support already in this Socket, or in another of its Sockets, sits sunk in a dark Skill-colour base with a small Skill-colour face and a "SOCKET 1" pill under it.
+  - **The scrim**: while the picker is open, the tree behind it is dimmed, all but the Socket being filled, which previews the focused tile's icon at 75%.
 - **Controller hints:** A "Select", B "Back".
 
-**States:** outside a Dungeon (changes allowed) or inside (look only, the lock on the read-out line); no Socket chosen, or one chosen with its Collection open (Q50); points left or none; each Fork open or closed; what has focus.
+**States:**
 
-**Touch:** tap − or + to change the Skill level, a Branch to choose it, a Socket to open its Collection, a Collection tile to put that Support in the Socket (or empty it). Back steps out: the Collection first, then the page, back to the Skill bar view.
+| State | How it shows |
+|---|---|
+| Picker closed | The tree, the read-out line; focus on a Socket, a Branch, − or +. |
+| Picker open | The scrim, the picker under its Socket, the read-out line hidden; focus only in the picker. |
+| A closed Fork | Dashed, with its cost pill; its Branches take focus and read "Closed until Skill level 2", and a tap changes nothing. |
+| An untaken / the taken Branch | Tile disc, muted icon / Skill-colour disc, white icon, Cut edge and tick. |
+| A filled / an empty Socket | Skill-colour square with the Support's icon / dashed Well square. |
+| A Support that doesn't fit, or sits on another Skill | Faded to 40% in the picker, still focusable; its caption says why. A tap is refused. |
+| A Support in a Socket of this Skill | Sunk, with the "SOCKET n" pill; choosing it moves it here, or empties this Socket if it is the one here (Q53). |
+| Inside a Dungeon | Nothing is faded for it; the lock shows on the read-out line, and a refused change in the picker says the lock in its caption (Q52). |
+| No points | + faded, and a press says "No points left…" on the read-out line. The cost pill still says what a closed Fork costs. |
 
-**Controller:** the D-pad moves between tiles and buttons, A chooses, B steps out as Back does.
+**Focus and the stick.** Focus moves by where pieces are, as Godot finds neighbours: left and right along the line (− and + and the Sockets, the Sockets and the middle row of a Fork), up and down between a Fork's rows and between the line and the stepper. The page opens with focus on its first Socket. While the picker is open only its tiles take focus; it opens on the tile of the Support in this Socket, else the first that fits, else the first. Focus shows only after a controller or key press (rule 7).
 
-**What changes from today's `ui/`:** the rules, the readings and the refusals stay today's (`.scratch/skill-page-look/spec.md`, "The layout"): the page keeps its three columns and its bottom line, in the new look, under its own header instead of the pause menu's strip. The list of Skills and Previous and Next (LB and RB) go. The Skill's name, the Skill level line and the Character level line become the panel and the Points pill (Q51). The amber chosen border becomes the white edge and tick (Q48). `clean.tres` goes, and the page uses the project Theme.
+**What a tap or A does:** − and + change the Skill level; a Branch is taken, or untaken when it is the taken one; a Socket opens its picker, or closes it when it is open; a picker tile puts its Support in the Socket and closes the picker, focus back on the Socket; a tap on the scrim closes the picker. B, Back and Esc close the picker first, then the page.
 
-**Stand-ins on the frame, never to ship as drawn:** the Branch names ("Bigger burst", "Two smaller balls", "Longer burn", "Faster flight"), four Support titles ("Projectiles fly 20% faster", "Attack hits Enemies around you", "Teleport leaves fire behind", and "Fireball burns the Enemy for 3 seconds" where the game has no such Support), the Collection tags ("NOTHING", "FITS", "NOT MELEE", "NOT MOVEMENT", "ON ATTACK"), and the white edge with a tick for "chosen". The page shows the game's real Branches and Supports; the tags and the chosen mark are Q48 and Q49.
+**One to three Sockets, one or two Forks.** The pieces are placed along the line in that order, 98 apart for Sockets, and each Fork spreads its curves 140 either side of its nodes, less when the line would run past the right margin, so three Sockets and two Forks still fit in 1104.
+
+**Icons.** Every Support and every Branch carries its own icon, a `Texture2D` on its resource (`Modifier.icon`, `Branch.icon`), from the Kenney Mobile Controls pack the Skills' icons come from. No icon is drawn for the game. A Support or Branch without one shows an empty face.
+
+**Following the app over the frame:** the frame's open-but-unlit line and nodes are `#6D66A8` and `#343058`, colours the app doesn't have: they are Text faint and Tile. Its faded + is a dim solid Sticker: here, as every faded piece, the + at 40%. Its stat line reads "4 s cooldown · 20 damage": the glossary's words keep their capitals. Its glyphs are its own: here the Kenney icons. Its Support tiles' hatching and tilts come from the Sticker as everywhere else.
+
+**What changes from step 08's page:** the three columns, the Socket and Branch tiles (`ui/skill_page_tile.*`), the Collection column with its Empty tile, the slot chip and the two stat boxes go. The Collection column with no Socket chosen (Q50) goes with it: the picker shows only for a Socket. Q47's white tokens give way to the frame's Skill-colour Sockets and Indigo tiles.
+
+**Open edge cases, each with the default built (awaiting the developer's confirmation):**
+
+| # | Question | Default built |
+|---|---|---|
+| Q53 | The frame has no Empty tile. How is a Socket emptied? | Choosing the Support that sits in it again takes it out, as choosing the taken Branch empties its Fork. |
+| Q54 | Where do the read-out line, a refusal and the lock show? The frame shows none with the picker open; its sibling floats a caption by the focused node. | Picker closed: a read-out line at the bottom, as step 08's. Picker open: the picker's caption, whose state line says a refusal until focus moves. |
+| Q55 | Forks whose Skill levels skip one (a Fork at 2 and one at 4). | One tick per Fork's Skill level only; the cost pill says how many points open it ("2 POINTS"). |
+| Q56 | Two Forks open at the same Skill level, or one at Skill level 1. | They follow each other on the line; a Fork at Skill level 1 has no tick of its own and fans after the Sockets. |
+| Q57 | More Supports than two rows of seven. | The picker scrolls; focus follows. |
+| Q58 | Order of the picker's tiles. | This Skill's own, those that fit, those that don't, copies elsewhere: the frame's order. Step 08 listed the collection in the order it was picked up. |
+| Q59 | The slot chip ("SLOT 2") was on step 08's panel; the frame has none. | Left out. |
 
 ### Map and Minimap (`frame:9k782fntop`, and the HUD frames)
 
