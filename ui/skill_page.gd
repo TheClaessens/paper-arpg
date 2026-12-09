@@ -125,6 +125,13 @@ func _ready() -> void:
 	_lock.text = Player.LOCKED
 	_lock_icon.self_modulate = get_theme_color(&"text", &"Sticker")
 	_disc.place(DISC_AT, DISC)
+	# The stat line centred under the disc within its column, and the read-out line right of it.
+	_stats.offset_left = 2.0 * DISC_AT.x - COLUMN_END
+	_stats.offset_right = COLUMN_END
+	_readout.offset_left = COLUMN_END + PICKER_CLEAR
+	_caption.offset_left = PICKER_PAD
+	_caption.offset_top = PICKER_PAD
+	_caption.offset_right = -PICKER_PAD
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -280,8 +287,9 @@ func _add_cost(x: float, points: int) -> void:
 	pill.position = Vector2(x - pill.get_combined_minimum_size().x / 2.0, LINE_Y + TICK.y / 2.0 + 8.0)
 
 
-## The Socket picker for the open Socket: its tiles, its place under the Socket, and focus on the
-## tile of the Support in it, else the first from the collection that fits, else the first.
+## The Socket picker for the open Socket: its tiles, its size and place right of the disc's column,
+## its pointer at the Socket, and focus on the tile of the Support in it, else the first from the
+## collection that fits, else the first.
 func _build_picker() -> void:
 	_clear(_grid)
 	var open := _socket != NO_SOCKET
@@ -332,7 +340,8 @@ func _build_picker() -> void:
 	_picker.size = Vector2(width, PICKER_PAD * 2.0 + caption + CAPTION_GAP + tall)
 	_picker.position = Vector2(COLUMN_END + PICKER_CLEAR, _content.size.y - _picker.size.y)
 	var under := _sockets[_socket].position.x + _sockets[_socket].size.x / 2.0
-	_pointer.position.x = under - _picker.position.x - _pointer.size.x / 2.0
+	_pointer.position.x = clampf(under - _picker.position.x - _pointer.size.x / 2.0, PICKER_PAD, \
+			_picker.size.x - PICKER_PAD - _pointer.size.x) # on the plate, wherever the Socket is
 	_grid.position = Vector2(PICKER_PAD, PICKER_PAD + caption + CAPTION_GAP)
 	_focus_tile(tiles)
 

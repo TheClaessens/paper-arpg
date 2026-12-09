@@ -300,7 +300,7 @@ func test_the_socket_being_filled_previews_the_focused_tiles_icon() -> void:
 	assert_eq([icon.texture, icon.modulate.a], [SPELL_RANGE.icon, 0.75], "another Support, at three quarters")
 
 
-func test_more_supports_than_two_rows_of_seven_grow_a_third_row_upward() -> void:
+func test_more_supports_than_two_rows_of_five_grow_a_third_row_upward() -> void:
 	for index in 15:
 		var support := Modifier.new()
 		support.title = "Support %d" % index
@@ -641,29 +641,33 @@ func test_the_picker_clears_the_disc_the_stepper_the_stat_line_and_the_branches_
 
 
 func test_the_picker_caption_reads_every_title_in_full_and_never_moves() -> void:
-	player.supports.append_array(Player.PROOF_MODIFIERS.values())
 	player.can_customise = false # so a refusal can be said under the longest title
 	_open_page(0)
-	_show("Fireball")
-	_reading("Socket 1: empty").pressed.emit()
-	await get_tree().process_frame
 	var title := page.get_node("%PickerTitle") as Label
 	var state := page.get_node("%PickerState") as Label
-	var grid := (page.get_node("%Grid") as Control).get_global_rect()
-	for tile: SkillPageButton in page.get_node("%Grid").get_children():
-		tile.grab_focus()
-		tile.pressed.emit() # refused inside a Dungeon: the caption says the lock under the title
+	for count: int in [9, 8]: # five columns, then four, where titles wrap most
+		player.supports.assign(Player.PROOF_MODIFIERS.values().slice(0, count))
+		_show("Fireball")
+		_reading("Socket 1: empty").pressed.emit()
 		await get_tree().process_frame
-		assert_eq(title.text, tile.title)
-		assert_eq(title.text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING, "never cut off")
-		assert_eq(state.text, Player.LOCKED)
-		for label: Label in [title, state]:
-			var lines := label.get_line_count() * label.get_line_height()
-			assert_lte(label.get_global_rect().position.y + lines, grid.position.y, "%s: read in full above the tiles" % tile.title)
-		assert_eq((page.get_node("%Grid") as Control).get_global_rect(), grid, "the tiles don't move")
+		var grid := (page.get_node("%Grid") as Control).get_global_rect()
+		var lines := 1
+		for tile: SkillPageButton in page.get_node("%Grid").get_children():
+			tile.grab_focus()
+			tile.pressed.emit() # refused inside a Dungeon: the caption says the lock under the title
+			await get_tree().process_frame
+			assert_eq(title.text, tile.title)
+			assert_eq(state.text, Player.LOCKED)
+			lines = maxi(lines, title.get_line_count())
+			for label: Label in [title, state]:
+				var bottom := label.get_global_rect().position.y + label.get_line_count() * label.get_line_height()
+				assert_lte(bottom, grid.position.y, "%s: read in full above the tiles" % tile.title)
+			assert_eq((page.get_node("%Grid") as Control).get_global_rect(), grid, "the tiles don't move")
+		assert_gt(lines, 1, "%d Supports: the longest title wraps rather than being cut off" % count)
+		page.back()
 
 
-func test_a_sunk_tiles_socket_pill_shows_whole_in_every_focus_state() -> void:
+func test_a_sunk_tiles_socket_pill_stays_inside_the_picker_drawn_over_its_neighbours() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	player.supports.append_array(Player.PROOF_MODIFIERS.values())
 	player.socket_support(fireball, 0, PIERCE)
@@ -678,7 +682,8 @@ func test_a_sunk_tiles_socket_pill_shows_whole_in_every_focus_state() -> void:
 		tile.grab_focus()
 		await get_tree().process_frame
 		assert_true(picker.encloses(pill.get_global_rect()), "inside the picker")
-		assert_gt(pill.z_index, tile.z_index if tile != sunk else -1, "over %s's focus ring" % tile.title)
+		if tile != sunk: # a focus ring is drawn by its tile, so the pill must draw above every other tile
+			assert_gt(pill.z_index + sunk.z_index, tile.z_index, "over %s's focus ring" % tile.title)
 
 
 func test_the_stat_line_and_the_read_out_line_never_touch() -> void:
@@ -692,4 +697,4 @@ func test_the_stat_line_and_the_read_out_line_never_touch() -> void:
 			menu.show_device(device)
 			await get_tree().process_frame
 			assert_lte(stats.get_minimum_size().x, stats.size.x, "%s: the stat line fits its place" % skill.title)
-			assert_false(stats.get_global_rect().intersects(readout.get_global_rect()), "%s: apart" % skill.title)
+			assert_false(stats.get_global_rect().grow(8.0).intersects(readout.get_global_rect()), "%s: 8 apart at least" % skill.title)
