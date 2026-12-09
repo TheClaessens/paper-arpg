@@ -3,7 +3,8 @@ extends Node
 ## The device in use (see GLOSSARY.md): a controller or touch, from the last input that says
 ## which. A controller button, or a stick or trigger pushed past half way, means a controller; a
 ## touch or a mouse click means touch, so keyboard and mouse play counts as touch. A key press
-## changes nothing. Screens that show Button badges or Controller hints follow `changed`.
+## and a mouse wheel tick change nothing. Screens that show Button badges or Controller hints
+## follow `changed`.
 
 enum Device { TOUCH, CONTROLLER }
 
@@ -21,7 +22,8 @@ func _input(event: InputEvent) -> void:
 	if (event is InputEventJoypadButton and event.is_pressed()) \
 			or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_PUSH):
 		_use(Device.CONTROLLER)
-	elif (event is InputEventScreenTouch or event is InputEventMouseButton) and event.is_pressed():
+	elif (event is InputEventScreenTouch or (event is InputEventMouseButton
+			and (event as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE)) and event.is_pressed():
 		_use(Device.TOUCH)
 
 

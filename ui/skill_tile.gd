@@ -88,7 +88,7 @@ func _draw() -> void:
 		draw_texture_rect(CHECK_ICON, Rect2(at - Vector2.ONE * BADGE_RADIUS * 0.7, Vector2.ONE * BADGE_RADIUS * 1.4), false)
 	if has_focus(true):
 		# Every focus outline's look, from the Theme's focus style: its rings, bottom first, each
-		# as a hexagon. Under Paper: the tile's own focus is empty.
+		# as a hexagon. Under Sticker: the tile's own focus is empty.
 		var focus := get_theme_stylebox(&"focus", &"Sticker") as StyleBoxLayers
 		for layer in focus.layers:
 			var ring := layer as StyleBoxFlat

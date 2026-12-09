@@ -1,6 +1,6 @@
 extends GutTest
 ## The device in use: a controller button or a stick past half way means a controller; a touch
-## or a click means touch; a key press and a small stick drift change nothing.
+## or a click means touch; a key press, a wheel tick and a small stick drift change nothing.
 
 var _device: InputDevice
 
@@ -79,6 +79,15 @@ func test_a_key_press_changes_nothing() -> void:
 	key.keycode = KEY_ESCAPE
 	key.pressed = true
 	_push(key)
+	assert_eq(_device.device, InputDevice.Device.CONTROLLER)
+
+
+func test_a_mouse_wheel_tick_changes_nothing() -> void:
+	_push(_button())
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	_push(wheel)
 	assert_eq(_device.device, InputDevice.Device.CONTROLLER)
 
 

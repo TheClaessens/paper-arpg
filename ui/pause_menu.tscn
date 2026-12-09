@@ -47,8 +47,8 @@ theme_type_variation = &"HeaderStrip"
 [node name="Title" type="Label" parent="Strip" unique_id=185954739]
 unique_name_in_owner = true
 layout_mode = 0
+theme_type_variation = &"StripTitle"
 text = "Skill bar"
-label_settings = ExtResource("5_title")
 
 [node name="Hint" type="Label" parent="Strip" unique_id=2132737712]
 unique_name_in_owner = true
@@ -90,6 +90,7 @@ layout_mode = 2
 layout_mode = 2
 text = "Paused"
 label_settings = ExtResource("5_title")
+uppercase = true
 horizontal_alignment = 1
 
 [node name="SkillBarItem" type="Button" parent="Menu/Panel/Items" unique_id=1876089660]

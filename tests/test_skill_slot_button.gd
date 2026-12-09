@@ -138,7 +138,7 @@ func test_the_cooldown_counts_whole_seconds_rounded_up_and_none_under_one() -> v
 	assert_eq(_count(button), "", "0.9 s left: the pie alone")
 
 
-func test_an_empty_slot_is_a_dark_socket_at_full_opacity_with_a_plus_while_changed() -> void:
+func test_an_empty_slot_is_a_faint_socket_at_full_opacity_with_a_plus_while_changed() -> void:
 	var button := _button()
 	button.show_skill(null)
 	assert_eq((button.get_node("Face") as Control).modulate.a, 1.0, "not faded")

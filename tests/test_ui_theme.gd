@@ -10,12 +10,14 @@ func test_no_scene_under_ui_overrides_the_theme() -> void:
 			assert_false(text.contains("theme_override_"), "%s sets a theme_override_" % file)
 
 
-# Shared rule 7: from the piece out, 4 Ink, 6 Focus yellow, 4 Ink. The outer Ink ring is drawn
-# 14 wide under the yellow band, so no seam shows between them.
+# Shared rule 7: outwards from the piece's Ink line (4 outside its rect), 4 Ink, 6 Focus yellow,
+# 4 Ink. The outer Ink ring is drawn 14 wide under the yellow band, so no seam shows between them.
+# On a menu button or a slot it hugs the base too.
 func test_the_focus_outline_is_yellow_between_two_ink_lines() -> void:
 	var theme := ThemeDB.get_project_theme()
 	var ink := theme.get_color(&"ink", &"Sticker")
-	for type: StringName in [&"Sticker", &"Button", &"SkillSlotChoose"]:
+	var bases: Dictionary[StringName, float] = {&"Sticker": 0.0, &"SystemButton": 0.0, &"Button": 10.0, &"SkillSlotChoose": 7.0}
+	for type: StringName in bases:
 		var focus := theme.get_stylebox(&"focus", type) as StyleBoxLayers
 		assert_not_null(focus, "%s's focus is drawn in layers" % type)
 		if focus == null:
@@ -23,9 +25,10 @@ func test_the_focus_outline_is_yellow_between_two_ink_lines() -> void:
 		var outer := focus.layers[0] as StyleBoxFlat
 		var band := focus.layers[1] as StyleBoxFlat
 		assert_eq(outer.border_color, ink, "%s: the lines are Ink" % type)
-		assert_eq([outer.expand_margin_left, outer.border_width_left], [14.0, 14], "%s: Ink from 0 to 14 out" % type)
+		assert_eq([outer.expand_margin_left, outer.border_width_left], [18.0, 14], "%s: Ink from 4 to 18 out" % type)
 		assert_eq(band.border_color, theme.get_color(&"focus", &"Sticker"), "%s: the band is Focus yellow" % type)
-		assert_eq([band.expand_margin_left, band.border_width_left], [10.0, 6], "%s: yellow from 4 to 10 out" % type)
+		assert_eq([band.expand_margin_left, band.border_width_left], [14.0, 6], "%s: yellow from 8 to 14 out" % type)
+		assert_eq(outer.expand_margin_bottom - outer.expand_margin_left, bases[type], "%s: down past the base" % type)
 
 
 func test_the_fonts_are_bowlby_one_lilita_one_and_fredoka() -> void:

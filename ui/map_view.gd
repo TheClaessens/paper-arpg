@@ -3,7 +3,7 @@ extends Control
 ## One map of a Dungeon (see GLOSSARY.md), drawn from its layout around the player's Character,
 ## who is always at its centre. The Minimap is one; the Map overlay is another, with its own
 ## scale and the Explored cells instead of the cells within reach. On the Minimap the floor is one
-## joined Surface-dark piece, the walls are the Cut edge along the floor's sides that meet a wall
+## joined Well piece, the walls are the Cut edge along the floor's sides that meet a wall
 ## cell, each with the Ink base below, and the Character is an
 ## arrow along its Facing. All of it follows the camera, so up on the map is up on the screen.
 ## The floor and the walls are drawn by children behind this control, each a CanvasGroup (drawn

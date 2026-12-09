@@ -1,4 +1,4 @@
-[gd_resource type="Theme" format=3 uid="uid://cvc87g1syo4ca"]
+[gd_resource type="Theme" format=3 uid="uid://c46aj01u7p132"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/fredoka/Fredoka-Variable.ttf" id="1_2h2bo"]
 [ext_resource type="Script" path="res://ui/theme/style_box_layers.gd" id="2_nrcby"]
@@ -53,7 +53,7 @@ content_margin_bottom = 8.0
 script = ExtResource("2_nrcby")
 layers = Array[StyleBox]([SubResource("menu_disabled_cut_edge"), SubResource("menu_disabled_ink"), SubResource("menu_disabled_face")])
 
-[sub_resource type="StyleBoxFlat" id="focus_ink"]
+[sub_resource type="StyleBoxFlat" id="menu_focus_ink"]
 bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
 draw_center = false
 border_width_left = 14
@@ -61,6 +61,24 @@ border_width_top = 14
 border_width_right = 14
 border_width_bottom = 14
 border_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+corner_detail = 16
+expand_margin_left = 18.0
+expand_margin_top = 18.0
+expand_margin_right = 18.0
+expand_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxFlat" id="menu_focus_band"]
+bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+draw_center = false
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(1, 0.8117647, 0.14901961, 1)
 corner_radius_top_left = 36
 corner_radius_top_right = 36
 corner_radius_bottom_right = 36
@@ -69,27 +87,9 @@ corner_detail = 16
 expand_margin_left = 14.0
 expand_margin_top = 14.0
 expand_margin_right = 14.0
-expand_margin_bottom = 14.0
+expand_margin_bottom = 24.0
 
-[sub_resource type="StyleBoxFlat" id="focus_band"]
-bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
-draw_center = false
-border_width_left = 6
-border_width_top = 6
-border_width_right = 6
-border_width_bottom = 6
-border_color = Color(1, 0.8117647, 0.14901961, 1)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
-corner_detail = 16
-expand_margin_left = 10.0
-expand_margin_top = 10.0
-expand_margin_right = 10.0
-expand_margin_bottom = 10.0
-
-[sub_resource type="StyleBox" id="focus"]
+[sub_resource type="StyleBox" id="menu_focus"]
 resource_local_to_scene = false
 resource_name = ""
 content_margin_left = -1.0
@@ -97,7 +97,7 @@ content_margin_top = -1.0
 content_margin_right = -1.0
 content_margin_bottom = -1.0
 script = ExtResource("2_nrcby")
-layers = Array[StyleBox]([SubResource("focus_ink"), SubResource("focus_band")])
+layers = Array[StyleBox]([SubResource("menu_focus_ink"), SubResource("menu_focus_band")])
 
 [sub_resource type="StyleBoxFlat" id="menu_normal_cut_edge"]
 bg_color = Color(1, 1, 1, 1)
@@ -422,15 +422,15 @@ border_width_top = 14
 border_width_right = 14
 border_width_bottom = 14
 border_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
-corner_radius_top_left = 1013
-corner_radius_top_right = 1013
-corner_radius_bottom_right = 1013
-corner_radius_bottom_left = 1013
+corner_radius_top_left = 1017
+corner_radius_top_right = 1017
+corner_radius_bottom_right = 1017
+corner_radius_bottom_left = 1017
 corner_detail = 16
-expand_margin_left = 14.0
-expand_margin_top = 14.0
-expand_margin_right = 14.0
-expand_margin_bottom = 14.0
+expand_margin_left = 18.0
+expand_margin_top = 18.0
+expand_margin_right = 18.0
+expand_margin_bottom = 25.0
 
 [sub_resource type="StyleBoxFlat" id="slot_focus_band"]
 bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
@@ -440,15 +440,15 @@ border_width_top = 6
 border_width_right = 6
 border_width_bottom = 6
 border_color = Color(1, 0.8117647, 0.14901961, 1)
-corner_radius_top_left = 1009
-corner_radius_top_right = 1009
-corner_radius_bottom_right = 1009
-corner_radius_bottom_left = 1009
+corner_radius_top_left = 1013
+corner_radius_top_right = 1013
+corner_radius_bottom_right = 1013
+corner_radius_bottom_left = 1013
 corner_detail = 16
-expand_margin_left = 10.0
-expand_margin_top = 10.0
-expand_margin_right = 10.0
-expand_margin_bottom = 10.0
+expand_margin_left = 14.0
+expand_margin_top = 14.0
+expand_margin_right = 14.0
+expand_margin_bottom = 21.0
 
 [sub_resource type="StyleBox" id="slot_focus"]
 resource_local_to_scene = false
@@ -536,6 +536,52 @@ base_font = ExtResource("1_2h2bo")
 variation_opentype = {
 2003265652: 500
 }
+
+[sub_resource type="StyleBoxFlat" id="focus_ink"]
+bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+draw_center = false
+border_width_left = 14
+border_width_top = 14
+border_width_right = 14
+border_width_bottom = 14
+border_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+corner_detail = 16
+expand_margin_left = 18.0
+expand_margin_top = 18.0
+expand_margin_right = 18.0
+expand_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="focus_band"]
+bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+draw_center = false
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(1, 0.8117647, 0.14901961, 1)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+corner_detail = 16
+expand_margin_left = 14.0
+expand_margin_top = 14.0
+expand_margin_right = 14.0
+expand_margin_bottom = 14.0
+
+[sub_resource type="StyleBox" id="focus"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
+script = ExtResource("2_nrcby")
+layers = Array[StyleBox]([SubResource("focus_ink"), SubResource("focus_band")])
 
 [sub_resource type="StyleBoxFlat" id="system_normal_cut_edge"]
 bg_color = Color(1, 1, 1, 1)
@@ -695,7 +741,7 @@ Button/constants/outline_size = 6
 Button/font_sizes/font_size = 28
 Button/fonts/font = SubResource("semibold")
 Button/styles/disabled = SubResource("menu_disabled")
-Button/styles/focus = SubResource("focus")
+Button/styles/focus = SubResource("menu_focus")
 Button/styles/hover = SubResource("menu_normal")
 Button/styles/hover_pressed = SubResource("menu_pressed")
 Button/styles/normal = SubResource("menu_normal")
@@ -819,6 +865,12 @@ Sticker/styles/focus = SubResource("focus")
 StripHint/base_type = &"Label"
 StripHint/colors/font_color = Color(0.7254902, 0.7019608, 0.8784314, 1)
 StripHint/font_sizes/font_size = 22
+StripTitle/base_type = &"Label"
+StripTitle/colors/font_color = Color(1, 1, 1, 1)
+StripTitle/colors/font_outline_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+StripTitle/constants/outline_size = 12
+StripTitle/font_sizes/font_size = 56
+StripTitle/fonts/font = ExtResource("3_jvt1x")
 SystemButton/base_type = &"Button"
 SystemButton/colors/font_color = Color(1, 1, 1, 1)
 SystemButton/colors/font_focus_color = Color(1, 1, 1, 1)
@@ -835,6 +887,7 @@ SystemButton/constants/h_separation = 8
 SystemButton/constants/icon_max_width = 40
 SystemButton/constants/outline_size = 4
 SystemButton/font_sizes/font_size = 22
+SystemButton/styles/focus = SubResource("focus")
 SystemButton/styles/hover = SubResource("system_normal")
 SystemButton/styles/hover_pressed = SubResource("system_pressed")
 SystemButton/styles/normal = SubResource("system_normal")
