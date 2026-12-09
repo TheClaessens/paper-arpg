@@ -48,6 +48,11 @@ func direction(from: Vector3, target: Vector3) -> Vector3:
 	return to_walk
 
 
+## Whether it stood still at its last direction(): within reach, or with no target.
+func is_standing() -> bool:
+	return not _chasing
+
+
 ## Forgets its path, for a Character pushed off it: it searches a new one once it chases again.
 func lose_path() -> void:
 	_path_target = Vector3.INF

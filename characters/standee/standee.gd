@@ -3,7 +3,7 @@ extends Node3D
 ## A character drawn as a paper cut-out (see GLOSSARY.md). Owns everything visual about a
 ## character: the card and its Cut edge, animation, facing, walk wobble and Blob shadow.
 ## The character tells it what to show with play() and face(), and what happened to it with
-## flash(), squash(), sink() and stand_up(); a movement Skill pops it up with pop_up() and copies
+## flash(), squash(), lunge(), sink() and stand_up(); a movement Skill pops it up with pop_up() and copies
 ## its card with cut_out().
 
 ## sink() has ended: the card is below the ground.
@@ -17,6 +17,9 @@ const SQUASH_TIME := 0.18
 const SINK_TIME := 0.45
 ## How far the card rocks side to side at the start of sink(), in degrees.
 const SINK_WOBBLE := 3.0
+## How far lunge() throws the card, in world units, and how long it takes, out and back.
+const LUNGE_DISTANCE := 0.25
+const LUNGE_TIME := 0.2
 
 ## Animations by name. Needs at least `idle`: the starting pose, which also sets the card size.
 ## Every frame must be the same size.
@@ -105,6 +108,13 @@ func sink() -> void:
 	_sink_tween.tween_property(_blob_shadow, ^"scale", Vector3.ONE * 0.6, SINK_TIME)
 	_sink_tween.tween_property(_blob_shadow, ^"transparency", 1.0, SINK_TIME)
 	_sink_tween.finished.connect(sunk.emit)
+
+
+## Throws the card a little along `direction` (a unit vector on the ground) and back, as a strike.
+func lunge(direction: Vector3) -> void:
+	var lunge_tween := create_tween()
+	lunge_tween.tween_property(_card, ^"position", direction * LUNGE_DISTANCE, LUNGE_TIME * 0.3).set_ease(Tween.EASE_OUT)
+	lunge_tween.tween_property(_card, ^"position", Vector3.ZERO, LUNGE_TIME * 0.7).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Flips the card up from flat on the floor, hinged at its feet, to standing over `duration`
