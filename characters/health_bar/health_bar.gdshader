@@ -13,7 +13,7 @@ uniform vec4 ink_color : source_color = vec4(0.078, 0.063, 0.122, 1.0); // Stick
 // The bar's size, its Ink line and its corners' radius, in viewport units: the quad's size in
 // health_bar.tscn is `size` in world units.
 uniform vec2 size = vec2(44.0, 10.0);
-uniform float line = 2.0;
+uniform float line_width = 2.0;
 uniform float radius = 3.0;
 // How full the bar is, 0 to 1, where the lost chunk ends, and whether the fill blinks. Per bar,
 // set by health_bar.gd.
@@ -33,9 +33,13 @@ void fragment() {
 	if (corner > radius) {
 		discard;
 	}
-	float x = (p.x - line) / (size.x - 2.0 * line); // 0 to 1 across the inside of the Ink line
-	bool on_line = corner > radius - line || p.x < line || p.x > size.x - line || p.y < line || p.y > size.y - line;
-	bool fill_end = x >= fraction && x < fraction + line / (size.x - 2.0 * line);
+	// The Ink line, at least one rendered pixel wide: the pixelated view renders a unit smaller
+	// than a pixel, and a thinner line would fall between the pixels.
+	vec2 line = max(vec2(line_width), fwidth(UV) * size);
+	float x = (p.x - line.x) / (size.x - 2.0 * line.x); // 0 to 1 across the inside of the Ink line
+	bool on_line = corner > max(radius - max(line.x, line.y), 0.0) // never below 0: all would be line
+			|| any(lessThan(p, line)) || any(greaterThan(p, size - line));
+	bool fill_end = x >= fraction && x < fraction + line.x / (size.x - 2.0 * line.x);
 	bool blinked_off = low && fract(TIME * 2.0) >= 0.5;
 	vec3 colour = track_color.rgb;
 	if (on_line || fill_end) {
