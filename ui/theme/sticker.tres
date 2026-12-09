@@ -556,38 +556,6 @@ content_margin_bottom = 8.0
 script = ExtResource("2_nrcby")
 layers = Array[StyleBox]([SubResource("system_pressed_cut_edge"), SubResource("system_pressed_ink"), SubResource("system_pressed_face")])
 
-[sub_resource type="StyleBoxFlat" id="system_latched_cut_edge"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 23
-corner_radius_top_right = 23
-corner_radius_bottom_right = 23
-corner_radius_bottom_left = 23
-corner_detail = 16
-expand_margin_left = 7.0
-expand_margin_top = 7.0
-expand_margin_right = 7.0
-expand_margin_bottom = 7.0
-
-[sub_resource type="StyleBoxFlat" id="system_latched_ink"]
-bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-corner_detail = 16
-expand_margin_left = 4.0
-expand_margin_top = 4.0
-expand_margin_right = 4.0
-expand_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="system_latched_face"]
-bg_color = Color(0.13333334, 0.11372549, 0.23137255, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-corner_detail = 16
-
 [sub_resource type="StyleBoxFlat" id="pip"]
 bg_color = Color(0.22745098, 0.20392157, 0.4, 1)
 skew = Vector2(0.21, 0)
@@ -613,16 +581,6 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBox" id="system_latched"]
-resource_local_to_scene = false
-resource_name = ""
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-script = ExtResource("2_nrcby")
-layers = Array[StyleBox]([SubResource("system_latched_cut_edge"), SubResource("system_latched_ink"), SubResource("system_latched_face")])
 
 [resource]
 default_font = SubResource("medium")
@@ -748,6 +706,8 @@ LevelBadgeTag/base_type = &"Label"
 LevelBadgeTag/colors/font_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
 LevelBadgeTag/font_sizes/font_size = 15
 LevelBadgeTag/fonts/font = ExtResource("3_jvt1x")
+MapLegend/base_type = &"HBoxContainer"
+MapLegend/constants/separation = 20
 MenuTile/base_type = &"Button"
 MenuTile/styles/disabled = SubResource("none")
 MenuTile/styles/hover = SubResource("none")
@@ -856,6 +816,7 @@ Sticker/colors/indigo = Color(0.2901961, 0.24705882, 0.8156863, 1)
 Sticker/colors/indigo_dark = Color(0.20392157, 0.16078432, 0.6509804, 1)
 Sticker/colors/indigo_light = Color(0.45490196, 0.40784314, 0.9411765, 1)
 Sticker/colors/ink = Color(0.078431375, 0.0627451, 0.12156863, 1)
+Sticker/colors/map_ground = Color(0.10980392, 0.09411765, 0.2, 1)
 Sticker/colors/map_room = Color(0.22745098, 0.1882353, 0.68235296, 1)
 Sticker/colors/map_room_current = Color(0.38431373, 0.34117648, 0.9098039, 1)
 Sticker/colors/purple = Color(0.6901961, 0.36078432, 1, 1)
@@ -933,11 +894,6 @@ SystemButton/styles/hover = SubResource("system_normal")
 SystemButton/styles/hover_pressed = SubResource("system_pressed")
 SystemButton/styles/normal = SubResource("system_normal")
 SystemButton/styles/pressed = SubResource("system_pressed")
-SystemButtonLatched/base_type = &"SystemButton"
-SystemButtonLatched/styles/hover = SubResource("system_latched")
-SystemButtonLatched/styles/hover_pressed = SubResource("system_latched")
-SystemButtonLatched/styles/normal = SubResource("system_latched")
-SystemButtonLatched/styles/pressed = SubResource("system_latched")
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(1, 1, 1, 1)
 TitleLabel/font_sizes/font_size = 28

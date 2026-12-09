@@ -1,7 +1,8 @@
 extends GutTest
 ## The map HUD (.scratch/minimap/spec.md): what becomes Explored, when it starts empty, the
-## projection both maps share, and where the Minimap, the Map button and its hint show by the
-## device in use (.scratch/ui-overhaul/spec.md, Q19 and Q41).
+## projection both maps share, where the Minimap, the Map button and its hint show by the device in
+## use, and the Map as a Menu screen (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). Opening and
+## closing the Map is the pause menu's (test_pause_menu.gd) and the game scene's (test_game.gd).
 
 const HudScene := preload("res://ui/map_hud.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -107,7 +108,7 @@ func test_the_minimap_shows_no_enemy_beyond_reach() -> void:
 
 func test_a_dead_enemy_is_gone_from_both_maps() -> void:
 	var dungeon := _enter_dungeon(7)
-	var maps: Array[MapView] = [hud.get_node("Minimap"), hud.get_node("Overlay")]
+	var maps: Array[MapView] = [hud.get_node("Minimap"), hud.get_node("%Map")]
 	var enemy := maps[0].enemies_in_reach()[0]
 	for map in maps:
 		assert_true(map.enemies_in_reach().has(enemy))
@@ -185,97 +186,6 @@ func test_the_walls_fade_earlier_than_the_floor_so_the_floor_dissolves_last() ->
 	assert_eq(view.floor_fade.y, 1.0, "the floor is gone at reach")
 
 
-func test_toggle_map_turns_the_overlay_on_and_off_and_the_minimap_hides_while_it_shows() -> void:
-	_enter_dungeon(7)
-	var overlay: MapView = hud.get_node("Overlay")
-	var minimap: MapView = hud.get_node("Minimap")
-	assert_false(overlay.visible, "off at first")
-	assert_true(minimap.visible)
-	_press_toggle_map()
-	assert_true(overlay.visible)
-	assert_false(minimap.visible)
-	_press_toggle_map()
-	assert_false(overlay.visible)
-	assert_true(minimap.visible)
-
-
-# The pause menu's Map tile opens the overlay, and never closes one already open.
-func test_show_map_opens_the_overlay_and_leaves_it_open() -> void:
-	_enter_dungeon(7)
-	var overlay: MapView = hud.get_node("Overlay")
-	hud.show_map()
-	assert_true(overlay.visible)
-	assert_false((hud.get_node("Minimap") as MapView).visible)
-	hud.show_map()
-	assert_true(overlay.visible, "still open")
-
-
-func test_the_fog_is_built_only_while_the_overlay_shows_and_is_current_when_it_turns_on() -> void:
-	_enter_dungeon(7)
-	var overlay: MapView = hud.get_node("Overlay")
-	player.global_position += Vector3(10, 0, 0)
-	hud._process(0.0)
-	var stale: ImageTexture = overlay._fog
-	_press_toggle_map()
-	assert_ne(overlay._fog, stale, "turning the overlay on rebuilds the fade for the cells walked meanwhile")
-
-
-func test_the_overlay_is_off_after_a_new_level_and_toggle_map_does_nothing_outside_a_dungeon() -> void:
-	var overlay: MapView = hud.get_node("Overlay")
-	_enter_dungeon(7)
-	_press_toggle_map()
-	hud.show_level(_enter_dungeon(8))
-	assert_false(overlay.visible, "a new Dungeon starts with it off")
-	hud.show_level(null)
-	_press_toggle_map()
-	assert_false(overlay.visible, "nothing to show in the sandbox")
-
-
-func test_the_overlay_draws_the_explored_cells_and_the_strong_ones_are_the_room_and_its_corridors() -> void:
-	var dungeon := _enter_dungeon(7)
-	var overlay: MapView = hud.get_node("Overlay")
-	assert_true(overlay.all_explored)
-	assert_eq(overlay._cells().size(), hud.explored.size(), "every Explored cell")
-	var here := Vector2i(floori(player.global_position.x), floori(player.global_position.z))
-	var areas := dungeon.layout.areas_at(here)
-	assert_true(areas[0].has_point(here), "the room the Character is in comes first")
-	assert_gt(areas.size(), 1, "with the corridors that leave it")
-	assert_true(overlay.strong.has(here))
-	var area_cells := 0
-	for area in areas:
-		area_cells += area.get_area()
-	assert_eq(overlay.strong.size(), area_cells)
-
-
-func test_the_exits_are_floor_cells_not_explored_beside_explored_ground_and_never_walls() -> void:
-	var dungeon := _enter_dungeon(7)
-	var overlay: MapView = hud.get_node("Overlay")
-	var exits := overlay.exits()
-	assert_gt(exits.size(), 0, "the reach ends inside the Dungeon")
-	for exit in exits:
-		assert_true(dungeon.layout.floor_cells.has(exit), "%s is ground" % exit)
-		assert_false(hud.explored.has(exit), "%s is not Explored" % exit)
-		var beside := DungeonLayout.SIDES.any(func(side: Vector2i) -> bool: return hud.explored.has(exit + side) and dungeon.layout.floor_cells.has(exit + side))
-		assert_true(beside, "%s touches Explored ground" % exit)
-	_press_toggle_map()
-	assert_true(overlay._fog != null, "and the fade is built from them, when the overlay turns on")
-
-
-func test_the_overlay_is_set_with_a_clear_zone_and_the_minimap_without() -> void:
-	var overlay: MapView = hud.get_node("Overlay")
-	var minimap: MapView = hud.get_node("Minimap")
-	assert_gt(overlay.clear_zone.size.x, 0.0)
-	assert_eq(minimap.clear_zone, Rect2())
-
-
-func test_in_a_corridor_the_strong_cells_are_it_and_the_rooms_it_joins() -> void:
-	var layout := _enter_dungeon(7).layout
-	var corridor := layout.corridors[0]
-	var areas := layout.areas_at(corridor.position)
-	assert_eq(areas[0], corridor)
-	assert_eq(areas.size(), 3, "the corridor and two rooms")
-
-
 func _press_toggle_map() -> void:
 	var press := InputEventAction.new()
 	press.action = &"toggle_map"
@@ -292,19 +202,104 @@ func test_the_map_button_is_hidden_in_the_sandbox_and_comes_back_in_a_dungeon() 
 	assert_false(button.is_visible_in_tree())
 
 
-# Headless Godot takes no touch into a TouchScreenButton, so the test presses it with its signal.
-func test_the_map_button_turns_the_overlay_on_and_off_and_latches() -> void:
+func test_toggle_map_and_the_map_button_ask_for_the_map_only_in_a_dungeon() -> void:
+	watch_signals(hud)
+	_press_toggle_map()
+	assert_signal_not_emitted(hud, "map_pressed", "nothing to show in the sandbox")
 	_enter_dungeon(7)
-	var button: Button = hud.get_node("MapButton")
-	var sticker: Sticker = button.get_node("Sticker")
-	var overlay: MapView = hud.get_node("Overlay")
-	var touch: TouchScreenButton = button.get_node("Touch")
-	touch.pressed.emit()
-	assert_true(overlay.visible, "on")
-	assert_eq(sticker.face, &"well", "latched")
-	touch.pressed.emit()
-	assert_false(overlay.visible, "off")
-	assert_eq(sticker.face, &"indigo")
-	touch.pressed.emit()
-	hud.show_level(_enter_dungeon(8))
-	assert_eq(sticker.face, &"indigo", "a new Dungeon starts unlatched")
+	_press_toggle_map()
+	assert_signal_emit_count(hud, "map_pressed", 1)
+	# Headless Godot takes no touch into a TouchScreenButton, so the test presses it with its signal.
+	(hud.get_node("%Touch") as TouchScreenButton).pressed.emit()
+	assert_signal_emit_count(hud, "map_pressed", 2)
+
+
+func test_the_map_is_a_menu_screen_over_the_whole_hud_that_runs_while_paused() -> void:
+	var screen: Control = hud.get_node("%Screen")
+	assert_false(screen.visible, "hidden at first")
+	assert_gt(screen.z_index, 0, "drawn over the rest of the HUD")
+	assert_eq(screen.process_mode, Node.PROCESS_MODE_ALWAYS, "its Back works while the game is paused")
+	assert_eq(screen.mouse_filter, Control.MOUSE_FILTER_STOP, "and no tap goes through it")
+	_enter_dungeon(7)
+	hud.show_map(true)
+	assert_true(screen.is_visible_in_tree())
+	hud.show_map(false)
+	assert_false(screen.visible)
+
+
+func test_the_maps_back_asks_to_step_back() -> void:
+	watch_signals(hud)
+	(hud.get_node("%Back") as Button).pressed.emit()
+	assert_signal_emitted(hud, "back_pressed")
+
+
+func test_the_map_shows_the_dungeons_seed_and_the_legend_you_and_enemy() -> void:
+	var dungeon := _enter_dungeon(7)
+	assert_eq((hud.get_node("%Seed") as Label).text, "Seed %d" % dungeon.seed)
+	var words: Array[String] = []
+	for label: Label in hud.get_node("%Screen").find_children("Word", "Label", true, false):
+		words.append(label.text)
+	assert_eq(words, ["You", "Enemy"] as Array[String], "no \"Not seen yet\": there are no \"?\" markers (Q13, Q15)")
+
+
+func test_the_map_draws_every_explored_cell_and_only_the_enemies_within_reach() -> void:
+	var dungeon := _enter_dungeon(7)
+	var map: MapView = hud.get_node("%Map")
+	assert_true(map.all_explored)
+	assert_eq(map._cells().size(), hud.explored.size(), "every Explored cell")
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	var beyond := 0
+	for enemy in dungeon.enemies():
+		var within := Vector2(enemy.global_position.x, enemy.global_position.z).distance_to(at) <= hud.reach
+		assert_eq(map.enemies_in_reach().has(enemy), within, "Q14: Enemy at %s" % enemy.global_position)
+		beyond += 0 if within else 1
+	assert_gt(beyond, 0, "some Enemies are beyond reach")
+
+
+# Q17: the room the Character is in, not the corridors that leave it, on both maps.
+func test_the_current_cells_are_the_room_the_character_is_in_on_both_maps() -> void:
+	var dungeon := _enter_dungeon(7)
+	var here := Vector2i(floori(player.global_position.x), floori(player.global_position.z))
+	var room := dungeon.layout.areas_at(here)[0]
+	assert_true(dungeon.layout.rooms.has(room), "the Entrance is in a room")
+	assert_eq(hud.current.size(), room.get_area())
+	assert_true(hud.current.has(here))
+	for view: MapView in [hud.get_node("Minimap"), hud.get_node("%Map")]:
+		assert_same(view.current, hud.current)
+
+
+func test_in_a_corridor_the_current_cells_are_the_corridor() -> void:
+	var layout := _enter_dungeon(7).layout
+	var corridor := layout.corridors[0]
+	player.global_position = Vector3(corridor.position.x + 0.5, 0.0, corridor.position.y + 0.5)
+	hud._process(0.0)
+	assert_eq(hud.current.size(), corridor.get_area())
+
+
+func test_the_minimap_stays_upright() -> void:
+	var minimap: Control = hud.get_node("Minimap")
+	assert_eq(minimap.rotation, 0.0, "Q18: up on the map is up on the screen")
+
+
+func test_the_exits_are_floor_cells_not_explored_beside_explored_ground_and_never_walls() -> void:
+	var dungeon := _enter_dungeon(7)
+	var map: MapView = hud.get_node("%Map")
+	var exits := map.exits()
+	assert_gt(exits.size(), 0, "the reach ends inside the Dungeon")
+	for exit in exits:
+		assert_true(dungeon.layout.floor_cells.has(exit), "%s is ground" % exit)
+		assert_false(hud.explored.has(exit), "%s is not Explored" % exit)
+		var beside := DungeonLayout.SIDES.any(func(side: Vector2i) -> bool: return hud.explored.has(exit + side) and dungeon.layout.floor_cells.has(exit + side))
+		assert_true(beside, "%s touches Explored ground" % exit)
+
+
+func test_opening_the_map_builds_its_fade_for_the_cells_explored_meanwhile() -> void:
+	_enter_dungeon(7)
+	var map: MapView = hud.get_node("%Map")
+	hud.show_map(true)
+	var before: ImageTexture = map._fog
+	hud.show_map(false)
+	player.global_position += Vector3(10, 0, 0)
+	hud._process(0.0)
+	hud.show_map(true)
+	assert_ne(map._fog, before, "rebuilt as it opens")

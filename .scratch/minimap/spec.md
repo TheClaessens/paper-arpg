@@ -73,4 +73,4 @@ On the iPhone, in a Dungeon:
 
 ## Open
 
-- **L3 and the Console**: the Console opens when both sticks are pressed. Pressing L3 first toggles the Map overlay on the way. Accepted while L3 is the stand-in; settle it with the controller's button.
+- ~~**L3 and the Console**~~: settled 2026-12-09 by `.scratch/ui-overhaul/spec.md` Q19: `toggle_map` is on the controller's Back button, so L3 is free and pressing both sticks for the Console opens nothing else. The same spec's Q12 makes the Map overlay the **Map**, a Menu screen that pauses the game, and drops the latched button and the clear zone (rules 6, 8 and 10).
