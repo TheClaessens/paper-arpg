@@ -38,6 +38,9 @@ func before_each() -> void:
 
 func after_each() -> void:
 	get_tree().paused = false
+	if _test_size != Vector2i.ZERO: # a test that showed the game's shape, even one that stopped early
+		get_tree().root.size = _test_size
+		_test_size = Vector2i.ZERO
 
 
 ## Opens the Skill page from the Skill bar view's drawer for `slot`, by its page button, which names
@@ -323,34 +326,41 @@ func test_more_supports_widen_the_picker_rather_than_raise_it_over_its_socket() 
 func test_every_socket_of_every_skill_at_every_skill_level_keeps_clear_of_its_picker() -> void:
 	await _at_game_size()
 	var skills: Array[Skill] = [player.get_node("Skills/Attack"), player.get_node("Skills/Fireball"), player.get_node("Skills/Teleport")]
-	# Eleven Supports, as in the game, two of them with titles long enough to wrap the caption.
+	# Supports that fit every Skill, with titles long enough to wrap the caption: the first sits in
+	# Socket 1 of the Skill shown, sunk with its pill.
 	var extra: Array[Modifier] = []
-	for index in 2:
+	for index in 3:
 		var support := Modifier.new()
 		support.title = "Placeholder: a Support whose title runs long enough to wrap the caption %d" % index
 		support.icon = PIERCE.icon
 		extra.append(support)
-	for sockets: int in [1, 2, 3]:
-		player.supports.assign(Player.PROOF_MODIFIERS.values() + extra)
-		for skill in skills:
-			skill.sockets = sockets
-		for skill in skills:
-			for skill_level in range(1, skill.highest_skill_level() + 1):
-				skill.skill_level = skill_level
-				_open_page(1)
-				page.show_skill(skill)
-				for socket: int in sockets:
-					_socket_button(socket).pressed.emit()
-					await get_tree().process_frame
-					_assert_picker_clear(skill, socket)
-					page.back()
+	# Ten tiles, where the cost pill clears too; then twelve, where it may give way.
+	for more: int in [0, 2]:
+		for sockets: int in [1, 2, 3]:
+			for skill in skills:
+				skill.sockets = sockets
+			for skill in skills:
+				player.supports.assign(Player.PROOF_MODIFIERS.values() + extra.slice(0, 1 + more))
+				player.socket_support(skill, 0, extra[0])
+				for skill_level in range(1, skill.highest_skill_level() + 1):
+					skill.skill_level = skill_level
+					_open_page(1)
+					page.show_skill(skill)
+					for socket: int in sockets:
+						_socket_button(socket).pressed.emit()
+						await get_tree().process_frame
+						assert_eq(page.get_node("%Grid").get_child_count(), 10 + more, "tiles")
+						_assert_picker_clear(skill, socket, more == 0)
+						page.back()
+				skill.sockets = 0 # empties its Sockets, so the next Skill has no copy elsewhere
+				skill.sockets = sockets
 	await _back_to_test_size()
 
 
 ## The open picker for Socket `socket` of `skill`: on screen, clear of its Socket (neither covers
 ## the other), its caption read in full above its tiles, and clear of the disc, the stepper, the
-## stat line and, by PICKER_CLEAR, the Branches and the cost pills.
-func _assert_picker_clear(skill: Skill, socket: int) -> void:
+## stat line and, by PICKER_CLEAR, the Branches, and the cost pills too when `cost` says they must.
+func _assert_picker_clear(skill: Skill, socket: int, cost: bool) -> void:
 	var where := "%s, %d Sockets, Skill level %d, Socket %d" % [skill.title, skill.sockets, skill.skill_level, socket + 1]
 	var picker := (page.get_node("%Picker") as Control).get_global_rect()
 	assert_true((page.get_node("%Content") as Control).get_global_rect().encloses(picker), "%s: on screen" % where)
@@ -367,10 +377,8 @@ func _assert_picker_clear(skill: Skill, socket: int) -> void:
 	var wider := picker.grow_individual(SkillPage.PICKER_CLEAR, 0.0, SkillPage.PICKER_CLEAR, 0.0)
 	for reading in _branches():
 		assert_false(wider.intersects(_reading(reading).get_global_rect()), "%s: clear of %s" % [where, reading])
-	# The cost pill gives way first, only where clearing it would push the top Branch into the header.
-	var tiles := page.get_node("%Grid").get_child_count()
 	for pill: Node in page.get_node("%Tree").get_children():
-		if pill.name.begins_with("Cost") and not pill.is_queued_for_deletion() and tiles <= 10:
+		if cost and pill.name.begins_with("Cost") and not pill.is_queued_for_deletion():
 			assert_false(wider.intersects((pill as Control).get_global_rect()), "%s: clear of the cost pill" % where)
 	var points := (page.get_node("%Content/PointsPill") as Control).get_global_rect()
 	for reading in _branches():
@@ -394,6 +402,7 @@ func _at_game_size() -> void:
 
 func _back_to_test_size() -> void:
 	get_tree().root.size = _test_size
+	_test_size = Vector2i.ZERO
 	await get_tree().process_frame
 
 

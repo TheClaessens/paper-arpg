@@ -101,7 +101,7 @@ var _strokes: Array[Array] = [] # each stretch of the line: its points, then its
 var _ticks: Array[Vector2] = [] # each tick: its x, then 1.0 when its Skill level is reached, else 0.0
 var _end := 0.0 # where the line ends
 var _entries: Array[Entry] = [] # the picker's tiles, whichever Socket is open, in order
-var _columns := PICKER_COLUMNS # the picker's, laid out for before the line so it never moves
+var _columns := PICKER_COLUMNS # the picker's: worked out before the line, which makes room for it
 var _sockets: Array[SkillPageButton] = []
 var _branches: Dictionary[Branch, SkillPageButton] = {}
 
@@ -240,8 +240,8 @@ func _build_line() -> void:
 		var branches_clear := picker_end + SkillPageButton.BRANCH_SIZE / 2.0 - FORK_HALF
 		# The cost pill gives way first: never so far along that the top Branch meets the Points pill.
 		var under_points := _points_pill.position.x - PICKER_CLEAR - SkillPageButton.BRANCH_SIZE / 2.0 - FORK_HALF
-		x = minf(maxf(x, maxf(branches_clear, minf(picker_end + COST_HALF, under_points))),
-				_content.size.x - END_INSET - forks * SkillPageButton.BRANCH_SIZE)
+		var wanted := maxf(branches_clear, minf(picker_end + COST_HALF, under_points))
+		x = maxf(x, minf(wanted, _content.size.x - END_INSET - forks * SkillPageButton.BRANCH_SIZE))
 	var half := minf(FORK_HALF, (_content.size.x - END_INSET - x) / (2.0 * maxi(forks, 1)))
 	_strokes.append([PackedVector2Array([DISC_AT, Vector2(x, LINE_Y)]), Stroke.LIT])
 	var ticked := 1 # the Skill level of the last tick
@@ -325,7 +325,7 @@ func _build_picker() -> void:
 	_picker_socket.text = "SOCKET %d" % (_socket + 1)
 	var tiles: Array[SkillPageButton] = []
 	for entry in _entries:
-		tiles.append(_add_tile(entry.support, entry.in_socket, entry.notes))
+		tiles.append(_add_tile(entry))
 	_grid.columns = _columns
 	var caption := _caption_height(_columns)
 	_caption.offset_bottom = PICKER_PAD + caption
@@ -430,18 +430,19 @@ func _focus_tile(tiles: Array[SkillPageButton]) -> void:
 	focused.grab_focus(_by_pointer)
 
 
-## A tile of the picker for `support`, sunk with its pill when it sits in this Skill's Socket
-## `in_socket`, faded when `notes` say why it can't be chosen.
-func _add_tile(support: Modifier, in_socket: int, notes: Array[String]) -> SkillPageButton:
+## A tile of the picker for `entry`'s Support, sunk with its pill when it sits in this Skill's
+## Socket, faded when its notes say why it can't be chosen.
+func _add_tile(entry: Entry) -> SkillPageButton:
+	var support := entry.support
 	var tile: SkillPageButton = ButtonScene.instantiate()
 	tile.tilt = TILE_TILTS[_grid.get_child_count() % TILE_TILTS.size()]
 	_grid.add_child(tile)
-	tile.show_support(_skill, support, in_socket, notes)
+	tile.show_support(_skill, support, entry.in_socket, entry.notes)
 	tile.focus_entered.connect(func() -> void:
 		_read(tile.title, tile.state)
 		_sockets[_socket].preview(support))
 	tile.pressed.connect(_choose.bind(support)) # refused when it doesn't fit or sits elsewhere
-	if not notes.is_empty():
+	if not entry.notes.is_empty():
 		tile.modulate = DIM
 	return tile
 
