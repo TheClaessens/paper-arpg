@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" uid="uid://caqrj84mhkha7" path="res://skills/teleport/teleport.tscn" id="9_teleport"]
 [ext_resource type="Script" uid="uid://3ho826ejxaw4" path="res://characters/player/controls.gd" id="11_controls"]
 [ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="12_health"]
-[ext_resource type="PackedScene" path="res://characters/health_bar/health_bar.tscn" id="13_health_bar"]
 [ext_resource type="Script" uid="uid://bnfw0wan4y5jt" path="res://characters/player/character_level.gd" id="14_character_level"]
 [ext_resource type="Script" uid="uid://sa1ny3fwfiv2" path="res://characters/player/drops.gd" id="15_drops"]
 
@@ -96,6 +95,3 @@ visible = false
 material_override = SubResource("hover_material")
 cast_shadow = 0
 mesh = SubResource("hover_ring")
-
-[node name="HealthBar" parent="." unique_id=1427705114 instance=ExtResource("13_health_bar")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)

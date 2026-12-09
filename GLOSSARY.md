@@ -309,7 +309,7 @@ How much more Damage a Character can take before it dies. Damage and Health cost
 _Avoid_: HP, hit points, life
 
 **Health bar**:
-The flat strip over a Character's Standee that shows its Health. It shows only while Health is below its maximum.
+The small strip over an Enemy's Standee that shows its Health. It shows only while Health is below its maximum. The player's Character has none: the HUD shows the player's Health.
 _Avoid_: Life bar, HP bar
 
 **Hurtbox**:

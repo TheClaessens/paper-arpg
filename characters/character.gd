@@ -1,8 +1,8 @@
 class_name Character
 extends CharacterBody3D
 ## A Character (see GLOSSARY.md): the player's hero or an Enemy. It holds its Faction, its
-## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, and
-## a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes and squashes its
+## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, if it
+## has one, and a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes and squashes its
 ## Standee. At 0 Health it dies (see _die()); restored, it stands up again (see _restore()). A
 ## killing Hit fires its kill Triggers where it stood (see Trigger) and tells its dealer (killed).
 ## Wiring and identity only: Player and Enemy decide where it walks, what it activates and what
@@ -44,8 +44,8 @@ var standee: Standee:
 
 ## How much more Damage it can take.
 @onready var health: Health = $Health
-## Shows its Health while it is below the maximum.
-@onready var health_bar: HealthBar = $HealthBar
+## Shows its Health while it is below the maximum, or null: the player's Health shows in the HUD.
+@onready var health_bar: HealthBar = get_node_or_null(^"HealthBar")
 ## The part of it that Skills hit, or null: then it can't be hit.
 @onready var hurtbox: Hurtbox = get_node_or_null(^"Hurtbox")
 @onready var _stagger: Stagger = get_node_or_null(^"Stagger") # null: never staggered
@@ -54,7 +54,8 @@ var standee: Standee:
 
 
 func _ready() -> void:
-	health.changed.connect(health_bar.show_health)
+	if health_bar:
+		health.changed.connect(health_bar.show_health)
 	health.died.connect(_die)
 	health.restored.connect(_restore)
 	_standee.sunk.connect(sunk.emit)
@@ -99,7 +100,7 @@ func add_skill(skill: Skill) -> void:
 
 
 ## At 0 Health: stops (its _physics_process no longer runs), leaves every collision layer so
-## nothing can hit, aim at, ring or bump into it, hides its Health bar, and sinks through the
+## nothing can hit, aim at, ring or bump into it, hides any Health bar, and sinks through the
 ## floor where it stood, and loses its Timed Modifiers. A script that extends it adds what else
 ## stops, and what follows the sink.
 func _die() -> void:
@@ -109,7 +110,8 @@ func _die() -> void:
 	collision_layer = 0
 	if hurtbox:
 		hurtbox.collision_layer = 0
-	health_bar.hide()
+	if health_bar:
+		health_bar.hide()
 	_standee.sink()
 
 

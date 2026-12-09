@@ -6,10 +6,10 @@ See `.scratch/ui-overhaul/spec.md`: "In the world: Health bars over Enemies, and
 
 **Blocked by:** 01 (only for the colour values; the shader copies them by hand).
 
-**Status:** needs-info
+**Status:** ready-for-agent (Q1 and Q38 settled on 2026-12-09, each as its proposed default)
 
-- [ ] `characters/health_bar/health_bar.gdshader` draws the new look, about 44 × 8 on screen, its colours commented with their Theme names.
-- [ ] The lost chunk white and the blink under 25% kept (Q38).
-- [ ] `characters/player/player.tscn` has no `HealthBar` (Q1); nothing in the player's code still reaches for it.
-- [ ] `GLOSSARY.md`: Health bar reworded (over an Enemy's Standee).
-- [ ] `tools/check.sh` passes; a screenshot of a fight.
+- [x] `characters/health_bar/health_bar.gdshader` draws the new look, about 44 × 8 on screen, its colours commented with their Theme names.
+- [x] The lost chunk white and the blink under 25% kept (Q38).
+- [x] `characters/player/player.tscn` has no `HealthBar` (Q1); nothing in the player's code still reaches for it.
+- [x] `GLOSSARY.md`: Health bar reworded (over an Enemy's Standee).
+- [x] `tools/check.sh` passes; a screenshot of a fight.
