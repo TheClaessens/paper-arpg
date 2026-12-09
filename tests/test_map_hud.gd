@@ -199,6 +199,17 @@ func test_toggle_map_turns_the_overlay_on_and_off_and_the_minimap_hides_while_it
 	assert_true(minimap.visible)
 
 
+# The pause menu's Map tile opens the overlay, and never closes one already open.
+func test_show_map_opens_the_overlay_and_leaves_it_open() -> void:
+	_enter_dungeon(7)
+	var overlay: MapView = hud.get_node("Overlay")
+	hud.show_map()
+	assert_true(overlay.visible)
+	assert_false((hud.get_node("Minimap") as MapView).visible)
+	hud.show_map()
+	assert_true(overlay.visible, "still open")
+
+
 func test_the_fog_is_built_only_while_the_overlay_shows_and_is_current_when_it_turns_on() -> void:
 	_enter_dungeon(7)
 	var overlay: MapView = hud.get_node("Overlay")

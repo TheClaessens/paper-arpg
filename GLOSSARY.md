@@ -148,6 +148,10 @@ _Avoid_: Level (alone: that is a place), rank, mastery
 How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one, and each Character level gained gives one point to buy Skill levels.
 _Avoid_: Level (alone), experience level, XP level
 
+**Character card**:
+The plate on the pause menu that shows the player's Character: its Level badge, its Character level in full, the Experience toward the next one with five pips, and the points left.
+_Avoid_: Character panel, stats card, profile
+
 **Experience**:
 What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
 _Avoid_: XP, exp, souls

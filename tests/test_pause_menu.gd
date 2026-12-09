@@ -347,7 +347,7 @@ func test_outside_a_dungeon_the_map_tile_is_faded_and_skipped_by_focus() -> void
 	assert_eq(map_tile.modulate.a, 1.0)
 
 
-func test_in_a_dungeon_the_map_tile_resumes_with_the_map_open() -> void:
+func test_in_a_dungeon_the_map_tile_resumes_and_asks_for_the_map() -> void:
 	watch_signals(menu)
 	menu.show_seed(1)
 	menu.open()
@@ -366,9 +366,10 @@ func test_the_menu_hides_the_game_behind_an_opaque_ground() -> void:
 func test_resume_carries_kenneys_play_icon() -> void:
 	var icon := menu.get_node("%Resume/Row/Icon") as TextureRect
 	assert_string_contains(icon.texture.resource_path, "kenney_mobile-controls", "Q46")
+	assert_eq(icon.texture.resource_path.get_file(), "icon_play.png")
 
 
-func test_the_skill_bar_tile_shows_the_slotted_skills() -> void:
+func test_the_skill_bar_tile_shows_a_slot_for_each_slotted_skill() -> void:
 	player.skill_bar.set_skill(2, null)
 	menu.open()
 	var shown: Array[Skill] = []
