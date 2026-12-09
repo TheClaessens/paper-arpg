@@ -62,7 +62,8 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	_direction = direction
 	collision_mask |= hit.mask
 	global_position = centre + direction * LAUNCH_OFFSET + Vector3.UP * FLIGHT_HEIGHT
-	var can_fly := hit.snapshot.number(Projectile.PROJECTILE_SPEED) > 0.0
+	global_basis = Basis.looking_at(direction) # its look points where it flies, as Spark's bolt does
+	var can_fly := hit.snapshot.number(PROJECTILE_SPEED) > 0.0
 	# Its front is its radius ahead of its centre, and its centre starts LAUNCH_OFFSET out.
 	_flight = hit.snapshot.number(Skill.RANGE) - LAUNCH_OFFSET - _shape.radius if can_fly else 0.0
 
@@ -78,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if _flown >= _flight: # at its end, which the last physics step has looked at
 		_end()
 		return
-	var step := minf(hit.snapshot.number(Projectile.PROJECTILE_SPEED) * delta, _flight - _flown)
+	var step := minf(hit.snapshot.number(PROJECTILE_SPEED) * delta, _flight - _flown)
 	global_position += _direction * step
 	_flown += step
 
@@ -101,7 +102,7 @@ func _on_area_entered(area: Area3D) -> void:
 	var passes_through := 1 if SkillTag.PIERCE in hit.snapshot.tags else 0
 	if _hurtboxes_hit.size() <= passes_through:
 		return
-	if _hurtboxes_hit.size() > passes_through + hit.snapshot.count(Projectile.CHAIN, 0):
+	if _hurtboxes_hit.size() > passes_through + hit.snapshot.count(CHAIN, 0):
 		_end()
 		return
 	var next := _next_after(hurtbox)
@@ -110,6 +111,8 @@ func _on_area_entered(area: Area3D) -> void:
 		return
 	# Straight at where it stands now, its Range again from here.
 	_direction = Vector3(next.global_position.x - global_position.x, 0.0, next.global_position.z - global_position.z).normalized()
+	if not _direction.is_zero_approx():
+		global_basis = Basis.looking_at(_direction)
 	_flown = 0.0
 	_flight = hit.snapshot.number(Skill.RANGE) - _shape.radius
 
