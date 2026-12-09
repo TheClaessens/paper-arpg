@@ -1,6 +1,6 @@
 # UI overhaul: bold arcade, pencil-drawn
 
-Status: **needs-info**. The look is locked; the open questions at the end wait on the developer. Each has a proposed default.
+Status: **needs-info**. The look is locked. The developer settled step 01's questions on 2026-12-09 (Q21, Q23, Q39, Q40, Q42, Q43, Q45); the rest wait on the developer, each with a proposed default. The same day seven frames were redrawn in place to match this spec's defaults; the screen sections below follow the redrawn frames.
 
 Every screen of the game gets one new look, made for touch and for a controller: chunky arcade **Stickers** drawn in pencil, on the muted pixel-art world. The UI is bold, but the game stays the loudest thing on screen. The developer locked the look on 2026-12-09 on the Paraframe board "Paper ARPG UI, bold arcade pencil" (id `01m9cqqp10q9ay7qcp166kgvz0`). These are the reference frames:
 
@@ -23,7 +23,7 @@ The look replaces two earlier ones: the Paper cut-out look of `.scratch/ui-desig
 - **The frames show what to build, not how.** Build each screen from the project's own pieces (Theme, `SkillSlotButton`, `SafeArea`, the Skill's `icon`), not from the frames' markup.
 - **Nothing in a frame is shipped as art or text.** The README rules out AI-generated content, and Paraframe's designer drew the frames. So the icons stay the Kenney icons the game uses today (`kenney_mobile-controls`). The frames' own SVG sword, flame, chevrons, arrows and map glyph are never copied. Their placeholder text ("Throw a ball of fire that bursts on the first Enemy it hits.", "4 modifiers", the Damage number) is never copied either. The colours, sizes and type below are taken as the Theme's defaults, as `.scratch/ui-design-system/spec.md` took its sheet's. The developer tunes them in the Theme editor.
 - **A frame shows one moment.** Its tilts and wobbles are the look, not exact angles to match to the pixel.
-- **Two frames misread today's game.** The Skill page frame was drawn from a brief that left out Sockets, Forks, Branches and the Collection (see Q36). The Skill bar frame numbers the small slots 1 to 4, where the glossary says Slot 2 to Slot 5 (Q32).
+- **Stand-ins.** The redrawn Skill page carries names, titles, tags and a chosen mark the designer invented; the Skill page section lists them. The game shows its own.
 
 ## Shared rules
 
@@ -137,8 +137,8 @@ The unavailable state stays designed-only (Q30). The touch area of the main slot
 - **Beside it, the status group**, sharing one −2° tilt:
   - The **Level badge**: a 66-unit Purple disc, "LV" over the Character level (Bowlby One 15 and 28), 96 to the right of the Pause button's left edge, 16 lower.
   - The player's **Health**: a bar 270 × 46, skewed −12°, corner radius 9, on a Well track, filled Green (light band above, dark below) by Health's share of its maximum, with Ink ticks every tenth. The chunk just lost shows white with a 4-unit Red edge at its right end, for a moment, then drops (today's 0.4 s). On top of the bar's left end, the Health as a number in Bowlby One 48 (Q3). It starts 178 from the Pause button's left edge.
-  - The **Experience bar** under the Health: a 34-tall Ink plate with five pips (22 × 14, Tile, filling Purple) and "0/5" in white with "XP" in Purple (Bowlby One 17). Q5 and Q6 settle its text and pips.
-- **Top right: the Map button** (72 × 72, Indigo, map icon, tilted 3°) at the corner, and **the Minimap** to its left (274 × 172, its right side 26 short of the Map button), only in a Dungeon.
+  - The **Experience bar** under the Health: a 34-tall Ink plate with five pips (22 × 14, Tile, filling Purple) and "0 / 5" in white (Bowlby One 17), with no word after it (Q5, Q6).
+- **Top right: the Map button** (72 × 72, Indigo, map icon, tilted 3°) at the corner, and **the Minimap** to its left, only in a Dungeon. The Minimap is upright (not tilted), in a 274 × 172 box whose left edge is 818 from the screen's left on the base viewport; the player's arrow sits at (142, 91) in it, and the map is solid out to 44 units from the arrow and fades out by 80, which stands for its Fog of war fade at Map reach (Q16, Q18).
 - **Bottom right: the Skill bar.** The main slot is a diamond. The fan keeps today's geometry (`fan_radius` 190, `fan_spread` 110°), pulled in until the outermost slots touch the margin. Small slots sit at small tilts (Slot 2 −4°, Slot 3 +3°).
 - **In the world, not the HUD:** Health bars over Enemies (step 05) and Drops (step 10).
 
@@ -163,7 +163,7 @@ The same HUD, with three changes while a controller is in use (rule 10):
 
 - Each Skill slot carries its Button badge. Read from `project.godot`, today's bindings are main slot A, Slot 2 X, Slot 3 Y, Slot 4 B and Slot 5 RB. The frame draws the same.
 - The Pause button gives way to a small hint at its place: a white key chip "START" (Bowlby One 12, 3-unit Ink line, radius 8) over the word "Pause" (Fredoka SemiBold 18, white, 4-unit Ink outline).
-- The Map button gives way to a "BACK Map" hint under the Minimap's right end, and the Minimap moves right into the corner the Map button left (its right side 26 in from the right edge). The map action moves to the controller's Back button (Q19).
+- The Map button gives way to a "BACK Map" hint under the Minimap's right end, and the Minimap moves right into the corner the Map button left. The map action moves to the controller's Back button (Q19).
 
 ### Pause menu (`frame:rftxr29nd4`)
 
@@ -173,11 +173,11 @@ The same HUD, with three changes while a controller is in use (rule 10):
 - **"PAUSED"**, top left, Bowlby One 68, tilted −3°. There is no Back: the screen is the first level, and B resumes.
 - **The Seed**, top right, on a Well pill tilted 3°: "Seed" (Fredoka SemiBold 20, Text muted), then the number (Bowlby One 24, white). Hidden for a Level with no Seed, as today.
 - **The Character card**, left, 380 × 420, a Well plate tilted −1.5°:
-  - Its head: a 104-unit Level badge, then "Character" (Fredoka SemiBold 34, white, Ink outline) over "Character level 1" (Fredoka Medium 20, Text muted; Q7).
+  - Its head: a 104-unit Level badge, then "Character" (Fredoka SemiBold 34, white, Ink outline) over "Character level 1" (Fredoka Medium 20, Text muted; Q7, as the redrawn frame has it).
   - Then two stat rows on Ground plates: "Experience" with five pips and "0 / 5" (Bowlby One 40); "Points" and "0". This replaces today's one line, `Character level 2 · Experience 3 / 10 · Points 1`.
 - **The menu tiles**, right, Stickers on hatched bases, corner radius 22:
   - **Resume**: Green, 668 × 160, a white play triangle (Kenney's, if the pack has one; Q46) and "Resume" (Fredoka SemiBold 56).
-  - Under it, tiles 212 × 244: **Skill bar** (Indigo, the player's slotted Skills as small slots) and **Map** (Teal, a small Minimap of the Dungeon). The frame's third tile, **Skill page**, is left out (Q8).
+  - Under it, two tiles 326 × 244, 16 apart: **Skill bar** (Indigo, the player's slotted Skills as small slots) and **Map** (Teal, a small Minimap of the Dungeon). There is no Skill page tile (Q8, as the redrawn frame has it).
 - **Controller hints:** A "Select", B "Resume".
 
 **States:** inside a Dungeon or not (Seed shown or hidden; Map tile, Q9); controller or touch (hints and focus).
@@ -193,13 +193,13 @@ The same HUD, with three changes while a controller is in use (rule 10):
 **What is on it:** a full-screen menu screen (Q31).
 
 - Back, top left, and "SKILL BAR" beside it (Bowlby One 56, tilted −3°).
-- **The tray**, a Tray-coloured Sticker across the screen (1098 × 194, top 106), holding the five Skill slots in a row: the main slot in a cell 220 wide, then Slot 2 to Slot 5 in cells 200 wide, 16 apart. Each cell has its tag pill at its top left ("MAIN", "SLOT 2" … "SLOT 5": Bowlby One 13, white on Ink, tilted ±2.5°; Q32) and the Skill's title under the slot (Fredoka SemiBold 22; "Empty" in Ink at 72% for an empty slot). The slots are drawn as in play (Ready or Empty), without Button badges.
+- **The tray**, a Tray-coloured Sticker across the screen (1098 × 194, top 106), holding the five Skill slots in a row: the main slot in a cell 220 wide, then Slot 2 to Slot 5 in cells 200 wide, 16 apart. Each cell has its tag pill at its top left ("MAIN", "SLOT 2" … "SLOT 5": Bowlby One 13, white on Ink, tilted ±2.5°; Q32, as the redrawn frame has it) and the Skill's title under the slot (Fredoka SemiBold 22; "Empty" in Ink at 72% for an empty slot). The slots are drawn as in play (Ready or Empty), without Button badges.
   - **The chosen slot** (the one the drawer is open for) sits in a Well with an Ink line and white Cut edge, tilted −2°, its tag pill turned white with Ink text. A white triangle under its cell points down into the drawer.
 - **The Skill drawer** under the tray (1098 × 256, top 320, a Well Sticker):
   - Its head: the chosen slot's name, "Main slot" or "Slot 2" … "Slot 5" (Lilita One 28), then "Pick a Skill for this slot" (Fredoka Medium 18, Text muted).
-  - A row of **Skill tiles**, 184 wide and 166 tall, 26 apart, each a Tile-coloured Sticker on an Ink base, tilted between −1.4° and +1.6°. The Empty tile first (an empty disc, "Empty"), then every Skill the player has: its Skill colour disc with its icon, its title (Fredoka SemiBold 22) and a second line (Fredoka Medium 18, Text muted; Q33).
+  - A row of **Skill tiles**, 184 wide and 166 tall, 26 apart, each a Tile-coloured Sticker on an Ink base, tilted between −1.4° and +1.6°. The Empty tile first (an empty disc, "Empty"), then every Skill the player has: its Skill colour disc with its icon, its title (Fredoka SemiBold 22) and its Skill level, "Skill level 2" (Fredoka Medium 18, Text muted; Q33, as the redrawn frame has it).
   - **The Skill already in the slot** has a white face with Ink text and an "IN SLOT" badge at its top left (Green, Bowlby One 13, Ink text, tilted −6°). It is not focus: focus is only the yellow outline.
-  - **The page button** at the end of the row (206 wide, 124 tall), in the Skill colour of the Skill it opens, with Ink text: "<Skill> page" (Lilita One 22) and a right arrow, over its second line. It opens that Skill's Skill page (Q35).
+  - **The page button** at the end of the row (206 wide, 124 tall), in the Skill colour of the Skill it opens, with Ink text: "<Skill> page" (Lilita One 22) and a right arrow, over the Skill's Skill level (Fredoka SemiBold 18). It opens that Skill's Skill page (Q35).
 - **Controller hints:** A "Pick", B "Back", Y "<Skill> page".
 
 **States:** the drawer open for one slot (always, Q31); the slot full or empty; which tile has focus; on a controller or not.
@@ -212,16 +212,33 @@ The same HUD, with three changes while a controller is in use (rule 10):
 
 ### Skill page (`frame:95bxzz4bxp`)
 
-**What the frame draws:** a full-screen menu screen for one Skill, reached from the Skill bar view's page button.
+Redrawn on 2026-12-09 with the page's real content. It is a full-screen menu screen for one Skill, opened from the Skill bar view's page button. There is no list of Skills and no Previous or Next, by the developer's note on the board.
 
-- Back and the Skill's title in capitals ("FIREBALL", Bowlby One 68). Top right, a Purple **Points** pill ("POINTS" and the number).
-- **Left: the Skill card** (440 × 440, a Well plate): the Skill's colour disc (114 across), its title (Lilita One 40), a Purple "LEVEL 1" pill (the Skill level) and a white "SLOT 2" chip (the slot it sits in), a description, two stat boxes (Cooldown in seconds, Damage), a line on Points ("No Points to spend. Next at 5 Experience.") and a **Level up** button with a "1 POINT" badge, faded when it can't be pressed.
-- **Right: "Picked up for Fireball"** with a count ("1 drop"), a list of 72-tall rows (a Drop token in the Skill colour, the Support's title, "×1") and a dashed row "More drops for Fireball land here".
+**What is on it** (the frame shows Fireball inside a Dungeon, with the lock on the read-out line, Socket 2 chosen and focus in the Collection; Q52):
+
+- **Header.** Back, then the Skill's title in capitals ("FIREBALL", Bowlby One 68, tilted −3°). Top right, the Purple **Points** pill: "POINTS" (Bowlby One 15, Ink) and the points left (Bowlby One 34, white, Ink outline), 60 tall, tilted 3°.
+- **Left: the Skill panel**, 272 × 388 at (24, 120), a Well plate tilted −0.4°:
+  - The Skill's colour disc (97 across) beside its title (Lilita One 32, Ink outline) and a white chip with the slot it sits in ("SLOT 3", Bowlby One 12).
+  - The **Skill level**: a 72-unit Indigo **−** button and **+** button either side of "Skill level" (Fredoka Medium 16, Text muted) over the number (Lilita One 44). A button that can't be pressed is faded to 40% (the frame fades **+** with no points left).
+  - Two stat boxes, 72 tall on a darker plate (`#15121F`): "Cooldown" "4 s" and "Damage" "30", read from the Skill's own numbers.
+- **Middle: Sockets and Forks**, 368 wide at (320, 120). Each group has a heading (Lilita One 24) with a caption on the right (Fredoka Medium 16, Text muted), and its tiles two to a row, 16 apart:
+  - **Sockets**: one tile per Socket, 92 tall: a 20-unit token, a "SOCKET 1" tag pill, then the Support in it (Fredoka SemiBold 16) or "Empty" (Text muted) with a dashed token.
+  - **Fork 1**, captioned "Choose one Branch": a tile per Branch, 72 tall, its name in Fredoka SemiBold 18.
+  - **Fork 2**, captioned "Closed until Skill level 3": its Branches faded to 40%.
+  - **Chosen** (the Socket whose list is open, the Branch chosen in its Fork): a Tile-coloured face with a white Cut edge and a white 30-unit tick badge at the top right (Q48).
+- **Right: the Collection for the chosen Socket**, 416 wide at (712, 120): a heading with the Socket's name ("Socket 2") and the caption "Collection", then tiles two to a row, 104 tall, 16 apart, scrolling with a 10-unit scroll bar at the right. Each tile: a token and a tag pill (Q49), then the Support's title. In order: the "Empty" tile (a dashed token, the tag "NOTHING"), the Supports that fit (tag "FITS"), then those that don't, faded to 40%, each tagged with why ("NOT MELEE", "NOT MOVEMENT", "ON ATTACK").
+- **Bottom: the read-out line**, 1104 × 44 at (24, 524), a Well plate: on the left the focused tile read out in full with its token ("Fireball burns the Enemy for 3 seconds" and "Fits Socket 2" in Text muted); on the right the one line for a refusal or the Dungeon lock, with a lock icon ("Changes wait until you leave the Dungeon", `#E4E0FA`).
 - **Controller hints:** A "Select", B "Back".
 
-**What the game's Skill page does today** (`.scratch/skill-system/spec.md`, `.scratch/skill-page-look/spec.md`): raise and lower the Skill level with points, choose a Branch at each Fork, put Supports from the Collection into Sockets, and look only inside a Dungeon. The frame has no Sockets, no Forks, no Branches, no Collection and no way to lower a Skill level. It also lists Supports as picked up "for" one Skill, which is not how a Support works: a Support fits any Skill whose tags match its filter.
+**States:** outside a Dungeon (changes allowed) or inside (look only, the lock on the read-out line); no Socket chosen, or one chosen with its Collection open (Q50); points left or none; each Fork open or closed; what has focus.
 
-**So this screen can't be built as drawn** (Q36). What carries over from the frame either way: the full-screen layout, the header (Back, title, Points pill), the Skill card's head (colour disc, title, Skill level pill, slot chip), the Cooldown and Damage stat boxes read from the Skill's own numbers, the Level up button with its point badge, the Well plates and the focus outline. Also the developer's own note on the board: the page is one Skill's, with no list of Skills on the left.
+**Touch:** tap − or + to change the Skill level, a Branch to choose it, a Socket to open its Collection, a Collection tile to put that Support in the Socket (or empty it). Back steps out: the Collection first, then the page, back to the Skill bar view.
+
+**Controller:** the D-pad moves between tiles and buttons, A chooses, B steps out as Back does.
+
+**What changes from today's `ui/`:** the rules, the readings and the refusals stay today's (`.scratch/skill-page-look/spec.md`, "The layout"): the page keeps its three columns and its bottom line, in the new look, under its own header instead of the pause menu's strip. The list of Skills and Previous and Next (LB and RB) go. The Skill's name, the Skill level line and the Character level line become the panel and the Points pill (Q51). The amber chosen border becomes the white edge and tick (Q48). `clean.tres` goes, and the page uses the project Theme.
+
+**Stand-ins on the frame, never to ship as drawn:** the Branch names ("Bigger burst", "Two smaller balls", "Longer burn", "Faster flight"), four Support titles ("Projectiles fly 20% faster", "Attack hits Enemies around you", "Teleport leaves fire behind", and "Fireball burns the Enemy for 3 seconds" where the game has no such Support), the Collection tags ("NOTHING", "FITS", "NOT MELEE", "NOT MOVEMENT", "ON ATTACK"), and the white edge with a tick for "chosen". The page shows the game's real Branches and Supports; the tags and the chosen mark are Q48 and Q49.
 
 ### Map and Minimap (`frame:9k782fntop`, and the HUD frames)
 
@@ -230,10 +247,10 @@ The same HUD, with three changes while a controller is in use (rule 10):
 - The ground is `#1C1833` with a faint grid of white lines at 3.5% along the two ground diagonals (±26.6°, 48 apart).
 - The Dungeon is drawn as on today's overlay, turned with the camera and centred on the player's Character. The floor is one joined Indigo piece (`#3A30AE`), hatched, with the room the Character is in lighter (`#6257E8`). The walls are a white Cut edge (15 wide) over an Ink line (8 wide), wobbled.
 - The player is a white arrowhead with a 4-unit Ink line. Enemies are Red dots (17 across) with a 4-unit Ink line.
-- "?" markers sit at exits into cells not yet Explored (Q13).
-- The legend sits on a Well pill: "You" (the arrow), "Enemy" (a dot), "Not seen yet" (a "?" disc).
+- Enemies show only near the player, within Map reach (Q14). There are no "?" markers (Q13).
+- The legend sits on a Well pill: "You" (the arrow) and "Enemy" (a dot) (Q15).
 
-**The Minimap, as drawn:** the same drawing at the HUD's top right, 274 × 172, tilted 3°, with a hard white edge all round.
+**The Minimap, as drawn:** the same drawing at the HUD's top right, upright, fading out around the player (see "HUD by touch").
 
 **States:** in a Dungeon only; Explored or not; the current room; Enemies within Map reach; touch or controller (the Minimap's place and its hint).
 
@@ -248,7 +265,7 @@ The same HUD, with three changes while a controller is in use (rule 10):
 The HUD frames also draw two pieces that live in the world, not under `ui/`:
 
 - **Health bars over Enemies** (`characters/health_bar/`): small, upright and Red with an Ink line, about 44 × 8 on screen, with no white Cut edge, so they never look like the player's big green tilted bar. The lost chunk and the low-Health blink keep their rules (Q38).
-- **Drops** (`props/drop.tscn`): a small square token (32, corner radius 8, tilted 9°, 4-unit Ink line, white Cut edge) on a hatched ellipse of shadow (48 × 14), with the Support's title on a Well pill above it (Fredoka SemiBold 16, a 12-unit dot in the token's colour before it). Two Drops close together put their titles on opposite sides, one above and one below (Q44). The token's colour is Q25.
+- **Drops** (`props/drop.tscn`): a small square token (32, corner radius 8, tilted 9°, 4-unit Ink line, white Cut edge) on a hatched ellipse of shadow (48 × 14), with the Support's title on a Well pill above it (Fredoka SemiBold 16, a 12-unit dot in the token's colour before it). The redrawn frames draw every token and dot white (Q25), and each title above its own token, even for two Drops close together (Q44).
 
 ## The pencil technique: options
 
@@ -264,56 +281,62 @@ Build step 01 builds C either way, as the foundation every screen stands on. Ste
 
 ## Open questions
 
-Each has a proposed default. "Blocks" names the build steps that wait on it.
+Each has a proposed default. "State": **Settled** means the developer confirmed the default; **Frame matches** means the redrawn frames now draw the default, which still needs the developer's word; **Open** means neither. "Blocks" names the build steps that wait on it.
 
-| # | Question | Proposed default | Blocks |
-|---|---|---|---|
-| Q1 | The frames move the player's Health from over the Character to the HUD's top left, joined by a Level badge and an Experience bar. Does the player's Character still show a Health bar over its Standee? | Follow the frames. The player's Health shows only in the HUD, and its Character has no Health bar. Enemies keep theirs. | 04, 05 |
-| Q2 | Today a Health bar shows only while Health is below its maximum. Does the HUD's Health show at full? | Always shown: it is the HUD, not a bar over a Character. | 04 |
-| Q3 | The Health number: Health is not always whole. | Rounded up, so a living Character never reads 0. | 04 |
-| Q4 | Today the Health bar blinks under 25%. Does the HUD's? | Yes, the Green fill blinks twice a second under 25%, as today. | 04 |
-| Q5 | The Experience bar reads "0/5 XP". The glossary avoids "XP" and "exp". | "0 / 5" with no word: the Purple colour and its place under Health say what it is. | 04 |
-| Q6 | The frames draw five pips, but Character level *n* needs 5 × *n* Experience. | Always five pips, each a fifth of the way to the next Character level. A pip fills only when whole. | 04, 06 |
-| Q7 | The Level badge reads "LV 1", and the Character card reads "Level 1". The glossary says Character level in full. | The badge keeps "LV", too small for more. Every line of text says "Character level 1". | 04, 06 |
-| Q8 | The Pause menu frame has a "Skill page" tile. A Skill page belongs to one Skill, so a bare tile is unclear. | Leave it out. Keep Resume, Skill bar and Map. The Skill page opens from the Skill bar view. | 06 |
-| Q9 | The Map exists only in a Dungeon. What does the Map tile do elsewhere, such as in the sandbox? | Shown faded and skipped by focus, so the layout never moves (faded means unavailable). | 06 |
-| Q10 | Focus on opening the pause menu: the frame puts it on Resume; the design system kept it on Skill bar. | Resume, as the frame draws it. | 06 |
-| Q11 | The menu screens hide the game behind an opaque Ground; today a scrim dims it. | Follow the frames: an opaque Ground on every menu screen. | 06, 07, 08, 09 |
-| Q12 | The frames draw the Map as a full-screen menu screen with Back; today it is the Map overlay, over the running game. Which is it? | Follow the frames. The Map is a menu screen that pauses the game. It opens from the Map button, `toggle_map` and the pause menu's Map tile, and Back returns to where it was opened from. The Map overlay and its latched button go. | 09 |
-| Q13 | The Map draws "?" markers at exits not yet seen: new behaviour. | Out of scope. No "?" markers, and no "Not seen yet" in the legend. | 09 |
-| Q14 | The Map frame draws Enemies in rooms far from the player. Today a map shows only Enemies within Map reach. | Keep today's rule: only within Map reach. | 09 |
-| Q15 | The Map's legend. | "You" and "Enemy" only (see Q13). | 09 |
-| Q16 | The Minimap in the frames has a hard edge; the Minimap spec fades it out at Map reach. | Keep the fade. | 09 |
-| Q17 | The frames draw both maps with the current room lighter. Today only the overlay has two strengths, and the Minimap has one. | Follow the frames on both maps. | 09 |
-| Q18 | The Minimap is drawn tilted 3°. Rule 4 of the Minimap spec says up on the map is up on the screen. | The Minimap's Dungeon stays upright. Only its place and size follow the frames. | 09 |
-| Q19 | The controller's map button: the frame says Back (Select); today `toggle_map` is on L3, an open stand-in. | Follow the frame. `toggle_map` moves to the controller's Back button, which frees L3 and settles the Minimap spec's open L3-and-Console question. | 04, 09 |
-| Q20 | The Button badges in the frame were guesses, except A on the main slot. | Read them from the input map, never written by hand. Today's bindings (A, X, Y, B, RB in fan order) match the frame. | 03 |
-| Q21 | The Console button is a debug tool, absent from the designs. | It already shows only in debug builds (`Console._enabled`), so nothing changes. It takes whatever the new Theme gives a plain `Button`, and no step styles it further. | 01 |
-| Q22 | How are the wobble and the hatching made? See "The pencil technique: options". | Not proposed. The developer picks A, B or C. Step 01 builds C regardless. | 02 |
-| Q23 | Fonts: the frames use Bowlby One and Lilita One beside Fredoka. | Both, as drawn. The developer downloads Bowlby One and Lilita One (Google Fonts, OFL) into `assets/fonts/bowlby-one/` and `assets/fonts/lilita-one/`, with their licences. | 01 |
-| Q24 | Where does a Skill's colour live? | In the Theme, as the other colours do: a `SkillColour` type with three colours per Skill named by the Skill's scene (`attack`, `attack_light`, `attack_dark`, …), and Indigo as the fallback for a Skill without one. | 03 |
-| Q25 | The design guide says a Skill's colour colours "its Drops". A Drop is a Support, which fits any Skill its filter matches, so it has no one Skill. | Every Drop's token is white, with its Ink line, until Supports belong to Skills. | 10 |
-| Q26 | When is a slot Held? | While a finger or its controller button holds it. A quick tap shows Held for at least 0.15 s, today's `PRESS_TIME`. | 03 |
-| Q27 | How long does "just came off cooldown" last? | 0.3 s, today's `FLASH_TIME`, to be tried on the iPhone. | 03 |
-| Q28 | What does the cooldown wedge show? | The share of the Cooldown left, shrinking clockwise from 12 o'clock to nothing. | 03 |
-| Q29 | The main slot becomes a diamond 108 square (153 corner to corner), from today's 136 disc. | Follow the frame. The touch area stays a circle of the old 136 across. | 03 |
-| Q30 | The unavailable state (a Skill that can't be activated for a reason other than its Cooldown, such as a Health cost) is not drawn. | Still out of scope, as in the design system spec. | — |
-| Q31 | The Skill bar view as drawn always has its drawer open for one slot. Today the drawer opens on choosing a slot and closes on picking. | The view opens with the main slot chosen and its drawer open. Picking a tile keeps the drawer open, and Back returns to the pause menu in one step. | 07 |
-| Q32 | The frame labels the small slots "SLOT 1" to "SLOT 4". The glossary numbers them Slot 2 to Slot 5. | The glossary's: "MAIN", "SLOT 2" … "SLOT 5". | 07 |
-| Q33 | Each Skill tile's second line reads "4 modifiers" or "None yet": placeholder text with no rule behind it. | The Skill's Skill level ("Skill level 2"), since a count of Supports means nothing to the slot being filled. The Empty tile has none. | 07 |
-| Q34 | The tile of the Skill in the slot is drawn white with "IN SLOT". | Follow the frame. The amber "selected" ring of the old look is gone. | 07 |
-| Q35 | Which Skill does the page button open, and what does it show from the Empty tile? | The Skill of the tile that has focus, shown or hidden; after a tap, that is the tile just tapped. On the Empty tile it is hidden, and Y does nothing. Its second line is the same as the tile's (Q33). | 07 |
-| Q36 | The Skill page frame leaves out Sockets, Forks, Branches, the Collection and lowering a Skill level, and lists Supports per Skill. | A design pass first: the frame is redrawn on the board with the page's real content (Skill level up and down, Forks and Branches, Sockets, the Collection, the Dungeon lock), in the locked look, before step 08's spec is final. Meanwhile, the list of Skills on the left and Previous and Next (LB and RB) go, by the developer's note on the board. | 08 |
-| Q37 | The Skill card has a description. No Skill has one; it would be text the developer writes. | No description until the developer writes one; the card has no empty space for it. | 08 |
-| Q38 | Health bars over Enemies: the frame shows no lost chunk and no blink. | Keep both, in the new colours: the lost chunk white, the blink under 25%. | 05 |
-| Q39 | Keyboard and mouse: hints and badges are for controllers only. | Keyboard and mouse count as touch: no badges, no hints, and the buttons show for the mouse. A key press doesn't change the device. | 01 |
-| Q40 | Where does "the device in use" live? Autoloads are reserved for `Settings` and `Console`. | A node, `InputDevice`, under `HUD` in `scenes/game.tscn`. It emits `changed(device)`, and the game scene hands it to the screens that need it, as it hands them the player. | 01 |
-| Q41 | The Map button today shows from the first touch of a launch. | It shows whenever touch is in use, by rule 10, and the first-touch rule goes. | 04 |
-| Q42 | Tilted pieces: does a tilt tilt what a finger can press? | No. Tilt is drawn only. Hit areas and focus neighbours stay upright. | 01 |
-| Q43 | Each menu frame has a slightly different ground (stripes at 118° or 135°, 28 to 46 wide). | One Ground for every menu screen: 135°, 36 wide, `#2B2548` and `#2F2950`. The Map keeps its own grid ground. | 01 |
-| Q44 | Two Drops near each other: the fight frame puts one title above and one below. | Out of scope for now: each title stays above its Drop. Revisit if they overlap in play. | 10 |
-| Q45 | Text outlines: titles carry an Ink outline and a white Cut edge outside it. A `Label` draws one outline. | Use `LabelSettings` stacked outlines if Godot 4.7 has them (check in step 01). Otherwise a second `Label` behind, drawn only for screen titles. | 01 |
-| Q46 | The Resume tile's play triangle and the Map button's map icon: the frames draw their own. | Kenney icons only: the Mobile Controls pack's play icon if it has one, or the developer picks. `ui/icon_map.svg` stays for the Map button. | 06 |
+| # | Question | Proposed default | State | Blocks |
+|---|---|---|---|---|
+| Q1 | The frames move the player's Health from over the Character to the HUD's top left, joined by a Level badge and an Experience bar. Does the player's Character still show a Health bar over its Standee? | Follow the frames. The player's Health shows only in the HUD, and its Character has no Health bar. Enemies keep theirs. | Frame matches | 04, 05 |
+| Q2 | Today a Health bar shows only while Health is below its maximum. Does the HUD's Health show at full? | Always shown: it is the HUD, not a bar over a Character. | Open | 04 |
+| Q3 | The Health number: Health is not always whole. | Rounded up, so a living Character never reads 0. | Open | 04 |
+| Q4 | Today the Health bar blinks under 25%. Does the HUD's? | Yes, the Green fill blinks twice a second under 25%, as today. | Open | 04 |
+| Q5 | The Experience bar read "0/5 XP" in the first frames. The glossary avoids "XP" and "exp". | "0 / 5" with no word: the Purple colour and its place under Health say what it is. | Frame matches | 04 |
+| Q6 | The frames draw five pips, but Character level *n* needs 5 × *n* Experience. | Always five pips, each a fifth of the way to the next Character level. A pip fills only when whole. | Open | 04, 06 |
+| Q7 | The Level badge reads "LV 1"; the first Pause frame's card read "Level 1". The glossary says Character level in full. | The badge keeps "LV", too small for more. Every line of text says "Character level 1". | Frame matches | 04, 06 |
+| Q8 | The first Pause menu frame had a "Skill page" tile. A Skill page belongs to one Skill, so a bare tile is unclear. | Leave it out. Keep Resume, Skill bar and Map. The Skill page opens from the Skill bar view. | Frame matches | 06 |
+| Q9 | The Map exists only in a Dungeon. What does the Map tile do elsewhere, such as in the sandbox? | Shown faded and skipped by focus, so the layout never moves (faded means unavailable). | Open | 06 |
+| Q10 | Focus on opening the pause menu: the frame puts it on Resume; the design system kept it on Skill bar. | Resume, as the frame draws it. | Frame matches | 06 |
+| Q11 | The menu screens hide the game behind an opaque Ground; today a scrim dims it. | Follow the frames: an opaque Ground on every menu screen. | Frame matches | 06, 07, 08, 09 |
+| Q12 | The frames draw the Map as a full-screen menu screen with Back; today it is the Map overlay, over the running game. Which is it? | Follow the frames. The Map is a menu screen that pauses the game. It opens from the Map button, `toggle_map` and the pause menu's Map tile, and Back returns to where it was opened from. The Map overlay and its latched button go. | Frame matches | 09 |
+| Q13 | The first Map frame drew "?" markers at exits not yet seen: new behaviour. | Out of scope. No "?" markers, and no "Not seen yet" in the legend. | Frame matches | 09 |
+| Q14 | The first Map frame drew Enemies in rooms far from the player. Today a map shows only Enemies within Map reach. | Keep today's rule: only within Map reach. | Frame matches | 09 |
+| Q15 | The Map's legend. | "You" and "Enemy" only (see Q13). | Frame matches | 09 |
+| Q16 | The first HUD frames gave the Minimap a hard edge; the Minimap spec fades it out at Map reach. | Keep the fade. | Frame matches | 09 |
+| Q17 | The frames draw both maps with the current room lighter. Today only the overlay has two strengths, and the Minimap has one. | Follow the frames on both maps. | Frame matches | 09 |
+| Q18 | The first HUD frames tilted the Minimap 3°. Rule 4 of the Minimap spec says up on the map is up on the screen. | The Minimap's Dungeon stays upright. Only its place and size follow the frames. | Frame matches | 09 |
+| Q19 | The controller's map button: the frame says Back (Select); today `toggle_map` is on L3, an open stand-in. | Follow the frame. `toggle_map` moves to the controller's Back button, which frees L3 and settles the Minimap spec's open L3-and-Console question. | Frame matches | 04, 09 |
+| Q20 | The Button badges in the frame were guesses, except A on the main slot. | Read them from the input map, never written by hand. Today's bindings (A, X, Y, B, RB in fan order) match the frame. | Frame matches | 03 |
+| Q21 | The Console button is a debug tool, absent from the designs. | It already shows only in debug builds (`Console._enabled`), so nothing changes. It takes whatever the new Theme gives a plain `Button`, and no step styles it further. | **Settled** (2026-12-09) | 01 |
+| Q22 | How are the wobble and the hatching made? See "The pencil technique: options". | Not proposed. The developer picks A, B or C. Step 01 builds C regardless. | Open | 02 |
+| Q23 | Fonts: the frames use Bowlby One and Lilita One beside Fredoka. | Both, as drawn: Bowlby One and Lilita One (Google Fonts, OFL) in `assets/fonts/bowlby-one/` and `assets/fonts/lilita-one/`, with their licences. The step 01 session downloads them. | **Settled** (2026-12-09) | 01 |
+| Q24 | Where does a Skill's colour live? | In the Theme, as the other colours do: a `SkillColour` type with three colours per Skill named by the Skill's scene (`attack`, `attack_light`, `attack_dark`, …), and Indigo as the fallback for a Skill without one. | Open | 03 |
+| Q25 | The design guide says a Skill's colour colours "its Drops". A Drop is a Support, which fits any Skill its filter matches, so it has no one Skill. | Every Drop's token is white, with its Ink line, until Supports belong to Skills. | Frame matches | 10 |
+| Q26 | When is a slot Held? | While a finger or its controller button holds it. A quick tap shows Held for at least 0.15 s, today's `PRESS_TIME`. | Open | 03 |
+| Q27 | How long does "just came off cooldown" last? | 0.3 s, today's `FLASH_TIME`, to be tried on the iPhone. | Open | 03 |
+| Q28 | What does the cooldown wedge show? | The share of the Cooldown left, shrinking clockwise from 12 o'clock to nothing. | Open | 03 |
+| Q29 | The main slot becomes a diamond 108 square (153 corner to corner), from today's 136 disc. | Follow the frame. The touch area stays a circle of the old 136 across. | Frame matches | 03 |
+| Q30 | The unavailable state (a Skill that can't be activated for a reason other than its Cooldown, such as a Health cost) is not drawn. | Still out of scope, as in the design system spec. | Open | — |
+| Q31 | The Skill bar view as drawn always has its drawer open for one slot. Today the drawer opens on choosing a slot and closes on picking. | The view opens with the main slot chosen and its drawer open. Picking a tile keeps the drawer open, and Back returns to the pause menu in one step. | Frame matches | 07 |
+| Q32 | The first Skill bar frame labelled the small slots "SLOT 1" to "SLOT 4". The glossary numbers them Slot 2 to Slot 5. | The glossary's: "MAIN", "SLOT 2" … "SLOT 5". | Frame matches | 07 |
+| Q33 | Each Skill tile's second line read "4 modifiers" or "None yet" in the first frame: placeholder text with no rule behind it. | The Skill's Skill level ("Skill level 2"), since a count of Supports means nothing to the slot being filled. The Empty tile has none. | Frame matches | 07 |
+| Q34 | The tile of the Skill in the slot is drawn white with "IN SLOT". | Follow the frame. The amber "selected" ring of the old look is gone. | Frame matches | 07 |
+| Q35 | Which Skill does the page button open, and what does it show from the Empty tile? | The Skill of the tile that has focus, shown or hidden; after a tap, that is the tile just tapped. On the Empty tile it is hidden, and Y does nothing. Its second line is the same as the tile's (Q33). | Open | 07 |
+| Q36 | The first Skill page frame left out Sockets, Forks, Branches, the Collection and lowering a Skill level, and listed Supports per Skill. | Redraw it with the real content. Done on 2026-12-09: the Skill page section now follows the redrawn frame. What it leaves open is Q48 to Q52. The list of Skills and Previous and Next (LB and RB) go, by the developer's note on the board. | Frame redrawn; Q48 to Q52 open | 08 |
+| Q37 | The first Skill page frame had a description. No Skill has one; it would be text the developer writes. | No description until the developer writes one; the card has no empty space for it. | Frame matches | 08 |
+| Q38 | Health bars over Enemies: the frame shows no lost chunk and no blink. | Keep both, in the new colours: the lost chunk white, the blink under 25%. | Open | 05 |
+| Q39 | Keyboard and mouse: hints and badges are for controllers only. | Keyboard and mouse count as touch: no badges, no hints, and the buttons show for the mouse. A key press doesn't change the device. | **Settled** (2026-12-09) | 01 |
+| Q40 | Where does "the device in use" live? Autoloads are reserved for `Settings` and `Console`. | A node, `InputDevice`, under `HUD` in `scenes/game.tscn`. It emits `changed(device)`, and the game scene hands it to the screens that need it, as it hands them the player. | **Settled** (2026-12-09) | 01 |
+| Q41 | The Map button today shows from the first touch of a launch. | It shows whenever touch is in use, by rule 10, and the first-touch rule goes. | Open | 04 |
+| Q42 | Tilted pieces: does a tilt tilt what a finger can press? | No. Tilt is drawn only. Hit areas and focus neighbours stay upright. | **Settled** (2026-12-09) | 01 |
+| Q43 | Each menu frame has a slightly different ground (stripes at 118° or 135°, 28 to 46 wide). | One Ground for every menu screen: 135°, 36 wide, `#2B2548` and `#2F2950`. The Map keeps its own grid ground. | **Settled** (2026-12-09) | 01 |
+| Q44 | Two Drops near each other: the first fight frame put one title above and one below. | Out of scope for now: each title stays above its Drop. Revisit if they overlap in play. | Frame matches | 10 |
+| Q45 | Text outlines: titles carry an Ink outline and a white Cut edge outside it. A `Label` draws one outline. | Use `LabelSettings` stacked outlines if Godot 4.7 has them (check in step 01). Otherwise a second `Label` behind, drawn only for screen titles. | **Settled** (2026-12-09) | 01 |
+| Q46 | Icons the frames draw for themselves: the Resume play triangle, the Map button's map, the Skill page's − and +, and its lock. | Kenney icons only: the Mobile Controls pack's play, minus, plus and lock icons where it has them, or the developer picks. `ui/icon_map.svg` stays for the Map button. Where no icon fits, words: "Changes wait until you leave the Dungeon" needs no lock. | Open | 06, 08 |
+| Q47 | The Skill page draws Support tokens in a Skill's colour (Fireball orange on "Projectiles pierce an Enemy"), while the HUD's Drops are white (Q25). | Every Support token is white, on the Skill page and on the ground alike, as Q25 says. The Empty tile's token is dashed. | Open | 08, 10 |
+| Q48 | "Chosen" on the Skill page is a Tile face, a white Cut edge and a white tick badge: a stand-in the designer drew. Today it is an amber border inside the tile. | Take the frame's mark: the white edge and tick. It is apart from focus (yellow), and the white face already means "in the slot" on the Skill bar view. | Open | 08 |
+| Q49 | The Collection tiles carry tag pills ("NOTHING", "FITS", "NOT MELEE", "NOT MOVEMENT", "ON ATTACK"), stand-ins with no rule. Today the reading ("…: on Teleport, not Spell") shows only on the read-out line. | No tag pills on Collection tiles: a tile shows its token and title, faded when it can't be chosen, and the read-out line says why, as today. Socket tiles keep their "SOCKET 1" tag. | Open | 08 |
+| Q50 | With no Socket chosen, what fills the Collection column? The frame shows only a Socket chosen. | Today's: the heading "Collection" and the Supports the player owns that sit in no Socket, unfaded, without an Empty tile; choosing one does nothing until a Socket is chosen. | Open | 08 |
+| Q51 | The page's Skill level and Points: today one line reads "Skill level 2. Points left: 2" over the Character level line, and the tests read it. The frame splits them into the − / + block and the Points pill, and drops the Character level line. | Follow the frame. The Character level line goes from the page (the pause menu shows it); the tests read the Skill level and the points from the new pieces. | Open | 08 |
+| Q52 | Inside a Dungeon the frame shows the lock on the read-out line while − still looks pressable. | As today: every control stays pressable, and a refused change says why on the read-out line. − and + fade only for their own reasons (Skill level 1, no points left, the highest Skill level). | Open | 08 |
 
 ## Build steps
 
@@ -321,16 +344,16 @@ Each step is one branch off `master` and one PR, small enough to read in full. E
 
 | Step | What | Files | Done when | Blocked by |
 |---|---|---|---|---|
-| **01 Theme foundation** | The one Theme with flat Stickers (option C), the fonts, the colour roles and type variations this spec lists, the Sticker and hatching pieces, focus, Back, the Controller hint row, the Button badge and `InputDevice`. Today's screens keep working on it. | New `ui/theme/sticker.tres`, `ui/sticker.tscn` and `.gd`, `ui/controller_hints.tscn` and `.gd`, `ui/input_device.gd`; `project.godot` (`gui/theme/custom`); `assets/fonts/bowlby-one/`, `assets/fonts/lilita-one/`; delete `ui/theme/paper.tres`; every `.tscn` under `ui/` that names a variation paper.tres had (variation names kept where they still fit); `scenes/game.tscn` (`InputDevice`); `tests/test_ui_theme.gd`, new `tests/test_input_device.gd`; `docs/agents/godot-conventions.md`. | Every screen draws in the new colours and type, flat. The device swaps on the right inputs. Nothing still loads `paper.tres`. | Q21, Q23, Q39, Q40, Q42, Q43, Q45; the fonts downloaded |
+| **01 Theme foundation** | The one Theme with flat Stickers (option C), the fonts, the colour roles and type variations this spec lists, the Sticker and hatching pieces, focus, Back, the Controller hint row, the Button badge and `InputDevice`. Today's screens keep working on it. | New `ui/theme/sticker.tres`, `ui/sticker.tscn` and `.gd`, `ui/controller_hints.tscn` and `.gd`, `ui/input_device.gd`; `project.godot` (`gui/theme/custom`); `assets/fonts/bowlby-one/`, `assets/fonts/lilita-one/`; delete `ui/theme/paper.tres`; every `.tscn` under `ui/` that names a variation paper.tres had (variation names kept where they still fit); `scenes/game.tscn` (`InputDevice`); `tests/test_ui_theme.gd`, new `tests/test_input_device.gd`; `docs/agents/godot-conventions.md`. | Every screen draws in the new colours and type, flat. The device swaps on the right inputs. Nothing still loads `paper.tres`. | Nothing open: Q21, Q23, Q39, Q40, Q42, Q43 and Q45 are settled. |
 | **02 Pencil** | The wobble and hatching on the Sticker, as picked. | `ui/sticker.gd` and `.tscn`; option A: new `ui/theme/pencil.gdshader`; option B: `assets/ui/pencil/` and `ui/theme/sticker.tres`. | Every Sticker wobbles and is hatched as the frames show, text stays crisp, and frames hold on the iPhone. | 01, Q22 |
 | **03 Skill slot** | The diamond and discs, the five states, the coloured wedge, Skill colours and Button badges. | `ui/skill_slot_button.gd` and `.tscn`, `ui/cooldown_sweep.gd`, `ui/skill_bar_hud.gd` and `.tscn` (main slot size, badges), `tests/test_skill_slot_button.gd`, `tests/test_skill_bar_hud.gd`. | The HUD's slots match the touch and controller frames in every state. | 01, Q20, Q24, Q26, Q27, Q28, Q29 |
 | **04 HUD top row** | The status group (Level badge, Health, Experience bar), the Pause button on its own, the Map button and Minimap places, and the START and BACK hints on a controller. | New `ui/status_hud.tscn` and `.gd`; `ui/pause_menu.tscn` and `.gd` (the corner button becomes the HUD's Pause button only); `ui/map_hud.tscn` and `.gd` (button and Minimap places, the device rule); `scenes/game.tscn`; `project.godot` (`toggle_map` on Back); new `tests/test_status_hud.gd`, `tests/test_map_hud.gd`. | The HUD matches the touch, fight and controller frames, apart from the slots (03) and the Minimap's drawing (09). | 01, Q1 to Q7, Q19, Q41 |
 | **05 Health bars over Enemies** | The small upright Red bar, and no bar over the player. | `characters/health_bar/health_bar.gdshader`, `health_bar.gd` and `.tscn`; `characters/player/player.tscn`; `tests/test_health_bar.gd` if the rules change. | Enemies' bars match the fight frame; the player's Character shows none. | Q1, Q38 |
 | **06 Pause menu** | The full-screen Pause menu. | `ui/pause_menu.tscn` and `.gd`, `tests/test_pause_menu.gd`. | It matches the frame, with Resume, Skill bar and a Map tile that opens today's Map overlay until step 09. | 01, 04, Q6 to Q11, Q46 |
 | **07 Skill bar view and Skill drawer** | The full-screen tray and drawer, the new Skill tile and the page button. | New `ui/skill_bar_view.tscn` and `.gd`; `ui/skill_tile.gd` and `.tscn`; `ui/pause_menu.gd` and `.tscn`; `ui/skill_bar_hud.gd` and `ui/skill_slot_button.gd` (editing removed); tests for each. | It matches the frame, and every rule of the Skill HUD spec's view still holds or is changed by Q31 to Q35. | 03, 06, Q31 to Q35 |
-| **08 Skill page** | The Skill page in the new look, from the redrawn frame. | `ui/skill_page.tscn` and `.gd`, `ui/skill_page_tile.tscn`, delete `ui/theme/clean.tres`; `ui/pause_menu.gd`; `tests/test_skill_page.gd`; `docs/agents/godot-conventions.md` (no second Theme). | It matches the redrawn frame, does all it does today, and nothing loads `clean.tres`. | 07, Q36, Q37 |
+| **08 Skill page** | The Skill page in the new look, from the redrawn frame. | `ui/skill_page.tscn` and `.gd`, `ui/skill_page_tile.tscn`, delete `ui/theme/clean.tres`; `ui/pause_menu.gd`; `tests/test_skill_page.gd`; `docs/agents/godot-conventions.md` (no second Theme). | It matches the redrawn frame, does all it does today, and nothing loads `clean.tres`. | 07, Q37, Q46 to Q52 |
 | **09 Map and Minimap** | The Map screen (or overlay, by Q12) and the Minimap in the new look. | `ui/map_hud.tscn` and `.gd`, `ui/map_view.gd` and `.tscn`, `ui/map_fade.gdshader`, `ui/pause_menu.gd` (the Map tile), `tests/test_map_hud.gd`. | Both maps match the frames as settled, and every rule of the Minimap spec still holds or is changed by Q12 to Q19. | 04, 06, Q11 to Q19 |
-| **10 Drops** | The Drop's token, shadow and title pill. | `props/drop.tscn` and `drop.gd`. | Drops match the fight frame. | 01, Q25, Q44 |
+| **10 Drops** | The Drop's token, shadow and title pill. | `props/drop.tscn` and `drop.gd`. | Drops match the fight frame. | 01, Q25, Q44, Q47 |
 
 **The order:** 01 first. Then 02, 03, 04, 05 and 10 can run side by side: they touch different files. After 04: 06, then 07, then 08. 09 comes after 06, and one at a time with 07 and 08, since all three change `ui/pause_menu.gd`.
 
