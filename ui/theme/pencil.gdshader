@@ -160,5 +160,5 @@ void fragment() {
 		colour = mix(cut_edge_colour, colour, inside(plate - ink_line, pixel));
 	}
 	colour.a *= inside(plate - ink_line - cut_edge, pixel);
-	COLOR = colour;
+	COLOR = colour * COLOR; // the vertex colour carries the Sticker's modulate: a fade or a tint
 }

@@ -79,6 +79,12 @@ func show_level(level: Node3D) -> void:
 		_process(0.0)
 
 
+## Shows the Map overlay, if it isn't showing: the pause menu's Map tile opens it.
+func show_map() -> void:
+	if not _overlay.visible:
+		_toggle_map()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_map") and _layout:
 		_toggle_map()

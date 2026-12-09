@@ -53,7 +53,7 @@ func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> vo
 		return
 	assert_between(dungeon.seed, 0, 999_999)
 	assert_true(_seed_line(game).visible, "a Dungeon has a Seed")
-	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(_seed_text(game), "Seed %d" % dungeon.seed)
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 	assert_false(game.player.can_customise, "no changes to Skills inside a Dungeon")
 
@@ -110,7 +110,7 @@ func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
 	var dungeon := game.world.get_child(1) as Dungeon
 	assert_eq(dungeon.seed, 42)
-	assert_eq(_seed_line(game).text, "Seed 42")
+	assert_eq(_seed_text(game), "Seed 42")
 	assert_true(_seed_line(game).visible)
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 	assert_eq(game.player.health.current, game.player.health.max_health, "at full Health")
@@ -126,7 +126,7 @@ func test_dungeon_with_no_seed_changes_to_a_dungeon_with_a_random_one() -> void:
 	assert_ne(dungeon, old_level, "a new Dungeon")
 	assert_between(dungeon.seed, 0, 999_999)
 	assert_eq(answer, "Level %s, Seed %d" % [DUNGEON, dungeon.seed])
-	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(_seed_text(game), "Seed %d" % dungeon.seed)
 
 
 func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
@@ -152,7 +152,7 @@ func test_level_gives_a_dungeon_a_random_seed() -> void:
 	assert_between(dungeon.seed, 0, 999_999)
 	assert_eq(answer, "Level %s, Seed %d" % [DUNGEON, dungeon.seed])
 	assert_true(_seed_line(game).visible)
-	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(_seed_text(game), "Seed %d" % dungeon.seed)
 
 
 # Rule 21: at the end of the physics step that noticed it, not while the physics engine reports it.
@@ -171,7 +171,7 @@ func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
 		return
 	assert_ne(dungeon, old_dungeon, "a new Dungeon")
 	assert_ne(dungeon.seed, 42, "a new Seed")
-	assert_eq(_seed_line(game).text, "Seed %d" % dungeon.seed)
+	assert_eq(_seed_text(game), "Seed %d" % dungeon.seed)
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
 
@@ -202,7 +202,7 @@ func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
 		return
 	assert_ne(dungeon, old_dungeon, "rebuilt")
 	assert_eq(dungeon.seed, 42, "from its own Seed")
-	assert_eq(_seed_line(game).text, "Seed 42")
+	assert_eq(_seed_text(game), "Seed 42")
 	assert_eq(player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 	assert_eq(player.health.current, player.health.max_health, "at full Health")
 	assert_eq(player.collision_layer, layer, "alive again")
@@ -299,5 +299,11 @@ func _start_game() -> Game:
 	return game
 
 
-func _seed_line(game: Game) -> Label:
+## The pause menu's Seed pill.
+func _seed_line(game: Game) -> Control:
 	return game.pause_menu.get_node("%Seed")
+
+
+## The Seed as the pill reads: "Seed" and the number.
+func _seed_text(game: Game) -> String:
+	return "Seed " + (game.pause_menu.get_node("%SeedNumber") as Label).text
