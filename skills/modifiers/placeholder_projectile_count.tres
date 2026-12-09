@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://yysf6ndu5ro2"]
 
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_menu.png" id="icon"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
 
@@ -16,6 +17,7 @@ amount = -40.0
 
 [resource]
 script = ExtResource("1_modifier")
+icon = ExtResource("icon")
 title = "Placeholder: +2 Projectile count, 40% less Damage"
 filter = Array[StringName]([&"Projectile"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("two_more_balls"), SubResource("less_damage")])

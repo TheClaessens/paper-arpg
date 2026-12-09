@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bhl2dbchdxgyx"]
 
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_skull.png" id="icon"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="2_trigger"]
 
@@ -10,6 +11,7 @@ burst = true
 
 [resource]
 script = ExtResource("1_modifier")
+icon = ExtResource("icon")
 title = "Placeholder: kills burst"
 filter = Array[StringName]([&"Damaging"])
 triggers = Array[ExtResource("2_trigger")]([SubResource("burst_on_kill")])

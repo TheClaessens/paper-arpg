@@ -1,0 +1,120 @@
+[gd_scene format=3 uid="uid://bagfme3g4d3jl"]
+
+[ext_resource type="Script" path="res://ui/skill_page_node.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png" id="3_tick"]
+
+[node name="SkillPageNode" type="Button"]
+custom_minimum_size = Vector2(72, 72)
+offset_right = 72.0
+offset_bottom = 72.0
+theme_type_variation = &"PageNode"
+script = ExtResource("1_script")
+
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+wobble = 4.0
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Shadow" type="TextureRect" parent="Icon"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 3.0
+offset_right = 2.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Tick" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -30.0
+offset_top = -8.0
+offset_right = 6.0
+offset_bottom = 28.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Sticker" parent="Tick" instance=ExtResource("2_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"cut_edge"
+corner_radius = 18
+edged = false
+
+[node name="Icon" type="TextureRect" parent="Tick"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_tick")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pill" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Pill" instance=ExtResource("2_sticker")]
+layout_mode = 2
+face = &"cut_edge"
+corner_radius = 7
+edged = false
+tilt = -2.0
+
+[node name="Margin" type="MarginContainer" parent="Pill"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PillMargin"
+
+[node name="PillName" type="Label" parent="Pill/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PillTagInk"
+text = "SOCKET 1"

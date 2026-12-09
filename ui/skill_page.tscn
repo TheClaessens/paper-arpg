@@ -91,93 +91,31 @@ layout_mode = 2
 theme_type_variation = &"LevelBadgeNumber"
 text = "0"
 
-[node name="Body" type="Control" parent="Content"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -552.0
-offset_top = 96.0
-offset_right = 552.0
-offset_bottom = 544.0
-grow_horizontal = 2
-mouse_filter = 2
-
-[node name="Panel" type="Control" parent="Content/Body"]
-layout_mode = 0
-offset_right = 272.0
-offset_bottom = 388.0
-mouse_filter = 2
-
-[node name="Sticker" parent="Content/Body/Panel" instance=ExtResource("5_sticker")]
+[node name="Lines" type="Control" parent="Content"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-tilt = -0.4
+mouse_filter = 2
 
-[node name="Disc" parent="Content/Body/Panel" instance=ExtResource("7_slot")]
+[node name="Disc" parent="Content" instance=ExtResource("7_slot")]
 unique_name_in_owner = true
 layout_mode = 0
 
-[node name="Names" type="VBoxContainer" parent="Content/Body/Panel"]
-layout_mode = 0
-offset_left = 124.0
-offset_top = 20.0
-offset_right = 260.0
-offset_bottom = 112.0
-mouse_filter = 2
-theme_type_variation = &"PageGroup"
-alignment = 1
-
-[node name="SkillTitle" type="Label" parent="Content/Body/Panel/Names"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "Fireball"
-text_overrun_behavior = 3
-
-[node name="SlotChip" type="PanelContainer" parent="Content/Body/Panel/Names"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-theme_type_variation = &"Plate"
-
-[node name="Sticker" parent="Content/Body/Panel/Names/SlotChip" instance=ExtResource("5_sticker")]
-layout_mode = 2
-face = &"cut_edge"
-corner_radius = 8
-edged = false
-tilt = -2.0
-
-[node name="Margin" type="MarginContainer" parent="Content/Body/Panel/Names/SlotChip"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PillMargin"
-
-[node name="SlotName" type="Label" parent="Content/Body/Panel/Names/SlotChip/Margin"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PillTagInk"
-text = "SLOT 3"
-
-[node name="Lower" type="Button" parent="Content/Body/Panel"]
+[node name="Lower" type="Button" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 16.0
-offset_top = 168.0
-offset_right = 88.0
-offset_bottom = 240.0
+offset_top = 436.0
+offset_right = 72.0
+offset_bottom = 508.0
 tooltip_text = "Lower the Skill level, getting its point back"
 theme_type_variation = &"StepButton"
 text = "−"
 
-[node name="Sticker" parent="Content/Body/Panel/Lower" instance=ExtResource("5_sticker")]
+[node name="Sticker" parent="Content/Lower" instance=ExtResource("5_sticker")]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
@@ -192,41 +130,63 @@ corner_radius = 16
 hatched = true
 wobble = 4.0
 
-[node name="Level" type="VBoxContainer" parent="Content/Body/Panel"]
+[node name="Level" type="Control" parent="Content"]
 layout_mode = 0
-offset_left = 88.0
-offset_top = 164.0
-offset_right = 184.0
-offset_bottom = 244.0
+offset_left = 74.0
+offset_top = 438.0
+offset_right = 158.0
+offset_bottom = 508.0
+mouse_filter = 2
+
+[node name="Sticker" parent="Content/Level" instance=ExtResource("5_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"purple"
+corner_radius = 16
+tilt = -3.0
+
+[node name="Words" type="VBoxContainer" parent="Content/Level"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"HudHintColumn"
 alignment = 1
 
-[node name="Word" type="Label" parent="Content/Body/Panel/Level"]
+[node name="Word" type="Label" parent="Content/Level/Words"]
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "Skill level"
+theme_type_variation = &"LevelBadgeTag"
+text = "LEVEL"
 horizontal_alignment = 1
 
-[node name="SkillLevel" type="Label" parent="Content/Body/Panel/Level"]
+[node name="SkillLevel" type="Label" parent="Content/Level/Words"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SkillLevelNumber"
+theme_type_variation = &"LevelPlateNumber"
 text = "1"
 horizontal_alignment = 1
 
-[node name="Raise" type="Button" parent="Content/Body/Panel"]
+[node name="Raise" type="Button" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 184.0
-offset_top = 168.0
-offset_right = 256.0
-offset_bottom = 240.0
+offset_left = 160.0
+offset_top = 436.0
+offset_right = 232.0
+offset_bottom = 508.0
 tooltip_text = "Raise the Skill level with a point"
 theme_type_variation = &"StepButton"
 text = "+"
 
-[node name="Sticker" parent="Content/Body/Panel/Raise" instance=ExtResource("5_sticker")]
+[node name="Sticker" parent="Content/Raise" instance=ExtResource("5_sticker")]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
@@ -241,60 +201,37 @@ corner_radius = 16
 hatched = true
 wobble = 4.0
 
-[node name="CooldownBox" type="Control" parent="Content/Body/Panel"]
-layout_mode = 0
-offset_left = 16.0
-offset_top = 296.0
-offset_right = 130.0
-offset_bottom = 368.0
-mouse_filter = 2
-
-[node name="Sticker" parent="Content/Body/Panel/CooldownBox" instance=ExtResource("5_sticker")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"ink"
-corner_radius = 12
-edged = false
-
-[node name="Words" type="VBoxContainer" parent="Content/Body/Panel/CooldownBox"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 14.0
-offset_right = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintColumn"
-alignment = 1
-
-[node name="Word" type="Label" parent="Content/Body/Panel/CooldownBox/Words"]
-layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "Cooldown"
-
-[node name="Cooldown" type="Label" parent="Content/Body/Panel/CooldownBox/Words"]
+[node name="Stats" type="Label" parent="Content"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "4 s"
-
-[node name="DamageBox" type="Control" parent="Content/Body/Panel"]
 layout_mode = 0
-offset_left = 142.0
-offset_top = 296.0
+offset_left = -24.0
+offset_top = 520.0
 offset_right = 256.0
-offset_bottom = 368.0
+offset_bottom = 548.0
+theme_type_variation = &"PageCaptionTitle"
+text = "4 s Cooldown · 20 Damage"
+horizontal_alignment = 1
+
+[node name="Tree" type="Control" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Sticker" parent="Content/Body/Panel/DamageBox" instance=ExtResource("5_sticker")]
+[node name="Readout" type="Control" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 250.0
+offset_top = 548.0
+offset_right = 826.0
+offset_bottom = 600.0
+mouse_filter = 2
+
+[node name="Sticker" parent="Content/Readout" instance=ExtResource("5_sticker")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -303,163 +240,51 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-face = &"ink"
 corner_radius = 12
-edged = false
 
-[node name="Words" type="VBoxContainer" parent="Content/Body/Panel/DamageBox"]
+[node name="Row" type="HBoxContainer" parent="Content/Readout"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 14.0
-offset_right = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintColumn"
-alignment = 1
-
-[node name="Word" type="Label" parent="Content/Body/Panel/DamageBox/Words"]
-layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "Damage"
-
-[node name="Damage" type="Label" parent="Content/Body/Panel/DamageBox/Words"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "30"
-
-[node name="Middle" type="VBoxContainer" parent="Content/Body"]
-layout_mode = 0
-offset_left = 296.0
-offset_right = 664.0
-offset_bottom = 388.0
-mouse_filter = 2
-
-[node name="SocketGroup" type="VBoxContainer" parent="Content/Body/Middle"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PageGroup"
-
-[node name="Heading" type="Label" parent="Content/Body/Middle/SocketGroup"]
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "Sockets"
-
-[node name="Sockets" type="GridContainer" parent="Content/Body/Middle/SocketGroup"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-columns = 2
-
-[node name="Forks" type="VBoxContainer" parent="Content/Body/Middle"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Collection" type="VBoxContainer" parent="Content/Body"]
-layout_mode = 0
-offset_left = 688.0
-offset_right = 1104.0
-offset_bottom = 388.0
-mouse_filter = 2
-theme_type_variation = &"PageGroup"
-
-[node name="Head" type="HBoxContainer" parent="Content/Body/Collection"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="ListTitle" type="Label" parent="Content/Body/Collection/Head"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
-text = "Collection"
-
-[node name="ListCaption" type="Label" parent="Content/Body/Collection/Head"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 8
-theme_type_variation = &"CaptionLabel"
-text = "Collection"
-
-[node name="Scroll" type="ScrollContainer" parent="Content/Body/Collection"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-follow_focus = true
-horizontal_scroll_mode = 0
-
-[node name="Inset" type="MarginContainer" parent="Content/Body/Collection/Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_type_variation = &"ScrollInset"
-
-[node name="Supports" type="GridContainer" parent="Content/Body/Collection/Scroll/Inset"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-columns = 2
-
-[node name="Readout" type="Control" parent="Content/Body"]
-layout_mode = 0
-offset_top = 404.0
-offset_right = 1104.0
-offset_bottom = 448.0
-mouse_filter = 2
-
-[node name="Sticker" parent="Content/Body/Readout" instance=ExtResource("5_sticker")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-corner_radius = 12
-
-[node name="Row" type="HBoxContainer" parent="Content/Body/Readout"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_right = -16.0
+offset_right = -14.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"HudHintRow"
 
-[node name="DetailToken" parent="Content/Body/Readout/Row" instance=ExtResource("5_sticker")]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-size_flags_vertical = 4
-face = &"cut_edge"
-corner_radius = 5
-edged = false
-
-[node name="Detail" type="Label" parent="Content/Body/Readout/Row"]
-unique_name_in_owner = true
+[node name="Words" type="VBoxContainer" parent="Content/Readout/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"PageGroup"
+
+[node name="Detail" type="Label" parent="Content/Readout/Row/Words"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"ReadoutLabel"
 text_overrun_behavior = 3
 
-[node name="Report" type="Label" parent="Content/Body/Readout/Row"]
+[node name="DetailState" type="Label" parent="Content/Readout/Row/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text_overrun_behavior = 3
+
+[node name="Report" type="Label" parent="Content/Readout/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"ReadoutLabel"
 horizontal_alignment = 2
+autowrap_mode = 3
+max_lines_visible = 2
 text_overrun_behavior = 3
 
-[node name="LockIcon" type="TextureRect" parent="Content/Body/Readout/Row"]
+[node name="LockIcon" type="TextureRect" parent="Content/Readout/Row"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(26, 26)
@@ -470,11 +295,125 @@ texture = ExtResource("8_lock")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Lock" type="Label" parent="Content/Body/Readout/Row"]
+[node name="Lock" type="Label" parent="Content/Readout/Row"]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"ReadoutLabel"
+autowrap_mode = 3
+
+[node name="Scrim" type="Button" parent="Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+focus_mode = 0
+theme_type_variation = &"MenuTile"
+
+[node name="Shade" type="Panel" parent="Content/Scrim"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Scrim"
+
+[node name="Picker" type="Control" parent="Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 366.0
+offset_bottom = 248.0
+mouse_filter = 2
+
+[node name="Sticker" parent="Content/Picker" instance=ExtResource("5_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+corner_radius = 20
+
+[node name="Pointer" parent="Content/Picker" instance=ExtResource("5_sticker")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = -10.0
+offset_right = 16.0
+offset_bottom = 6.0
+face = &"cut_edge"
+corner_radius = 4
+edged = false
+tilt = 45.0
+
+[node name="Tag" type="PanelContainer" parent="Content/Picker"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -96.0
+offset_top = -14.0
+offset_right = -16.0
+offset_bottom = 10.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Content/Picker/Tag" instance=ExtResource("5_sticker")]
+layout_mode = 2
+face = &"cut_edge"
+corner_radius = 8
+edged = false
+tilt = 3.0
+
+[node name="Margin" type="MarginContainer" parent="Content/Picker/Tag"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PillMargin"
+
+[node name="PickerSocket" type="Label" parent="Content/Picker/Tag/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PillTagInk"
+text = "SOCKET 2"
+
+[node name="Caption" type="VBoxContainer" parent="Content/Picker"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 80.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"PageGroup"
+
+[node name="PickerTitle" type="Label" parent="Content/Picker/Caption"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PageCaptionTitle"
+text_overrun_behavior = 3
+
+[node name="PickerState" type="Label" parent="Content/Picker/Caption"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text_overrun_behavior = 3
+
+[node name="Grid" type="GridContainer" parent="Content/Picker"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 76.0
+mouse_filter = 2
+theme_type_variation = &"PickerGrid"
+columns = 4
 
 [node name="Hints" parent="Content" instance=ExtResource("6_hints")]
 unique_name_in_owner = true
