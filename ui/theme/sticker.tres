@@ -333,6 +333,29 @@ content_margin_bottom = 6.0
 script = ExtResource("2_nrcby")
 layers = Array[StyleBox]([SubResource("name_tag_cut_edge"), SubResource("name_tag_ink"), SubResource("name_tag_face")])
 
+[sub_resource type="StyleBox" id="drop_title"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 11.0
+content_margin_bottom = 1.0
+script = ExtResource("2_nrcby")
+layers = Array[StyleBox]([SubResource("name_tag_cut_edge"), SubResource("name_tag_ink"), SubResource("name_tag_face")])
+
+[sub_resource type="StyleBoxFlat" id="drop_dot"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 8
+
 [sub_resource type="StyleBoxFlat" id="panel_cut_edge"]
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 25
@@ -734,6 +757,15 @@ ControllerHintY/base_type = &"PanelContainer"
 ControllerHintY/styles/panel = SubResource("hint_y")
 ControllerHints/base_type = &"HBoxContainer"
 ControllerHints/constants/separation = 22
+DropDot/base_type = &"Panel"
+DropDot/styles/panel = SubResource("drop_dot")
+DropTitle/base_type = &"PanelContainer"
+DropTitle/styles/panel = SubResource("drop_title")
+DropTitleRow/base_type = &"HBoxContainer"
+DropTitleRow/constants/separation = 7
+DropTitleText/base_type = &"Label"
+DropTitleText/font_sizes/font_size = 16
+DropTitleText/fonts/font = SubResource("semibold")
 ExperienceCount/base_type = &"Label"
 ExperienceCount/colors/font_color = Color(1, 1, 1, 1)
 ExperienceCount/font_sizes/font_size = 17
@@ -848,6 +880,8 @@ StatNumber/fonts/font = ExtResource("3_jvt1x")
 Sticker/colors/cooldown = Color(0.16862746, 0.14509805, 0.28235295, 1)
 Sticker/colors/cooldown_stripe = Color(0.12156863, 0.101960786, 0.21960784, 1)
 Sticker/colors/cut_edge = Color(1, 1, 1, 1)
+Sticker/colors/drop_hatching = Color(0.078431375, 0.0627451, 0.12156863, 0)
+Sticker/colors/drop_hatching_stripe = Color(0.078431375, 0.0627451, 0.12156863, 0.7)
 Sticker/colors/empty = Color(0.078431375, 0.0627451, 0.12156863, 0.12)
 Sticker/colors/empty_line = Color(0.078431375, 0.0627451, 0.12156863, 0.62)
 Sticker/colors/empty_stripe = Color(0.078431375, 0.0627451, 0.12156863, 0.36)
