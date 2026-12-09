@@ -1,7 +1,8 @@
 extends GutTest
-## A Skill slot's button flashes when the Skill it shows is ready again: any Skill, even one the
-## player gained after the HUD was made, and only the one it shows now. It also reports a finger
-## taken away without lifting (a touch the system cancels, or the app losing focus) as lost, not lifted.
+## A Skill slot's button shows Just came off cooldown when the Skill it shows is ready again: any
+## Skill, even one the player gained after the HUD was made, and only the one it shows now. It
+## also reports a finger taken away without lifting (a touch the system cancels, or the app losing
+## focus) as lost, not lifted. Then each of its states, as it draws them.
 
 const ButtonScene := preload("res://ui/skill_slot_button.tscn")
 
@@ -19,38 +20,38 @@ func _cooling_skill() -> Skill:
 	return skill
 
 
-func _flashing(button: SkillSlotButton) -> bool:
-	return (button.get_node("Face") as Control).modulate.r > 1.0
+func _just_off_cooldown(button: SkillSlotButton) -> bool:
+	return &"just_came_off_cooldown" in button.state()
 
 
-func test_it_flashes_when_its_skill_is_ready_again() -> void:
+func test_it_shows_just_came_off_cooldown_when_its_skill_is_ready_again() -> void:
 	var button := _button()
 	var skill := _cooling_skill() # made after the button, as a Skill gained later is
 	button.show_skill(skill)
 	skill.cool_down(0.5)
-	assert_false(_flashing(button), "still cooling down")
+	assert_false(_just_off_cooldown(button), "still cooling down")
 	skill.cool_down(0.5)
-	assert_true(_flashing(button))
+	assert_true(_just_off_cooldown(button))
 
 
-func test_a_skill_swapped_out_no_longer_flashes_it() -> void:
+func test_a_skill_swapped_out_no_longer_shows_on_it() -> void:
 	var button := _button()
 	var old := _cooling_skill()
 	button.show_skill(old)
 	button.show_skill(null)
 	old.cool_down(1.0)
-	assert_false(_flashing(button))
+	assert_false(_just_off_cooldown(button))
 
 
-func test_a_skill_in_two_slots_flashes_both() -> void:
+func test_a_skill_in_two_slots_shows_on_both() -> void:
 	var first := _button()
 	var second := _button()
 	var skill := _cooling_skill()
 	first.show_skill(skill)
 	second.show_skill(skill)
 	skill.cool_down(1.0)
-	assert_true(_flashing(first))
-	assert_true(_flashing(second))
+	assert_true(_just_off_cooldown(first))
+	assert_true(_just_off_cooldown(second))
 
 
 func _push_touch(at: Vector2, pressed: bool, canceled := false) -> void:
@@ -117,12 +118,30 @@ func test_losing_focus_lets_go_of_the_finger() -> void:
 	assert_signal_emit_count(button, "touch_ended", 0)
 
 
-# The slot's look (see .scratch/ui-design-system/spec.md, "Skill slot").
+# The slot's look (see .scratch/ui-overhaul/spec.md, shared rule 11, "Skill slot states").
 
 func _count(button: SkillSlotButton) -> String:
 	button._process(0.0) # where the slot reads its Skill's Cooldown
 	var label := button.get_node("Face/Count") as Label
 	return label.text if label.visible else ""
+
+
+func _sticker(button: SkillSlotButton) -> Sticker:
+	button._process(0.0) # where the slot restyles itself
+	return button.get_node("Face/Sticker") as Sticker
+
+
+## The Fireball, from its scene, so its Skill colour is found by the scene's name.
+func _fireball() -> Skill:
+	return autofree((load("res://skills/fireball/fireball.tscn") as PackedScene).instantiate()) as Skill
+
+
+## Waits `seconds` of real time, as the slot measures its moments. A timer can't: headless, its
+## frames' steps add up faster than the clock.
+func _real_seconds(seconds: float) -> void:
+	var until := Time.get_ticks_msec() + roundi(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
 
 
 func test_the_cooldown_counts_whole_seconds_rounded_up_and_none_under_one() -> void:
@@ -135,31 +154,112 @@ func test_the_cooldown_counts_whole_seconds_rounded_up_and_none_under_one() -> v
 	skill.cool_down(1.1)
 	assert_eq(_count(button), "1", "1 s left")
 	skill.cool_down(0.1)
-	assert_eq(_count(button), "", "0.9 s left: the pie alone")
+	assert_eq(_count(button), "", "0.9 s left: the wedge alone")
 
 
-func test_an_empty_slot_is_a_faint_socket_at_full_opacity_with_a_plus_while_changed() -> void:
+func test_ready_is_the_full_face_in_the_skill_colour_on_its_hatched_base() -> void:
+	var button := _placed_watched_button()
+	button.show_skill(_fireball())
+	var sticker := _sticker(button)
+	assert_eq(button.state(), [&"ready"])
+	assert_eq([sticker.face_type, sticker.face], [&"SkillColour", &"fireball"])
+	assert_eq(sticker.base, 7)
+	assert_true(sticker.hatched and sticker.edged)
+	assert_true((button.get_node("Face/Icon") as Control).visible, "the icon shows")
+
+
+func test_a_skill_without_a_colour_is_indigo() -> void:
 	var button := _button()
+	button.show_skill(autofree(Skill.new()) as Skill) # no scene, so no name to find a colour by
+	var sticker := _sticker(button)
+	assert_eq([sticker.face_type, sticker.face], [&"Sticker", &"indigo"])
+
+
+func test_on_cooldown_the_face_sinks_striped_with_a_wedge_of_the_cooldown_left() -> void:
+	var button := _placed_watched_button()
+	var skill := _fireball()
+	button.show_skill(skill)
+	skill.start_cooldown(4.0)
+	skill.cool_down(1.0)
+	var sticker := _sticker(button)
+	assert_eq(button.state(), [&"on_cooldown"])
+	assert_eq(sticker.stripes, &"cooldown", "dark stripes")
+	assert_eq(sticker.face, &"fireball", "the wedge in the Skill colour")
+	assert_almost_eq(sticker.wedge, 0.75, 0.001, "the share left")
+	assert_eq((button.get_node("Face") as Control).position.y, 4.0, "sunk 4")
+	assert_eq(sticker.base, 3, "the base's bottom stays put")
+	assert_false((button.get_node("Face/Icon") as Control).visible, "the icon hides")
+
+
+func test_just_off_cooldown_the_face_rises_lit_with_sparks_for_a_moment() -> void:
+	var button := _placed_watched_button()
+	var skill := _fireball()
+	button.show_skill(skill)
+	skill.start_cooldown(1.0)
+	skill.cool_down(1.0)
+	var sticker := _sticker(button)
+	assert_eq(button.state(), [&"just_came_off_cooldown"])
+	assert_eq(sticker.face, &"fireball_light")
+	assert_eq((button.get_node("Face") as Control).position.y, -5.0, "risen 5")
+	assert_true((button.get_node("Face/Sparks") as Control).visible)
+	await _real_seconds(SkillSlotButton.FLASH_TIME + 0.05)
+	assert_eq(button.state(), [&"ready"], "only for FLASH_TIME")
+
+
+func test_held_is_a_small_dark_face_sunk_into_its_base_while_the_finger_holds() -> void:
+	var button := _placed_watched_button()
+	button.show_skill(_fireball())
+	_push_touch(button.centre(), true)
+	var sticker := _sticker(button)
+	assert_eq(button.state(), [&"held"])
+	assert_eq(sticker.face, &"fireball_dark")
+	assert_eq(sticker.face_scale, SkillSlotButton.HELD_SCALE)
+	assert_false(sticker.edged, "no Cut edge")
+	assert_eq((button.get_node("Face") as Control).position.y, 7.0, "sunk by the base's depth")
+	assert_eq(sticker.base, 0)
+	_push_touch(button.centre(), false)
+	assert_eq(button.state(), [&"held"], "a quick tap still shows Held")
+	await _real_seconds(SkillSlotButton.PRESS_TIME + 0.05)
+	assert_eq(button.state(), [&"ready"], "for PRESS_TIME")
+
+
+func test_its_button_holds_it_too_even_while_it_cools_down() -> void:
+	var button := _button()
+	var skill := _fireball()
+	button.show_skill(skill)
+	button.button_held = true
+	skill.start_cooldown(1.0)
+	assert_eq(button.state(), [&"held", &"on_cooldown"])
+	button.button_held = false
+	assert_eq(button.state(), [&"on_cooldown"])
+
+
+func test_an_empty_slot_is_faintly_hatched_sitting_low_with_a_plus_while_changed() -> void:
+	var button := _placed_watched_button()
 	button.show_skill(null)
-	assert_eq((button.get_node("Face") as Control).modulate.a, 1.0, "not faded")
-	assert_eq((button.get_node("Face/Background") as Panel).theme_type_variation, &"SkillSlotEmpty",
-			"a faint socket, with no face or base")
+	var sticker := _sticker(button)
+	assert_eq(button.state(), [&"empty"])
+	assert_eq([sticker.stripes, sticker.line], [&"empty", &"empty_line"], "faint stripes and line")
+	assert_eq(sticker.base, 0, "no base")
+	assert_false(sticker.edged, "no Cut edge")
+	assert_eq((button.get_node("Face") as Control).position.y, 7.0, "7 low")
 	assert_eq(_count(button), "", "no plus in play")
 	button.set_editing(true)
 	assert_eq(_count(button), "+", "a plus while the Skill bar is changed")
 
 
-func test_a_finger_on_the_slot_drops_it_onto_its_base() -> void:
-	var button := _placed_watched_button()
-	button.show_skill(autofree(Skill.new()) as Skill)
-	var face := button.get_node("Face") as Control
-	var background := button.get_node("Face/Background") as Panel
-	_push_touch(button.centre(), true)
-	assert_eq(face.position.y, 7.0, "dropped by the base's depth")
-	assert_eq(background.theme_type_variation, &"SkillSlotPressed", "onto its base")
-	_push_touch(button.centre(), false)
-	assert_eq(face.position.y, 0.0, "up again on the lift")
-	assert_eq(background.theme_type_variation, &"SkillSlot")
+func test_the_main_slot_is_a_diamond_inside_its_round_touch_area() -> void:
+	var button: SkillSlotButton = ButtonScene.instantiate()
+	button.diamond = true
+	add_child_autofree(button)
+	button.place(Vector2(300, 300), 136.0, 108.0)
+	button.show_skill(_fireball())
+	var sticker := _sticker(button)
+	assert_true(sticker.diamond)
+	assert_eq(sticker.size, Vector2(108, 108))
+	assert_eq(sticker.base, 10, "the main slot's deeper base")
+	assert_true(button.covers(Vector2(300 + 67, 300)), "a finger beside the diamond still presses it")
+	assert_eq((button.get_node("Face/Count") as Label).theme_type_variation, &"SkillSlotCountMain")
 
 
 func test_focus_moved_after_a_tap_stays_hidden() -> void:

@@ -13,6 +13,7 @@ const NO_SEED := -1
 @export var player: Player
 @export var pause_menu: PauseMenu
 @export var map_hud: MapHud
+@export var skill_bar_hud: SkillBarHud
 ## The device in use, which the game hands to the screens that follow it.
 @export var input_device: InputDevice
 ## How long after the player's Standee has sunk the Level restarts, in seconds.
@@ -38,6 +39,7 @@ func _ready() -> void:
 	player.health.restored.connect(_call_off_restart)
 	input_device.changed.connect(pause_menu.show_device)
 	input_device.changed.connect(map_hud.show_device)
+	input_device.changed.connect(skill_bar_hud.show_device)
 	change_level(_new_dungeon())
 
 

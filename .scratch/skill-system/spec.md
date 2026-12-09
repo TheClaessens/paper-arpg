@@ -105,7 +105,7 @@ What the concept said "works today", checked against the code:
   - The Attack draws its swing from its Snapshot's Range and Sweep (`attack.gd:39-41`), so changes to either show in the swing.
   - The ball flies its Snapshot's Range and Projectile speed (`projectile.gd`, `launch()`).
   - Teleport's line is its Snapshot's Range.
-  - A Cooldown shows as the sweep on the Skill slot's button (`ui/cooldown_sweep.gd`).
+  - A Cooldown shows as the wedge on the Skill slot's button, drawn by its Sticker (`ui/theme/pencil.gdshader`).
 
   A tag change shows only where code reads the tag: Pierce (the ball passes through) and Movement (no squash). Other tags show only through what they let fit or apply.
 - **The Dungeon test already has a home.** `Game.change_level()` is "the one place that tells a Dungeon from other Levels" (`scenes/game.gd:44-45`). It sets `player.can_customise` there, by call down. The sandbox is a Level and not a Dungeon, so customising works there.

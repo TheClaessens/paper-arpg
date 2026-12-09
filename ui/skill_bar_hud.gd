@@ -3,8 +3,8 @@ extends Control
 ## The Skill bar on screen (see GLOSSARY.md): the main slot in the bottom right and the four
 ## small slots fanned around it, inside the safe-area margin. It follows the player's Skill bar.
 ## While the Skill bar is being changed (`editing`), each slot can be chosen; `slot_chosen` says
-## which, and the focused slot's Skill is named beside the bar. Each slot shows its Skill's
-## cooldown, presses in when activated and flashes when ready.
+## which, and the focused slot's Skill is named beside the bar. Each slot shows its Skill's state
+## (SkillSlotButton). While a controller is the device in use, each slot carries its Button badge.
 ##
 ## On touch, tapping a slot activates it (auto-aimed). Holding a Skill that repeats while held
 ## (the Attack) keeps activating it, even when the thumb lands during its Cooldown, and dragging
@@ -18,9 +18,11 @@ extends Control
 signal slot_chosen(slot: int)
 
 @export var player: Player
-## Diameter of the main slot and of the small slots.
+## Diameter of the main slot's touch area and of the small slots.
 @export var main_size := 136.0
 @export var small_size := 88.0
+## The main slot's diamond: a square this wide, turned 45°, inside its round touch area (Q29).
+@export var main_face_size := 108.0
 ## How far the small slots sit from the main slot's centre.
 @export var fan_radius := 190.0
 ## The angle the four small slots spread over, centred on up-and-left.
@@ -33,6 +35,7 @@ signal slot_chosen(slot: int)
 @export var drag_full_range := 177.0
 
 var _buttons: Array[SkillSlotButton] = []
+var _badges: Array[ButtonBadge] = [] # per slot, its Button badge; its action is the slot's
 var _aiming_slot := SkillBar.NONE # the slot whose Skill is being dragged
 var _aimed := false # the drag has left the deadzone, so lifting is no longer a tap
 var _left_slot := false # the thumb has been off the slot, so coming back onto it cancels
@@ -62,8 +65,9 @@ func _ready() -> void:
 		button.touch_lost.connect(_let_go.bind(slot))
 		button.show_skill(player.skill_bar.skill_in(slot))
 		_buttons.append(button)
+		_badges.append(get_node("Badge%d" % slot) as ButtonBadge)
 	player.skill_bar.changed.connect(_on_slot_changed)
-	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].press_in())
+	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].show_held())
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -80,6 +84,8 @@ func _process(_delta: float) -> void:
 			if _holding[slot]:
 				_steer(slot, _thumb[slot])
 	_was_paused = paused
+	for slot in _buttons.size():
+		_buttons[slot].button_held = Input.is_action_pressed(_badges[slot].action)
 	var focused := SkillBar.NONE
 	for slot in _buttons.size():
 		if _buttons[slot].shows_focus():
@@ -110,6 +116,13 @@ func ring(slot: int) -> void:
 ## Focuses `slot`; with `hidden`, it doesn't show until the next controller or key press.
 func focus_slot(slot: int, hidden := false) -> void:
 	_buttons[slot].focus(hidden)
+
+
+## Shows each slot's Button badge while a controller is the device in use, none on touch (the
+## start). Handed by the game scene.
+func show_device(device: InputDevice.Device) -> void:
+	for badge in _badges:
+		badge.visible = device == InputDevice.Device.CONTROLLER
 
 
 func _on_slot_changed(slot: int, skill: Skill) -> void:
@@ -227,11 +240,19 @@ func _layout() -> void:
 	for offset in fan:
 		reach = reach.max(offset + Vector2.ONE * small_size / 2.0)
 	var centre := SafeArea.within_margin(self).end - reach
-	_buttons[0].place(centre, main_size)
+	_buttons[0].place(centre, main_size, main_face_size)
+	_place_badge(0, centre + Vector2(0.0, main_size / 2.0)) # centred under the diamond
 	var left := centre.x - main_size / 2.0
 	for i in fan.size():
 		_buttons[i + 1].place(centre + fan[i], small_size)
+		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
 		left = minf(left, centre.x + fan[i].x - small_size / 2.0)
 	# The name tag sits left of the whole bar, level with the main slot.
 	var gap := get_theme_constant(&"space_m", &"Sticker")
 	_name_tag.position = Vector2(left - gap - _name_tag.size.x, centre.y - _name_tag.size.y / 2.0)
+
+
+func _place_badge(slot: int, at: Vector2) -> void:
+	var badge := _badges[slot]
+	badge.size = badge.get_combined_minimum_size()
+	badge.position = at - badge.size / 2.0

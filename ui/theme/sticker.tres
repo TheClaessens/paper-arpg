@@ -375,61 +375,6 @@ content_margin_bottom = 24.0
 script = ExtResource("2_nrcby")
 layers = Array[StyleBox]([SubResource("panel_cut_edge"), SubResource("panel_ink"), SubResource("panel_face")])
 
-[sub_resource type="StyleBoxFlat" id="slot_cut_edge"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 1006
-corner_radius_top_right = 1006
-corner_radius_bottom_right = 1006
-corner_radius_bottom_left = 1006
-corner_detail = 16
-expand_margin_left = 7.0
-expand_margin_top = 7.0
-expand_margin_right = 7.0
-expand_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxFlat" id="slot_ink"]
-bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
-corner_radius_top_left = 1003
-corner_radius_top_right = 1003
-corner_radius_bottom_right = 1003
-corner_radius_bottom_left = 1003
-corner_detail = 16
-expand_margin_left = 4.0
-expand_margin_top = 4.0
-expand_margin_right = 4.0
-expand_margin_bottom = 11.0
-
-[sub_resource type="StyleBoxFlat" id="slot_face"]
-bg_color = Color(0.2901961, 0.24705882, 0.8156863, 1)
-border_width_bottom = 7
-border_color = Color(0.20392157, 0.16078432, 0.6509804, 1)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="slot_light"]
-bg_color = Color(0.45490196, 0.40784314, 0.9411765, 1)
-draw_center = false
-border_width_top = 5
-border_color = Color(0.45490196, 0.40784314, 0.9411765, 1)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-corner_detail = 16
-
-[sub_resource type="StyleBox" id="slot"]
-resource_local_to_scene = false
-resource_name = ""
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-script = ExtResource("2_nrcby")
-layers = Array[StyleBox]([SubResource("slot_cut_edge"), SubResource("slot_ink"), SubResource("slot_face"), SubResource("slot_light")])
-
 [sub_resource type="StyleBoxFlat" id="slot_focus_ink"]
 bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
 draw_center = false
@@ -476,60 +421,17 @@ content_margin_bottom = -1.0
 script = ExtResource("2_nrcby")
 layers = Array[StyleBox]([SubResource("slot_focus_ink"), SubResource("slot_focus_band")])
 
-[sub_resource type="StyleBoxFlat" id="slot_empty"]
-bg_color = Color(0.078431375, 0.0627451, 0.12156863, 0.36)
+[sub_resource type="StyleBoxFlat" id="slot_spark"]
+bg_color = Color(1, 1, 1, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.078431375, 0.0627451, 0.12156863, 0.62)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="slot_pressed_cut_edge"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 1006
-corner_radius_top_right = 1006
-corner_radius_bottom_right = 1006
-corner_radius_bottom_left = 1006
-corner_detail = 16
-expand_margin_left = 7.0
-expand_margin_top = 7.0
-expand_margin_right = 7.0
-expand_margin_bottom = 7.0
-
-[sub_resource type="StyleBoxFlat" id="slot_pressed_ink"]
-bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
-corner_radius_top_left = 1003
-corner_radius_top_right = 1003
-corner_radius_bottom_right = 1003
-corner_radius_bottom_left = 1003
-corner_detail = 16
-expand_margin_left = 4.0
-expand_margin_top = 4.0
-expand_margin_right = 4.0
-expand_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="slot_pressed_face"]
-bg_color = Color(0.20392157, 0.16078432, 0.6509804, 1)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-corner_detail = 16
-
-[sub_resource type="StyleBox" id="slot_pressed"]
-resource_local_to_scene = false
-resource_name = ""
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-script = ExtResource("2_nrcby")
-layers = Array[StyleBox]([SubResource("slot_pressed_cut_edge"), SubResource("slot_pressed_ink"), SubResource("slot_pressed_face")])
+border_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="slot_ring"]
 bg_color = Color(1, 1, 1, 1)
@@ -844,8 +746,6 @@ SkillColour/colors/fireball_light = Color(1, 0.61960787, 0.34117648, 1)
 SkillColour/colors/teleport = Color(0.13333334, 0.7411765, 0.98039216, 1)
 SkillColour/colors/teleport_dark = Color(0.043137256, 0.5411765, 0.8156863, 1)
 SkillColour/colors/teleport_light = Color(0.5176471, 0.89411765, 1, 1)
-SkillSlot/base_type = &"Panel"
-SkillSlot/styles/panel = SubResource("slot")
 SkillSlotChoose/base_type = &"Button"
 SkillSlotChoose/styles/focus = SubResource("slot_focus")
 SkillSlotCount/base_type = &"Label"
@@ -854,15 +754,20 @@ SkillSlotCount/colors/font_outline_color = Color(0.078431375, 0.0627451, 0.12156
 SkillSlotCount/constants/outline_size = 8
 SkillSlotCount/font_sizes/font_size = 50
 SkillSlotCount/fonts/font = ExtResource("4_quw8e")
-SkillSlotEmpty/base_type = &"Panel"
-SkillSlotEmpty/styles/panel = SubResource("slot_empty")
-SkillSlotPressed/base_type = &"Panel"
-SkillSlotPressed/styles/panel = SubResource("slot_pressed")
+SkillSlotCountMain/base_type = &"SkillSlotCount"
+SkillSlotCountMain/font_sizes/font_size = 66
 SkillSlotRing/base_type = &"Panel"
 SkillSlotRing/styles/panel = SubResource("slot_ring")
+SkillSlotSpark/base_type = &"Panel"
+SkillSlotSpark/styles/panel = SubResource("slot_spark")
 SkillTile/base_type = &"Button"
 SkillTile/styles/focus = SubResource("none")
+Sticker/colors/cooldown = Color(0.16862746, 0.14509805, 0.28235295, 1)
+Sticker/colors/cooldown_stripe = Color(0.12156863, 0.101960786, 0.21960784, 1)
 Sticker/colors/cut_edge = Color(1, 1, 1, 1)
+Sticker/colors/empty = Color(0.078431375, 0.0627451, 0.12156863, 0.12)
+Sticker/colors/empty_line = Color(0.078431375, 0.0627451, 0.12156863, 0.62)
+Sticker/colors/empty_stripe = Color(0.078431375, 0.0627451, 0.12156863, 0.36)
 Sticker/colors/focus = Color(1, 0.8117647, 0.14901961, 1)
 Sticker/colors/green = Color(0.27450982, 0.8784314, 0.30980393, 1)
 Sticker/colors/green_dark = Color(0.15294118, 0.7254902, 0.23529412, 1)

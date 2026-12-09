@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b6bja745np7dp" path="res://ui/skill_bar_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/skill_slot_button.tscn" id="2_slot"]
+[ext_resource type="PackedScene" uid="uid://be5qhuy5m4u6v" path="res://ui/button_badge.tscn" id="3_badge"]
 
 [node name="SkillBarHud" type="Control" unique_id=1978576345]
 process_mode = 3
@@ -16,18 +17,51 @@ script = ExtResource("1_script")
 
 [node name="Slot0" parent="." unique_id=1476865160 instance=ExtResource("2_slot")]
 layout_mode = 0
+diamond = true
 
 [node name="Slot1" parent="." unique_id=1762838747 instance=ExtResource("2_slot")]
 layout_mode = 0
+tilt = -4.0
 
 [node name="Slot2" parent="." unique_id=1017294775 instance=ExtResource("2_slot")]
 layout_mode = 0
+tilt = 3.0
 
 [node name="Slot3" parent="." unique_id=337889991 instance=ExtResource("2_slot")]
 layout_mode = 0
 
 [node name="Slot4" parent="." unique_id=1813923667 instance=ExtResource("2_slot")]
 layout_mode = 0
+
+[node name="Badge0" parent="." instance=ExtResource("3_badge")]
+visible = false
+layout_mode = 0
+custom_minimum_size = Vector2(42, 42)
+action = &"activate_skill_slot_1"
+
+[node name="Badge1" parent="." instance=ExtResource("3_badge")]
+visible = false
+layout_mode = 0
+custom_minimum_size = Vector2(34, 34)
+action = &"activate_skill_slot_2"
+
+[node name="Badge2" parent="." instance=ExtResource("3_badge")]
+visible = false
+layout_mode = 0
+custom_minimum_size = Vector2(34, 34)
+action = &"activate_skill_slot_3"
+
+[node name="Badge3" parent="." instance=ExtResource("3_badge")]
+visible = false
+layout_mode = 0
+custom_minimum_size = Vector2(34, 34)
+action = &"activate_skill_slot_4"
+
+[node name="Badge4" parent="." instance=ExtResource("3_badge")]
+visible = false
+layout_mode = 0
+custom_minimum_size = Vector2(34, 34)
+action = &"activate_skill_slot_5"
 
 [node name="NameTag" type="PanelContainer" parent="." unique_id=1033757865]
 visible = false

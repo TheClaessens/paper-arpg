@@ -10,12 +10,13 @@
 [ext_resource type="Script" path="res://ui/input_device.gd" id="23_input_device"]
 [ext_resource type="PackedScene" uid="uid://cadoqdcc8aq6v" path="res://ui/status_hud.tscn" id="24_status_hud"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud", "input_device")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud", "skill_bar_hud", "input_device")]
 script = ExtResource("22_game")
 world = NodePath("PixelatedView/SubViewport/World")
 player = NodePath("PixelatedView/SubViewport/World/Player")
 pause_menu = NodePath("HUD/PauseMenu")
 map_hud = NodePath("HUD/MapHud")
+skill_bar_hud = NodePath("HUD/SkillBarHud")
 input_device = NodePath("HUD/InputDevice")
 
 [node name="PixelatedView" type="SubViewportContainer" parent="." unique_id=1689867640]
