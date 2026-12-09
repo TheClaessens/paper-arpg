@@ -66,6 +66,13 @@ func test_a_drop_behind_a_wall_fades_and_one_in_the_open_does_not() -> void:
 	wall.add_child(box)
 	wall.position = Vector3(0.0, 1.7, 1.0)
 	world.add_child(wall)
+	var floor := StaticBody3D.new() # the ground both lie on, its top at y 0: it hides neither
+	var slab := CollisionShape3D.new()
+	slab.shape = BoxShape3D.new()
+	(slab.shape as BoxShape3D).size = Vector3(10.0, 1.0, 10.0)
+	floor.add_child(slab)
+	floor.position = Vector3(0.0, -0.5, 0.0)
+	world.add_child(floor)
 	await wait_physics_frames(3)
 	assert_almost_eq((behind.get_node("Look/Place") as Control).modulate.a, Drop.FADED, 0.001)
 	assert_eq((open.get_node("Look/Place") as Control).modulate.a, 1.0)

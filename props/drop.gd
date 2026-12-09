@@ -12,9 +12,6 @@ extends Area3D
 
 ## How strong the look is while something stands between the camera and the Drop (1 is full).
 const FADED := 0.4
-## What can stand in front of a Drop: the world's layer (walls, props) and the player's and the
-## Enemies' bodies (layers 1, 2 and 3 in project settings).
-const HIDDEN_BY := 0b111
 
 ## Every Drop in the tree is in this group, set in its scene, so each can see where the others show.
 const GROUP := &"drops"
@@ -104,15 +101,16 @@ func _shows_title() -> bool:
 	return shown_titles(titles, tokens)[drops.find(self)]
 
 
-## Whether something stands between the camera and the Drop: on the camera's line of sight to a
-## point just above the Drop's spot, so the ground it lies on doesn't count.
+## Whether a body stands between the camera and the Drop (a wall, a prop, a living Character; the
+## ray sees every layer's bodies but no Areas): on the camera's line of sight to a point just above
+## the Drop's spot, so the ground it lies on doesn't count.
 func _hidden() -> bool:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return false
 	var spot := global_position + Vector3.UP * 0.1
 	var from := spot + camera.global_basis.z * camera.global_position.distance_to(spot)
-	var ray := PhysicsRayQueryParameters3D.create(from, spot, HIDDEN_BY)
+	var ray := PhysicsRayQueryParameters3D.create(from, spot)
 	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
