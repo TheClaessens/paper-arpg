@@ -279,6 +279,18 @@ func test_the_map_hud_follows_the_level() -> void:
 	assert_gt(map.explored.size(), 0)
 
 
+
+func test_the_skill_slots_badges_follow_the_device_in_use() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var badge := game.get_node("HUD/SkillBarHud/Badge0") as Control
+	assert_false(badge.visible, "touch at the start")
+	game.input_device.changed.emit(InputDevice.Device.CONTROLLER)
+	assert_true(badge.visible, "handed the controller")
+	game.input_device.changed.emit(InputDevice.Device.TOUCH)
+	assert_false(badge.visible, "and touch again")
+
+
 func _start_game() -> Game:
 	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
 	var game: Game = main_scene.instantiate()
