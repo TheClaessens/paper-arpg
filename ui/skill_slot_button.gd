@@ -109,8 +109,9 @@ func place(at: Vector2, diameter: float, face := diameter) -> void:
 
 
 ## How far this slot's Sticker, `face` across, reaches right of and below the button's centre: its
-## face, its Ink line, Cut edge and wobble, and its base below. The same in every state, since a face
-## that sinks or rises takes its base along and the bottom stays put.
+## face, its Ink line, Cut edge and wobble, and its base below. The furthest it reaches in any state:
+## a face that sinks or rises takes its base along, so the bottom stays put, and Held and Empty,
+## with no Cut edge, reach less.
 # shortcut: the tilt is left out (a disc's 4° moves its base half a unit); count it if a tilt grows.
 func drawn_reach(face: float) -> Vector2:
 	var half := face / 2.0
@@ -118,8 +119,12 @@ func drawn_reach(face: float) -> Vector2:
 		half = (half - DIAMOND_CORNER) * sqrt(2.0) + DIAMOND_CORNER
 	var edge := get_theme_constant(&"ink_line", &"Sticker") + get_theme_constant(&"cut_edge", &"Sticker") \
 			+ _sticker.wobble / 2.0 # the wobble moves an edge up to half of it either way
-	var base := get_theme_constant(&"base_large" if diamond else &"base", &"Sticker")
-	return Vector2(half + edge, half + base + edge)
+	return Vector2(half + edge, half + _base() + edge)
+
+
+## How far the base shows below the face when the slot is Ready: more under the diamond.
+func _base() -> int:
+	return get_theme_constant(&"base_large" if diamond else &"base", &"Sticker")
 
 
 ## The button's centre, in viewport coordinates.
@@ -183,7 +188,7 @@ func _restyle(states: Array[StringName]) -> void:
 	var cooling := &"on_cooldown" in states
 	var fresh := &"just_came_off_cooldown" in states
 	var empty := &"empty" in states
-	var base := get_theme_constant(&"base_large" if diamond else &"base", &"Sticker")
+	var base := _base()
 	var drop := 0.0
 	if held or empty:
 		drop = base # sunk into its base; an empty slot sits as low

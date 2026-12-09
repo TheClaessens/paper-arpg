@@ -300,7 +300,7 @@ func test_every_sticker_on_the_skill_bar_sits_inside_the_safe_area_margin_and_to
 		var end := Vector2(-INF, -INF)
 		for slot in SkillBar.SLOTS:
 			var slot_button := hud.get_node("Slot%d" % slot) as SkillSlotButton
-			var face := hud.main_face_size if slot == 0 else hud.small_size
+			var face := (slot_button.get_node("Face") as Control).size.x # as the HUD placed it
 			end = end.max(slot_button.centre() + slot_button.drawn_reach(face))
 		# The furthest edge right and down sits on the margin's corner: nothing past it, none short.
 		assert_almost_eq(end, inside.end, Vector2.ONE * 0.01, "the bar touches the margin, at %s" % size)
