@@ -31,7 +31,7 @@ The look replaces two earlier ones: the Paper cut-out look of `.scratch/ui-desig
 
 - `ui/theme/sticker.tres` becomes the project's custom theme (`gui/theme/custom`) and the only Theme. It replaces `paper.tres` and, once the Skill page is rebuilt, `clean.tres` too.
 - It holds every colour, font, font size, spacing constant and StyleBox the UI uses. The project's rules stay as they are: no `theme_override_*` in a scene under `ui/`, a script reads colours with `get_theme_color()`, and `tests/test_ui_theme.gd` keeps checking both.
-- What a StyleBox can't draw is drawn by the **Sticker**, a scene of its own (rule 3). Its drawing lives in one place, so the pencil technique (Q22) can change without touching any screen.
+- What a StyleBox can't draw is drawn by the **Sticker**, a scene of its own (rule 3). Its drawing lives in one place, so the pencil (option A, a shader; Q22) is added there without touching any screen.
 
 ### 2. Colour roles
 
@@ -269,7 +269,7 @@ The HUD frames also draw two pieces that live in the world, not under `ui/`:
 
 ## The pencil technique: options
 
-The wobbling cut edge and the hatching can't be drawn with `StyleBoxFlat`, which draws straight edges, flat fills and one border. Three ways to make them follow. None is picked here (Q22). Whichever is picked lives in the Sticker (shared rule 3), so a screen built before the choice takes it up unchanged.
+The wobbling cut edge and the hatching can't be drawn with `StyleBoxFlat`, which draws straight edges, flat fills and one border. Three ways to make them follow. **The developer picked A, a shader written as code (Q22, settled 2026-12-09).** B and C stay below for the record. Whichever is picked lives in the Sticker (shared rule 3), so a screen built before the choice takes it up unchanged.
 
 | | How | Cost to build | Cost to keep | What it gives |
 |---|---|---|---|---|
@@ -277,7 +277,7 @@ The wobbling cut edge and the hatching can't be drawn with `StyleBoxFlat`, which
 | **B. Textures the developer draws** | The developer draws in pencil, by hand, white plates for each shape (rounded rectangle, disc, diamond, pill) and a hatch tile, scanned or drawn in a paint program, into `assets/ui/pencil/`. The Theme uses them as `StyleBoxTexture` nine-patches, tinted to each colour role. | A day or two of drawing for the developer. Little code: StyleBoxes in the Theme, and a `TextureRect` hatch on a few pieces. | A new shape is a new drawing. A nine-patch stretches its middle, so a long edge repeats or stretches its wobble. | A truly hand-drawn line, the developer's own. Every piece keeps its look in the Theme, and screens set no material. |
 | **C. Flat, without the wobble** | `StyleBoxFlat` for the faces and Ink lines, the existing layered StyleBox (`ui/theme/style_box_layers.gd`) for the white Cut edge, and hatching as a small tiling texture drawn by code (a few lines in `_draw()`) or left out. | The cheapest: Theme StyleBoxes only. | None beyond today's. | The colours, shapes, tilts and type of the look, without its pencil. It can ship first and take A or B later, since the Sticker is the one place to change. |
 
-Build step 01 builds C either way, as the foundation every screen stands on. Step 02 adds A or B.
+Build step 01 builds C, as the foundation every screen stands on. Step 02 adds A on top of it.
 
 ## Open questions
 
@@ -306,7 +306,7 @@ Each has a proposed default. "State": **Settled** means the developer confirmed 
 | Q19 | The controller's map button: the frame says Back (Select); today `toggle_map` is on L3, an open stand-in. | Follow the frame. `toggle_map` moves to the controller's Back button, which frees L3 and settles the Minimap spec's open L3-and-Console question. | Frame matches | 04, 09 |
 | Q20 | The Button badges in the frame were guesses, except A on the main slot. | Read them from the input map, never written by hand. Today's bindings (A, X, Y, B, RB in fan order) match the frame. | Frame matches | 03 |
 | Q21 | The Console button is a debug tool, absent from the designs. | It already shows only in debug builds (`Console._enabled`), so nothing changes. It takes whatever the new Theme gives a plain `Button`, and no step styles it further. | **Settled** (2026-12-09) | 01 |
-| Q22 | How are the wobble and the hatching made? See "The pencil technique: options". | Not proposed. The developer picks A, B or C. Step 01 builds C regardless. | Open | 02 |
+| Q22 | How are the wobble and the hatching made? See "The pencil technique: options". | A, a shader written as code, picked by the developer. Step 01 builds C, and step 02 adds A. | **Settled** (2026-12-09) | — |
 | Q23 | Fonts: the frames use Bowlby One and Lilita One beside Fredoka. | Both, as drawn: Bowlby One and Lilita One (Google Fonts, OFL) in `assets/fonts/bowlby-one/` and `assets/fonts/lilita-one/`, with their licences. The step 01 session downloads them. | **Settled** (2026-12-09) | 01 |
 | Q24 | Where does a Skill's colour live? | In the Theme, as the other colours do: a `SkillColour` type with three colours per Skill named by the Skill's scene (`attack`, `attack_light`, `attack_dark`, …), and Indigo as the fallback for a Skill without one. | Open | 03 |
 | Q25 | The design guide says a Skill's colour colours "its Drops". A Drop is a Support, which fits any Skill its filter matches, so it has no one Skill. | Every Drop's token is white, with its Ink line, until Supports belong to Skills. | Frame matches | 10 |
@@ -345,7 +345,7 @@ Each step is one branch off `master` and one PR, small enough to read in full. E
 | Step | What | Files | Done when | Blocked by |
 |---|---|---|---|---|
 | **01 Theme foundation** | The one Theme with flat Stickers (option C), the fonts, the colour roles and type variations this spec lists, the Sticker and hatching pieces, focus, Back, the Controller hint row, the Button badge and `InputDevice`. Today's screens keep working on it. | New `ui/theme/sticker.tres`, `ui/sticker.tscn` and `.gd`, `ui/controller_hints.tscn` and `.gd`, `ui/input_device.gd`; `project.godot` (`gui/theme/custom`); `assets/fonts/bowlby-one/`, `assets/fonts/lilita-one/`; delete `ui/theme/paper.tres`; every `.tscn` under `ui/` that names a variation paper.tres had (variation names kept where they still fit); `scenes/game.tscn` (`InputDevice`); `tests/test_ui_theme.gd`, new `tests/test_input_device.gd`; `docs/agents/godot-conventions.md`. | Every screen draws in the new colours and type, flat. The device swaps on the right inputs. Nothing still loads `paper.tres`. | Nothing open: Q21, Q23, Q39, Q40, Q42, Q43 and Q45 are settled. |
-| **02 Pencil** | The wobble and hatching on the Sticker, as picked. | `ui/sticker.gd` and `.tscn`; option A: new `ui/theme/pencil.gdshader`; option B: `assets/ui/pencil/` and `ui/theme/sticker.tres`. | Every Sticker wobbles and is hatched as the frames show, text stays crisp, and frames hold on the iPhone. | 01, Q22 |
+| **02 Pencil** | The wobble and hatching on the Sticker, by option A: a shader written as code. | `ui/sticker.gd` and `.tscn`; new `ui/theme/pencil.gdshader`. | Every Sticker wobbles and is hatched as the frames show, text stays crisp, and frames hold on the iPhone. | 01 (PR #56) |
 | **03 Skill slot** | The diamond and discs, the five states, the coloured wedge, Skill colours and Button badges. | `ui/skill_slot_button.gd` and `.tscn`, `ui/cooldown_sweep.gd`, `ui/skill_bar_hud.gd` and `.tscn` (main slot size, badges), `tests/test_skill_slot_button.gd`, `tests/test_skill_bar_hud.gd`. | The HUD's slots match the touch and controller frames in every state. | 01, Q20, Q24, Q26, Q27, Q28, Q29 |
 | **04 HUD top row** | The status group (Level badge, Health, Experience bar), the Pause button on its own, the Map button and Minimap places, and the START and BACK hints on a controller. | New `ui/status_hud.tscn` and `.gd`; `ui/pause_menu.tscn` and `.gd` (the corner button becomes the HUD's Pause button only); `ui/map_hud.tscn` and `.gd` (button and Minimap places, the device rule); `scenes/game.tscn`; `project.godot` (`toggle_map` on Back); new `tests/test_status_hud.gd`, `tests/test_map_hud.gd`. | The HUD matches the touch, fight and controller frames, apart from the slots (03) and the Minimap's drawing (09). | 01, Q1 to Q7, Q19, Q41 |
 | **05 Health bars over Enemies** | The small upright Red bar, and no bar over the player. | `characters/health_bar/health_bar.gdshader`, `health_bar.gd` and `.tscn`; `characters/player/player.tscn`; `tests/test_health_bar.gd` if the rules change. | Enemies' bars match the fight frame; the player's Character shows none. | Q1, Q38 |
