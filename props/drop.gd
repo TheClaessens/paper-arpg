@@ -69,12 +69,16 @@ func _spot() -> Vector2:
 
 ## Whether this Drop's title shows, by shown_titles() over every Drop in the tree. Each Drop works
 ## it out alike, from where every Drop shows this frame, so they all agree.
+# shortcut: every Drop sorts and checks all Drops each frame; one owner doing it once if piles grow.
 func _shows_title() -> bool:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return true
 	# The camera looks at the Character, so the Character stands where its line of sight meets the ground.
-	var character_at: Vector3 = Plane(Vector3.UP).intersects_ray(camera.global_position, -camera.global_basis.z)
+	var hit: Variant = Plane(Vector3.UP).intersects_ray(camera.global_position, -camera.global_basis.z)
+	if hit == null:
+		return true # a camera that doesn't look down at the ground: no Character to measure from
+	var character_at: Vector3 = hit
 	var drops: Array[Drop] = []
 	drops.assign(get_tree().get_nodes_in_group(GROUP))
 	drops.sort_custom(func(a: Drop, b: Drop) -> bool:
