@@ -35,6 +35,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	Settings.changed.connect(_on_setting_changed)
 	player.sunk.connect(_on_player_sunk)
 	player.health.restored.connect(_call_off_restart)
 	input_device.changed.connect(pause_menu.show_device)
@@ -59,7 +60,6 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		# Deferred to the end of the physics step that noticed it: the physics engine is still
 		# reporting, and a Level's colliders can't leave the tree then.
 		dungeon.exit_reached.connect(_to_new_dungeon, CONNECT_DEFERRED)
-	player.can_customise = dungeon == null # no changes to Skills inside a Dungeon
 	if _level:
 		world.remove_child(_level) # now, so two Levels' navmeshes and colliders never overlap for a frame
 		_level.queue_free()
@@ -69,6 +69,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 			child.queue_free()
 	world.add_child(level) # last, after the player's Character, so the player takes their physics step first
 	_level = level
+	_update_can_customise()
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
 	player.health.restore() # even from 0, which ends the player's death
@@ -77,6 +78,16 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		pause_menu.hide_seed()
 	else:
 		pause_menu.show_seed(_seed)
+
+
+# No changes to Skills inside a Dungeon, unless the testing-aid Setting lifts that.
+func _update_can_customise() -> void:
+	player.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
+
+
+func _on_setting_changed(key: StringName, _value: Variant) -> void:
+	if key == &"customise_in_dungeon":
+		_update_can_customise()
 
 
 func _cmd_level(args: PackedStringArray) -> String:
