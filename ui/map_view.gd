@@ -1,8 +1,8 @@
 class_name MapView
 extends Control
 ## One map of a Dungeon (see GLOSSARY.md), drawn from its layout around the player's Character,
-## who is always at its centre. The Minimap is one; the Map is another, with its own scale and the
-## Explored cells instead of the cells within reach. Both are drawn alike: the floor is one joined
+## who is always at its centre. The Minimap is one; the Map overlay is another, with its own scale
+## and the Explored cells instead of the cells within reach. Both are drawn alike: the floor is one joined
 ## Indigo piece, Hatched, with the room the Character is in lighter; the walls are the Cut edge
 ## outside an Ink line along the floor's sides that meet a wall cell, with a thin Ink rim outside the
 ## Cut edge so it reads over a light world too; the Character is a white arrow along its Facing and
@@ -11,10 +11,13 @@ extends Control
 ## The floor and the walls are drawn by children behind this control, each a CanvasGroup (drawn
 ## whole, so overlapping lines don't add up) with a shader that wobbles it in pencil and, on the
 ## Minimap, fades it out into the Fog of war by distance from the Character, sparing the room the
-## Character is in. The Map draws every Explored cell at full strength.
+## Character is in. The Map overlay draws every Explored cell at `strength`, see-through over play,
+## and nothing in its `clear_zone` around the Character.
 
 ## How much the camera's tilt shortens the screen-down axis of the ground.
 const SQUASH := 0.6
+## How far the clear zone's edge fades in, in viewport units: CLEAR_FADE in ui/map_fade.gdshader.
+const CLEAR_FADE := 8.0
 
 ## Viewport units a metre of ground.
 @export var units_a_metre := 8.8
@@ -32,8 +35,14 @@ const SQUASH := 0.6
 ## The arrow's length, in viewport units.
 @export var arrow_length := 20.0
 
-## Draw every Explored cell, not only those within reach: the Map.
+## Draw every Explored cell, not only those within reach: the Map overlay.
 @export var all_explored := false
+## How strongly the floor and the walls are drawn, each as a whole, from 0 to 1: the Map overlay
+## draws them see-through, so play shows under it. The marks are always at full strength.
+@export_range(0.0, 1.0) var strength := 1.0
+## Where neither floor nor wall is drawn, around the Character: a box in viewport units from the
+## map's centre, fading in over CLEAR_FADE outside it. Empty for none.
+@export var clear_zone := Rect2()
 
 ## An Enemy dot's width across, in viewport units, including its Ink line.
 @export var dot_width := 13.0
@@ -124,6 +133,9 @@ func _pencil(child: CanvasGroup, fade: Vector2, hatched: bool) -> void:
 	material.set_shader_parameter(&"radii", Vector2(1.0, SQUASH) * reach * units_a_metre)
 	material.set_shader_parameter(&"fade", fade)
 	material.set_shader_parameter(&"radial", not all_explored)
+	material.set_shader_parameter(&"strength", strength)
+	var middle := size / 2.0 + clear_zone.get_center()
+	material.set_shader_parameter(&"clear", Vector4(middle.x, middle.y, clear_zone.size.x / 2.0, clear_zone.size.y / 2.0))
 	if not all_explored:
 		var room := _current_area()
 		material.set_shader_parameter(&"room", Vector4(room.position.x, room.position.y, room.size.x, room.size.y))
@@ -201,32 +213,35 @@ func enemies_shown() -> Array[Enemy]:
 	return shown
 
 
-## How strongly the floor is drawn at a ground point, from 0 to 1: nothing off a floor cell or, on
-## the Map, off an Explored one; on the Minimap, the fade of ui/map_fade.gdshader, copied by hand
-## (the larger of the fade at reach and the room's). The shader measures reach as an ellipse on the
-## map, which is the same as ground distance over reach while `_pencil` hands it `radii` and
-## `per_unit` as they are. Keep the two in step.
+## How strongly the floor is drawn at a ground point, from 0 to 1, as a share of `strength`: nothing
+## off a floor cell, nor in the clear zone or its fade; on the Map overlay, nothing off an Explored
+## cell; on the Minimap, the fade of ui/map_fade.gdshader, copied by hand (the larger of the fade at
+## reach and the room's). The shader measures reach as an ellipse on the map, which is the same as
+## ground distance over reach while `_pencil` hands it `radii` and `per_unit` as they are. Keep the
+## two in step.
 func floor_strength(point: Vector2) -> float:
 	var cell := Vector2i(floori(point.x), floori(point.y))
-	if not dungeon.layout.is_ground(cell):
+	var from := Vector2(player.global_position.x, player.global_position.z)
+	var on_map := to_map(Vector3(point.x - from.x, 0.0, point.y - from.y))
+	if not dungeon.layout.is_ground(cell) \
+			or (clear_zone.has_area() and clear_zone.grow(CLEAR_FADE).has_point(on_map)):
 		return 0.0
 	if all_explored:
 		return 1.0 if explored.has(cell) else 0.0
-	var from := Vector2(player.global_position.x, player.global_position.z)
 	var room := _current_area()
 	var outside := ((point - room.get_center()).abs() - room.size / 2.0).max(Vector2.ZERO)
 	return maxf(1.0 - smoothstep(floor_fade.x, floor_fade.y, point.distance_to(from) / reach),
 			1.0 - smoothstep(room_fade.x, room_fade.y, outside.length()))
 
 
-## An Enemy's Red dot, `width` across, its outer `line` Ink: on a map, and in the Map's legend.
+## An Enemy's Red dot, `width` across, its outer `line` Ink: on a map.
 static func draw_dot(on: CanvasItem, at: Vector2, width: float, line: float, ink: Color, red: Color) -> void:
 	on.draw_circle(at, width / 2.0, ink)
 	on.draw_circle(at, width / 2.0 - line, red)
 
 
 ## The player's white arrowhead at `at`, pointing along `forward` (right if none), with an Ink
-## `line` outside the white: on a map, and in the Map's legend.
+## `line` outside the white: on a map.
 static func draw_arrow(on: CanvasItem, at: Vector2, forward: Vector2, length: float, line: float,
 		ink: Color, white: Color) -> void:
 	var ahead := forward.normalized() if forward != Vector2.ZERO else Vector2.RIGHT

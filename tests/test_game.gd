@@ -316,32 +316,27 @@ func test_the_map_hud_follows_the_level() -> void:
 	assert_gt(map.explored.size(), 0)
 
 
-# The Map opens from the Map button, `toggle_map` and the pause menu's Map tile, and its Back
-# returns to where it was opened from (Q12).
-func test_the_map_opens_from_play_and_the_pause_menu_and_back_returns_there() -> void:
+# Q12: the Map button and `toggle_map` turn the Map overlay on and off while play goes on, and the
+# pause menu's Map tile resumes the game with it on.
+func test_the_map_overlay_turns_on_and_off_in_play_and_from_the_pause_menu() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
-	var screen: Control = game.get_node("HUD/MapHud/%Screen")
-	var back: Button = game.get_node("HUD/MapHud/%Back")
-	var open_ways: Array[Callable] = [
+	var overlay: Control = game.get_node("HUD/MapHud/Overlay")
+	var toggles: Array[Callable] = [
 		(game.get_node("HUD/MapHud/%Touch") as TouchScreenButton).pressed.emit,
 		func() -> void: game.map_hud._unhandled_input(_action(&"toggle_map")),
 	]
-	for open_map in open_ways:
-		open_map.call()
-		assert_true(screen.is_visible_in_tree(), "open")
-		assert_true(get_tree().paused, "the game paused")
-		back.pressed.emit()
-		assert_false(screen.visible, "closed")
-		assert_false(get_tree().paused, "back to play")
+	for toggle in toggles:
+		toggle.call()
+		assert_true(overlay.is_visible_in_tree(), "on")
+		assert_false(get_tree().paused, "the game keeps running")
+		toggle.call()
+		assert_false(overlay.visible, "off")
 	game.pause_menu.open()
 	(game.get_node("HUD/PauseMenu/%MapTile") as Button).pressed.emit()
-	assert_true(screen.is_visible_in_tree(), "open from the pause menu")
-	back.pressed.emit()
-	assert_false(screen.visible)
-	assert_true((game.get_node("HUD/PauseMenu/%Menu") as Control).visible, "back on the pause menu")
-	assert_true(get_tree().paused)
-	game.pause_menu.close()
+	assert_true(overlay.is_visible_in_tree(), "on from the pause menu")
+	assert_false(get_tree().paused, "which resumes the game")
+	assert_false((game.get_node("HUD/PauseMenu/%Menu") as Control).visible)
 
 
 func _action(action: StringName) -> InputEventAction:

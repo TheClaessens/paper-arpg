@@ -62,7 +62,7 @@ Every coloured face has a light and a dark tone. The light tone is a 5-unit band
 Every piece is a die-cut Sticker: a flat saturated face, a 4-unit Ink line, then a 3-unit white Cut edge outside it. There is no offset shadow, no glow, no blur and no gradient.
 
 - **Base.** A slot or a menu button stands on a hard Ink base that shows below its face: 7 units under a small slot, 10 under the main slot and a menu button. The base is hatched (rule 4).
-- **Wobble.** On big shapes (panels, buttons, slots, the maps' rooms) the edge wobbles slightly, as if cut by hand. In the frames this is noise displacement: frequency 0.03 to 0.05, 2 octaves, displacement 3 to 7 units (stronger on slots and the Pause and Map buttons, gentler on panels, text plates and the Health bar).
+- **Wobble.** On big shapes (panels, buttons, slots, the maps' rooms) the edge wobbles slightly, as if cut by hand. In the frames this is noise displacement: frequency 0.03 to 0.05, 2 octaves, displacement 3 to 7 units (stronger on slots, gentler on panels, text plates, the Health bar and the Pause and Map buttons, where 4 read ragged at play size).
 - **Crisp text.** Text, digits and icons never wobble. The wobble lives on a plate behind them, so every Sticker that holds text is a plate under its content.
 - **Tilt.** Pieces sit at small tilts: the HUD's status group shares −2°, menu panels and tiles sit between −1.5° and +1.6°, titles at −3° to −4°, pills at ±3°. A tilt is drawn only: hit areas and focus navigation stay upright rectangles (Q42).
 - **Speckle.** Menu screens carry a faint scatter of dots over everything, white and Ink at 10 to 50%, 1 to 3 units across. It is decoration, and it takes no input.

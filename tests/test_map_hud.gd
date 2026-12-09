@@ -1,8 +1,8 @@
 extends GutTest
 ## The map HUD (.scratch/minimap/spec.md): what becomes Explored, when it starts empty, the
 ## projection both maps share, where the Minimap, the Map button and its hint show by the device in
-## use, and the Map as a Menu screen (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). Opening and
-## closing the Map is the pause menu's (test_pause_menu.gd) and the game scene's (test_game.gd).
+## use, and the Map overlay over play (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). The pause
+## menu's Map tile is the game scene's (test_game.gd).
 
 const HudScene := preload("res://ui/map_hud.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -108,7 +108,7 @@ func test_the_minimap_shows_no_enemy_beyond_reach() -> void:
 
 func test_a_dead_enemy_is_gone_from_both_maps() -> void:
 	var dungeon := _enter_dungeon(7)
-	var maps: Array[MapView] = [hud.get_node("Minimap"), hud.get_node("%Map")]
+	var maps: Array[MapView] = [hud.get_node("Minimap"), hud.get_node("Overlay")]
 	var enemy := maps[0].enemies_in_reach()[0]
 	for map in maps:
 		assert_true(map.enemies_in_reach().has(enemy))
@@ -202,49 +202,77 @@ func test_the_map_button_is_hidden_in_the_sandbox_and_comes_back_in_a_dungeon() 
 	assert_false(button.is_visible_in_tree())
 
 
-func test_toggle_map_and_the_map_button_ask_for_the_map_only_in_a_dungeon() -> void:
-	watch_signals(hud)
+func test_toggle_map_and_the_map_button_switch_the_overlay_only_in_a_dungeon() -> void:
+	var overlay: MapView = hud.get_node("Overlay")
+	var minimap: MapView = hud.get_node("Minimap")
+	var face: Sticker = hud.get_node("MapButton/Sticker")
 	_press_toggle_map()
-	assert_signal_not_emitted(hud, "map_pressed", "nothing to show in the sandbox")
+	assert_false(overlay.is_visible_in_tree(), "nothing to show in the sandbox")
 	_enter_dungeon(7)
 	_press_toggle_map()
-	assert_signal_emit_count(hud, "map_pressed", 1)
+	assert_true(overlay.is_visible_in_tree(), "on")
+	assert_false(minimap.visible, "the Minimap hides while it shows")
+	assert_eq(face.face, &"well", "the Map button is latched")
 	# Headless Godot takes no touch into a TouchScreenButton, so the test presses it with its signal.
 	(hud.get_node("%Touch") as TouchScreenButton).pressed.emit()
-	assert_signal_emit_count(hud, "map_pressed", 2)
+	assert_false(overlay.visible, "off")
+	assert_true(minimap.visible)
+	assert_eq(face.face, &"indigo")
+	hud.show_map()
+	assert_true(overlay.visible, "the pause menu's Map tile turns it on")
+	hud.show_map()
+	assert_true(overlay.visible, "and never off")
 
 
-func test_the_map_is_a_menu_screen_over_the_whole_hud_that_runs_while_paused() -> void:
-	var screen: Control = hud.get_node("%Screen")
-	assert_false(screen.visible, "hidden at first")
-	assert_gt(screen.z_index, 0, "drawn over the rest of the HUD")
-	assert_eq(screen.process_mode, Node.PROCESS_MODE_ALWAYS, "its Back works while the game is paused")
-	assert_eq(screen.mouse_filter, Control.MOUSE_FILTER_STOP, "and no tap goes through it")
+# Q12: drawn over play, under the HUD's buttons, see-through; it takes no input and doesn't pause.
+func test_the_overlay_draws_over_play_under_the_map_button_and_takes_no_input() -> void:
+	var overlay: MapView = hud.get_node("Overlay")
+	assert_lt(overlay.get_index(), hud.get_node("MapButton").get_index(), "drawn under the Map button")
+	assert_eq(overlay.z_index, 0, "and under the rest of the HUD, which comes after the map HUD")
+	assert_eq(overlay.mouse_filter, Control.MOUSE_FILTER_IGNORE, "taps go through to play")
+	assert_lt(overlay.strength, 1.0, "see-through, so the fight shows under it")
 	_enter_dungeon(7)
-	hud.show_map(true)
-	assert_true(screen.is_visible_in_tree())
-	hud.show_map(false)
-	assert_false(screen.visible)
+	_press_toggle_map()
+	assert_false(get_tree().paused, "the game keeps running")
 
 
-func test_the_maps_back_asks_to_step_back() -> void:
-	watch_signals(hud)
-	(hud.get_node("%Back") as Button).pressed.emit()
-	assert_signal_emitted(hud, "back_pressed")
+func test_the_overlay_is_off_after_a_new_level() -> void:
+	_enter_dungeon(7)
+	_press_toggle_map()
+	_enter_dungeon(3)
+	assert_false((hud.get_node("Overlay") as Control).visible)
+	assert_true((hud.get_node("Minimap") as Control).visible)
+	assert_eq((hud.get_node("MapButton/Sticker") as Sticker).face, &"indigo")
 
 
-func test_the_map_shows_the_dungeons_seed_and_the_legend_you_and_enemy() -> void:
+# Rule 6: nothing drawn across the Character, its own cell Explored or not, and no Enemy dot there.
+func test_the_overlay_keeps_a_clear_zone_around_the_character() -> void:
 	var dungeon := _enter_dungeon(7)
-	assert_eq((hud.get_node("%Seed") as Label).text, "Seed %d" % dungeon.seed)
-	var words: Array[String] = []
-	for label: Label in hud.get_node("%Screen").find_children("Word", "Label", true, false):
-		words.append(label.text)
-	assert_eq(words, ["You", "Enemy"] as Array[String], "no \"Not seen yet\": there are no \"?\" markers (Q13, Q15)")
+	var overlay: MapView = hud.get_node("Overlay")
+	var zone := overlay.clear_zone
+	assert_true(zone.has_point(Vector2.ZERO), "around the Character's feet, the map's centre")
+	assert_true(zone.has_point(Vector2(0.0, -80.0)), "and up its Standee")
+	_press_toggle_map()
+	await wait_process_frames(2)
+	for group: String in ["Floor", "Walls"]:
+		var material := (overlay.get_node(group) as CanvasItem).material as ShaderMaterial
+		var clear := material.get_shader_parameter(&"clear") as Vector4
+		assert_eq(Vector2(clear.x, clear.y), overlay.size / 2.0 + zone.get_center(), "%s: the zone, on the map" % group)
+		assert_eq(Vector2(clear.z, clear.w), zone.size / 2.0)
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	assert_true(hud.explored.has(Vector2i(at.floor())), "the Character's own cell is Explored")
+	assert_eq(overlay.floor_strength(at), 0.0, "but not drawn")
+	var enemy := dungeon.enemies()[0]
+	enemy.global_position = player.global_position + Vector3(0.5, 0.0, 0.0)
+	assert_false(overlay.enemies_shown().has(enemy), "no dot in the clear zone")
+	var minimap: MapView = hud.get_node("Minimap")
+	assert_false(minimap.clear_zone.has_area(), "the Minimap has none")
+	assert_eq(minimap.floor_strength(at), 1.0)
 
 
 func test_the_map_draws_every_explored_cell_and_only_the_enemies_within_reach() -> void:
 	var dungeon := _enter_dungeon(7)
-	var map: MapView = hud.get_node("%Map")
+	var map: MapView = hud.get_node("Overlay")
 	assert_true(map.all_explored)
 	assert_eq(map._cells().size(), hud.explored.size(), "every Explored cell")
 	var at := Vector2(player.global_position.x, player.global_position.z)
@@ -264,7 +292,7 @@ func test_the_current_cells_are_the_room_the_character_is_in_on_both_maps() -> v
 	assert_true(dungeon.layout.rooms.has(room), "the Entrance is in a room")
 	assert_eq(hud.current.size(), room.get_area())
 	assert_true(hud.current.has(here))
-	for view: MapView in [hud.get_node("Minimap"), hud.get_node("%Map")]:
+	for view: MapView in [hud.get_node("Minimap"), hud.get_node("Overlay")]:
 		assert_same(view.current, hud.current)
 
 
@@ -282,16 +310,17 @@ func test_the_minimap_stays_upright() -> void:
 
 
 # A dot shows only on floor drawn at full strength: never on a wall cell, nor on the Minimap where
-# the floor fades out, nor on the Map off an Explored cell.
+# the floor fades out, nor on the Map overlay off an Explored cell.
 func test_an_enemy_dot_never_shows_off_the_drawn_floor() -> void:
 	var dungeon := _enter_dungeon(7)
 	var minimap: MapView = hud.get_node("Minimap")
-	var map: MapView = hud.get_node("%Map")
+	var map: MapView = hud.get_node("Overlay")
 	var at := Vector2(player.global_position.x, player.global_position.z)
 	var enemy := minimap.enemies_in_reach()[0]
 	enemy.global_position = player.global_position + Vector3(1.0, 0.0, 0.0) # in the Entrance's room
-	for view: MapView in [minimap, map]:
-		assert_true(view.enemies_shown().has(enemy), "on the floor near the Character")
+	assert_true(minimap.enemies_shown().has(enemy), "on the floor near the Character")
+	map.clear_zone = Rect2() # the overlay's clear zone hides a dot that near (test above)
+	assert_true(map.enemies_shown().has(enemy), "on the floor near the Character")
 	var wall: Vector2i = dungeon.layout.wall_cells.keys().filter(func(cell: Vector2i) -> bool:
 			return Vector2(cell.x + 0.5, cell.y + 0.5).distance_to(at) < hud.reach / 2.0)[0]
 	enemy.global_position = Vector3(wall.x + 0.5, 0.0, wall.y + 0.5)
@@ -316,7 +345,7 @@ func test_an_enemy_dot_never_shows_off_the_drawn_floor() -> void:
 	assert_ne(edge, Vector2.INF, "seed 7's Entrance has a cell within reach whose centre is beyond it")
 	enemy.global_position = Vector3(edge.x, 0.0, edge.y)
 	assert_true(map.enemies_in_reach().has(enemy), "within reach, its cell's centre just beyond it")
-	assert_false(map.enemies_shown().has(enemy), "but not on an Explored cell of the Map")
+	assert_false(map.enemies_shown().has(enemy), "but not on an Explored cell of the Map overlay")
 
 
 # Seed 7's room at (1, -25), 8 by 9: from its corner, its far side is within reach but in the fade.
@@ -334,15 +363,17 @@ func test_the_minimaps_fade_spares_the_room_the_character_is_in() -> void:
 		assert_true(hud.explored.has(cell) or hud.current.has(cell), "rule 5: %s is Explored, or the room" % cell)
 
 
-# The Map has no fade: every Explored floor cell at full strength, nothing else at all.
+# The Map overlay has no fade: every Explored floor cell at full strength, nothing else at all, but for
+# its clear zone (test above).
 func test_the_map_draws_every_explored_cell_at_full_strength_and_nothing_unexplored() -> void:
 	var dungeon := _enter_dungeon(7)
-	var map: MapView = hud.get_node("%Map")
-	hud.show_map(true)
+	var map: MapView = hud.get_node("Overlay")
+	map.clear_zone = Rect2()
+	hud.show_map()
 	await wait_process_frames(2)
 	for group: String in ["Floor", "Walls"]:
 		var material := (map.get_node(group) as CanvasItem).material as ShaderMaterial
-		assert_false(material.get_shader_parameter(&"radial") as bool, "%s: no fade on the Map" % group)
+		assert_false(material.get_shader_parameter(&"radial") as bool, "%s: no fade on the Map overlay" % group)
 	for cell: Vector2i in dungeon.layout.floor_cells:
 		var strength := map.floor_strength(Vector2(cell.x + 0.5, cell.y + 0.5))
 		assert_eq(strength, 1.0 if hud.explored.has(cell) else 0.0, "cell %s" % cell)
