@@ -28,8 +28,8 @@ extends Control
 	set(value):
 		hatched = value
 		queue_redraw()
-## How far the wobble moves the edge, in units: 3 on panels, text plates and the Health bar, 7 on
-## slots and the Pause and Map buttons (the spec's rule 3).
+## How far the wobble moves the edge, in units: 3 on panels, text plates and the Health bar, 4 on
+## slots and the Pause and Map buttons. The frames' 7 left a small disc lumpy at play size.
 @export var wobble := 3.0:
 	set(value):
 		wobble = value
