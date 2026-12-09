@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cub4157h4qcf8"]
 
 [ext_resource type="Script" uid="uid://bqtik7kn2ogjq" path="res://ui/skill_slot_button.gd" id="1_script"]
-[ext_resource type="Script" uid="uid://bn1yectdwn25h" path="res://ui/cooldown_sweep.gd" id="4_sweep"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 
 [node name="SkillSlotButton" type="Control" unique_id=190596966]
 layout_mode = 3
@@ -12,46 +12,48 @@ mouse_filter = 2
 script = ExtResource("1_script")
 
 [node name="Face" type="Control" parent="." unique_id=404242447]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_right = 88.0
+offset_bottom = 88.0
 mouse_filter = 2
 
-[node name="Background" type="Panel" parent="Face" unique_id=1118707779]
+[node name="Sticker" parent="Face" instance=ExtResource("2_sticker")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"SkillSlot"
+corner_radius = 44
+base = 7
+hatched = true
+wobble = 4.0
 
 [node name="Icon" type="TextureRect" parent="Face" unique_id=683760034]
+layout_mode = 0
+offset_right = 46.0
+offset_bottom = 46.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Shadow" type="TextureRect" parent="Face/Icon"]
+show_behind_parent = true
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.225
-anchor_top = 0.225
-anchor_right = 0.775
-anchor_bottom = 0.775
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = -1.0
+offset_right = 3.0
+offset_bottom = 5.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-
-[node name="Sweep" type="Control" parent="Face" unique_id=1329322060]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("4_sweep")
 
 [node name="Count" type="Label" parent="Face" unique_id=122293566]
 visible = false
@@ -64,6 +66,37 @@ grow_vertical = 2
 theme_type_variation = &"SkillSlotCount"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Sparks" type="Control" parent="Face"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Spark0" type="Panel" parent="Face/Sparks"]
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_type_variation = &"SkillSlotSpark"
+
+[node name="Spark1" type="Panel" parent="Face/Sparks"]
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 18.0
+mouse_filter = 2
+theme_type_variation = &"SkillSlotSpark"
+
+[node name="Spark2" type="Panel" parent="Face/Sparks"]
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_type_variation = &"SkillSlotSpark"
 
 [node name="Ring" type="Panel" parent="." unique_id=1939331078]
 visible = false

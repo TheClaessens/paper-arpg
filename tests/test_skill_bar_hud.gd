@@ -8,6 +8,7 @@ const PlayerScene := preload("res://characters/player/player.tscn")
 
 var hud: SkillBarHud
 var player: Player
+var device: InputDevice
 var button: SkillSlotButton
 var aims: Array[Vector3] = []
 
@@ -22,8 +23,11 @@ func before_each() -> void:
 	add_child_autofree(player)
 	player.set_physics_process(false) # after add_child, or _ready turns it back on
 	player.skill_bar.set_skill(1, player.get_node("Skills/Fireball") as Skill)
+	device = InputDevice.new()
+	add_child_autofree(device)
 	hud = HudScene.instantiate()
 	hud.player = player
+	hud.input_device = device
 	add_child_autofree(hud)
 	button = hud.get_node("Slot1")
 	aims = []
@@ -287,3 +291,34 @@ func test_the_skill_bar_sits_inside_the_safe_area_margin_and_touches_it() -> voi
 	assert_true(inside.encloses(bar), "every slot is inside the margin")
 	assert_almost_eq(bar.end.x, inside.end.x, 0.01, "the bar touches it on the right")
 	assert_almost_eq(bar.end.y, inside.end.y, 0.01, "and at the bottom")
+
+
+# Button badges (see .scratch/ui-overhaul/spec.md, shared rule 10, and Q20).
+
+func _badge(slot: int) -> ButtonBadge:
+	return hud.get_node("Badge%d" % slot) as ButtonBadge
+
+
+func test_each_slot_s_badge_names_its_controller_button_from_the_input_map() -> void:
+	var names: Array[String] = []
+	for slot in SkillBar.SLOTS:
+		names.append((_badge(slot).get_node("%Name") as Label).text)
+	assert_eq(names, ["A", "X", "Y", "B", "RB"] as Array[String], "today's bindings, in fan order")
+
+
+func test_the_badges_show_only_while_a_controller_is_in_use() -> void:
+	assert_false(_badge(0).visible, "touch at the start")
+	device._use(InputDevice.Device.CONTROLLER)
+	for slot in SkillBar.SLOTS:
+		assert_true(_badge(slot).visible)
+	device._use(InputDevice.Device.TOUCH)
+	assert_false(_badge(3).visible)
+
+
+func test_a_slot_s_button_held_down_shows_it_held() -> void:
+	Input.action_press(&"activate_skill_slot_2")
+	hud._process(0.0)
+	assert_true(button.button_held)
+	Input.action_release(&"activate_skill_slot_2")
+	hud._process(0.0)
+	assert_false(button.button_held)
