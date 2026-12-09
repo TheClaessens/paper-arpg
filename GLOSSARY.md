@@ -21,7 +21,7 @@ A piece of UI drawn as a die-cut sticker: a flat coloured face, a dark ink line,
 _Avoid_: Card, panel (alone), badge, chip
 
 **Hatching**:
-Pencil shading drawn as slanted stripes on the lower part of a Sticker's face, on the base a Skill slot stands on, and on an empty Skill slot. The UI's only shading: no gradients, glows or blurred shadows.
+Pencil shading drawn as slanted stripes on the lower part of a Sticker's face, on the base a Skill slot stands on, on an empty Skill slot, and on the ground under a Drop. The UI's only shading: no gradients, glows or blurred shadows.
 _Avoid_: Shading (alone), shadow, texture
 
 **Blob shadow**:

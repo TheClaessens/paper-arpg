@@ -1,21 +1,12 @@
 [gd_scene format=3 uid="uid://jy0dpfj6i6dq"]
 
 [ext_resource type="Script" uid="uid://ci86tmdkbkjmw" path="res://props/drop.gd" id="1_drop"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 0.5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marker"]
-shading_mode = 0
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_marker"]
-material = SubResource("StandardMaterial3D_marker")
-top_radius = 0.2
-bottom_radius = 0.2
-height = 0.04
-
 [node name="Drop" type="Area3D"]
-editor_description = "Placeholder look: a plain white disc with its Support's title over it."
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -25,14 +16,54 @@ script = ExtResource("1_drop")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("SphereShape3D_reach")
 
-[node name="Marker" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_marker")
+[node name="Look" type="CanvasLayer" parent="."]
+layer = 0
 
-[node name="Title" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-pixel_size = 0.008
-billboard = 1
-font_size = 24
-outline_size = 8
+[node name="Place" type="Control" parent="Look"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Ground" parent="Look/Place" instance=ExtResource("2_sticker")]
+offset_left = -24.0
+offset_top = -7.0
+offset_right = 24.0
+offset_bottom = 7.0
+corner_radius = 7
+stripes = &"drop_ground"
+line = &"drop_ground"
+edged = false
+
+[node name="Token" parent="Look/Place" instance=ExtResource("2_sticker")]
+offset_left = -15.0
+offset_top = -42.0
+offset_right = 15.0
+offset_bottom = -12.0
+face = &"cut_edge"
+corner_radius = 8
+tilt = 9.0
+
+[node name="Title" type="PanelContainer" parent="Look/Place"]
+layout_mode = 0
+offset_top = -62.0
+offset_bottom = -62.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"DropTitle"
+
+[node name="Row" type="HBoxContainer" parent="Look/Place/Title"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DropTitleRow"
+
+[node name="Dot" type="Panel" parent="Look/Place/Title/Row"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"DropDot"
+
+[node name="Text" type="Label" parent="Look/Place/Title/Row"]
+layout_mode = 2
+theme_type_variation = &"DropTitleText"
