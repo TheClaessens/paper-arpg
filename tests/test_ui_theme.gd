@@ -16,7 +16,7 @@ func test_no_scene_under_ui_overrides_the_theme() -> void:
 func test_the_focus_outline_is_yellow_between_two_ink_lines() -> void:
 	var theme := ThemeDB.get_project_theme()
 	var ink := theme.get_color(&"ink", &"Sticker")
-	var bases: Dictionary[StringName, float] = {&"Sticker": 0.0, &"SystemButton": 0.0, &"Button": 10.0, &"SkillSlotChoose": 7.0}
+	var bases: Dictionary[StringName, float] = {&"Sticker": 0.0, &"SystemButton": 0.0, &"Button": 10.0, &"TrayCell": 0.0}
 	for type: StringName in bases:
 		var focus := theme.get_stylebox(&"focus", type) as StyleBoxLayers
 		assert_not_null(focus, "%s's focus is drawn in layers" % type)

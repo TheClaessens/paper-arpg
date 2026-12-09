@@ -12,13 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="11_slot"]
 [ext_resource type="Texture2D" uid="uid://cpsltm7asmcsw" path="res://ui/icon_map.svg" id="12_map"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="13_hints"]
-
-[sub_resource type="InputEventJoypadButton" id="y"]
-button_index = 3
-pressed = true
-
-[sub_resource type="Shortcut" id="skill_page"]
-events = [SubResource("y")]
+[ext_resource type="PackedScene" path="res://ui/skill_bar_view.tscn" id="14_view"]
 
 [node name="PauseMenu" type="Control" unique_id=1454124470]
 process_mode = 3
@@ -56,13 +50,13 @@ theme_type_variation = &"HeaderStrip"
 unique_name_in_owner = true
 layout_mode = 0
 theme_type_variation = &"StripTitle"
-text = "Skill bar"
+text = "Skill page"
 
 [node name="Hint" type="Label" parent="Strip" unique_id=2132737712]
 unique_name_in_owner = true
 layout_mode = 0
 theme_type_variation = &"StripHint"
-text = "Choose a slot to change its Skill"
+text = "Choose a Branch, or a Socket to change its Support"
 horizontal_alignment = 2
 
 [node name="Pause" type="Button" parent="." unique_id=164199290]
@@ -612,33 +606,9 @@ hints = Dictionary[String, String]({
 "B": "Resume"
 })
 
-[node name="Drawer" type="PanelContainer" parent="." unique_id=122069281]
+[node name="SkillBarView" parent="." instance=ExtResource("14_view")]
 unique_name_in_owner = true
-visible = false
-layout_mode = 0
-
-[node name="Items" type="VBoxContainer" parent="Drawer" unique_id=874249730]
-layout_mode = 2
-
-[node name="DrawerTitle" type="Label" parent="Drawer/Items" unique_id=1878366048]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "Main slot"
-horizontal_alignment = 1
-
-[node name="Tiles" type="GridContainer" parent="Drawer/Items" unique_id=1356608176]
-unique_name_in_owner = true
-layout_mode = 2
-columns = 4
-
-[node name="SkillPageItem" type="Button" parent="Drawer/Items"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
-layout_mode = 2
-tooltip_text = "Skill page (Y)"
-shortcut = SubResource("skill_page")
-text = "Skill page"
+layout_mode = 1
 
 [node name="SkillPage" parent="." instance=ExtResource("4_skill_page")]
 unique_name_in_owner = true

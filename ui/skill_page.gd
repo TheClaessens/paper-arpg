@@ -12,9 +12,9 @@ extends PanelContainer
 ## doesn't fit, or whose copy sits on another Skill, is listed dimmed and can't be chosen; its
 ## tile still takes focus, and the line at the bottom reads out the focused tile in full, the
 ## reason included. Inside a Dungeon the page opens to look only, and says so. Its look is its
-## own Theme's, ui/theme/clean.tres; its tiles are the flat Skill tiles of skill_page_tile.tscn.
+## own Theme's, ui/theme/clean.tres; its tiles are SkillPageTiles (skill_page_tile.tscn).
 
-const SkillTileScene := preload("res://ui/skill_page_tile.tscn")
+const PageTileScene := preload("res://ui/skill_page_tile.tscn")
 ## How a tile that can't be chosen is dimmed: a tint, not a colour.
 const DIM := Color(1.0, 1.0, 1.0, 0.4)
 const NO_SOCKET := -1
@@ -152,8 +152,8 @@ func _list_skills() -> void:
 
 ## A tile in `grid` for `item`, a Branch or a Support, or the Empty tile for null, read out in full
 ## as `reading`.
-func _add_tile(grid: GridContainer, item: Resource, current: bool, reading: String) -> SkillTile:
-	var tile: SkillTile = SkillTileScene.instantiate()
+func _add_tile(grid: GridContainer, item: Resource, current: bool, reading: String) -> SkillPageTile:
+	var tile: SkillPageTile = PageTileScene.instantiate()
 	tile.tooltip_text = reading
 	grid.add_child(tile)
 	if item is Branch:
@@ -161,7 +161,7 @@ func _add_tile(grid: GridContainer, item: Resource, current: bool, reading: Stri
 	elif item is Modifier:
 		tile.show_support(item as Modifier, current)
 	else:
-		tile.show_skill(null, current)
+		tile.show_empty(current)
 	tile.focus_entered.connect(func() -> void: _detail.text = reading)
 	return tile
 

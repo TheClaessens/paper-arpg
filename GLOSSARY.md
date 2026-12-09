@@ -213,15 +213,15 @@ The large Skill slot of the Skill bar, under the right thumb. It works the same 
 _Avoid_: Primary slot, attack button
 
 **Skill bar view**:
-The screen, opened from the pause menu, where the player changes what is in each Skill slot. The Skill bar shows over the dimmed game, and choosing a slot opens the Skill drawer.
+The Menu screen, opened from the pause menu, where the player changes what is in each Skill slot: the five slots in a row, and under them the Skill drawer, always open for the chosen slot. It opens with the main slot chosen.
 _Avoid_: Loadout screen, edit mode, Skill menu
 
 **Skill drawer**:
-The list of the player's Skills that opens when they choose a Skill slot to change, to pick what goes in it. It also opens the Skill page.
+The row of Skill tiles under the slots in the Skill bar view, open for the chosen slot, to pick what goes in it. Its page button opens the Skill page of the Skill whose tile has focus.
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, drawn as a hexagon, which picks it for the slot being changed. The Empty tile empties the slot instead. The Skill page draws its Sockets, Supports and Branches as the same kind of tile, flat and rectangular.
+One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and its Skill level, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is white and marked "IN SLOT".
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:

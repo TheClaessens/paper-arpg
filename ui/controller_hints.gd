@@ -28,3 +28,10 @@ func _ready() -> void:
 		hint.add_child(disc)
 		hint.add_child(word)
 		add_child(hint)
+
+
+## Changes the word of `button`'s hint ("Y" to "Fireball page"), or hides the hint for "".
+func set_word(button: String, word: String) -> void:
+	var hint := get_child(hints.keys().find(button)) as Control
+	hint.visible = word != ""
+	(hint.get_child(1) as Label).text = word

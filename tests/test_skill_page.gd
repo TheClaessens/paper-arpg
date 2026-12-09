@@ -1,9 +1,9 @@
 extends GutTest
-## The Skill page: it opens from the Skill drawer, steps through every Skill the player has, shows
-## each Socket, and lists the player's Supports for the chosen one, putting the one tapped or chosen
-## with A in at once. It shows the Skill level, the points left and each Fork with its Branches: a
-## tap or A chooses a Branch, and on the chosen one empties the Fork; Raise and Lower change the
-## Skill level. Inside a Dungeon it opens to look only.
+## The Skill page: it opens from the Skill drawer's page button, steps through every Skill the
+## player has, shows each Socket, and lists the player's Supports for the chosen one, putting the
+## one tapped or chosen with A in at once. It shows the Skill level, the points left and each Fork
+## with its Branches: a tap or A chooses a Branch, and on the chosen one empties the Fork; Raise and
+## Lower change the Skill level. Inside a Dungeon it opens to look only.
 
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
@@ -38,16 +38,18 @@ func after_each() -> void:
 	get_tree().paused = false
 
 
-## Opens the Skill page from the drawer of `slot`, by its item.
+## Opens the Skill page from the Skill bar view's drawer for `slot`, by its page button, which names
+## the slot's Skill: its tile has focus.
 func _open_page(slot: int) -> void:
+	_choose_slot(slot)
+	(menu.get_node("%SkillBarView/%Page") as Button).pressed.emit()
+
+
+## Opens the Skill bar view with its drawer on `slot`.
+func _choose_slot(slot: int) -> void:
 	menu.open()
 	(menu.get_node("%SkillBarTile") as Button).pressed.emit()
-	_choose_slot(slot)
-	(menu.get_node("%SkillPageItem") as Button).pressed.emit()
-
-
-func _choose_slot(slot: int) -> void:
-	(hud.find_child("Slot%d" % slot, true, false).find_child("Choose", true, false) as Button).pressed.emit()
+	(menu.get_node("%%SkillBarView/%%Content/Tray/Cell%d" % slot) as Button).pressed.emit()
 
 
 func _shown_skill() -> String:
@@ -57,15 +59,15 @@ func _shown_skill() -> String:
 ## Each tile of the page's `grid` (Sockets or Supports), as it reads out in full.
 func _readings(grid: String) -> Array[String]:
 	var readings: Array[String] = []
-	for tile: SkillTile in page.get_node("%" + grid).get_children():
+	for tile: SkillPageTile in page.get_node("%" + grid).get_children():
 		if not tile.is_queued_for_deletion():
 			readings.append(tile.tooltip_text)
 	return readings
 
 
 ## The tile of the page that reads `reading`: a Branch, a Socket or a Support.
-func _tile(reading: String) -> SkillTile:
-	for tile: SkillTile in page.find_children("*", "SkillTile", true, false):
+func _tile(reading: String) -> SkillPageTile:
+	for tile: SkillPageTile in page.find_children("*", "SkillPageTile", true, false):
 		if tile.tooltip_text == reading and not tile.is_queued_for_deletion():
 			return tile
 	return null
@@ -79,7 +81,7 @@ func _forks() -> Array[String]:
 			continue
 		if part is Label:
 			shown.append((part as Label).text)
-		for tile: SkillTile in part.get_children():
+		for tile: SkillPageTile in part.get_children():
 			shown.append(tile.tooltip_text)
 	return shown
 
@@ -104,7 +106,7 @@ func _focused() -> Control:
 	return get_viewport().gui_get_focus_owner()
 
 
-# The way in: the Skill drawer's item, or Y, on the Skill in the slot being changed.
+# The way in: the Skill drawer's page button, or Y, on the focused tile's Skill (Q35).
 
 func test_the_drawer_opens_the_page_on_the_slots_skill() -> void:
 	_open_page(1) # holds Teleport
@@ -113,8 +115,6 @@ func test_the_drawer_opens_the_page_on_the_slots_skill() -> void:
 
 
 func test_y_opens_the_page_and_lb_and_rb_step_through_every_skill() -> void:
-	menu.open()
-	(menu.get_node("%SkillBarTile") as Button).pressed.emit()
 	_choose_slot(0) # holds the Attack
 	_press_pad(JOY_BUTTON_Y)
 	assert_eq(_shown_skill(), "Attack")
@@ -135,12 +135,6 @@ func test_previous_and_next_step_on_touch() -> void:
 	assert_eq(_shown_skill(), "Attack")
 
 
-func test_an_empty_slot_opens_the_page_on_the_first_skill() -> void:
-	player.skill_bar.set_skill(2, null)
-	_open_page(2)
-	assert_eq(_shown_skill(), "Attack", "first under the Character's Skills node")
-
-
 func test_back_steps_out_one_level_at_a_time() -> void:
 	_open_page(1)
 	_tile("Socket 1: empty").pressed.emit()
@@ -149,8 +143,8 @@ func test_back_steps_out_one_level_at_a_time() -> void:
 	assert_eq(_shown_skill(), "Teleport", "on the page")
 	menu.back()
 	assert_eq(_shown_skill(), "", "then the page")
-	assert_true((menu.get_node("%SkillPageItem") as Button).is_visible_in_tree(), "back in the drawer")
-	assert_eq((menu.get_node("%DrawerTitle") as Label).text, "Slot 2", "of the same slot")
+	assert_true((menu.get_node("%SkillBarView/%Page") as Button).is_visible_in_tree(), "back in the drawer")
+	assert_eq((menu.get_node("%SkillBarView/%DrawerTitle") as Label).text, "Slot 2", "of the same slot")
 
 
 # Its Sockets, and the list of Supports for one.

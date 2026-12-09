@@ -1,116 +1,43 @@
 class_name SkillTile
 extends Button
-## One tile in the Skill drawer (see GLOSSARY.md): a hexagon with a Skill's icon above its name,
-## or the dark Empty tile, which empties the slot. The Skill already in the slot being changed
-## has a check badge. A StyleBox can't be a hexagon, so the tile draws its face, Cut edge, base,
-## badge and focus outline itself, in the Theme's colours. The Skill page's tiles are flat
-## rectangles instead (see `hexagon`).
+## One tile in the Skill drawer (see GLOSSARY.md): a Tile-coloured Sticker on an Ink base with the
+## Skill's colour disc, its title and its Skill level (Q33), which puts that Skill in the chosen slot;
+## or the Empty tile, an empty disc and "Empty", which empties the slot. The tile of what is in the
+## slot is white with an "IN SLOT" badge (Q34); it is not focus, which is only the yellow outline.
 
-const EMPTY_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_cross.png")
-const CHECK_ICON := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png")
-## The check badge's radius, inside its Cut edge.
-const BADGE_RADIUS := 12.0
-## How much further a hexagon's corner is than its sides, for a band of even width around it.
-const CORNER := 2.0 / sqrt(3.0)
+## Where the disc's centre sits in the tile, and how wide it is: a small Skill slot's disc.
+const DISC_AT := Vector2(92.0, 54.0)
+const DISC := 88.0
 
-## Off for the Skill page's flat tile (`skill_page_tile.tscn`): the Theme's Button styles draw it,
-## and its Theme's `chosen` style marks it current instead of the check badge.
-@export var hexagon := true
+## Degrees, clockwise: the Sticker's tilt, drawn only, so the text and the touch area stay upright.
+@export var tilt := 0.0
 
-## Whether this tile is the Skill already in the slot being changed.
-var current := false
-var _empty := false
-var _drop := 0.0 # how far the face has dropped onto its base while pressed
+## The Skill it shows; null for the Empty tile.
+var skill: Skill
+## Whether it shows what is in the chosen slot.
+var in_slot := false
 
-@onready var _face: Control = $Face
-@onready var _icon: TextureRect = $Face/Icon
-@onready var _name: Label = $Face/Name
+@onready var _sticker: Sticker = $Sticker
+@onready var _disc: SkillSlotButton = $Disc
+@onready var _title: Label = $Title
+@onready var _level: Label = $Level
+@onready var _badge: Control = $InSlot
 
 
 func _ready() -> void:
-	button_down.connect(_press.bind(true))
-	button_up.connect(_press.bind(false))
+	_sticker.tilt = tilt
+	_disc.place(DISC_AT, DISC)
 
 
-## Shows `skill`, or the Empty tile when it is null; `is_current` gives it the check badge.
-func show_skill(skill: Skill, is_current: bool) -> void:
-	current = is_current
-	_empty = skill == null
-	_icon.texture = skill.icon if skill else EMPTY_ICON
-	_icon.self_modulate = get_theme_color(&"text_faint" if _empty else &"text", &"Sticker") # icons are white
-	_name.text = skill.title if skill else "Empty"
-	_name.theme_type_variation = &"CaptionOnDark" if _empty else &"CaptionLabel"
-	queue_redraw()
-
-
-## Shows `support` by its title alone, on a new tile, as the Skill page does; `is_current` marks it
-## as the Support in the listed Socket.
-func show_support(support: Modifier, is_current: bool) -> void:
-	current = is_current
-	_name.text = support.title
-	queue_redraw()
-
-
-## Shows `branch` by its title alone, on a new tile, as the Skill page does; `is_current` marks it
-## as the Branch chosen in its Fork.
-func show_branch(branch: Branch, is_current: bool) -> void:
-	current = is_current
-	_name.text = branch.title
-	queue_redraw()
-
-
-func _press(down: bool) -> void:
-	_drop = get_theme_constant(&"base", &"Sticker") if down and hexagon else 0.0
-	_face.position.y = _drop
-	queue_redraw()
-
-
-func _draw() -> void:
-	if not hexagon:
-		if current:
-			draw_style_box(get_theme_stylebox(&"chosen"), Rect2(Vector2.ZERO, size))
-		return
-	var white := get_theme_color(&"cut_edge", &"Sticker")
-	var ink := get_theme_color(&"ink", &"Sticker")
-	var base := get_theme_constant(&"base", &"Sticker")
-	# A pointy-topped hexagon as tall as the tile, less the base that hangs below it.
-	var radius := (size.y - base) / 2.0
-	var centre := Vector2(size.x / 2.0, radius + _drop)
-	if _drop == 0.0:
-		_hexagon(centre + Vector2(0.0, base), radius, ink)
-	_hexagon(centre, radius, white)
-	var fill := get_theme_color(&"well" if _empty else &"tile", &"Sticker")
-	_hexagon(centre, radius - get_theme_constant(&"cut_edge", &"Sticker") * CORNER, fill)
-	if current:
-		var at := centre + radius * Vector2.from_angle(-PI / 6.0) # the top-right corner
-		draw_circle(at, BADGE_RADIUS + get_theme_constant(&"cut_edge", &"Sticker"), white, true, -1.0, true)
-		draw_circle(at, BADGE_RADIUS, ink, true, -1.0, true)
-		draw_texture_rect(CHECK_ICON, Rect2(at - Vector2.ONE * BADGE_RADIUS * 0.7, Vector2.ONE * BADGE_RADIUS * 1.4), false)
-	if has_focus(true):
-		# Every focus outline's look, from the Theme's focus style: its rings, bottom first, each
-		# as a hexagon. Under Sticker: the tile's own focus is empty.
-		var focus := get_theme_stylebox(&"focus", &"Sticker") as StyleBoxLayers
-		for layer in focus.layers:
-			var ring := layer as StyleBoxFlat
-			var width := ring.border_width_left
-			_outline(centre, radius + (ring.expand_margin_left - width / 2.0) * CORNER, ring.border_color, width)
-
-
-func _corners(centre: Vector2, radius: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for i in 6:
-		points.append(centre + radius * Vector2.from_angle(-PI / 2.0 + i * PI / 3.0))
-	return points
-
-
-func _hexagon(centre: Vector2, radius: float, colour: Color) -> void:
-	var points := _corners(centre, radius)
-	draw_colored_polygon(points, colour)
-	points.append(points[0])
-	draw_polyline(points, colour, 1.0, true) # a polygon has no antialiasing of its own
-
-
-func _outline(centre: Vector2, radius: float, colour: Color, width: float) -> void:
-	var points := _corners(centre, radius)
-	points.append(points[0])
-	draw_polyline(points, colour, width, true)
+## Shows `shown`, or the Empty tile for null; `is_in_slot` makes it white with "IN SLOT".
+func show_skill(shown: Skill, is_in_slot: bool) -> void:
+	skill = shown
+	in_slot = is_in_slot
+	_disc.show_skill(shown)
+	_disc.on_dark = not is_in_slot
+	_title.text = shown.title if shown else "Empty"
+	_level.text = "Skill level %d" % shown.skill_level if shown else ""
+	_sticker.face = &"cut_edge" if is_in_slot else &"tile"
+	_title.theme_type_variation = &"SkillTileTitleInSlot" if is_in_slot else &"SkillTileTitle"
+	_level.theme_type_variation = &"SkillTileLevelInSlot" if is_in_slot else &"CaptionLabel"
+	_badge.visible = is_in_slot
