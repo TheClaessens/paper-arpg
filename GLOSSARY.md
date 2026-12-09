@@ -225,12 +225,20 @@ One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its tit
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:
-The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc and its Cooldown wedge are drawn in it.
+The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the line as far as its Skill level reaches, its filled Sockets and its taken Branches are drawn in it.
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. Inside a Dungeon it opens to look only.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and each Fork fanning into its Branches. Inside a Dungeon every control stays pressable, and a refused change says why.
 _Avoid_: Skill screen, Skill tree, Skill menu
+
+**Socket picker**:
+The plate of Support tiles that opens below a Socket on the Skill page, one wordless tile per Support the player could put there, with one caption for the focused tile. Choosing a tile puts its Support in the Socket.
+_Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
+
+**Read-out line**:
+The plate along the bottom of the Skill page while its Socket picker is closed: it reads out the focused piece in full, says why a change was refused or what it took out, and shows the Dungeon lock.
+_Avoid_: Tooltip, status bar, caption (that is the Socket picker's)
 
 **System button**:
 A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.

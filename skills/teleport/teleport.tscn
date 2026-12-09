@@ -8,19 +8,25 @@
 [ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_arrival_burst.tres" id="6_arrival"]
 [ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_departure_burst.tres" id="7_departure"]
 [ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_swing_all_round.tres" id="8_all_round"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_size_smaller.png" id="icon_1"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_shield.png" id="icon_2"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_cog.png" id="icon_3"]
 
 [sub_resource type="Resource" id="arrival_burst"]
 script = ExtResource("5_branch")
+icon = ExtResource("icon_1")
 title = "Placeholder: arrival burst"
 modifier = ExtResource("6_arrival")
 
 [sub_resource type="Resource" id="departure_burst"]
 script = ExtResource("5_branch")
+icon = ExtResource("icon_2")
 title = "Placeholder: departure burst"
 modifier = ExtResource("7_departure")
 
 [sub_resource type="Resource" id="swing_all_round"]
 script = ExtResource("5_branch")
+icon = ExtResource("icon_3")
 title = "Placeholder: after Teleport, Melee Skills swing all round for 3 s"
 modifier = ExtResource("8_all_round")
 

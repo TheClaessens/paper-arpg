@@ -5,6 +5,8 @@ extends Resource
 
 ## What the player reads.
 @export var title := ""
+## What the player sees of it on the Skill page: a Kenney icon on its button.
+@export var icon: Texture2D
 ## Its own Modifier: changes only its Skill, always, so it has no filter. Null when it has none.
 @export var modifier: Modifier
 ## Its Synergy: applies by its filter to every Skill of the Character while this Branch is chosen

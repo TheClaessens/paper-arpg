@@ -574,6 +574,55 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="round_focus_ink"]
+bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+draw_center = false
+border_width_left = 14
+border_width_top = 14
+border_width_right = 14
+border_width_bottom = 14
+border_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+corner_radius_top_left = 68
+corner_radius_top_right = 68
+corner_radius_bottom_right = 68
+corner_radius_bottom_left = 68
+corner_detail = 24
+expand_margin_left = 18.0
+expand_margin_top = 18.0
+expand_margin_right = 18.0
+expand_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="round_focus_band"]
+bg_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+draw_center = false
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(1, 0.8117647, 0.14901961, 1)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+corner_detail = 24
+expand_margin_left = 14.0
+expand_margin_top = 14.0
+expand_margin_right = 14.0
+expand_margin_bottom = 14.0
+
+[sub_resource type="StyleBox" id="round_focus"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
+script = ExtResource("2_nrcby")
+layers = Array[StyleBox]([SubResource("round_focus_ink"), SubResource("round_focus_band")])
+
+[sub_resource type="StyleBoxFlat" id="scrim"]
+bg_color = Color(0.07058824, 0.05490196, 0.13333334, 0.56)
+
 [resource]
 default_font = SubResource("medium")
 default_font_size = 22
@@ -720,11 +769,6 @@ PageButtonTitle/font_sizes/font_size = 22
 PageButtonTitle/fonts/font = ExtResource("4_quw8e")
 PageGroup/base_type = &"VBoxContainer"
 PageGroup/constants/separation = 6
-PageTileTitle/base_type = &"Label"
-PageTileTitle/colors/font_color = Color(1, 1, 1, 1)
-PageTileTitle/constants/line_spacing = -4
-PageTileTitle/font_sizes/font_size = 16
-PageTileTitle/fonts/font = SubResource("semibold")
 Panel/styles/panel = SubResource("panel")
 PanelContainer/styles/panel = SubResource("panel")
 PillMargin/base_type = &"MarginContainer"
@@ -912,3 +956,21 @@ TrayTitle/fonts/font = SubResource("semibold")
 TrayTitleEmpty/base_type = &"TrayTitle"
 TrayTitleEmpty/colors/font_color = Color(0.078431375, 0.0627451, 0.12156863, 0.72)
 VBoxContainer/constants/separation = 16
+LevelPlateNumber/base_type = &"SkillLevelNumber"
+LevelPlateNumber/font_sizes/font_size = 38
+PageCaptionTitle/base_type = &"Label"
+PageCaptionTitle/colors/font_color = Color(1, 1, 1, 1)
+PageCaptionTitle/font_sizes/font_size = 20
+PageCaptionTitle/fonts/font = SubResource("semibold")
+PageButton/base_type = &"MenuTile"
+PageButton/styles/focus = SubResource("focus")
+PageButtonRound/base_type = &"PageButton"
+PageButtonRound/styles/focus = SubResource("round_focus")
+PickerGrid/base_type = &"GridContainer"
+PickerGrid/constants/h_separation = 10
+PickerGrid/constants/v_separation = 10
+Scrim/base_type = &"Panel"
+Scrim/styles/panel = SubResource("scrim")
+TickNumber/base_type = &"SkillLevelNumber"
+TickNumber/constants/outline_size = 5
+TickNumber/font_sizes/font_size = 26
