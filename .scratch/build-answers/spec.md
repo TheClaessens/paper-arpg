@@ -1,6 +1,6 @@
 # The Build answers every change the same way
 
-Status: ready-for-agent
+Status: done
 
 Candidate 1 of the architecture review on 2026-12-10, second of two steps. The first (`.scratch/build-move/spec.md`, merged) moved the Build into `characters/player/build.gd`. This one gives its five changes one answer, and writes each refusal once.
 
