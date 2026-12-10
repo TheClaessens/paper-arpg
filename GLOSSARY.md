@@ -117,7 +117,7 @@ A Skill tag for a Skill whose activation lands its Hit itself, such as the Attac
 _Avoid_: Offensive, harmful, attack (the Attack is a Skill)
 
 **Landing spot**:
-Where a movement Skill puts its Character: the end of its line, its Range away along Facing. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
+Where a movement Skill puts its Character: the end of its line, its Range away along Facing. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on. Raise puts its Ally on the Landing spot of the spot it is aimed at, the same way.
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
@@ -272,6 +272,10 @@ _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a wo
 How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the one limit on how often a Skill is activated that every Skill has; a Health cost can limit it too. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.
 _Avoid_: Recharge, refresh, timer, global cooldown, use time
 
+**Ally cooldown**:
+How long an Ally waits between two strikes. A number of Raise that Modifiers change, read from the activation that raised the Ally, so it holds for as long as that Ally stands. Raise's own Cooldown is another number: how soon Raise can be activated again.
+_Avoid_: Attack speed, strike rate
+
 **Health cost**:
 How much Health one activation of a Skill takes from the Character that activates it. A number of every Skill, 0 unless Modifiers or the Skill change it, read from the activation's Snapshot. An activation whose Health cost is not below the Health left is refused, so a cost never kills. It is plain Health loss, not a Hit: nothing staggers, bursts or shows Hit feedback.
 _Avoid_: Life cost, blood cost, price
@@ -297,11 +301,11 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts, where Raise puts its Ally down; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation doesn't burst: its Hit is the Skill's own.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, a movement Skill starts or lands, or Raise puts its Ally down. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation doesn't burst: its Hit is the Skill's own.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:
@@ -313,7 +317,7 @@ The angle a melee swing covers, centred on Facing.
 _Avoid_: Arc, cone, angle
 
 **Hit**:
-What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches.
+What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches. An Ally lands it again each time it strikes.
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 
 **Hit feedback**:
@@ -341,7 +345,7 @@ Where an activation of a Skill is sent: a direction on the ground, and for a Ski
 _Avoid_: Target, heading, direction
 
 **Aim mode**:
-How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Attack goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere.
+How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Attack goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, such as Raise. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere.
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
