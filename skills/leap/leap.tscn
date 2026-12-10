@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://dektxyk8fkk3q"]
+
+[ext_resource type="Script" uid="uid://dieu2niids1f7" path="res://skills/leap/leap.gd" id="1_leap"]
+[ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="2_spot"]
+[ext_resource type="Texture2D" uid="uid://b4obqx3cpb7ld" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_arrow_curved.png" id="3_icon"]
+[ext_resource type="Script" uid="uid://b6fvct530id2c" path="res://skills/fork.gd" id="4_fork"]
+[ext_resource type="Script" uid="uid://dm7tf2lg1p4as" path="res://skills/branch.gd" id="5_branch"]
+[ext_resource type="Resource" uid="uid://bs73p2x7uxahg" path="res://skills/leap/branches/placeholder_kick_off.tres" id="6_kick_off"]
+[ext_resource type="Resource" uid="uid://bdjsgtxlmaco3" path="res://skills/leap/branches/placeholder_long_leap.tres" id="7_long_leap"]
+[ext_resource type="Texture2D" uid="uid://dr1pksvgvu5up" path="res://standin_art/leap_kick_off.svg" id="icon_1"]
+[ext_resource type="Texture2D" uid="uid://ivu6rfhuiedn" path="res://standin_art/leap_long_leap.svg" id="icon_2"]
+
+[sub_resource type="Resource" id="kick_off"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_1")
+title = "Placeholder: kick off"
+modifier = ExtResource("6_kick_off")
+
+[sub_resource type="Resource" id="long_leap"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_2")
+title = "Placeholder: long leap"
+modifier = ExtResource("7_long_leap")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("4_fork")
+skill_level = 2
+branches = Array[ExtResource("5_branch")]([SubResource("kick_off"), SubResource("long_leap")])
+
+[node name="Leap" type="Node3D"]
+script = ExtResource("1_leap")
+aim_mode = ExtResource("2_spot")
+cooldown = 5.0
+sockets = 2
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
+tags = Array[StringName]([&"Movement", &"Melee"])
+title = "Leap"
+icon = ExtResource("3_icon")
+range = 6.0
+damage = 25.0
+knockback = 1.0
+stagger = 0.3

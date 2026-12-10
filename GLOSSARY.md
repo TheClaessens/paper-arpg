@@ -105,7 +105,7 @@ A Skill tag that is also a behaviour: a Pierce projectile passes through the fir
 _Avoid_: Penetrate, pass-through
 
 **Movement**:
-A Skill tag for a Skill that moves its own Character, such as Teleport. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
+A Skill tag for a Skill that moves its own Character, such as Teleport and Leap. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
 _Avoid_: Mobility, dash, traversal skill
 
 **Damaging**:
@@ -293,7 +293,7 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a ring on the ground: white, or in the Skill colour of a Skill that bursts by itself. It is the activation's own Hit, landed again. A Skill bursts where it says itself, as Nova does around its Character, and where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a ring on the ground: white, or in the Skill colour of a Skill that bursts by itself. It is the activation's own Hit, landed again. A Skill bursts where it says itself, as Nova does around its Character and Leap where it lands, and where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova (as a word for a Burst; Nova is a Skill), area of effect, AoE, blast
 
 **Trigger**:
@@ -337,7 +337,7 @@ Where an activation of a Skill is sent: a direction on the ground, and for a Ski
 _Avoid_: Target, heading, direction
 
 **Aim mode**:
-How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere.
+How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, such as Leap. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere.
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
