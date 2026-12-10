@@ -156,7 +156,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Raise/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
@@ -282,6 +282,7 @@ func test_a_tap_on_a_slot_moves_the_drawer_with_its_focus_hidden() -> void:
 
 func test_a_tap_on_a_tile_picks_it_and_takes_focus_hidden() -> void:
 	_open()
+	await wait_process_frames(1) # the row lays its tiles out: until then they overlap, and the last one takes the tap
 	_click(_tile("Teleport"))
 	assert_eq(player.skill_bar.skill_in(0), _skill("Teleport"))
 	assert_true(_tile("Teleport").has_focus())

@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://e75uv1ahy12k" path="res://skills/raise/raise.gd" id="1_raise"]
+[ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="2_spot"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_skull.png" id="3_icon"]
+[ext_resource type="Script" path="res://skills/fork.gd" id="4_fork"]
+[ext_resource type="Script" path="res://skills/branch.gd" id="5_branch"]
+[ext_resource type="Resource" path="res://skills/raise/branches/slam_down.tres" id="6_slam_down"]
+[ext_resource type="Resource" path="res://skills/raise/branches/bursting_kills.tres" id="7_bursting_kills"]
+[ext_resource type="Texture2D" path="res://standin_art/teleport_arrival_burst.svg" id="icon_1"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="icon_2"]
+
+[sub_resource type="Resource" id="slam_down"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_1")
+title = "Slam down: the Ally bursts where it rises, and Raise has 50% reduced Cooldown"
+modifier = ExtResource("6_slam_down")
+
+[sub_resource type="Resource" id="bursting_kills"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_2")
+title = "Bursting kills: an Enemy the Ally kills bursts"
+modifier = ExtResource("7_bursting_kills")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("4_fork")
+skill_level = 2
+branches = Array[ExtResource("5_branch")]([SubResource("slam_down"), SubResource("bursting_kills")])
+
+[node name="Raise" type="Node3D"]
+script = ExtResource("1_raise")
+ally_cooldown = 0.8
+aim_mode = ExtResource("2_spot")
+cooldown = 8.0
+sockets = 2
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
+tags = Array[StringName]([&"Spell", &"Damaging"])
+title = "Raise"
+icon = ExtResource("3_icon")
+range = 6.0
+damage = 12.0
+knockback = 0.2
+stagger = 0.05
