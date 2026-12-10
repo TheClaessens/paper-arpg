@@ -85,6 +85,20 @@ func test_it_lands_at_once_and_bursts_as_the_standee_comes_down() -> void:
 	assert_eq(zombie.health.current, zombie.health.max_health - 25.0)
 
 
+# A Level change takes what the player's Skills left in the world out of the tree (see
+# Game.change_level()), a leap's animation mid-fall included.
+func test_an_animation_taken_out_mid_fall_puts_the_card_down() -> void:
+	await wait_physics_frames(2)
+	_leap(Vector3(4.0, 0.0, 0.0))
+	assert_gt(player.standee.card_offset.y, 0.5, "the Standee is still in the air")
+	var animation: Node = find_children("*", "LeapAnimation", false, false)[0]
+	remove_child(animation)
+	animation.queue_free()
+	assert_eq(player.standee.card_offset, Vector3.ZERO, "down")
+	await wait_seconds(0.3)
+	assert_eq(rings.size(), 0, "a leap that never came down doesn't burst")
+
+
 func test_it_bursts_on_its_landing_spot_even_if_the_character_walked_on() -> void:
 	_leap(Vector3(4.0, 0.0, 0.0))
 	player.global_position = Vector3(4.0, 0.0, 3.0) # walked on during the fall
@@ -98,6 +112,15 @@ func test_leaping_again_mid_fall_lands_the_first_burst_where_it_landed() -> void
 	_leap(Vector3(0.0, 0.0, 4.0))
 	assert_eq(rings.size(), 1, "the first came down at once")
 	assert_almost_eq(_flat(rings[0].global_position), Vector2(4.0, 0.0), Vector2.ONE * 0.06)
+
+
+func test_leaping_again_mid_fall_keeps_the_card_on_the_new_arc() -> void:
+	_leap(Vector3(4.0, 0.0, 0.0))
+	var first: Node = find_children("*", "LeapAnimation", false, false)[0]
+	leap.cooldown_left = 0.0
+	_leap(Vector3(0.0, 0.0, 4.0))
+	await first.tree_exited
+	assert_gt(player.standee.card_offset.y, 0.5, "still in the air once the first has gone")
 
 
 func test_it_goes_no_farther_than_its_range() -> void:
