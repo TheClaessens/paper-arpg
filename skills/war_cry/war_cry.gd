@@ -19,4 +19,6 @@ func _activate(_snapshot: Snapshot, _aim: Vector3) -> void:
 		_ring.free()
 	_ring = RingScene.instantiate()
 	_add_to_world(_ring)
-	_ring.play(character, gives)
+	# Its Skill colour: the SkillColour named after its scene, as its slot shows it.
+	var colour := ThemeDB.get_project_theme().get_color(scene_file_path.get_file().get_basename(), &"SkillColour")
+	_ring.play(character, gives, colour)

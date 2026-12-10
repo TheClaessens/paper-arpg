@@ -5,15 +5,23 @@ extends Node3D
 ## cry gave, blinking in its last BLINK_TIME seconds. Not a Burst: it lands nothing. Drawn with the
 ## swing's shader. Frees itself once the Modifier is gone or the Character is.
 
-## How long the spread takes and how far it reaches, in world units.
+## How long the spread takes, in seconds.
 const SPREAD_TIME := 0.35
+## The spread's radius as it starts and as it ends, in world units.
+const SPREAD_FROM := 0.3
 const SPREAD_RADIUS := 3.5
-## The ring under the feet: its radius and how strong it shows.
+## How strong the spread shows as it starts; it fades to nothing.
+const SPREAD_ALPHA := 0.7
+## The radius of the ring under the feet, in world units.
 const HELD_RADIUS := 0.9
+## How strong the ring under the feet shows.
 const HELD_ALPHA := 0.5
-## In its last seconds the held ring blinks, this many times a second.
+## In its last seconds the ring under the feet blinks.
 const BLINK_TIME := 1.5
+## How many times a second it blinks.
 const BLINKS := 4.0
+## The share of each blink it is hidden for.
+const BLINK_OFF := 0.4
 
 var _character: Character
 var _modifier: Modifier
@@ -22,27 +30,29 @@ var _modifier: Modifier
 @onready var _held: MeshInstance3D = $Held
 
 
-## Shows the cry of `character`, which now holds `modifier`.
-func play(character: Character, modifier: Modifier) -> void:
+## Shows the cry of `character`, which now holds `modifier`, in `colour`: the Skill's colour.
+func play(character: Character, modifier: Modifier, colour: Color) -> void:
 	_character = character
 	_modifier = modifier
 	_follow()
 	_held.scale = Vector3.ONE * HELD_RADIUS # the plane is 2×2, so its rim is the scale
 	var spread_material := _spread.material_override as ShaderMaterial
+	for material: ShaderMaterial in [spread_material, _held.material_override]:
+		material.set_shader_parameter(&"color", colour)
 	var tween := create_tween().set_parallel()
-	tween.tween_property(_spread, ^"scale", Vector3.ONE * SPREAD_RADIUS, SPREAD_TIME).from(Vector3.ONE * 0.3) \
+	tween.tween_property(_spread, ^"scale", Vector3.ONE * SPREAD_RADIUS, SPREAD_TIME).from(Vector3.ONE * SPREAD_FROM) \
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_method(func(alpha: float) -> void: spread_material.set_shader_parameter(&"alpha", alpha), 0.7, 0.0, SPREAD_TIME)
+	tween.tween_method(func(alpha: float) -> void: spread_material.set_shader_parameter(&"alpha", alpha), SPREAD_ALPHA, 0.0, SPREAD_TIME)
 
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_character) or _modifier not in _character.timed:
+	var left := _character.time_left(_modifier) if is_instance_valid(_character) else 0.0
+	if left <= 0.0:
 		queue_free()
 		return
 	_follow()
-	var left := _character.timed[_modifier]
-	var blink_on := left > BLINK_TIME or fmod(left * BLINKS, 1.0) > 0.4
-	(_held.material_override as ShaderMaterial).set_shader_parameter(&"alpha", HELD_ALPHA if blink_on else 0.0)
+	var shown := left > BLINK_TIME or fmod(left * BLINKS, 1.0) > BLINK_OFF
+	(_held.material_override as ShaderMaterial).set_shader_parameter(&"alpha", HELD_ALPHA if shown else 0.0)
 
 
 func _follow() -> void:

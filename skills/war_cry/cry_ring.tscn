@@ -9,7 +9,6 @@ render_priority = 0
 shader = ExtResource("2_swing")
 shader_parameter/half_sweep = 3.1416
 shader_parameter/inner = 0.8
-shader_parameter/color = Color(1, 0.30980393, 0.54509807, 1)
 
 [sub_resource type="ShaderMaterial" id="held_material"]
 resource_local_to_scene = true
@@ -17,7 +16,6 @@ render_priority = 0
 shader = ExtResource("2_swing")
 shader_parameter/half_sweep = 3.1416
 shader_parameter/inner = 0.75
-shader_parameter/color = Color(1, 0.30980393, 0.54509807, 1)
 
 [sub_resource type="PlaneMesh" id="ring_mesh"]
 size = Vector2(2, 2)

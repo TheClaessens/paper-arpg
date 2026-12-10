@@ -83,6 +83,11 @@ func give(modifier: Modifier) -> void:
 	timed[modifier] = modifier.lasts
 
 
+## How many seconds `modifier` has left as its Timed Modifier: 0 when it doesn't hold it.
+func time_left(modifier: Modifier) -> float:
+	return timed.get(modifier, 0.0)
+
+
 ## Runs its Timed Modifiers' time on by `delta` seconds, dropping each whose time is up.
 func wear_off(delta: float) -> void:
 	for modifier: Modifier in timed.keys():
