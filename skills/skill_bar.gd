@@ -4,15 +4,15 @@ extends Node
 ## Character's Skills or to nothing. Slot 0 is the main slot, 1 to 4 the small ones in fan order.
 ## The same Skill may sit in several slots. The bar only says which slot asks to activate its
 ## Skill, and when; the Character activates it, and the Skill runs its own Cooldown.
-## A press on a ready Skill joins a queue, worked through in press order on the next physics
-## frame; a press on a Skill still on Cooldown is ignored, not kept. A press may carry its own
-## aim (a drag on touch); otherwise the Character aims the Skill. While a slot is held, a Skill
-## whose Aim mode repeats while held is asked for again whenever it is ready, aimed where the hold
-## steers it. Pausing, or the app losing focus, lets go of every slot. Disabled (its player is
-## dead), it drops every press and hold and takes no new ones. The Character connects
-## `activation_requested`.
+## A press on a Skill that can activate (see Skill.can_activate()) joins a queue, worked through in
+## press order on the next physics frame; a press on one that can't (still on Cooldown, or its
+## Health cost not paid for) is ignored, not kept. A press may carry its own aim (a drag on touch);
+## otherwise the Character aims the Skill. While a slot is held, a Skill whose Aim mode repeats
+## while held is asked for again whenever it can activate, aimed where the hold steers it.
+## Pausing, or the app losing focus, lets go of every slot. Disabled (its player is dead), it drops
+## every press and hold and takes no new ones. The Character connects `activation_requested`.
 
-## `slot` asks to activate its Skill, which is ready. `aim` is the press's own aim, or NO_AIM to
+## `slot` asks to activate its Skill, which can activate. `aim` is the press's own aim, or NO_AIM to
 ## let the Character aim it.
 signal activation_requested(slot: int, aim: Vector3)
 ## The Skill in `slot` changed; `skill` is null when the slot was emptied.
@@ -60,13 +60,13 @@ func set_skill(slot: int, skill: Skill) -> void:
 
 
 ## Presses `slot`: asks to activate its Skill, aimed at `aim` (an offset on the ground) or, by
-## default, by the Character. Takes effect on the next physics frame. An empty slot, or one whose Skill is
-## cooling down, does nothing.
+## default, by the Character. Takes effect on the next physics frame. An empty slot, or one whose Skill
+## can't activate now, does nothing.
 func press(slot: int, aim := NO_AIM) -> void:
 	if process_mode == PROCESS_MODE_DISABLED:
 		return
 	var skill := _slots[slot]
-	if skill and skill.is_ready():
+	if skill and skill.can_activate():
 		_pressed.append(slot)
 		_pressed_aims.append(aim)
 
@@ -99,8 +99,8 @@ func _physics_process(_delta: float) -> void:
 
 ## Asks for the pressed slots in press order, then the held ones whose Skill repeats. Presses are
 ## handled here, in the physics step, so the Skill can query the physics world. The Character
-## answers each request at once, so a Skill activated by an earlier one is no longer ready for a
-## later one in the same frame.
+## answers each request at once, so a Skill activated by an earlier one can no longer activate for
+## a later one in the same frame.
 func advance() -> void:
 	for i in _pressed.size():
 		_request(_pressed[i], _pressed_aims[i])
@@ -113,8 +113,9 @@ func advance() -> void:
 
 
 ## Asks to activate the Skill in `slot`, aimed at `aim`, unless the slot was emptied or the
-## Skill went on Cooldown since the press (activated from another slot, or pressed twice).
+## Skill can no longer activate since the press (on Cooldown after an activation from another slot
+## or a second press, or its Health cost no longer paid for).
 func _request(slot: int, aim: Vector3) -> void:
 	var skill := _slots[slot]
-	if skill and skill.is_ready():
+	if skill and skill.can_activate():
 		activation_requested.emit(slot, aim)

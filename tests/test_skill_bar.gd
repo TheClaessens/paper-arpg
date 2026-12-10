@@ -186,3 +186,41 @@ func test_losing_focus_lets_go() -> void:
 	bar.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT) # the engine releases keys unheard
 	_elapse(1.0)
 	assert_eq(activated.size(), 1)
+
+
+# A Skill its Character can't pay the Health cost of can't activate
+# (.scratch/skill-can-activate/spec.md): the bar asks for it no more than for one on Cooldown.
+
+## A Skill in slot 2 that costs 10 Health, of a zombie left with exactly 10; `requests` counts
+## what the bar asks for.
+func _unpaid(requests: Array[int]) -> Skill:
+	var zombie: Enemy = add_child_autofree(preload("res://characters/enemy/zombie.tscn").instantiate())
+	var costly := Skill.new()
+	costly.cooldown = 0.4
+	costly.health_cost = 10.0
+	costly.aim_mode = preload("res://skills/aim_modes/steer.tres")
+	zombie.add_skill(costly)
+	zombie.health.damage(zombie.health.max_health - 10.0)
+	bar.set_skill(2, costly)
+	bar.activation_requested.connect(func(slot: int, _aim: Vector3) -> void: requests.append(slot))
+	return costly
+
+
+func test_a_press_on_a_skill_its_character_cant_pay_for_asks_for_nothing() -> void:
+	var requests: Array[int] = []
+	_unpaid(requests)
+	bar.press(2)
+	_elapse(0.016)
+	assert_eq(requests, [] as Array[int])
+
+
+func test_a_held_skill_that_cant_be_paid_for_asks_for_nothing_until_it_can() -> void:
+	var requests: Array[int] = []
+	var costly := _unpaid(requests)
+	bar.set_held(2, true)
+	_elapse(0.016)
+	_elapse(0.4)
+	assert_eq(requests, [] as Array[int])
+	costly.character.health.heal(0.5)
+	_elapse(0.016)
+	assert_eq(requests, [2] as Array[int], "asked for once it can be paid")

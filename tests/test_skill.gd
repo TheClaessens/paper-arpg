@@ -197,6 +197,41 @@ func test_the_placeholder_costs_health_and_takes_the_cooldown_away() -> void:
 	assert_eq(spell.character.health.current, spell.character.health.max_health - 10.0)
 
 
+# Can it activate now (.scratch/skill-can-activate/spec.md): its Cooldown has run out and its
+# Character can pay the Health cost of the Snapshot it would make now.
+
+func test_a_skill_off_cooldown_that_costs_nothing_can_activate() -> void:
+	var recording := _recording(1.0, []) # its stand-in Character has no Health
+	assert_true(recording.can_activate())
+
+
+func test_a_skill_on_cooldown_cannot_activate() -> void:
+	var recording := _recording(1.0, [])
+	assert_true(recording.try_activate(Vector3.RIGHT, []))
+	assert_false(recording.can_activate())
+
+
+func test_a_skill_whose_cost_is_not_below_the_health_left_cannot_activate() -> void:
+	var recording := _costing(10.0)
+	var health := recording.character.health
+	health.damage(health.max_health - 5.0)
+	assert_false(recording.can_activate(), "below the cost")
+	health.heal(5.0) # exactly the cost left
+	assert_false(recording.can_activate(), "at the cost")
+	health.heal(0.5)
+	assert_true(recording.can_activate(), "above the cost")
+
+
+func test_a_modifier_on_the_character_that_adds_a_health_cost_counts() -> void:
+	var spell := _costing(0.0) # its cost comes from the placeholder on its Character
+	spell.tags = [SkillTag.SPELL]
+	var health := spell.character.health
+	health.damage(health.max_health - 10.0)
+	assert_true(spell.can_activate(), "it costs nothing yet")
+	spell.character.modifiers.append(preload("res://skills/modifiers/placeholder_health_cost.tres"))
+	assert_false(spell.can_activate(), "now it costs 10, all the Health left")
+
+
 func test_a_skill_with_its_own_physics_process_still_cools_down() -> void:
 	var own := OwnPhysicsSkill.new()
 	own.cooldown = Skill.SHORTEST_COOLDOWN

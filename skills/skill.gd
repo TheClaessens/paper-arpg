@@ -139,6 +139,22 @@ func numbers() -> Dictionary[StringName, float]:
 	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius, HEALTH_COST: health_cost}
 
 
+## Whether the Skill can be activated now: its Cooldown has run out and its Character can pay the
+## Health cost of the Snapshot it would make now with the Character's own list (see
+## Character.activation_modifiers()). It asks nothing of the aim. A Skill without a Character fails
+## an assertion.
+func can_activate() -> bool:
+	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
+	# The Cooldown first: a Skill on Cooldown makes no Snapshot.
+	return is_ready() and _can_pay(snapshot(character.activation_modifiers()).number(HEALTH_COST))
+
+
+## Whether its Character can pay a Health cost of `cost`: it is paid only from Health above it, so a
+## cost never kills. A cost of 0 is always paid and never reads the Character's Health.
+func _can_pay(cost: float) -> bool:
+	return cost <= 0.0 or character.health.current > cost
+
+
 ## Activates the Skill aimed at `aim` with the Character's `modifiers`: makes the activation's
 ## Snapshot, pays its Health cost from the Character's Health, starts its Cooldown (the
 ## Snapshot's, never shorter than SHORTEST_COOLDOWN), then does what the Skill does. Whether it
@@ -155,9 +171,9 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 		return false
 	var made := snapshot(modifiers)
 	var cost := made.number(HEALTH_COST)
+	if not _can_pay(cost):
+		return false
 	if cost > 0.0: # a Skill that costs nothing never reads its Character's Health
-		if character.health.current <= cost:
-			return false
 		character.health.damage(cost) # plain Health loss, not a Hit: nothing staggers or bursts
 	start_cooldown(made.number(COOLDOWN))
 	_activate(made, aim)
