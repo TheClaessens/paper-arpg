@@ -41,7 +41,7 @@ The side a Character fights on: the player's or the Enemies'. Characters of diff
 _Avoid_: Team, allegiance, alignment, side
 
 **Ally**:
-A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player.
+A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy In sight and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player.
 _Avoid_: Minion, pet, summon, companion
 
 **Aggro**:
@@ -339,6 +339,10 @@ _Avoid_: Life bar, HP bar
 **Hurtbox**:
 The part of a Character that Skills hit. A Character without one can't be hit.
 _Avoid_: Hitbox, collider, hit area
+
+**In sight**:
+A Hurtbox is in sight of a point when nothing that blocks walking stands between them at body height: a wall or a tall prop blocks, a low one such as a table doesn't. A Burst reaches, a Chain turns to and an Ally picks only what is in sight.
+_Avoid_: Line of sight, LOS, visible, seen (Explored is the map's)
 
 **Aim**:
 Where an activation of a Skill is sent: a direction on the ground, and for a Skill that lands on a spot, also how far. The mouse cursor, the right stick or a drag off the Skill slot sets it; otherwise Auto-aim does. A Skill activated around the player has none. What a Skill's Aim holds is its Aim mode's to say.
