@@ -148,6 +148,6 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 	if _stagger:
 		_stagger.start(direction * snapshot.number(Skill.KNOCKBACK), snapshot.number(Skill.STAGGER))
 	var feedback := HitFeedback.shared()
-	if snapshot.number(Skill.DAMAGE) > 0.0: # a Hit with no Damage, a shove, pushes without the flash of a wound
+	if snapshot.number(Skill.DAMAGE) > 0.0: # a Hit with no Damage only pushes: no flash of a wound
 		_standee.flash(feedback.flash)
 	_standee.squash(feedback.squash)

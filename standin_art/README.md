@@ -16,7 +16,7 @@ white shape alone. The page draws its own Ink shadow. Where the sheet paints a h
 skull's eyes, the departure burst's centre), the file cuts a real hole.
 
 Spark's two (`spark_three_bolts.svg`, `spark_long_chain.svg`) and Shards' two
-(`shards_ring_of_shards.svg`, `shards_one_spear.svg`) War cry's two (`war_cry_swing_all_round.svg`,
+(`shards_ring_of_shards.svg`, `shards_one_spear.svg`), War cry's two (`war_cry_swing_all_round.svg`,
 `war_cry_restless.svg`) and Nova's two (`nova_shove.svg`, `nova_finisher.svg`) were drawn by Claude in the same style, with
 no sheet behind them.
 

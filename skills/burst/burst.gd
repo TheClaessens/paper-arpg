@@ -35,7 +35,7 @@ static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip:
 	ring.global_position = point + Vector3.UP * 0.04 # just above the ground, as the swing is
 	ring.scale = Vector3.ONE * radius # the plane is 2×2, so its rim is the radius
 	var material: ShaderMaterial = ring.material_override
-	material.set_shader_parameter(&"color", colour)
+	material.set_shader_parameter("color", colour)
 	var fade := ring.create_tween()
 	fade.tween_method(func(alpha: float) -> void: material.set_shader_parameter("alpha", alpha), 0.55, 0.0, Attack.SWING_FADE)
 	fade.tween_callback(ring.queue_free)
