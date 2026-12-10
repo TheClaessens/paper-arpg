@@ -3,12 +3,13 @@ extends GutTest
 ## and 30% more Damage, and lands no Hit. A held Attack then swings every 0.2 s, not every 0.4 s.
 ## Crying again while it lasts starts its time over: held once, never stacked. Its ring stays under
 ## the Character while the cry lasts. Swing all round makes the Attack swing all round for 6 s;
-## Restless cuts every Movement Skill's Cooldown by 75% for 6 s.
+## Restless gives every Movement Skill 75% less Cooldown for 6 s: less, not reduced, so on Leap, also
+## Melee, it multiplies with the cry's 50% reduced (0.625 s) instead of adding up past the shortest.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
-## The Movement Skills Restless must speed up. Leap's step adds "Leap".
-const MOVEMENT_SKILLS: Array[String] = ["Teleport"]
+## The Movement Skills Restless must speed up.
+const MOVEMENT_SKILLS: Array[String] = ["Teleport", "Leap"]
 
 var player: Player
 var war_cry: WarCry
@@ -128,10 +129,11 @@ func test_swing_all_round_makes_the_attack_swing_all_round_for_six_seconds() -> 
 func test_restless_cuts_every_movement_skills_cooldown_to_a_quarter_for_six_seconds() -> void:
 	_choose(1)
 	_cry()
-	for title: String in MOVEMENT_SKILLS:
+	for title: String in MOVEMENT_SKILLS: # Leap is Melee too: the cry's own 50% reduced applies first
 		var skill := _skill(title)
-		assert_almost_eq(skill.snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), skill.cooldown / 4.0, 0.001,
-				"%s: 75%% reduced" % title)
+		var with_the_cry := skill.snapshot([war_cry.gives]).number(Skill.COOLDOWN)
+		assert_almost_eq(skill.snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), with_the_cry / 4.0, 0.001,
+				"%s: 75%% less" % title)
 	assert_almost_eq(_skill("Attack").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), 0.2, 0.001,
 			"the cry's own Modifier still applies")
 	player.wear_off(6.1)

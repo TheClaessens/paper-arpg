@@ -74,6 +74,14 @@ func test_the_marker_shows_a_spot_and_rings_the_target() -> void:
 	assert_almost_eq(Vector2(ring.global_position.x, ring.global_position.z), Vector2(3.0, 1.0), Vector2.ONE * 0.001)
 
 
+func test_the_marker_keeps_a_spot_within_the_range() -> void:
+	skill.aim_mode = preload("res://skills/aim_modes/spot.tres")
+	player.show_aim(skill, Vector3(0.0, 0.0, 40.0), false)
+	var spot: Node3D = player.get_node("AimMarker/Spot")
+	assert_almost_eq(spot.position, Vector3(0.0, 0.0, skill.range), Vector3.ONE * 0.001, "where it would act, not past its Range")
+	assert_eq(spot.scale, Vector3.ONE, "its plain size: the Skill does nothing there that has one")
+
+
 # The drag is measured on the ground by the camera's right and back axes.
 
 func test_a_drag_aims_a_direction_its_full_range() -> void:

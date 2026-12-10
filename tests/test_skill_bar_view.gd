@@ -156,7 +156,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1", "War cry/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1", "War cry/Skill level 1", "Nova/Skill level 1", "Leap/Skill level 1", "Raise/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
@@ -320,21 +320,7 @@ func test_a_tiles_texts_stand_clear_of_its_disc_and_stay_inside_the_tile() -> vo
 		assert_lte(level.get_global_rect().end.y, tile.get_global_rect().end.y, "%s: its level stays in the tile" % name)
 
 
-# Every Skill in view: the player's nine Skills, made up of stand-ins until they exist.
-
-## Gives the player stand-in Skills until it has nine, named for the Skills the spec adds.
-func _nine_skills() -> void:
-	var names: Array[String] = ["Nova", "Leap", "Raise"] # the Skills still to build, the last built first
-	for stand_in: String in names.slice(names.size() - (9 - player.skills.size())):
-		var skill := Skill.new()
-		skill.name = stand_in
-		skill.title = stand_in
-		skill.aim_mode = preload("res://skills/aim_modes/steer.tres") # a Skill in a Skill slot needs one
-		player.add_skill(skill)
-
-
 func test_ten_tiles_lie_in_two_rows_of_five_clear_of_the_page_button() -> void:
-	_nine_skills()
 	_open()
 	await wait_process_frames(1) # the grid lays its tiles out
 	var tiles := _tiles()
@@ -356,7 +342,6 @@ func test_ten_tiles_lie_in_two_rows_of_five_clear_of_the_page_button() -> void:
 
 
 func test_every_tile_of_ten_picks_its_skill_or_empties_the_slot_by_a_tap() -> void:
-	_nine_skills()
 	_open()
 	await wait_process_frames(1) # the grid lays its tiles out
 	for skill in player.skills:
@@ -367,7 +352,6 @@ func test_every_tile_of_ten_picks_its_skill_or_empties_the_slot_by_a_tap() -> vo
 
 
 func test_the_d_pad_moves_down_and_up_between_the_rows() -> void:
-	_nine_skills()
 	_open()
 	await wait_process_frames(1) # the grid lays its tiles out
 	_pad(&"ui_right") # Attack to Fireball

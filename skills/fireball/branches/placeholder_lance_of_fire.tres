@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://5be2ij5sixba"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+
+[sub_resource type="Resource" id="farther"]
+script = ExtResource("2_number_change")
+number = &"Range"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="faster"]
+script = ExtResource("2_number_change")
+number = &"Projectile speed"
+kind = 2
+amount = 100.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: 100% more Range, 100% more Projectile speed"
+number_changes = Array[ExtResource("2_number_change")]([SubResource("farther"), SubResource("faster")])

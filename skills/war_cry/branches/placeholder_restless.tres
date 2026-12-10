@@ -7,12 +7,12 @@
 [sub_resource type="Resource" id="quarter_cooldown"]
 script = ExtResource("2_number_change")
 number = &"Cooldown"
-kind = 1
+kind = 2
 amount = -75.0
 
 [sub_resource type="Resource" id="restless_for_a_while"]
 script = ExtResource("1_modifier")
-title = "Placeholder: Movement Skills have 75% reduced Cooldown"
+title = "Placeholder: Movement Skills have 75% less Cooldown"
 filter = Array[StringName]([&"Movement"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("quarter_cooldown")])
 lasts = 6.0
@@ -23,5 +23,5 @@ give = SubResource("restless_for_a_while")
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: after War cry, Movement Skills have 75% reduced Cooldown for 6 s"
+title = "Placeholder: after War cry, Movement Skills have 75% less Cooldown for 6 s"
 triggers = Array[ExtResource("3_trigger")]([SubResource("restless_on_activation")])

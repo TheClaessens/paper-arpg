@@ -179,8 +179,8 @@ func test_burst_radius_is_a_number_of_every_skill() -> void:
 	change.amount = 1.0
 	wider.number_changes = [change]
 	for skill in player.skills:
-		assert_eq(skill.number(Skill.BURST_RADIUS, []), 2.0, skill.title)
-		assert_eq(skill.number(Skill.BURST_RADIUS, [wider]), 3.0, skill.title)
+		assert_eq(skill.number(Skill.BURST_RADIUS, []), skill.burst_radius, skill.title) # 2 unless its scene says otherwise, as Nova's does
+		assert_eq(skill.number(Skill.BURST_RADIUS, [wider]), skill.burst_radius + 1.0, skill.title)
 
 
 # Where a ball ends.

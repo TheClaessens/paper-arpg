@@ -27,14 +27,15 @@ static func is_landing() -> bool:
 ## `point` (on the ground), in sight of it (no wall or prop between, one ray each), and not in
 ## `skip`. Each is pushed straight away from `point`; one at the point along `along`. Its impact
 ## plays once, as any landing's does (see Hit.land()). A ring of the radius goes into the world
-## beside `beside`.
-static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip: Array[Hurtbox] = []) -> void:
+## beside `beside`, white, or `colour` for a Skill that bursts by itself (see Nova).
+static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip: Array[Hurtbox] = [], colour := Color.WHITE) -> void:
 	var radius := hit.snapshot.number(Skill.BURST_RADIUS)
 	var ring: Burst = (load(SCENE) as PackedScene).instantiate()
 	beside.add_sibling(ring)
 	ring.global_position = point + Vector3.UP * 0.04 # just above the ground, as the swing is
 	ring.scale = Vector3.ONE * radius # the plane is 2×2, so its rim is the radius
 	var material: ShaderMaterial = ring.material_override
+	material.set_shader_parameter("color", colour)
 	var fade := ring.create_tween()
 	fade.tween_method(func(alpha: float) -> void: material.set_shader_parameter("alpha", alpha), 0.55, 0.0, Attack.SWING_FADE)
 	fade.tween_callback(ring.queue_free)
