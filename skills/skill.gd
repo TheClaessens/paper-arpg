@@ -173,7 +173,7 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 	var cost := made.number(HEALTH_COST)
 	if not _can_pay(cost):
 		return false
-	if cost > 0.0: # a Skill that costs nothing never reads its Character's Health
+	if cost > 0.0: # a cost of 0 pays nothing, so a Character without Health is never asked
 		character.health.damage(cost) # plain Health loss, not a Hit: nothing staggers or bursts
 	start_cooldown(made.number(COOLDOWN))
 	_activate(made, aim)
