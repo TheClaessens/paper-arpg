@@ -2,28 +2,31 @@ class_name Ally
 extends Character
 ## An Ally (see GLOSSARY.md): a Character of the player's Faction. It chases the nearest living
 ## Enemy within `sight_radius` of itself, in sight, and within reach lands its Hit on it once every
-## `cooldown`. Once it has picked an Enemy it keeps it until that Enemy dies or gets farther than
-## `sight_radius`, so it never flicks between two. With no Enemy it walks to its Hit's dealer,
+## `cooldown`. Once it has picked an Enemy it keeps it until that Enemy dies or gets away, even out
+## of sight around a corner, so it never flicks between two. With no Enemy it walks to its Hit's dealer,
 ## the player's Character, and stands `follow_distance` from them.
 ## Its body is on no layer, so Enemies don't notice it (Aggro looks on the `player` layer) and
 ## nothing bumps into it, and its Chase avoids nothing. It has no Hurtbox: nothing can hit it yet.
 ## Whoever puts it down hands it `hit` before it enters the tree, and tells it to go with sink().
 
-## How far it looks for an Enemy, in world units, and how far a picked Enemy may get before it
-## lets go of it.
+## How far it looks for an Enemy, in world units.
 @export var sight_radius := 8.0
 ## How close it walks to an Enemy before it strikes, centre to centre. Its Chase walks again past
 ## this plus RESUME_MARGIN.
 @export var reach := 1.0
 ## How far from the player it stands when it has no Enemy.
 @export var follow_distance := 2.0
-## The Ally cooldown: seconds between two of its strikes.
+## Seconds between two of its strikes: Raise's Ally cooldown, once Raise puts it down.
 @export var cooldown := 1.0
 ## The colour of the ring on the ground under it and of its Cut edge, which tell it from an Enemy zombie.
+# shortcut: a colour of its own until Raise hands it its Skill colour (step 8).
 @export var ring_colour := Color(0.25, 0.95, 0.35)
 
 ## How much farther the target gets before its Chase walks again: as an Enemy's Chase.
 const RESUME_MARGIN := 0.3
+## How much farther than `sight_radius` a picked Enemy may get before it lets go of it, so one at the
+## edge isn't picked and let go of frame after frame: picking counts any part of its Hurtbox.
+const KEEP_MARGIN := 1.0
 ## How high it looks from, and at, for sight: body height, over props' bases.
 const EYE_HEIGHT := 0.5
 
@@ -53,7 +56,7 @@ func sink() -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
-	_target = pick_target(_target)
+	_target = pick_target(_target if is_instance_valid(_target) else null)
 	var goal := Vector3.INF
 	var stop := follow_distance
 	if _target:
@@ -79,11 +82,11 @@ func _physics_process(delta: float) -> void:
 
 
 ## The Enemy's Hurtbox to chase: `current` while it can still be hit (its Enemy is alive) and is
-## within `sight_radius`, even out of sight; otherwise the nearest hostile Hurtbox within
+## within `sight_radius` and KEEP_MARGIN, even out of sight; otherwise the nearest hostile Hurtbox within
 ## `sight_radius`, in sight; or null.
 func pick_target(current: Hurtbox) -> Hurtbox:
 	var mask := Faction.hostile_mask(faction)
-	if is_instance_valid(current) and current.collision_layer & mask and _flat_distance(current) <= sight_radius:
+	if is_instance_valid(current) and current.collision_layer & mask and _flat_distance(current) <= sight_radius + KEEP_MARGIN:
 		return current
 	var space := get_world_3d().direct_space_state
 	var eye := global_position + Vector3.UP * EYE_HEIGHT

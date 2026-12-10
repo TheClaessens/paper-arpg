@@ -117,9 +117,12 @@ func set_cut_edge(colour: Color) -> void:
 
 ## Throws the card a little along `direction` (a unit vector on the ground) and back, as a strike.
 func lunge(direction: Vector3) -> void:
+	# Along the ground only: _process sets the card's height for sink().
 	var lunge_tween := create_tween()
-	lunge_tween.tween_property(_card, ^"position", direction * LUNGE_DISTANCE, LUNGE_TIME * 0.3).set_ease(Tween.EASE_OUT)
-	lunge_tween.tween_property(_card, ^"position", Vector3.ZERO, LUNGE_TIME * 0.7).set_ease(Tween.EASE_IN_OUT)
+	lunge_tween.tween_property(_card, ^"position:x", direction.x * LUNGE_DISTANCE, LUNGE_TIME * 0.3).set_ease(Tween.EASE_OUT)
+	lunge_tween.parallel().tween_property(_card, ^"position:z", direction.z * LUNGE_DISTANCE, LUNGE_TIME * 0.3).set_ease(Tween.EASE_OUT)
+	lunge_tween.tween_property(_card, ^"position:x", 0.0, LUNGE_TIME * 0.7).set_ease(Tween.EASE_IN_OUT)
+	lunge_tween.parallel().tween_property(_card, ^"position:z", 0.0, LUNGE_TIME * 0.7).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Flips the card up from flat on the floor, hinged at its feet, to standing over `duration`

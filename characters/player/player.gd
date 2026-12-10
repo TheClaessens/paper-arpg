@@ -357,7 +357,8 @@ func _cmd_tp(args: PackedStringArray) -> String:
 
 # shortcut: a fixed Hit (Raise's numbers) until Raise puts the Ally down with its own Snapshot's Hit.
 func _cmd_ally(args: PackedStringArray) -> String:
-	if args.size() not in [0, 2] or (args.size() == 2 and not (args[0].is_valid_float() and args[1].is_valid_float())):
+	var at_spot := args.size() == 2
+	if not (args.is_empty() or at_spot and args[0].is_valid_float() and args[1].is_valid_float()):
 		return "Usage: ally [<x> <z>]"
 	if is_instance_valid(_ally):
 		_ally.sink()
@@ -366,7 +367,7 @@ func _cmd_ally(args: PackedStringArray) -> String:
 	_ally = preload("res://characters/ally/ally.tscn").instantiate()
 	_ally.hit = Hit.new(Snapshot.new(tags, numbers, []), self, false, Faction.hostile_mask(faction))
 	add_sibling(_ally)
-	_ally.global_position = Vector3(args[0].to_float(), 0.0, args[1].to_float()) if args.size() == 2 else global_position
+	_ally.global_position = Vector3(args[0].to_float(), 0.0, args[1].to_float()) if at_spot else global_position
 	return "ally at %.1f %.1f" % [_ally.global_position.x, _ally.global_position.z]
 
 
