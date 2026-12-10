@@ -226,18 +226,19 @@ func highest_skill_level() -> int:
 
 
 ## Chooses `branch` in Fork `fork`, replacing the one chosen there, or empties the Fork with null,
-## then lets go of the Branches chosen in every Fork that is no longer offered, all the way down.
-## Refused, changing nothing, for a Fork it doesn't have, a closed Fork, or a Branch the Fork
-## doesn't offer. Each Support that stops fitting comes out of its Socket, so every socketed
-## Support fits: what came out, in Socket order.
-func choose(fork: int, branch: Branch) -> Array[Modifier]:
+## then lets go of the Branches chosen in every Fork that is no longer offered, all the way down,
+## adding each to `let_go`, in Fork order. Refused, changing nothing, for a Fork it doesn't have,
+## a closed Fork, or a Branch the Fork doesn't offer. Each Support that stops fitting comes out of
+## its Socket, so every socketed Support fits: what came out, in Socket order.
+func choose(fork: int, branch: Branch, let_go: Array[Branch] = []) -> Array[Modifier]:
 	var out: Array[Modifier] = []
 	if fork not in range(forks.size()) or not is_open(fork) or (branch and branch not in forks[fork].branches):
 		return out
 	chosen[fork] = branch
 	# One pass reaches all the way down: a Fork follows a Branch of an earlier Fork (content rule).
 	for later in range(fork + 1, forks.size()):
-		if not is_offered(later):
+		if chosen[later] and not is_offered(later):
+			let_go.append(chosen[later])
 			chosen[later] = null
 	for index in sockets:
 		var support := socketed[index]

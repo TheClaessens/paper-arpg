@@ -504,10 +504,9 @@ func _choose(support: Modifier) -> void:
 ## which Branches it let go of and which Supports stopped fitting, and keeps focus on its button.
 ## A refused change changes nothing.
 func _choose_branch(fork: int, branch: Branch) -> void:
-	var before: Array[Branch] = []
-	before.assign(_skill.chosen) # a copy
-	var out := player.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch)
-	_report.text = Player.took_out(Player.let_go(_skill, before, fork), out)
+	var let_go: Array[Branch] = []
+	var out := player.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch, let_go)
+	_report.text = Player.took_out(let_go, out)
 	_refresh()
 	_branches[branch].grab_focus(_by_pointer)
 

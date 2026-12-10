@@ -1,8 +1,9 @@
 extends GutTest
-## Skill trees (.scratch/skill-trees/spec.md): a Fork on the line is offered whatever was chosen
-## before it; a Fork that follows a Branch is offered, and open, only while that Branch is chosen.
-## Choosing another Branch, or none, lets go of the Branches of the Forks that follow it, all the
-## way down, with their own Modifiers and Synergies. Fireball has the tree every Skill will get.
+## Paths through a Skill's Forks (.scratch/skill-trees/spec.md): a Fork on the line is offered
+## whatever was chosen before it; a Fork that follows a Branch is offered, and open, only while
+## that Branch is chosen. Choosing another Branch, or none, lets go of the Branches of the Forks
+## that follow it, all the way down, with their own Modifiers and Synergies. Fireball has the Forks
+## every Skill will get.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
 
@@ -78,11 +79,10 @@ func test_choosing_another_branch_lets_go_of_what_followed_it() -> void:
 	player.choose_branch(fireball, 0, the_ball_pierces)
 	player.choose_branch(fireball, 2, lance_of_fire)
 	player.choose_branch(fireball, 4, volley)
-	var before: Array[Branch] = []
-	before.assign(fireball.chosen)
-	player.choose_branch(fireball, 0, wide_swings)
+	var let_go: Array[Branch] = []
+	player.choose_branch(fireball, 0, wide_swings, let_go)
 	assert_eq(fireball.chosen, [wide_swings, null, null, null, volley] as Array[Branch], "a Fork on the line keeps its Branch")
-	assert_eq(Player.let_go(fireball, before, 0), [lance_of_fire] as Array[Branch], "what it let go of, not what it replaced")
+	assert_eq(let_go, [lance_of_fire] as Array[Branch], "what it let go of, not what it replaced")
 
 
 func test_letting_go_reaches_all_the_way_down() -> void:

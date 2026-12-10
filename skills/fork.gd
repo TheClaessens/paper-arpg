@@ -8,6 +8,8 @@ extends Resource
 @export var skill_level := 1
 ## The Branches it offers, two or more.
 @export var branches: Array[Branch] = []
-## The Branch it follows, of an earlier Fork of its Skill: it is offered, and open, only while that
-## Branch is chosen. Null for a Fork on the line, offered whatever was chosen before it.
+## The Branch it follows, of an earlier Fork of its Skill that opens at a lower Skill level
+## (Skill.choose() counts on it to let go; tests/test_content.gd checks it): it is offered, and
+## open, only while that Branch is chosen. Null for a Fork on the line, offered whatever was chosen
+## before it.
 @export var after: Branch

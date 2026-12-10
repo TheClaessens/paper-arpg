@@ -147,7 +147,7 @@ func test_a_broken_fork_gives_a_problem_for_each_fault() -> void:
 	assert_eq(_fork_problems(fine, 1), [] as Array[String])
 
 
-func test_a_broken_tree_gives_a_problem_for_each_fault() -> void:
+func test_broken_paths_give_a_problem_for_each_fault() -> void:
 	var line := _fork(2, null)
 	var follows_first := _fork(3, line.branches[0]) # nothing follows line.branches[1] at 3
 	var also_at_3 := _fork(3, null)
@@ -155,16 +155,16 @@ func test_a_broken_tree_gives_a_problem_for_each_fault() -> void:
 	var too_low := _fork(2, follows_first.branches[0])
 	var skill: Skill = autofree(Skill.new())
 	skill.forks = [line, follows_first, also_at_3, too_low]
-	var problems := _tree_problems(skill)
+	var problems := _path_problems(skill)
 	_assert_says(problems, "Fork 4 follows 'a', a Branch of no earlier Fork at a lower Skill level")
 	_assert_says(problems, "Fork 3 offers 'b', which Fork 1 offers too")
 	_assert_says(problems, "Skill level 3 offers 2 Forks after 'a'")
 	var fine: Skill = autofree(Skill.new())
 	var first := _fork(2, null)
 	fine.forks = [first, _fork(3, first.branches[0]), _fork(3, first.branches[1]), _fork(4, null)]
-	assert_eq(_tree_problems(fine), [] as Array[String])
+	assert_eq(_path_problems(fine), [] as Array[String])
 	skill.forks = [first, _fork(3, first.branches[0])]
-	_assert_says(_tree_problems(skill), "Skill level 3 offers 0 Forks after 'b'")
+	_assert_says(_path_problems(skill), "Skill level 3 offers 0 Forks after 'b'")
 
 
 func test_an_implied_tag_that_implies_more_gives_a_problem() -> void:
@@ -194,16 +194,16 @@ func _skill_problems(skill: Skill) -> Array[String]:
 		problems.append("Cooldown is %s, it needs one above 0" % skill.cooldown)
 	for index in skill.forks.size():
 		problems.append_array(_fork_problems(skill.forks[index], index + 1))
-	if null not in skill.forks: # an empty Fork has its own problem, and no tree to walk
-		problems.append_array(_tree_problems(skill))
+	if null not in skill.forks: # an empty Fork has its own problem, and no paths to walk
+		problems.append_array(_path_problems(skill))
 	return problems
 
 
-## Each problem with the shape of `skill`'s tree (.scratch/skill-trees/spec.md, rule 4): a Fork
+## Each problem with the paths through `skill`'s Forks (.scratch/skill-trees/spec.md, rule 4): a Fork
 ## follows a Branch of an earlier Fork that opens at a lower Skill level, no Branch is offered
 ## twice, and along every path each Skill level from the first Fork's to the highest offers exactly
 ## one Fork.
-func _tree_problems(skill: Skill) -> Array[String]:
+func _path_problems(skill: Skill) -> Array[String]:
 	var problems: Array[String] = []
 	var offered: Dictionary[Branch, int] = {} # each Branch, by the Fork that offers it first
 	var lowest := skill.highest_skill_level()
@@ -223,7 +223,7 @@ func _tree_problems(skill: Skill) -> Array[String]:
 	return problems
 
 
-## Walks every path through `skill`'s tree from Skill level `level`, having chosen `chosen`: adds to
+## Walks every path through `skill`'s Forks from Skill level `level`, having chosen `chosen`: adds to
 ## `problems`, once each, every Skill level that offers no Fork or more than one on some path.
 func _walk(skill: Skill, chosen: Array[Branch], level: int, problems: Array[String]) -> void:
 	if level > skill.highest_skill_level():
@@ -360,7 +360,7 @@ func _tag_problem(tag: StringName) -> String:
 	return ""
 
 
-## A Fork for a tree test, opening at `skill_level` and following `after` (null: on the line), with
+## A Fork for a paths test, opening at `skill_level` and following `after` (null: on the line), with
 ## two new Branches titled "a" and "b".
 func _fork(skill_level: int, after: Branch) -> Fork:
 	var fork := Fork.new()

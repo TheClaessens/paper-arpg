@@ -477,7 +477,7 @@ func test_a_closed_fork_says_what_opening_it_costs() -> void:
 	assert_eq(_pills(), ["1 POINT", "3 POINTS"] as Array[String])
 	player.points = 1
 	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_eq(_pills(), ["2 POINTS"] as Array[String], "an open Fork costs nothing")
+	assert_eq(_pills(), ["2 POINTS"] as Array[String], "the open Fork's pill is gone; the Fork at 4 still costs 2")
 
 
 ## The text of each cost pill on the line.
@@ -582,6 +582,29 @@ func test_inside_a_dungeon_branches_and_skill_levels_dont_change() -> void:
 	(page.get_node("%Raise") as Button).pressed.emit()
 	assert_eq([fireball.skill_level, player.points], [2, 1], "nor does the Skill level change")
 	assert_true((page.get_node("%Lock") as Label).is_visible_in_tree(), "and it says why")
+
+
+func test_a_path_three_forks_deep_shows_its_forks_and_says_what_a_choice_let_go_of() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	fireball.skill_level = 4
+	_open_page(0)
+	_show("Fireball")
+	_reading("Placeholder: the ball pierces").pressed.emit()
+	_reading("Placeholder: lance of fire").pressed.emit()
+	_reading("Placeholder: volley").pressed.emit()
+	assert_eq(_branches(), [
+		"Placeholder: wide swings",
+		"Placeholder: the ball pierces",
+		"Placeholder: where a ball ends, Melee Skills swing all round for 3 s",
+		"Placeholder: lance of fire",
+		"Placeholder: ends with a bang",
+		"Placeholder: volley",
+		"Placeholder: meteor",
+	] as Array[String], "the Fork that follows The ball pierces, between the two on the line")
+	_reading("Placeholder: wide swings").pressed.emit()
+	assert_eq(_said("Report"), "Cleared Placeholder: lance of fire")
+	assert_eq(_branches().slice(3, 5), ["Placeholder: scorching swings", "Placeholder: fire blade"] as Array[String], \
+			"the Fork that follows Wide swings in its place")
 
 
 func test_socketing_or_unsocketing_clears_what_the_last_change_said() -> void:
