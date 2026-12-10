@@ -119,7 +119,13 @@ func test_the_attacks_paths() -> void:
 		"counts as a Spell": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			assert_true(&"Spell" in s.tags and &"Spell" not in w.tags, what),
 		"spell blade": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_changes(_timed_given(s, When.KILL), [&"Spell"], Skill.RANGE), what),
+			var gifts := _timed_given(s, When.KILL).filter(func(timed: Modifier) -> bool: return timed.filter == [&"Spell"])
+			assert_eq(gifts.size(), 1, what)
+			var gift: Modifier = gifts[0]
+			var attack := _skill("Attack") # a Spell on this path, so its own gift reaches it
+			assert_almost_eq(attack.number(Skill.RANGE, [gift]), attack.number(Skill.RANGE, []) * 2.0, 0.001, what)
+			assert_almost_eq(attack.number(Skill.COOLDOWN, [gift]), attack.number(Skill.COOLDOWN, []), 0.001,
+					"%s: no Cooldown cut, so it can't add up with Blood rush" % what),
 		"bursting blade": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			assert_true(_bursts(s, When.KILL) and not _bursts(w, When.KILL), what),
 		"pin": func(s: Snapshot, w: Snapshot, what: String) -> void:
