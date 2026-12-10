@@ -1,6 +1,6 @@
 # Where everything on the Skill page's line stands moves out of the Skill page
 
-Status: ready-for-agent
+Status: done
 
 Candidate 2 of the architecture review on 2026-12-10. This is a move: nothing a player sees changes, to the pixel.
 
