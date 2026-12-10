@@ -55,12 +55,12 @@ const BRANCH_AT := 0.4
 const KNOT_GAP := 20.0
 const JOIN_GAP := 28.0
 ## A Fork's Branches apart down the page: full size on the chosen path, small on a path not taken.
-const BRANCH_PITCH := 96.0
+const BRANCH_PITCH := 92.0
 const SMALL_PITCH := 64.0
 ## Where the Forks that follow a Branch may stand: under the band that holds the title, the Points
 ## pill and a caption with no place beside its Branch, and TREE_CLEAR over the read-out line, at
 ## least MIN_GAP apart.
-const TREE_TOP := 68.0
+const TREE_TOP := 76.0
 const TREE_CLEAR := 8.0
 const MIN_GAP := 4.0
 ## A tick's number under it, and its cost pill over it.
@@ -550,10 +550,12 @@ func _callout_spot(beside: Rect2, size: Vector2) -> Vector2:
 	return Vector2.INF
 
 
-## Whether `rect` covers any of `taken`, or comes within the line's Ink of any of `points`.
+## Whether `rect`, with its drawn edge, covers any of `taken`, or comes within the line's Ink of any
+## of `points`.
 func _covers(rect: Rect2, taken: Array[Rect2], points: PackedVector2Array) -> bool:
+	var drawn := rect.grow(CALLOUT_GAP / 2.0) # a Sticker's Ink edge is drawn past its rect
 	for other in taken:
-		if rect.intersects(other):
+		if drawn.intersects(other):
 			return true
 	var near := rect.grow(INK_WIDTH / 2.0)
 	for point in points:
