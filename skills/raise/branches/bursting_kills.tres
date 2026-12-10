@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Modifier" format=3]
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://b7yrnx8gpg5e3"]
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="2_trigger"]

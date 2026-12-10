@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d2ocqlfooul28"]
 
 [ext_resource type="Script" uid="uid://gqwdnlyaissj" path="res://characters/ally/ally.gd" id="1_ally"]
 [ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="2_standee"]
