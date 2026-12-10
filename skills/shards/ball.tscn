@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://skills/projectile/projectile.gd" id="1_script"]
 [ext_resource type="Shader" path="res://characters/standee/standee.gdshader" id="2_paper"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_particle-pack/PNG (Transparent)/trace_01.png" id="3_trace"]
+[ext_resource type="Texture2D" uid="uid://dubdlobxmyi6" path="res://standin_art/shards_shard.svg" id="3_trace"]
 
 [sub_resource type="SphereShape3D" id="shape"]
 radius = 0.2
@@ -11,14 +11,14 @@ radius = 0.2
 render_priority = 0
 shader = ExtResource("2_paper")
 shader_parameter/tex = ExtResource("3_trace")
-shader_parameter/pad_px = 64.0
-shader_parameter/cut_edge_px = 44.0
+shader_parameter/pad_px = 12.0
+shader_parameter/cut_edge_px = 8.0
 shader_parameter/cut_edge_color = Color(0.043137256, 0.5882353, 0.5019608, 1)
-shader_parameter/fill = Color(0.96, 0.93, 0.84, 1)
+shader_parameter/fill = Color(0.99, 0.97, 0.91, 1)
 
 [sub_resource type="PlaneMesh" id="shard_mesh"]
 material = SubResource("shard_material")
-size = Vector2(1.1, 1.2)
+size = Vector2(0.28, 0.75)
 
 [node name="Projectile" type="Area3D"]
 collision_layer = 0

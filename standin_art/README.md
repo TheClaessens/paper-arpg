@@ -20,3 +20,8 @@ Spark's two (`spark_three_bolts.svg`, `spark_long_chain.svg`) and Shards' two
 no sheet behind them.
 
 Imported at `svg/scale=8` (128 px), so they stay sharp at the 40-70 px the page draws them.
+
+## Balls
+
+`shards_shard.svg` is Shards' ball, not an icon: a hard-edged splinter, since the particle pack's
+soft glows turn teal all over under the paper shader's Cut edge. Claude drew it.
