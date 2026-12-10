@@ -22,10 +22,10 @@ func test_every_support_has_its_own_icon() -> void:
 func test_the_supports_that_drop_are_the_files_in_skills_modifiers() -> void:
 	var files := Array(LoadAll.find_files("res://skills/modifiers", ["tres"]))
 	var listed := Player.PROOF_MODIFIERS.values().map(func(support: Modifier) -> String: return support.resource_path)
-	var unlisted := files.filter(func(path: String) -> bool: return path not in listed)
-	var not_in_folder := listed.filter(func(path: String) -> bool: return path not in files)
-	assert_eq([unlisted, not_in_folder], [[], []],
-		"[files missing from Player.PROOF_MODIFIERS, PROOF_MODIFIERS entries outside skills/modifiers/]")
+	assert_eq(files.filter(func(path: String) -> bool: return path not in listed), [],
+		"Support files missing from Player.PROOF_MODIFIERS")
+	assert_eq(listed.filter(func(path: String) -> bool: return path not in files), [],
+		"Player.PROOF_MODIFIERS entries outside skills/modifiers/")
 
 
 func test_every_branch_has_an_icon_of_its_own_in_its_skill() -> void:

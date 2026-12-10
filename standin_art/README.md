@@ -9,7 +9,9 @@ folder when the last is gone.
 
 The 29 SVGs are the icons of the Supports (every file of `skills/modifiers/`) and of the Branches
 of Attack, Fireball, Teleport, Spark, Shards, War cry, Nova and Leap. Each is named after its resource: a Support after its file, a
-Branch after its Skill and its file. They are the glyphs of Paraframe's frame "Skill tree glyph
+Branch after its Skill and its file. Two keep the name of a file that is no longer a Support:
+`fan_for_a_while.svg` and `swing_all_round.svg` are named after the Timed Modifiers now in
+`skills/timed_modifiers/`, which have no icon, and serve Branches only. They are the glyphs of Paraframe's frame "Skill tree glyph
 sheet" (id `01m9eazvf72chd5rqzvfda3nbe`, `frame:b4ugekhspa`, board "Paper ARPG UI, bold arcade pencil"), drawn by Paraframe's
 designer, copied as they are but for the Ink line and tile the sheet draws around them: each is the
 white shape alone. The page draws its own Ink shadow. Where the sheet paints a hole in Ink (a
