@@ -115,15 +115,15 @@ func _on_touch_started(at: Vector2, slot: int) -> void:
 	if skill.aim_mode.waits_for_lift:
 		# An aim only for a Skill that can be activated now, and one aim at a time: the first
 		# thumb keeps it.
-		if skill.is_ready() and _aiming_slot == SkillBar.NONE:
+		if skill.can_activate() and _aiming_slot == SkillBar.NONE:
 			_aiming_slot = slot # activated when the thumb lifts
 			_aimed = false
 			_left_slot = false
 	else:
-		player.skill_bar.press(slot) # ignored while the Cooldown runs
+		player.skill_bar.press(slot) # ignored while the Skill can't activate
 		if skill.aim_mode.repeats_while_held:
 			_holding[slot] = true
-			player.skill_bar.set_held(slot, true) # activated the moment the Cooldown ends
+			player.skill_bar.set_held(slot, true) # activated the moment it can activate
 
 
 func _on_touch_moved(at: Vector2, slot: int) -> void:

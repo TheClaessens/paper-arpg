@@ -276,6 +276,17 @@ func test_a_skill_that_waits_for_the_lift_shows_no_aim_while_cooling_down() -> v
 	assert_eq(aims.size(), 1, "the lift activates nothing")
 
 
+func test_a_skill_that_waits_for_the_lift_and_cant_be_paid_for_starts_no_aim() -> void:
+	player.modifiers.append(preload("res://skills/modifiers/placeholder_health_cost.tres")) # Fireball costs 10
+	player.health.damage(player.health.max_health - 10.0) # exactly the cost left
+	button.touch_started.emit(button.centre())
+	button.touch_moved.emit(button.centre() + Vector2(-120.0, 0.0))
+	assert_false(_aim_marker_shows(), "no aim for a Skill that can't be paid for")
+	button.touch_ended.emit(button.centre() + Vector2(-120.0, 0.0))
+	_elapse(0.016)
+	assert_eq(aims, [] as Array[Vector3], "the lift activates nothing")
+
+
 func test_the_diamond_reaches_past_its_touch_area() -> void:
 	var diamond := hud.get_node("Slot0") as SkillSlotButton
 	# A 108 square with 24 corners, turned 45°: its corners' arcs reach 30·√2 + 24 = 66.4 out; then
