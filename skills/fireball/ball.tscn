@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cein2sjfwpgyk"]
 
 [ext_resource type="Script" path="res://skills/projectile/projectile.gd" id="1_script"]
 

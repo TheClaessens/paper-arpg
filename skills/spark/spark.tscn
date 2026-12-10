@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://dikr4soookua1"]
 
 [ext_resource type="Script" path="res://skills/projectile/throw.gd" id="1_throw"]
-[ext_resource type="PackedScene" path="res://skills/spark/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" uid="uid://6xpmyl5156mf" path="res://skills/spark/ball.tscn" id="2_ball"]
 [ext_resource type="Resource" uid="uid://l378k54yqy7o" path="res://skills/aim_modes/steer.tres" id="3_steer"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_star.png" id="4_icon"]
 [ext_resource type="Script" path="res://skills/fork.gd" id="5_fork"]
 [ext_resource type="Script" path="res://skills/branch.gd" id="6_branch"]
-[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_three_bolts.tres" id="7_three_bolts"]
-[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_long_chain.tres" id="8_long_chain"]
+[ext_resource type="Resource" uid="uid://cn2myj61xjit4" path="res://skills/spark/branches/placeholder_three_bolts.tres" id="7_three_bolts"]
+[ext_resource type="Resource" uid="uid://c68n6ohli8qrw" path="res://skills/spark/branches/placeholder_long_chain.tres" id="8_long_chain"]
 [ext_resource type="Texture2D" path="res://standin_art/spark_three_bolts.svg" id="icon_1"]
 [ext_resource type="Texture2D" path="res://standin_art/spark_long_chain.svg" id="icon_2"]
 

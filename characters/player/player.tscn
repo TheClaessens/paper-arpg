@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://skills/fireball/fireball.tscn" id="7_fireball"]
 [ext_resource type="PackedScene" path="res://characters/player/aim_marker.tscn" id="8_aim_marker"]
 [ext_resource type="PackedScene" uid="uid://caqrj84mhkha7" path="res://skills/teleport/teleport.tscn" id="9_teleport"]
-[ext_resource type="PackedScene" path="res://skills/spark/spark.tscn" id="16_spark"]
+[ext_resource type="PackedScene" uid="uid://dikr4soookua1" path="res://skills/spark/spark.tscn" id="16_spark"]
 [ext_resource type="Script" uid="uid://3ho826ejxaw4" path="res://characters/player/controls.gd" id="11_controls"]
 [ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="12_health"]
 [ext_resource type="Script" uid="uid://bnfw0wan4y5jt" path="res://characters/player/character_level.gd" id="14_character_level"]

@@ -91,6 +91,6 @@ func test_long_chain_hunts_through_six_enemies_half_as_often() -> void:
 		pack.append(_zombie_at(2.0 + 1.5 * i, 1.0 if i % 2 else 0.0))
 	await wait_physics_frames(2)
 	assert_true(spark.try_activate(Vector3.RIGHT, []))
-	assert_eq(spark.cooldown_left, 1.2, "100% more than its 0.6")
+	assert_almost_eq(spark.cooldown_left, 1.2, 0.001,"100% more than its 0.6")
 	await wait_physics_frames(120)
 	assert_eq(hits, pack.slice(0, 6), "the first, then five chains")
