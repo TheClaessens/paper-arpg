@@ -2,9 +2,10 @@ class_name SkillBarView
 extends Control
 ## The Skill bar view (see GLOSSARY.md): a Menu screen, opened from the pause menu's Skill bar tile,
 ## with Back, "SKILL BAR", the five Skill slots in a row on the tray, and under it the Skill drawer,
-## always open for the chosen slot (Q31): its tiles in rows of five, all in view, and the page
-## button at the right of its head line, clear of every tile. The chosen slot sits in a Well with a
-## white tag, and a white pointer joins it to the drawer. It opens with the main slot chosen.
+## always open for the chosen slot (Q31): its tiles in rows of five with two rows in view, scrolling
+## a row at a time to follow focus (.scratch/skill-drawer-room/spec.md), and the page button at the
+## top right of the screen. The chosen slot sits in a Well with a white tag, and a white pointer
+## joins it to the drawer. It opens with the main slot chosen.
 ## Choosing a slot (a tap, or A) moves the drawer to it, and focus to the tile of what is in it: its
 ## Skill's tile, or the Empty tile for an empty slot. Choosing a tile puts that Skill in the slot,
 ## or empties it, and the drawer stays open. Each Skill's tile shows its Skill level (Q33); the tile
@@ -30,6 +31,12 @@ const SLOT_Y := 80.0
 const MAIN_AREA := 136.0
 const MAIN_DIAMOND := 92.0
 const SMALL := 88.0
+## The drawer's columns, and how many rows it shows at once.
+const COLUMNS := 5
+const ROWS_IN_VIEW := 2
+
+## Seconds the drawer takes to scroll to a row; it jumps when the device asks for less motion.
+@export var scroll_seconds := 0.16
 
 ## Whose Skill bar it changes. The pause menu hands it its own.
 var player: Player
@@ -37,9 +44,13 @@ var player: Player
 var chosen_slot := 0
 
 var _page_skill: Skill # the Skill the page button opens; null while it is hidden
+var _top_row := 0 # the drawer's upper row in view
+var _dragging := false # a finger drags the drawer
+var _tween: Tween # the drawer scrolling to _top_row
 
 @onready var _content: Control = %Content
 @onready var _drawer_title: Label = %DrawerTitle
+@onready var _scroll: ScrollContainer = %Scroll
 @onready var _tiles: GridContainer = %Tiles
 @onready var _page: Button = %Page
 @onready var _page_title: Label = %PageTitle
@@ -65,6 +76,13 @@ func _ready() -> void:
 			button.place(at, SMALL)
 		var pointer := cell.get_node("Pointer") as Control
 		pointer.draw.connect(_draw_pointer.bind(pointer))
+	var track := _scroll.get_v_scroll_bar()
+	track.theme_type_variation = &"DrawerTrack"
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE # a mark, not a control
+	track.changed.connect(_settle) # the grid's height changed: keep _top_row in view
+	_scroll.scroll_started.connect(_start_drag)
+	_scroll.scroll_ended.connect(_end_drag)
+	_scroll.gui_input.connect(_wheel)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -90,6 +108,11 @@ func open(hidden: bool) -> void:
 	_add_tile(null)
 	for skill in player.skills:
 		_add_tile(skill)
+	# Down from a tile with none below goes to the last tile, on a last row short of five.
+	var last := _tiles.get_child(-1) as Control
+	for i in range(maxi(0, last.get_index() - COLUMNS + 1), _row(last) * COLUMNS):
+		var above := _tiles.get_child(i) as Control
+		above.focus_neighbor_bottom = above.get_path_to(last)
 	_choose_slot(0, hidden)
 
 
@@ -118,6 +141,7 @@ func _add_tile(skill: Skill) -> void:
 	tile.show_skill(skill, false)
 	tile.pressed.connect(_pick.bind(skill))
 	tile.focus_entered.connect(_show_page.bind(skill))
+	tile.focus_entered.connect(_follow.bind(tile))
 
 
 func _tile_of(skill: Skill) -> SkillTile:
@@ -130,11 +154,16 @@ func _tile_of(skill: Skill) -> SkillTile:
 func _choose_slot(chosen: int, hidden: bool) -> void:
 	chosen_slot = chosen
 	_refresh()
-	_tile_of(player.skill_bar.skill_in(chosen_slot)).grab_focus(hidden)
+	var tile := _tile_of(player.skill_bar.skill_in(chosen_slot))
+	_scroll_to(_row(tile), false) # its row in view, as low as the last two rows allow
+	tile.grab_focus(hidden)
 
 
-# A tap leaves focus on the tile it hit, which Godot gives it, and A leaves it where it is.
+# A tap leaves focus on the tile it hit, which Godot gives it, and A leaves it where it is. The
+# finger that lifts from a drag lands on a tile too: that picks nothing.
 func _pick(skill: Skill) -> void:
+	if _dragging:
+		return
 	player.skill_bar.set_skill(chosen_slot, skill)
 	_refresh()
 
@@ -178,6 +207,97 @@ func _draw_pointer(pointer: Control) -> void:
 	var area := pointer.size
 	pointer.draw_colored_polygon(PackedVector2Array([Vector2(0.0, area.y), area, Vector2(area.x / 2.0, 0.0)]),
 			get_theme_color(&"cut_edge", &"Sticker"))
+
+
+func _row(tile: Control) -> int:
+	return tile.get_index() / COLUMNS
+
+
+# Scrolls a row at a time to keep the focused tile in view: up so its row is the upper row in view,
+# down so it is the lower.
+func _follow(tile: Control) -> void:
+	var row := _row(tile)
+	if row < _top_row:
+		_scroll_to(row, true)
+	elif row >= _top_row + ROWS_IN_VIEW:
+		_scroll_to(row - ROWS_IN_VIEW + 1, true)
+
+
+func _scroll_to(row: int, animate: bool) -> void:
+	var rows := ceili(_tiles.get_child_count() / float(COLUMNS))
+	_top_row = clampi(row, 0, maxi(0, rows - ROWS_IN_VIEW))
+	for i in SkillBar.SLOTS: # down from a slot: the top row in view, in the slot's column
+		var below := _tiles.get_child(mini(_top_row * COLUMNS + i, _tiles.get_child_count() - 1)) as Control
+		_cell(i).focus_neighbor_bottom = _cell(i).get_path_to(below)
+	if _tween:
+		_tween.kill()
+	_tween = null
+	# accessibility_should_reduce_animation() says 1 for yes, 0 for no, -1 when it can't tell.
+	if animate and scroll_seconds > 0.0 and DisplayServer.accessibility_should_reduce_animation() != 1:
+		_show_rows(true)
+		_tween = create_tween()
+		_tween.tween_property(_scroll, ^"scroll_vertical", _row_offset(), scroll_seconds)
+		_tween.finished.connect(_settle)
+	else:
+		_settle()
+
+
+# Puts the drawer on _top_row and shows only the rows in view.
+func _settle() -> void:
+	if _dragging or (_tween and _tween.is_running()):
+		return
+	_scroll.scroll_vertical = _row_offset()
+	_show_rows(false)
+
+
+func _row_offset() -> int:
+	return roundi(_top_row * _row_pitch())
+
+
+# How far apart the rows lie: a tile's height and the grid's gap.
+func _row_pitch() -> float:
+	return (_tiles.get_child(0) as Control).get_combined_minimum_size().y + _tiles.get_theme_constant(&"v_separation")
+
+
+# While the drawer moves, every row shows, clipped to the drawer's plate. At rest nothing is
+# clipped, so a tile's focus outline and "IN SLOT" badge show whole, and the rows out of view are
+# hidden instead, clear of taps.
+func _show_rows(moving: bool) -> void:
+	_scroll.clip_contents = moving
+	for tile: SkillTile in _tiles.get_children():
+		var row := _row(tile)
+		var shown := moving or (row >= _top_row and row < _top_row + ROWS_IN_VIEW)
+		tile.modulate.a = 1.0 if shown else 0.0
+		tile.mouse_filter = Control.MOUSE_FILTER_PASS if shown else Control.MOUSE_FILTER_IGNORE
+
+
+func _start_drag() -> void:
+	_dragging = true
+	_show_rows(true)
+
+
+# The finger lifted: the drawer settles on the nearest whole row.
+func _end_drag() -> void:
+	_dragging = false
+	_scroll_to(roundi(_scroll.scroll_vertical / _row_pitch()), true)
+
+
+# One row per notch of the mouse wheel, in place of the ScrollContainer's own step.
+func _wheel(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_scroll.accept_event()
+		_scroll_to(_top_row + (1 if button.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1), true)
+
+
+# The first key or button press after a touch shows the hidden focus: scroll it into view first.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or event is InputEventMouse or event is InputEventScreenTouch \
+			or event is InputEventScreenDrag or not event.is_pressed():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused is SkillTile and focused.get_parent() == _tiles and not focused.has_focus(true):
+		_follow(focused)
 
 
 func _layout() -> void:
