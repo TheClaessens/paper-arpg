@@ -41,7 +41,7 @@ The side a Character fights on: the player's or the Enemies'. Characters of diff
 _Avoid_: Team, allegiance, alignment, side
 
 **Ally**:
-A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy In sight and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player.
+A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy in sight and lands, again and again, the Hit of the activation that made it; with no Enemy in sight, it follows the player.
 _Avoid_: Minion, pet, summon, companion
 
 **Aggro**:

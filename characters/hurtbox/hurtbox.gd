@@ -60,9 +60,9 @@ static func nearest_to(spot: Vector3, positions: Array[Vector3], reach: float) -
 	return best
 
 
-## Every Hurtbox around() finds within `reach` of `point` on the ground that is In sight of it
+## Every Hurtbox around() finds within `reach` of `point` on the ground that is in sight of it
 ## (see GLOSSARY.md): one level ray each at BODY_HEIGHT, from `point` to the Hurtbox, and any wall or
-## prop on the `world` layer it touches blocks. In no particular order, as around().
+## prop on LandingSpot.WORLD it touches blocks. In no particular order, as around().
 static func in_sight(world: World3D, point: Vector3, reach: float, mask: int) -> Array[Hurtbox]:
 	var space := world.direct_space_state
 	var eye := point + Vector3.UP * BODY_HEIGHT

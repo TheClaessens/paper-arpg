@@ -172,7 +172,7 @@ func _end() -> void:
 
 
 ## The Hurtbox to chain to from `landed_on`: of those on its layers with any part within its Range
-## of the ground under it, In sight of there (see Hurtbox.in_sight()), that its Hit hasn't landed
+## of the ground under it, in sight of there (see Hurtbox.in_sight()), that its Hit hasn't landed
 ## on, the nearest `landed_on`; or null.
 func _next_after(landed_on: Hurtbox) -> Hurtbox:
 	var ground := global_position - Vector3.UP * FLIGHT_HEIGHT
