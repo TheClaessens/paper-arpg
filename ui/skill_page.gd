@@ -253,7 +253,9 @@ func _build_line() -> void:
 	_ticks.clear()
 	_sockets.clear()
 	_branches.clear()
-	_add_tick(Vector2(FIRST_TICK, LINE_Y), 1, true)
+	# Skill level 1's tick, unless the first Fork opens there and its own tick says it.
+	if _skill.forks.is_empty() or _skill.forks[0].skill_level > 1:
+		_add_tick(Vector2(FIRST_TICK, LINE_Y), 1, true)
 	var first := FIRST_TICK + FIRST_SOCKET
 	for index in _skill.sockets:
 		var button := _add_button()

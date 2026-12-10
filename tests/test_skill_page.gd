@@ -510,9 +510,9 @@ func test_the_next_skill_level_to_buy_shows_its_cost_on_the_path_or_on_every_pat
 	assert_eq(_pills(), [] as Array[String], "at its highest Skill level, none")
 
 
-## Where Fork `fork`'s mark stands in the page's content: the ticks after Skill level 1's, in Fork order.
+## Where Fork `fork`'s mark stands in the page's content: the Forks' ticks come last, in Fork order.
 func _tick(fork: int) -> Vector2:
-	var tick: Vector3 = page._ticks[fork + 1]
+	var tick: Vector3 = page._ticks[page._ticks.size() - page._skill.forks.size() + fork]
 	return Vector2(tick.x, tick.y)
 
 
@@ -523,6 +523,21 @@ func _pills() -> Array[String]:
 		if pill.name.begins_with("Cost") and not pill.is_queued_for_deletion():
 			said.append((pill.find_children("*", "Label", true, false)[0] as Label).text)
 	return said
+
+
+func test_each_skill_level_has_one_tick_on_a_path_even_when_the_first_fork_opens_at_1() -> void:
+	_open_page(0)
+	for skill in _nine():
+		_take_first_path(skill, true)
+		page.show_skill(skill)
+		var numbers: Array[int] = []
+		for label: Label in page.get_node("%Tree").find_children("*", "Label", false, false):
+			if label.theme_type_variation == &"TickNumber" and not label.is_queued_for_deletion() and label.modulate == Color.WHITE:
+				numbers.append(label.text.to_int())
+		numbers.sort()
+		var expected: Array[int] = []
+		expected.assign(range(1, skill.highest_skill_level() + 1))
+		assert_eq(numbers, expected, "%s: one reached tick per Skill level along its path" % skill.title)
 
 
 func test_a_fork_on_the_line_fans_its_branches_down_one_column_around_its_mark() -> void:
