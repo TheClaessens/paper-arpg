@@ -12,6 +12,22 @@
 [ext_resource type="Texture2D" path="res://standin_art/fireball_wide_swings.svg" id="icon_1"]
 [ext_resource type="Texture2D" path="res://standin_art/fireball_the_ball_pierces.svg" id="icon_2"]
 [ext_resource type="Texture2D" path="res://standin_art/fireball_swing_after_the_ball.svg" id="icon_3"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_scorching_swings.tres" id="m_scorching_swings"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="i_scorching_swings"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_fire_blade.tres" id="m_fire_blade"]
+[ext_resource type="Texture2D" path="res://standin_art/attack_counts_as_a_spell.svg" id="i_fire_blade"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_lance_of_fire.tres" id="m_lance_of_fire"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_range.svg" id="i_lance_of_fire"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_ends_with_a_bang.tres" id="m_ends_with_a_bang"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_ends_with_a_bang"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_fire_then_steel.tres" id="m_fire_then_steel"]
+[ext_resource type="Texture2D" path="res://standin_art/after_kill.svg" id="i_fire_then_steel"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_blast_and_blade.tres" id="m_blast_and_blade"]
+[ext_resource type="Texture2D" path="res://standin_art/swing_all_round.svg" id="i_blast_and_blade"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_volley.tres" id="m_volley"]
+[ext_resource type="Texture2D" path="res://standin_art/projectile_count.svg" id="i_volley"]
+[ext_resource type="Resource" path="res://skills/fireball/branches/placeholder_meteor.tres" id="m_meteor"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_cooldown.svg" id="i_meteor"]
 
 [sub_resource type="Resource" id="wide_swings"]
 script = ExtResource("5_branch")
@@ -36,13 +52,84 @@ script = ExtResource("4_fork")
 skill_level = 2
 branches = Array[ExtResource("5_branch")]([SubResource("wide_swings"), SubResource("the_ball_pierces"), SubResource("swing_after_the_ball")])
 
+[sub_resource type="Resource" id="scorching_swings"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_scorching_swings")
+title = "Placeholder: scorching swings"
+synergy = ExtResource("m_scorching_swings")
+
+[sub_resource type="Resource" id="fire_blade"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_fire_blade")
+title = "Placeholder: fire blade"
+synergy = ExtResource("m_fire_blade")
+
+[sub_resource type="Resource" id="lance_of_fire"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_lance_of_fire")
+title = "Placeholder: lance of fire"
+modifier = ExtResource("m_lance_of_fire")
+
+[sub_resource type="Resource" id="ends_with_a_bang"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_ends_with_a_bang")
+title = "Placeholder: ends with a bang"
+modifier = ExtResource("m_ends_with_a_bang")
+
+[sub_resource type="Resource" id="fire_then_steel"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_fire_then_steel")
+title = "Placeholder: fire then steel"
+modifier = ExtResource("m_fire_then_steel")
+
+[sub_resource type="Resource" id="blast_and_blade"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_blast_and_blade")
+title = "Placeholder: blast and blade"
+modifier = ExtResource("m_blast_and_blade")
+
+[sub_resource type="Resource" id="volley"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_volley")
+title = "Placeholder: volley"
+modifier = ExtResource("m_volley")
+
+[sub_resource type="Resource" id="meteor"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_meteor")
+title = "Placeholder: meteor"
+modifier = ExtResource("m_meteor")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("wide_swings")
+branches = Array[ExtResource("5_branch")]([SubResource("scorching_swings"), SubResource("fire_blade")])
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("the_ball_pierces")
+branches = Array[ExtResource("5_branch")]([SubResource("lance_of_fire"), SubResource("ends_with_a_bang")])
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("swing_after_the_ball")
+branches = Array[ExtResource("5_branch")]([SubResource("fire_then_steel"), SubResource("blast_and_blade")])
+
+[sub_resource type="Resource" id="fork_5"]
+script = ExtResource("4_fork")
+skill_level = 4
+branches = Array[ExtResource("5_branch")]([SubResource("volley"), SubResource("meteor")])
+
 [node name="Fireball" type="Node3D"]
 script = ExtResource("1_fireball")
 ball = ExtResource("10_ball")
 aim_mode = ExtResource("2_line")
 cooldown = 4.0
 sockets = 2
-forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4"), SubResource("fork_5")])
 tags = Array[StringName]([&"Spell", &"Projectile", &"Fire", &"Damaging"])
 title = "Fireball"
 icon = ExtResource("3_icon")

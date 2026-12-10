@@ -63,10 +63,10 @@ func _skill_with_a_fork(skill_level: int, adds: StringName) -> Skill:
 func test_a_closed_fork_refuses_a_branch() -> void:
 	assert_false(fireball.is_open(0), "Fireball's Fork opens at Skill level 2")
 	player.choose_branch(fireball, 0, wide_swings)
-	assert_eq(fireball.chosen, [null] as Array[Branch], "refused")
+	assert_null(fireball.chosen[0], "refused")
 	_open_fireballs_fork()
 	player.choose_branch(fireball, 0, wide_swings)
-	assert_eq(fireball.chosen, [wide_swings] as Array[Branch], "accepted once a point is spent")
+	assert_eq(fireball.chosen[0], wide_swings, "accepted once a point is spent")
 
 
 func test_raising_a_skill_level_spends_a_point() -> void:
@@ -82,11 +82,12 @@ func test_raising_a_skill_level_spends_a_point() -> void:
 
 func test_raising_stops_at_the_highest_fork() -> void:
 	player.points = 5
-	_open_fireballs_fork()
-	assert_false(player.raise_skill_level(fireball), "its Fork opens at 2")
+	for skill_level in 3: # to 4, where its highest Fork opens
+		_open_fireballs_fork()
+	assert_false(player.raise_skill_level(fireball), "its highest Fork opens at 4")
 	assert_false(player.raise_skill_level(attack), "its Fork opens at 1")
 	assert_false(player.raise_skill_level(teleport), "its Fork opens at 1")
-	assert_eq([fireball.skill_level, attack.skill_level, teleport.skill_level], [2, 1, 1])
+	assert_eq([fireball.skill_level, attack.skill_level, teleport.skill_level], [4, 1, 1])
 	assert_eq(player.points, 5, "no point spent on a Skill level that opens nothing")
 	var skill := _skill_with_a_fork(3, SkillTag.SPELL)
 	assert_eq(skill.highest_skill_level(), 3, "the highest moves with the data")
@@ -114,7 +115,7 @@ func test_lowering_below_a_fork_clears_its_branch() -> void:
 	assert_eq(_number(attack, Attack.SWEEP), 240.0)
 	var lowered := player.lower_skill_level(fireball)
 	assert_false(fireball.is_open(0), "the Fork is closed")
-	assert_eq(fireball.chosen, [null] as Array[Branch], "and its Branch cleared")
+	assert_null(fireball.chosen[0], "and its Branch cleared")
 	assert_eq(lowered.branches, [wide_swings] as Array[Branch], "which it reports")
 	assert_eq(_number(attack, Attack.SWEEP), 120.0, "the Synergy went with it")
 
