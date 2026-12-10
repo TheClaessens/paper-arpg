@@ -1,6 +1,6 @@
 # One answer for every change to the Build
 
-Status: ready-for-agent
+Status: ready-for-human
 
 Make the change in `../spec.md`, "What changes" 1 to 7, with the tests under "Tests". Read `docs/agents/godot-conventions.md` first.
 

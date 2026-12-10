@@ -228,8 +228,8 @@ func test_after_a_kill_the_fireball_fans_out() -> void:
 	var player := _player()
 	var attack: Attack = player.get_node("Skills/Attack")
 	var fireball: Throw = player.get_node("Skills/Fireball")
-	player.build.supports.append(AFTER_KILL)
-	assert_true(player.build.socket_support(attack, 0, AFTER_KILL))
+	player.build.collection.append(AFTER_KILL)
+	assert_eq(player.build.socket_support(attack, 0, AFTER_KILL).refusal, "")
 	var zombie := _zombie_at(0.8, 1.0)
 	await wait_physics_frames(2) # the zombie's Hurtbox takes its place
 	assert_true(attack.try_activate(Vector3.RIGHT, player.activation_modifiers()))

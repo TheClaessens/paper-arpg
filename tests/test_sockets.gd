@@ -53,8 +53,8 @@ func _modifier(filter: Array[StringName], number: StringName, amount: float, add
 
 
 func test_a_socketed_support_changes_only_its_own_skill() -> void:
-	player.build.supports.append(SPELL_COOLDOWN)
-	assert_true(player.build.socket_support(fireball, 0, SPELL_COOLDOWN))
+	player.build.collection.append(SPELL_COOLDOWN)
+	assert_eq(player.build.socket_support(fireball, 0, SPELL_COOLDOWN).refusal, "")
 	assert_eq(_number(fireball, Skill.COOLDOWN), 2.0, "Fireball's Cooldown is halved")
 	assert_eq(_number(teleport, Skill.COOLDOWN), 0.5, "Teleport's isn't: it holds no copy")
 
@@ -63,10 +63,10 @@ func test_a_support_that_doesnt_fit_is_refused_with_the_tag_it_lacks() -> void:
 	assert_eq(attack.fits(PIERCE), [&"Projectile"] as Array[StringName])
 	assert_eq(attack.fits(SPELL_COOLDOWN), [&"Spell"] as Array[StringName])
 	assert_eq(fireball.fits(PIERCE), [] as Array[StringName], "it fits Fireball")
-	player.build.supports.append(PIERCE)
-	assert_false(player.build.socket_support(attack, 0, PIERCE))
+	player.build.collection.append(PIERCE)
+	assert_ne(player.build.socket_support(attack, 0, PIERCE).refusal, "")
 	assert_eq(attack.socketed, [null, null] as Array[Modifier], "nothing went in")
-	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "the copy stays in the collection")
+	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "the copy stays in the collection")
 
 
 func test_the_burst_supports_fit_where_their_filters_say() -> void:
@@ -82,40 +82,40 @@ func test_the_burst_supports_fit_where_their_filters_say() -> void:
 
 
 func test_two_copies_sit_on_two_skills() -> void:
-	player.build.supports.append_array([SPELL_RANGE, SPELL_RANGE])
-	assert_true(player.build.socket_support(teleport, 0, SPELL_RANGE))
+	player.build.collection.append_array([SPELL_RANGE, SPELL_RANGE])
+	assert_eq(player.build.socket_support(teleport, 0, SPELL_RANGE).refusal, "")
 	assert_almost_eq(_number(teleport, Skill.RANGE), 9.6, 0.001, "Teleport jumps twice as far")
 	assert_eq(_number(fireball, Skill.RANGE), 10.0, "the ball flies its usual distance")
-	assert_true(player.build.socket_support(fireball, 0, SPELL_RANGE))
+	assert_eq(player.build.socket_support(fireball, 0, SPELL_RANGE).refusal, "")
 	assert_eq(_number(fireball, Skill.RANGE), 20.0, "with its own copy, the ball flies twice as far")
-	assert_eq(player.build.supports, [] as Array[Modifier], "both copies are socketed")
+	assert_eq(player.build.collection, [] as Array[Modifier], "both copies are socketed")
 
 
 func test_a_support_moves_to_the_skills_other_socket() -> void:
-	player.build.supports.append_array([PIERCE, SPELL_COOLDOWN])
+	player.build.collection.append_array([PIERCE, SPELL_COOLDOWN])
 	player.build.socket_support(fireball, 0, PIERCE)
-	assert_true(player.build.socket_support(fireball, 1, PIERCE), "chosen for the other Socket")
+	assert_eq(player.build.socket_support(fireball, 1, PIERCE).refusal, "", "chosen for the other Socket")
 	assert_eq(fireball.socketed, [null, PIERCE] as Array[Modifier], "it moved, and Socket 1 is empty")
-	assert_eq(player.build.supports, [SPELL_COOLDOWN] as Array[Modifier], "the collection is unchanged")
+	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier], "the collection is unchanged")
 	assert_eq(fireball.snapshot(player.modifiers).tags.count(&"Pierce"), 1, "Pierce once")
 
 
 func test_socketing_moves_a_copy_and_unsocketing_returns_it() -> void:
-	player.build.supports.append_array([SPELL_COOLDOWN, SPELL_RANGE])
+	player.build.collection.append_array([SPELL_COOLDOWN, SPELL_RANGE])
 	player.build.socket_support(fireball, 0, SPELL_COOLDOWN)
-	assert_eq(player.build.supports, [SPELL_RANGE] as Array[Modifier], "the collection shrinks by one")
+	assert_eq(player.build.collection, [SPELL_RANGE] as Array[Modifier], "the collection shrinks by one")
 	player.build.socket_support(fireball, 0, SPELL_RANGE)
 	assert_eq(fireball.socketed[0], SPELL_RANGE, "replaced")
-	assert_eq(player.build.supports, [SPELL_COOLDOWN] as Array[Modifier], "the old one is back")
-	assert_true(player.build.unsocket_support(fireball, 0))
+	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier], "the old one is back")
+	assert_eq(player.build.unsocket_support(fireball, 0).refusal, "")
 	assert_eq(fireball.socketed[0], null)
-	assert_eq(player.build.supports, [SPELL_COOLDOWN, SPELL_RANGE] as Array[Modifier], "and grows by one")
+	assert_eq(player.build.collection, [SPELL_COOLDOWN, SPELL_RANGE] as Array[Modifier], "and grows by one")
 
 
 func test_adding_a_support_puts_one_more_copy_in_the_collection() -> void:
 	player.build.add_support(PIERCE)
 	player.build.add_support(PIERCE)
-	assert_eq(player.build.supports, [PIERCE, PIERCE] as Array[Modifier], "one copy each time")
+	assert_eq(player.build.collection, [PIERCE, PIERCE] as Array[Modifier], "one copy each time")
 
 
 func test_sockets_are_data() -> void:
@@ -132,7 +132,7 @@ func test_sockets_are_data() -> void:
 
 
 func test_a_support_and_the_same_character_modifier_both_count() -> void:
-	player.build.supports.append(SPELL_COOLDOWN)
+	player.build.collection.append(SPELL_COOLDOWN)
 	player.build.socket_support(fireball, 0, SPELL_COOLDOWN)
 	player.modifiers.append(SPELL_COOLDOWN)
 	assert_eq(_number(fireball, Skill.COOLDOWN), 0.0, "4 × (1 − 0.5 − 0.5)")
@@ -144,7 +144,7 @@ func test_a_support_and_the_same_character_modifier_both_count() -> void:
 func test_a_supports_tag_change_meets_character_modifiers_in_one_tag_pass() -> void:
 	player.modifiers.append(_modifier([&"Pierce"], Skill.RANGE, 2.0))
 	assert_eq(_number(fireball, Skill.RANGE), 10.0, "no Pierce yet")
-	player.build.supports.append(PIERCE)
+	player.build.collection.append(PIERCE)
 	player.build.socket_support(fireball, 0, PIERCE)
 	assert_eq(_number(fireball, Skill.RANGE), 12.0, "pierce adds Pierce, and the Character's Modifier applies")
 
@@ -156,6 +156,6 @@ func test_fit_ignores_character_modifiers() -> void:
 
 
 func test_aiming_sees_socketed_supports() -> void:
-	player.build.supports.append(SPELL_RANGE)
+	player.build.collection.append(SPELL_RANGE)
 	player.build.socket_support(fireball, 0, SPELL_RANGE)
 	assert_eq(fireball.number(Skill.RANGE, player.modifiers), 20.0)

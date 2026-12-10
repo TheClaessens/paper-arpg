@@ -43,7 +43,7 @@ func _zombie_at(x: float, z := 0.0) -> Hurtbox:
 ## Opens Spark's Fork with a point granted for it and chooses its Branch `index`.
 func _choose(index: int) -> void:
 	player.build.points += 1
-	assert_true(player.build.raise_skill_level(spark))
+	assert_eq(player.build.raise_skill_level(spark).refusal, "")
 	player.build.choose_branch(spark, 0, spark.forks[0].branches[index])
 
 

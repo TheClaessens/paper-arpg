@@ -20,7 +20,7 @@ func before_each() -> void:
 func _walk(skill: Skill, path: Dictionary[int, int]) -> void:
 	player.build.points += skill.highest_skill_level() - skill.skill_level
 	while skill.skill_level < skill.highest_skill_level():
-		assert_true(player.build.raise_skill_level(skill))
+		assert_eq(player.build.raise_skill_level(skill).refusal, "")
 	player.build.choose_branch(skill, 0, null)
 	for fork: int in path:
 		player.build.choose_branch(skill, fork, skill.forks[fork].branches[path[fork]])
