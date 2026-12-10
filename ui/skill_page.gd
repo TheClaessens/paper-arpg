@@ -34,51 +34,23 @@ const CostScene := preload("res://ui/skill_page_cost.tscn")
 const DIM := Color(1.0, 1.0, 1.0, 0.4)
 const NO_SOCKET := SkillPageButton.NO_SOCKET
 
-## Where the pieces sit in the content (the safe area less its margin), from the frame, but for
-## the line, 38 higher, to leave the Socket picker room for a caption of two lines under its Socket.
-const LINE_Y := 278.0
-const DISC_AT := Vector2(116.0, LINE_Y)
+## The disc's size in the content (the safe area less its margin), from the frame; it stands at
+## SkillPageLine.DISC_AT, where the line starts.
 const DISC := 192.0
-## Along the line: the tick for Skill level 1, the first Socket after it, the Sockets apart, and
-## from the last Socket to where the first Fork starts.
-const FIRST_TICK := 240.0
-const FIRST_SOCKET := 124.0
-const SOCKET_PITCH := 98.0
-const AFTER_SOCKETS := 74.0
-## The Forks' columns, one per Skill level from the first Fork's, share the line's room up to
-## END_INSET short of the right edge, MAX_COLUMN apart at most. In a column, a Fork's Branches stand
-## BRANCH_AT of the way along, and its knot, where its paths meet again, KNOT_GAP past them; paths
-## that stayed apart meet JOIN_GAP before the next mark on the line.
-const MAX_COLUMN := 240.0
-const END_INSET := 8.0
-const BRANCH_AT := 0.4
-const KNOT_GAP := 20.0
-const JOIN_GAP := 28.0
-## A Fork's Branches apart down the page: full size on the chosen path, small on a path not taken.
-const BRANCH_PITCH := 92.0
-const SMALL_PITCH := 64.0
-## Where the Forks that follow a Branch may stand: under the band that holds the title, the Points
-## pill and a caption with no place beside its Branch, and TREE_CLEAR over the read-out line, at
-## least MIN_GAP apart.
-const TREE_TOP := 76.0
+## The Forks that follow a Branch stand TREE_CLEAR over the read-out line at the lowest.
 const TREE_CLEAR := 8.0
-const MIN_GAP := 4.0
-## A tick's number under it, and its cost pill over it.
+## A tick's number under it.
 const NUMBER_GAP := 2.0
-const COST_GAP := 10.0
 ## Each Socket's tilt and each picker tile's, in turn: drawn only.
 const SOCKET_TILTS: Array[float] = [7.0, -4.0, 3.0]
 const TILE_TILTS: Array[float] = [2.0, -3.0, 4.0]
-## The line: its Ink under its colour, a closed stretch's dashes, a curve's points, the ticks, and
-## the ring at its end.
+## The line: its Ink under its colour, a closed stretch's dashes, and the ticks.
 const INK_WIDTH := 15.0
 const LINE_WIDTH := 6.0
 const DASHED_WIDTH := 5.0
 const DASH := 5.0
-const CURVE_STEPS := 20
 const TICK := Vector2(14.0, 38.0)
 const TICK_LINE := 3.0
-const END_RADIUS := 10.0
 ## Where the disc's column ends: the stepper and the stat line stay left of it, and the Socket
 ## picker and the read-out line start PICKER_CLEAR right of it.
 const COLUMN_END := 250.0
@@ -97,8 +69,6 @@ const READOUT_GAP := 16.0
 const BRANCH_CAPTION_GAP := 10.0
 const BRANCH_CAPTION_PAD := Vector2(14.0, 8.0)
 const BRANCH_CAPTION_MAX := 320.0
-## How far apart the caption checks points along the line.
-const STROKE_STEP := 8.0
 
 ## One tile of the Socket picker: its Support, the Socket of this Skill it sits in or NO_SOCKET,
 ## and why it can't be chosen.
@@ -113,18 +83,13 @@ class Entry:
 		notes = said
 
 
-## How a stretch of the line is drawn: in the Skill's colour, open (Text faint), or closed (dashed).
-enum Stroke { LIT, OPEN, CLOSED }
-
 ## Whose Skills it shows. The pause menu hands it its own.
 var player: Player
 
 var _skill: Skill # the Skill it shows
 var _socket := NO_SOCKET # the Socket whose picker is open
 var _by_pointer := false # the last press was a tap or a click, as the pause menu tracks it
-var _strokes: Array[Array] = [] # each stretch of the line: its points, then its Stroke
-var _ticks: Array[Vector3] = [] # each tick: where, then 1.0 when its Skill level is reached, else 0.0
-var _ends: Array[Vector2] = [] # where each path ends
+var _line: SkillPageLine # where everything on the line stands, as last refreshed
 var _entries: Array[Entry] = [] # the picker's tiles, whichever Socket is open, in order
 var _columns := PICKER_COLUMNS # the picker's
 var _sockets: Array[SkillPageButton] = []
@@ -172,9 +137,9 @@ func _ready() -> void:
 	_lines.draw.connect(_draw_lines)
 	_lock.text = Build.LOCKED
 	_lock_icon.self_modulate = get_theme_color(&"text", &"Sticker")
-	_disc.place(DISC_AT, DISC)
+	_disc.place(SkillPageLine.DISC_AT, DISC)
 	# The stat line centred under the disc within its column, and the read-out line right of it.
-	_stats.offset_left = 2.0 * DISC_AT.x - COLUMN_END
+	_stats.offset_left = 2.0 * SkillPageLine.DISC_AT.x - COLUMN_END
 	_stats.offset_right = COLUMN_END
 	_readout.offset_left = COLUMN_END + PICKER_CLEAR
 	_caption.offset_left = PICKER_PAD
@@ -245,245 +210,46 @@ func _refresh() -> void:
 	_lines.queue_redraw()
 
 
-## Lays out the line from the disc: tick 1, the Sockets, then every Fork with its Branches.
+## Lays out the line from the disc where SkillPageLine says: tick 1, the Sockets, then every Fork
+## with its tick, its cost pill at the next Skill level to buy, and its Branches.
 func _build_line() -> void:
 	_clear(_tree)
 	_branch_caption.visible = false
-	_strokes.clear()
-	_ticks.clear()
 	_sockets.clear()
 	_branches.clear()
-	var lowest := 0 if _skill.forks.is_empty() else _skill.forks[0].skill_level
-	for fork in _skill.forks:
-		lowest = mini(lowest, fork.skill_level)
-	if lowest != 1: # Skill level 1's tick, unless a Fork opening there has its own
-		_add_tick(Vector2(FIRST_TICK, LINE_Y), 1, true)
-	var first := FIRST_TICK + FIRST_SOCKET
+	_line = SkillPageLine.new(_skill, _content.size.x, _content.size.y + _readout.offset_top - TREE_CLEAR)
+	var forks_from := _line.ticks.size() - _skill.forks.size() # the Forks' ticks come last
+	if forks_from > 0: # Skill level 1's tick, unless a Fork opening there has its own
+		_add_tick(_line.ticks[0])
 	for index in _skill.sockets:
 		var button := _add_button()
 		button.tilt = SOCKET_TILTS[index % SOCKET_TILTS.size()]
 		button.show_socket(_skill, index, _skill.socketed[index])
-		button.position = Vector2(first + index * SOCKET_PITCH, LINE_Y) - button.size / 2.0
+		button.position = _line.sockets[index] - button.size / 2.0
 		button.pressed.connect(_choose_socket.bind(index))
 		button.z_index = 1 if index == _socket else 0 # over the scrim, as the Socket being filled
 		_sockets.append(button)
-	var x := first + (_skill.sockets - 1) * SOCKET_PITCH + AFTER_SOCKETS
-	_strokes.append([PackedVector2Array([DISC_AT, Vector2(x, LINE_Y)]), Stroke.LIT])
-	_ends.clear()
-	if _skill.forks.is_empty():
-		_ends.append(Vector2(x, LINE_Y))
-		return
-	# The last column needs only as far as its knot and the end ring.
-	var tail := SkillPageButton.BRANCH_SIZE / 2.0 + KNOT_GAP + END_RADIUS
-	var columns := _skill.highest_skill_level() - lowest + BRANCH_AT
-	var pitch := minf(MAX_COLUMN, (_content.size.x - END_INSET - tail - x) / columns)
-	var marks := _marks(x, pitch, lowest)
-	var knots: Dictionary[int, Vector2] = {} # each Fork whose paths meet again: where they do
 	for fork in _skill.forks.size():
-		if not _splits(fork):
-			knots[fork] = marks[fork] + Vector2(pitch * BRANCH_AT + SkillPageButton.BRANCH_SIZE / 2.0 + KNOT_GAP, 0.0)
-	var fed: Array[int] = [] # the Forks whose knot leads on
-	for fork in _skill.forks.size():
-		_build_fork(fork, marks, knots, pitch, fed)
-	for fork in knots:
-		if fork not in fed:
-			_ends.append(knots[fork])
+		var tick := _line.ticks[forks_from + fork]
+		var number := _add_tick(tick)
+		for cost in _line.costs:
+			if cost.tick == tick:
+				_add_cost(cost, number)
+		for spot in _line.branches:
+			if spot.fork == fork:
+				_add_branch(spot)
 
 
-## Draws Fork `fork` at its mark: its tick and number, its cost pill at the next Skill level to buy,
-## the stretch that leads to it, and its Branches, each from the mark and on to its knot when its
-## paths meet again. A Fork the chosen path doesn't offer is drawn small and dashed.
-func _build_fork(fork: int, marks: Dictionary[int, Vector2], knots: Dictionary[int, Vector2], pitch: float, fed: Array[int]) -> void:
-	var at := marks[fork]
-	var opens := _skill.forks[fork].skill_level
-	var offered := _skill.is_offered(fork)
-	var open := _skill.is_open(fork)
-	var number := _add_tick(at, opens, open)
-	if opens == _skill.skill_level + 1 and (offered or not _offered_at(opens)):
-		var on_line := _skill.forks[fork].after == null # under its number, clear of the Sockets
-		_add_cost(at, at.x + pitch * BRANCH_AT - SkillPageButton.BRANCH_SIZE / 2.0 - COST_GAP, number if on_line else null)
-	var line := Stroke.OPEN if open else Stroke.CLOSED
-	var sources := _sources(fork, marks, knots, pitch)
-	# Paths that stayed apart meet JOIN_GAP before the mark, and run on to it as one.
-	var join := at - Vector2(JOIN_GAP, 0.0) if sources.size() > 1 else at
-	var any_lit := false
-	for source in sources:
-		var from: int = source[0]
-		var lit := open and from != -1 and _taken(from) != null and _leads_on(from, fork)
-		any_lit = any_lit or lit
-		var off_path := from != -1 and not _skill.is_offered(from) # a path not taken stays dashed
-		_strokes.append([_curve(source[1] as Vector2, join), Stroke.LIT if lit else Stroke.CLOSED if off_path else line])
-		if from != -1 and knots.has(from):
-			fed.append(from)
-	if join != at:
-		_strokes.append([PackedVector2Array([join, at]), Stroke.LIT if any_lit else line])
-	var branches := _skill.forks[fork].branches
-	var rows := _rows(fork, marks)
-	var onward := _next(fork, marks)
-	for index in branches.size():
-		var branch := branches[index]
-		var taken := open and _skill.chosen[fork] == branch
-		var spot := Vector2(at.x + pitch * BRANCH_AT, rows[index])
-		_strokes.append([_curve(at, spot), Stroke.LIT if taken else line])
-		if knots.has(fork):
-			var on := taken and onward != -1 and _skill.is_open(onward)
-			_strokes.append([_curve(spot, knots[fork]), Stroke.LIT if on else line])
-		var button := _add_button(false)
-		button.focus_entered.connect(_show_branch_caption.bind(button))
-		button.focus_exited.connect(_branch_caption.hide)
-		var look := SkillPageButton.Look.TAKEN if taken else SkillPageButton.Look.UNTAKEN if open else SkillPageButton.Look.CLOSED
-		var follows := null if offered else _skill.forks[fork].after
-		button.show_branch(_skill, branch, look, opens, follows)
-		button.position = spot - button.size / 2.0
-		button.theme_type_variation = &"PageButtonRound"
-		button.pressed.connect(_choose_branch.bind(fork, branch)) # refused while the Fork is closed
-		_branches[branch] = button
-
-
-## Where each Fork's mark stands: one column per Skill level from `lowest`, `pitch` apart from `x`.
-## A Fork on the line stands on it; the Forks that follow a Branch stack down their column, in the
-## order of the first Fork's Branch they come from, sharing out the room between TREE_TOP and
-## TREE_CLEAR over the read-out line, so each path keeps its own lane.
-func _marks(x: float, pitch: float, lowest: int) -> Dictionary[int, Vector2]:
-	var marks: Dictionary[int, Vector2] = {}
-	for level in range(lowest, _skill.highest_skill_level() + 1):
-		var column := x + (level - lowest) * pitch
-		var stacked: Array[int] = []
-		for fork in _skill.forks.size():
-			if _skill.forks[fork].skill_level != level:
-				continue
-			if _skill.forks[fork].after == null:
-				marks[fork] = Vector2(column, LINE_Y)
-			else:
-				stacked.append(fork)
-		stacked.sort_custom(func(a: int, b: int) -> bool: return _lane(a) < _lane(b) or (_lane(a) == _lane(b) and a < b))
-		var tall := 0.0
-		for fork in stacked:
-			tall += _height(fork)
-		var bottom := _content.size.y + _readout.offset_top - TREE_CLEAR
-		var gap := maxf(MIN_GAP, (bottom - TREE_TOP - tall) / maxf(stacked.size(), 1.0))
-		tall += gap * (stacked.size() - 1)
-		var y := clampf(LINE_Y - tall / 2.0, TREE_TOP, maxf(TREE_TOP, bottom - tall))
-		for fork in stacked:
-			marks[fork] = Vector2(column, y + _height(fork) / 2.0)
-			y += _height(fork) + gap
-	return marks
-
-
-## How tall Fork `fork`'s Branches stand, from the top of the first to the bottom of the last.
-func _height(fork: int) -> float:
-	var small := not _skill.is_offered(fork)
-	return (_skill.forks[fork].branches.size() - 1) * (SMALL_PITCH if small else BRANCH_PITCH) \
-			+ (SkillPageButton.SMALL_BRANCH if small else SkillPageButton.BRANCH_SIZE)
-
-
-## Where Fork `fork`'s Branches stand down the page: around its mark, or, for a Fork whose Branches
-## each lead to a Fork of their own, in line with those Forks, so each path runs straight on.
-func _rows(fork: int, marks: Dictionary[int, Vector2]) -> Array[float]:
-	var branches := _skill.forks[fork].branches
-	var pitch := BRANCH_PITCH if _skill.is_offered(fork) else SMALL_PITCH
-	var rows: Array[float] = []
-	for index in branches.size():
-		rows.append(marks[fork].y + (index - (branches.size() - 1) / 2.0) * pitch)
-	if not _splits(fork):
-		return rows
-	for index in branches.size():
-		for later in _skill.forks.size():
-			if _skill.forks[later].after == branches[index] and _sooner_in_lane(later) == -1:
-				rows[index] = marks[later].y
-	return rows
-
-
-## Where the stretch into Fork `fork` comes from, each as [the Fork it comes from, and a point]: a
-## Fork on the line from the knot of every Fork the Skill level before whose paths meet again (none
-## for the first Fork: the line from the disc leads to it); a Fork that follows a Branch from the
-## knot of the Fork before it in its lane, or else from that Branch's button, `pitch` being a column.
-func _sources(fork: int, marks: Dictionary[int, Vector2], knots: Dictionary[int, Vector2], pitch: float) -> Array[Array]:
-	var sources: Array[Array] = []
-	var after := _skill.forks[fork].after
-	var level := _skill.forks[fork].skill_level
-	if after == null:
-		for other in knots:
-			if _skill.forks[other].skill_level == level - 1:
-				sources.append([other, knots[other]])
-		return sources
-	var before := _sooner_in_lane(fork)
-	if before != -1 and knots.has(before):
-		return [[before, knots[before]]]
-	var parent := _offering(after)
-	var row := _rows(parent, marks)[_skill.forks[parent].branches.find(after)]
-	return [[parent, Vector2(marks[parent].x + pitch * BRANCH_AT, row)]] # where _build_fork puts it
-
-
-## The latest Fork in Fork `fork`'s lane at a lower Skill level, other than the one its lane starts
-## from, or -1.
-func _sooner_in_lane(fork: int) -> int:
-	var found := -1
-	for other in _skill.forks.size():
-		var level := _skill.forks[other].skill_level
-		if other != fork and _skill.forks[other].after != null and _lane(other) == _lane(fork) \
-				and level < _skill.forks[fork].skill_level and (found == -1 or level > _skill.forks[found].skill_level):
-			found = other
-	return found
-
-
-## Which lane Fork `fork` runs in: the place, among the first Fork's Branches, of the one its path
-## starts from. A Fork on the line runs in none (-1).
-func _lane(fork: int) -> int:
-	var after := _skill.forks[fork].after
-	if after == null:
-		return -1
-	var parent := _offering(after)
-	return _skill.forks[parent].branches.find(after) if _skill.forks[parent].after == null else _lane(parent)
-
-
-## The Fork that offers `branch`.
-func _offering(branch: Branch) -> int:
-	for fork in _skill.forks.size():
-		if branch in _skill.forks[fork].branches:
-			return fork
-	return -1
-
-
-## Whether a Fork follows one of Fork `fork`'s Branches: its paths go their own ways, with no knot.
-func _splits(fork: int) -> bool:
-	for other in _skill.forks:
-		if other.after != null and other.after in _skill.forks[fork].branches and _offering(other.after) == fork:
-			return true
-	return false
-
-
-## The Fork the path through Fork `fork` reaches next, or -1: the next in its lane, or the next on
-## the line.
-func _next(fork: int, marks: Dictionary[int, Vector2]) -> int:
-	var found := -1
-	for other in _skill.forks.size():
-		var level := _skill.forks[other].skill_level
-		if level <= _skill.forks[fork].skill_level or (found != -1 and level >= _skill.forks[found].skill_level):
-			continue
-		if _skill.forks[other].after == null or _sooner_in_lane(other) == fork \
-				or _skill.forks[other].after in _skill.forks[fork].branches:
-			found = other
-	return found if marks.has(found) else -1
-
-
-## Whether the path through Fork `from` leads on to Fork `fork`.
-func _leads_on(from: int, fork: int) -> bool:
-	var after := _skill.forks[fork].after
-	return after == null or after == _taken(from) or _sooner_in_lane(fork) == from
-
-
-## The Branch taken in Fork `fork`: chosen there while it is open, else null.
-func _taken(fork: int) -> Branch:
-	return _skill.chosen[fork] if _skill.is_open(fork) else null
-
-
-## Whether a Fork that opens at `skill_level` is offered on the chosen path.
-func _offered_at(skill_level: int) -> bool:
-	for fork in _skill.forks.size():
-		if _skill.forks[fork].skill_level == skill_level and _skill.is_offered(fork):
-			return true
-	return false
+## A Branch's button at `spot`, with its own caption while it has focus.
+func _add_branch(spot: SkillPageLine.BranchSpot) -> void:
+	var button := _add_button(false)
+	button.focus_entered.connect(_show_branch_caption.bind(button))
+	button.focus_exited.connect(_branch_caption.hide)
+	button.show_branch(_skill, spot.branch, spot.look, spot.opens, spot.follows)
+	button.position = spot.at - button.size / 2.0
+	button.theme_type_variation = &"PageButtonRound"
+	button.pressed.connect(_choose_branch.bind(spot.fork, spot.branch)) # refused while the Fork is closed
+	_branches[spot.branch] = button
 
 
 ## A button of the line, read out while it has focus, and not focusable while the picker is open.
@@ -525,9 +291,9 @@ func _branch_caption_spot(beside: Rect2, size: Vector2) -> Vector2:
 			taken.append(control.get_rect())
 	for child in _tree.get_children():
 		taken.append((child as Control).get_rect())
-	for tick in _ticks:
-		taken.append(Rect2(Vector2(tick.x, tick.y) - TICK / 2.0, TICK).grow(TICK_LINE))
-	var points := _stroke_points()
+	for tick in _line.ticks:
+		taken.append(Rect2(tick.at - TICK / 2.0, TICK).grow(TICK_LINE))
+	var points := _line.points()
 	var bounds := Rect2(Vector2.ZERO, _content.size)
 	var middle := beside.get_center() - size / 2.0
 	var spots: Array[Vector2] = []
@@ -538,7 +304,7 @@ func _branch_caption_spot(beside: Rect2, size: Vector2) -> Vector2:
 		for y: float in [middle.y, beside.position.y, beside.end.y - size.y]:
 			spots.append(Vector2(x, y))
 	# Else in the band over the tree, between the title and the Points pill, as near over it as fits.
-	var band := Rect2(_name.get_rect().end.x + BRANCH_CAPTION_GAP, 0.0, 0.0, TREE_TOP - BRANCH_CAPTION_GAP)
+	var band := Rect2(_name.get_rect().end.x + BRANCH_CAPTION_GAP, 0.0, 0.0, SkillPageLine.TREE_TOP - BRANCH_CAPTION_GAP)
 	band.end.x = _points_pill.position.x - BRANCH_CAPTION_GAP
 	spots.append(Vector2(clampf(middle.x, band.position.x, band.end.x - size.x), maxf(0.0, band.end.y - size.y)))
 	for spot in spots:
@@ -546,19 +312,6 @@ func _branch_caption_spot(beside: Rect2, size: Vector2) -> Vector2:
 		if bounds.encloses(rect) and not _covers(rect, taken, points):
 			return spot
 	return Vector2.INF
-
-
-## Points along every stroke of the line, at most STROKE_STEP apart, straight stretches included.
-func _stroke_points() -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for stroke in _strokes:
-		var line: PackedVector2Array = stroke[0]
-		for index in line.size() - 1:
-			var steps := maxi(1, ceili(line[index].distance_to(line[index + 1]) / STROKE_STEP))
-			for step in steps:
-				points.append(line[index].lerp(line[index + 1], step / float(steps)))
-		points.append(line[line.size() - 1])
-	return points
 
 
 ## Whether `rect`, with its drawn edge, covers any of `taken`, or comes within the line's Ink of any
@@ -575,34 +328,33 @@ func _covers(rect: Rect2, taken: Array[Rect2], points: PackedVector2Array) -> bo
 	return false
 
 
-## A Skill level's tick at `at`, with its number under it, faint until the Skill level is `reached`.
-## Its number.
-func _add_tick(at: Vector2, skill_level: int, reached: bool) -> Label:
-	_ticks.append(Vector3(at.x, at.y, 1.0 if reached else 0.0))
+## `tick`'s number under it, faint until its Skill level is reached. Its number.
+func _add_tick(tick: SkillPageLine.Tick) -> Label:
 	var number := Label.new()
 	number.theme_type_variation = &"TickNumber"
-	number.text = str(skill_level)
+	number.text = str(tick.skill_level)
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.size = Vector2(TICK.x * 4.0, 0.0)
-	number.position = Vector2(at.x - number.size.x / 2.0, at.y + TICK.y / 2.0 + NUMBER_GAP)
-	if not reached:
+	number.position = Vector2(tick.at.x - number.size.x / 2.0, tick.at.y + TICK.y / 2.0 + NUMBER_GAP)
+	if not tick.reached:
 		number.modulate = get_theme_color(&"text_faint", &"Sticker")
 	_tree.add_child(number)
 	return number
 
 
-## The Purple pill by the tick at `at`: what the next Skill level costs, one point. Over the tick,
-## or under its `number` when given; centred on it, but ending at `before` at the furthest, short of
+## The Purple pill of `cost` by its tick: what the next Skill level costs, one point. Over the tick,
+## or under its tick's `number`; centred on it, but ending at its `before` at the furthest, short of
 ## its Fork's Branches.
-func _add_cost(at: Vector2, before: float, number: Label) -> void:
+func _add_cost(cost: SkillPageLine.Cost, number: Label) -> void:
+	var at := cost.tick.at
 	var pill: Control = CostScene.instantiate()
 	(pill.get_node(^"Margin/Points") as Label).text = "1 POINT"
 	_tree.add_child(pill, true) # readable names, "Cost2" for a second pill
 	var size := pill.get_combined_minimum_size()
-	var y := at.y - TICK.y / 2.0 - COST_GAP - size.y
-	if number:
-		y = number.position.y + number.get_combined_minimum_size().y + COST_GAP
-	pill.position = Vector2(minf(at.x - size.x / 2.0, before - size.x), y)
+	var y := at.y - TICK.y / 2.0 - SkillPageLine.COST_GAP - size.y
+	if cost.under_number:
+		y = number.position.y + number.get_combined_minimum_size().y + SkillPageLine.COST_GAP
+	pill.position = Vector2(minf(at.x - size.x / 2.0, cost.before - size.x), y)
 
 
 ## The Socket picker for the open Socket: its tiles, its size and place right of the disc's column,
@@ -659,7 +411,7 @@ func _picker_entries() -> Array[Entry]:
 ## or more, with its caption read in full: more columns mean fewer rows and fewer caption lines.
 ## At most as many as fit right of the disc's column; past that the picker rises over its Socket.
 func _picker_columns() -> int:
-	var room := _content.size.y - (LINE_Y + SkillPageButton.SOCKET_SIZE / 2.0 + SOCKET_CLEAR)
+	var room := _content.size.y - (SkillPageLine.LINE_Y + SkillPageButton.SOCKET_SIZE / 2.0 + SOCKET_CLEAR)
 	var columns := PICKER_COLUMNS
 	while _picker_height(columns) > room \
 			and COLUMN_END + PICKER_CLEAR + _picker_width(columns + 1) <= _content.size.x:
@@ -820,15 +572,6 @@ func _focus_socket(index: int) -> void:
 		_sockets[index].grab_focus(_by_pointer)
 
 
-## Points along a curve from `from` to `to` that leaves and arrives level, as the frame's lines do.
-static func _curve(from: Vector2, to: Vector2) -> PackedVector2Array:
-	var reach := Vector2((to.x - from.x) / 2.0, 0.0)
-	var points := PackedVector2Array()
-	for step in CURVE_STEPS + 1:
-		points.append(from.bezier_interpolate(from + reach, to - reach, to, step / float(CURVE_STEPS)))
-	return points
-
-
 ## Draws the line: the Ink under every open stretch, then the closed stretches' dashes, the open
 ## ones, the lit ones on top, the ticks and the ring at the end.
 func _draw_lines() -> void:
@@ -837,25 +580,24 @@ func _draw_lines() -> void:
 	var ink := get_theme_color(&"ink", &"Sticker")
 	var faint := get_theme_color(&"text_faint", &"Sticker")
 	var lit := _skill_colour()
-	for stroke in _strokes:
-		if stroke[1] != Stroke.CLOSED:
-			_lines.draw_polyline(stroke[0] as PackedVector2Array, ink, INK_WIDTH, true)
-	for drawn: Stroke in [Stroke.CLOSED, Stroke.OPEN, Stroke.LIT]:
-		for stroke in _strokes:
-			var points := stroke[0] as PackedVector2Array
-			if stroke[1] != drawn:
+	for stretch in _line.stretches:
+		if stretch.stroke != SkillPageLine.Stroke.CLOSED:
+			_lines.draw_polyline(stretch.points, ink, INK_WIDTH, true)
+	for drawn: SkillPageLine.Stroke in [SkillPageLine.Stroke.CLOSED, SkillPageLine.Stroke.OPEN, SkillPageLine.Stroke.LIT]:
+		for stretch in _line.stretches:
+			if stretch.stroke != drawn:
 				continue
-			if drawn == Stroke.CLOSED:
-				_draw_dashes(points, faint)
+			if drawn == SkillPageLine.Stroke.CLOSED:
+				_draw_dashes(stretch.points, faint)
 			else:
-				_lines.draw_polyline(points, lit if drawn == Stroke.LIT else faint, LINE_WIDTH, true)
-	for tick in _ticks:
-		var rect := Rect2(Vector2(tick.x, tick.y) - TICK / 2.0, TICK)
+				_lines.draw_polyline(stretch.points, lit if drawn == SkillPageLine.Stroke.LIT else faint, LINE_WIDTH, true)
+	for tick in _line.ticks:
+		var rect := Rect2(tick.at - TICK / 2.0, TICK)
 		_lines.draw_rect(rect.grow(TICK_LINE), ink)
-		_lines.draw_rect(rect, get_theme_color(&"cut_edge" if tick.z > 0.0 else &"text_faint", &"Sticker"))
-	for end in _ends:
-		_lines.draw_circle(end, END_RADIUS, get_theme_color(&"well", &"Sticker"))
-		_lines.draw_arc(end, END_RADIUS, 0.0, TAU, 24, faint, 4.0, true)
+		_lines.draw_rect(rect, get_theme_color(&"cut_edge" if tick.reached else &"text_faint", &"Sticker"))
+	for end in _line.ends:
+		_lines.draw_circle(end, SkillPageLine.END_RADIUS, get_theme_color(&"well", &"Sticker"))
+		_lines.draw_arc(end, SkillPageLine.END_RADIUS, 0.0, TAU, 24, faint, 4.0, true)
 
 
 ## Dashes along `points`, measured along the whole of it so they keep their spacing round a curve.

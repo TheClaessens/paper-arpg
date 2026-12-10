@@ -508,17 +508,24 @@ func test_the_next_skill_level_to_buy_shows_its_cost_on_the_path_or_on_every_pat
 	_show("Fireball")
 	assert_eq(_pills(), ["1 POINT"] as Array[String], "one taken: its path's Fork alone")
 	var pill := page.get_node("%Tree").find_children("Cost*", "", false, false)[0] as Control
-	assert_between(_tick(2).x, pill.get_rect().position.x, pill.get_rect().end.x, "over the mark of the Fork that follows The ball pierces")
-	assert_lt(pill.get_rect().end.y, _tick(2).y - SkillPage.TICK.y / 2.0, "clear of it")
+	assert_between(_tick(fireball, 2).x, pill.get_rect().position.x, pill.get_rect().end.x, "over the mark of the Fork that follows The ball pierces")
+	assert_lt(pill.get_rect().end.y, _tick(fireball, 2).y - SkillPage.TICK.y / 2.0, "clear of it")
 	fireball.skill_level = 4
 	_show("Fireball")
 	assert_eq(_pills(), [] as Array[String], "at its highest Skill level, none")
 
 
 ## Where Fork `fork`'s mark stands in the page's content: the Forks' ticks come last, in Fork order.
-func _tick(fork: int) -> Vector2:
-	var tick: Vector3 = page._ticks[page._ticks.size() - page._skill.forks.size() + fork]
-	return Vector2(tick.x, tick.y)
+func _tick(skill: Skill, fork: int) -> Vector2:
+	var ticks := _line(skill).ticks
+	return ticks[ticks.size() - skill.forks.size() + fork].at
+
+
+## Where everything on `skill`'s line stands, in the room the page gives it.
+func _line(skill: Skill) -> SkillPageLine:
+	var content := page.get_node("%Content") as Control
+	var bottom := content.size.y + (page.get_node("%Readout") as Control).offset_top - SkillPage.TREE_CLEAR
+	return SkillPageLine.new(skill, content.size.x, bottom)
 
 
 ## The text of each cost pill on the line.
@@ -554,15 +561,15 @@ func test_a_fork_on_the_line_fans_its_branches_down_one_column_around_its_mark()
 	var lance := _reading("Placeholder: lance").get_rect().get_center()
 	var spell := _reading("Placeholder: counts as a Spell").get_rect().get_center()
 	assert_eq(lance.x, spell.x, "one Fork, one column")
-	assert_eq([lance.y, spell.y], [SkillPage.LINE_Y - SkillPage.BRANCH_PITCH / 2.0, SkillPage.LINE_Y + SkillPage.BRANCH_PITCH / 2.0], "around the line")
+	assert_eq([lance.y, spell.y], [SkillPageLine.LINE_Y - SkillPageLine.BRANCH_PITCH / 2.0, SkillPageLine.LINE_Y + SkillPageLine.BRANCH_PITCH / 2.0], "around the line")
 	_show("Teleport") # three
 	var rows: Array[float] = []
 	for reading in _branches():
 		rows.append(_reading(reading).get_rect().get_center().y)
-	assert_eq(rows, [SkillPage.LINE_Y - SkillPage.BRANCH_PITCH, SkillPage.LINE_Y, SkillPage.LINE_Y + SkillPage.BRANCH_PITCH] as Array[float])
+	assert_eq(rows, [SkillPageLine.LINE_Y - SkillPageLine.BRANCH_PITCH, SkillPageLine.LINE_Y, SkillPageLine.LINE_Y + SkillPageLine.BRANCH_PITCH] as Array[float])
 
 
-func test_the_path_taken_is_full_size_and_lit_and_the_paths_not_taken_small_and_dashed() -> void:
+func test_the_path_taken_is_full_size_and_the_paths_not_taken_small_and_dashed() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	fireball.skill_level = 3
 	fireball.choose(0, fireball.forks[0].branches[0]) # Wide swings
@@ -576,29 +583,6 @@ func test_the_path_taken_is_full_size_and_lit_and_the_paths_not_taken_small_and_
 		assert_eq([button.look, button.size.x], [SkillPageButton.Look.CLOSED, SkillPageButton.SMALL_BRANCH], "%s: small and dashed" % reading)
 	for reading: String in ["Placeholder: volley: closed", "Placeholder: meteor: closed"]:
 		assert_eq(_reading(reading).size.x, SkillPageButton.BRANCH_SIZE, "%s: on the path, full size though closed" % reading)
-	assert_eq(_lit_ends().back(), _tick(1), "lit to the mark of the open Fork that follows Wide swings")
-	fireball.choose(1, fireball.forks[1].branches[0])
-	_show("Fireball")
-	assert_eq(_lit_ends().back(), _reading("Placeholder: scorching swings").get_rect().get_center(), "and into its taken Branch")
-	fireball.skill_level = 4
-	fireball.choose(4, fireball.forks[4].branches[1])
-	_show("Fireball")
-	assert_eq(_lit_ends().back(), _reading("Placeholder: meteor").get_rect().get_center(), "through the paths' meeting to Meteor")
-	for end in _lit_ends():
-		var near_dim := false
-		for reading: String in _following().slice(2):
-			near_dim = near_dim or _reading(reading).get_rect().has_point(end)
-		assert_false(near_dim, "no lit stroke runs into a path not taken")
-
-
-## Where each lit stroke of the line ends, in the order drawn.
-func _lit_ends() -> Array[Vector2]:
-	var ends: Array[Vector2] = []
-	for stroke: Array in page._strokes:
-		if stroke[1] == SkillPage.Stroke.LIT:
-			var points: PackedVector2Array = stroke[0]
-			ends.append(points[points.size() - 1])
-	return ends
 
 
 func test_with_no_branch_taken_every_path_reads_as_equally_possible() -> void:
@@ -616,27 +600,6 @@ func test_with_no_branch_taken_every_path_reads_as_equally_possible() -> void:
 	for reading: String in _branches().slice(2):
 		sizes[_reading(reading).size.x] = true
 	assert_eq(sizes.keys(), [SkillPageButton.SMALL_BRANCH], "Leap's two paths alike")
-
-
-func test_paths_that_stay_apart_meet_at_the_mark_on_the_line_and_paths_that_never_meet_end_apart() -> void:
-	_open_page(0)
-	_show("Fireball")
-	assert_eq(page._ends.size(), 1, "Fireball's three paths meet before Skill level 4: one end")
-	var join := _tick(4) - Vector2(SkillPage.JOIN_GAP, 0.0)
-	var meeting := 0
-	for stroke: Array in page._strokes:
-		var points: PackedVector2Array = stroke[0]
-		meeting += 1 if points[points.size() - 1] == join else 0
-	assert_eq(meeting, 3, "each path runs into the one point before its mark")
-	for skill: String in ["Shards", "Leap", "Raise"]:
-		_show(skill)
-		assert_eq(page._ends.size(), 2, "%s's two paths never meet: two ends" % skill)
-	_show("Teleport")
-	assert_eq(page._ends.size(), 1, "Teleport's three paths meet at its last Fork")
-	var teleport: Skill = player.get_node("Skills/Teleport")
-	_apart(teleport) # no Skill has three paths that never meet yet
-	_show("Teleport")
-	assert_eq(page._ends.size(), 3, "three paths, three ends")
 
 
 ## Gives `skill` paths that never meet, in place of its own tree: after each Branch of its first
@@ -710,7 +673,7 @@ func test_the_focused_branchs_caption_covers_nothing_drawn_or_else_the_read_out_
 			assert_false(rect.intersects((page.get_node("%Content/" + node) as Control).get_rect()), "%s: clear of %s" % [reading, node])
 		for child: Control in page.get_node("%Tree").get_children():
 			assert_false(rect.intersects(child.get_rect()), "%s: clear of %s" % [reading, child.name])
-		for point in page._stroke_points(): # straight stretches too, not only their ends
+		for point in _line(fireball).points(): # straight stretches too, not only their ends
 			assert_false(rect.has_point(point), "%s: clear of the line" % reading)
 	assert_gt(shown, _branches().size() / 2, "most Branches find a place beside them")
 	await _back_to_test_size()

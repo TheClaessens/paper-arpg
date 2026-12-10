@@ -1,6 +1,6 @@
 # The Skill page's line gets a script of its own
 
-Status: ready-for-agent
+Status: ready-for-human
 
 Make the move in `../spec.md`, "What changes" 1 to 5, with the tests under "Tests". Read `docs/agents/godot-conventions.md` first.
 
