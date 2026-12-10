@@ -1,6 +1,6 @@
 # The tests share one fixture for what they all set up
 
-Status: ready-for-agent
+Status: done
 
 Candidate 5 of the architecture review on 2026-12-10. Only tests change: no file outside `tests/` changes but `docs/agents/godot-conventions.md`.
 

@@ -1,6 +1,6 @@
 # The tests share one fixture
 
-Status: ready-for-human
+Status: done
 
 Make the change in `../spec.md`, "What changes" 1 to 5, under the bar in "Tests". Read `docs/agents/godot-conventions.md` first.
 
