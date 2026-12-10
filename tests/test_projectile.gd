@@ -130,6 +130,47 @@ func test_a_piercing_ball_never_passes_through_a_wall() -> void:
 	assert_freed(ball)
 
 
+func test_a_fast_ball_lands_on_a_hurtbox_it_grazes_whatever_the_phase_of_its_steps() -> void:
+	# At Projectile speed 28 a step is 0.467. On a line 0.42 from a Hurtbox's centre, the ball
+	# touches it (0.2 + 0.25 = 0.45) for 0.32 of its travel: shorter than a step, so a ball that only
+	# looked where each step put it would miss it at some phases. Five phases a fifth of a step apart.
+	for i in 5:
+		var zombie := _zombie_at(3.0 + i * 28.0 / 60.0 / 5.0, 0.42)
+		await wait_physics_frames(2)
+		var ball := _fire([], 28.0)
+		await wait_physics_frames(15)
+		assert_eq(hits, [zombie], "phase %d: it landed" % i)
+		assert_freed(ball, "phase %d: and stopped there" % i)
+		hits.clear()
+		zombie.get_parent().free()
+
+
+func test_a_fast_ball_stops_at_a_thin_wall_whatever_the_phase_of_its_steps() -> void:
+	# At Projectile speed 60 a step is 1.0, longer than the ball (0.4) and the wall (0.1) together.
+	for i in 5:
+		var wall := StaticBody3D.new() # on the `world` layer, as walls are
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		(shape.shape as BoxShape3D).size = Vector3(0.1, 1.0, 1.0)
+		wall.add_child(shape)
+		add_child_autofree(wall)
+		wall.global_position = Vector3(3.0 + i * 0.2, 0.5, 0.0)
+		var behind := _zombie_at(wall.global_position.x + 1.0)
+		await wait_physics_frames(2)
+		var ball := _fire([], 60.0)
+		var ended_at: Array[float] = []
+		ball.tree_exiting.connect(func() -> void: ended_at.append(ball.global_position.x))
+		await wait_physics_frames(15)
+		assert_eq(hits, [] as Array[Hurtbox], "phase %d: the zombie behind the wall is never reached" % i)
+		assert_freed(ball)
+		assert_eq(ended_at.size(), 1)
+		if ended_at.size() == 1:
+			assert_lt(ended_at[0], wall.global_position.x - 0.05 - 0.2 + 0.01, "phase %d: it ends at the wall's near face" % i)
+		hits.clear()
+		wall.free()
+		behind.get_parent().free()
+
+
 func test_it_hits_an_enemy_only_once_even_when_it_touches_it_again() -> void:
 	var first := _zombie_at(2.0)
 	var second := _zombie_at(6.0)
