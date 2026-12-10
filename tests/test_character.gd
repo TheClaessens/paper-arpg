@@ -1,6 +1,7 @@
 extends GutTest
 ## A Character: its Faction reaches its Hurtbox, its Skills know it, a Skill given later joins its Skills,
-## and only a Character with a Stagger is staggered.
+## only a Character with a Stagger is staggered, and its activations are made with its Modifiers, then its
+## Timed Modifiers.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
@@ -45,3 +46,15 @@ func test_without_a_stagger_a_hit_doesnt_push() -> void:
 	var stood := zombie.global_position
 	await wait_physics_frames(10)
 	assert_eq(zombie.global_position, stood, "and wasn't pushed")
+
+
+func test_its_activations_are_made_with_its_modifiers_then_its_timed_modifiers() -> void:
+	var character: Character = autofree(Character.new())
+	var modifier := Modifier.new()
+	var timed := Modifier.new()
+	timed.lasts = 1.0
+	character.modifiers = [modifier]
+	character.give(timed)
+	assert_eq(character.activation_modifiers(), [modifier, timed] as Array[Modifier])
+	character.wear_off(1.0)
+	assert_eq(character.activation_modifiers(), [modifier] as Array[Modifier], "worn off")

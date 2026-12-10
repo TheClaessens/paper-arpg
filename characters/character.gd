@@ -76,6 +76,16 @@ func _notification(what: int) -> void:
 		wear_off(get_physics_process_delta_time())
 
 
+## The list every activation of its Skills is made with: its Modifiers, then its Timed Modifiers.
+## Worked out when asked, so a Timed Modifier wearing off is gone from the next activation.
+func activation_modifiers() -> Array[Modifier]:
+	var all: Array[Modifier] = []
+	all.append_array(modifiers)
+	for modifier in timed:
+		all.append(modifier)
+	return all
+
+
 ## Gives it `modifier` as a Timed Modifier for the modifier's `lasts` seconds. Given again while it
 ## lasts, its time starts over: held once, never stacked. A dead Character is given none.
 func give(modifier: Modifier) -> void:
