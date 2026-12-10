@@ -237,7 +237,7 @@ The one colour a Skill owns, such as yellow for the Attack: its Skill slot's fac
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and each Fork fanning into its Branches. Inside a Dungeon every control stays pressable, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and each Fork fanning into its Branches; a Fork that follows a Branch shows only while that Branch is chosen. Inside a Dungeon every control stays pressable, and a refused change says why.
 _Avoid_: Skill screen, Skill tree, Skill menu
 
 **Socket picker**:
