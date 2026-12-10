@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bk8euqoc1rma3"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="trigger_2"]
+script = ExtResource("3_trigger")
+when = 4
+burst = true
+
+[sub_resource type="Resource" id="gift_1"]
+script = ExtResource("1_modifier")
+title = "Placeholder: Movement Skills burst where they land"
+filter = Array[StringName]([&"Movement"])
+lasts = 6.0
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_2")])
+
+[sub_resource type="Resource" id="trigger_3"]
+script = ExtResource("3_trigger")
+give = SubResource("gift_1")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: after War cry, Movement Skills burst where they land for 6 s"
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])

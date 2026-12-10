@@ -29,9 +29,7 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 ## Where a leap aimed at `aim` lands, as an offset on the ground from its Character: the Landing
 ## spot of the aimed spot, brought within `reach`.
 func spot_for(aim: Vector3, reach: float) -> Vector3:
-	var from := character.global_position
-	var landing := LandingSpot.find(from, from + super.spot_for(aim, reach), get_world_3d())
-	return Vector3(landing.x - from.x, 0.0, landing.z - from.z)
+	return LandingSpot.offset(character.global_position, super.spot_for(aim, reach), get_world_3d())
 
 
 ## How wide its landing Burst is, to show it while aiming.

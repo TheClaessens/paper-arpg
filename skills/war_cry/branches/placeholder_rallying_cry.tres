@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://dwbtrq7qii7ch"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+[ext_resource type="Resource" uid="uid://hd0hnppqinmt" path="res://skills/war_cry/cry.tres" id="4_gift"]
+
+[sub_resource type="Resource" id="trigger_2"]
+script = ExtResource("3_trigger")
+when = 1
+give = ExtResource("4_gift")
+
+[sub_resource type="Resource" id="gift_1"]
+script = ExtResource("1_modifier")
+title = "Placeholder: a kill gives War cry's Modifier anew"
+lasts = 12.0
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_2")])
+
+[sub_resource type="Resource" id="trigger_3"]
+script = ExtResource("3_trigger")
+give = SubResource("gift_1")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: for 12 s after War cry, a kill gives the cry anew"
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])
