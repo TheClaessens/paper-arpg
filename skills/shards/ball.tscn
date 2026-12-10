@@ -13,7 +13,7 @@ shader = ExtResource("2_paper")
 shader_parameter/tex = ExtResource("3_trace")
 shader_parameter/pad_px = 64.0
 shader_parameter/cut_edge_px = 44.0
-shader_parameter/cut_edge_color = Color(0.043137256, 0.5882353, 0.5137255, 1)
+shader_parameter/cut_edge_color = Color(0.043137256, 0.5882353, 0.5019608, 1)
 shader_parameter/fill = Color(0.96, 0.93, 0.84, 1)
 
 [sub_resource type="PlaneMesh" id="shard_mesh"]

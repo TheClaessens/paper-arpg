@@ -67,7 +67,7 @@ A short, wide fan of five bone shards. At arm's length all five land on one Enem
 | Needs | Nothing new after Spark: data, and a ball scene from `kenney_particle-pack` (`trace_*` or `scratch_*`). |
 | Icon, colour | `icon_arrow`, teal |
 
-Five shards fan 15° apart (`Fireball.FAN_ANGLE`), 60° in all. Each ball keeps its own list of Hurtboxes hit, so several shards of one activation can land on the same Enemy: that is what makes it strong up close.
+Five shards fan 15° apart (`Throw.FAN_ANGLE`), 60° in all. Each ball keeps its own list of Hurtboxes hit, so several shards of one activation can land on the same Enemy: that is what makes it strong up close.
 
 Fork at Skill level 2:
 

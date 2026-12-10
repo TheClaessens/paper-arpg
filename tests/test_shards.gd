@@ -1,7 +1,7 @@
 extends GutTest
 ## Shards: a scene of Throw throwing five bone shards 15° apart. At arm's length all five land on
-## one Enemy, since each shard keeps its own list of what it hit; at its Range they spread over a
-## Pack. Ring of shards throws 24 all round, one every 15°, none doubled at the seam. One spear
+## one Enemy, since each shard keeps its own list of what it hit; a few steps away they spread over
+## a Pack. Ring of shards throws 24 all round, one every 15°, none doubled at the seam. One spear
 ## throws one long, hard shard that pierces the first Enemy and stops at the second.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 
@@ -68,7 +68,7 @@ func test_at_arms_length_all_five_shards_land_on_one_enemy() -> void:
 	assert_eq(zombie.health.current, 0.0, "5 x 10 Damage: the zombie's 50")
 
 
-func test_at_its_range_the_shards_spread_over_a_pack() -> void:
+func test_a_few_steps_away_the_shards_spread_over_a_pack() -> void:
 	var pack: Array[Hurtbox] = []
 	for degrees: float in [-30.0, -15.0, 0.0, 15.0, 30.0]:
 		var zombie := _zombie_at(3.3 * cos(deg_to_rad(degrees)), -3.3 * sin(deg_to_rad(degrees)))
