@@ -487,9 +487,9 @@ func _readings(skill: Skill) -> Array[String]:
 func _following() -> Array[String]:
 	var said: Array[String] = []
 	for pair: Array in [
-		["scorching swings", "fire blade", "wide swings"],
-		["lance of fire", "ends with a bang", "the ball pierces"],
-		["fire then steel", "blast and blade", "where a ball ends, Melee Skills swing all round for 3 s"],
+		["scorching swings", "smother", "wide swings"],
+		["lance of fire", "searing line", "the ball pierces"],
+		["fire then steel", "close throw", "where a ball ends, Melee Skills swing all round for 3 s"],
 	]:
 		for branch: String in [pair[0], pair[1]]:
 			said.append("Placeholder: %s: follows Placeholder: %s" % [branch, pair[2]])
@@ -568,7 +568,7 @@ func test_the_path_taken_is_full_size_and_lit_and_the_paths_not_taken_small_and_
 	fireball.choose(0, fireball.forks[0].branches[0]) # Wide swings
 	_open_page(0)
 	_show("Fireball")
-	var open := [_reading("Placeholder: scorching swings"), _reading("Placeholder: fire blade")]
+	var open := [_reading("Placeholder: scorching swings"), _reading("Placeholder: smother")]
 	for button: SkillPageButton in open:
 		assert_eq([button.look, button.size.x], [SkillPageButton.Look.UNTAKEN, SkillPageButton.BRANCH_SIZE], "%s: choosable, full size" % button.title)
 	for reading: String in _following().slice(2):
@@ -911,7 +911,7 @@ func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() 
 		"Placeholder: where a ball ends, Melee Skills swing all round for 3 s",
 	] + _following() + ["Placeholder: volley: closed", "Placeholder: meteor: closed"] as Array[String], "the Fork opened")
 	_reading("Placeholder: wide swings").pressed.emit()
-	assert_eq(_branches().slice(3, 5), ["Placeholder: scorching swings: closed", "Placeholder: fire blade: closed"] as Array[String], \
+	assert_eq(_branches().slice(3, 5), ["Placeholder: scorching swings: closed", "Placeholder: smother: closed"] as Array[String], \
 			"the Fork that follows Wide swings is offered, closed until Skill level 3")
 	(page.get_node("%Lower") as Button).pressed.emit()
 	assert_eq([fireball.skill_level, player.points], [1, 1], "the point is back")
@@ -966,7 +966,7 @@ func test_a_path_three_forks_deep_shows_its_forks_and_says_what_a_choice_let_go_
 		following[0],
 		following[1],
 		"Placeholder: lance of fire",
-		"Placeholder: ends with a bang",
+		"Placeholder: searing line",
 		following[4],
 		following[5],
 		"Placeholder: volley",
@@ -974,7 +974,7 @@ func test_a_path_three_forks_deep_shows_its_forks_and_says_what_a_choice_let_go_
 	] as Array[String], "the Fork that follows The ball pierces open, the other two not offered")
 	_reading("Placeholder: wide swings").pressed.emit()
 	assert_eq(_said("Report"), "Cleared Placeholder: lance of fire")
-	assert_eq(_branches().slice(3, 7), ["Placeholder: scorching swings", "Placeholder: fire blade"] + following.slice(2, 4) as Array[String], \
+	assert_eq(_branches().slice(3, 7), ["Placeholder: scorching swings", "Placeholder: smother"] + following.slice(2, 4) as Array[String], \
 			"the Fork that follows Wide swings open in its place")
 
 
