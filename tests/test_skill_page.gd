@@ -463,6 +463,11 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 	assert_eq(_reading("Placeholder: wide swings: closed").state, "Closed until Skill level 2")
 	_show("Teleport")
 	assert_eq(_branches(), _readings(player.get_node("Skills/Teleport") as Skill), "Teleport's whole tree")
+	assert_eq(_branches().slice(2, 4), [
+		"Placeholder: after Teleport, Melee Skills swing all round for 3 s",
+		"Placeholder: crater: follows Placeholder: arrival burst",
+	] as Array[String], "its first Fork open at 1, the next following a Branch")
+	assert_eq(_branches().back(), "Placeholder: trail: closed", "its Fork on the line closed until 3")
 
 
 ## How each Branch of `skill` reads out, Fork after Fork: a Fork that follows a Branch not chosen
@@ -527,8 +532,8 @@ func _pills() -> Array[String]:
 
 func test_each_skill_level_has_one_tick_on_a_path_even_when_the_first_fork_opens_at_1() -> void:
 	_open_page(0)
-	for skill in _nine():
-		_take_first_path(skill, true)
+	for skill in _skills_with_trees():
+		_at_highest(skill, true)
 		page.show_skill(skill)
 		var numbers: Array[int] = []
 		for label: Label in page.get_node("%Tree").find_children("*", "Label", false, false):
@@ -724,20 +729,26 @@ func test_a_caption_too_long_to_sit_beside_its_branch_is_read_out_on_the_line() 
 
 func test_focus_reaches_every_branch_and_comes_back_with_no_dead_ends() -> void:
 	_open_page(0)
-	for skill in _nine():
+	for skill in _skills_with_trees():
 		for taken: bool in [false, true]: # nothing taken, then a whole path
-			_take_first_path(skill, taken)
+			_at_highest(skill, taken)
 			page.show_skill(skill)
 			await get_tree().process_frame
-			var socket := _reading("Socket 1: empty")
-			var reached := _reachable(socket)
-			for reading in _branches():
-				assert_has(reached, _reading(reading), "%s: focus reaches %s" % [skill.title, reading])
-				assert_has(_reachable(_reading(reading)), socket, "%s: and comes back from %s" % [skill.title, reading])
+			_assert_focus(skill.title)
+	# Every path at every Skill level, at both sizes: in the overlap test's walk.
 
 
-## The player's nine Skills with trees, in the Skill drawer's order.
-func _nine() -> Array[Skill]:
+## Focus reaches every Branch on the page from Socket 1, and comes back from each.
+func _assert_focus(where: String) -> void:
+	var socket := _reading("Socket 1: empty")
+	var reached := _reachable(socket)
+	for reading in _branches():
+		assert_has(reached, _reading(reading), "%s: focus reaches %s" % [where, reading])
+		assert_has(_reachable(_reading(reading)), socket, "%s: and comes back from %s" % [where, reading])
+
+
+## The player's Skills that have a tree, in the Skill drawer's order.
+func _skills_with_trees() -> Array[Skill]:
 	var skills: Array[Skill] = []
 	for skill: Skill in player.get_node("Skills").get_children():
 		if not skill.forks.is_empty():
@@ -746,11 +757,11 @@ func _nine() -> Array[Skill]:
 
 
 ## Sets `skill` at its highest Skill level with nothing taken, or with the first Branch taken in
-## every Fork along the way when `taken`.
-func _take_first_path(skill: Skill, taken: bool) -> void:
+## every Fork along the way when `take_first_path`.
+func _at_highest(skill: Skill, take_first_path: bool) -> void:
 	skill.skill_level = skill.highest_skill_level()
 	skill.chosen.fill(null)
-	if taken:
+	if take_first_path:
 		for fork in skill.forks.size():
 			if skill.is_offered(fork):
 				skill.choose(fork, skill.forks[fork].branches[0])
@@ -769,8 +780,10 @@ func _reachable(from: Control) -> Array[Control]:
 	return reached
 
 
+## Every path through every tree at every Skill level, at 16:9 and on an iPhone: nothing overlaps,
+## focus reaches every Branch and comes back, every button is a touch target.
 func test_nothing_on_the_tree_overlaps_at_16_9_or_on_an_iphone() -> void:
-	var skills := _nine()
+	var skills := _skills_with_trees()
 	var apart := Skill.new() # three paths that never meet: Teleport's first Fork, run apart
 	apart.title = "Three apart"
 	apart.forks = [(player.get_node("Skills/Teleport") as Skill).forks[0]]
@@ -798,7 +811,10 @@ func test_nothing_on_the_tree_overlaps_at_16_9_or_on_an_iphone() -> void:
 					skill.skill_level = skill_level
 					page.show_skill(skill)
 					await get_tree().process_frame
-					_assert_tree_clear("%s, Skill level %d, %d taken%s" % [skill.title, skill_level, path.size(), ", iPhone" if iphone else ""])
+					var where := "%s, Skill level %d, %d taken%s" % [skill.title, skill_level, path.size(), ", iPhone" if iphone else ""]
+					_assert_tree_clear(where)
+					_assert_focus(where)
+					_assert_touch_targets(where)
 	await _back_to_test_size()
 
 
@@ -1094,12 +1110,13 @@ func test_every_button_that_can_be_chosen_is_at_least_the_touch_target_across() 
 	await get_tree().process_frame
 	_assert_touch_targets("Fireball, picker open")
 	page.back()
-	for skill in _nine():
+	for skill in _skills_with_trees():
 		for taken: bool in [false, true]:
-			_take_first_path(skill, taken)
+			_at_highest(skill, taken)
 			page.show_skill(skill)
 			await get_tree().process_frame
 			_assert_touch_targets(skill.title)
+	# Every path at every Skill level, at both sizes: in the overlap test's walk.
 
 
 ## Every button on the page at least the Theme's touch target across, but a Branch on a path not
