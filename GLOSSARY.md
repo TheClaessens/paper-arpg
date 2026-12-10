@@ -117,7 +117,7 @@ A Skill tag for a Skill whose activation lands its Hit itself, such as the Attac
 _Avoid_: Offensive, harmful, attack (the Attack is a Skill)
 
 **Landing spot**:
-Where a movement Skill puts its Character: the end of its line, its Range away along Facing, or the spot it is aimed at within its Range, as for Leap; Raise puts its Ally on the Landing spot of the spot it is aimed at, the same way. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
+Where a Skill puts a Character: a movement Skill its own Character, at the end of its line, its Range away along Facing, or at the spot it is aimed at within its Range, as for Leap; Raise its Ally, at the spot it is aimed at, the same way. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
@@ -305,7 +305,7 @@ One Hit landed at once on every hostile Hurtbox within a Burst radius of a point
 _Avoid_: Explosion, nova (as a word for a Burst; Nova is a Skill), area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands, or Raise puts its Ally down. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, a movement Skill starts or lands, or Raise puts its Ally down. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst, and nor does a landing Trigger of a Skill that bursts where it lands, such as Leap: a Skill bursts once at one place, so its landing Triggers only give. Raise doesn't burst by itself, so its landing Trigger's Burst, such as Slam down's, is the one where its Ally rises.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:

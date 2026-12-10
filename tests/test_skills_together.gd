@@ -109,13 +109,17 @@ func test_restless_shortens_leap_and_teleport_and_nothing_else() -> void:
 	assert_eq(_shortened(with_the_cry, _cooldowns()), ["Teleport", "Leap"] as Array[String])
 
 
-func test_an_allys_kill_is_raises_so_it_gives_nothing_novas_finisher_gives() -> void:
+func test_an_allys_kill_is_raises_so_raises_kill_trigger_fires_and_novas_finisher_does_not() -> void:
 	_choose(_skill("Nova"), 1)
+	_choose(_skill("Raise"), 1) # Bursting kills: Raise's own kill Trigger
 	var weak := _zombie(Vector3(2.0, 0.0, 0.0))
 	weak.health.current = 1.0
+	var bursts := [0]
+	child_entered_tree.connect(func(node: Node) -> void: bursts[0] += int(node is Burst))
 	_activate("Raise", Vector3(1.0, 0.0, 0.0))
 	await wait_seconds(Standee.SINK_TIME + 0.3) # it rises, then strikes
 	assert_true(weak.health.is_dead(), "the Ally killed it")
+	assert_eq(bursts[0] as int, 1, "Raise's kill Trigger burst where it died")
 	assert_true(player.timed.is_empty(), "Finisher's Trigger is Nova's: it fires only for Nova's own Hit")
 
 
@@ -126,10 +130,12 @@ func test_nothing_the_player_lands_hits_the_ally() -> void:
 	var at := ally.global_position
 	assert_eq(Hurtbox.around(player.get_world_3d(), at, 1.0, Faction.hostile_mask(player.faction)).size(), 0,
 			"no Hurtbox an Enemy-seeking Skill (Spark's chain, Shards, a Burst) could find")
+	_activate("Spark", Vector3.RIGHT)
+	_activate("Shards", Vector3.RIGHT)
 	_activate("Nova", Vector3.FORWARD)
 	_activate("Leap", Vector3(1.5, 0.0, 0.5))
-	await wait_seconds(0.4) # Leap's Burst lands as its Standee comes down
-	assert_eq(ally.global_position, at, "neither Nova's Burst nor Leap's pushed it")
+	await wait_seconds(0.6) # the balls fly through it; Leap's Burst lands as its Standee comes down
+	assert_eq(ally.health.current, ally.health.max_health, "nothing the player threw or burst hurt it")
 
 
 func test_the_ally_follows_the_player_across_a_leap_and_a_teleport() -> void:

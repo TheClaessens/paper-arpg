@@ -1,6 +1,6 @@
 # Six new Skills
 
-Status: built, awaiting the developer's review. All eight steps are built, as PRs 79 to 85 and 77, 78 and 83, and joined in one more PR, `claude/new-skills-all`, so the nine Skills can be played together; nothing is merged. Settled: the developer accepted the six Skills and every default below on 2026-12-10 (see "Who decided what"). Where what was built differs from what is written, the place says both.
+Status: built, awaiting the developer's review. All eight steps are built, as PRs 77 to 85, and joined in one more PR, `claude/new-skills-all`, so the nine Skills can be played together; nothing is merged. Settled: the developer accepted the six Skills and every default below on 2026-12-10 (see "Who decided what"). Where what was built differs from what is written, the place says both.
 
 Six Skills on top of Attack, Fireball and Teleport, two under each of three headings: warrior, mage, necromancer. Each is built as its own step, cheapest first. The code facts below were checked against `master` at `6b53097`.
 
@@ -179,7 +179,7 @@ Fork at Skill level 2:
 | Branch | Made of | Branch test |
 |---|---|---|
 | Slam down | own: landing Trigger, bursts where the Ally rises; 50% reduced Cooldown | Passes: the player re-raises it into each new Pack as an aimed blow, where the plain Ally is put down once and left. Re-raised every 4 s it cleared the Pack in 12.5 s against the plain Ally's 21. |
-| Bursting kills | own: kill Trigger, an Enemy the Ally kills bursts | Passes: the player puts the Ally in the middle of a Pack and herds Enemies to it, so one kill spills over the rest. It cleared the Pack in 15.5 s from one raise. |
+| Bursting kills | own: kill Trigger, an Enemy the Ally kills bursts | Passes: the player puts the Ally in the middle of a Pack and herds Enemies to it, so one kill spills over the rest. It cleared the Pack in 15.5 s from one raise. Both Branches' Bursts are drawn white, not Raise's green: they come from Triggers, and the glossary draws a Burst in a Skill colour only when the Skill bursts by itself. |
 
 Not built: **Brute** (100% more Damage and Ally cooldown, much more Knockback and Stagger). It cleared the Pack in 24 s, close to the plain Ally's way of wearing Enemies down, so it failed the Branch test against the other two.
 

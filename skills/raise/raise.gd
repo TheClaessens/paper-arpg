@@ -8,7 +8,6 @@ extends Skill
 ## Triggers fire where the Ally rises (see Trigger).
 
 const AllyScene := preload("res://characters/ally/ally.tscn")
-## Whether the Ally's Hit freezes the world: it doesn't, as a projectile's doesn't.
 
 ## The name of the seconds between two of its Ally's strikes (see GLOSSARY.md, Ally cooldown).
 const ALLY_COOLDOWN := &"Ally cooldown"
@@ -42,6 +41,4 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 ## Where an Ally raised at `aim` rises, as an offset on the ground from its Character: the Landing
 ## spot of the aimed spot, brought within `reach`, as for Leap.
 func spot_for(aim: Vector3, reach: float) -> Vector3:
-	var from := character.global_position
-	var landing := LandingSpot.find(from, from + super.spot_for(aim, reach), get_world_3d())
-	return Vector3(landing.x - from.x, 0.0, landing.z - from.z)
+	return LandingSpot.offset(character.global_position, super.spot_for(aim, reach), get_world_3d())
