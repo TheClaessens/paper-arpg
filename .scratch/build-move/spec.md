@@ -1,6 +1,6 @@
 # The Build moves out of the player
 
-Status: ready-for-agent
+Status: done
 
 Candidate 1 of the architecture review on 2026-12-10, first of two steps. The player's Build (see `GLOSSARY.md`) gets a home of its own: a `Build` node in the player's scene. This step only moves it. **Behaviour doesn't change, and nothing a player or the Console reads changes.** The second step (`.scratch/build-answers/`, not written yet) changes what each change answers with.
 
