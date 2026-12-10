@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://dwlp2vauvhepq"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="bursts_where_it_ends"]
+script = ExtResource("3_trigger")
+when = 2
+burst = true
+
+[sub_resource type="Resource" id="gift_1"]
+script = ExtResource("1_modifier")
+title = "Placeholder: Spells burst where their projectile ends"
+filter = Array[StringName]([&"Spell"])
+lasts = 3.0
+triggers = Array[ExtResource("3_trigger")]([SubResource("bursts_where_it_ends")])
+
+[sub_resource type="Resource" id="trigger_3"]
+script = ExtResource("3_trigger")
+when = 1
+give = SubResource("gift_1")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: after an Ally kill, Spells burst where their projectile ends for 3 s"
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])

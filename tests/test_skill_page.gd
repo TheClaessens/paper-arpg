@@ -451,7 +451,8 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 	player.points = 3
 	_open_page(0)
 	assert_eq([_said("SkillLevel"), _said("Points")], ["1", "3"], "the Skill level and the Points pill (Q51)")
-	assert_eq(_branches(), ["Placeholder: lance", "Placeholder: counts as a Spell"] as Array[String])
+	assert_eq(_branches(), _readings(player.get_node("Skills/Attack") as Skill), "the Attack's whole tree")
+	assert_eq(_branches().slice(0, 2), ["Placeholder: lance", "Placeholder: counts as a Spell"] as Array[String], "its first Fork open at 1")
 	_show("Fireball")
 	assert_eq(_branches(), [
 		"Placeholder: wide swings: closed",
@@ -461,16 +462,34 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 	assert_eq(_reading("Placeholder: wide swings: closed").look, SkillPageButton.Look.CLOSED, "a closed Fork's Branches are dashed")
 	assert_eq(_reading("Placeholder: wide swings: closed").state, "Closed until Skill level 2")
 	_show("Teleport")
-	assert_eq(_branches(), ["Placeholder: arrival burst", "Placeholder: departure burst", "Placeholder: after Teleport, Melee Skills swing all round for 3 s"] as Array[String])
+	assert_eq(_branches(), _readings(player.get_node("Skills/Teleport") as Skill), "Teleport's whole tree")
+	assert_eq(_branches().slice(2, 4), [
+		"Placeholder: after Teleport, Melee Skills swing all round for 3 s",
+		"Placeholder: crater: follows Placeholder: arrival burst",
+	] as Array[String], "its first Fork open at 1, the next following a Branch")
+	assert_eq(_branches().back(), "Placeholder: trail: closed", "its Fork on the line closed until 3")
+
+
+## How each Branch of `skill` reads out, Fork after Fork: a Fork that follows a Branch not chosen
+## says so, a closed Fork says it is closed.
+func _readings(skill: Skill) -> Array[String]:
+	var said: Array[String] = []
+	for fork in skill.forks.size():
+		for branch in skill.forks[fork].branches:
+			if not skill.is_offered(fork):
+				said.append("%s: follows %s" % [branch.title, skill.forks[fork].after.title])
+			else:
+				said.append(branch.title if skill.is_open(fork) else "%s: closed" % branch.title)
+	return said
 
 
 ## Fireball's Forks at Skill level 3, none of them offered, as they read out: each follows its Branch.
 func _following() -> Array[String]:
 	var said: Array[String] = []
 	for pair: Array in [
-		["scorching swings", "fire blade", "wide swings"],
-		["lance of fire", "ends with a bang", "the ball pierces"],
-		["fire then steel", "blast and blade", "where a ball ends, Melee Skills swing all round for 3 s"],
+		["scorching swings", "smother", "wide swings"],
+		["lance of fire", "searing line", "the ball pierces"],
+		["fire then steel", "close throw", "where a ball ends, Melee Skills swing all round for 3 s"],
 	]:
 		for branch: String in [pair[0], pair[1]]:
 			said.append("Placeholder: %s: follows Placeholder: %s" % [branch, pair[2]])
@@ -496,9 +515,9 @@ func test_the_next_skill_level_to_buy_shows_its_cost_on_the_path_or_on_every_pat
 	assert_eq(_pills(), [] as Array[String], "at its highest Skill level, none")
 
 
-## Where Fork `fork`'s mark stands in the page's content: the ticks after Skill level 1's, in Fork order.
+## Where Fork `fork`'s mark stands in the page's content: the Forks' ticks come last, in Fork order.
 func _tick(fork: int) -> Vector2:
-	var tick: Vector3 = page._ticks[fork + 1]
+	var tick: Vector3 = page._ticks[page._ticks.size() - page._skill.forks.size() + fork]
 	return Vector2(tick.x, tick.y)
 
 
@@ -511,8 +530,27 @@ func _pills() -> Array[String]:
 	return said
 
 
+func test_each_skill_level_has_one_tick_on_a_path_even_when_the_first_fork_opens_at_1() -> void:
+	_open_page(0)
+	for skill in _skills_with_trees():
+		_at_highest(skill, true)
+		page.show_skill(skill)
+		var numbers: Array[int] = []
+		for label: Label in page.get_node("%Tree").find_children("*", "Label", false, false):
+			if label.theme_type_variation == &"TickNumber" and not label.is_queued_for_deletion() and label.modulate == Color.WHITE:
+				numbers.append(label.text.to_int())
+		numbers.sort()
+		var expected: Array[int] = []
+		expected.assign(range(1, skill.highest_skill_level() + 1))
+		assert_eq(numbers, expected, "%s: one reached tick per Skill level along its path" % skill.title)
+
+
 func test_a_fork_on_the_line_fans_its_branches_down_one_column_around_its_mark() -> void:
-	_open_page(0) # the Attack: two Branches
+	var attack: Skill = player.get_node("Skills/Attack")
+	attack.forks = [attack.forks[0]] # its first Fork alone, on the line: two Branches
+	var teleport: Skill = player.get_node("Skills/Teleport")
+	teleport.forks = [teleport.forks[0]] # three
+	_open_page(0)
 	var lance := _reading("Placeholder: lance").get_rect().get_center()
 	var spell := _reading("Placeholder: counts as a Spell").get_rect().get_center()
 	assert_eq(lance.x, spell.x, "one Fork, one column")
@@ -530,7 +568,7 @@ func test_the_path_taken_is_full_size_and_lit_and_the_paths_not_taken_small_and_
 	fireball.choose(0, fireball.forks[0].branches[0]) # Wide swings
 	_open_page(0)
 	_show("Fireball")
-	var open := [_reading("Placeholder: scorching swings"), _reading("Placeholder: fire blade")]
+	var open := [_reading("Placeholder: scorching swings"), _reading("Placeholder: smother")]
 	for button: SkillPageButton in open:
 		assert_eq([button.look, button.size.x], [SkillPageButton.Look.UNTAKEN, SkillPageButton.BRANCH_SIZE], "%s: choosable, full size" % button.title)
 	for reading: String in _following().slice(2):
@@ -572,7 +610,6 @@ func test_with_no_branch_taken_every_path_reads_as_equally_possible() -> void:
 		var button := _reading(reading)
 		assert_eq([button.look, button.size.x], [SkillPageButton.Look.CLOSED, SkillPageButton.SMALL_BRANCH], reading)
 	var leap: Skill = player.get_node("Skills/Leap")
-	_apart(leap)
 	leap.skill_level = 2
 	_show("Leap")
 	var sizes := {}
@@ -591,18 +628,20 @@ func test_paths_that_stay_apart_meet_at_the_mark_on_the_line_and_paths_that_neve
 		var points: PackedVector2Array = stroke[0]
 		meeting += 1 if points[points.size() - 1] == join else 0
 	assert_eq(meeting, 3, "each path runs into the one point before its mark")
-	var leap: Skill = player.get_node("Skills/Leap")
-	_apart(leap)
-	_show("Leap")
-	assert_eq(page._ends.size(), 2, "Leap's two paths never meet: two ends")
+	for skill: String in ["Shards", "Leap", "Raise"]:
+		_show(skill)
+		assert_eq(page._ends.size(), 2, "%s's two paths never meet: two ends" % skill)
+	_show("Teleport")
+	assert_eq(page._ends.size(), 1, "Teleport's three paths meet at its last Fork")
 	var teleport: Skill = player.get_node("Skills/Teleport")
-	_apart(teleport)
+	_apart(teleport) # no Skill has three paths that never meet yet
 	_show("Teleport")
 	assert_eq(page._ends.size(), 3, "three paths, three ends")
 
 
-## Gives `skill` paths that never meet: after each Branch of its first Fork, a Fork of two
-## placeholder Branches at each of the next two Skill levels, with Fireball's Branch icons.
+## Gives `skill` paths that never meet, in place of its own tree: after each Branch of its first
+## Fork, a Fork of two placeholder Branches at each of the next two Skill levels, with Fireball's
+## Branch icons.
 func _apart(skill: Skill) -> void:
 	var icons: Array[Texture2D] = []
 	for fork in (player.get_node("Skills/Fireball") as Skill).forks:
@@ -689,21 +728,43 @@ func test_a_caption_too_long_to_sit_beside_its_branch_is_read_out_on_the_line() 
 
 
 func test_focus_reaches_every_branch_and_comes_back_with_no_dead_ends() -> void:
-	var fireball: Skill = player.get_node("Skills/Fireball")
-	fireball.skill_level = 3
-	fireball.choose(0, fireball.forks[0].branches[0])
 	_open_page(0)
-	var leap: Skill = player.get_node("Skills/Leap")
-	_apart(leap)
-	leap.skill_level = 2
-	for skill: String in ["Fireball", "Leap"]:
-		_show(skill)
-		await get_tree().process_frame
-		var socket := _reading("Socket 1: empty")
-		var reached := _reachable(socket)
-		for reading in _branches():
-			assert_has(reached, _reading(reading), "%s: focus reaches %s" % [skill, reading])
-			assert_has(_reachable(_reading(reading)), socket, "%s: and comes back from it" % skill)
+	for skill in _skills_with_trees():
+		for taken: bool in [false, true]: # nothing taken, then a whole path
+			_at_highest(skill, taken)
+			page.show_skill(skill)
+			await get_tree().process_frame
+			_assert_focus(skill.title)
+	# Every path at every Skill level, at both sizes: in the overlap test's walk.
+
+
+## Focus reaches every Branch on the page from Socket 1, and comes back from each.
+func _assert_focus(where: String) -> void:
+	var socket := _reading("Socket 1: empty")
+	var reached := _reachable(socket)
+	for reading in _branches():
+		assert_has(reached, _reading(reading), "%s: focus reaches %s" % [where, reading])
+		assert_has(_reachable(_reading(reading)), socket, "%s: and comes back from %s" % [where, reading])
+
+
+## The player's Skills that have a tree, in the Skill drawer's order.
+func _skills_with_trees() -> Array[Skill]:
+	var skills: Array[Skill] = []
+	for skill: Skill in player.get_node("Skills").get_children():
+		if not skill.forks.is_empty():
+			skills.append(skill)
+	return skills
+
+
+## Sets `skill` at its highest Skill level with nothing taken, or with the first Branch taken in
+## every Fork along the way when `take_first_path`.
+func _at_highest(skill: Skill, take_first_path: bool) -> void:
+	skill.skill_level = skill.highest_skill_level()
+	skill.chosen.fill(null)
+	if take_first_path:
+		for fork in skill.forks.size():
+			if skill.is_offered(fork):
+				skill.choose(fork, skill.forks[fork].branches[0])
 
 
 ## Every control focus can reach from `from` by moving up, down, left and right.
@@ -719,11 +780,17 @@ func _reachable(from: Control) -> Array[Control]:
 	return reached
 
 
+## Every path through every tree at every Skill level, at 16:9 and on an iPhone: nothing overlaps,
+## focus reaches every Branch and comes back, every button is a touch target.
 func test_nothing_on_the_tree_overlaps_at_16_9_or_on_an_iphone() -> void:
-	var leap: Skill = player.get_node("Skills/Leap")
-	_apart(leap)
-	var teleport: Skill = player.get_node("Skills/Teleport")
-	_apart(teleport)
+	var skills := _skills_with_trees()
+	var apart := Skill.new() # three paths that never meet: Teleport's first Fork, run apart
+	apart.title = "Three apart"
+	apart.forks = [(player.get_node("Skills/Teleport") as Skill).forks[0]]
+	apart.sockets = 2
+	_apart(apart)
+	add_child_autofree(apart)
+	skills.append(apart)
 	_open_page(0)
 	menu.show_device(InputDevice.Device.CONTROLLER)
 	await _at_game_size()
@@ -734,7 +801,7 @@ func test_nothing_on_the_tree_overlaps_at_16_9_or_on_an_iphone() -> void:
 			var content := page.get_node("%Content") as Control
 			content.position = Vector2(124.0, 24.0)
 			content.size = Vector2(1409.0 - 200.0 - 48.0, 648.0 - 34.0 - 48.0)
-		for skill: Skill in [player.get_node("Skills/Fireball"), leap, teleport]:
+		for skill in skills:
 			for skill_level in range(1, skill.highest_skill_level() + 1):
 				for path in _paths(skill):
 					skill.skill_level = skill.highest_skill_level()
@@ -744,29 +811,36 @@ func test_nothing_on_the_tree_overlaps_at_16_9_or_on_an_iphone() -> void:
 					skill.skill_level = skill_level
 					page.show_skill(skill)
 					await get_tree().process_frame
-					_assert_tree_clear("%s, Skill level %d, %d taken%s" % [skill.title, skill_level, path.size(), ", iPhone" if iphone else ""])
+					var where := "%s, Skill level %d, %d taken%s" % [skill.title, skill_level, path.size(), ", iPhone" if iphone else ""]
+					_assert_tree_clear(where)
+					_assert_focus(where)
+					_assert_touch_targets(where)
 	await _back_to_test_size()
 
 
-## Each path through `skill` to try, as the Forks and Branches taken, [fork, Branch] each: nothing
-## taken, then from each Branch of the first Fork, the first Branch of each Fork it offers in turn.
+## Every path through `skill`, as the Forks and Branches taken, [fork, Branch] each: nothing taken,
+## and every way of taking Branches Fork by Fork along the way.
 func _paths(skill: Skill) -> Array[Array]:
-	var paths: Array[Array] = [[]]
+	var paths: Array[Array] = []
 	var level := skill.skill_level
-	skill.skill_level = skill.highest_skill_level()
-	for branch in skill.forks[0].branches:
-		skill.chosen.fill(null)
-		skill.choose(0, branch)
-		var path: Array = [[0, branch]]
-		paths.append(path.duplicate())
-		for fork in range(1, skill.forks.size()):
-			if skill.is_offered(fork):
-				skill.choose(fork, skill.forks[fork].branches[0])
-				path.append([fork, skill.forks[fork].branches[0]])
-				paths.append(path.duplicate())
+	_walk(skill, [], paths)
 	skill.chosen.fill(null)
 	skill.skill_level = level
 	return paths
+
+
+## Adds `path` to `paths`, then each path one Branch longer, in the first Fork it offers left open.
+func _walk(skill: Skill, path: Array, paths: Array[Array]) -> void:
+	paths.append(path)
+	skill.skill_level = skill.highest_skill_level()
+	skill.chosen.fill(null)
+	for step: Array in path:
+		skill.choose(step[0] as int, step[1] as Branch)
+	for fork in skill.forks.size():
+		if skill.is_offered(fork) and skill.chosen[fork] == null:
+			for branch in skill.forks[fork].branches:
+				_walk(skill, path + [[fork, branch]], paths)
+			return
 
 
 ## Every piece of the tree on screen, inside the content, apart from each other, and clear of the
@@ -793,15 +867,15 @@ func test_a_tap_takes_a_branch_another_replaces_it_and_the_taken_one_empties_the
 	var attack: Skill = player.get_node("Skills/Attack")
 	_open_page(0)
 	await _tap(_reading("Placeholder: lance"))
-	assert_eq(attack.chosen, [attack.forks[0].branches[0]] as Array[Branch], "taken at once")
+	assert_eq(attack.chosen[0], attack.forks[0].branches[0], "taken at once")
 	assert_eq(_reading("Placeholder: lance").look, SkillPageButton.Look.TAKEN, "and shown as taken")
 	assert_eq(_focused(), _reading("Placeholder: lance"), "focus stays on it")
 	assert_false(_focused().has_focus(true), "hidden after a tap")
 	await _tap(_reading("Placeholder: counts as a Spell"))
-	assert_eq(attack.chosen, [attack.forks[0].branches[1]] as Array[Branch], "replaced")
+	assert_eq(attack.chosen[0], attack.forks[0].branches[1], "replaced")
 	assert_eq(_reading("Placeholder: lance").look, SkillPageButton.Look.UNTAKEN)
 	await _tap(_reading("Placeholder: counts as a Spell"))
-	assert_eq(attack.chosen, [null] as Array[Branch], "a tap on the taken one empties the Fork")
+	assert_null(attack.chosen[0], "a tap on the taken one empties the Fork")
 
 
 func test_a_chooses_the_focused_branch() -> void:
@@ -810,7 +884,7 @@ func test_a_chooses_the_focused_branch() -> void:
 	_reading("Placeholder: lance").grab_focus()
 	assert_eq(_caption(), ["Placeholder: lance", ""], "its caption reads it")
 	_press_pad(JOY_BUTTON_A)
-	assert_eq(attack.chosen, [attack.forks[0].branches[0]] as Array[Branch])
+	assert_eq(attack.chosen[0], attack.forks[0].branches[0])
 	assert_eq(_focused(), _reading("Placeholder: lance"))
 	assert_true(_focused().has_focus(true), "focus shows after a press")
 	assert_eq(_caption(), ["Placeholder: lance", "Taken"])
@@ -837,7 +911,7 @@ func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() 
 		"Placeholder: where a ball ends, Melee Skills swing all round for 3 s",
 	] + _following() + ["Placeholder: volley: closed", "Placeholder: meteor: closed"] as Array[String], "the Fork opened")
 	_reading("Placeholder: wide swings").pressed.emit()
-	assert_eq(_branches().slice(3, 5), ["Placeholder: scorching swings: closed", "Placeholder: fire blade: closed"] as Array[String], \
+	assert_eq(_branches().slice(3, 5), ["Placeholder: scorching swings: closed", "Placeholder: smother: closed"] as Array[String], \
 			"the Fork that follows Wide swings is offered, closed until Skill level 3")
 	(page.get_node("%Lower") as Button).pressed.emit()
 	assert_eq([fireball.skill_level, player.points], [1, 1], "the point is back")
@@ -868,7 +942,7 @@ func test_inside_a_dungeon_branches_and_skill_levels_dont_change() -> void:
 	player.can_customise = false
 	_open_page(0)
 	_reading("Placeholder: lance").pressed.emit()
-	assert_eq(attack.chosen, [null] as Array[Branch], "no Branch is taken")
+	assert_null(attack.chosen[0], "no Branch is taken")
 	_show("Fireball")
 	(page.get_node("%Lower") as Button).pressed.emit()
 	(page.get_node("%Raise") as Button).pressed.emit()
@@ -892,7 +966,7 @@ func test_a_path_three_forks_deep_shows_its_forks_and_says_what_a_choice_let_go_
 		following[0],
 		following[1],
 		"Placeholder: lance of fire",
-		"Placeholder: ends with a bang",
+		"Placeholder: searing line",
 		following[4],
 		following[5],
 		"Placeholder: volley",
@@ -900,7 +974,7 @@ func test_a_path_three_forks_deep_shows_its_forks_and_says_what_a_choice_let_go_
 	] as Array[String], "the Fork that follows The ball pierces open, the other two not offered")
 	_reading("Placeholder: wide swings").pressed.emit()
 	assert_eq(_said("Report"), "Cleared Placeholder: lance of fire")
-	assert_eq(_branches().slice(3, 7), ["Placeholder: scorching swings", "Placeholder: fire blade"] + following.slice(2, 4) as Array[String], \
+	assert_eq(_branches().slice(3, 7), ["Placeholder: scorching swings", "Placeholder: smother"] + following.slice(2, 4) as Array[String], \
 			"the Fork that follows Wide swings open in its place")
 
 
@@ -925,10 +999,13 @@ func test_socketing_or_unsocketing_clears_what_the_last_change_said() -> void:
 
 
 func test_a_refused_raise_says_why() -> void:
-	_open_page(0) # the Attack: its Fork opens at Skill level 1
-	player.points = 1
+	var attack: Skill = player.get_node("Skills/Attack")
+	player.points = 3
+	while player.raise_skill_level(attack): # to 3, where its last Fork opens
+		pass
+	_open_page(0)
 	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_eq(_said("Report"), "Attack is at its highest Skill level, 1")
+	assert_eq(_said("Report"), "Attack is at its highest Skill level, 3")
 	player.points = 0
 	_show("Fireball")
 	(page.get_node("%Raise") as Button).pressed.emit()
@@ -957,7 +1034,9 @@ func test_minus_and_plus_fade_only_for_their_own_reasons_and_stay_pressable() ->
 	player.points = 1
 	_show("Fireball")
 	assert_eq(raise.modulate, Color.WHITE, "+ with a point to spend")
-	_show("Attack") # Skill level 1 of 1
+	var attack: Skill = player.get_node("Skills/Attack")
+	attack.skill_level = attack.highest_skill_level()
+	_show("Attack") # Skill level 3 of 3
 	assert_eq(raise.modulate, SkillPage.DIM, "+ faded at its highest Skill level, even with a point")
 	player.can_customise = false
 	_show("Fireball")
@@ -1029,12 +1108,25 @@ func test_every_button_that_can_be_chosen_is_at_least_the_touch_target_across() 
 	_show("Fireball")
 	_reading("Socket 2: empty").pressed.emit()
 	await get_tree().process_frame
+	_assert_touch_targets("Fireball, picker open")
+	page.back()
+	for skill in _skills_with_trees():
+		for taken: bool in [false, true]:
+			_at_highest(skill, taken)
+			page.show_skill(skill)
+			await get_tree().process_frame
+			_assert_touch_targets(skill.title)
+	# Every path at every Skill level, at both sizes: in the overlap test's walk.
+
+
+## Every button on the page at least the Theme's touch target across, but a Branch on a path not
+## taken: it can't be chosen, and is pressed only to read why.
+func _assert_touch_targets(where: String) -> void:
+	var target := float(ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker"))
 	for button: Button in page.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree() and not button.is_queued_for_deletion() and button.name != "Scrim":
-			# A Branch on a path not taken can't be chosen: smaller, it is pressed only to read why.
-			var target := float(ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker"))
 			var least := SkillPageButton.SMALL_BRANCH if button is SkillPageButton and (button as SkillPageButton).state.begins_with("Follows") else target
-			assert_gte(minf(button.size.x, button.size.y), least, "%s is a touch target" % button.tooltip_text)
+			assert_gte(minf(button.size.x, button.size.y), least, "%s: %s is a touch target" % [where, button.tooltip_text])
 
 
 func test_the_picker_clears_the_disc_the_stepper_and_the_stat_line_on_screen() -> void:

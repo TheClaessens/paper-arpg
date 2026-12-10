@@ -85,9 +85,12 @@ func test_raising_stops_at_the_highest_fork() -> void:
 	for _step in 3: # to 4, where its highest Fork opens
 		_raise_fireball()
 	assert_false(player.raise_skill_level(fireball), "its highest Fork opens at 4")
-	assert_false(player.raise_skill_level(attack), "its Fork opens at 1")
-	assert_false(player.raise_skill_level(teleport), "its Fork opens at 1")
-	assert_eq([fireball.skill_level, attack.skill_level, teleport.skill_level], [4, 1, 1])
+	for skill: Skill in [attack, teleport]: # their last Fork, where paths meet, opens at 3
+		player.points += 2
+		assert_true(player.raise_skill_level(skill))
+		assert_true(player.raise_skill_level(skill))
+		assert_false(player.raise_skill_level(skill), "%s's last Fork opens at 3" % skill.title)
+	assert_eq([fireball.skill_level, attack.skill_level, teleport.skill_level], [4, 3, 3])
 	assert_eq(player.points, 5, "no point spent on a Skill level that opens nothing")
 	var skill := _skill_with_a_fork(3, SkillTag.SPELL)
 	assert_eq(skill.highest_skill_level(), 3, "the highest moves with the data")
@@ -144,12 +147,12 @@ func test_a_branchs_own_modifier_changes_only_its_skill() -> void:
 func test_choosing_another_branch_replaces_the_first() -> void:
 	player.choose_branch(attack, 0, lance)
 	player.choose_branch(attack, 0, counts_as_a_spell)
-	assert_eq(attack.chosen, [counts_as_a_spell] as Array[Branch])
+	assert_eq(attack.chosen[0], counts_as_a_spell)
 	assert_eq(_number(attack, Skill.RANGE), 1.6, "no lance")
 	assert_eq(_number(attack, Attack.SWEEP), 120.0)
 	assert_has(attack.snapshot(player.activation_modifiers()).tags, SkillTag.SPELL)
 	player.choose_branch(attack, 0, null)
-	assert_eq(attack.chosen, [null] as Array[Branch], "the Fork is empty again")
+	assert_null(attack.chosen[0], "the Fork is empty again")
 
 
 func test_a_branch_opens_a_supports_fit() -> void:

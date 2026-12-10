@@ -11,6 +11,18 @@
 [ext_resource type="Texture2D" path="res://standin_art/attack_lance.svg" id="icon_1"]
 [ext_resource type="Texture2D" path="res://standin_art/attack_counts_as_a_spell.svg" id="icon_2"]
 
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_spell_blade.tres" id="m_spell_blade"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_cooldown.svg" id="i_spell_blade"]
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_bursting_blade.tres" id="m_bursting_blade"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="i_bursting_blade"]
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_pin.tres" id="m_pin"]
+[ext_resource type="Texture2D" path="res://standin_art/nova_shove.svg" id="i_pin"]
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_scythe.tres" id="m_scythe"]
+[ext_resource type="Texture2D" path="res://standin_art/swing_all_round.svg" id="i_scythe"]
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_blood_rush.tres" id="m_blood_rush"]
+[ext_resource type="Texture2D" path="res://standin_art/after_kill.svg" id="i_blood_rush"]
+[ext_resource type="Resource" path="res://skills/attack/branches/placeholder_hop_and_strike.tres" id="m_hop_and_strike"]
+[ext_resource type="Texture2D" path="res://standin_art/leap_kick_off.svg" id="i_hop_and_strike"]
 [sub_resource type="ShaderMaterial" id="swing_material"]
 resource_local_to_scene = true
 render_priority = 0
@@ -35,6 +47,59 @@ modifier = ExtResource("8_spell")
 script = ExtResource("5_fork")
 branches = Array[ExtResource("6_branch")]([SubResource("lance"), SubResource("counts_as_a_spell")])
 
+[sub_resource type="Resource" id="spell_blade"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_spell_blade")
+title = "Placeholder: spell blade"
+modifier = ExtResource("m_spell_blade")
+
+[sub_resource type="Resource" id="bursting_blade"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_bursting_blade")
+title = "Placeholder: bursting blade"
+modifier = ExtResource("m_bursting_blade")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("5_fork")
+skill_level = 2
+after = SubResource("counts_as_a_spell")
+branches = Array[ExtResource("6_branch")]([SubResource("spell_blade"), SubResource("bursting_blade")])
+
+[sub_resource type="Resource" id="pin"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_pin")
+title = "Placeholder: pin"
+modifier = ExtResource("m_pin")
+
+[sub_resource type="Resource" id="scythe"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_scythe")
+title = "Placeholder: scythe"
+modifier = ExtResource("m_scythe")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("5_fork")
+skill_level = 2
+after = SubResource("lance")
+branches = Array[ExtResource("6_branch")]([SubResource("pin"), SubResource("scythe")])
+
+[sub_resource type="Resource" id="blood_rush"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_blood_rush")
+title = "Placeholder: blood rush"
+modifier = ExtResource("m_blood_rush")
+
+[sub_resource type="Resource" id="hop_and_strike"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_hop_and_strike")
+title = "Placeholder: hop and strike"
+synergy = ExtResource("m_hop_and_strike")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("5_fork")
+skill_level = 3
+branches = Array[ExtResource("6_branch")]([SubResource("blood_rush"), SubResource("hop_and_strike")])
+
 [node name="Attack" type="Node3D"]
 script = ExtResource("1_attack")
 aim_mode = ExtResource("3_steer")
@@ -42,7 +107,7 @@ tags = Array[StringName]([&"Attack", &"Melee", &"Damaging"])
 title = "Attack"
 cooldown = 0.4
 sockets = 2
-forks = Array[ExtResource("5_fork")]([SubResource("fork_1")])
+forks = Array[ExtResource("5_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4")])
 icon = ExtResource("4_icon")
 range = 1.6
 damage = 10.0

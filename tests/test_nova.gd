@@ -152,6 +152,14 @@ func test_finisher_a_nova_kill_brings_the_next_fireball_back_in_half_the_time() 
 		ball.free()
 
 
+func test_finishers_gift_is_less_so_it_never_adds_up_with_a_reduced_cooldown() -> void:
+	var gift := nova.forks[0].branches[1].modifier.triggers[0].give
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	var reduced := preload("res://skills/modifiers/spell_cooldown.tres") # Spells have 50% reduced cooldown
+	assert_almost_eq(fireball.number(Skill.COOLDOWN, [reduced, gift]), fireball.cooldown * 0.25, 0.001,
+			"50% reduced, then 50% less: a quarter, not 0")
+
+
 func test_finisher_gives_nothing_without_a_kill() -> void:
 	_choose(1)
 	_zombie_at(2.0)

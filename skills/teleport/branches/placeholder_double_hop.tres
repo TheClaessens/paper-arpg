@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Modifier" format=3]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 2
+amount = -50.0
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("2_number_change")
+number = &"Range"
+kind = 2
+amount = -30.0
+
+[sub_resource type="Resource" id="change_3"]
+script = ExtResource("2_number_change")
+number = &"Damage"
+kind = 2
+amount = -50.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: 50% less Cooldown, 30% less Range, 50% less Damage"
+number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1"), SubResource("change_2"), SubResource("change_3")])
