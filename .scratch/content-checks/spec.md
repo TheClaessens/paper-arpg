@@ -29,6 +29,7 @@ Words: "game code" is what CLAUDE.md lists under Where code lives (`autoloads/ c
 5. **An implied tag implies nothing further.** `TagPass.with_implied()` looks one level deep (`tag_pass.gd:59-67`), so a second level would be dropped without a word.
 6. **Every scene and resource file loads.** `tools/load_all.gd` loads `.gd`, `.tscn` and `.tres` files, leaving out dot folders, `res://addons` and `res://assets`.
 7. **A number's name means one thing on every Skill that has it.** Fireball's `Speed` becomes `Projectile speed` (open rule 1). Checked through rule 4: once renamed, a Modifier file on `Speed` names a number no Skill has.
+8. **Every Skill has what its script needs to activate.** A Skill that throws a projectile (`Throw`) has a ball scene. A War cry gives a Timed Modifier that lasts above 0 s. Each of the player's Skills (every Skill in `characters/player/player.tscn`, all of which the Skill drawer can slot) has a Skill colour in the Theme's `SkillColour` type, named after its scene file, and an Aim mode (checked by `tests/test_player.gd`). A Skill only an Enemy has needs neither.
 
 Three more rules about saved files are conventions a test can't check; they are in Docs this reopens, "Saved content".
 

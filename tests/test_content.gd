@@ -1,7 +1,7 @@
 extends GutTest
 ## Content: every Skill in every scene and every Modifier file is well made: it names only Skill
 ## tags and numbers that exist, has a Cooldown above 0 and no empty effect, has what its script needs
-## (a ball, a lasting cry, a Skill colour for the player's), and TagPass.IMPLIED_TAGS is sound (see
+## (rule 8), and TagPass.IMPLIED_TAGS is sound (see
 ## .scratch/content-checks/spec.md). The walk is the check's: the same function, LoadAll.find_files,
 ## with its own extensions, so a new folder is covered the day it exists. The
 ## problem functions are checked on hand-made broken Skills, Modifiers and a table, so they can't
@@ -72,12 +72,13 @@ func test_a_broken_skill_gives_a_problem_for_each_fault() -> void:
 	broken.free()
 	var ballless: Throw = autofree(Throw.new())
 	ballless.cooldown = 1.0
-	assert_eq(_skill_problems(ballless), ["has no ball to throw"] as Array[String])
+	_assert_says(_skill_problems(ballless), "throws a projectile but has no ball scene")
 	var silent: WarCry = autofree(WarCry.new())
 	silent.cooldown = 1.0
-	assert_eq(_skill_problems(silent), ["gives nothing"] as Array[String])
+	_assert_says(_skill_problems(silent), "gives no Timed Modifier")
 	silent.gives = Modifier.new()
-	assert_eq(_skill_problems(silent), ["gives a Timed Modifier that lasts 0.0 s, it needs above 0"] as Array[String])
+	silent.gives.lasts = -1.0
+	_assert_says(_skill_problems(silent), "gives a Timed Modifier that lasts -1.0 s, it needs above 0")
 	var fine := Skill.new()
 	fine.tags = [SkillTag.SPELL]
 	fine.cooldown = 1.0
@@ -197,17 +198,16 @@ func _assert_says(problems: Array[String], wording: String) -> void:
 	assert_true(said, "no problem says '%s' in %s" % [wording, problems])
 
 
-## Each problem with `skill` as its scene sets it (rules 1–3), one line each: also a ball Skill with
-## no ball, a War cry that gives nothing that lasts, and, for one of the player's Skills
-## (`of_player`), no Skill colour. Its Aim mode is test_player.gd's.
+## Each problem with `skill` as its scene sets it (rules 1–3, 8), one line each; `of_player`: it is one
+## of the player's Skills, so it needs a Skill colour. Its Aim mode is test_player.gd's.
 func _skill_problems(skill: Skill, of_player := false) -> Array[String]:
 	var problems: Array[String] = []
 	if skill is Throw and (skill as Throw).ball == null:
-		problems.append("has no ball to throw")
+		problems.append("throws a projectile but has no ball scene")
 	if skill is WarCry:
 		var gives := (skill as WarCry).gives
 		if gives == null:
-			problems.append("gives nothing")
+			problems.append("gives no Timed Modifier")
 		elif gives.lasts <= 0.0:
 			problems.append("gives a Timed Modifier that lasts %s s, it needs above 0" % gives.lasts)
 	var named := StringName(skill.scene_file_path.get_file().get_basename()) # as Skill.colour() reads it
