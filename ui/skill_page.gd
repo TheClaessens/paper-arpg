@@ -216,7 +216,8 @@ func _refresh() -> void:
 	_lines.queue_redraw()
 
 
-## Lays out the line from the disc: tick 1, the Sockets, then each Fork with its Branches.
+## Lays out the line from the disc: tick 1, the Sockets, then each Fork the chosen path offers with
+## its Branches: a Fork that follows a Branch shows only while that Branch is chosen.
 func _build_line() -> void:
 	_clear(_tree)
 	_strokes.clear()
@@ -234,10 +235,17 @@ func _build_line() -> void:
 		button.z_index = 1 if index == _socket else 0 # over the scrim, as the Socket being filled
 		_sockets.append(button)
 	var x := first + (_skill.sockets - 1) * SOCKET_PITCH + AFTER_SOCKETS
-	var forks := _skill.forks.size()
+	var shown: Array[int] = [] # the Forks the chosen path offers, at most one per Skill level
+	for fork in _skill.forks.size():
+		if _skill.is_offered(fork):
+			shown.append(fork)
+	var forks := shown.size()
 	if forks > 0: # far enough along for the picker to clear the first Fork's Branches and its cost pill
 		var picker_end := COLUMN_END + PICKER_CLEAR + _picker_width(_columns) + PICKER_CLEAR
-		var branches_clear := picker_end + SkillPageButton.BRANCH_SIZE / 2.0 - FORK_HALF
+		var clear := picker_end + SkillPageButton.BRANCH_SIZE / 2.0 # where the first Branches may stand
+		# The first Fork's Branches stand `half` along, and `half` shrinks as more Forks share the room.
+		var right := _content.size.x - END_INSET
+		var branches_clear := maxf(clear - FORK_HALF, (2.0 * forks * clear - right) / (2.0 * forks - 1.0))
 		# The cost pill gives way first: never so far along that the top Branch meets the Points pill.
 		var under_points := _points_pill.position.x - PICKER_CLEAR - SkillPageButton.BRANCH_SIZE / 2.0 - FORK_HALF
 		var wanted := maxf(branches_clear, minf(picker_end + COST_HALF, under_points))
@@ -245,7 +253,8 @@ func _build_line() -> void:
 	var half := minf(FORK_HALF, (_content.size.x - END_INSET - x) / (2.0 * maxi(forks, 1)))
 	_strokes.append([PackedVector2Array([DISC_AT, Vector2(x, LINE_Y)]), Stroke.LIT])
 	var ticked := 1 # the Skill level of the last tick
-	for fork in forks:
+	for at_fork in forks:
+		var fork := shown[at_fork]
 		var opens := _skill.forks[fork].skill_level
 		var open := _skill.is_open(fork)
 		if opens > ticked: # a Fork at a Skill level already ticked follows on without one (Q56)
@@ -254,13 +263,15 @@ func _build_line() -> void:
 				_add_cost(x, opens - _skill.skill_level)
 			ticked = opens
 		var join := x + 2.0 * half
-		var onward := fork + 1 < forks and _skill.is_open(fork + 1)
+		var onward := at_fork + 1 < forks and _skill.is_open(shown[at_fork + 1])
 		var spine := Stroke.LIT if onward else Stroke.OPEN if open else Stroke.CLOSED
 		_strokes.append([PackedVector2Array([Vector2(x, LINE_Y), Vector2(join, LINE_Y)]), spine])
 		var branches := _skill.forks[fork].branches
 		var rows: Array[float] = ROWS.duplicate()
-		if branches.size() < ROWS.size():
-			rows.remove_at(1) # two Branches take the outer rows
+		if branches.size() < ROWS.size(): # two Branches take the outer rows, or below the Points pill
+			var top := Rect2(Vector2(x + half, LINE_Y + ROWS[0]) - Vector2.ONE * SkillPageButton.BRANCH_SIZE / 2.0, \
+					Vector2.ONE * SkillPageButton.BRANCH_SIZE)
+			rows.remove_at(0 if top.intersects(_points_pill.get_rect().grow(PICKER_CLEAR)) else 1)
 		for index in branches.size():
 			var branch := branches[index]
 			var taken := open and _skill.chosen[fork] == branch
@@ -308,7 +319,7 @@ func _add_tick(x: float, skill_level: int, reached: bool) -> void:
 func _add_cost(x: float, points: int) -> void:
 	var pill: Control = CostScene.instantiate()
 	(pill.get_node(^"Margin/Points") as Label).text = "%d POINT%s" % [points, "" if points == 1 else "S"]
-	_tree.add_child(pill)
+	_tree.add_child(pill, true) # readable names, "Cost2" for a second pill
 	pill.position = Vector2(x - pill.get_combined_minimum_size().x / 2.0, LINE_Y + TICK.y / 2.0 + 8.0)
 
 
@@ -489,11 +500,14 @@ func _choose(support: Modifier) -> void:
 		_picker_state.visible = true
 
 
-## Takes `branch` in Fork `fork`, or empties the Fork when `branch` is the taken one, then says which
-## Supports stopped fitting and keeps focus on its button. A refused change changes nothing.
+## Takes `branch` in Fork `fork`, or empties the Fork when `branch` is the taken one, then says
+## which Branches it let go of and which Supports stopped fitting, and keeps focus on its button.
+## A refused change changes nothing.
 func _choose_branch(fork: int, branch: Branch) -> void:
+	var before: Array[Branch] = []
+	before.assign(_skill.chosen) # a copy
 	var out := player.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch)
-	_report.text = Player.took_out([], out)
+	_report.text = Player.took_out(Player.let_go(_skill, before, fork), out)
 	_refresh()
 	_branches[branch].grab_focus(_by_pointer)
 

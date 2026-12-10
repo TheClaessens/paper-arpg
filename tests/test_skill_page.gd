@@ -462,6 +462,8 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 		"Placeholder: wide swings: closed",
 		"Placeholder: the ball pierces: closed",
 		"Placeholder: where a ball ends, Melee Skills swing all round for 3 s: closed",
+		"Placeholder: volley: closed",
+		"Placeholder: meteor: closed",
 	] as Array[String])
 	assert_eq(_reading("Placeholder: wide swings: closed").look, SkillPageButton.Look.CLOSED, "a closed Fork's Branches are dashed")
 	assert_eq(_reading("Placeholder: wide swings: closed").state, "Closed until Skill level 2")
@@ -471,11 +473,11 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 
 func test_a_closed_fork_says_what_opening_it_costs() -> void:
 	_open_page(0)
-	_show("Fireball") # its Fork opens at Skill level 2
-	assert_eq(_pills(), ["1 POINT"] as Array[String])
+	_show("Fireball") # its Forks on the line open at Skill levels 2 and 4
+	assert_eq(_pills(), ["1 POINT", "3 POINTS"] as Array[String])
 	player.points = 1
 	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_eq(_pills(), [] as Array[String], "an open Fork costs nothing")
+	assert_eq(_pills(), ["2 POINTS"] as Array[String], "an open Fork costs nothing")
 
 
 ## The text of each cost pill on the line.
@@ -539,13 +541,15 @@ func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() 
 		"Placeholder: wide swings",
 		"Placeholder: the ball pierces",
 		"Placeholder: where a ball ends, Melee Skills swing all round for 3 s",
+		"Placeholder: volley: closed",
+		"Placeholder: meteor: closed",
 	] as Array[String], "the Fork opened")
 	_reading("Placeholder: wide swings").pressed.emit()
-	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_eq(fireball.skill_level, 2, "no higher: no Fork opens above it")
+	assert_eq(_branches().slice(3, 5), ["Placeholder: scorching swings: closed", "Placeholder: fire blade: closed"] as Array[String], \
+			"the Fork that follows Wide swings shows")
 	(page.get_node("%Lower") as Button).pressed.emit()
 	assert_eq([fireball.skill_level, player.points], [1, 1], "the point is back")
-	assert_eq(fireball.chosen, [null] as Array[Branch])
+	assert_null(fireball.chosen[0])
 	assert_eq(_said("Report"), "Cleared Placeholder: wide swings", "it says what lowering took out")
 	_show("Teleport")
 	assert_eq(_said("Report"), "", "said once, for that Skill")
