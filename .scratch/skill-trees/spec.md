@@ -1,6 +1,8 @@
 # Skill trees whose paths stay apart
 
-Status: ready-for-agent
+Status: built and awaiting the developer's review. The rules and Fireball's tree (PR 87), the Skill
+page drawing the whole tree (PR 90), and the trees of the other eight Skills (PRs 88 and 89, joined
+on `claude/skill-trees-all`). Every Branch is a placeholder.
 
 ## What the developer asked
 
@@ -58,30 +60,13 @@ branches = Array[ExtResource("5_branch")]([SubResource("scorching_swings"), SubR
 - Skill level 3: one Fork following each of those three Branches, two Branches each.
 - Skill level 4: one Fork on the line, two Branches.
 
-Fireball gets it now, with placeholder Branches (Modifier files
-`skills/fireball/branches/placeholder_*.tres`, icons reused from `standin_art/`):
+**Decided here: the Attack's and Teleport's first Fork opens at Skill level 1**, as it did before
+this step, so their trees are one Skill level lower than the shape asked for: Forks following a
+Branch at 2, the Fork on the line where paths meet at 3. Moving their first Fork to 2 would have
+taken a choice away from a new player.
 
-| Follows | Branch | What it is |
-|---|---|---|
-| Wide swings | Scorching swings | Synergy: Melee Skills burst on kill |
-| Wide swings | Fire blade | Synergy: Melee Skills count as Spells |
-| The ball pierces | Lance of fire | 100% more Range, 100% more Projectile speed |
-| The ball pierces | Ends with a bang | the ball bursts where it ends |
-| Swing after the ball | Fire then steel | where the ball ends, Melee Skills burst on kill for 3 s |
-| Swing after the ball | Blast and blade | the ball bursts where it ends |
-| (on the line, level 4) | Volley | +2 Projectile count, 50% less Damage |
-| (on the line, level 4) | Meteor | 100% more Damage and Burst radius, bursts where it ends, 50% more Cooldown, 40% less Projectile speed |
-
-"Fire then steel" was briefed as "Melee Skills have 50% more Damage for 3 s": that only raises
-another Skill's numbers, which the glossary's Branch test refuses, so it gives a burst on kill
-instead (decided here).
-
-## The Skill page (smallest change, decided here)
-
-The page draws the Forks a path offers: every Fork on the line, and a Fork that follows a Branch
-only while that Branch is chosen, in its place on the line. Choosing a Branch shows the Fork it
-leads to; giving it up hides that Fork again. What a change let go of is read out as "Cleared".
-The page's real look for trees comes in a follow-up brief.
+Gifts that shorten a Cooldown are "less", not "reduced": reduced stacks by adding, so with War
+cry's 50% reduced or Finisher's they reached the shortest Cooldown, 0.1 s (decided here).
 
 ## The Skill page: the whole tree (the follow-up, from the Paraframe frames)
 
@@ -115,29 +100,40 @@ level 3, Wide swings taken), `frame:mijwje3di6` (the middle path taken to the en
 for Fireball, `branch fireball 1 2` (The ball pierces), then `branch fireball 3 1` (Lance of fire).
 A Fork whose Branch isn't chosen is refused with which Branch it follows.
 
-## Out of scope
+## How the trees were workshopped
 
-- The Branch content of every Skill but Fireball's placeholders (later sessions).
-
-## Trees for the Attack, Teleport, Spark and Shards (content, branch `claude/skill-tree-content-a`)
-
-Built from the orchestrator's candidates, each workshopped with a scratch bot (`tools/simulate.gd`'s
-approach): the player walks at the nearest Enemy of a Pack in the sandbox and in Dungeon 3, presses
+**Attack, Teleport, Spark and Shards** (branch `claude/skill-tree-content-a`) were built from the
+orchestrator's candidates, each workshopped with a scratch bot (`tools/simulate.gd`'s approach): the player walks at the nearest Enemy of a Pack in the sandbox and in Dungeon 3, presses
 the Skill whenever it is ready, and the bot reports how long the Pack took. "Solo" is without the
 Attack; the Attack and Teleport runs use the Attack. The bot walks in straight lines, so a run
 stuck behind a wall corner in the Dungeon says nothing about the Branch; those are left out.
 `tests/test_attack_teleport_spark_shards_trees.gd` walks every path and checks each Branch against the same path
 without it.
 
-**Decided here: the Attack's and Teleport's first Fork opens at Skill level 1**, as it did before
-this step, so their trees are one Skill level lower than the shape asked for: Forks following a
-Branch at 2, the Fork on the line where paths meet at 3. Moving their first Fork to 2 would have
-taken a choice away from a new player.
+**War cry, Nova, Leap and Raise** (branch `claude/skill-tree-content-b`) were built from the
+orchestrator's candidates. Shape: the Skill level 2
+Fork each had; at 3, one Fork after each level 2 Branch; at 4, one Fork on the line (War cry, Nova,
+whose paths meet) or one after each level 2 Branch again (Leap, Raise, whose paths never meet).
+Raise's two Branches are now titled and filed `Placeholder:` like the others'.
 
-Gifts that shorten a Cooldown are "less", not "reduced": reduced stacks by adding, so with War
-cry's 50% reduced or Finisher's they reached the shortest Cooldown, 0.1 s (decided here).
+**How it was simulated.** A scratch bot (not committed) plays the sandbox with its Pack grown to
+18 zombies (13 placed at random around it, seeded). It walks at the nearest living Enemy and
+presses each Skill on its bar the moment it is ready, aimed at that Enemy; the Attack only within
+2 units. It reads out kills at 10 s and 20 s after first contact, when 12 are dead, and when the
+Pack is cleared. Two zombies sometimes get stuck where a Skill alone never reaches them, so for
+Skills played alone the 10 s / 20 s kills are the measure. The bot can't judge what a Branch is
+for (holding Enemies off, getting away), so a Branch it scores worse can still pass.
 
-### Attack
+Baselines: the Attack alone clears the 18 in 20.1 s; with War cry 14.5 s.
+
+## Attack
+
+As built (content-a):
+
+```text
+L1 Lance ─────────────┬ L2 Pin | Scythe ──────────────┐
+L1 Counts as a Spell ─┴ L2 Spell blade | Bursting blade ┴ L3 Blood rush | Hop and strike
+```
 
 | Skill level, follows | Branch | Made of | Branch test, and what the bot showed | Kept / replaced |
 |---|---|---|---|---|
@@ -152,7 +148,45 @@ cry's 50% reduced or Finisher's they reached the shortest Cooldown, 0.1 s (decid
 
 Unbuilt alternatives: **Riposte** (a kill Trigger gives "Movement Skills have 50% less Cooldown" for 2 s: kill, then hop to the next); **Cleaver** (adds Pierce-like through-hits: needs a new rule); **Execution** (more Damage below a Health share: needs a new number).
 
-### Teleport
+## Fireball
+
+As built (PR 87, not workshopped: its Branches prove the rules):
+
+```text
+L2 Wide swings ───────────┬ L3 Scorching swings | Fire blade ─┐
+L2 The ball pierces ──────┼ L3 Lance of fire | Ends with a bang ┼ L4 Volley | Meteor
+L2 Swing after the ball ──┴ L3 Fire then steel | Blast and blade ┘
+```
+
+Placeholder Branches (Modifier files
+`skills/fireball/branches/placeholder_*.tres`, icons reused from `standin_art/`):
+
+| Follows | Branch | What it is |
+|---|---|---|
+| Wide swings | Scorching swings | Synergy: Melee Skills burst on kill |
+| Wide swings | Fire blade | Synergy: Melee Skills count as Spells |
+| The ball pierces | Lance of fire | 100% more Range, 100% more Projectile speed |
+| The ball pierces | Ends with a bang | the ball bursts where it ends |
+| Swing after the ball | Fire then steel | where the ball ends, Melee Skills burst on kill for 3 s |
+| Swing after the ball | Blast and blade | the ball bursts where it ends |
+| (on the line, level 4) | Volley | +2 Projectile count, 50% less Damage |
+| (on the line, level 4) | Meteor | 100% more Damage and Burst radius, bursts where it ends, 50% more Cooldown, 40% less Projectile speed |
+
+"Fire then steel" was briefed as "Melee Skills have 50% more Damage for 3 s": that only raises
+another Skill's numbers, which the glossary's Branch test refuses, so it gives a burst on kill
+instead (decided here).
+
+Unbuilt alternatives: none were drawn up; Fireball's Branches are the rules' first placeholders.
+
+## Teleport
+
+As built (content-a):
+
+```text
+L1 Arrival burst ─────┬ L2 Crater | Stunning arrival ┐
+L1 Departure burst ───┼ L2 Parting shot | Smoke ─────┼ L3 Double hop | Trail
+L1 Swing all round ───┴ L2 Long whirl | Blink strike ┘
+```
 
 | Skill level, follows | Branch | Made of | Branch test, and what the bot showed | Kept / replaced |
 |---|---|---|---|---|
@@ -170,7 +204,14 @@ Unbuilt alternatives: **Run and gun** (fails, see above); **Long hop** (100% mor
 
 Known edges, across Skills, left as they are: Long whirl on a 1 s Cooldown keeps the whirl on all the time, which leaves War cry's swing-all-round Branch little to add. Trail on the departure-burst path adds only +15 Damage (one Burst lands per Trigger) and doubles Leap's Cooldown through its Synergy: on that path, Double hop is the pick. War cry's Restless (75% less) with Double hop brings Teleport to the 0.1 s floor for 6 s, as Restless alone nearly does (0.125 s).
 
-### Spark (solo)
+## Spark
+
+As built (content-a, solo):
+
+```text
+L2 Three bolts ───┬ L3 Piercing bolts | Crackle ─┐
+L2 Long chain ────┴ L3 Chain's end | Overcharge ─┴ L4 Rapid | Fork lightning
+```
 
 | Skill level, follows | Branch | Made of | Branch test, and what the bot showed | Kept / replaced |
 |---|---|---|---|---|
@@ -184,7 +225,16 @@ Known edges, across Skills, left as they are: Long whirl on a 1 s Cooldown keeps
 
 Unbuilt alternatives: **Storm** (see above); **Static** (the bolt staggers, more Stagger and no Damage: a crowd-control Spark); **Arc** (Chain jumps farther: needs a new number).
 
-### Shards (solo)
+Spark across Skills: Long chain → Overcharge → Rapid is 0.36 s; with the Attack's Spell blade and Nova's Finisher both on it reaches the 0.1 s floor for a moment. Left as it is: three Skills' gifts at once.
+
+## Shards
+
+As built (content-a, solo):
+
+```text
+L2 Ring of shards ── L3 Bone wall | Grinder ──── L4 Chaining ring | Bone burst
+L2 One spear ─────── L3 Twin spears | Spear burst ─ L4 Javelin | Impaler   (never meet)
+```
 
 Its paths never meet: both later Forks follow a Skill level 2 Branch.
 
@@ -202,33 +252,14 @@ Its paths never meet: both later Forks follow a Skill level 2 Branch.
 
 Unbuilt alternatives: **Marrow** (see above); **Bone cage** (the ring stays a moment: needs a new rule); **Shatter** (the spear splits on its first Hit: needs a new rule).
 
-Spark across Skills: Long chain → Overcharge → Rapid is 0.36 s; with the Attack's Spell blade and Nova's Finisher both on it reaches the 0.1 s floor for a moment. Left as it is: three Skills' gifts at once.
+## War cry
 
-### Most fun paths (from the bot and the tests; not played by hand)
+As built (content-b):
 
-- Attack: Counts as a Spell → Bursting blade → Hop and strike.
-- Teleport: Swing all round → Long whirl → Trail.
-- Spark: Three bolts → Crackle → Fork lightning.
-- Shards: Ring of shards → Grinder → Bone burst.
-
-## Trees of War cry, Nova, Leap and Raise (workshop)
-
-Built on `claude/skill-tree-content-b`, from the orchestrator's candidates. Shape: the Skill level 2
-Fork each had; at 3, one Fork after each level 2 Branch; at 4, one Fork on the line (War cry, Nova,
-whose paths meet) or one after each level 2 Branch again (Leap, Raise, whose paths never meet).
-Raise's two Branches are now titled and filed `Placeholder:` like the others'.
-
-**How it was simulated.** A scratch bot (not committed) plays the sandbox with its Pack grown to
-18 zombies (13 placed at random around it, seeded). It walks at the nearest living Enemy and
-presses each Skill on its bar the moment it is ready, aimed at that Enemy; the Attack only within
-2 units. It reads out kills at 10 s and 20 s after first contact, when 12 are dead, and when the
-Pack is cleared. Two zombies sometimes get stuck where a Skill alone never reaches them, so for
-Skills played alone the 10 s / 20 s kills are the measure. The bot can't judge what a Branch is
-for (holding Enemies off, getting away), so a Branch it scores worse can still pass.
-
-Baselines: the Attack alone clears the 18 in 20.1 s; with War cry 14.5 s.
-
-### War cry
+```text
+L2 Swing all round ─ L3 Bloodbath | Wide circle  ┐
+L2 Restless ──────── L3 Hit and run | Slipstream ┴ L4 Spell cry | Rallying cry
+```
 
 | Follows | Branch | Made of | Branch test, and what the simulation showed | Kept / replaced |
 |---|---|---|---|---|
@@ -243,7 +274,14 @@ Unbuilt alternatives: **Battle stance** (the cry roots you and doubles the cry's
 Modifier that stops walking). **Echo** (the cry repeats after 3 s; needs a delayed Trigger).
 **Taunt** (Enemies within reach walk to you; needs a Modifier that steers Aggro).
 
-### Nova
+## Nova
+
+As built (content-b):
+
+```text
+L2 Shove ──── L3 Wall of force | Stun ─────────┐
+L2 Finisher ─ L3 Execution | Rolling thunder ─┴ L4 Quick pulse | Aftershock
+```
 
 | Follows | Branch | Made of | Branch test, and what the simulation showed | Kept / replaced |
 |---|---|---|---|---|
@@ -259,7 +297,14 @@ honours). **Delayed nova** (bursts again 1 s later; needs a delayed Trigger). **
 (Movement Skills burst at departure as Nova; a Synergy, but it gives Teleport Nova's numbers, which
 isn't how Synergies work).
 
-### Leap (paths never meet)
+## Leap
+
+As built (content-b):
+
+```text
+L2 Kick off ── L3 Twin quake | Rebound ────── L4 Stunning landing | Leap and cleave
+L2 Long leap ─ L3 Meteor landing | Skirmisher ─ L4 Far strike | Light feet   (never meet)
+```
 
 | Follows | Branch | Made of | Branch test, and what the simulation showed | Kept / replaced |
 |---|---|---|---|---|
@@ -276,7 +321,14 @@ Unbuilt alternatives: **Bounce** (Leap again within 1 s for free; needs a Trigge
 Cooldown). **Ground slam trail** (bursts along the arc; needs a Trigger in flight). **Carry**
 (takes the nearest Enemy with you; needs moving another Character).
 
-### Raise (paths never meet)
+## Raise
+
+As built (content-b):
+
+```text
+L2 Slam down ────── L3 Crater | Relentless ─ L4 Shock rise | Killing ground
+L2 Bursting kills ─ L3 Big bursts | Frenzy ── L4 Soul link | Bone guard   (never meet)
+```
 
 | Follows | Branch | Made of | Branch test, and what the simulation showed | Kept / replaced |
 |---|---|---|---|---|
@@ -294,3 +346,10 @@ Crater and Big bursts are the same Modifier, on paths that never meet: on Slam d
 Unbuilt alternatives, needing new machinery: **Horde** (two Allies at a time). **Bodyguard** (the
 Ally stays beside you and strikes only what comes close). **Corpse burst** (the Ally bursts when it
 sinks: a Trigger at its sinking).
+
+## Most fun paths
+
+- Attack: Counts as a Spell → Bursting blade → Hop and strike.
+- Teleport: Swing all round → Long whirl → Trail.
+- Spark: Three bolts → Crackle → Fork lightning.
+- Shards: Ring of shards → Grinder → Bone burst.
