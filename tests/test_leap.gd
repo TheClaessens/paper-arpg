@@ -114,6 +114,15 @@ func test_leaping_again_mid_fall_lands_the_first_burst_where_it_landed() -> void
 	assert_almost_eq(_flat(rings[0].global_position), Vector2(4.0, 0.0), Vector2.ONE * 0.06)
 
 
+func test_leaping_again_mid_fall_keeps_the_card_on_the_new_arc() -> void:
+	_leap(Vector3(4.0, 0.0, 0.0))
+	var first: Node = find_children("*", "LeapAnimation", false, false)[0]
+	leap.cooldown_left = 0.0
+	_leap(Vector3(0.0, 0.0, 4.0))
+	await first.tree_exited
+	assert_gt(player.standee.card_offset.y, 0.5, "still in the air once the first has gone")
+
+
 func test_it_goes_no_farther_than_its_range() -> void:
 	_leap(Vector3(10.0, 0.0, 0.0))
 	assert_almost_eq(_flat(player.global_position), Vector2(6.0, 0.0), Vector2.ONE * 0.06)

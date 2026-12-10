@@ -4,7 +4,8 @@ extends Node3D
 ## Standee's card arcs there from where it left, high over the ground with its Blob shadow
 ## underneath, and comes down onto the spot. At coming down the card squashes and came_down is
 ## emitted, and Leap lands its Burst there. Then it frees itself. Leap finishes the one before when
-## it plays a new one, so no coming down is lost.
+## it plays a new one, so no coming down is lost. Taken out of the tree mid-fall, it puts the card
+## down.
 
 ## The card is down: Leap bursts now.
 signal came_down
@@ -42,12 +43,13 @@ func finish() -> void:
 	if is_instance_valid(_standee):
 		_standee.card_offset = Vector3.ZERO
 		_standee.squash(land_squash)
+	_standee = null # done with it: a leap played after this one sets the card by the time this one leaves
 	came_down.emit()
 	queue_free()
 
 
 # Taken out of the tree mid-fall, as a Level change does (see Game.change_level()), it never
-# finishes: the card would stay where the arc had it.
+# finishes: the card would stay where the arc had it. Once finished, it has no Standee.
 func _exit_tree() -> void:
 	if is_instance_valid(_standee):
 		_standee.card_offset = Vector3.ZERO
