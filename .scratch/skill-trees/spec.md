@@ -51,7 +51,7 @@ A scene writes a Fork that follows a Branch by pointing `after` at that Branch's
 script = ExtResource("4_fork")
 skill_level = 3
 after = SubResource("wide_swings")
-branches = Array[ExtResource("5_branch")]([SubResource("scorching_swings"), SubResource("fire_blade")])
+branches = Array[ExtResource("5_branch")]([SubResource("scorching_swings"), SubResource("smother")])
 ```
 
 ## The tree shape every Skill gets
@@ -171,17 +171,28 @@ so the 30 s count is the measure there.
 | 3, Wide swings | Scorching swings | Synergy: Melee Skills burst on kill | Passes: the wide swing's kills spill into the Pack. With the Attack, 11 kills became 13 | kept |
 | 3, Wide swings | Smother | +1 s Stagger, 50% less Damage | Passes: the ball stops being a killer and holds a Pack still for the blade, support taken further. With the Attack about level (11), alone almost nothing, as meant | **replaced** "Fire blade" (Synergy: Melee Skills count as Spells). It changes only which other Skills' gifts reach the Attack; in play nothing changed (11 kills, the same as Wide swings alone) |
 | 3, The ball pierces | Lance of fire | 100% more Range and Projectile speed | Passes: a line down a whole corridor from out of reach. The bot's Pack surrounds it, so no change (11) | kept |
-| 3, The ball pierces | Searing line | a kill bursts | Passes: every Enemy the line kills spills sideways, so the line grows wide where it kills. Bursts went from 0 to 2 a second alone | **replaced** "Ends with a bang" (bursts where the ball ends): Blast and blade and Meteor burst there too, three Branches doing one thing, and on a piercing ball the end is past the Pack |
+| 3, The ball pierces | Searing line | its kills burst | Passes: every Enemy the line kills spills sideways, so the line grows wide where it kills. Bursts went from 0 to 2 a second alone | **replaced** "Ends with a bang" (bursts where the ball ends): Blast and blade and Meteor burst there too, three Branches doing one thing, and on a piercing ball the end is past the Pack |
 | 3, Swing after the ball | Fire then steel | where the ball ends, Melee Skills burst on kill for 3 s | Passes: throw, walk in, and the swings spill. With the Attack 11 became 12 | kept |
 | 3, Swing after the ball | Close throw | 60% less Range, 50% less Cooldown | Passes: the ball lands at your feet every 2 s, so the swing-all-round it gives stays up while you fight: the throw becomes part of the fight. With Meteor, 15 kills at 30 s alone, the best Fireball path | **replaced** "Blast and blade" (bursts where the ball ends): the same Modifier as Ends with a bang, and Meteor's burst made it a third copy |
-| 4, line | Volley | +2 Projectile count, 25% less Damage | Passes: three balls fan out, three lanes held (Smother), three lines (The ball pierces) or three swing gifts around you. Alone at 30 s: 2 on Smother, 10 on Searing line, 8 on Close throw | kept, adjusted: at 50% less Damage, Volley killed 0 to 1 alone at 10 s on every path while Meteor killed 7 to 11, so it was never the pick; at 25% less, the three balls carry 2.25 times one ball's Damage, against Meteor's 2 times every 1.5 times as long |
+| 4, line | Volley | +2 Projectile count, 25% less Damage | Passes: three balls fan out, three lanes held (Smother), three lines (The ball pierces), or three landing spots, so the swing-all-round gift comes from wherever a ball ends (it is held once, not three times). Alone at 30 s: 2 on Smother, 10 on Searing line, 8 on Close throw | kept, adjusted: at 50% less Damage, Volley killed 0 to 1 alone at 10 s on every path while Meteor killed 7 to 11, so it was never the pick; at 25% less, the three balls carry 2.25 times one ball's Damage, against Meteor's 2 times every 1.5 times as long |
 | 4, line | Meteor | 100% more Damage and Burst radius, bursts where it ends, 50% more Cooldown, 40% less Projectile speed | Passes: a slow, rare blast; now the one Branch on the tree that bursts where the ball ends. Alone at 30 s: 11 on Smother, 12 on Searing line, 15 on Close throw | kept |
 
 Volley and Meteor across the three paths. On Wide swings, Volley holds three lanes with Smother,
 and Meteor turns a support ball back into a blast. On The ball pierces, it is three lines or one
-line ending in a blast. On Swing after the ball, it is a ring of gifts or a blast at your feet.
+line ending in a blast. On Swing after the ball, it is three spots the gift can come from or a blast at your feet.
 Meteor kills more in every path the bot played; Volley's use is reach across a wide Pack, which
-the bot, standing in a ring of Enemies, doesn't measure.
+the bot, standing in a ring of Enemies, doesn't measure. So "worth choosing on all three paths" is
+met on paper (2.25 times a ball's Damage a throw, against Meteor's 2 times every 1.5 Cooldowns,
+about 1.33) and not shown in play; on Swing after the ball → Close throw, Meteor is plainly the
+pick (15 against 8 kills at 30 s alone). Left for the developer to play.
+
+Smother passes on argument only: the bot showed no change (11 with the Attack), as it showed for
+Fire blade; the difference is that Smother changes what the ball does to a Pack, which the bot's
+kill count can't see, and Fire blade changed nothing about the ball.
+
+Three Branches burst on kill: Scorching swings (the Melee swings, always), Fire then steel (the
+Melee swings, for 3 s where a ball ends) and Searing line (the ball's own kills). They sit on three
+different paths and never meet.
 
 Rejected: Fire blade, Ends with a bang and Blast and blade (above); Volley at 50% less Damage.
 
@@ -328,7 +339,7 @@ L2 Long leap ─ L3 Meteor landing | Skirmisher ─ L4 Far strike | Light feet  
 | Long leap | Meteor landing | 200% more Burst radius, 100% more Cooldown | Passes: a rare, wide blow from afar. 12 kills at 20.4 s alone, against long leap's 35.8 s. | Kept |
 | Long leap | Skirmisher | 50% less Cooldown, 50% less Damage | Passes: Leap becomes getting around, every 2.5 s. Fewest kills (3 at 20 s), as meant. | Kept |
 | Long leap (4) | Far strike | 100% more Damage, 50% more Cooldown | Passes: a heavier blow. On Meteor: 14 at 20 s. | Adjusted: briefed with less Burst radius, which on Skirmisher left 0.5, and Leap's Landing spot backs off Enemies, so it hit nothing (0 kills). |
-| Long leap (4) | Light feet | landing gives "Attack Skills have 50% less Cooldown and 50% less Damage" for 2 s | Passes with the Attack: land, then a flurry. 85 swings in 18.9 s (at 75% less, to Melee Skills). Changed after the join: Leap is a Melee Skill too, so "Melee Skills" quickened Leap's next jump (0.62 s, a loop). The Attack tag reaches the Attack and not Leap, and 75% less put the Attack alone at 0.1 s, so it is 50% (0.2 s). | Replaced "Movement Skills 75% less Cooldown" from the landing: Leap's own Cooldown is set already, so it only helped Teleport. |
+| Long leap (4) | Light feet | landing gives "the Attack has 50% less Cooldown and 50% less Damage" for 2 s (filter: the Attack tag) | Passes with the Attack: land, then a flurry. 85 swings in 18.9 s (at 75% less, to Melee Skills). Changed after the join: Leap is a Melee Skill too, so "Melee Skills" quickened Leap's next jump (0.62 s, a loop). The Attack tag reaches the Attack and not Leap, and 75% less put the Attack alone at 0.1 s, so it is 50% (0.2 s). | Replaced "Movement Skills 75% less Cooldown" from the landing: Leap's own Cooldown is set already, so it only helped Teleport. |
 
 Unbuilt alternatives: **Bounce** (Leap again within 1 s for free; needs a Trigger that resets a
 Cooldown). **Ground slam trail** (bursts along the arc; needs a Trigger in flight). **Carry**
@@ -394,7 +405,7 @@ bot's kills much. What it found, for the developer to judge:
 - **Spell blade gives Range, not Cooldown**: "a kill gives Spells, this Attack among them, 100%
   more Range for 2 s". Counts as a Spell → Spell blade → Blood rush is now 0.24 s on its own (was
   0.12 s) and 0.12 s with Finisher.
-- **Light feet reaches the Attack, not Leap**: "after a Leap lands, Attack Skills have 50% less
+- **Light feet reaches the Attack, not Leap**: "after a Leap lands, the Attack has 50% less
   Cooldown and 50% less Damage for 2 s". The Attack tag is the Attack's and not Leap's, so the loop
   is gone; 50% rather than 75%, because 75% put the Attack alone at the 0.1 s floor.
 - **Known and accepted by the orchestrator, for the developer to overrule**: War cry's cry (50%
