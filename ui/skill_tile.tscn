@@ -6,6 +6,7 @@
 
 [node name="SkillTile" type="Button"]
 custom_minimum_size = Vector2(196, 110)
+mouse_filter = 1
 theme_type_variation = &"MenuTile"
 script = ExtResource("1_script")
 

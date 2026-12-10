@@ -623,6 +623,24 @@ layers = Array[StyleBox]([SubResource("round_focus_ink"), SubResource("round_foc
 [sub_resource type="StyleBoxFlat" id="scrim"]
 bg_color = Color(0.07058824, 0.05490196, 0.13333334, 0.56)
 
+[sub_resource type="StyleBoxFlat" id="drawer_track"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.22745098, 0.20392157, 0.4, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="drawer_track_thumb"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.7254902, 0.7019608, 0.8784314, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [resource]
 default_font = SubResource("medium")
 default_font_size = 22
@@ -703,6 +721,19 @@ DrawerHead/constants/separation = 14
 DrawerGrid/base_type = &"GridContainer"
 DrawerGrid/constants/h_separation = 16
 DrawerGrid/constants/v_separation = 8
+DrawerMargin/base_type = &"MarginContainer"
+DrawerMargin/constants/margin_bottom = 12
+DrawerMargin/constants/margin_left = 27
+DrawerMargin/constants/margin_right = 0
+DrawerMargin/constants/margin_top = 14
+DrawerScroll/base_type = &"ScrollContainer"
+DrawerScroll/styles/panel = SubResource("none")
+DrawerTrack/base_type = &"VScrollBar"
+DrawerTrack/styles/grabber = SubResource("drawer_track_thumb")
+DrawerTrack/styles/grabber_highlight = SubResource("drawer_track_thumb")
+DrawerTrack/styles/grabber_pressed = SubResource("drawer_track_thumb")
+DrawerTrack/styles/scroll = SubResource("drawer_track")
+DrawerTrack/styles/scroll_focus = SubResource("none")
 DropDot/base_type = &"Panel"
 DropDot/styles/panel = SubResource("drop_dot")
 DropTitle/base_type = &"PanelContainer"

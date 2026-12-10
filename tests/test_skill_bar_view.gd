@@ -363,3 +363,214 @@ func test_the_d_pad_moves_down_and_up_between_the_rows() -> void:
 	assert_eq(_focused(), _tile("Attack"), "up to the tile over it")
 	_pad(&"ui_up")
 	assert_eq(_focused().get_parent().name, &"Tray", "and up into the tray")
+
+
+# More Skills than fit (.scratch/skill-drawer-room/spec.md): two rows in view, scrolling a row at a
+# time. Stand-in Skills fill the drawer to 16: Skill 10 to Skill 16, tiles 10 to 16 in rows 2 and 3.
+
+## Gives the player Skill 10 to Skill 16 and opens the view, the drawer scrolling at once.
+func _open_with_sixteen_skills() -> void:
+	for n in range(10, 17):
+		var skill := Skill.new()
+		skill.title = "Skill %d" % n
+		skill.cooldown = 1.0
+		skill.aim_mode = AimMode.new()
+		player.add_skill(skill)
+	view.scroll_seconds = 0.0
+	_open()
+	await wait_process_frames(2) # the grid lays its tiles out, and the drawer scrolls to its row
+
+
+## The tiles a player can see: those of the rows in view, inside the drawer.
+func _in_view() -> Array[String]:
+	var drawer := (view.get_node("%Content/Drawer") as Control).get_global_rect()
+	var seen: Array[String] = []
+	for tile in _tiles():
+		if tile.modulate.a > 0.0 and drawer.encloses(tile.get_global_rect()):
+			seen.append(tile.name)
+	return seen
+
+
+func _rows_in_view(first: int) -> Array[String]:
+	var names: Array[String] = []
+	for tile: SkillTile in _tiles().slice(first * 5, first * 5 + 10):
+		names.append(tile.name)
+	return names
+
+
+func _track() -> ScrollBar:
+	return (view.get_node("%Scroll") as ScrollContainer).get_v_scroll_bar()
+
+
+func test_nine_skills_show_every_tile_and_no_track() -> void:
+	_open()
+	await wait_process_frames(2)
+	assert_eq(_in_view().size(), 10, "all ten in view")
+	assert_false(_track().visible, "no track")
+
+
+func test_sixteen_skills_show_two_rows_and_a_track_that_is_only_a_mark() -> void:
+	await _open_with_sixteen_skills()
+	assert_eq(_tiles().size(), 17)
+	assert_eq(_in_view(), _rows_in_view(0), "the first two rows")
+	assert_true(_track().visible, "a track")
+	assert_eq(_track().mouse_filter, Control.MOUSE_FILTER_IGNORE, "that can't be dragged or tapped")
+
+
+func test_a_drag_starts_after_the_finger_moves_8_units() -> void:
+	assert_eq((view.get_node("%Scroll") as ScrollContainer).scroll_deadzone, 8)
+
+
+func test_focus_is_followed_a_whole_row_at_a_time() -> void:
+	await _open_with_sixteen_skills()
+	_pad(&"ui_down") # Attack to War cry, row 1: in view
+	assert_eq(_in_view(), _rows_in_view(0))
+	_pad(&"ui_down") # to Skill 11, row 2: the drawer scrolls one row
+	assert_eq(_focused(), _tile("Skill 11"))
+	await wait_process_frames(1)
+	assert_eq(_in_view(), _rows_in_view(1), "down: its row becomes the lower row")
+	_pad(&"ui_up") # War cry, row 1: in view, no scroll
+	await wait_process_frames(1)
+	assert_eq(_in_view(), _rows_in_view(1))
+	_pad(&"ui_up") # Attack, row 0
+	await wait_process_frames(1)
+	assert_eq(_in_view(), _rows_in_view(0), "up: its row becomes the upper row")
+	_pad(&"ui_up")
+	assert_eq(_focused().get_parent().name, &"Tray", "only the first row goes up to the slots")
+
+
+func test_up_on_the_top_row_in_view_moves_to_the_row_above() -> void:
+	await _open_with_sixteen_skills()
+	player.skill_bar.set_skill(1, player.skills.back() as Skill) # Skill 16 in Slot 2
+	_cell(1).pressed.emit()
+	await wait_process_frames(1)
+	_pad(&"ui_left") # Skill 15
+	_pad(&"ui_up") # Skill 10, row 2: the top row in view
+	assert_eq(_focused(), _tile("Skill 10"))
+	_pad(&"ui_up")
+	assert_eq(_focused(), _tile("Shards"), "the row above, not the slots")
+	await wait_process_frames(1)
+	assert_eq(_in_view(), _rows_in_view(1))
+
+
+func test_choosing_a_slot_opens_the_drawer_at_the_tile_in_it() -> void:
+	await _open_with_sixteen_skills()
+	player.skill_bar.set_skill(2, _tile("Skill 15").skill)
+	_cell(2).pressed.emit()
+	await wait_process_frames(1)
+	assert_eq(_focused(), _tile("Skill 15"))
+	assert_eq(_in_view(), _rows_in_view(2), "its row in view, as low as the last two rows allow")
+	_cell(3).pressed.emit() # empty
+	await wait_process_frames(1)
+	assert_eq(_focused(), _tile("Empty"))
+	assert_eq(_in_view(), _rows_in_view(0), "an empty slot opens at the top")
+
+
+## How far apart the rows lie: a tile's height and the grid's gap.
+func _row_pitch() -> float:
+	return _tile("Empty").size.y + (view.get_node("%Tiles") as GridContainer).get_theme_constant(&"v_separation")
+
+
+func _drag_to(row: float) -> void:
+	var scroll := view.get_node("%Scroll") as ScrollContainer
+	scroll.scroll_started.emit()
+	scroll.scroll_vertical = roundi(row * _row_pitch())
+	scroll.scroll_ended.emit()
+
+
+func test_a_drag_settles_on_the_nearest_whole_row() -> void:
+	await _open_with_sixteen_skills()
+	_drag_to(1.4)
+	await wait_process_frames(1)
+	assert_eq(_in_view(), _rows_in_view(1))
+	_drag_to(1.6)
+	await wait_process_frames(1)
+	assert_eq(_in_view(), _rows_in_view(2))
+	assert_eq(_focused(), _tile("Attack"), "a drag doesn't move focus")
+
+
+func test_a_drag_doesnt_pick_the_tile_it_started_on() -> void:
+	await _open_with_sixteen_skills()
+	var scroll := view.get_node("%Scroll") as ScrollContainer
+	scroll.scroll_started.emit()
+	_tile("Fireball").pressed.emit() # the finger lifts on the tile it dragged
+	scroll.scroll_ended.emit()
+	assert_eq(player.skill_bar.skill_in(0), _skill("Attack"), "the slot keeps its Skill")
+	_tile("Fireball").pressed.emit()
+	assert_eq(player.skill_bar.skill_in(0), _skill("Fireball"), "a tap after the drag picks")
+
+
+func test_a_drag_that_starts_on_a_tile_leaves_focus_where_it_was() -> void:
+	await _open_with_sixteen_skills()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = _tile("Nova").get_global_rect().get_center()
+	get_viewport().push_input(press, true) # the finger lands on Nova, which Godot focuses
+	(view.get_node("%Scroll") as ScrollContainer).scroll_started.emit() # and moves past the dead zone
+	assert_eq(_focused(), _tile("Attack"))
+	assert_eq(_text("PageTitle"), "Attack page")
+	press.pressed = false
+	get_viewport().push_input(press, true)
+
+
+func test_down_from_the_slots_lands_on_the_top_row_in_view_in_the_slots_column() -> void:
+	await _open_with_sixteen_skills()
+	_pad(&"ui_up") # Attack to Slot 2, over its column
+	_drag_to(2.0)
+	await wait_process_frames(1)
+	_pad(&"ui_down")
+	assert_eq(_focused(), _tile("Skill 11"), "row 2, column 2")
+
+
+func test_down_from_a_tile_with_none_below_goes_to_the_last_tile() -> void:
+	await _open_with_sixteen_skills()
+	_tile("Skill 13").grab_focus()
+	_pad(&"ui_down")
+	assert_eq(_focused(), _tile("Skill 16"))
+
+
+func test_the_first_press_after_a_touch_scrolls_back_to_focus() -> void:
+	await _open_with_sixteen_skills()
+	_click(_tile("Empty")) # focus hidden on Empty, row 0, column 1
+	_drag_to(2.0)
+	await wait_process_frames(1)
+	assert_false(_in_view().has("Empty"), "focus scrolled out of view")
+	_pad(&"ui_left") # shows focus without moving it: there is no tile left of Empty
+	await wait_process_frames(1)
+	assert_eq(_focused(), _tile("Empty"))
+	assert_eq(_in_view(), _rows_in_view(0), "focus is never shown off-screen")
+
+
+func test_the_scroll_animates() -> void:
+	await _open_with_sixteen_skills()
+	view.scroll_seconds = 0.16
+	var scroll := view.get_node("%Scroll") as ScrollContainer
+	_tile("Skill 11").grab_focus()
+	assert_lt(scroll.scroll_vertical, roundi(_row_pitch()), "it starts moving")
+	await get_tree().create_timer(0.3, true).timeout # GUT's waits stop while the menu pauses the tree
+	assert_eq(scroll.scroll_vertical, roundi(_row_pitch()), "and ends a row down")
+	assert_eq(_in_view(), _rows_in_view(1))
+
+
+func test_the_mouse_wheel_scrolls_one_row_per_notch() -> void:
+	await _open_with_sixteen_skills()
+	for button: MouseButton in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_UP]:
+		var wheel := InputEventMouseButton.new()
+		wheel.button_index = button
+		wheel.pressed = true
+		wheel.position = _tile("Nova").get_global_rect().get_center()
+		get_viewport().push_input(wheel, true)
+		await wait_process_frames(1)
+	assert_eq(_in_view(), _rows_in_view(1), "down two rows, up one")
+
+
+func test_coming_back_from_the_skill_page_scrolls_to_its_skill() -> void:
+	await _open_with_sixteen_skills()
+	_tile("Skill 16").grab_focus()
+	_page().pressed.emit()
+	_drag_to(0.0) # the drawer scrolled back to the top meanwhile
+	menu.back()
+	await wait_process_frames(2)
+	assert_eq(_focused(), _tile("Skill 16"))
+	assert_eq(_in_view(), _rows_in_view(2))
