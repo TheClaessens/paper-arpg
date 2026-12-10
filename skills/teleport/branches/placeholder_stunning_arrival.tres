@@ -16,5 +16,5 @@ amount = 0.75
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: no Knockback, +0.75 s Stagger"
+title = "Placeholder: 100% less Knockback, +0.75 s Stagger"
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1"), SubResource("change_2")])

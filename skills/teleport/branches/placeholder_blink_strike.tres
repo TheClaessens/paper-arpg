@@ -8,7 +8,7 @@ script = ExtResource("3_trigger")
 when = 1
 burst = true
 
-[sub_resource type="Resource" id="gift_2"]
+[sub_resource type="Resource" id="timed_2"]
 script = ExtResource("1_modifier")
 title = "Placeholder: Melee Skills burst on kill"
 filter = Array[StringName]([&"Melee"])
@@ -17,7 +17,7 @@ lasts = 3.0
 
 [sub_resource type="Resource" id="trigger_3"]
 script = ExtResource("3_trigger")
-give = SubResource("gift_2")
+give = SubResource("timed_2")
 
 [resource]
 script = ExtResource("1_modifier")

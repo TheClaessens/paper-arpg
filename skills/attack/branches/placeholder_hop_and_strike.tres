@@ -7,11 +7,11 @@
 [sub_resource type="Resource" id="change_1"]
 script = ExtResource("2_number_change")
 number = &"Sweep"
-amount = 240.0
+amount = 1320.0
 
-[sub_resource type="Resource" id="gift_2"]
+[sub_resource type="Resource" id="timed_2"]
 script = ExtResource("1_modifier")
-title = "Placeholder: Melee Skills swing all round"
+title = "Placeholder: Melee Skills have +1320 Sweep: they swing all round"
 filter = Array[StringName]([&"Melee"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1")])
 lasts = 1.5
@@ -19,7 +19,7 @@ lasts = 1.5
 [sub_resource type="Resource" id="trigger_3"]
 script = ExtResource("3_trigger")
 when = 4
-give = SubResource("gift_2")
+give = SubResource("timed_2")
 
 [resource]
 script = ExtResource("1_modifier")

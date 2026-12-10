@@ -10,19 +10,19 @@ number = &"Cooldown"
 kind = 2
 amount = -50.0
 
-[sub_resource type="Resource" id="gift_2"]
+[sub_resource type="Resource" id="timed_2"]
 script = ExtResource("1_modifier")
-title = "Placeholder: Projectile Spells have 50% less Cooldown"
-filter = Array[StringName]([&"Spell", &"Projectile"])
+title = "Placeholder: Spells have 50% less Cooldown"
+filter = Array[StringName]([&"Spell"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1")])
 lasts = 2.0
 
 [sub_resource type="Resource" id="trigger_3"]
 script = ExtResource("3_trigger")
 when = 1
-give = SubResource("gift_2")
+give = SubResource("timed_2")
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: a kill gives Projectile Spells 50% less Cooldown for 2 s"
+title = "Placeholder: a kill gives Spells, this Attack among them, 50% less Cooldown for 2 s"
 triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])

@@ -18,8 +18,8 @@
 [ext_resource type="Texture2D" path="res://standin_art/nova_shove.svg" id="i_stunning_arrival"]
 [ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_parting_shot.tres" id="m_parting_shot"]
 [ext_resource type="Texture2D" path="res://standin_art/leap_kick_off.svg" id="i_parting_shot"]
-[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_run_and_gun.tres" id="m_run_and_gun"]
-[ext_resource type="Texture2D" path="res://standin_art/fan_for_a_while.svg" id="i_run_and_gun"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_smoke.tres" id="m_smoke"]
+[ext_resource type="Texture2D" path="res://standin_art/fan_for_a_while.svg" id="i_smoke"]
 [ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_long_whirl.tres" id="m_long_whirl"]
 [ext_resource type="Texture2D" path="res://standin_art/war_cry_swing_all_round.svg" id="i_long_whirl"]
 [ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_blink_strike.tres" id="m_blink_strike"]
@@ -74,17 +74,17 @@ icon = ExtResource("i_parting_shot")
 title = "Placeholder: parting shot"
 modifier = ExtResource("m_parting_shot")
 
-[sub_resource type="Resource" id="run_and_gun"]
+[sub_resource type="Resource" id="smoke"]
 script = ExtResource("5_branch")
-icon = ExtResource("i_run_and_gun")
-title = "Placeholder: run and gun"
-modifier = ExtResource("m_run_and_gun")
+icon = ExtResource("i_smoke")
+title = "Placeholder: smoke"
+modifier = ExtResource("m_smoke")
 
 [sub_resource type="Resource" id="fork_3"]
 script = ExtResource("4_fork")
 skill_level = 2
 after = SubResource("departure_burst")
-branches = Array[ExtResource("5_branch")]([SubResource("parting_shot"), SubResource("run_and_gun")])
+branches = Array[ExtResource("5_branch")]([SubResource("parting_shot"), SubResource("smoke")])
 
 [sub_resource type="Resource" id="long_whirl"]
 script = ExtResource("5_branch")
