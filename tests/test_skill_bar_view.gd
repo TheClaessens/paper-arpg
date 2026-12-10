@@ -348,17 +348,22 @@ func test_ten_tiles_lie_in_two_rows_of_five_clear_of_the_page_button() -> void:
 		assert_false(rect.intersects(page), "%s lies clear of the page button" % tiles[i].name)
 		assert_gte(minf(rect.size.x, rect.size.y), 110.0, "a comfortable touch target")
 		assert_almost_eq(rect.position.y, tiles[0 if i < 5 else 5].get_global_rect().position.y, 0.5, "rows of five")
-	assert_true(drawer.encloses(page))
 	assert_true(SafeArea.within_margin(view).encloses(drawer), "in the safe area's margin")
+	var content := (view.get_node("%Content") as Control).get_global_rect()
+	assert_gte(_page().size.y, ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker"), "the page button is a touch target")
+	# An iPhone 17 Pro in landscape (402 pt tall, 21 pt home indicator) leaves 648 - 34 - 2 x 24 units.
+	assert_lte(drawer.end.y - content.position.y, 566.0, "it fits above the iPhone's home indicator")
 
 
-func test_every_tile_of_ten_picks_its_skill_by_a_tap() -> void:
+func test_every_tile_of_ten_picks_its_skill_or_empties_the_slot_by_a_tap() -> void:
 	_nine_skills()
 	_open()
 	await wait_process_frames(1) # the grid lays its tiles out
 	for skill in player.skills:
 		_click(_tile(skill.title))
 		assert_eq(player.skill_bar.skill_in(0), skill, "a tap on %s's tile" % skill.title)
+	_click(_tile("Empty"))
+	assert_null(player.skill_bar.skill_in(0), "a tap on the Empty tile")
 
 
 func test_the_d_pad_moves_down_and_up_between_the_rows() -> void:

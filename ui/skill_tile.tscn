@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="3_slot"]
 
 [node name="SkillTile" type="Button"]
-custom_minimum_size = Vector2(196, 112)
+custom_minimum_size = Vector2(196, 110)
 theme_type_variation = &"MenuTile"
 script = ExtResource("1_script")
 
@@ -31,9 +31,9 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 82.0
-offset_top = 28.0
+offset_top = 27.0
 offset_right = -8.0
-offset_bottom = 58.0
+offset_bottom = 57.0
 grow_horizontal = 2
 theme_type_variation = &"SkillTileTitle"
 vertical_alignment = 1
@@ -44,12 +44,13 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 82.0
-offset_top = 56.0
+offset_top = 55.0
 offset_right = -8.0
-offset_bottom = 80.0
+offset_bottom = 79.0
 grow_horizontal = 2
 theme_type_variation = &"CaptionLabel"
 vertical_alignment = 1
+text_overrun_behavior = 3
 
 [node name="InSlot" type="PanelContainer" parent="."]
 visible = false

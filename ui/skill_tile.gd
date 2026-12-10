@@ -6,7 +6,7 @@ extends Button
 ## slot is white with an "IN SLOT" badge (Q34); it is not focus, which is only the yellow outline.
 
 ## Where the disc's centre sits in the tile, left of its title, and how wide it is.
-const DISC_AT := Vector2(44.0, 56.0)
+const DISC_AT := Vector2(44.0, 55.0)
 const DISC := 64.0
 
 ## Degrees, clockwise: the Sticker's tilt, drawn only, so the text and the touch area stay upright.

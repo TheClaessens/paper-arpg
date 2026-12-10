@@ -192,7 +192,7 @@ Each was open with a default; the developer accepted every default. Numbered as 
 | 10 | How many Allies, and for how long? | One, until replaced or the Level changes. |
 | 11 | Does the Skill bar start differently? | No: the Attack in the Main slot and Teleport in Slot 2, as today. New Skills start in no slot. |
 | 12 | The names Spark, Shards, War cry, Nova, Leap, Raise. | Placeholders. The developer names them. |
-| 13 | Does the Skill drawer hold ten Skill tiles? | Not checked. Step 1 looks; if not, the drawer gets a design pass and a step of its own before the fifth Skill. |
+| 13 | Does the Skill drawer hold ten Skill tiles? | No: step 1 found that the fifth tile was already under the page button. The drawer got a step of its own, `.scratch/skill-drawer/spec.md`: two rows of five, with the page button out of the drawer. |
 
 ## Build steps
 
