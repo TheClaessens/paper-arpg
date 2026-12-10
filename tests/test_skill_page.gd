@@ -456,7 +456,7 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 	player.points = 3
 	_open_page(0)
 	assert_eq([_said("SkillLevel"), _said("Points")], ["1", "3"], "the Skill level and the Points pill (Q51)")
-	assert_eq(_branches(), ["Placeholder: lance", "Placeholder: counts as a Spell"] as Array[String])
+	assert_eq(_branches(), ["Placeholder: lance", "Placeholder: counts as a Spell", "Placeholder: blood rush: closed", "Placeholder: hop and strike: closed"] as Array[String])
 	_show("Fireball")
 	assert_eq(_branches(), [
 		"Placeholder: wide swings: closed",
@@ -468,7 +468,7 @@ func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() 
 	assert_eq(_reading("Placeholder: wide swings: closed").look, SkillPageButton.Look.CLOSED, "a closed Fork's Branches are dashed")
 	assert_eq(_reading("Placeholder: wide swings: closed").state, "Closed until Skill level 2")
 	_show("Teleport")
-	assert_eq(_branches(), ["Placeholder: arrival burst", "Placeholder: departure burst", "Placeholder: after Teleport, Melee Skills swing all round for 3 s"] as Array[String])
+	assert_eq(_branches(), ["Placeholder: arrival burst", "Placeholder: departure burst", "Placeholder: after Teleport, Melee Skills swing all round for 3 s", "Placeholder: double hop: closed", "Placeholder: trail: closed"] as Array[String])
 
 
 func test_a_closed_fork_says_what_opening_it_costs() -> void:
@@ -497,7 +497,7 @@ func test_a_fork_of_two_takes_the_outer_rows_and_of_three_all() -> void:
 	assert_almost_eq(spell.position.y - lance.position.y, 2.0 * SkillPage.ROWS[2], 0.1)
 	_show("Teleport") # three
 	var rows: Array[float] = []
-	for reading in _branches():
+	for reading: String in _branches().slice(0, 3): # its first Fork's
 		rows.append(_reading(reading).get_rect().get_center().y)
 	assert_eq(rows, [SkillPage.LINE_Y + SkillPage.ROWS[0], SkillPage.LINE_Y, SkillPage.LINE_Y + SkillPage.ROWS[2]] as Array[float])
 
@@ -506,15 +506,15 @@ func test_a_tap_takes_a_branch_another_replaces_it_and_the_taken_one_empties_the
 	var attack: Skill = player.get_node("Skills/Attack")
 	_open_page(0)
 	await _tap(_reading("Placeholder: lance"))
-	assert_eq(attack.chosen, [attack.forks[0].branches[0]] as Array[Branch], "taken at once")
+	assert_eq(attack.chosen[0], attack.forks[0].branches[0], "taken at once")
 	assert_eq(_reading("Placeholder: lance").look, SkillPageButton.Look.TAKEN, "and shown as taken")
 	assert_eq(_focused(), _reading("Placeholder: lance"), "focus stays on it")
 	assert_false(_focused().has_focus(true), "hidden after a tap")
 	await _tap(_reading("Placeholder: counts as a Spell"))
-	assert_eq(attack.chosen, [attack.forks[0].branches[1]] as Array[Branch], "replaced")
+	assert_eq(attack.chosen[0], attack.forks[0].branches[1], "replaced")
 	assert_eq(_reading("Placeholder: lance").look, SkillPageButton.Look.UNTAKEN)
 	await _tap(_reading("Placeholder: counts as a Spell"))
-	assert_eq(attack.chosen, [null] as Array[Branch], "a tap on the taken one empties the Fork")
+	assert_null(attack.chosen[0], "a tap on the taken one empties the Fork")
 
 
 func test_a_chooses_the_focused_branch() -> void:
@@ -523,7 +523,7 @@ func test_a_chooses_the_focused_branch() -> void:
 	_reading("Placeholder: lance").grab_focus()
 	assert_eq(_said("Detail"), "Placeholder: lance", "the read-out line reads it")
 	_press_pad(JOY_BUTTON_A)
-	assert_eq(attack.chosen, [attack.forks[0].branches[0]] as Array[Branch])
+	assert_eq(attack.chosen[0], attack.forks[0].branches[0])
 	assert_eq(_focused(), _reading("Placeholder: lance"))
 	assert_true(_focused().has_focus(true), "focus shows after a press")
 	assert_eq(_said("DetailState"), "Taken")
@@ -576,7 +576,7 @@ func test_inside_a_dungeon_branches_and_skill_levels_dont_change() -> void:
 	player.can_customise = false
 	_open_page(0)
 	_reading("Placeholder: lance").pressed.emit()
-	assert_eq(attack.chosen, [null] as Array[Branch], "no Branch is taken")
+	assert_null(attack.chosen[0], "no Branch is taken")
 	_show("Fireball")
 	(page.get_node("%Lower") as Button).pressed.emit()
 	(page.get_node("%Raise") as Button).pressed.emit()
@@ -628,10 +628,13 @@ func test_socketing_or_unsocketing_clears_what_the_last_change_said() -> void:
 
 
 func test_a_refused_raise_says_why() -> void:
-	_open_page(0) # the Attack: its Fork opens at Skill level 1
-	player.points = 1
+	var attack: Skill = player.get_node("Skills/Attack")
+	player.points = 3
+	while player.raise_skill_level(attack): # to 3, where its last Fork opens
+		pass
+	_open_page(0)
 	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_eq(_said("Report"), "Attack is at its highest Skill level, 1")
+	assert_eq(_said("Report"), "Attack is at its highest Skill level, 3")
 	player.points = 0
 	_show("Fireball")
 	(page.get_node("%Raise") as Button).pressed.emit()
@@ -660,7 +663,9 @@ func test_minus_and_plus_fade_only_for_their_own_reasons_and_stay_pressable() ->
 	player.points = 1
 	_show("Fireball")
 	assert_eq(raise.modulate, Color.WHITE, "+ with a point to spend")
-	_show("Attack") # Skill level 1 of 1
+	var attack: Skill = player.get_node("Skills/Attack")
+	attack.skill_level = attack.highest_skill_level()
+	_show("Attack") # Skill level 3 of 3
 	assert_eq(raise.modulate, SkillPage.DIM, "+ faded at its highest Skill level, even with a point")
 	player.can_customise = false
 	_show("Fireball")
