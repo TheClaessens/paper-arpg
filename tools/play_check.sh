@@ -7,7 +7,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
-all_cases=(swing ball pierce fan chain burst detour)
+all_cases=(swing ball pierce fan chain burst detour ally)
 
 # Sets `commands` to the console commands of the case and `seconds` to how long it plays, or
 # returns 1 for a name that is none.
@@ -22,6 +22,8 @@ set_commands() {
 	burst) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "modifier burst-at-end on" "activate 2 1 0") ;;
 	# The detour zombie chases the player around its room's walls: close in a straight line, far by path.
 	detour) commands=("level res://scenes/sandbox.tscn" "tp -3.6 -2") seconds=12 ;;
+	# An Ally put down by the Pack: it kills two zombies, one after the other.
+	ally) commands=("level res://scenes/sandbox.tscn" "immortal" "tp 15 5" "ally 14 5") seconds=16 ;;
 	*) return 1 ;;
 	esac
 }
