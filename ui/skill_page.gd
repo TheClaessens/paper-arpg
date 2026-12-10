@@ -4,14 +4,14 @@ extends Control
 ## Skill bar view's page button (see PauseMenu), drawn as the developer's frame `frame:5yyi7oxwfb`
 ## (.scratch/ui-overhaul/spec.md, "Skill page"). Back and the Skill's title head it, and the Points
 ## pill shows the points left. On the left, the Skill's disc, the Skill level between − and + under
-## it, and its Cooldown and Damage. From the disc runs the line: a tick for Skill level 1, the
-## Sockets, then every Fork of the Skill, from the tick of the Skill level that opens it, fanning
-## into one button per Branch. Forks on the line stand on it; the Forks that follow a Branch stack
-## down their column, each path in its own lane, and paths that stay apart meet again before the next
-## Fork on the line, or end apart. The path the player is on is full size and lit in the Skill's
-## colour as far as the Skill level reaches and into each taken Branch; a closed Fork on it is
-## dashed, and a Fork that follows a Branch not chosen is small and dashed. The next Skill level to
-## buy shows its cost by its tick, on the path, or on every path while none is chosen.
+## it, and its Cooldown and Damage. From the disc runs the line: a tick for Skill level 1 (the first Fork's,
+## when it opens there), the Sockets, then every Fork of the Skill, from the tick of the Skill level that
+## opens it, fanning into one button per Branch. Forks on the line stand on it; the Forks that follow a Branch
+## stack down their column, each path in its own lane, and paths that stay apart meet again before the next
+## Fork on the line, or end apart. The path the player is on is full size and lit in the Skill's colour as far
+## as the Skill level reaches and into each taken Branch; a closed Fork on it is dashed, and a Fork that
+## follows a Branch not chosen is small and dashed. The next Skill level to buy shows its cost by its tick, on
+## the path, or on every path while none is chosen.
 ## + spends a point on the Skill level and − gives it back (see Player.raise_skill_level()). Choosing
 ## a Branch takes it at once, and choosing the taken one empties its Fork (see Player.choose_branch());
 ## a Branch of a Fork not open refuses and says why: what it follows, or when it opens. The focused
@@ -253,8 +253,10 @@ func _build_line() -> void:
 	_ticks.clear()
 	_sockets.clear()
 	_branches.clear()
-	# Skill level 1's tick, unless the first Fork opens there and its own tick says it.
-	if _skill.forks.is_empty() or _skill.forks[0].skill_level > 1:
+	var lowest := 0 if _skill.forks.is_empty() else _skill.forks[0].skill_level
+	for fork in _skill.forks:
+		lowest = mini(lowest, fork.skill_level)
+	if lowest != 1: # Skill level 1's tick, unless a Fork opening there has its own
 		_add_tick(Vector2(FIRST_TICK, LINE_Y), 1, true)
 	var first := FIRST_TICK + FIRST_SOCKET
 	for index in _skill.sockets:
@@ -271,9 +273,6 @@ func _build_line() -> void:
 	if _skill.forks.is_empty():
 		_ends.append(Vector2(x, LINE_Y))
 		return
-	var lowest := _skill.forks[0].skill_level
-	for fork in _skill.forks:
-		lowest = mini(lowest, fork.skill_level)
 	# The last column needs only as far as its knot and the end ring.
 	var tail := SkillPageButton.BRANCH_SIZE / 2.0 + KNOT_GAP + END_RADIUS
 	var columns := _skill.highest_skill_level() - lowest + BRANCH_AT
