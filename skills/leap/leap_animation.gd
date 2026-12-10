@@ -46,6 +46,13 @@ func finish() -> void:
 	queue_free()
 
 
+# Taken out of the tree mid-fall, as a Level change does (see Game.change_level()), it never
+# finishes: the card would stay where the arc had it.
+func _exit_tree() -> void:
+	if is_instance_valid(_standee):
+		_standee.card_offset = Vector3.ZERO
+
+
 # The card along its arc `_elapsed` in: across to the spot, up and down a parabola that is past its
 # top at the start, so it falls fastest as it lands.
 func _show() -> void:
