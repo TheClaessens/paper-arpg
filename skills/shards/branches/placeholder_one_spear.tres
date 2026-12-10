@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://iq3pl24vx3vg"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://c5d1544p2bau3" path="res://skills/tag_change.gd" id="3_tag_change"]
+
+[sub_resource type="Resource" id="one_shard"]
+script = ExtResource("2_number_change")
+number = &"Projectile count"
+amount = -4.0
+
+[sub_resource type="Resource" id="longer"]
+script = ExtResource("2_number_change")
+number = &"Range"
+kind = 2
+amount = 150.0
+
+[sub_resource type="Resource" id="harder"]
+script = ExtResource("2_number_change")
+number = &"Damage"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="add_pierce"]
+script = ExtResource("3_tag_change")
+tag = &"Pierce"
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: one spear"
+number_changes = Array[ExtResource("2_number_change")]([SubResource("one_shard"), SubResource("longer"), SubResource("harder")])
+tag_changes = Array[ExtResource("3_tag_change")]([SubResource("add_pierce")])
