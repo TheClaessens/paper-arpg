@@ -26,11 +26,15 @@ extends Character
 
 ## How much farther the target gets before its Chase walks again: as an Enemy's Chase.
 const RESUME_MARGIN := 0.3
+## The pale tint on its picture, and how strongly (alpha), so it reads apart from Enemy zombies.
+const BONE := Color(0.93, 0.9, 0.8, 0.6)
 ## How much farther than `sight_radius` a picked Enemy may get before it lets go of it, so one at the
 ## edge isn't picked and let go of frame after frame: picking counts any part of its Hurtbox.
 const KEEP_MARGIN := 1.0
-## Below this speed while it means to walk, it is pushing at a prop: it searches a new path.
+## Below this speed while it means to walk, for STUCK_TIME, it is pushing at a prop: it searches a
+## new path. The time keeps it from searching every frame, or while it speeds up.
 const STUCK_SPEED := 0.5
+const STUCK_TIME := 0.25
 ## How high it looks from, and at, for sight: body height, over props' bases.
 const EYE_HEIGHT := 0.5
 
@@ -39,7 +43,8 @@ const EYE_HEIGHT := 0.5
 var hit: Hit
 
 var _target: Hurtbox # the Enemy's Hurtbox it chases, or null
-var _cooldown_left := 0.0
+var _cooldown_left := Standee.SINK_TIME # it strikes only once it has risen
+var _stuck_for := 0.0
 
 @onready var _movement: Movement = $Movement
 @onready var _chase: Chase = $Chase
@@ -51,6 +56,7 @@ func _ready() -> void:
 	sunk.connect(queue_free)
 	(($Ring as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = ring_colour
 	_standee.set_cut_edge(ring_colour) # the ring alone hides behind the cards in front of it
+	_standee.tint(BONE) # a zombie among zombies: its picture drained of their green
 	_standee.rise()
 
 
@@ -78,8 +84,11 @@ func _physics_process(delta: float) -> void:
 	if not velocity.is_zero_approx():
 		move_and_slide()
 		# Slid past a corner of its path onto a prop, it would push at it for good: search anew.
-		if not direction.is_zero_approx() and get_real_velocity().length() < STUCK_SPEED:
+		var stuck := not direction.is_zero_approx() and get_real_velocity().length() < STUCK_SPEED
+		_stuck_for = _stuck_for + delta if stuck else 0.0
+		if _stuck_for > STUCK_TIME:
 			_chase.lose_path()
+			_stuck_for = 0.0
 	if velocity.is_zero_approx():
 		_standee.play(&"idle")
 		if goal != Vector3.INF:

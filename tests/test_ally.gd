@@ -79,8 +79,8 @@ func test_strikes_once_per_cooldown() -> void:
 	var zombie := _zombie(Vector3(0.8, 0.0, 0.0))
 	var ally := _ally(Vector3.ZERO)
 	var full := zombie.health.current
-	await wait_physics_frames(5)
-	assert_eq(zombie.health.current, full - 8.0, "it strikes once on reaching the Enemy")
+	await wait_seconds(Standee.SINK_TIME + 0.1)
+	assert_eq(zombie.health.current, full - 8.0, "it strikes once it has risen, by the Enemy")
 	await wait_seconds(ally.cooldown - 0.3)
 	assert_eq(zombie.health.current, full - 8.0, "and not again within its cooldown")
 	await wait_seconds(0.5)
@@ -93,7 +93,7 @@ func test_its_kill_is_the_players() -> void:
 	zombie.health.damage(zombie.health.max_health - 1.0)
 	watch_signals(player)
 	_ally(Vector3.ZERO)
-	await wait_physics_frames(5)
+	await wait_seconds(Standee.SINK_TIME + 0.1) # it strikes once it has risen
 	assert_signal_emitted_with_parameters(player, &"killed", [zombie])
 
 
