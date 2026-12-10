@@ -240,15 +240,11 @@ func _range_of(skill: Skill) -> float:
 	return skill.number(Skill.RANGE, activation_modifiers())
 
 
-## The list every activation of its Skills is made with: its Modifiers, then its Timed Modifiers,
-## then the Synergies of each Skill in its Skill bar, once for a Skill in several slots. Worked out
-## when asked, so emptying a slot or a Timed Modifier wearing off takes it away from the next
-## activation.
+## Its Modifiers and Timed Modifiers (see Character.activation_modifiers()), then the Synergies of
+## each Skill in its Skill bar, once for a Skill in several slots: emptying a slot takes its
+## Synergies away from the next activation.
 func activation_modifiers() -> Array[Modifier]:
-	var all: Array[Modifier] = []
-	all.append_array(modifiers)
-	for modifier in timed:
-		all.append(modifier)
+	var all := super()
 	var slotted: Array[Skill] = []
 	for slot in SkillBar.SLOTS:
 		var skill := skill_bar.skill_in(slot)
