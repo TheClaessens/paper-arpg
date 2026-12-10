@@ -634,8 +634,9 @@ func test_paths_that_stay_apart_meet_at_the_mark_on_the_line_and_paths_that_neve
 	assert_eq(page._ends.size(), 3, "three paths, three ends")
 
 
-## Gives `skill` paths that never meet, in place of its own tree: after each Branch of its first Fork, a Fork of two
-## placeholder Branches at each of the next two Skill levels, with Fireball's Branch icons.
+## Gives `skill` paths that never meet, in place of its own tree: after each Branch of its first
+## Fork, a Fork of two placeholder Branches at each of the next two Skill levels, with Fireball's
+## Branch icons.
 func _apart(skill: Skill) -> void:
 	var icons: Array[Texture2D] = []
 	for fork in (player.get_node("Skills/Fireball") as Skill).forks:
