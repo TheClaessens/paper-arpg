@@ -141,15 +141,15 @@ The Supports the player owns that sit in no Socket, one entry per copy. Socketin
 _Avoid_: Inventory, stash, bag
 
 **Fork**:
-One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon.
+One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon. A Fork is either **on the line**, offered whatever was chosen before it, or **follows a Branch** of an earlier Fork, offered and open only while that Branch is chosen; so paths through a Skill can stay apart, and a later Fork on the line is where they meet again. Along every path, each Skill level from the first Fork's to the highest offers exactly one Fork.
 _Avoid_: Node, talent, choice point. A projectile that splits is not a fork.
 
 **Branch**:
-One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not.
+One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not. Choosing another Branch in its Fork, or none, **lets go** of the Branches chosen in the Forks that follow it, all the way down.
 _Avoid_: Node, perk, upgrade, talent
 
 **Skill level**:
-How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels, and giving one back closes the Forks above it.
+How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels (one that follows a Branch only while that Branch is chosen), and giving one back closes the Forks above it.
 _Avoid_: Level (alone: that is a place), rank, mastery
 
 **Character level**:
@@ -237,7 +237,7 @@ The one colour a Skill owns, such as yellow for the Attack: its Skill slot's fac
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and each Fork fanning into its Branches. Inside a Dungeon every control stays pressable, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and every Fork fanning into its Branches from its Skill level's mark. The path the player is on is drawn full size and lit as far as the Skill level reaches; a Fork that follows a Branch not chosen is drawn small and dashed, so the player sees what another path would give, and says what it follows when pressed. Paths that stay apart meet again at the mark of the next Fork on the line, or end apart. The focused Branch's caption sits beside it, or above the line, or on the read-out line. Inside a Dungeon every control stays pressable, and a refused change says why.
 _Avoid_: Skill screen, Skill tree, Skill menu
 
 **Socket picker**:
@@ -245,8 +245,8 @@ The plate of Support tiles that opens below a Socket on the Skill page, one word
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while its Socket picker is closed: it reads out the focused piece in full, says why a change was refused or what it took out, and shows the Dungeon lock.
-_Avoid_: Tooltip, status bar, caption (that is the Socket picker's)
+The plate along the bottom of the Skill page while its Socket picker is closed and it has something to say: it reads out the focused piece in full (a Branch only when its caption has no place beside it), says why a change was refused or what it took out, and shows the Dungeon lock.
+_Avoid_: Tooltip, status bar, caption (that is the Socket picker's, or a Branch's)
 
 **System button**:
 A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.

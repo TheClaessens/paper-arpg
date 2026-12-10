@@ -205,9 +205,16 @@ func synergies() -> Array[Modifier]:
 	return found
 
 
-## Whether Fork `fork` is open: the Skill level is at least the one it opens at.
+## Whether Fork `fork` is open: it is offered (see is_offered()) and the Skill level is at least
+## the one it opens at.
 func is_open(fork: int) -> bool:
-	return forks[fork].skill_level <= skill_level
+	return is_offered(fork) and forks[fork].skill_level <= skill_level
+
+
+## Whether Fork `fork` is offered on the path chosen so far: it is on the line, or the Branch it
+## follows is chosen.
+func is_offered(fork: int) -> bool:
+	return forks[fork].after == null or forks[fork].after in chosen
 
 
 ## The highest its Skill level goes: the Skill level its highest Fork opens at, or 1 without Forks.
@@ -218,15 +225,21 @@ func highest_skill_level() -> int:
 	return highest
 
 
-## Chooses `branch` in Fork `fork`, replacing the one chosen there, or empties the Fork with null.
-## Refused, changing nothing, for a Fork it doesn't have, a closed Fork, or a Branch the Fork
-## doesn't offer. Each Support that stops fitting comes out of its Socket, so every socketed
-## Support fits: what came out, in Socket order.
-func choose(fork: int, branch: Branch) -> Array[Modifier]:
+## Chooses `branch` in Fork `fork`, replacing the one chosen there, or empties the Fork with null,
+## then lets go of the Branches chosen in every Fork that is no longer offered, all the way down,
+## adding each to `let_go`, in Fork order. Refused, changing nothing, for a Fork it doesn't have,
+## a closed Fork, or a Branch the Fork doesn't offer. Each Support that stops fitting comes out of
+## its Socket, so every socketed Support fits: what came out, in Socket order.
+func choose(fork: int, branch: Branch, let_go: Array[Branch] = []) -> Array[Modifier]:
 	var out: Array[Modifier] = []
 	if fork not in range(forks.size()) or not is_open(fork) or (branch and branch not in forks[fork].branches):
 		return out
 	chosen[fork] = branch
+	# One pass reaches all the way down: a Fork follows a Branch of an earlier Fork (content rule).
+	for later in range(fork + 1, forks.size()):
+		if chosen[later] and not is_offered(later):
+			let_go.append(chosen[later])
+			chosen[later] = null
 	for index in sockets:
 		var support := socketed[index]
 		if support and not fits(support).is_empty():

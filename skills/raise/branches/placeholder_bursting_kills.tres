@@ -10,5 +10,5 @@ burst = true
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Bursting kills: an Enemy the Ally kills bursts"
+title = "Placeholder: an Enemy the Ally kills bursts"
 triggers = Array[ExtResource("2_trigger")]([SubResource("burst_on_kill")])
