@@ -44,14 +44,14 @@ func _paths(skill: Skill, chosen: Array = []) -> Array[Array]:
 
 ## Raises `skill` to its highest Skill level, then chooses every pair of `path` in order.
 func _walk(skill: Skill, path: Array) -> void:
-	player.points += skill.highest_skill_level() - skill.skill_level
+	player.build.points += skill.highest_skill_level() - skill.skill_level
 	while skill.skill_level < skill.highest_skill_level():
-		assert_true(player.raise_skill_level(skill))
-	player.choose_branch(skill, 0, null) # lets go of the last path, all the way down
+		assert_true(player.build.raise_skill_level(skill))
+	player.build.choose_branch(skill, 0, null) # lets go of the last path, all the way down
 	for pair: Array in path:
 		var fork: int = pair[0]
 		var branch: Branch = pair[1]
-		player.choose_branch(skill, fork, branch)
+		player.build.choose_branch(skill, fork, branch)
 		assert_eq(skill.chosen[fork], branch, "%s: %s" % [skill.title, branch.title])
 
 

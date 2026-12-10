@@ -18,12 +18,12 @@ func before_each() -> void:
 ## Raises `skill` to its highest Skill level and chooses, in each Fork `path` names, the Branch it
 ## names: {fork index: branch index}. Lets go of any path chosen before.
 func _walk(skill: Skill, path: Dictionary[int, int]) -> void:
-	player.points += skill.highest_skill_level() - skill.skill_level
+	player.build.points += skill.highest_skill_level() - skill.skill_level
 	while skill.skill_level < skill.highest_skill_level():
-		assert_true(player.raise_skill_level(skill))
-	player.choose_branch(skill, 0, null)
+		assert_true(player.build.raise_skill_level(skill))
+	player.build.choose_branch(skill, 0, null)
 	for fork: int in path:
-		player.choose_branch(skill, fork, skill.forks[fork].branches[path[fork]])
+		player.build.choose_branch(skill, fork, skill.forks[fork].branches[path[fork]])
 		assert_eq(skill.chosen[fork], skill.forks[fork].branches[path[fork]], "%s Fork %d" % [skill.title, fork + 1])
 
 

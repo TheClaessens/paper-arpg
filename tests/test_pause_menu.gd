@@ -201,7 +201,7 @@ func _text(unique: String) -> String:
 
 
 func test_the_character_card_shows_the_character_level_experience_and_points_as_it_opens() -> void:
-	player.points = 2
+	player.build.points = 2
 	player.character_level.earn(7) # 5 to reach Character level 2, 2 toward 3
 	menu.open()
 	assert_eq(_text("LevelNumber"), "2", "the Level badge")

@@ -30,9 +30,9 @@ func before_each() -> void:
 
 ## Raises Fireball to `skill_level` with points granted for it.
 func _raise_fireball_to(skill_level: int) -> void:
-	player.points += skill_level - fireball.skill_level
+	player.build.points += skill_level - fireball.skill_level
 	while fireball.skill_level < skill_level:
-		assert_true(player.raise_skill_level(fireball))
+		assert_true(player.build.raise_skill_level(fireball))
 
 
 ## A Skill three Forks deep, each following the first Branch of the one before, at Skill levels
@@ -58,29 +58,29 @@ func test_fireballs_highest_skill_level_is_its_highest_forks() -> void:
 func test_a_fork_that_follows_a_branch_opens_only_while_it_is_chosen() -> void:
 	_raise_fireball_to(3)
 	assert_false(fireball.is_open(2), "Skill level 3 is reached, but The ball pierces isn't chosen")
-	player.choose_branch(fireball, 2, lance_of_fire)
+	player.build.choose_branch(fireball, 2, lance_of_fire)
 	assert_null(fireball.chosen[2], "refused")
-	player.choose_branch(fireball, 0, the_ball_pierces)
+	player.build.choose_branch(fireball, 0, the_ball_pierces)
 	assert_true(fireball.is_open(2))
 	assert_false(fireball.is_open(1), "the Fork after Wide swings stays closed")
-	player.choose_branch(fireball, 2, lance_of_fire)
+	player.build.choose_branch(fireball, 2, lance_of_fire)
 	assert_eq(fireball.chosen[2], lance_of_fire, "accepted")
 
 
 func test_a_fork_that_follows_a_branch_waits_for_its_skill_level_too() -> void:
 	_raise_fireball_to(2)
-	player.choose_branch(fireball, 0, the_ball_pierces)
+	player.build.choose_branch(fireball, 0, the_ball_pierces)
 	assert_true(fireball.is_offered(2))
 	assert_false(fireball.is_open(2), "it opens at Skill level 3")
 
 
 func test_choosing_another_branch_lets_go_of_what_followed_it() -> void:
 	_raise_fireball_to(4)
-	player.choose_branch(fireball, 0, the_ball_pierces)
-	player.choose_branch(fireball, 2, lance_of_fire)
-	player.choose_branch(fireball, 4, volley)
+	player.build.choose_branch(fireball, 0, the_ball_pierces)
+	player.build.choose_branch(fireball, 2, lance_of_fire)
+	player.build.choose_branch(fireball, 4, volley)
 	var let_go: Array[Branch] = []
-	player.choose_branch(fireball, 0, wide_swings, let_go)
+	player.build.choose_branch(fireball, 0, wide_swings, let_go)
 	assert_eq(fireball.chosen, [wide_swings, null, null, null, volley] as Array[Branch], "a Fork on the line keeps its Branch")
 	assert_eq(let_go, [lance_of_fire] as Array[Branch], "what it let go of, not what it replaced")
 
@@ -102,29 +102,29 @@ func test_letting_go_reaches_all_the_way_down() -> void:
 func test_a_let_go_branch_no_longer_applies() -> void:
 	_raise_fireball_to(3)
 	player.skill_bar.set_skill(2, fireball)
-	player.choose_branch(fireball, 0, wide_swings)
-	player.choose_branch(fireball, 1, scorching_swings)
+	player.build.choose_branch(fireball, 0, wide_swings)
+	player.build.choose_branch(fireball, 1, scorching_swings)
 	assert_has(player.activation_modifiers(), scorching_swings.synergy, "its Synergy applies")
-	player.choose_branch(fireball, 0, the_ball_pierces)
+	player.build.choose_branch(fireball, 0, the_ball_pierces)
 	assert_does_not_have(player.activation_modifiers(), scorching_swings.synergy, "let go, it doesn't")
 	var range_alone := fireball.number(Skill.RANGE, [])
-	player.choose_branch(fireball, 2, lance_of_fire)
+	player.build.choose_branch(fireball, 2, lance_of_fire)
 	assert_eq(fireball.number(Skill.RANGE, []), range_alone * 2.0, "Lance of fire's own Modifier applies")
-	player.choose_branch(fireball, 0, null)
+	player.build.choose_branch(fireball, 0, null)
 	assert_eq(fireball.number(Skill.RANGE, []), range_alone, "let go, it doesn't")
 
 
 func test_lowering_closes_a_fork_that_follows_a_branch() -> void:
 	_raise_fireball_to(3)
-	player.choose_branch(fireball, 0, the_ball_pierces)
-	player.choose_branch(fireball, 2, lance_of_fire)
-	var lowered := player.lower_skill_level(fireball)
+	player.build.choose_branch(fireball, 0, the_ball_pierces)
+	player.build.choose_branch(fireball, 2, lance_of_fire)
+	var lowered := player.build.lower_skill_level(fireball)
 	assert_eq(lowered.branches, [lance_of_fire] as Array[Branch])
 	assert_eq(fireball.chosen, [the_ball_pierces, null, null, null, null] as Array[Branch])
 
 
 func test_the_console_reaches_every_fork() -> void:
-	player.points = 3
+	player.build.points = 3
 	Console.execute("raise fireball")
 	Console.execute("raise fireball")
 	assert_eq(Console.execute("branch fireball 3 1"), "Fork 3 of Fireball follows Placeholder: the ball pierces")
