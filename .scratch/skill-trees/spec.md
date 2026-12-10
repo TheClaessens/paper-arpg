@@ -101,7 +101,7 @@ approach): the player walks at the nearest Enemy of a Pack in the sandbox and in
 the Skill whenever it is ready, and the bot reports how long the Pack took. "Solo" is without the
 Attack; the Attack and Teleport runs use the Attack. The bot walks in straight lines, so a run
 stuck behind a wall corner in the Dungeon says nothing about the Branch; those are left out.
-`tests/test_skill_trees_a.gd` walks every path and checks each Branch against the same path
+`tests/test_attack_teleport_spark_shards_trees.gd` walks every path and checks each Branch against the same path
 without it.
 
 **Decided here: the Attack's and Teleport's first Fork opens at Skill level 1**, as it did before
@@ -118,12 +118,12 @@ cry's 50% reduced or Finisher's they reached the shortest Cooldown, 0.1 s (decid
 |---|---|---|---|---|
 | 1, line | Lance (today) | 150% more Range, 75% less Sweep | | kept |
 | 1, line | Counts as a Spell (today) | adds Spell | | kept |
-| 2, Counts as a Spell | Spell blade | kill Trigger gives "Projectile Spells have 50% less Cooldown" for 2 s | Passes: swing to kill, then throw. The bot throws nothing, so no change in its clear time (4.8 s). | kept, changed: "Spells" became "Projectile Spells", and reduced became less. With the Attack counting as a Spell, "Spells" shortened the Attack too, and with War cry it reached 0.1 s |
+| 2, Counts as a Spell | Spell blade | kill Trigger gives "Spells have 50% less Cooldown" for 2 s | Passes: on this path the Attack is a Spell, so each kill quickens the blade itself and any Spell thrown after it. 4.8 s became 4.2 s | kept, changed: reduced became less (with War cry's 50% reduced it reached 0.1 s). A first build gave it only to Projectile Spells; review caught that it then only raised other Skills' numbers, which fails the Branch test |
 | 2, Counts as a Spell | Bursting blade | kill Trigger bursts | Passes: each kill spills into the Pack. 4.8 s became 4.3 s (3.8 s in the Dungeon) | kept |
 | 2, Lance | Pin | 200% more Knockback, +0.3 s Stagger | Passes: Enemies are thrown back out of the lance's reach, so the player holds them off rather than clearing fast (Lance 9.2 s, Pin 10.1 s) | kept |
 | 2, Lance | Scythe | the lance swings all round (Sweep to 360°), 100% more Cooldown | Passes: one long slow circle. Cleared in 4.3 s with 6 swings, against Lance's 9.2 s with 20 | kept |
 | 3, line | Blood rush | kill Trigger gives "Melee Skills have 40% less Cooldown" for 3 s | Passes, just: the player goes for the weakest Enemy to keep the rush. Lance → Pin went from 10.1 s to 8.9 s | kept, changed: less, not reduced |
-| 3, line | Hop and strike | Synergy, Movement Skills: a landing Trigger gives "Melee Skills swing all round" for 1.5 s | Passes: hop, then swing. Checked in the test: Teleport and Leap carry the gift. The bot doesn't hop | kept |
+| 3, line | Hop and strike | Synergy, Movement Skills: a landing Trigger gives "Melee Skills have +1320 Sweep" (all round, even under the lance's 75% less) for 1.5 s | Passes: hop, then swing. Checked in the test: Teleport and Leap carry the gift. The bot doesn't hop | kept |
 
 Unbuilt alternatives: **Riposte** (a kill Trigger gives "Movement Skills have 50% less Cooldown" for 2 s: kill, then hop to the next); **Cleaver** (adds Pierce-like through-hits: needs a new rule); **Execution** (more Damage below a Health share: needs a new number).
 
@@ -133,17 +133,17 @@ Unbuilt alternatives: **Riposte** (a kill Trigger gives "Movement Skills have 50
 |---|---|---|---|---|
 | 1, line | Arrival burst, Departure burst, Swing all round (today) | | Teleport alone with the Attack took 15.4 s; with Arrival burst 4.8 s | kept |
 | 2, Arrival burst | Crater | 100% more Burst radius, 100% more Cooldown | Passes: one hop into the middle of a Pack, not many. 2.4 s from 3 hops | kept |
-| 2, Arrival burst | Stunning arrival | no Knockback, +0.75 s Stagger | Passes: they stand stunned around the player, to swing at. The bot keeps hopping instead of swinging, so it cleared slower (12.7 s) | kept |
+| 2, Arrival burst | Stunning arrival | 100% less Knockback, +0.75 s Stagger | Passes: they stand stunned around the player, to swing at. The bot keeps hopping instead of swinging, so it cleared slower (12.7 s) | kept |
 | 2, Departure burst | Parting shot | 200% more Knockback | Passes: the way out throws the Pack back | kept |
-| 2, Departure burst | Run and gun | a departure Trigger gives "Projectiles fan out" (+2 Projectile count) for 2 s | Passes: hop out, then throw a fan back at them | **replaced** "Long hop" (100% more Range). Range alone only goes farther, the same way |
-| 2, Swing all round | Long whirl | the activation also gives "Melee Skills swing all round" for 6 s, 100% more Cooldown | Passes: one hop, then a long whirl. 14.4 s became 4.6 s | kept |
+| 2, Departure burst | Smoke | 100% less Knockback, +1 s Stagger | Passes: the Pack left behind stands frozen where the player left it, to throw at or walk away from. 2.1 s | **replaced** "Long hop" (100% more Range: it only goes farther, the same way), then "Run and gun" (leaving gives Projectile Skills +2 Projectile count): review caught that Teleport fires no Projectiles, so it only raised other Skills' numbers |
+| 2, Swing all round | Long whirl | the activation also gives "Melee Skills have +1320 Sweep" for 6 s, 100% more Cooldown | Passes: one hop, then a long whirl. 14.4 s became 4.6 s | kept |
 | 2, Swing all round | Blink strike | the activation gives "Melee Skills burst on kill" for 3 s | Passes: hop in, swing, and each kill spills. 14.4 s became 6.8 s in the Dungeon | kept |
 | 3, line | Double hop | 50% less Cooldown, 30% less Range, 50% less Damage | Passes: short, quick hops to dodge. On the arrival-burst path, the Damage cut keeps the area damage per second where it was | kept, changed: 50% less Damage added. Without it, Arrival burst doubled its damage per second |
 | 3, line | Trail | Synergy, Movement Skills: burst where they leave, +15 Damage, 100% more Cooldown | Passes: every hop and Leap hits where it starts, a Leap out of a Pack hits it. Crater → Trail cleared in 2.0 s from one hop, then waits 2 s | kept, changed: 100% more Cooldown added. Without it, Crater and Trail cleared a Pack every second |
 
-Unbuilt alternatives: **Long hop** (100% more Range: it fails, see above); **Blink back** (a second Teleport within 1 s returns: needs a new rule); **Decoy** (Enemies chase where it left: needs a new rule).
+Unbuilt alternatives: **Run and gun** (fails, see above); **Long hop** (100% more Range: it fails, see above); **Blink back** (a second Teleport within 1 s returns: needs a new rule); **Decoy** (Enemies chase where it left: needs a new rule).
 
-Known edge: War cry's Restless (75% less) with Double hop brings Teleport to the 0.1 s floor for 6 s, as Restless alone nearly does (0.125 s).
+Known edges, across Skills, left as they are: Long whirl on a 1 s Cooldown keeps the whirl on all the time, which leaves War cry's swing-all-round Branch little to add. Trail on the departure-burst path adds only +15 Damage (one Burst lands per Trigger) and doubles Leap's Cooldown through its Synergy: on that path, Double hop is the pick. War cry's Restless (75% less) with Double hop brings Teleport to the 0.1 s floor for 6 s, as Restless alone nearly does (0.125 s).
 
 ### Spark (solo)
 
@@ -177,9 +177,11 @@ Its paths never meet: both later Forks follow a Skill level 2 Branch.
 
 Unbuilt alternatives: **Marrow** (see above); **Bone cage** (the ring stays a moment: needs a new rule); **Shatter** (the spear splits on its first Hit: needs a new rule).
 
+Spark across Skills: Long chain → Overcharge → Rapid is 0.36 s; with the Attack's Spell blade and Nova's Finisher both on it reaches the 0.1 s floor for a moment. Left as it is: three Skills' gifts at once.
+
 ### Most fun paths (from the bot and the tests; not played by hand)
 
-- Attack: Lance → Scythe → Hop and strike.
+- Attack: Counts as a Spell → Bursting blade → Hop and strike.
 - Teleport: Swing all round → Long whirl → Trail.
 - Spark: Three bolts → Crackle → Fork lightning.
 - Shards: Ring of shards → Grinder → Bone burst.
