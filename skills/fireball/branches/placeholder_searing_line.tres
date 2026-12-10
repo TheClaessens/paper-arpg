@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://sfq1vjejbcqs"]
+[gd_resource type="Resource" script_class="Modifier" format=3]
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
 
-[sub_resource type="Resource" id="blast"]
+[sub_resource type="Resource" id="kill_bursts"]
 script = ExtResource("3_trigger")
-when = 2
+when = 1
 burst = true
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: the ball bursts where it ends"
-triggers = Array[ExtResource("3_trigger")]([SubResource("blast")])
+title = "Placeholder: its kills burst"
+triggers = Array[ExtResource("3_trigger")]([SubResource("kill_bursts")])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Modifier" format=3]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://c5d1544p2bau3" path="res://skills/tag_change.gd" id="4_tag_change"]
+
+[sub_resource type="Resource" id="tag_1"]
+script = ExtResource("4_tag_change")
+tag = &"Pierce"
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: its bolts pierce an Enemy"
+tag_changes = Array[ExtResource("4_tag_change")]([SubResource("tag_1")])

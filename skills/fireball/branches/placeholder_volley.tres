@@ -12,9 +12,9 @@ amount = 2.0
 script = ExtResource("2_number_change")
 number = &"Damage"
 kind = 2
-amount = -50.0
+amount = -25.0
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: +2 Projectile count, 50% less Damage"
+title = "Placeholder: +2 Projectile count, 25% less Damage"
 number_changes = Array[ExtResource("2_number_change")]([SubResource("two_more_balls"), SubResource("less_damage")])

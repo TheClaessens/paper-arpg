@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bgd7hyv2hik0x"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_number_change")
+number = &"Knockback"
+amount = 0.5
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("2_number_change")
+number = &"Stagger"
+amount = 0.4
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: +0.5 Knockback, +0.4 s Stagger"
+number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1"), SubResource("change_2")])

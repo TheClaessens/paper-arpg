@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Modifier" format=3]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("2_number_change")
+number = &"Sweep"
+amount = 1320.0
+
+[sub_resource type="Resource" id="timed_3"]
+script = ExtResource("1_modifier")
+title = "Placeholder: Melee Skills have +1320 Sweep: they swing all round"
+filter = Array[StringName]([&"Melee"])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("change_2")])
+lasts = 6.0
+
+[sub_resource type="Resource" id="trigger_4"]
+script = ExtResource("3_trigger")
+give = SubResource("timed_3")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: after Teleport, Melee Skills swing all round (+1320 Sweep) for 6 s, 100% more Cooldown"
+number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1")])
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_4")])

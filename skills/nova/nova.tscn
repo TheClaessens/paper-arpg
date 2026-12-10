@@ -9,6 +9,18 @@
 [ext_resource type="Resource" uid="uid://c60syqk4thd68" path="res://skills/nova/branches/placeholder_finisher.tres" id="7_finisher"]
 [ext_resource type="Texture2D" uid="uid://crxcr0ke1xwav" path="res://standin_art/nova_shove.svg" id="icon_1"]
 [ext_resource type="Texture2D" uid="uid://ctyvymufriaoo" path="res://standin_art/nova_finisher.svg" id="icon_2"]
+[ext_resource type="Resource" path="res://skills/nova/branches/placeholder_wall_of_force.tres" id="m_wall_of_force"]
+[ext_resource type="Texture2D" path="res://standin_art/shards_ring_of_shards.svg" id="i_wall_of_force"]
+[ext_resource type="Resource" path="res://skills/nova/branches/placeholder_stun.tres" id="m_stun"]
+[ext_resource type="Texture2D" path="res://standin_art/chain.svg" id="i_stun"]
+[ext_resource type="Resource" path="res://skills/nova/branches/placeholder_execution.tres" id="m_execution"]
+[ext_resource type="Texture2D" path="res://standin_art/attack_lance.svg" id="i_execution"]
+[ext_resource type="Resource" path="res://skills/nova/branches/placeholder_rolling_thunder.tres" id="m_rolling_thunder"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_range.svg" id="i_rolling_thunder"]
+[ext_resource type="Resource" path="res://skills/nova/branches/placeholder_quick_pulse.tres" id="m_quick_pulse"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_cooldown.svg" id="i_quick_pulse"]
+[ext_resource type="Resource" path="res://skills/nova/branches/placeholder_aftershock.tres" id="m_aftershock"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_aftershock"]
 
 [sub_resource type="Resource" id="shove"]
 script = ExtResource("5_branch")
@@ -27,12 +39,65 @@ script = ExtResource("4_fork")
 skill_level = 2
 branches = Array[ExtResource("5_branch")]([SubResource("shove"), SubResource("finisher")])
 
+[sub_resource type="Resource" id="wall_of_force"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_wall_of_force")
+title = "Placeholder: wall of force"
+modifier = ExtResource("m_wall_of_force")
+
+[sub_resource type="Resource" id="stun"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_stun")
+title = "Placeholder: stun"
+modifier = ExtResource("m_stun")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("shove")
+branches = Array[ExtResource("5_branch")]([SubResource("wall_of_force"), SubResource("stun")])
+
+[sub_resource type="Resource" id="execution"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_execution")
+title = "Placeholder: execution"
+modifier = ExtResource("m_execution")
+
+[sub_resource type="Resource" id="rolling_thunder"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_rolling_thunder")
+title = "Placeholder: rolling thunder"
+modifier = ExtResource("m_rolling_thunder")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("finisher")
+branches = Array[ExtResource("5_branch")]([SubResource("execution"), SubResource("rolling_thunder")])
+
+[sub_resource type="Resource" id="quick_pulse"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_quick_pulse")
+title = "Placeholder: quick pulse"
+modifier = ExtResource("m_quick_pulse")
+
+[sub_resource type="Resource" id="aftershock"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_aftershock")
+title = "Placeholder: aftershock"
+modifier = ExtResource("m_aftershock")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("4_fork")
+skill_level = 4
+branches = Array[ExtResource("5_branch")]([SubResource("quick_pulse"), SubResource("aftershock")])
+
 [node name="Nova" type="Node3D"]
 script = ExtResource("1_nova")
 aim_mode = ExtResource("2_around")
 cooldown = 5.0
 sockets = 2
-forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4")])
 tags = Array[StringName]([&"Spell"])
 title = "Nova"
 icon = ExtResource("3_icon")

@@ -12,6 +12,22 @@
 [ext_resource type="Texture2D" path="res://standin_art/teleport_departure_burst.svg" id="icon_2"]
 [ext_resource type="Texture2D" path="res://standin_art/teleport_swing_all_round.svg" id="icon_3"]
 
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_crater.tres" id="m_crater"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_crater"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_stunning_arrival.tres" id="m_stunning_arrival"]
+[ext_resource type="Texture2D" path="res://standin_art/nova_shove.svg" id="i_stunning_arrival"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_parting_shot.tres" id="m_parting_shot"]
+[ext_resource type="Texture2D" path="res://standin_art/leap_kick_off.svg" id="i_parting_shot"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_smoke.tres" id="m_smoke"]
+[ext_resource type="Texture2D" path="res://standin_art/fan_for_a_while.svg" id="i_smoke"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_long_whirl.tres" id="m_long_whirl"]
+[ext_resource type="Texture2D" path="res://standin_art/war_cry_swing_all_round.svg" id="i_long_whirl"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_blink_strike.tres" id="m_blink_strike"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="i_blink_strike"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_double_hop.tres" id="m_double_hop"]
+[ext_resource type="Texture2D" path="res://standin_art/war_cry_restless.svg" id="i_double_hop"]
+[ext_resource type="Resource" path="res://skills/teleport/branches/placeholder_trail.tres" id="m_trail"]
+[ext_resource type="Texture2D" path="res://standin_art/leap_long_leap.svg" id="i_trail"]
 [sub_resource type="Resource" id="arrival_burst"]
 script = ExtResource("5_branch")
 icon = ExtResource("icon_1")
@@ -34,12 +50,83 @@ modifier = ExtResource("8_all_round")
 script = ExtResource("4_fork")
 branches = Array[ExtResource("5_branch")]([SubResource("arrival_burst"), SubResource("departure_burst"), SubResource("swing_all_round")])
 
+[sub_resource type="Resource" id="crater"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_crater")
+title = "Placeholder: crater"
+modifier = ExtResource("m_crater")
+
+[sub_resource type="Resource" id="stunning_arrival"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_stunning_arrival")
+title = "Placeholder: stunning arrival"
+modifier = ExtResource("m_stunning_arrival")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("4_fork")
+skill_level = 2
+after = SubResource("arrival_burst")
+branches = Array[ExtResource("5_branch")]([SubResource("crater"), SubResource("stunning_arrival")])
+
+[sub_resource type="Resource" id="parting_shot"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_parting_shot")
+title = "Placeholder: parting shot"
+modifier = ExtResource("m_parting_shot")
+
+[sub_resource type="Resource" id="smoke"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_smoke")
+title = "Placeholder: smoke"
+modifier = ExtResource("m_smoke")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("4_fork")
+skill_level = 2
+after = SubResource("departure_burst")
+branches = Array[ExtResource("5_branch")]([SubResource("parting_shot"), SubResource("smoke")])
+
+[sub_resource type="Resource" id="long_whirl"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_long_whirl")
+title = "Placeholder: long whirl"
+modifier = ExtResource("m_long_whirl")
+
+[sub_resource type="Resource" id="blink_strike"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_blink_strike")
+title = "Placeholder: blink strike"
+modifier = ExtResource("m_blink_strike")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("4_fork")
+skill_level = 2
+after = SubResource("swing_all_round")
+branches = Array[ExtResource("5_branch")]([SubResource("long_whirl"), SubResource("blink_strike")])
+
+[sub_resource type="Resource" id="double_hop"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_double_hop")
+title = "Placeholder: double hop"
+modifier = ExtResource("m_double_hop")
+
+[sub_resource type="Resource" id="trail"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_trail")
+title = "Placeholder: trail"
+synergy = ExtResource("m_trail")
+
+[sub_resource type="Resource" id="fork_5"]
+script = ExtResource("4_fork")
+skill_level = 3
+branches = Array[ExtResource("5_branch")]([SubResource("double_hop"), SubResource("trail")])
+
 [node name="Teleport" type="Node3D"]
 script = ExtResource("1_teleport")
 aim_mode = ExtResource("2_around")
 cooldown = 0.5
 sockets = 2
-forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4"), SubResource("fork_5")])
 tags = Array[StringName]([&"Movement", &"Spell"])
 title = "Teleport"
 icon = ExtResource("3_icon")
