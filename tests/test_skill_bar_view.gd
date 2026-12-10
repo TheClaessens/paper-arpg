@@ -156,7 +156,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1", "War cry/Skill level 1", "Nova/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1", "War cry/Skill level 1", "Nova/Skill level 1", "Leap/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
