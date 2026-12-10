@@ -45,7 +45,7 @@ var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on
 
 
 func _ready() -> void:
-	monitoring = false # it finds what it touches itself, with its sweep (see _physics_process())
+	monitoring = false # it finds what it touches itself, along each step (see _physics_process())
 
 
 ## Throws it, once it is in the world (see Skill._add_to_world(); it sets its position and reads its
@@ -66,52 +66,52 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	_flight = hit.snapshot.number(Skill.RANGE) - LAUNCH_OFFSET - _shape.radius if can_fly else 0.0
 
 
-## Each physics step it sweeps its ball along the step, so it touches all it passes however fast it
-## flies: a wall or a prop stops it where the sweep first meets one, and it lands on the Hurtboxes
-## the sweep touches before that point, nearest first. It ends at the wall after those landings.
+## Each physics step it looks along the whole step, so it touches all it passes however fast it
+## flies: a wall or a prop stops it where it first touches one, and it lands on the Hurtboxes it
+## touches before that point, nearest first. It ends at the wall after those landings.
 func _physics_process(delta: float) -> void:
 	if _flown >= _flight: # at its end, which the last physics step has looked at
 		_end()
 		return
 	var step := minf(hit.snapshot.number(PROJECTILE_SPEED) * delta, _flight - _flown)
 	var motion := _direction * step
-	var walled := _first_touch(motion, LandingSpot.WORLD, false, [])
-	if walled >= 0.0:
-		motion *= walled
+	var wall_at := _first_touch(motion, LandingSpot.WORLD, false, [])
+	if wall_at >= 0.0:
+		motion *= wall_at
 	var exclude: Array[RID] = []
 	for hurtbox in _hurtboxes_hit: # touching it again after knocking it ahead
 		exclude.append(hurtbox.get_rid())
 	var touched: Array[Hurtbox] = []
-	var reached := _first_touch(motion, hit.mask, true, exclude)
-	while reached >= 0.0:
-		for found in _swept(motion * reached, hit.mask, true, exclude): # the first touched, or several at once
+	var hurtbox_at := _first_touch(motion, hit.mask, true, exclude)
+	while hurtbox_at >= 0.0:
+		for found in _touched_along(motion * hurtbox_at, hit.mask, true, exclude): # the first, or several at once
 			exclude.append(found.rid)
 			var hurtbox := found.collider as Hurtbox
 			if hurtbox:
 				touched.append(hurtbox)
-		reached = _first_touch(motion, hit.mask, true, exclude)
+		hurtbox_at = _first_touch(motion, hit.mask, true, exclude)
 	global_position += motion
 	_flown += step
 	for hurtbox in touched:
 		if is_queued_for_deletion(): # it ended at an earlier one: nothing else counts
 			return
 		_land_on(hurtbox)
-	if walled >= 0.0:
+	if wall_at >= 0.0:
 		_end()
 
 
-## How far along `motion` (a fraction from 0 to 1) the ball sweeps from where it is when it first
+## How far along `motion` (a fraction from 0 to 1) the ball moves from where it is when it first
 ## touches something on `mask` that isn't in `exclude` (areas if `areas`, else bodies), or -1.0 if
-## the whole sweep touches nothing. Sweeping farther only ever touches more, so it halves the gap 10
+## it touches nothing all the way. Looking farther only ever touches more, so it halves the gap 10
 ## times: the fraction it gives touches, and is within a thousandth of the motion of the first touch.
 func _first_touch(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) -> float:
-	if _swept(motion, mask, areas, exclude).is_empty():
+	if _touched_along(motion, mask, areas, exclude).is_empty():
 		return -1.0
-	var clear := 0.0 # it sweeps this far touching nothing
+	var clear := 0.0 # it moves this far touching nothing
 	var touching := 1.0 # and touches something by here
 	for i in 10:
 		var half := (clear + touching) / 2.0
-		if _swept(motion * half, mask, areas, exclude).is_empty():
+		if _touched_along(motion * half, mask, areas, exclude).is_empty():
 			clear = half
 		else:
 			touching = half
@@ -119,9 +119,10 @@ func _first_touch(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) 
 
 
 ## What the ball touches on `mask` (areas if `areas`, else bodies), leaving out `exclude`, as it
-## sweeps from where it is along `motion`: the shape it sweeps is a capsule of its radius, lying
-## along `motion` (intersect_shape's results, see PhysicsDirectSpaceState3D).
-func _swept(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) -> Array[Dictionary]:
+## moves from where it is along `motion`: all it covers on the way is a capsule of its radius,
+## lying along `motion` (intersect_shape's results, see PhysicsDirectSpaceState3D). Jolt's
+## cast_motion would be the engine's way, but it looks only at where the motion ends.
+func _touched_along(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) -> Array[Dictionary]:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = _shape.radius
 	capsule.height = motion.length() + 2.0 * _shape.radius
@@ -136,7 +137,7 @@ func _swept(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) -> Arr
 	return get_world_3d().direct_space_state.intersect_shape(query)
 
 
-## Lands its Hit on `hurtbox`, which its sweep touched: through it with Pierce, then on with a
+## Lands its Hit on `hurtbox`, which it touched: through it with Pierce, then on with a
 ## Chain, else it ends here.
 func _land_on(hurtbox: Hurtbox) -> void:
 	# The Hit missed: the Character of the Hurtbox it touched died earlier in this physics step.

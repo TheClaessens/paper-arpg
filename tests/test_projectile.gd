@@ -80,6 +80,18 @@ func _zombie_at(x: float, z := 0.0) -> Hurtbox:
 	return hurtbox
 
 
+## A box wall of `size` centred at `position`, on the `world` layer as walls are.
+func _wall_at(position: Vector3, size := Vector3.ONE) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = size
+	wall.add_child(shape)
+	add_child_autofree(wall)
+	wall.global_position = position
+	return wall
+
+
 ## A ball thrown from the origin along `Vector3.RIGHT`, looking on the layers hostile to the
 ## player's Faction (so its Hit lands on Enemies), carrying a Hit with `tags`, `projectile_speed`
 ## (0.25 units a frame at 15) and `chain` that does `damage` and no knockback or stagger: a Range of 12.
@@ -116,12 +128,7 @@ func test_a_piercing_ball_passes_through_the_first_enemy_and_stops_at_the_second
 
 
 func test_a_piercing_ball_never_passes_through_a_wall() -> void:
-	var wall := StaticBody3D.new() # on the `world` layer, as walls are
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	wall.add_child(shape)
-	add_child_autofree(wall)
-	wall.global_position = Vector3(2.0, 0.5, 0.0)
+	_wall_at(Vector3(2.0, 0.5, 0.0))
 	_zombie_at(4.0)
 	await wait_physics_frames(2)
 	var ball := _fire([&"Pierce"])
@@ -148,13 +155,7 @@ func test_a_fast_ball_lands_on_a_hurtbox_it_grazes_whatever_the_phase_of_its_ste
 func test_a_fast_ball_stops_at_a_thin_wall_whatever_the_phase_of_its_steps() -> void:
 	# At Projectile speed 60 a step is 1.0, longer than the ball (0.4) and the wall (0.1) together.
 	for i in 5:
-		var wall := StaticBody3D.new() # on the `world` layer, as walls are
-		var shape := CollisionShape3D.new()
-		shape.shape = BoxShape3D.new()
-		(shape.shape as BoxShape3D).size = Vector3(0.1, 1.0, 1.0)
-		wall.add_child(shape)
-		add_child_autofree(wall)
-		wall.global_position = Vector3(3.0 + i * 0.2, 0.5, 0.0)
+		var wall := _wall_at(Vector3(3.0 + i * 0.2, 0.5, 0.0), Vector3(0.1, 1.0, 1.0))
 		var behind := _zombie_at(wall.global_position.x + 1.0)
 		await wait_physics_frames(2)
 		var ball := _fire([], 60.0)
@@ -595,13 +596,7 @@ func test_pierce_is_spent_before_chain() -> void:
 
 func test_a_chain_skips_an_enemy_out_of_sight() -> void:
 	var first := _zombie_at(2.0)
-	var wall := StaticBody3D.new() # on the `world` layer, as walls are
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = Vector3(1.0, 1.0, 0.4)
-	wall.add_child(shape)
-	add_child_autofree(wall)
-	wall.global_position = Vector3(2.0, 0.5, 1.0) # between the first and the nearest to it
+	_wall_at(Vector3(2.0, 0.5, 1.0), Vector3(1.0, 1.0, 0.4)) # between the first and the nearest to it
 	var hidden := _zombie_at(2.0, 2.0)
 	var seen := _zombie_at(2.0, -3.0)
 	await wait_physics_frames(2)
