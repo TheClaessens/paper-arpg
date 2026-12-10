@@ -347,6 +347,33 @@ Unbuilt alternatives, needing new machinery: **Horde** (two Allies at a time). *
 Ally stays beside you and strikes only what comes close). **Corpse burst** (the Ally bursts when it
 sinks: a Trigger at its sinking).
 
+## Across Skills, once joined
+
+Played on `claude/skill-trees-all` with a scratch bot (not committed): the Attack and four other
+Skills on the bar, each at its highest Skill level on a chosen path, against a sandbox Pack grown to
+24. It walks at the nearest Enemy, presses every Skill the moment it is ready, and reads out the
+shortest Cooldown each Skill got, the most Projectiles alive at once and the most Bursts in a second.
+Ten loadouts, chosen for the gifts several trees give: "Spells burst on kill" (Spell cry, Killing
+ground), "Melee Skills burst on kill" (Bloodbath, Scorching swings, Blink strike, Fire then steel),
+"+2 Projectile count" (Volley, Three bolts, Fork lightning's fan) and every Cooldown cut.
+
+Nothing was changed. Kills never chain (nothing a Burst kills bursts), and no combination moved the
+bot's kills much. What it found, for the developer to judge:
+
+- **Light feet quickens Leap itself.** Leap is a Melee Skill too, so the landing's "Melee Skills have
+  75% less Cooldown" for 2 s covers the next Leap, and each landing gives it anew: on Long leap →
+  Skirmisher → Light feet, Leap goes every 0.62 s from the second jump on (0.38 s with the Attack's
+  Blood rush). The workshop thought Leap's own Cooldown was out of its reach.
+- **Shards' ring of 24 near the floor.** Grinder (0.75 s), the Attack's Spell blade (0.38 s) and
+  Nova's Finisher bring the ring to 0.19 s; with Spark's Overcharge too, 0.1 s. At most 25 shards
+  are alive at once (Grinder halves their reach).
+- **The Attack at the floor**: Counts as a Spell → Spell blade → Blood rush is 0.12 s on its own,
+  and Finisher's 50% reduced takes it to 0.1 s. Finisher is the one Cooldown gift still "reduced".
+- **Aftershock on the ring**: Nova's "Spells burst where their projectile ends" bursts every shard,
+  24 Bursts a ring, up to 49 a second with Grinder. 14 kills at 20 s against 12 without.
+- **Teleport at the floor** with War cry's Restless and Double hop, as content-a noted.
+- Projectiles: at most 30 alive at once (a ring of 24 with Fork lightning's +2, Spark and Volley).
+
 ## Most fun paths
 
 - Attack: Counts as a Spell → Bursting blade → Hop and strike.
