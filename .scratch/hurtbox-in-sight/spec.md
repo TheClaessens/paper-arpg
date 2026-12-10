@@ -1,6 +1,6 @@
 # Hurtbox in sight
 
-Status: ready-for-agent
+Status: done
 
 Candidate 4 of the architecture review on 2026-12-10. "Which hostile Hurtboxes are In sight of this point" is written out three times: in `Burst.land()` (`skills/burst/burst.gd`), in `Projectile._next_after()` (`skills/projectile/projectile.gd`) and in `Ally.pick_target()` (`characters/ally/ally.gd`). It moves to `Hurtbox`, beside `around()`. **Behaviour doesn't change.**
 
