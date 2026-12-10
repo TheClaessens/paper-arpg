@@ -11,6 +11,18 @@
 [ext_resource type="Texture2D" path="res://standin_art/spark_three_bolts.svg" id="icon_1"]
 [ext_resource type="Texture2D" path="res://standin_art/spark_long_chain.svg" id="icon_2"]
 
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_piercing_bolts.tres" id="m_piercing_bolts"]
+[ext_resource type="Texture2D" path="res://standin_art/pierce.svg" id="i_piercing_bolts"]
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_crackle.tres" id="m_crackle"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_crackle"]
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_chains_end.tres" id="m_chains_end"]
+[ext_resource type="Texture2D" path="res://standin_art/chain.svg" id="i_chains_end"]
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_overcharge.tres" id="m_overcharge"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_cooldown.svg" id="i_overcharge"]
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_rapid.tres" id="m_rapid"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_range.svg" id="i_rapid"]
+[ext_resource type="Resource" path="res://skills/spark/branches/placeholder_fork_lightning.tres" id="m_fork_lightning"]
+[ext_resource type="Texture2D" path="res://standin_art/fan_for_a_while.svg" id="i_fork_lightning"]
 [sub_resource type="Resource" id="three_bolts"]
 script = ExtResource("6_branch")
 icon = ExtResource("icon_1")
@@ -28,6 +40,59 @@ script = ExtResource("5_fork")
 skill_level = 2
 branches = Array[ExtResource("6_branch")]([SubResource("three_bolts"), SubResource("long_chain")])
 
+[sub_resource type="Resource" id="piercing_bolts"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_piercing_bolts")
+title = "Placeholder: piercing bolts"
+modifier = ExtResource("m_piercing_bolts")
+
+[sub_resource type="Resource" id="crackle"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_crackle")
+title = "Placeholder: crackle"
+modifier = ExtResource("m_crackle")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("5_fork")
+skill_level = 3
+after = SubResource("three_bolts")
+branches = Array[ExtResource("6_branch")]([SubResource("piercing_bolts"), SubResource("crackle")])
+
+[sub_resource type="Resource" id="chains_end"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_chains_end")
+title = "Placeholder: chain's end"
+modifier = ExtResource("m_chains_end")
+
+[sub_resource type="Resource" id="overcharge"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_overcharge")
+title = "Placeholder: overcharge"
+modifier = ExtResource("m_overcharge")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("5_fork")
+skill_level = 3
+after = SubResource("long_chain")
+branches = Array[ExtResource("6_branch")]([SubResource("chains_end"), SubResource("overcharge")])
+
+[sub_resource type="Resource" id="rapid"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_rapid")
+title = "Placeholder: rapid"
+modifier = ExtResource("m_rapid")
+
+[sub_resource type="Resource" id="fork_lightning"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_fork_lightning")
+title = "Placeholder: fork lightning"
+modifier = ExtResource("m_fork_lightning")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("5_fork")
+skill_level = 4
+branches = Array[ExtResource("6_branch")]([SubResource("rapid"), SubResource("fork_lightning")])
+
 [node name="Spark" type="Node3D"]
 script = ExtResource("1_throw")
 ball = ExtResource("2_ball")
@@ -36,7 +101,7 @@ chain = 2.0
 aim_mode = ExtResource("3_steer")
 cooldown = 0.6
 sockets = 2
-forks = Array[ExtResource("5_fork")]([SubResource("fork_1")])
+forks = Array[ExtResource("5_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4")])
 tags = Array[StringName]([&"Spell", &"Projectile", &"Damaging"])
 title = "Spark"
 icon = ExtResource("4_icon")

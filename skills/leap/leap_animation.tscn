@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bsi1n0dqksf72"]
+
+[ext_resource type="Script" uid="uid://cj06o2ss4m4al" path="res://skills/leap/leap_animation.gd" id="1_leap_animation"]
+
+[node name="LeapAnimation" type="Node3D"]
+script = ExtResource("1_leap_animation")

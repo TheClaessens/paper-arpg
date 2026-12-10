@@ -104,7 +104,7 @@ func test_its_skills_are_the_skill_nodes_it_holds() -> void:
 	var titles: Array[String] = []
 	for skill in player.skills:
 		titles.append(skill.title)
-	assert_eq(titles, ["Attack", "Fireball", "Teleport", "Spark", "Shards"] as Array[String])
+	assert_eq(titles, ["Attack", "Fireball", "Teleport", "Spark", "Shards", "War cry", "Nova", "Leap", "Raise"] as Array[String])
 
 
 func test_its_skills_stand_where_it_stands() -> void:
@@ -263,6 +263,14 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Spark › Socket 2: empty",
 		"Shards › Socket 1: empty",
 		"Shards › Socket 2: empty",
+		"War cry › Socket 1: empty",
+		"War cry › Socket 2: empty",
+		"Nova › Socket 1: empty",
+		"Nova › Socket 2: empty",
+		"Leap › Socket 1: empty",
+		"Leap › Socket 2: empty",
+		"Raise › Socket 1: empty",
+		"Raise › Socket 2: empty",
 	]))
 	Console.execute("modifier spell-cooldown on")
 	Console.execute("modifier pierce on")
@@ -296,6 +304,22 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Shards › Socket 2: empty",
 		"Shards › Spells have 50% reduced cooldown: applied",
 		"Shards › Projectiles pierce an Enemy: applied, adds Pierce",
+		"War cry › Socket 1: empty",
+		"War cry › Socket 2: empty",
+		"War cry › Spells have 50% reduced cooldown: missed, not Spell",
+		"War cry › Projectiles pierce an Enemy: missed, not Projectile",
+		"Nova › Socket 1: empty",
+		"Nova › Socket 2: empty",
+		"Nova › Spells have 50% reduced cooldown: applied",
+		"Nova › Projectiles pierce an Enemy: missed, not Projectile",
+		"Leap › Socket 1: empty",
+		"Leap › Socket 2: empty",
+		"Leap › Spells have 50% reduced cooldown: missed, not Spell",
+		"Leap › Projectiles pierce an Enemy: missed, not Projectile",
+		"Raise › Socket 1: empty",
+		"Raise › Socket 2: empty",
+		"Raise › Spells have 50% reduced cooldown: applied",
+		"Raise › Projectiles pierce an Enemy: missed, not Projectile",
 	]))
 
 
@@ -396,7 +420,7 @@ func test_no_branch_changes_inside_a_dungeon() -> void:
 	player.raise_skill_level(fireball)
 	player.can_customise = false
 	player.choose_branch(attack, 0, attack.forks[0].branches[0])
-	assert_eq(attack.chosen, [null] as Array[Branch], "choosing a Branch is refused")
+	assert_null(attack.chosen[0], "choosing a Branch is refused")
 	assert_false(player.raise_skill_level(attack), "raising is refused")
 	assert_null(player.lower_skill_level(fireball), "and lowering")
 	assert_eq([fireball.skill_level, player.points], [2, 1], "nothing changed")
@@ -409,10 +433,13 @@ func test_points_raise_and_lower_change_a_skill_level() -> void:
 	assert_eq(Console.execute("raise fireball"), "No points left: each Character level gives one, or grant some with `points <n>`")
 	assert_eq(Console.execute("points 1"), "Points: 1")
 	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 2. Points: 0")
-	assert_eq(Console.execute("points 1"), "Points: 1")
-	assert_eq(Console.execute("raise fireball"), "Fireball is at its highest Skill level, 2")
-	assert_eq(Console.execute("raise teleport"), "Teleport is at its highest Skill level, 1")
-	assert_eq(Console.execute("lower fireball"), "Fireball: Skill level 1. Points: 2")
+	assert_eq(Console.execute("points 3"), "Points: 3")
+	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 3. Points: 2")
+	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 4. Points: 1")
+	assert_eq(Console.execute("raise fireball"), "Fireball is at its highest Skill level, 4")
+	for skill_level: int in [3, 2]:
+		assert_eq(Console.execute("lower fireball"), "Fireball: Skill level %d. Points: %d" % [skill_level, 5 - skill_level])
+	assert_eq(Console.execute("lower fireball"), "Fireball: Skill level 1. Points: 4")
 	assert_eq(Console.execute("lower fireball"), "Fireball is at Skill level 1, the lowest")
 	assert_eq(Console.execute("points"), "Usage: points <n>")
 	assert_eq(Console.execute("raise hammer").get_slice(".", 0), "Unknown Skill 'hammer'")

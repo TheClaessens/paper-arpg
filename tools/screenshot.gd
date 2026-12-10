@@ -7,7 +7,8 @@ extends SceneTree
 ##
 ## A step "action <name>" presses that input action (e.g. "action toggle_map"); a step "touch" taps
 ## the screen once, so touch counts as used; a step "pad" presses the controller's Guide button,
-## bound to nothing, so a controller counts as used.
+## bound to nothing, so a controller counts as used, and "pad <n>" its button n (3: Y, the Skill
+## bar view's page button). An action step lets go after pressing, as a Button acts on the release.
 ##
 ## Every shot hides all UI first: every CanvasLayer (the HUD, the Console), every Health bar and every
 ## Label3D (a Drop's title). Add "ui" as a step anywhere to keep the UI in every shot.
@@ -42,19 +43,20 @@ func _initialize() -> void:
 		if args[i] == "ui":
 			continue
 		if args[i].begins_with("action "): # presses an input action, e.g. "action toggle_map"
-			var press := InputEventAction.new()
-			press.action = args[i].trim_prefix("action ")
-			press.pressed = true
-			Input.parse_input_event(press)
+			for pressed: bool in [true, false]: # and lets go, as a Button acts on the release
+				var press := InputEventAction.new()
+				press.action = args[i].trim_prefix("action ")
+				press.pressed = pressed
+				Input.parse_input_event(press)
 		elif args[i] == "touch": # a finger lands and lifts at the corner, so touch counts as used
 			for pressed: bool in [true, false]:
 				var tap := InputEventScreenTouch.new()
 				tap.pressed = pressed
 				Input.parse_input_event(tap)
-		elif args[i] == "pad":
+		elif args[i] == "pad" or args[i].begins_with("pad "):
 			for pressed: bool in [true, false]:
 				var button := InputEventJoypadButton.new()
-				button.button_index = JOY_BUTTON_GUIDE
+				button.button_index = args[i].trim_prefix("pad ").to_int() as JoyButton if args[i] != "pad" else JOY_BUTTON_GUIDE
 				button.pressed = pressed
 				Input.parse_input_event(button)
 		else:

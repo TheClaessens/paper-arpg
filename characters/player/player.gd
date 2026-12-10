@@ -184,7 +184,7 @@ func aim_from_drag(skill: Skill, drag: Vector2, full_drag: float) -> Vector3:
 func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
 	if health.is_dead():
 		return
-	_aim_marker.show_aim(skill, aim, _range_of(skill), cancelling)
+	_aim_marker.show_aim(skill, aim, _range_of(skill), skill.spot_radius(activation_modifiers()), cancelling)
 
 
 func hide_aim() -> void:
@@ -304,8 +304,8 @@ func unsocket_support(skill: Skill, index: int) -> bool:
 
 ## Spends a point to raise `skill`'s Skill level by one, on any of its Skills, slotted or not.
 ## Whether it was raised: not while can_customise is false, nor without a point, nor at the Skill's
-## highest Skill level (see Skill.highest_skill_level()), so no point buys a Skill level that opens
-## nothing (see why_not_raised()).
+## highest Skill level (see Skill.highest_skill_level()), so no point buys a Skill level above every
+## Fork (see why_not_raised()). One whose Fork follows a Branch left unchosen opens nothing on that path.
 func raise_skill_level(skill: Skill) -> bool:
 	if not can_customise or points < 1 or skill.skill_level >= skill.highest_skill_level():
 		return false
@@ -334,13 +334,14 @@ func lower_skill_level(skill: Skill) -> Lowered:
 	return lowered
 
 
-## Chooses `branch` in `skill`'s Fork `fork`, or empties the Fork with null (see Skill.choose()).
-## Supports that stop fitting go back to the collection: they are what it returns. Refused,
-## changing nothing and returning none, while can_customise is false or when the Skill refuses.
-func choose_branch(skill: Skill, fork: int, branch: Branch) -> Array[Modifier]:
+## Chooses `branch` in `skill`'s Fork `fork`, or empties the Fork with null (see Skill.choose()),
+## adding the Branches it let go of to `let_go`. Supports that stop fitting go back to the
+## collection: they are what it returns. Refused, changing nothing and returning none, while
+## can_customise is false or when the Skill refuses.
+func choose_branch(skill: Skill, fork: int, branch: Branch, let_go: Array[Branch] = []) -> Array[Modifier]:
 	if not can_customise:
 		return []
-	var out := skill.choose(fork, branch)
+	var out := skill.choose(fork, branch, let_go)
 	supports.append_array(out)
 	return out
 
@@ -532,10 +533,13 @@ func _cmd_branch(args: PackedStringArray) -> String:
 		branch = offered[index]
 	if not can_customise:
 		return LOCKED
+	if not skill.is_offered(fork):
+		return "Fork %d of %s follows %s" % [fork + 1, skill.title, skill.forks[fork].after.title]
 	if not skill.is_open(fork):
 		return "Fork %d of %s opens at Skill level %d" % [fork + 1, skill.title, skill.forks[fork].skill_level]
-	var out := choose_branch(skill, fork, branch)
-	return _and_took_out("branch %s %d: %s" % [skill.title, fork + 1, branch.title if branch else "none"], [], out)
+	var let_go: Array[Branch] = []
+	var out := choose_branch(skill, fork, branch, let_go)
+	return _and_took_out("branch %s %d: %s" % [skill.title, fork + 1, branch.title if branch else "none"], let_go, out)
 
 
 ## What a change took out, as the Console and the Skill page say it: the Branches it cleared and
