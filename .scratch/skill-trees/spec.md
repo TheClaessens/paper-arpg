@@ -83,6 +83,32 @@ only while that Branch is chosen, in its place on the line. Choosing a Branch sh
 leads to; giving it up hides that Fork again. What a change let go of is read out as "Cleared".
 The page's real look for trees comes in a follow-up brief.
 
+## The Skill page: the whole tree (the follow-up, from the Paraframe frames)
+
+Frames on the board "Paper ARPG UI, bold arcade pencil": `frame:nhrdvt9ozc` (Fireball at Skill
+level 3, Wide swings taken), `frame:mijwje3di6` (the middle path taken to the end),
+`frame:270j8yz1s8` (Leap, two paths that never meet, nothing chosen).
+
+- Every Fork is drawn, from its Skill level's mark. One column per Skill level from the first
+  Fork's; a Fork on the line stands on it, and the Forks that follow a Branch stack down their
+  column, each path in its own lane, in the order of the first Fork's Branches.
+- The path the player is on (taken Branches and the Forks they offer) is full size (80 across) and
+  lit in the Skill colour as far as the Skill level reaches. A Fork that follows a Branch not chosen
+  is small (60), dashed and dim, its icons readable. With no Branch taken, every path is alike.
+- A Branch that can't be chosen refuses and says why on the read-out line: "Follows <Branch>" or
+  "Closed until Skill level <n>". Focus and a press still reach it, to read it.
+- Paths that stayed apart meet just before the mark of the next Fork on the line; paths that
+  never meet end apart, one end ring each.
+- Ticks carry their number under them. The next Skill level to buy shows "1 POINT" by its tick:
+  on the path taken, or on every path while none is chosen there; over a lane's tick, under the
+  number of a tick on the line (clear of the Sockets).
+- One caption for the focused Branch: beside it where it covers no piece, tick or stroke, else in
+  the band over the tree between the title and the Points pill, else on the read-out line (a
+  caption over 320 wide goes there too).
+- The Socket picker opens over the dimmed tree rather than keeping clear of the Branches.
+- It fits inside the safe margin at 16:9 and at an iPhone 17 Pro's 1409 × 648 with its notch and
+  home indicator (content 1161 × 566).
+
 ## Console
 
 `branch <skill> <fork> <n|none>` numbers Forks in the Skill's list, so it reaches every Fork:
@@ -92,4 +118,3 @@ A Fork whose Branch isn't chosen is refused with which Branch it follows.
 ## Out of scope
 
 - The Branch content of every Skill but Fireball's placeholders (later sessions).
-- The Skill page's new look (a follow-up brief, from Paraframe's designer).
