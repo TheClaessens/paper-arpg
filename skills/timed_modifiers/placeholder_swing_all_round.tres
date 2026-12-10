@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://byqktvvg546bp"]
 
-[ext_resource type="Texture2D" path="res://standin_art/swing_all_round.svg" id="icon"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
 
@@ -11,7 +10,6 @@ amount = 240.0
 
 [resource]
 script = ExtResource("1_modifier")
-icon = ExtResource("icon")
 title = "Placeholder: Melee Skills swing all round"
 filter = Array[StringName]([&"Melee"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("all_round")])

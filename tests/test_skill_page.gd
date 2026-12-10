@@ -212,7 +212,7 @@ func test_the_picker_dims_a_support_that_doesnt_fit_with_the_tag_it_lacks() -> v
 
 func test_the_picker_lists_this_skills_own_then_those_that_fit_then_those_that_dont() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	var melee := preload("res://skills/modifiers/placeholder_swing_all_round.tres") # Melee only
+	var melee := preload("res://skills/timed_modifiers/placeholder_swing_all_round.tres") # Melee only
 	player.supports.append_array([melee, PIERCE, SPELL_RANGE])
 	player.socket_support(fireball, 0, SPELL_RANGE)
 	_open_page(0)
