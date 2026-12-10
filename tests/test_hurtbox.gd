@@ -1,8 +1,8 @@
 extends GutTest
-## Finding Hurtboxes: the ones within reach of a spot, on the layers asked for, and the one nearest
-## a spot on the ground if it is close enough (what a Skill landing on a spot picks out, and which
-## one the mouse cursor highlights). It finds up to Hurtbox.MOST_FOUND at once, with a warning
-## when that many are found.
+## Finding Hurtboxes: the ones within reach of a spot, on the layers asked for, those of them in
+## sight of it, and the one nearest a spot on the ground if it is close enough (what a Skill landing
+## on a spot picks out, and which one the mouse cursor highlights). It finds up to
+## Hurtbox.MOST_FOUND at once, with a warning when that many are found.
 
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
@@ -90,3 +90,53 @@ func test_a_hurtbox_is_of_the_faction_whose_layer_it_is_on() -> void:
 	enemy.collision_layer = 0
 	assert_false(enemy.is_of(Faction.Id.ENEMIES), "off every layer it is of none")
 	assert_false(enemy.is_of(Faction.Id.PLAYER))
+
+
+# Sight: a Hurtbox found is in sight when a level ray at body height from the spot reaches it. A
+# wall between blocks it; a low prop such as a table (0.31 high) doesn't, nor a wall behind it.
+
+## A box on LandingSpot.WORLD, as walls and props are, a unit wide and `height` high, standing on the
+## ground at `x`.
+func _box_at(x: float, height: float) -> void:
+	var box := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(1.0, height, 1.0)
+	shape.shape = box_shape
+	box.add_child(shape)
+	add_child_autofree(box)
+	box.global_position = Vector3(x, height / 2.0, 0.0)
+
+
+func test_a_wall_between_hides_a_hurtbox() -> void:
+	_zombie_at(3.0)
+	_box_at(1.5, 1.0) # a wall, from x 1 to 2
+	await wait_physics_frames(2)
+	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 4.0, ENEMIES), [] as Array[Hurtbox])
+
+
+func test_a_low_prop_between_hides_nothing() -> void:
+	var zombie := _zombie_at(3.0)
+	_box_at(1.5, 0.31) # a table
+	await wait_physics_frames(2)
+	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 4.0, ENEMIES), [zombie.hurtbox] as Array[Hurtbox])
+
+
+func test_a_wall_behind_hides_nothing() -> void:
+	var zombie := _zombie_at(3.0)
+	_box_at(4.0, 1.0) # a wall, from x 3.5 to 4.5: the ray stops at the zombie, at x 3
+	await wait_physics_frames(2)
+	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 4.0, ENEMIES), [zombie.hurtbox] as Array[Hurtbox])
+
+
+func test_a_hurtbox_out_of_reach_is_not_in_sight() -> void:
+	_zombie_at(3.0) # its near edge at 2.75
+	await wait_physics_frames(2)
+	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 2.5, ENEMIES), [] as Array[Hurtbox])
+
+
+func test_in_sight_finds_only_the_layers_asked_for() -> void:
+	var zombie := _zombie_at(1.0)
+	_player_hurtbox_at(1.0)
+	await wait_physics_frames(2)
+	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 2.0, ENEMIES), [zombie.hurtbox] as Array[Hurtbox])

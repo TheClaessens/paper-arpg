@@ -35,8 +35,6 @@ const KEEP_MARGIN := 1.0
 ## new path. The time keeps it from searching every frame, or while it speeds up.
 const STUCK_SPEED := 0.5
 const STUCK_TIME := 0.25
-## How high it looks from, and at, for sight: body height, over props' bases.
-const EYE_HEIGHT := 0.5
 
 ## The Hit it lands on each strike: the activation that made it, dealt by the player's Character,
 ## which it follows. Set before it enters the tree.
@@ -105,15 +103,9 @@ func pick_target(current: Hurtbox) -> Hurtbox:
 	var mask := Faction.hostile_mask(faction)
 	if is_instance_valid(current) and current.collision_layer & mask and _flat_distance(current) <= sight_radius + KEEP_MARGIN:
 		return current
-	var space := get_world_3d().direct_space_state
-	var eye := global_position + Vector3.UP * EYE_HEIGHT
-	var seen: Array[Hurtbox] = []
+	var seen := Hurtbox.in_sight(get_world_3d(), global_position, sight_radius, mask)
 	var positions: Array[Vector3] = []
-	for hurtbox in Hurtbox.around(get_world_3d(), global_position, sight_radius, mask):
-		var at := Vector3(hurtbox.global_position.x, eye.y, hurtbox.global_position.z)
-		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, LandingSpot.WORLD)):
-			continue # a wall or a prop between
-		seen.append(hurtbox)
+	for hurtbox in seen:
 		positions.append(hurtbox.global_position)
 	var i := Hurtbox.nearest_to(global_position, positions, INF)
 	return seen[i] if i >= 0 else null

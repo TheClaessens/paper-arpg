@@ -172,20 +172,15 @@ func _end() -> void:
 
 
 ## The Hurtbox to chain to from `landed_on`: of those on its layers with any part within its Range
-## of where it is, that its Hit hasn't landed on and that it can see (no wall or prop between, one
-## ray each), the nearest `landed_on`; or null.
+## of the ground under it, in sight of there (see Hurtbox.in_sight()), that its Hit hasn't landed
+## on, the nearest `landed_on`; or null.
 func _next_after(landed_on: Hurtbox) -> Hurtbox:
-	var space := get_world_3d().direct_space_state
 	var ground := global_position - Vector3.UP * FLIGHT_HEIGHT
 	var reach := hit.snapshot.number(Skill.RANGE)
 	var candidates: Array[Hurtbox] = []
 	var positions: Array[Vector3] = []
-	for candidate in Hurtbox.around(get_world_3d(), ground, reach, hit.mask):
+	for candidate in Hurtbox.in_sight(get_world_3d(), ground, reach, hit.mask):
 		if candidate in _hurtboxes_hit:
-			continue
-		var at_height := Vector3(candidate.global_position.x, global_position.y, candidate.global_position.z)
-		var sight := PhysicsRayQueryParameters3D.create(global_position, at_height, LandingSpot.WORLD)
-		if space.intersect_ray(sight):
 			continue
 		candidates.append(candidate)
 		positions.append(candidate.global_position)
