@@ -1,8 +1,9 @@
 extends GutTest
 ## Content: every Skill in every scene and every Modifier file is well made: it names only Skill
-## tags and numbers that exist, has a Cooldown above 0 and no empty effect, and TagPass.IMPLIED_TAGS
-## is sound (see .scratch/content-checks/spec.md). The walk is the check's: the same function,
-## LoadAll.find_files, with its own extensions, so a new folder is covered the day it exists. The
+## tags and numbers that exist, has a Cooldown above 0 and no empty effect, has what its script needs
+## (rule 8), and TagPass.IMPLIED_TAGS is sound (see
+## .scratch/content-checks/spec.md). The walk is the check's: the same function, LoadAll.find_files,
+## with its own extensions, so a new folder is covered the day it exists. The
 ## problem functions are checked on hand-made broken Skills, Modifiers and a table, so they can't
 ## quietly stop reporting.
 
@@ -28,7 +29,7 @@ func test_every_skill_and_modifier_file_is_well_made() -> void:
 				for number: StringName in skill.numbers().keys():
 					if number not in numbers:
 						numbers.append(number)
-				for problem in _skill_problems(skill):
+				for problem in _skill_problems(skill, root is Player):
 					var place := "" if skill == root else " › %s" % root.get_path_to(skill)
 					problems.append("%s%s: %s" % [path, place, problem])
 				for modifier in _branch_modifiers(skill): # checked as any Modifier file (rule 14)
@@ -65,11 +66,25 @@ func test_a_broken_skill_gives_a_problem_for_each_fault() -> void:
 	_assert_says(problems, "tag 'Projectiles' is not a Skill tag")
 	_assert_says(problems, "tag 'Elemental' is implied by another tag")
 	_assert_says(problems, "Cooldown is 0")
+	var players := _skill_problems(broken, true)
+	assert_eq(players.size(), 4, str(players))
+	_assert_says(players, "has no Skill colour: the Theme's SkillColour has no ''")
 	broken.free()
+	var ballless: Throw = autofree(Throw.new())
+	ballless.cooldown = 1.0
+	_assert_says(_skill_problems(ballless), "throws a projectile but has no ball scene")
+	var silent: WarCry = autofree(WarCry.new())
+	silent.cooldown = 1.0
+	_assert_says(_skill_problems(silent), "gives no Timed Modifier")
+	silent.gives = Modifier.new()
+	silent.gives.lasts = -1.0
+	_assert_says(_skill_problems(silent), "gives a Timed Modifier that lasts -1.0 s, it needs above 0")
 	var fine := Skill.new()
 	fine.tags = [SkillTag.SPELL]
 	fine.cooldown = 1.0
 	assert_eq(_skill_problems(fine), [] as Array[String])
+	fine.scene_file_path = "res://skills/fireball/fireball.tscn"
+	assert_eq(_skill_problems(fine, true), [] as Array[String])
 	fine.free()
 
 
@@ -183,9 +198,21 @@ func _assert_says(problems: Array[String], wording: String) -> void:
 	assert_true(said, "no problem says '%s' in %s" % [wording, problems])
 
 
-## Each problem with `skill` as its scene sets it (rules 1–3), one line each.
-func _skill_problems(skill: Skill) -> Array[String]:
+## Each problem with `skill` as its scene sets it (rules 1–3, 8), one line each; `of_player`: it is one
+## of the player's Skills, so it needs a Skill colour. Its Aim mode is test_player.gd's.
+func _skill_problems(skill: Skill, of_player := false) -> Array[String]:
 	var problems: Array[String] = []
+	if skill is Throw and (skill as Throw).ball == null:
+		problems.append("throws a projectile but has no ball scene")
+	if skill is WarCry:
+		var gives := (skill as WarCry).gives
+		if gives == null:
+			problems.append("gives no Timed Modifier")
+		elif gives.lasts <= 0.0:
+			problems.append("gives a Timed Modifier that lasts %s s, it needs above 0" % gives.lasts)
+	var named := StringName(skill.scene_file_path.get_file().get_basename()) # as Skill.colour() reads it
+	if of_player and not ThemeDB.get_project_theme().has_color(named, &"SkillColour"):
+		problems.append("has no Skill colour: the Theme's SkillColour has no '%s'" % named)
 	for tag in skill.tags:
 		var tag_problem := _tag_problem(tag)
 		if tag_problem:

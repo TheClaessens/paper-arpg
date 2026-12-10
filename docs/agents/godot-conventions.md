@@ -29,7 +29,7 @@ A scene or resource file holds only the values written in it, an enum as its num
 - **A number's name means one thing on every Skill that has it**, because a Modifier file names a number without knowing which Skill has it. Name a number for what it is: how fast Fireball's ball flies is `Projectile speed`, so a Modifier on it can't change another Skill's unrelated speed.
 - **A Skill names its Aim mode**, a file in `skills/aim_modes/`. A Skill aimed like an existing one names that one's file. A new way of aiming is a new file there when today's three questions cover it (what the Aim holds, whether it waits for the lift, whether it repeats while held), and a glossary entry either way.
 
-`tests/test_content.gd` reads every Skill in every scene and every Modifier file, and fails on, among other faults, a tag that isn't declared, a number no Skill has, an empty effect and a Cooldown of 0 or less. It can't see enums, defaults or a renamed export: keep those by hand. A renamed number or tag it does catch, in a Modifier file that still names the old one.
+`tests/test_content.gd` reads every Skill in every scene and every Modifier file, and fails on, among other faults, a tag that isn't declared, a number no Skill has, an empty effect, a Cooldown of 0 or less, a Skill that throws a projectile but has no ball scene, a War cry without a Timed Modifier that lasts, and one of the player's Skills without a Skill colour (its Aim mode is `tests/test_player.gd`'s). It can't see enums, defaults or a renamed export: keep those by hand. A renamed number or tag it does catch, in a Modifier file that still names the old one.
 
 ## Enemy kinds
 
