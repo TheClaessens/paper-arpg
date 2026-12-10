@@ -141,15 +141,15 @@ The Supports the player owns that sit in no Socket, one entry per copy. Socketin
 _Avoid_: Inventory, stash, bag
 
 **Fork**:
-One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon.
+One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon. A Fork is either **on the line**, offered whatever was chosen before it, or **follows a Branch** of an earlier Fork, offered and open only while that Branch is chosen; so paths through a Skill can stay apart, and a later Fork on the line is where they meet again. Along every path, each Skill level from the first Fork's to the highest offers exactly one Fork.
 _Avoid_: Node, talent, choice point. A projectile that splits is not a fork.
 
 **Branch**:
-One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not.
+One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not. Choosing another Branch in its Fork, or none, **lets go** of the Branches chosen in the Forks that follow it, all the way down.
 _Avoid_: Node, perk, upgrade, talent
 
 **Skill level**:
-How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels, and giving one back closes the Forks above it.
+How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels (one that follows a Branch only while that Branch is chosen), and giving one back closes the Forks above it.
 _Avoid_: Level (alone: that is a place), rank, mastery
 
 **Character level**:
