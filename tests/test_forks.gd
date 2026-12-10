@@ -38,8 +38,8 @@ func _number(skill: Skill, name: StringName) -> float:
 
 ## Raises Fireball's Skill level by one with a point granted for it: from 1, it opens its first Fork.
 func _raise_fireball() -> void:
-	player.points += 1
-	assert_true(player.raise_skill_level(fireball))
+	player.build.points += 1
+	assert_true(player.build.raise_skill_level(fireball))
 
 
 ## A Skill made for a test, with no tags of its own, 2 Sockets and one Fork that opens at
@@ -62,61 +62,61 @@ func _skill_with_a_fork(skill_level: int, adds: StringName) -> Skill:
 
 func test_a_closed_fork_refuses_a_branch() -> void:
 	assert_false(fireball.is_open(0), "Fireball's Fork opens at Skill level 2")
-	player.choose_branch(fireball, 0, wide_swings)
+	player.build.choose_branch(fireball, 0, wide_swings)
 	assert_null(fireball.chosen[0], "refused")
 	_raise_fireball()
-	player.choose_branch(fireball, 0, wide_swings)
+	player.build.choose_branch(fireball, 0, wide_swings)
 	assert_eq(fireball.chosen[0], wide_swings, "accepted once a point is spent")
 
 
 func test_raising_a_skill_level_spends_a_point() -> void:
 	for slot in SkillBar.SLOTS:
 		assert_ne(player.skill_bar.skill_in(slot), fireball, "Fireball starts in no Skill slot")
-	assert_false(player.raise_skill_level(fireball), "no point to spend")
+	assert_false(player.build.raise_skill_level(fireball), "no point to spend")
 	assert_eq(fireball.skill_level, 1)
-	player.points = 1
-	assert_true(player.raise_skill_level(fireball), "Fireball sits in no Skill slot, and can still be raised")
+	player.build.points = 1
+	assert_true(player.build.raise_skill_level(fireball), "Fireball sits in no Skill slot, and can still be raised")
 	assert_eq(fireball.skill_level, 2)
-	assert_eq(player.points, 0)
+	assert_eq(player.build.points, 0)
 
 
 func test_raising_stops_at_the_highest_fork() -> void:
-	player.points = 5
+	player.build.points = 5
 	for _step in 3: # to 4, where its highest Fork opens
 		_raise_fireball()
-	assert_false(player.raise_skill_level(fireball), "its highest Fork opens at 4")
+	assert_false(player.build.raise_skill_level(fireball), "its highest Fork opens at 4")
 	for skill: Skill in [attack, teleport]: # their last Fork, where paths meet, opens at 3
-		player.points += 2
-		assert_true(player.raise_skill_level(skill))
-		assert_true(player.raise_skill_level(skill))
-		assert_false(player.raise_skill_level(skill), "%s's last Fork opens at 3" % skill.title)
+		player.build.points += 2
+		assert_true(player.build.raise_skill_level(skill))
+		assert_true(player.build.raise_skill_level(skill))
+		assert_false(player.build.raise_skill_level(skill), "%s's last Fork opens at 3" % skill.title)
 	assert_eq([fireball.skill_level, attack.skill_level, teleport.skill_level], [4, 3, 3])
-	assert_eq(player.points, 5, "no point spent on a Skill level that opens nothing")
+	assert_eq(player.build.points, 5, "no point spent on a Skill level that opens nothing")
 	var skill := _skill_with_a_fork(3, SkillTag.SPELL)
 	assert_eq(skill.highest_skill_level(), 3, "the highest moves with the data")
-	assert_true(player.raise_skill_level(skill))
-	assert_true(player.raise_skill_level(skill))
-	assert_false(player.raise_skill_level(skill))
+	assert_true(player.build.raise_skill_level(skill))
+	assert_true(player.build.raise_skill_level(skill))
+	assert_false(player.build.raise_skill_level(skill))
 	assert_eq(skill.skill_level, 3)
 
 
 func test_lowering_a_skill_level_gives_its_point_back() -> void:
 	_raise_fireball()
-	assert_eq(player.points, 0)
-	assert_not_null(player.lower_skill_level(fireball))
+	assert_eq(player.build.points, 0)
+	assert_not_null(player.build.lower_skill_level(fireball))
 	assert_eq(fireball.skill_level, 1)
-	assert_eq(player.points, 1, "the point is back")
-	assert_null(player.lower_skill_level(fireball), "refused at Skill level 1")
+	assert_eq(player.build.points, 1, "the point is back")
+	assert_null(player.build.lower_skill_level(fireball), "refused at Skill level 1")
 	assert_eq(fireball.skill_level, 1)
-	assert_eq(player.points, 1)
+	assert_eq(player.build.points, 1)
 
 
 func test_lowering_below_a_fork_clears_its_branch() -> void:
 	_raise_fireball()
-	player.choose_branch(fireball, 0, wide_swings)
+	player.build.choose_branch(fireball, 0, wide_swings)
 	player.skill_bar.set_skill(2, fireball)
 	assert_eq(_number(attack, Attack.SWEEP), 240.0)
-	var lowered := player.lower_skill_level(fireball)
+	var lowered := player.build.lower_skill_level(fireball)
 	assert_false(fireball.is_open(0), "the Fork is closed")
 	assert_null(fireball.chosen[0], "and its Branch cleared")
 	assert_eq(lowered.branches, [wide_swings] as Array[Branch], "which it reports")
@@ -125,19 +125,19 @@ func test_lowering_below_a_fork_clears_its_branch() -> void:
 
 func test_lowering_below_a_fork_returns_supports_that_stop_fitting() -> void:
 	var skill := _skill_with_a_fork(2, SkillTag.SPELL)
-	player.points = 1
-	player.raise_skill_level(skill)
-	player.choose_branch(skill, 0, skill.forks[0].branches[0])
-	player.supports.append(SPELL_RANGE)
-	assert_true(player.socket_support(skill, 0, SPELL_RANGE), "it fits once the Branch adds Spell")
-	var lowered := player.lower_skill_level(skill)
+	player.build.points = 1
+	player.build.raise_skill_level(skill)
+	player.build.choose_branch(skill, 0, skill.forks[0].branches[0])
+	player.build.supports.append(SPELL_RANGE)
+	assert_true(player.build.socket_support(skill, 0, SPELL_RANGE), "it fits once the Branch adds Spell")
+	var lowered := player.build.lower_skill_level(skill)
 	assert_eq(skill.socketed, [null, null] as Array[Modifier], "it came out")
-	assert_eq(player.supports, [SPELL_RANGE] as Array[Modifier], "back in the collection")
+	assert_eq(player.build.supports, [SPELL_RANGE] as Array[Modifier], "back in the collection")
 	assert_eq(lowered.supports, [SPELL_RANGE] as Array[Modifier], "which it reports")
 
 
 func test_a_branchs_own_modifier_changes_only_its_skill() -> void:
-	player.choose_branch(attack, 0, lance)
+	player.build.choose_branch(attack, 0, lance)
 	assert_almost_eq(_number(attack, Skill.RANGE), 4.0, 0.001, "a long thrust")
 	assert_almost_eq(_number(attack, Attack.SWEEP), 30.0, 0.001, "a narrow one")
 	assert_eq(_number(fireball, Skill.RANGE), 10.0)
@@ -145,39 +145,39 @@ func test_a_branchs_own_modifier_changes_only_its_skill() -> void:
 
 
 func test_choosing_another_branch_replaces_the_first() -> void:
-	player.choose_branch(attack, 0, lance)
-	player.choose_branch(attack, 0, counts_as_a_spell)
+	player.build.choose_branch(attack, 0, lance)
+	player.build.choose_branch(attack, 0, counts_as_a_spell)
 	assert_eq(attack.chosen[0], counts_as_a_spell)
 	assert_eq(_number(attack, Skill.RANGE), 1.6, "no lance")
 	assert_eq(_number(attack, Attack.SWEEP), 120.0)
 	assert_has(attack.snapshot(player.activation_modifiers()).tags, SkillTag.SPELL)
-	player.choose_branch(attack, 0, null)
+	player.build.choose_branch(attack, 0, null)
 	assert_null(attack.chosen[0], "the Fork is empty again")
 
 
 func test_a_branch_opens_a_supports_fit() -> void:
 	assert_eq(attack.fits(SPELL_RANGE), [SkillTag.SPELL] as Array[StringName])
-	player.supports.append(SPELL_RANGE)
-	assert_false(player.socket_support(attack, 0, SPELL_RANGE))
-	player.choose_branch(attack, 0, counts_as_a_spell)
+	player.build.supports.append(SPELL_RANGE)
+	assert_false(player.build.socket_support(attack, 0, SPELL_RANGE))
+	player.build.choose_branch(attack, 0, counts_as_a_spell)
 	assert_eq(attack.fits(SPELL_RANGE), [] as Array[StringName])
-	assert_true(player.socket_support(attack, 0, SPELL_RANGE))
+	assert_true(player.build.socket_support(attack, 0, SPELL_RANGE))
 	assert_almost_eq(_number(attack, Skill.RANGE), 3.2, 0.001, "the swing reaches twice as far")
 
 
 func test_a_branch_change_returns_supports_that_stop_fitting() -> void:
-	player.choose_branch(attack, 0, counts_as_a_spell)
-	player.supports.append(SPELL_RANGE)
-	player.socket_support(attack, 0, SPELL_RANGE)
-	assert_eq(player.choose_branch(attack, 0, lance), [SPELL_RANGE] as Array[Modifier], "it reports the Support")
+	player.build.choose_branch(attack, 0, counts_as_a_spell)
+	player.build.supports.append(SPELL_RANGE)
+	player.build.socket_support(attack, 0, SPELL_RANGE)
+	assert_eq(player.build.choose_branch(attack, 0, lance), [SPELL_RANGE] as Array[Modifier], "it reports the Support")
 	assert_eq(attack.socketed, [null, null] as Array[Modifier], "the Socket is empty")
-	assert_eq(player.supports, [SPELL_RANGE] as Array[Modifier], "the Support is back in the collection")
+	assert_eq(player.build.supports, [SPELL_RANGE] as Array[Modifier], "the Support is back in the collection")
 	assert_almost_eq(_number(attack, Skill.RANGE), 4.0, 0.001, "the swing is the lance")
 
 
 func test_a_synergy_applies_while_its_skill_is_slotted() -> void:
 	_raise_fireball()
-	player.choose_branch(fireball, 0, wide_swings)
+	player.build.choose_branch(fireball, 0, wide_swings)
 	player.skill_bar.set_skill(2, fireball)
 	assert_eq(_number(attack, Attack.SWEEP), 240.0)
 	player.skill_bar.set_skill(3, fireball)
@@ -191,13 +191,13 @@ func test_a_synergy_applies_while_its_skill_is_slotted() -> void:
 
 func test_a_synergy_doesnt_apply_from_a_skill_off_the_bar() -> void:
 	_raise_fireball()
-	player.choose_branch(fireball, 0, wide_swings)
+	player.build.choose_branch(fireball, 0, wide_swings)
 	assert_eq(_number(attack, Attack.SWEEP), 120.0)
 
 
 func test_a_tag_from_a_branch_and_a_support_counts_once() -> void:
 	_raise_fireball()
-	player.choose_branch(fireball, 0, the_ball_pierces)
-	player.supports.append(PIERCE)
-	player.socket_support(fireball, 0, PIERCE)
+	player.build.choose_branch(fireball, 0, the_ball_pierces)
+	player.build.supports.append(PIERCE)
+	player.build.socket_support(fireball, 0, PIERCE)
 	assert_eq(fireball.snapshot(player.activation_modifiers()).tags.count(SkillTag.PIERCE), 1)

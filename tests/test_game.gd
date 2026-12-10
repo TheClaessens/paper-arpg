@@ -66,7 +66,7 @@ func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> vo
 	assert_true(_seed_line(game).visible, "a Dungeon has a Seed")
 	assert_eq(_seed_text(game), "Seed %d" % dungeon.seed)
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
-	assert_false(game.player.can_customise, "no changes to Skills inside a Dungeon")
+	assert_false(game.player.build.can_customise, "no changes to Skills inside a Dungeon")
 
 
 # The testing-aid Setting lifts the Dungeon lock live, and only for the Dungeon: with it off again
@@ -77,22 +77,22 @@ func test_the_testing_aid_setting_lets_skills_change_inside_a_dungeon() -> void:
 	var player := game.player
 	var attack: Skill = player.get_node("Skills/Attack")
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	assert_false(player.can_customise, "locked with the Setting off")
+	assert_false(player.build.can_customise, "locked with the Setting off")
 	Settings.set_value(&"customise_in_dungeon", true)
-	assert_true(player.can_customise, "lifted at once")
-	player.points = 1
-	player.supports.append(PIERCE)
-	assert_true(player.raise_skill_level(fireball), "raising")
-	assert_not_null(player.lower_skill_level(fireball), "lowering")
-	player.choose_branch(attack, 0, attack.forks[0].branches[0])
+	assert_true(player.build.can_customise, "lifted at once")
+	player.build.points = 1
+	player.build.supports.append(PIERCE)
+	assert_true(player.build.raise_skill_level(fireball), "raising")
+	assert_not_null(player.build.lower_skill_level(fireball), "lowering")
+	player.build.choose_branch(attack, 0, attack.forks[0].branches[0])
 	assert_eq(attack.chosen[0], attack.forks[0].branches[0], "choosing a Branch")
-	assert_true(player.socket_support(fireball, 0, PIERCE), "filling a Socket")
+	assert_true(player.build.socket_support(fireball, 0, PIERCE), "filling a Socket")
 	player.skill_bar.set_skill(2, fireball)
 	assert_eq(player.skill_bar.skill_in(2), fireball, "a slot")
 	Console.execute("dungeon")
-	assert_true(player.can_customise, "still lifted in the next Dungeon")
+	assert_true(player.build.can_customise, "still lifted in the next Dungeon")
 	Settings.set_value(&"customise_in_dungeon", false)
-	assert_false(player.can_customise, "locked again")
+	assert_false(player.build.can_customise, "locked again")
 
 
 # Rule 20's steps, each checked once the change is done, not their order: the old Level out of
@@ -124,7 +124,7 @@ func test_level_changes_to_a_new_sandbox_with_every_step_of_changing_levels_done
 	assert_eq(player.velocity, Vector3.ZERO, "with no velocity")
 	assert_eq(player.health.current, player.health.max_health, "at full Health")
 	assert_false(_seed_line(game).visible, "the sandbox has no Seed")
-	assert_true(player.can_customise, "the sandbox is not a Dungeon: Skills can change")
+	assert_true(player.build.can_customise, "the sandbox is not a Dungeon: Skills can change")
 	await wait_physics_frames(1)
 	assert_false(is_instance_valid(old_level), "the old Level is freed")
 

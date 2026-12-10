@@ -79,13 +79,13 @@ var character: Character
 var cooldown_left := 0.0
 
 ## What each of its Sockets holds, in order: a Support, or null when empty. One entry per Socket.
-## Changed only through socket() and unsocket(); the player's through Player.socket_support().
+## Changed only through socket() and unsocket(); the player's through Build.socket_support().
 var socketed: Array[Modifier] = []
 ## The Branch chosen in each of its Forks, in order: null when none. One entry per Fork. Changed
-## only through choose(); the player's through Player.choose_branch().
+## only through choose(); the player's through Build.choose_branch().
 var chosen: Array[Branch] = []
 ## Its Skill level (see GLOSSARY.md), from 1 up to highest_skill_level(). It only opens Forks: no
-## number changes with it. The player's changes through Player.raise_skill_level().
+## number changes with it. The player's changes through Build.raise_skill_level().
 var skill_level := 1
 
 var _cooldown_length := 0.0 # how long the running cooldown is in all

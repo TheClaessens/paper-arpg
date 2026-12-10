@@ -40,9 +40,9 @@ func _cry() -> void:
 
 ## Opens War cry's Fork with a point granted for it and chooses its Branch `index`.
 func _choose(index: int) -> void:
-	player.points += 1
-	assert_true(player.raise_skill_level(war_cry))
-	player.choose_branch(war_cry, 0, war_cry.forks[0].branches[index])
+	player.build.points += 1
+	assert_true(player.build.raise_skill_level(war_cry))
+	player.build.choose_branch(war_cry, 0, war_cry.forks[0].branches[index])
 
 
 ## How many times the Attack, held in the main slot, swings in one second.

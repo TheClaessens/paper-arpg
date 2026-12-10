@@ -115,6 +115,20 @@ func add_skill(skill: Skill) -> void:
 	skill.character = self
 
 
+## Its Skill whose node name is `name`, in any case, or null. For the Console commands that name a
+## Skill: the Player's and its Build's.
+func skill_named(name: String) -> Skill:
+	for skill in skills:
+		if String(skill.name).to_lower() == name.to_lower():
+			return skill
+	return null
+
+
+## What a Console command says when no Skill of its is named `name`.
+func unknown_skill(name: String) -> String:
+	return "Unknown Skill '%s'. The player has: %s" % [name, ", ".join(skills.map(func(skill: Skill) -> String: return skill.name))]
+
+
 ## At 0 Health: stops (its _physics_process no longer runs), leaves every collision layer so
 ## nothing can hit, aim at, ring or bump into it, hides any Health bar, and sinks through the
 ## floor where it stood, and loses its Timed Modifiers. A script that extends it adds what else

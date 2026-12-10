@@ -42,9 +42,9 @@ func _zombie_at(x: float, z := 0.0) -> Enemy:
 
 ## Opens Shards' Fork with a point granted for it and chooses its Branch `index`.
 func _choose(index: int) -> void:
-	player.points += 1
-	assert_true(player.raise_skill_level(shards))
-	player.choose_branch(shards, 0, shards.forks[0].branches[index])
+	player.build.points += 1
+	assert_true(player.build.raise_skill_level(shards))
+	player.build.choose_branch(shards, 0, shards.forks[0].branches[index])
 
 
 ## Each ball's direction as its angle from +X about the up axis, in degrees, smallest first. Read

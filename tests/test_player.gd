@@ -351,13 +351,13 @@ const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
 
 func test_support_and_socket_put_a_copy_in_a_socket_and_the_listing_shows_it() -> void:
 	assert_eq(Console.execute("support pierce"), "support pierce")
-	assert_eq(player.supports, [PIERCE] as Array[Modifier], "a copy in the collection")
+	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "a copy in the collection")
 	assert_eq(Console.execute("socket fireball 1 pierce"), "socket Fireball 1 pierce")
 	var listing := Console.execute("modifier")
 	assert_string_contains(listing, "Fireball › Socket 1: Projectiles pierce an Enemy")
 	assert_string_contains(listing, "Fireball › Projectiles pierce an Enemy: applied, adds Pierce")
 	assert_eq(Console.execute("socket fireball 1 empty"), "socket Fireball 1 empty")
-	assert_eq(player.supports, [PIERCE] as Array[Modifier], "back in the collection")
+	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "back in the collection")
 
 
 func test_the_projectile_count_support_goes_in_a_socket_by_its_console_name() -> void:
@@ -384,7 +384,7 @@ func test_the_burst_supports_go_in_a_socket_by_their_console_names() -> void:
 func test_socket_prints_the_tag_a_support_lacks() -> void:
 	Console.execute("support pierce")
 	assert_eq(Console.execute("socket attack 1 pierce"), "Projectiles pierce an Enemy doesn't fit Attack: not Projectile")
-	assert_eq(player.supports, [PIERCE] as Array[Modifier], "it stays in the collection")
+	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "it stays in the collection")
 
 
 func test_socket_refuses_what_it_cant_do() -> void:
@@ -399,13 +399,13 @@ func test_socket_refuses_what_it_cant_do() -> void:
 
 func test_no_changes_inside_a_dungeon() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.supports.append_array([PIERCE, SPELL_COOLDOWN])
-	player.socket_support(fireball, 0, PIERCE)
-	player.can_customise = false
-	assert_false(player.socket_support(fireball, 1, SPELL_COOLDOWN), "socketing is refused")
-	assert_false(player.unsocket_support(fireball, 0), "and so is unsocketing")
+	player.build.supports.append_array([PIERCE, SPELL_COOLDOWN])
+	player.build.socket_support(fireball, 0, PIERCE)
+	player.build.can_customise = false
+	assert_false(player.build.socket_support(fireball, 1, SPELL_COOLDOWN), "socketing is refused")
+	assert_false(player.build.unsocket_support(fireball, 0), "and so is unsocketing")
 	assert_eq(fireball.socketed, [PIERCE, null] as Array[Modifier], "nothing moved")
-	assert_eq(player.supports, [SPELL_COOLDOWN] as Array[Modifier])
+	assert_eq(player.build.supports, [SPELL_COOLDOWN] as Array[Modifier])
 	assert_eq(Console.execute("socket fireball 2 spell-cooldown"), "Changes wait until you are outside a Dungeon")
 	assert_eq(Console.execute("socket fireball 1 empty"), "Changes wait until you are outside a Dungeon")
 
@@ -416,14 +416,14 @@ func test_no_changes_inside_a_dungeon() -> void:
 func test_no_branch_changes_inside_a_dungeon() -> void:
 	var attack: Skill = player.get_node("Skills/Attack")
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.points = 2
-	player.raise_skill_level(fireball)
-	player.can_customise = false
-	player.choose_branch(attack, 0, attack.forks[0].branches[0])
+	player.build.points = 2
+	player.build.raise_skill_level(fireball)
+	player.build.can_customise = false
+	player.build.choose_branch(attack, 0, attack.forks[0].branches[0])
 	assert_null(attack.chosen[0], "choosing a Branch is refused")
-	assert_false(player.raise_skill_level(attack), "raising is refused")
-	assert_null(player.lower_skill_level(fireball), "and lowering")
-	assert_eq([fireball.skill_level, player.points], [2, 1], "nothing changed")
+	assert_false(player.build.raise_skill_level(attack), "raising is refused")
+	assert_null(player.build.lower_skill_level(fireball), "and lowering")
+	assert_eq([fireball.skill_level, player.build.points], [2, 1], "nothing changed")
 	assert_eq(Console.execute("branch attack 1 1"), "Changes wait until you are outside a Dungeon")
 	assert_eq(Console.execute("raise fireball"), "Changes wait until you are outside a Dungeon")
 	assert_eq(Console.execute("lower fireball"), "Changes wait until you are outside a Dungeon")

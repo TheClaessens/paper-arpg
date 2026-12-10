@@ -184,8 +184,8 @@ func test_a_tap_on_the_scrim_closes_the_picker() -> void:
 # Its Sockets, and the Socket picker for one.
 
 func test_it_shows_each_socket_and_what_it_holds() -> void:
-	player.supports.append(PIERCE)
-	player.socket_support(player.get_node("Skills/Fireball") as Skill, 0, PIERCE)
+	player.build.supports.append(PIERCE)
+	player.build.socket_support(player.get_node("Skills/Fireball") as Skill, 0, PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	assert_eq(_sockets(), ["Socket 1: Projectiles pierce an Enemy", "Socket 2: empty"] as Array[String])
@@ -194,7 +194,7 @@ func test_it_shows_each_socket_and_what_it_holds() -> void:
 
 
 func test_the_picker_dims_a_support_that_doesnt_fit_with_the_tag_it_lacks() -> void:
-	player.supports.append_array([PIERCE, SPELL_RANGE])
+	player.build.supports.append_array([PIERCE, SPELL_RANGE])
 	_open_page(0) # the Attack: neither a Projectile nor a Spell
 	assert_eq(_picker(), [] as Array[String], "no picker until a Socket is chosen")
 	_reading("Socket 1: empty").pressed.emit()
@@ -213,8 +213,8 @@ func test_the_picker_dims_a_support_that_doesnt_fit_with_the_tag_it_lacks() -> v
 func test_the_picker_lists_this_skills_own_then_those_that_fit_then_those_that_dont() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	var melee := preload("res://skills/timed_modifiers/placeholder_swing_all_round.tres") # Melee only, which no Support is
-	player.supports.append_array([melee, PIERCE, SPELL_RANGE])
-	player.socket_support(fireball, 0, SPELL_RANGE)
+	player.build.supports.append_array([melee, PIERCE, SPELL_RANGE])
+	player.build.socket_support(fireball, 0, SPELL_RANGE)
 	_open_page(0)
 	_show("Fireball")
 	_reading("Socket 2: empty").pressed.emit()
@@ -232,9 +232,9 @@ func test_the_picker_lists_this_skills_own_then_those_that_fit_then_those_that_d
 
 func test_a_copy_on_another_skill_is_listed_dimmed_with_where_it_is_and_cant_be_chosen() -> void:
 	var teleport: Skill = player.get_node("Skills/Teleport")
-	player.supports.append_array([SPELL_RANGE, PIERCE])
-	player.socket_support(teleport, 0, SPELL_RANGE)
-	player.socket_support(player.get_node("Skills/Fireball") as Skill, 0, PIERCE)
+	player.build.supports.append_array([SPELL_RANGE, PIERCE])
+	player.build.socket_support(teleport, 0, SPELL_RANGE)
+	player.build.socket_support(player.get_node("Skills/Fireball") as Skill, 0, PIERCE)
 	_open_page(0) # the Attack
 	_reading("Socket 1: empty").pressed.emit()
 	assert_eq(_picker(), [
@@ -252,7 +252,7 @@ func test_a_copy_on_another_skill_is_listed_dimmed_with_where_it_is_and_cant_be_
 
 func test_a_tap_on_a_support_sockets_it_at_once_and_a_tap_on_it_again_takes_it_out() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.supports.append(PIERCE)
+	player.build.supports.append(PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	await _tap(_reading("Socket 1: empty"))
@@ -265,11 +265,11 @@ func test_a_tap_on_a_support_sockets_it_at_once_and_a_tap_on_it_again_takes_it_o
 	assert_eq(_focused(), _reading("Projectiles pierce an Enemy: in Socket 1"), "the picker opens on what it holds")
 	await _tap(_reading("Projectiles pierce an Enemy: in Socket 1"))
 	assert_eq(fireball.socketed[0], null, "chosen again, it comes out (Q53)")
-	assert_eq(player.supports, [PIERCE] as Array[Modifier], "back in the collection")
+	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "back in the collection")
 
 
 func test_a_chooses_the_focused_tile_and_the_caption_reads_it() -> void:
-	player.supports.append_array([SPELL_RANGE, PIERCE])
+	player.build.supports.append_array([SPELL_RANGE, PIERCE])
 	_open_page(0)
 	_show("Fireball")
 	_press_pad(JOY_BUTTON_A) # on Socket 1, focused as the page opens
@@ -284,7 +284,7 @@ func test_a_chooses_the_focused_tile_and_the_caption_reads_it() -> void:
 
 
 func test_while_the_picker_is_open_only_its_tiles_take_focus() -> void:
-	player.supports.append(PIERCE)
+	player.build.supports.append(PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	_reading("Socket 1: empty").pressed.emit()
@@ -297,8 +297,8 @@ func test_while_the_picker_is_open_only_its_tiles_take_focus() -> void:
 
 func test_the_socket_being_filled_previews_the_focused_tiles_icon() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.supports.append_array([PIERCE, SPELL_RANGE])
-	player.socket_support(fireball, 0, PIERCE)
+	player.build.supports.append_array([PIERCE, SPELL_RANGE])
+	player.build.socket_support(fireball, 0, PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	_reading("Socket 1: Projectiles pierce an Enemy").pressed.emit()
@@ -314,7 +314,7 @@ func test_more_supports_widen_the_picker_rather_than_raise_it_over_its_socket() 
 		var support := Modifier.new()
 		support.title = "Support %d" % index
 		support.icon = PIERCE.icon
-		player.supports.append(support)
+		player.build.supports.append(support)
 	_open_page(1)
 	_show("Teleport")
 	_reading("Socket 1: empty").pressed.emit()
@@ -344,8 +344,8 @@ func test_every_socket_of_every_skill_at_every_skill_level_keeps_clear_of_its_pi
 			for skill in skills:
 				skill.sockets = sockets
 			for skill in skills:
-				player.supports.assign(Player.PROOF_MODIFIERS.values() + extra.slice(0, 1 + more))
-				player.socket_support(skill, 0, extra[0])
+				player.build.supports.assign(Player.PROOF_MODIFIERS.values() + extra.slice(0, 1 + more))
+				player.build.socket_support(skill, 0, extra[0])
 				for skill_level in range(1, skill.highest_skill_level() + 1):
 					skill.skill_level = skill_level
 					_open_page(1)
@@ -403,8 +403,8 @@ func _back_to_test_size() -> void:
 
 func test_choosing_the_support_in_the_other_socket_moves_it() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.supports.append(PIERCE)
-	player.socket_support(fireball, 0, PIERCE)
+	player.build.supports.append(PIERCE)
+	player.build.socket_support(fireball, 0, PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	_reading("Socket 2: empty").pressed.emit()
@@ -414,8 +414,8 @@ func test_choosing_the_support_in_the_other_socket_moves_it() -> void:
 
 
 func test_inside_a_dungeon_a_support_stays_out_and_the_caption_says_why() -> void:
-	player.supports.append(PIERCE)
-	player.can_customise = false
+	player.build.supports.append(PIERCE)
+	player.build.can_customise = false
 	_open_page(0)
 	var lock := page.get_node("%Lock") as Label
 	assert_true(lock.is_visible_in_tree(), "it says why")
@@ -426,7 +426,7 @@ func test_inside_a_dungeon_a_support_stays_out_and_the_caption_says_why() -> voi
 	assert_eq((player.get_node("Skills/Fireball") as Skill).socketed[0], null, "nothing changes")
 	assert_not_null(_reading("Projectiles pierce an Enemy"), "and the picker stays open to read")
 	assert_eq(_said("PickerState"), "Changes wait until you are outside a Dungeon", "its caption says why (Q54)")
-	player.can_customise = true
+	player.build.can_customise = true
 	_show("Teleport")
 	assert_false(lock.is_visible_in_tree(), "outside a Dungeon, no lock")
 
@@ -448,7 +448,7 @@ const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
 
 
 func test_it_shows_the_skill_level_the_points_and_each_fork_with_its_branches() -> void:
-	player.points = 3
+	player.build.points = 3
 	_open_page(0)
 	assert_eq([_said("SkillLevel"), _said("Points")], ["1", "3"], "the Skill level and the Points pill (Q51)")
 	assert_eq(_branches(), _readings(player.get_node("Skills/Attack") as Skill), "the Attack's whole tree")
@@ -899,7 +899,7 @@ func _caption() -> Array[String]:
 
 func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.points = 1
+	player.build.points = 1
 	_open_page(0)
 	_show("Fireball")
 	(page.get_node("%Raise") as Button).pressed.emit()
@@ -914,7 +914,7 @@ func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() 
 	assert_eq(_branches().slice(3, 5), ["Placeholder: scorching swings: closed", "Placeholder: smother: closed"] as Array[String], \
 			"the Fork that follows Wide swings is offered, closed until Skill level 3")
 	(page.get_node("%Lower") as Button).pressed.emit()
-	assert_eq([fireball.skill_level, player.points], [1, 1], "the point is back")
+	assert_eq([fireball.skill_level, player.build.points], [1, 1], "the point is back")
 	assert_null(fireball.chosen[0])
 	assert_eq(_said("Report"), "Cleared Placeholder: wide swings", "it says what lowering took out")
 	_show("Teleport")
@@ -923,7 +923,7 @@ func test_raise_spends_a_point_and_lower_gives_it_back_saying_what_it_cleared() 
 
 func test_a_branch_change_says_which_supports_came_out() -> void:
 	var attack: Skill = player.get_node("Skills/Attack")
-	player.supports.append(SPELL_RANGE)
+	player.build.supports.append(SPELL_RANGE)
 	_open_page(0)
 	_reading("Placeholder: counts as a Spell").pressed.emit()
 	_reading("Socket 1: empty").pressed.emit()
@@ -937,16 +937,16 @@ func test_a_branch_change_says_which_supports_came_out() -> void:
 func test_inside_a_dungeon_branches_and_skill_levels_dont_change() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	var attack: Skill = player.get_node("Skills/Attack")
-	player.points = 2
-	player.raise_skill_level(fireball)
-	player.can_customise = false
+	player.build.points = 2
+	player.build.raise_skill_level(fireball)
+	player.build.can_customise = false
 	_open_page(0)
 	_reading("Placeholder: lance").pressed.emit()
 	assert_null(attack.chosen[0], "no Branch is taken")
 	_show("Fireball")
 	(page.get_node("%Lower") as Button).pressed.emit()
 	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_eq([fireball.skill_level, player.points], [2, 1], "nor does the Skill level change")
+	assert_eq([fireball.skill_level, player.build.points], [2, 1], "nor does the Skill level change")
 	assert_true((page.get_node("%Lock") as Label).is_visible_in_tree(), "and it says why")
 
 
@@ -979,8 +979,8 @@ func test_a_path_three_forks_deep_shows_its_forks_and_says_what_a_choice_let_go_
 
 
 func test_socketing_or_unsocketing_clears_what_the_last_change_said() -> void:
-	player.points = 1
-	player.supports.append(PIERCE)
+	player.build.points = 1
+	player.build.supports.append(PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	(page.get_node("%Raise") as Button).pressed.emit()
@@ -1000,13 +1000,13 @@ func test_socketing_or_unsocketing_clears_what_the_last_change_said() -> void:
 
 func test_a_refused_raise_says_why() -> void:
 	var attack: Skill = player.get_node("Skills/Attack")
-	player.points = 3
-	while player.raise_skill_level(attack): # to 3, where its last Fork opens
+	player.build.points = 3
+	while player.build.raise_skill_level(attack): # to 3, where its last Fork opens
 		pass
 	_open_page(0)
 	(page.get_node("%Raise") as Button).pressed.emit()
 	assert_eq(_said("Report"), "Attack is at its highest Skill level, 3")
-	player.points = 0
+	player.build.points = 0
 	_show("Fireball")
 	(page.get_node("%Raise") as Button).pressed.emit()
 	assert_eq(_said("Report"), "No points left: each Character level gives one, or grant some with `points <n>`")
@@ -1016,8 +1016,8 @@ func test_a_refused_raise_says_why() -> void:
 # points (Q51).
 
 func test_inside_a_dungeon_a_refused_change_says_the_lock_once() -> void:
-	player.points = 1
-	player.can_customise = false
+	player.build.points = 1
+	player.build.can_customise = false
 	_open_page(0)
 	_show("Fireball")
 	(page.get_node("%Raise") as Button).pressed.emit()
@@ -1031,14 +1031,14 @@ func test_minus_and_plus_fade_only_for_their_own_reasons_and_stay_pressable() ->
 	_open_page(0)
 	_show("Fireball") # Skill level 1 of 2, no points
 	assert_eq([lower.modulate, raise.modulate], [SkillPage.DIM, SkillPage.DIM], "− faded at Skill level 1, + with no points")
-	player.points = 1
+	player.build.points = 1
 	_show("Fireball")
 	assert_eq(raise.modulate, Color.WHITE, "+ with a point to spend")
 	var attack: Skill = player.get_node("Skills/Attack")
 	attack.skill_level = attack.highest_skill_level()
 	_show("Attack") # Skill level 3 of 3
 	assert_eq(raise.modulate, SkillPage.DIM, "+ faded at its highest Skill level, even with a point")
-	player.can_customise = false
+	player.build.can_customise = false
 	_show("Fireball")
 	assert_eq(raise.modulate, Color.WHITE, "the Dungeon lock fades nothing (Q52)")
 	assert_false(lower.disabled or raise.disabled, "and both stay pressable")
@@ -1070,7 +1070,7 @@ func test_the_taken_branch_carries_the_white_edge_and_tick() -> void:
 
 
 func test_every_support_and_branch_shows_its_icon() -> void:
-	player.supports.append_array(Player.PROOF_MODIFIERS.values())
+	player.build.supports.append_array(Player.PROOF_MODIFIERS.values())
 	_open_page(0)
 	_show("Fireball")
 	_reading("Socket 1: empty").pressed.emit()
@@ -1102,8 +1102,8 @@ func test_the_read_out_line_runs_to_the_hints_or_by_touch_to_the_margin() -> voi
 
 func test_every_button_that_can_be_chosen_is_at_least_the_touch_target_across() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.supports.append_array([PIERCE, SPELL_RANGE])
-	player.socket_support(fireball, 0, PIERCE)
+	player.build.supports.append_array([PIERCE, SPELL_RANGE])
+	player.build.socket_support(fireball, 0, PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	_reading("Socket 2: empty").pressed.emit()
@@ -1130,7 +1130,7 @@ func _assert_touch_targets(where: String) -> void:
 
 
 func test_the_picker_clears_the_disc_the_stepper_and_the_stat_line_on_screen() -> void:
-	player.supports.append_array(Player.PROOF_MODIFIERS.values())
+	player.build.supports.append_array(Player.PROOF_MODIFIERS.values())
 	for skill: Skill in [player.get_node("Skills/Teleport"), player.get_node("Skills/Fireball"), player.get_node("Skills/Attack")]:
 		_open_page(1)
 		page.show_skill(skill)
@@ -1148,12 +1148,12 @@ func test_the_picker_clears_the_disc_the_stepper_and_the_stat_line_on_screen() -
 
 
 func test_the_picker_caption_reads_every_title_in_full_and_never_moves() -> void:
-	player.can_customise = false # so a refusal can be said under the longest title
+	player.build.can_customise = false # so a refusal can be said under the longest title
 	_open_page(0)
 	var title := page.get_node("%PickerTitle") as Label
 	var state := page.get_node("%PickerState") as Label
 	for count: int in [9, 8]: # five columns, then four, where titles wrap most
-		player.supports.assign(Player.PROOF_MODIFIERS.values().slice(0, count))
+		player.build.supports.assign(Player.PROOF_MODIFIERS.values().slice(0, count))
 		_show("Fireball")
 		_reading("Socket 1: empty").pressed.emit()
 		await get_tree().process_frame
@@ -1164,7 +1164,7 @@ func test_the_picker_caption_reads_every_title_in_full_and_never_moves() -> void
 			tile.pressed.emit() # refused inside a Dungeon: the caption says the lock under the title
 			await get_tree().process_frame
 			assert_eq(title.text, tile.title)
-			assert_eq(state.text, Player.LOCKED)
+			assert_eq(state.text, Build.LOCKED)
 			lines = maxi(lines, title.get_line_count())
 			for label: Label in [title, state]:
 				var bottom := label.get_global_rect().position.y + label.get_line_count() * label.get_line_height()
@@ -1176,8 +1176,8 @@ func test_the_picker_caption_reads_every_title_in_full_and_never_moves() -> void
 
 func test_a_sunk_tiles_socket_pill_stays_inside_the_picker_drawn_over_its_neighbours() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.supports.append_array(Player.PROOF_MODIFIERS.values())
-	player.socket_support(fireball, 0, PIERCE)
+	player.build.supports.append_array(Player.PROOF_MODIFIERS.values())
+	player.build.socket_support(fireball, 0, PIERCE)
 	_open_page(0)
 	_show("Fireball")
 	_reading("Socket 2: empty").pressed.emit()

@@ -203,7 +203,7 @@ func _show_character() -> void:
 	var full := StatusHud.full_pips(level)
 	for pip in _pips.get_child_count():
 		(_pips.get_child(pip) as Control).theme_type_variation = &"ExperiencePipFull" if pip < full else &"ExperiencePip"
-	_points.text = str(player.points)
+	_points.text = str(player.build.points)
 
 
 # The Skill bar tile's slots: each slot that holds a Skill, in TILE_ORDER, in a row centred on the

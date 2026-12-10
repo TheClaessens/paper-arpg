@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="12_health"]
 [ext_resource type="Script" uid="uid://bnfw0wan4y5jt" path="res://characters/player/character_level.gd" id="14_character_level"]
 [ext_resource type="Script" uid="uid://sa1ny3fwfiv2" path="res://characters/player/drops.gd" id="15_drops"]
+[ext_resource type="Script" uid="uid://hdp1fvm6q8cf" path="res://characters/player/build.gd" id="21_build"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -68,6 +69,9 @@ script = ExtResource("14_character_level")
 
 [node name="Drops" type="Node" parent="."]
 script = ExtResource("15_drops")
+
+[node name="Build" type="Node" parent="."]
+script = ExtResource("21_build")
 
 [node name="Controls" type="Node" parent="." unique_id=906689964]
 script = ExtResource("11_controls")

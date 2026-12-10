@@ -56,9 +56,9 @@ func _wall_at(x: float, z := 0.0) -> void:
 
 
 func _choose(index: int) -> void:
-	player.points += 1
-	assert_true(player.raise_skill_level(leap))
-	player.choose_branch(leap, 0, leap.forks[0].branches[index])
+	player.build.points += 1
+	assert_true(player.build.raise_skill_level(leap))
+	player.build.choose_branch(leap, 0, leap.forks[0].branches[index])
 
 
 func _leap(aim: Vector3, modifiers: Array[Modifier] = []) -> void:

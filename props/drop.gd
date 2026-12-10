@@ -118,5 +118,5 @@ func _on_body_entered(body: Node3D) -> void:
 	var player := body as Player
 	if player == null:
 		return
-	player.supports.append(support) # one more copy; allowed inside a Dungeon too
+	player.build.add_support(support) # one more copy; allowed inside a Dungeon too
 	queue_free()

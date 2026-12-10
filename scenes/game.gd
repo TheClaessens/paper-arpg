@@ -80,7 +80,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 
 # No changes to Skills inside a Dungeon, unless the testing-aid Setting lifts that.
 func _update_can_customise() -> void:
-	player.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
+	player.build.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
 
 
 func _on_setting_changed(key: StringName, _value: Variant) -> void:

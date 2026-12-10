@@ -12,14 +12,14 @@ extends Control
 ## as the Skill level reaches and into each taken Branch; a closed Fork on it is dashed, and a Fork that
 ## follows a Branch not chosen is small and dashed. The next Skill level to buy shows its cost by its tick, on
 ## the path, or on every path while none is chosen.
-## + spends a point on the Skill level and − gives it back (see Player.raise_skill_level()). Choosing
-## a Branch takes it at once, and choosing the taken one empties its Fork (see Player.choose_branch());
+## + spends a point on the Skill level and − gives it back (see Build.raise_skill_level()). Choosing
+## a Branch takes it at once, and choosing the taken one empties its Fork (see Build.choose_branch());
 ## a Branch of a Fork not open refuses and says why: what it follows, or when it opens. The focused
 ## Branch's caption sits beside it where it covers nothing drawn, or else in the band over the tree.
 ## Choosing a Socket opens its Socket picker below it, over the dimmed line and tree: one wordless
 ## tile per Support the player could put there, this Skill's own first, then those that fit, those
 ## that don't (faded) and copies on other Skills (faded). Choosing one puts it in at once (see
-## Player.socket_support()), and choosing the one already there takes it out (Q53).
+## Build.socket_support()), and choosing the one already there takes it out (Q53).
 ## While the picker is closed, the read-out line at the bottom reads out the focused piece, and on
 ## its right why a change was refused or what it took out, and inside a Dungeon the lock; while it is
 ## open, its caption reads out the focused tile, and a refused change says why there (Q54). Every
@@ -170,7 +170,7 @@ func _ready() -> void:
 	for button: Button in [_lower, _raise]:
 		button.focus_entered.connect(_read.bind(button.tooltip_text, ""))
 	_lines.draw.connect(_draw_lines)
-	_lock.text = Player.LOCKED
+	_lock.text = Build.LOCKED
 	_lock_icon.self_modulate = get_theme_color(&"text", &"Sticker")
 	_disc.place(DISC_AT, DISC)
 	# The stat line centred under the disc within its column, and the read-out line right of it.
@@ -223,16 +223,16 @@ func back() -> bool:
 func _refresh() -> void:
 	_name.text = _skill.title
 	_disc.show_skill(_skill)
-	_points.text = str(player.points)
+	_points.text = str(player.build.points)
 	_skill_level.text = str(_skill.skill_level)
 	# Faded only for their own reasons, never for the Dungeon lock: a press then says why (Q52).
 	_lower.modulate = Color.WHITE if _skill.skill_level > 1 else DIM
-	_raise.modulate = Color.WHITE if player.points > 0 and _skill.skill_level < _skill.highest_skill_level() else DIM
+	_raise.modulate = Color.WHITE if player.build.points > 0 and _skill.skill_level < _skill.highest_skill_level() else DIM
 	_stats.text = "%s s Cooldown · %s Damage" % [_number(_skill.cooldown), _number(_skill.damage)]
-	_lock.visible = not player.can_customise
+	_lock.visible = not player.build.can_customise
 	_lock_icon.visible = _lock.visible
 	# Shown only with something to say, and said once inside a Dungeon, by the lock.
-	_report.visible = _report.text != "" and not (_lock.visible and _report.text == Player.LOCKED)
+	_report.visible = _report.text != "" and not (_lock.visible and _report.text == Build.LOCKED)
 	var open := _socket != NO_SOCKET
 	# While the picker is open only its tiles take focus (Q54).
 	for button: Button in [_lower, _raise]:
@@ -641,14 +641,14 @@ func _picker_entries() -> Array[Entry]:
 			entries.append(Entry.new(_skill.socketed[index], index, []))
 	var listed: Array[Modifier] = []
 	var unfit: Array[Entry] = []
-	for support in player.supports:
+	for support in player.build.supports:
 		if support in listed or support in _skill.socketed:
 			continue
 		listed.append(support)
 		var notes := _notes(support)
 		(entries if notes.is_empty() else unfit).append(Entry.new(support, NO_SOCKET, notes))
 	entries.append_array(unfit)
-	var elsewhere := player.socketed_elsewhere(_skill)
+	var elsewhere := player.build.socketed_elsewhere(_skill)
 	for other in elsewhere:
 		for support: Modifier in elsewhere[other]:
 			entries.append(Entry.new(support, NO_SOCKET, _notes(support, other)))
@@ -679,7 +679,7 @@ func _picker_height(columns: int) -> float:
 ## state among the tiles need, and the Dungeon lock, so nothing moves as focus does.
 func _caption_height(columns: int) -> float:
 	var titles: Array[String] = []
-	var states: Array[String] = [Player.LOCKED]
+	var states: Array[String] = [Build.LOCKED]
 	for entry in _entries:
 		titles.append(entry.support.title)
 		states.append(SkillPageButton.support_state(entry.in_socket, entry.notes))
@@ -778,13 +778,13 @@ func _choose_socket(index: int) -> void:
 ## Puts `support` in the open Socket, or takes it out when it is the one there (Q53), then closes the
 ## picker. A change the player refuses changes nothing; inside a Dungeon the caption says why.
 func _choose(support: Modifier) -> void:
-	var done := player.unsocket_support(_skill, _socket) if support == _skill.socketed[_socket] \
-			else player.socket_support(_skill, _socket, support)
+	var done := player.build.unsocket_support(_skill, _socket) if support == _skill.socketed[_socket] \
+			else player.build.socket_support(_skill, _socket, support)
 	if done:
 		_report.text = "" # what the last change took out may be back in a Socket now
 		back()
-	elif not player.can_customise:
-		_picker_state.text = Player.LOCKED # until focus moves
+	elif not player.build.can_customise:
+		_picker_state.text = Build.LOCKED # until focus moves
 		_picker_state.visible = true
 
 
@@ -792,29 +792,29 @@ func _choose(support: Modifier) -> void:
 ## which Branches it let go of and which Supports stopped fitting, and keeps focus on its button.
 ## A refused change changes nothing.
 func _choose_branch(fork: int, branch: Branch) -> void:
-	if not _skill.is_open(fork) and player.can_customise: # says why: what it follows, or when it opens
+	if not _skill.is_open(fork) and player.build.can_customise: # says why: what it follows, or when it opens
 		_report.text = "%s: %s" % [branch.title, _branches[branch].state]
 		_refresh()
 		_branches[branch].grab_focus(_by_pointer)
 		return
 	var let_go: Array[Branch] = []
-	var out := player.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch, let_go)
-	_report.text = Player.took_out(let_go, out)
+	var out := player.build.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch, let_go)
+	_report.text = Build.took_out(let_go, out)
 	_refresh()
 	_branches[branch].grab_focus(_by_pointer)
 
 
-## Raises the Skill level with a point, or says why it can't (see Player.why_not_raised()).
+## Raises the Skill level with a point, or says why it can't (see Build.why_not_raised()).
 func _raise_level() -> void:
-	_report.text = "" if player.raise_skill_level(_skill) else player.why_not_raised(_skill)
+	_report.text = "" if player.build.raise_skill_level(_skill) else player.build.why_not_raised(_skill)
 	_refresh()
 
 
 ## Lowers the Skill level, then says what it took out: the Branches of the Forks it closed, and
 ## Supports that stopped fitting.
 func _lower_level() -> void:
-	var lowered := player.lower_skill_level(_skill)
-	_report.text = Player.took_out(lowered.branches, lowered.supports) if lowered else ""
+	var lowered := player.build.lower_skill_level(_skill)
+	_report.text = Build.took_out(lowered.branches, lowered.supports) if lowered else ""
 	_refresh()
 
 

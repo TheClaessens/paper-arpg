@@ -48,9 +48,9 @@ func _zombie_at(x: float, z := 0.0) -> Enemy:
 
 ## Opens Nova's Fork with a point granted for it and chooses its Branch `index`.
 func _choose(index: int) -> void:
-	player.points += 1
-	assert_true(player.raise_skill_level(nova))
-	player.choose_branch(nova, 0, nova.forks[0].branches[index])
+	player.build.points += 1
+	assert_true(player.build.raise_skill_level(nova))
+	player.build.choose_branch(nova, 0, nova.forks[0].branches[index])
 
 
 func _nova(modifiers: Array[Modifier] = []) -> void:
