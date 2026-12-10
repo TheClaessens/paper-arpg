@@ -532,10 +532,24 @@ func _cmd_branch(args: PackedStringArray) -> String:
 		branch = offered[index]
 	if not can_customise:
 		return LOCKED
+	if not skill.is_offered(fork):
+		return "Fork %d of %s follows %s" % [fork + 1, skill.title, skill.forks[fork].after.title]
 	if not skill.is_open(fork):
 		return "Fork %d of %s opens at Skill level %d" % [fork + 1, skill.title, skill.forks[fork].skill_level]
+	var before: Array[Branch] = []
+	before.assign(skill.chosen) # a copy
 	var out := choose_branch(skill, fork, branch)
-	return _and_took_out("branch %s %d: %s" % [skill.title, fork + 1, branch.title if branch else "none"], [], out)
+	return _and_took_out("branch %s %d: %s" % [skill.title, fork + 1, branch.title if branch else "none"], let_go(skill, before, fork), out)
+
+
+## The Branches of `before`, a copy of `skill`'s chosen ones, that it no longer holds, but the one in
+## Fork `fork`: what choosing there let go of (see Skill.choose()).
+static func let_go(skill: Skill, before: Array[Branch], fork: int) -> Array[Branch]:
+	var gone: Array[Branch] = []
+	for index in before.size():
+		if index != fork and before[index] and skill.chosen[index] != before[index]:
+			gone.append(before[index])
+	return gone
 
 
 ## What a change took out, as the Console and the Skill page say it: the Branches it cleared and
