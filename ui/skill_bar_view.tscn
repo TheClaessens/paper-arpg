@@ -121,9 +121,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -549.0
-offset_top = 296.0
+offset_top = 288.0
 offset_right = 549.0
-offset_bottom = 552.0
+offset_bottom = 592.0
 grow_horizontal = 2
 mouse_filter = 2
 
@@ -156,13 +156,14 @@ size_flags_vertical = 8
 theme_type_variation = &"CaptionLabel"
 text = "Pick a Skill for this slot"
 
-[node name="Tiles" type="HBoxContainer" parent="Content/Drawer"]
+[node name="Tiles" type="GridContainer" parent="Content/Drawer"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 24.0
-offset_top = 66.0
+offset_left = 27.0
+offset_top = 60.0
 mouse_filter = 2
-theme_type_variation = &"DrawerRow"
+theme_type_variation = &"DrawerGrid"
+columns = 5
 
 [node name="Page" type="Button" parent="Content/Drawer"]
 unique_name_in_owner = true
@@ -171,10 +172,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -230.0
-offset_top = 76.0
+offset_left = -384.0
+offset_top = 6.0
 offset_right = -24.0
-offset_bottom = 200.0
+offset_bottom = 44.0
 grow_horizontal = 0
 focus_mode = 0
 theme_type_variation = &"MenuTile"
@@ -194,7 +195,7 @@ base = 10
 wobble = 4.0
 tilt = 1.0
 
-[node name="Words" type="VBoxContainer" parent="Content/Drawer/Page"]
+[node name="Words" type="HBoxContainer" parent="Content/Drawer/Page"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -202,7 +203,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"HudHintColumn"
+theme_type_variation = &"DrawerHead"
 alignment = 1
 
 [node name="Row" type="HBoxContainer" parent="Content/Drawer/Page/Words"]
@@ -230,21 +231,19 @@ stretch_mode = 5
 [node name="PageLevel" type="Label" parent="Content/Drawer/Page/Words"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"PageButtonLevel"
 text = "Skill level 1"
-horizontal_alignment = 1
 
 [node name="Hints" parent="Content" instance=ExtResource("6_hints")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_top = 20.0
 grow_horizontal = 0
-grow_vertical = 0
 hints = Dictionary[String, String]({
 "A": "Pick",
 "B": "Back",

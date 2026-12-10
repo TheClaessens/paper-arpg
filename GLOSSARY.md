@@ -221,7 +221,7 @@ The Menu screen, opened from the pause menu, where the player changes what is in
 _Avoid_: Loadout screen, edit mode, Skill menu
 
 **Skill drawer**:
-The row of Skill tiles under the slots in the Skill bar view, open for the chosen slot, to pick what goes in it. Its page button opens the Skill page of the Skill whose tile has focus.
+The Skill tiles under the slots in the Skill bar view, in rows of five and all in view, open for the chosen slot, to pick what goes in it. Its page button, at the right of its head line, opens the Skill page of the Skill whose tile has focus.
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:

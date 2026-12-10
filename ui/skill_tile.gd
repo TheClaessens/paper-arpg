@@ -5,9 +5,9 @@ extends Button
 ## or the Empty tile, an empty disc and "Empty", which empties the slot. The tile of what is in the
 ## slot is white with an "IN SLOT" badge (Q34); it is not focus, which is only the yellow outline.
 
-## Where the disc's centre sits in the tile, and how wide it is: a small Skill slot's disc.
-const DISC_AT := Vector2(92.0, 54.0)
-const DISC := 88.0
+## Where the disc's centre sits in the tile, left of its title, and how wide it is.
+const DISC_AT := Vector2(44.0, 56.0)
+const DISC := 64.0
 
 ## Degrees, clockwise: the Sticker's tilt, drawn only, so the text and the touch area stay upright.
 @export var tilt := 0.0
