@@ -6,13 +6,13 @@
 
 [sub_resource type="Resource" id="change_1"]
 script = ExtResource("2_number_change")
-number = &"Cooldown"
+number = &"Range"
 kind = 2
-amount = -50.0
+amount = 100.0
 
 [sub_resource type="Resource" id="timed_2"]
 script = ExtResource("1_modifier")
-title = "Placeholder: Spells have 50% less Cooldown"
+title = "Placeholder: Spells have 100% more Range"
 filter = Array[StringName]([&"Spell"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1")])
 lasts = 2.0
@@ -24,5 +24,5 @@ give = SubResource("timed_2")
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: a kill gives Spells, this Attack among them, 50% less Cooldown for 2 s"
+title = "Placeholder: a kill gives Spells, this Attack among them, 100% more Range for 2 s"
 triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])

@@ -51,7 +51,7 @@ A scene writes a Fork that follows a Branch by pointing `after` at that Branch's
 script = ExtResource("4_fork")
 skill_level = 3
 after = SubResource("wide_swings")
-branches = Array[ExtResource("5_branch")]([SubResource("scorching_swings"), SubResource("fire_blade")])
+branches = Array[ExtResource("5_branch")]([SubResource("scorching_swings"), SubResource("smother")])
 ```
 
 ## The tree shape every Skill gets
@@ -107,7 +107,7 @@ orchestrator's candidates, each workshopped with a scratch bot (`tools/simulate.
 the Skill whenever it is ready, and the bot reports how long the Pack took. "Solo" is without the
 Attack; the Attack and Teleport runs use the Attack. The bot walks in straight lines, so a run
 stuck behind a wall corner in the Dungeon says nothing about the Branch; those are left out.
-`tests/test_attack_teleport_spark_shards_trees.gd` walks every path and checks each Branch against the same path
+`tests/test_first_five_trees.gd` walks every path and checks each Branch against the same path
 without it.
 
 **War cry, Nova, Leap and Raise** (branch `claude/skill-tree-content-b`) were built from the
@@ -139,7 +139,7 @@ L1 Counts as a Spell ─┴ L2 Spell blade | Bursting blade ┴ L3 Blood rush | 
 |---|---|---|---|---|
 | 1, line | Lance (today) | 150% more Range, 75% less Sweep | | kept |
 | 1, line | Counts as a Spell (today) | adds Spell | | kept |
-| 2, Counts as a Spell | Spell blade | kill Trigger gives "Spells have 50% less Cooldown" for 2 s | Passes: on this path the Attack is a Spell, so each kill quickens the blade itself and any Spell thrown after it. 4.8 s became 4.2 s | kept, changed: reduced became less (with War cry's 50% reduced it reached 0.1 s). A first build gave it only to Projectile Spells; review caught that it then only raised other Skills' numbers, which fails the Branch test |
+| 2, Counts as a Spell | Spell blade | kill Trigger gives "Spells have 100% more Range" for 2 s | Passes: on this path the Attack is a Spell, so each kill makes the blade reach 3.2 for 2 s: the player kills, then strikes the next Enemy from where they stand (and a Fireball thrown in those 2 s flies twice as far) | kept, changed twice. First its gift was "Spells have 50% less Cooldown"; with Blood rush on the same path that made the Attack 0.12 s on its own and 0.1 s with Nova's Finisher (the join's finding), so its gift is now Range, which nothing else on the path changes (decided with the orchestrator). Before that, a first build gave it only to Projectile Spells, which only raised other Skills' numbers |
 | 2, Counts as a Spell | Bursting blade | kill Trigger bursts | Passes: each kill spills into the Pack. 4.8 s became 4.3 s (3.8 s in the Dungeon) | kept |
 | 2, Lance | Pin | 200% more Knockback, +0.3 s Stagger | Passes: Enemies are thrown back out of the lance's reach, so the player holds them off rather than clearing fast (Lance 9.2 s, Pin 10.1 s) | kept |
 | 2, Lance | Scythe | the lance swings all round (Sweep to 360°), 100% more Cooldown | Passes: one long slow circle. Cleared in 4.3 s with 6 swings, against Lance's 9.2 s with 20 | kept |
@@ -150,33 +150,57 @@ Unbuilt alternatives: **Riposte** (a kill Trigger gives "Movement Skills have 50
 
 ## Fireball
 
-As built (PR 87, not workshopped: its Branches prove the rules):
+As built (workshopped on `claude/skill-tree-fireball`):
 
 ```text
-L2 Wide swings ───────────┬ L3 Scorching swings | Fire blade ─┐
-L2 The ball pierces ──────┼ L3 Lance of fire | Ends with a bang ┼ L4 Volley | Meteor
-L2 Swing after the ball ──┴ L3 Fire then steel | Blast and blade ┘
+L2 Wide swings ───────────┬ L3 Scorching swings | Smother ──────┐
+L2 The ball pierces ──────┼ L3 Lance of fire | Searing line ────┼ L4 Volley | Meteor
+L2 Swing after the ball ──┴ L3 Fire then steel | Close throw ───┘
 ```
 
-Placeholder Branches (Modifier files
-`skills/fireball/branches/placeholder_*.tres`, icons reused from `standin_art/`):
+Fireball is the far, heavy throw (4 s Cooldown, Range 10, 20 Damage against 50 Health): its three
+paths are three ways to use it. Wide swings makes it support for a Melee player, The ball pierces a
+line through many, and Swing after the ball a throw followed by a fight where it landed. Played
+with the loadout bot (below, "Across Skills"): the sandbox Pack grown to 24, kills at 10 s and at
+30 s, with the Attack and alone. Alone, a single ball kills nothing in 10 s (three hits a zombie),
+so the 30 s count is the measure there.
 
-| Follows | Branch | What it is |
-|---|---|---|
-| Wide swings | Scorching swings | Synergy: Melee Skills burst on kill |
-| Wide swings | Fire blade | Synergy: Melee Skills count as Spells |
-| The ball pierces | Lance of fire | 100% more Range, 100% more Projectile speed |
-| The ball pierces | Ends with a bang | the ball bursts where it ends |
-| Swing after the ball | Fire then steel | where the ball ends, Melee Skills burst on kill for 3 s |
-| Swing after the ball | Blast and blade | the ball bursts where it ends |
-| (on the line, level 4) | Volley | +2 Projectile count, 50% less Damage |
-| (on the line, level 4) | Meteor | 100% more Damage and Burst radius, bursts where it ends, 50% more Cooldown, 40% less Projectile speed |
+| Skill level, follows | Branch | Made of | Branch test, and what the bot showed | Kept / replaced |
+|---|---|---|---|---|
+| 2, line | Wide swings, The ball pierces, Swing after the ball (today) | | With the Attack each makes 11 kills at 10 s | kept |
+| 3, Wide swings | Scorching swings | Synergy: Melee Skills burst on kill | Passes: the wide swing's kills spill into the Pack. With the Attack, 11 kills became 13 | kept |
+| 3, Wide swings | Smother | +1 s Stagger, 50% less Damage | Passes: the ball stops being a killer and holds a Pack still for the blade, support taken further. With the Attack about level (11), alone almost nothing, as meant | **replaced** "Fire blade" (Synergy: Melee Skills count as Spells). It changes only which other Skills' gifts reach the Attack; in play nothing changed (11 kills, the same as Wide swings alone) |
+| 3, The ball pierces | Lance of fire | 100% more Range and Projectile speed | Passes: a line down a whole corridor from out of reach. The bot's Pack surrounds it, so no change (11) | kept |
+| 3, The ball pierces | Searing line | its kills burst | Passes: every Enemy the line kills spills sideways, so the line grows wide where it kills. Bursts went from 0 to 2 a second alone | **replaced** "Ends with a bang" (bursts where the ball ends): Blast and blade and Meteor burst there too, three Branches doing one thing, and on a piercing ball the end is past the Pack |
+| 3, Swing after the ball | Fire then steel | where the ball ends, Melee Skills burst on kill for 3 s | Passes: throw, walk in, and the swings spill. With the Attack 11 became 12 | kept |
+| 3, Swing after the ball | Close throw | 60% less Range, 50% less Cooldown | Passes: the ball lands at your feet every 2 s, so the swing-all-round it gives stays up while you fight: the throw becomes part of the fight. With Meteor, 15 kills at 30 s alone, the best Fireball path | **replaced** "Blast and blade" (bursts where the ball ends): the same Modifier as Ends with a bang, and Meteor's burst made it a third copy |
+| 4, line | Volley | +2 Projectile count, 25% less Damage | Passes: three balls fan out, three lanes held (Smother), three lines (The ball pierces), or three landing spots, so the swing-all-round gift comes from wherever a ball ends (it is held once, not three times). Alone at 30 s: 2 on Smother, 10 on Searing line, 8 on Close throw | kept, adjusted: at 50% less Damage, Volley killed 0 to 1 alone at 10 s on every path while Meteor killed 7 to 11, so it was never the pick; at 25% less, the three balls carry 2.25 times one ball's Damage, against Meteor's 2 times every 1.5 times as long |
+| 4, line | Meteor | 100% more Damage and Burst radius, bursts where it ends, 50% more Cooldown, 40% less Projectile speed | Passes: a slow, rare blast; now the one Branch on the tree that bursts where the ball ends. Alone at 30 s: 11 on Smother, 12 on Searing line, 15 on Close throw | kept |
 
-"Fire then steel" was briefed as "Melee Skills have 50% more Damage for 3 s": that only raises
-another Skill's numbers, which the glossary's Branch test refuses, so it gives a burst on kill
-instead (decided here).
+Volley and Meteor across the three paths. On Wide swings, Volley holds three lanes with Smother,
+and Meteor turns a support ball back into a blast. On The ball pierces, it is three lines or one
+line ending in a blast. On Swing after the ball, it is three spots the gift can come from or a blast at your feet.
+Meteor kills more in every path the bot played; Volley's use is reach across a wide Pack, which
+the bot, standing in a ring of Enemies, doesn't measure. So "worth choosing on all three paths" is
+met on paper (2.25 times a ball's Damage a throw, against Meteor's 2 times every 1.5 Cooldowns,
+about 1.33) and not shown in play; on Swing after the ball → Close throw, Meteor is plainly the
+pick (15 against 8 kills at 30 s alone). Left for the developer to play.
 
-Unbuilt alternatives: none were drawn up; Fireball's Branches are the rules' first placeholders.
+Smother passes on argument only: the bot showed no change (11 with the Attack), as it showed for
+Fire blade; the difference is that Smother changes what the ball does to a Pack, which the bot's
+kill count can't see, and Fire blade changed nothing about the ball.
+
+Three Branches burst on kill: Scorching swings (the Melee swings, always), Fire then steel (the
+Melee swings, for 3 s where a ball ends) and Searing line (the ball's own kills). They sit on three
+different paths and never meet.
+
+Rejected: Fire blade, Ends with a bang and Blast and blade (above); Volley at 50% less Damage.
+
+Unbuilt alternatives: **Fire trail** (the ball leaves burning ground along its line: needs damage
+over time). **Bouncing ball** (+1 Chain and no Pierce, from Enemy to Enemy: Chain is a Projectile
+number already, but a ball that both pierces and chains needs a rule for which one wins).
+**Kindling** (a Fireball hit gives "Melee Skills have 50% more Damage against it": needs a
+Modifier on an Enemy).
 
 ## Teleport
 
@@ -225,7 +249,7 @@ L2 Long chain ────┴ L3 Chain's end | Overcharge ─┴ L4 Rapid | Fork
 
 Unbuilt alternatives: **Storm** (see above); **Static** (the bolt staggers, more Stagger and no Damage: a crowd-control Spark); **Arc** (Chain jumps farther: needs a new number).
 
-Spark across Skills: Long chain → Overcharge → Rapid is 0.36 s; with the Attack's Spell blade and Nova's Finisher both on it reaches the 0.1 s floor for a moment. Left as it is: three Skills' gifts at once.
+Spark across Skills: Long chain → Overcharge → Rapid is 0.36 s; with Nova's Finisher on it is 0.18 s for a moment. (Spell blade no longer shortens a Cooldown.)
 
 ## Shards
 
@@ -315,7 +339,7 @@ L2 Long leap ─ L3 Meteor landing | Skirmisher ─ L4 Far strike | Light feet  
 | Long leap | Meteor landing | 200% more Burst radius, 100% more Cooldown | Passes: a rare, wide blow from afar. 12 kills at 20.4 s alone, against long leap's 35.8 s. | Kept |
 | Long leap | Skirmisher | 50% less Cooldown, 50% less Damage | Passes: Leap becomes getting around, every 2.5 s. Fewest kills (3 at 20 s), as meant. | Kept |
 | Long leap (4) | Far strike | 100% more Damage, 50% more Cooldown | Passes: a heavier blow. On Meteor: 14 at 20 s. | Adjusted: briefed with less Burst radius, which on Skirmisher left 0.5, and Leap's Landing spot backs off Enemies, so it hit nothing (0 kills). |
-| Long leap (4) | Light feet | landing gives "Melee Skills have 75% less Cooldown and 50% less Damage" for 2 s | Passes with the Attack: land, then a flurry. 85 swings in 18.9 s. | Replaced "Movement Skills 75% less Cooldown" from the landing: Leap's own Cooldown is set already, so it only helped Teleport. |
+| Long leap (4) | Light feet | landing gives "the Attack has 50% less Cooldown and 50% less Damage" for 2 s (filter: the Attack tag) | Passes with the Attack: land, then a flurry. 85 swings in 18.9 s (at 75% less, to Melee Skills). Changed after the join: Leap is a Melee Skill too, so "Melee Skills" quickened Leap's next jump (0.62 s, a loop). The Attack tag reaches the Attack and not Leap, and 75% less put the Attack alone at 0.1 s, so it is 50% (0.2 s). | Replaced "Movement Skills 75% less Cooldown" from the landing: Leap's own Cooldown is set already, so it only helped Teleport. |
 
 Unbuilt alternatives: **Bounce** (Leap again within 1 s for free; needs a Trigger that resets a
 Cooldown). **Ground slam trail** (bursts along the arc; needs a Trigger in flight). **Carry**
@@ -374,9 +398,51 @@ bot's kills much. What it found, for the developer to judge:
 - **Teleport at the floor** with War cry's Restless and Double hop, as content-a noted.
 - Projectiles: at most 30 alive at once (a ring of 24 with Fork lightning's +2, Spark and Volley).
 
+### Decided after the join (orchestrator, branch `claude/skill-tree-fireball`)
+
+- **Finisher is "less"**: "after a Nova kill, Spells have 50% less Cooldown for 3 s". Alone it
+  halves a Cooldown as before; it no longer adds up with War cry's 50% reduced to reach 0.
+- **Spell blade gives Range, not Cooldown**: "a kill gives Spells, this Attack among them, 100%
+  more Range for 2 s". Counts as a Spell → Spell blade → Blood rush is now 0.24 s on its own (was
+  0.12 s) and 0.12 s with Finisher.
+- **Light feet reaches the Attack, not Leap**: "after a Leap lands, the Attack has 50% less
+  Cooldown and 50% less Damage for 2 s". The Attack tag is the Attack's and not Leap's, so the loop
+  is gone; 50% rather than 75%, because 75% put the Attack alone at the 0.1 s floor.
+- **Known and accepted by the orchestrator, for the developer to overrule**: War cry's cry (50%
+  reduced) and Finisher (50% less) on a Spell-path Attack make 0.4 × 0.5 × 0.5 = 0.1 s, the floor,
+  with no Attack Branch past Counts as a Spell. It is two other Skills' gifts in a short window,
+  which is what the floor is for. The cry itself is left as it is.
+- **Shards' ring with Grinder and Aftershock is left as it is**: 48 Bursts a second, but 15 kills at
+  10 s against 13 for the ring alone and 14 for Spark's Crackle path: it looks dramatic and clears
+  about as fast. Grinder's ring with the other gifts is 0.375 s in play; 0.19 s needed Spell blade's
+  Cooldown, which is gone.
+- **Teleport with Restless and Double hop stands**: on a path without Crater it is 0.0625 s, so the
+  0.1 s floor, against 0.125 s for Restless alone. But Double hop halves the Damage, so the arrival
+  bursts deal about 10 × half (5 hits' worth a second) against Restless alone's 8: more hops, less
+  harm. The bot agrees: 14 Bursts a second against 8, and the same kills (15 against 15 to 16).
+
+Before and after, the same scratch bot (the sandbox Pack grown to 24, the Attack plus the Skills
+named, each at its highest Skill level on the path given, 30 s; "shortest" is the shortest Cooldown
+a Skill got):
+
+| Loadout | Before | After |
+|---|---|---|
+| Attack: Counts as a Spell → Spell blade → Blood rush; War cry; Nova: Finisher → Rolling thunder → Quick pulse; Leap: Long leap → Skirmisher → Light feet; Fireball | Attack 0.1 s, Leap 0.19 s; 14 kills at 10 s | Attack 0.1 s (the cry and Finisher, accepted), Leap 0.75 s; 16 |
+| Attack; Leap: Long leap → Skirmisher → Light feet | Attack 0.1 s | Attack 0.2 s |
+| Attack: Lance → Scythe → Blood rush; Leap: Long leap → Skirmisher → Light feet | Attack 0.12 s, Leap 0.38 s; 14 | Attack 0.24 s, Leap 1.5 s; 12 |
+| Attack: Counts as a Spell → Spell blade; Shards: Ring → Grinder → Chaining ring; Nova: Finisher; Spark: Long chain → Overcharge | Shards 0.375 s, Attack 0.2 s; 13 | Shards 0.375 s, Attack 0.4 s; 14 |
+| Attack; Shards: Ring → Grinder → Bone burst; Nova: Finisher → Rolling thunder → Aftershock | 48 Bursts a second; 15 kills, cleared at 28.1 s | 48; 15, cleared at 25.8 s |
+| Attack; Shards: Ring → Grinder → Bone burst (for comparison) | 13 | 13 |
+| Attack; Spark: Three bolts → Crackle → Fork lightning (for comparison) | 14 | 14 |
+| Attack; Teleport: Arrival burst → Crater → Double hop; War cry: Restless → Slipstream | Teleport 0.125 s, 14 Bursts a second; 15 | the same |
+| Attack; Teleport: Arrival burst → Crater; War cry: Restless → Slipstream | Teleport 0.25 s, 8 Bursts a second; 15 | 0.25 s; 16 |
+| Attack: Counts as a Spell → Spell blade; Spark: Long chain → Overcharge → Rapid; Nova: Finisher | Spark 0.18 s; 13 | the same |
+| Attack; Fireball: The ball pierces → Lance of fire → Volley; War cry: Swing all round → Bloodbath → Spell cry; Spark: Three bolts → Crackle → Fork lightning | 8 Projectiles at once, 13 Bursts a second; 15 | 7, 14; 15 |
+
 ## Most fun paths
 
 - Attack: Counts as a Spell → Bursting blade → Hop and strike.
+- Fireball: Swing after the ball → Close throw → Meteor.
 - Teleport: Swing all round → Long whirl → Trail.
 - Spark: Three bolts → Crackle → Fork lightning.
 - Shards: Ring of shards → Grinder → Bone burst.

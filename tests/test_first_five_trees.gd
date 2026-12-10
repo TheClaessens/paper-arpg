@@ -1,5 +1,5 @@
 extends GutTest
-## The trees of the Attack, Teleport, Spark and Shards (.scratch/skill-trees/spec.md): every path
+## The trees of Fireball, the Attack, Teleport, Spark and Shards (.scratch/skill-trees/spec.md): every path
 ## through each can be chosen to its end, and along it each Branch does what its title says. A
 ## Branch is checked against the same path without it, so what the other Branches on the path do
 ## doesn't matter; a Synergy is checked on the Skill it reaches.
@@ -119,7 +119,13 @@ func test_the_attacks_paths() -> void:
 		"counts as a Spell": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			assert_true(&"Spell" in s.tags and &"Spell" not in w.tags, what),
 		"spell blade": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_changes(_timed_given(s, When.KILL), [&"Spell"], Skill.COOLDOWN), what),
+			var gifts := _timed_given(s, When.KILL).filter(func(timed: Modifier) -> bool: return timed.filter == [&"Spell"])
+			assert_eq(gifts.size(), 1, what)
+			var gift: Modifier = gifts[0]
+			var attack := _skill("Attack") # a Spell on this path, so its own gift reaches it
+			assert_almost_eq(attack.number(Skill.RANGE, [gift]), attack.number(Skill.RANGE, []) * 2.0, 0.001, what)
+			assert_almost_eq(attack.number(Skill.COOLDOWN, [gift]), attack.number(Skill.COOLDOWN, []), 0.001,
+					"%s: no Cooldown cut, so it can't add up with Blood rush" % what),
 		"bursting blade": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			assert_true(_bursts(s, When.KILL) and not _bursts(w, When.KILL), what),
 		"pin": func(s: Snapshot, w: Snapshot, what: String) -> void:
@@ -135,6 +141,43 @@ func test_the_attacks_paths() -> void:
 				var landing := _timed_given(_skill(movement).snapshot(player.activation_modifiers()), When.LANDING)
 				assert_true(_changes(landing, [&"Melee"], Attack.SWEEP), "%s: %s" % [what, movement]),
 	}, 8)
+
+
+func test_fireballs_paths() -> void:
+	var attack := _skill("Attack")
+	player.skill_bar.set_skill(1, _skill("Fireball")) # its Synergies reach other Skills only while it is slotted
+	_check_tree("Fireball", {
+		"wide swings": func(_s: Snapshot, _w: Snapshot, what: String) -> void: # a Synergy: on the Attack
+			assert_eq(attack.snapshot(player.activation_modifiers()).number(Attack.SWEEP), 240.0, what),
+		"the ball pierces": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			assert_true(&"Pierce" in s.tags and &"Pierce" not in w.tags, what),
+		"where a ball ends, Melee Skills swing all round for 3 s": func(s: Snapshot, _w: Snapshot, what: String) -> void:
+			assert_true(_changes(_timed_given(s, When.END), [&"Melee"], Attack.SWEEP), what),
+		"scorching swings": func(_s: Snapshot, _w: Snapshot, what: String) -> void: # a Synergy: on the Attack
+			assert_true(_bursts(attack.snapshot(player.activation_modifiers()), When.KILL), what),
+		"smother": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			_more(s, w, Skill.STAGGER, 1.0, what)
+			_ratio(s, w, Skill.DAMAGE, 0.5, what),
+		"lance of fire": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			_ratio(s, w, Skill.RANGE, 2.0, what)
+			_ratio(s, w, Projectile.PROJECTILE_SPEED, 2.0, what),
+		"searing line": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			assert_true(_bursts(s, When.KILL) and not _bursts(w, When.KILL), what),
+		"fire then steel": func(s: Snapshot, _w: Snapshot, what: String) -> void:
+			assert_true(_timed_given(s, When.END).any(func(timed: Modifier) -> bool:
+				return timed.filter == [&"Melee"] and timed.triggers.any(
+						func(trigger: Trigger) -> bool: return trigger.when == When.KILL and trigger.burst)), what),
+		"close throw": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			_ratio(s, w, Skill.RANGE, 0.4, what)
+			_ratio(s, w, Skill.COOLDOWN, 0.5, what),
+		"volley": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			_more(s, w, Projectile.PROJECTILE_COUNT, 2.0, what)
+			_ratio(s, w, Skill.DAMAGE, 0.75, what),
+		"meteor": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			_ratio(s, w, Skill.DAMAGE, 2.0, what)
+			_ratio(s, w, Skill.COOLDOWN, 1.5, what)
+			assert_true(_bursts(s, When.END) and not _bursts(w, When.END), "%s: the one Branch that bursts where it ends" % what),
+	}, 12)
 
 
 func test_teleports_paths() -> void:

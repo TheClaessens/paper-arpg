@@ -151,7 +151,8 @@ func test_leap_each_path_has_the_numbers_its_branches_say() -> void:
 			assert_eq(_number_with(_skill("Attack"), gift, &"Sweep"), 360.0, "Leap %s: Leap and cleave" % [path])
 		elif path == [1, 0, 1] or path == [1, 1, 1]:
 			var attack := _skill("Attack")
-			assert_almost_eq(_number_with(attack, gift, Skill.COOLDOWN), attack.cooldown * 0.25, 0.001, "Leap %s: Light feet" % [path])
+			assert_almost_eq(_number_with(attack, gift, Skill.COOLDOWN), attack.cooldown * 0.5, 0.001, "Leap %s: Light feet" % [path])
+			assert_almost_eq(_number_with(leap, gift, Skill.COOLDOWN), _number_with(leap, null, Skill.COOLDOWN), 0.001, "Leap %s: Light feet doesn't quicken Leap" % [path])
 			assert_almost_eq(_number_with(attack, gift, Skill.DAMAGE), attack.damage * 0.5, 0.001, "Leap %s: Light feet" % [path])
 		else:
 			assert_null(gift, "Leap %s gives nothing on landing" % [path])
