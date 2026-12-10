@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://c4o85nc7s2ghv"]
+
+[ext_resource type="Script" uid="uid://1ear1mlvcen8" path="res://skills/nova/nova.gd" id="1_nova"]
+[ext_resource type="Resource" uid="uid://c7fpd4n4trf7l" path="res://skills/aim_modes/around.tres" id="2_around"]
+[ext_resource type="Texture2D" uid="uid://cyn8ycm42d0i4" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_burst.png" id="3_icon"]
+[ext_resource type="Script" uid="uid://b6fvct530id2c" path="res://skills/fork.gd" id="4_fork"]
+[ext_resource type="Script" uid="uid://dm7tf2lg1p4as" path="res://skills/branch.gd" id="5_branch"]
+[ext_resource type="Resource" uid="uid://cktpu006x2tvm" path="res://skills/nova/branches/placeholder_shove.tres" id="6_shove"]
+[ext_resource type="Resource" uid="uid://c60syqk4thd68" path="res://skills/nova/branches/placeholder_finisher.tres" id="7_finisher"]
+[ext_resource type="Texture2D" uid="uid://crxcr0ke1xwav" path="res://standin_art/nova_shove.svg" id="icon_1"]
+[ext_resource type="Texture2D" uid="uid://ctyvymufriaoo" path="res://standin_art/nova_finisher.svg" id="icon_2"]
+
+[sub_resource type="Resource" id="shove"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_1")
+title = "Placeholder: shove"
+modifier = ExtResource("6_shove")
+
+[sub_resource type="Resource" id="finisher"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_2")
+title = "Placeholder: finisher"
+modifier = ExtResource("7_finisher")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("4_fork")
+skill_level = 2
+branches = Array[ExtResource("5_branch")]([SubResource("shove"), SubResource("finisher")])
+
+[node name="Nova" type="Node3D"]
+script = ExtResource("1_nova")
+aim_mode = ExtResource("2_around")
+cooldown = 5.0
+sockets = 2
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
+tags = Array[StringName]([&"Spell"])
+title = "Nova"
+icon = ExtResource("3_icon")
+damage = 12.0
+knockback = 2.0
+stagger = 0.5
+burst_radius = 3.5

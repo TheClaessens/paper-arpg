@@ -293,11 +293,11 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a ring on the ground: white, or in the Skill colour of a Skill that bursts by itself. It is the activation's own Hit, landed again. A Skill bursts where it says itself, as Nova does around its Character, and where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation doesn't burst: its Hit is the Skill's own.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:
@@ -313,7 +313,7 @@ What one activation of a Skill does to each Hurtbox it reaches. It carries the a
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 
 **Hit feedback**:
-How the game shows the moment a Hit lands so it feels solid: the Character hit flashes and squashes, and if it is an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill otherwise, and no game system changes it. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
+How the game shows the moment a Hit lands so it feels solid: the Character hit flashes and squashes (a Hit with no Damage doesn't flash: it only pushes), and if it is an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill otherwise, and no game system changes it. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
 _Avoid_: Juice, game feel, impact effects
 
 **Stagger**:
