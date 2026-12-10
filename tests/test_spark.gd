@@ -49,12 +49,13 @@ func _choose(index: int) -> void:
 
 func test_each_throw_skill_throws_the_ball_its_scene_names() -> void:
 	var fireball: Throw = player.get_node("Skills/Fireball")
-	for skill: Throw in [fireball, spark]:
+	for skill: Throw in [fireball, spark, player.get_node("Skills/Shards") as Throw]:
 		skill.try_activate(Vector3.RIGHT, [])
 		var thrown := _balls()
-		assert_eq(thrown.size(), 1)
-		assert_eq(thrown[0].scene_file_path, skill.ball.resource_path)
-		thrown[0].free()
+		assert_gt(thrown.size(), 0)
+		for ball in thrown:
+			assert_eq(ball.scene_file_path, skill.ball.resource_path)
+			ball.free()
 	assert_ne(fireball.ball, spark.ball, "Spark's ball is its own")
 
 

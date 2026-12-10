@@ -1,6 +1,6 @@
 class_name LandingSpot
-## The Landing spot (see GLOSSARY.md): where a movement Skill puts its Character. Every movement
-## Skill shares the rule, so it lives here, and a movement Skill calls find().
+## The Landing spot (see GLOSSARY.md): where a movement Skill puts its Character, or Raise its Ally.
+## Every such Skill shares the rule, so it lives here, and calls find() or offset().
 
 ## How far the line steps while it measures an obstacle, looks for floor or backs up, in world units.
 const STEP := 0.05
@@ -31,6 +31,13 @@ const ENEMIES := 1 << 2
 ## first. An end off the floor beside an obstacle lands on the nearer floor, past it or before it;
 ## an end in the void, on the floor's edge. Floor is the navmesh, which keeps a body's width from
 ## every wall. Last, the spot backs along the line, onto floor only, until it is clear of Enemies.
+## The Landing spot of the spot `aimed` (an offset on the ground from `from`), as an offset on the
+## ground from `from`: what a Skill aimed at a spot shows and acts on (see Skill.spot_for()).
+static func offset(from: Vector3, aimed: Vector3, world: World3D) -> Vector3:
+	var landing := find(from, from + aimed, world)
+	return Vector3(landing.x - from.x, 0.0, landing.z - from.z)
+
+
 static func find(from: Vector3, to: Vector3, world: World3D) -> Vector3:
 	var space := world.direct_space_state
 	var direction := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()

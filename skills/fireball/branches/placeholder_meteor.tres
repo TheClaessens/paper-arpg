@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://6uswe2krsmhr"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="more_damage"]
+script = ExtResource("2_number_change")
+number = &"Damage"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="wider_burst"]
+script = ExtResource("2_number_change")
+number = &"Burst radius"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="slower_cooldown"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 2
+amount = 50.0
+
+[sub_resource type="Resource" id="slower_ball"]
+script = ExtResource("2_number_change")
+number = &"Projectile speed"
+kind = 2
+amount = -40.0
+
+[sub_resource type="Resource" id="impact"]
+script = ExtResource("3_trigger")
+when = 2
+burst = true
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: 100% more Damage and Burst radius, bursts where it ends, 50% more Cooldown, 40% less Projectile speed"
+number_changes = Array[ExtResource("2_number_change")]([SubResource("more_damage"), SubResource("wider_burst"), SubResource("slower_cooldown"), SubResource("slower_ball")])
+triggers = Array[ExtResource("3_trigger")]([SubResource("impact")])

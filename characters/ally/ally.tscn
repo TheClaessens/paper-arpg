@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://d2ocqlfooul28"]
+
+[ext_resource type="Script" uid="uid://gqwdnlyaissj" path="res://characters/ally/ally.gd" id="1_ally"]
+[ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="2_standee"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/zombie.tres" id="3_frames"]
+[ext_resource type="Script" uid="uid://bc551mjhw7rop" path="res://characters/movement.gd" id="4_movement"]
+[ext_resource type="Script" uid="uid://btum086pawoxw" path="res://characters/chase.gd" id="5_chase"]
+[ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="6_health"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+resource_local_to_scene = true
+shading_mode = 0
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.42
+outer_radius = 0.62
+rings = 48
+ring_segments = 4
+
+[node name="Ally" type="CharacterBody3D"]
+collision_layer = 0
+collision_mask = 1
+motion_mode = 1
+safe_margin = 0.02
+script = ExtResource("1_ally")
+faction = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+material_override = SubResource("StandardMaterial3D_ring")
+
+[node name="Standee" parent="." instance=ExtResource("2_standee")]
+frames = ExtResource("3_frames")
+
+[node name="Movement" type="Node" parent="."]
+script = ExtResource("4_movement")
+speed = 4.5
+
+[node name="Chase" type="NavigationAgent3D" parent="."]
+script = ExtResource("5_chase")
+path_desired_distance = 0.1
+target_desired_distance = 0.5
+path_height_offset = 0.2
+radius = 0.3
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("6_health")
+
+[node name="Skills" type="Node3D" parent="."]

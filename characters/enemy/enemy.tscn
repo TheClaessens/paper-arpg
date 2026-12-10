@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://characters/hurtbox/hurtbox.tscn" id="6_hurtbox"]
 [ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="7_health"]
 [ext_resource type="PackedScene" path="res://characters/health_bar/health_bar.tscn" id="8_health_bar"]
+[ext_resource type="Script" uid="uid://btum086pawoxw" path="res://characters/chase.gd" id="9_chase"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -28,7 +29,8 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Movement" type="Node" parent="." unique_id=1938276004]
 script = ExtResource("4_movement")
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1938276005]
+[node name="Chase" type="NavigationAgent3D" parent="." unique_id=1938276005]
+script = ExtResource("9_chase")
 path_desired_distance = 0.1
 target_desired_distance = 0.5
 path_height_offset = 0.2

@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://bymao1xceexfr"]
+
+[ext_resource type="Script" uid="uid://cyf242g8nxu44" path="res://skills/war_cry/war_cry.gd" id="1_war_cry"]
+[ext_resource type="Resource" uid="uid://hd0hnppqinmt" path="res://skills/war_cry/cry.tres" id="2_cry"]
+[ext_resource type="Resource" uid="uid://c7fpd4n4trf7l" path="res://skills/aim_modes/around.tres" id="3_around"]
+[ext_resource type="Texture2D" uid="uid://ccnhpagd3cmf6" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_sound.png" id="4_icon"]
+[ext_resource type="Script" uid="uid://b6fvct530id2c" path="res://skills/fork.gd" id="5_fork"]
+[ext_resource type="Script" uid="uid://dm7tf2lg1p4as" path="res://skills/branch.gd" id="6_branch"]
+[ext_resource type="Resource" uid="uid://bnmj60dinp7oe" path="res://skills/war_cry/branches/placeholder_swing_all_round.tres" id="7_all_round"]
+[ext_resource type="Resource" uid="uid://etr8o1lxa56w" path="res://skills/war_cry/branches/placeholder_restless.tres" id="8_restless"]
+[ext_resource type="Texture2D" uid="uid://cw7rwqvjpswln" path="res://standin_art/war_cry_swing_all_round.svg" id="icon_1"]
+[ext_resource type="Texture2D" uid="uid://d0qdywr6ytq3i" path="res://standin_art/war_cry_restless.svg" id="icon_2"]
+[ext_resource type="Resource" path="res://skills/war_cry/branches/placeholder_bloodbath.tres" id="m_bloodbath"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="i_bloodbath"]
+[ext_resource type="Resource" path="res://skills/war_cry/branches/placeholder_wide_circle.tres" id="m_wide_circle"]
+[ext_resource type="Texture2D" path="res://standin_art/attack_lance.svg" id="i_wide_circle"]
+[ext_resource type="Resource" path="res://skills/war_cry/branches/placeholder_hit_and_run.tres" id="m_hit_and_run"]
+[ext_resource type="Texture2D" path="res://standin_art/teleport_arrival_burst.svg" id="i_hit_and_run"]
+[ext_resource type="Resource" path="res://skills/war_cry/branches/placeholder_slipstream.tres" id="m_slipstream"]
+[ext_resource type="Texture2D" path="res://standin_art/teleport_departure_burst.svg" id="i_slipstream"]
+[ext_resource type="Resource" path="res://skills/war_cry/branches/placeholder_spell_cry.tres" id="m_spell_cry"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_spell_cry"]
+[ext_resource type="Resource" path="res://skills/war_cry/branches/placeholder_rallying_cry.tres" id="m_rallying_cry"]
+[ext_resource type="Texture2D" path="res://standin_art/after_kill.svg" id="i_rallying_cry"]
+
+[sub_resource type="Resource" id="swing_all_round"]
+script = ExtResource("6_branch")
+icon = ExtResource("icon_1")
+title = "Placeholder: swing all round"
+modifier = ExtResource("7_all_round")
+
+[sub_resource type="Resource" id="restless"]
+script = ExtResource("6_branch")
+icon = ExtResource("icon_2")
+title = "Placeholder: restless"
+modifier = ExtResource("8_restless")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("5_fork")
+skill_level = 2
+branches = Array[ExtResource("6_branch")]([SubResource("swing_all_round"), SubResource("restless")])
+
+[sub_resource type="Resource" id="bloodbath"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_bloodbath")
+title = "Placeholder: bloodbath"
+modifier = ExtResource("m_bloodbath")
+
+[sub_resource type="Resource" id="wide_circle"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_wide_circle")
+title = "Placeholder: wide circle"
+modifier = ExtResource("m_wide_circle")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("5_fork")
+skill_level = 3
+after = SubResource("swing_all_round")
+branches = Array[ExtResource("6_branch")]([SubResource("bloodbath"), SubResource("wide_circle")])
+
+[sub_resource type="Resource" id="hit_and_run"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_hit_and_run")
+title = "Placeholder: hit and run"
+modifier = ExtResource("m_hit_and_run")
+
+[sub_resource type="Resource" id="slipstream"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_slipstream")
+title = "Placeholder: slipstream"
+modifier = ExtResource("m_slipstream")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("5_fork")
+skill_level = 3
+after = SubResource("restless")
+branches = Array[ExtResource("6_branch")]([SubResource("hit_and_run"), SubResource("slipstream")])
+
+[sub_resource type="Resource" id="spell_cry"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_spell_cry")
+title = "Placeholder: spell cry"
+modifier = ExtResource("m_spell_cry")
+
+[sub_resource type="Resource" id="rallying_cry"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_rallying_cry")
+title = "Placeholder: rallying cry"
+modifier = ExtResource("m_rallying_cry")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("5_fork")
+skill_level = 4
+branches = Array[ExtResource("6_branch")]([SubResource("spell_cry"), SubResource("rallying_cry")])
+
+[node name="WarCry" type="Node3D"]
+script = ExtResource("1_war_cry")
+gives = ExtResource("2_cry")
+aim_mode = ExtResource("3_around")
+cooldown = 12.0
+sockets = 2
+forks = Array[ExtResource("5_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4")])
+title = "War cry"
+icon = ExtResource("4_icon")
