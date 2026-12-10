@@ -3,8 +3,8 @@ extends Node3D
 ## A character drawn as a paper cut-out (see GLOSSARY.md). Owns everything visual about a
 ## character: the card and its Cut edge, animation, facing, walk wobble and Blob shadow.
 ## The character tells it what to show with play() and face(), and what happened to it with
-## flash(), squash(), lunge(), sink() and stand_up(); a movement Skill pops it up with pop_up() and copies
-## its card with cut_out().
+## flash(), squash(), lunge(), sink() and stand_up(), and marks it out with set_cut_edge(); a
+## movement Skill pops it up with pop_up() and copies its card with cut_out().
 
 ## sink() has ended: the card is below the ground.
 signal sunk
@@ -108,6 +108,11 @@ func sink() -> void:
 	_sink_tween.tween_property(_blob_shadow, ^"scale", Vector3.ONE * 0.6, SINK_TIME)
 	_sink_tween.tween_property(_blob_shadow, ^"transparency", 1.0, SINK_TIME)
 	_sink_tween.finished.connect(sunk.emit)
+
+
+## Draws its Cut edge in `colour` instead of white, to mark it out: an Ally's.
+func set_cut_edge(colour: Color) -> void:
+	_material.set_shader_parameter("cut_edge_color", colour)
 
 
 ## Throws the card a little along `direction` (a unit vector on the ground) and back, as a strike.

@@ -16,8 +16,8 @@ resource_local_to_scene = true
 shading_mode = 0
 
 [sub_resource type="TorusMesh" id="TorusMesh_ring"]
-inner_radius = 0.32
-outer_radius = 0.42
+inner_radius = 0.36
+outer_radius = 0.5
 rings = 48
 ring_segments = 4
 

@@ -19,7 +19,7 @@ extends Character
 @export var follow_distance := 2.0
 ## The Ally cooldown: seconds between two of its strikes.
 @export var cooldown := 1.0
-## The colour of the ring on the ground under it, which tells it from an Enemy zombie.
+## The colour of the ring on the ground under it and of its Cut edge, which tell it from an Enemy zombie.
 @export var ring_colour := Color(0.25, 0.95, 0.35)
 
 ## How much farther the target gets before its Chase walks again: as an Enemy's Chase.
@@ -43,6 +43,7 @@ func _ready() -> void:
 	assert(hit != null, "An Ally is handed its Hit before it enters the tree")
 	sunk.connect(queue_free)
 	(($Ring as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = ring_colour
+	_standee.set_cut_edge(ring_colour) # the ring alone hides behind the cards in front of it
 
 
 ## Sinks through the floor and is gone: it was replaced, or told to go.
