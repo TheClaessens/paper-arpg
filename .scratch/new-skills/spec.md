@@ -152,9 +152,9 @@ Puts an **Ally** on a spot the player aims: a raised zombie that walks to the ne
 |---|---|
 | Tags | Spell, Damaging |
 | Aim mode | Spot |
-| Cooldown / Range / Damage | 8 s / 5 / 8 |
+| Cooldown / Range / Damage | 8 s / 6 / 12 (built; first written 8 s / 5 / 8) |
 | Knockback / Stagger | 0.2 / 0.05 s |
-| Ally cooldown (new number) | 1.0 s between an Ally's Hits |
+| Ally cooldown (new number) | 0.8 s between an Ally's Hits (built; first written 1.0 s) |
 | Needs | The Ally (below). |
 | Icon, colour | `icon_skull`, green |
 
@@ -172,7 +172,18 @@ The rules, each written so the smallest thing is built:
 7. **Its Hit doesn't freeze the world**, as a projectile's doesn't.
 8. **It looks like the zombie, with a ring on the ground under it in Raise's Skill colour** (question 6).
 
-Its Fork is not designed here: what would make a good Branch depends on how an Ally plays (question 7).
+Its Fork was left open here, to be designed once an Ally had been played with (question 7). The orchestrator designed it while the developer was away, after step 7, and step 8 built two of its three candidates, chosen by simulating all three against the sandbox's Pack:
+
+Fork at Skill level 2:
+
+| Branch | Made of | Branch test |
+|---|---|---|
+| Slam down | own: landing Trigger, bursts where the Ally rises; 50% reduced Cooldown | Passes: the player re-raises it into each new Pack as an aimed blow, where the plain Ally is put down once and left. Re-raised every 4 s it cleared the Pack in 12.5 s against the plain Ally's 21. |
+| Bursting kills | own: kill Trigger, an Enemy the Ally kills bursts | Passes: the player puts the Ally in the middle of a Pack and herds Enemies to it, so one kill spills over the rest. It cleared the Pack in 15.5 s from one raise. |
+
+Not built: **Brute** (100% more Damage and Ally cooldown, much more Knockback and Stagger). It cleared the Pack in 24 s, close to the plain Ally's way of wearing Enemies down, so it failed the Branch test against the other two.
+
+The numbers were tuned in step 8 so an Ally is worth a Skill slot beside Fireball and the Attack: 12 Damage every 0.8 s is 15 Damage a second against the Attack's 25, a zombie in about 4 s, and Range 6 matches the Aggro radius, so the player can raise an Ally into a Pack's edge without drawing it.
 
 ## Settled questions
 
@@ -186,7 +197,7 @@ Each was open with a default; the developer accepted every default. Numbered as 
 | 4 | Is Nova's ring a Burst, or its own Hit like an all-round swing? | A Burst: in sight only, sized by Burst radius, its kills don't burst. The same for Leap's landing. Neither Skill is Damaging. |
 | 5 | Spark on Steer, as the Attack, or on Line, as Fireball? | Steer. It makes Spark a second Skill worth the Main slot. |
 | 6 | How is an Ally told from an Enemy zombie? | The zombie Standee and a ground ring in Raise's Skill colour. The other art in the repo is the Robot and three people from `kenney_toon-characters`. Settled in a design pass at the Ally's step. |
-| 7 | Raise's Fork and Branches. | Designed after the Ally step, once an Ally has been played with. Until then Raise has no Forks. |
+| 7 | Raise's Fork and Branches. | Designed by the orchestrator after the Ally step, while the developer was away: Slam down and Bursting kills, built in step 8 (see Raise). |
 | 8 | Six Skill colours. Nine must be told apart at Skill slot size, and from the Indigo System buttons and the purple Level badge. | Spark violet, Shards teal, War cry pink, Nova blue, Leap red, Raise green. Teal, red and green are in the Theme already. Exact tones are settled in a design pass on a frame with all nine slots, before step 1. |
 | 9 | Icons. | The `kenney_mobile-controls` icons named in each table. Branch icons are stand-ins in `standin_art/`, as today's are. |
 | 10 | How many Allies, and for how long? | One, until replaced or the Level changes. |
