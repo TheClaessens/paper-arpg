@@ -1,6 +1,6 @@
 # A Skill says whether it can activate now
 
-Status: ready-for-agent
+Status: done
 
 Candidate 3 of the architecture review on 2026-12-10, and the `can_activate()` that `.scratch/future-proofing-review/plan.md` deferred until "a second reason a Skill can't be activated". Health cost (`.scratch/skill-costs/spec.md`) is that reason.
 

@@ -1,6 +1,6 @@
 # A Skill says whether it can activate now
 
-Status: ready-for-human
+Status: done
 
 Make the change in `../spec.md`, "What changes" 1 to 4, with the tests under "Tests". Read `docs/agents/godot-conventions.md` first.
 
