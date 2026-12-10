@@ -1,0 +1,130 @@
+[gd_scene format=3 uid="uid://dektxyk8fkk3q"]
+
+[ext_resource type="Script" uid="uid://dieu2niids1f7" path="res://skills/leap/leap.gd" id="1_leap"]
+[ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="2_spot"]
+[ext_resource type="Texture2D" uid="uid://b4obqx3cpb7ld" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_arrow_curved.png" id="3_icon"]
+[ext_resource type="Script" uid="uid://b6fvct530id2c" path="res://skills/fork.gd" id="4_fork"]
+[ext_resource type="Script" uid="uid://dm7tf2lg1p4as" path="res://skills/branch.gd" id="5_branch"]
+[ext_resource type="Resource" uid="uid://bs73p2x7uxahg" path="res://skills/leap/branches/placeholder_kick_off.tres" id="6_kick_off"]
+[ext_resource type="Resource" uid="uid://bdjsgtxlmaco3" path="res://skills/leap/branches/placeholder_long_leap.tres" id="7_long_leap"]
+[ext_resource type="Texture2D" uid="uid://dr1pksvgvu5up" path="res://standin_art/leap_kick_off.svg" id="icon_1"]
+[ext_resource type="Texture2D" uid="uid://ivu6rfhuiedn" path="res://standin_art/leap_long_leap.svg" id="icon_2"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_twin_quake.tres" id="m_twin_quake"]
+[ext_resource type="Texture2D" path="res://standin_art/teleport_departure_burst.svg" id="i_twin_quake"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_rebound.tres" id="m_rebound"]
+[ext_resource type="Texture2D" path="res://standin_art/teleport_arrival_burst.svg" id="i_rebound"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_meteor_landing.tres" id="m_meteor_landing"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_meteor_landing"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_skirmisher.tres" id="m_skirmisher"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_cooldown.svg" id="i_skirmisher"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_stunning_landing.tres" id="m_stunning_landing"]
+[ext_resource type="Texture2D" path="res://standin_art/chain.svg" id="i_stunning_landing"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_leap_and_cleave.tres" id="m_leap_and_cleave"]
+[ext_resource type="Texture2D" path="res://standin_art/swing_all_round.svg" id="i_leap_and_cleave"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_far_strike.tres" id="m_far_strike"]
+[ext_resource type="Texture2D" path="res://standin_art/attack_lance.svg" id="i_far_strike"]
+[ext_resource type="Resource" path="res://skills/leap/branches/placeholder_light_feet.tres" id="m_light_feet"]
+[ext_resource type="Texture2D" path="res://standin_art/fan_for_a_while.svg" id="i_light_feet"]
+
+[sub_resource type="Resource" id="kick_off"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_1")
+title = "Placeholder: kick off"
+modifier = ExtResource("6_kick_off")
+
+[sub_resource type="Resource" id="long_leap"]
+script = ExtResource("5_branch")
+icon = ExtResource("icon_2")
+title = "Placeholder: long leap"
+modifier = ExtResource("7_long_leap")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("4_fork")
+skill_level = 2
+branches = Array[ExtResource("5_branch")]([SubResource("kick_off"), SubResource("long_leap")])
+
+[sub_resource type="Resource" id="twin_quake"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_twin_quake")
+title = "Placeholder: twin quake"
+modifier = ExtResource("m_twin_quake")
+
+[sub_resource type="Resource" id="rebound"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_rebound")
+title = "Placeholder: rebound"
+modifier = ExtResource("m_rebound")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("kick_off")
+branches = Array[ExtResource("5_branch")]([SubResource("twin_quake"), SubResource("rebound")])
+
+[sub_resource type="Resource" id="meteor_landing"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_meteor_landing")
+title = "Placeholder: meteor landing"
+modifier = ExtResource("m_meteor_landing")
+
+[sub_resource type="Resource" id="skirmisher"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_skirmisher")
+title = "Placeholder: skirmisher"
+modifier = ExtResource("m_skirmisher")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("long_leap")
+branches = Array[ExtResource("5_branch")]([SubResource("meteor_landing"), SubResource("skirmisher")])
+
+[sub_resource type="Resource" id="stunning_landing"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_stunning_landing")
+title = "Placeholder: stunning landing"
+modifier = ExtResource("m_stunning_landing")
+
+[sub_resource type="Resource" id="leap_and_cleave"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_leap_and_cleave")
+title = "Placeholder: leap and cleave"
+modifier = ExtResource("m_leap_and_cleave")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("4_fork")
+skill_level = 4
+after = SubResource("kick_off")
+branches = Array[ExtResource("5_branch")]([SubResource("stunning_landing"), SubResource("leap_and_cleave")])
+
+[sub_resource type="Resource" id="far_strike"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_far_strike")
+title = "Placeholder: far strike"
+modifier = ExtResource("m_far_strike")
+
+[sub_resource type="Resource" id="light_feet"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_light_feet")
+title = "Placeholder: light feet"
+modifier = ExtResource("m_light_feet")
+
+[sub_resource type="Resource" id="fork_5"]
+script = ExtResource("4_fork")
+skill_level = 4
+after = SubResource("long_leap")
+branches = Array[ExtResource("5_branch")]([SubResource("far_strike"), SubResource("light_feet")])
+
+[node name="Leap" type="Node3D"]
+script = ExtResource("1_leap")
+aim_mode = ExtResource("2_spot")
+cooldown = 5.0
+sockets = 2
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4"), SubResource("fork_5")])
+tags = Array[StringName]([&"Movement", &"Melee"])
+title = "Leap"
+icon = ExtResource("3_icon")
+range = 6.0
+damage = 25.0
+knockback = 1.0
+stagger = 0.3

@@ -7,12 +7,12 @@
 [sub_resource type="Resource" id="halve_cooldown"]
 script = ExtResource("2_number_change")
 number = &"Cooldown"
-kind = 1
+kind = 2
 amount = -50.0
 
 [sub_resource type="Resource" id="spells_faster_for_a_while"]
 script = ExtResource("1_modifier")
-title = "Placeholder: Spells have 50% reduced Cooldown"
+title = "Placeholder: Spells have 50% less Cooldown"
 filter = Array[StringName]([&"Spell"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("halve_cooldown")])
 lasts = 3.0
@@ -24,5 +24,5 @@ give = SubResource("spells_faster_for_a_while")
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: after a Nova kill, Spells have 50% reduced Cooldown for 3 s"
+title = "Placeholder: after a Nova kill, Spells have 50% less Cooldown for 3 s"
 triggers = Array[ExtResource("3_trigger")]([SubResource("faster_on_kill")])

@@ -41,7 +41,7 @@ The side a Character fights on: the player's or the Enemies'. Characters of diff
 _Avoid_: Team, allegiance, alignment, side
 
 **Ally**:
-A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player. Not built yet.
+A Character of the player's Faction that a Skill put in the world. It walks to the nearest Enemy and lands, again and again, the Hit of the activation that made it; with no Enemy near, it follows the player.
 _Avoid_: Minion, pet, summon, companion
 
 **Aggro**:
@@ -51,6 +51,10 @@ _Avoid_: Alert, agitated, hostile
 **Aggro radius**:
 The distance from an Enemy within which the player draws its Aggro.
 _Avoid_: Detection range, sight radius
+
+**Chase**:
+A Character walking along the navmesh to a target picked by something else, standing once within reach and walking again once the target moves out of it. An aggroed Enemy chases the player; an Ally chases an Enemy, or follows the player.
+_Avoid_: Pathfinding, pursuit
 
 **Level**:
 One place the player plays through, with its own ground, walls, props, light and Enemies. The player's Character, the camera and the HUD are not part of a Level: they carry over from one Level to the next. A Skill's or Character's level is always said in full, Skill level or Character level; Level alone is a place.
@@ -105,15 +109,15 @@ A Skill tag that is also a behaviour: a Pierce projectile passes through the fir
 _Avoid_: Penetrate, pass-through
 
 **Movement**:
-A Skill tag for a Skill that moves its own Character, such as Teleport. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
+A Skill tag for a Skill that moves its own Character, such as Teleport and Leap. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
 _Avoid_: Mobility, dash, traversal skill
 
 **Damaging**:
-A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
+A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Raise is Damaging too: its Ally lands its Hit. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
 _Avoid_: Offensive, harmful, attack (the Attack is a Skill)
 
 **Landing spot**:
-Where a movement Skill puts its Character: the end of its line, its Range away along Facing. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
+Where a Skill puts a Character: a movement Skill its own Character, at the end of its line, its Range away along Facing, or at the spot it is aimed at within its Range, as for Leap; Raise its Ally, at the spot it is aimed at, the same way. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
@@ -137,15 +141,15 @@ The Supports the player owns that sit in no Socket, one entry per copy. Socketin
 _Avoid_: Inventory, stash, bag
 
 **Fork**:
-One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon.
+One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon. A Fork is either **on the line**, offered whatever was chosen before it, or **follows a Branch** of an earlier Fork, offered and open only while that Branch is chosen; so paths through a Skill can stay apart, and a later Fork on the line is where they meet again. Along every path, each Skill level from the first Fork's to the highest offers exactly one Fork.
 _Avoid_: Node, talent, choice point. A projectile that splits is not a fork.
 
 **Branch**:
-One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not.
+One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not. Choosing another Branch in its Fork, or none, **lets go** of the Branches chosen in the Forks that follow it, all the way down.
 _Avoid_: Node, perk, upgrade, talent
 
 **Skill level**:
-How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels, and giving one back closes the Forks above it.
+How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels (one that follows a Branch only while that Branch is chosen), and giving one back closes the Forks above it.
 _Avoid_: Level (alone: that is a place), rank, mastery
 
 **Character level**:
@@ -233,7 +237,7 @@ The one colour a Skill owns, such as yellow for the Attack: its Skill slot's fac
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and each Fork fanning into its Branches. Inside a Dungeon every control stays pressable, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and every Fork fanning into its Branches from its Skill level's mark. The path the player is on is drawn full size and lit as far as the Skill level reaches; a Fork that follows a Branch not chosen is drawn small and dashed, so the player sees what another path would give, and says what it follows when pressed. Paths that stay apart meet again at the mark of the next Fork on the line, or end apart. The focused Branch's caption sits beside it, or above the line, or on the read-out line. Inside a Dungeon every control stays pressable, and a refused change says why.
 _Avoid_: Skill screen, Skill tree, Skill menu
 
 **Socket picker**:
@@ -241,8 +245,8 @@ The plate of Support tiles that opens below a Socket on the Skill page, one word
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while its Socket picker is closed: it reads out the focused piece in full, says why a change was refused or what it took out, and shows the Dungeon lock.
-_Avoid_: Tooltip, status bar, caption (that is the Socket picker's)
+The plate along the bottom of the Skill page while its Socket picker is closed and it has something to say: it reads out the focused piece in full (a Branch only when its caption has no place beside it), says why a change was refused or what it took out, and shows the Dungeon lock.
+_Avoid_: Tooltip, status bar, caption (that is the Socket picker's, or a Branch's)
 
 **System button**:
 A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.
@@ -267,6 +271,10 @@ _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a wo
 **Cooldown**:
 How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the one limit on how often a Skill is activated that every Skill has; a Health cost can limit it too. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.
 _Avoid_: Recharge, refresh, timer, global cooldown, use time
+
+**Ally cooldown**:
+How long an Ally waits between two strikes. A number of Raise that Modifiers change, read from the activation that raised the Ally, so it holds for as long as that Ally stands. Raise's own Cooldown is another number: how soon Raise can be activated again.
+_Avoid_: Attack speed, strike rate
 
 **Health cost**:
 How much Health one activation of a Skill takes from the Character that activates it. A number of every Skill, 0 unless Modifiers or the Skill change it, read from the activation's Snapshot. An activation whose Health cost is not below the Health left is refused, so a cost never kills. It is plain Health loss, not a Hit: nothing staggers, bursts or shows Hit feedback.
@@ -293,11 +301,11 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a ring on the ground: white, or in the Skill colour of a Skill that bursts by itself. It is the activation's own Hit, landed again. A Skill bursts where it says itself, as Nova does around its Character, and where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a ring on the ground: white, or in the Skill colour of a Skill that bursts by itself. It is the activation's own Hit, landed again. A Skill bursts where it says itself, as Nova does around its Character and Leap where it lands, and where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts, where Raise puts its Ally down; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova (as a word for a Burst; Nova is a Skill), area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, a movement Skill starts or lands, or Raise puts its Ally down. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst, and nor does a landing Trigger of a Skill that bursts where it lands, such as Leap: a Skill bursts once at one place, so its landing Triggers only give. Raise doesn't burst by itself, so its landing Trigger's Burst, such as Slam down's, is the one where its Ally rises.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:
@@ -309,7 +317,7 @@ The angle a melee swing covers, centred on Facing.
 _Avoid_: Arc, cone, angle
 
 **Hit**:
-What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches.
+What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches. An Ally lands it again each time it strikes.
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 
 **Hit feedback**:
@@ -337,7 +345,7 @@ Where an activation of a Skill is sent: a direction on the ground, and for a Ski
 _Avoid_: Target, heading, direction
 
 **Aim mode**:
-How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere.
+How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, such as Leap and Raise. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere.
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:

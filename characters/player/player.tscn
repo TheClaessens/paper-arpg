@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://dax10rtl3jlvq" path="res://skills/shards/shards.tscn" id="17_shards"]
 [ext_resource type="PackedScene" uid="uid://bymao1xceexfr" path="res://skills/war_cry/war_cry.tscn" id="18_war_cry"]
 [ext_resource type="PackedScene" uid="uid://c4o85nc7s2ghv" path="res://skills/nova/nova.tscn" id="19_nova"]
+[ext_resource type="PackedScene" uid="uid://dektxyk8fkk3q" path="res://skills/leap/leap.tscn" id="20_leap"]
+[ext_resource type="PackedScene" uid="uid://rxllaxe8b1uu" path="res://skills/raise/raise.tscn" id="10_raise"]
 [ext_resource type="Script" uid="uid://3ho826ejxaw4" path="res://characters/player/controls.gd" id="11_controls"]
 [ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="12_health"]
 [ext_resource type="Script" uid="uid://bnfw0wan4y5jt" path="res://characters/player/character_level.gd" id="14_character_level"]
@@ -93,6 +95,9 @@ mesh = SubResource("arrow_mesh")
 [node name="WarCry" parent="Skills" instance=ExtResource("18_war_cry")]
 
 [node name="Nova" parent="Skills" instance=ExtResource("19_nova")]
+
+[node name="Leap" parent="Skills" instance=ExtResource("20_leap")]
+[node name="Raise" parent="Skills" instance=ExtResource("10_raise")]
 
 [node name="SkillBar" type="Node" parent="." unique_id=807985351 node_paths=PackedStringArray("main_skill", "small_skills")]
 script = ExtResource("6_slot")
