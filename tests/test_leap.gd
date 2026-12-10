@@ -74,15 +74,30 @@ func test_it_lands_at_once_and_bursts_as_the_standee_comes_down() -> void:
 	await wait_physics_frames(2)
 	_leap(Vector3(4.0, 0.0, 0.0))
 	assert_almost_eq(_flat(player.global_position), Vector2(4.0, 0.0), Vector2.ONE * 0.06, "on the spot at once")
-	assert_gt(player.standee.lift.y, 0.5, "the Standee is still in the air")
-	assert_eq(rings.size(), 0, "no Burst before the touchdown")
+	assert_gt(player.standee.card_offset.y, 0.5, "the Standee is still in the air")
+	assert_eq(rings.size(), 0, "no Burst before the coming down")
 	await wait_seconds(0.3)
-	assert_eq(player.standee.lift, Vector3.ZERO, "down")
+	assert_eq(player.standee.card_offset, Vector3.ZERO, "down")
 	assert_eq(rings.size(), 1)
 	assert_almost_eq(rings[0].scale.x, 2.0, 0.001, "its Burst radius")
 	assert_eq((rings[0].material_override as ShaderMaterial).get_shader_parameter("color") as Color,
 			ThemeDB.get_project_theme().get_color(&"leap", &"SkillColour"), "in Leap's red")
 	assert_eq(zombie.health.current, zombie.health.max_health - 25.0)
+
+
+func test_it_bursts_on_its_landing_spot_even_if_the_character_walked_on() -> void:
+	_leap(Vector3(4.0, 0.0, 0.0))
+	player.global_position = Vector3(4.0, 0.0, 3.0) # walked on during the fall
+	await wait_seconds(0.3)
+	assert_almost_eq(_flat(rings[0].global_position), Vector2(4.0, 0.0), Vector2.ONE * 0.06)
+
+
+func test_leaping_again_mid_fall_lands_the_first_burst_where_it_landed() -> void:
+	_leap(Vector3(4.0, 0.0, 0.0))
+	leap.cooldown_left = 0.0
+	_leap(Vector3(0.0, 0.0, 4.0))
+	assert_eq(rings.size(), 1, "the first came down at once")
+	assert_almost_eq(_flat(rings[0].global_position), Vector2(4.0, 0.0), Vector2.ONE * 0.06)
 
 
 func test_it_goes_no_farther_than_its_range() -> void:
@@ -123,7 +138,7 @@ func test_the_aim_marker_shows_where_it_lands_as_wide_as_its_burst() -> void:
 	player.show_aim(leap, Vector3(10.0, 0.0, 0.0), false)
 	var spot: Node3D = player.get_node("AimMarker/Spot")
 	assert_almost_eq(_flat(spot.position), Vector2(6.0, 0.0), Vector2.ONE * 0.06, "brought within its Range")
-	assert_almost_eq(spot.scale.x, 2.0 / AimMarker.SPOT_RADIUS, 0.001, "its Burst radius")
+	assert_almost_eq(spot.scale.x, 2.0 / (player.get_node("AimMarker") as AimMarker).spot_size, 0.001, "its Burst radius")
 	player.show_aim(leap, Vector3(2.9, 0.0, 0.0), false) # into the wall, short of its middle
 	assert_lt(spot.position.x, 2.6, "where it really lands: before the wall")
 

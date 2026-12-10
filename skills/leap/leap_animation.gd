@@ -2,18 +2,18 @@ class_name LeapAnimation
 extends Node3D
 ## Leap's animation: the Character is already on its Landing spot (it lands at once), and its
 ## Standee's card arcs there from where it left, high over the ground with its Blob shadow
-## underneath, and comes down onto the spot. At touchdown the card squashes and touched_down is
+## underneath, and comes down onto the spot. At coming down the card squashes and came_down is
 ## emitted, and Leap lands its Burst there. Then it frees itself. Leap finishes the one before when
-## it plays a new one, so no touchdown is lost.
+## it plays a new one, so no coming down is lost.
 
 ## The card is down: Leap bursts now.
-signal touched_down
+signal came_down
 
 ## How long the card takes to come down, in seconds.
 @export var fall_time := 0.2
 ## How high the card goes at the top of its arc, in world units.
 @export var height := 1.3
-## How much the card squashes as it touches down (0.3 is 30%).
+## How much the card squashes as it comes down (0.3 is 30%).
 @export var land_squash := 0.35
 
 var _elapsed := 0.0
@@ -37,12 +37,12 @@ func _process(delta: float) -> void:
 	_show()
 
 
-## Puts the card down at once and emits touched_down, then frees itself.
+## Puts the card down at once and emits came_down, then frees itself.
 func finish() -> void:
 	if is_instance_valid(_standee):
-		_standee.lift = Vector3.ZERO
+		_standee.card_offset = Vector3.ZERO
 		_standee.squash(land_squash)
-	touched_down.emit()
+	came_down.emit()
 	queue_free()
 
 
@@ -54,4 +54,4 @@ func _show() -> void:
 	var t := minf(_elapsed / fall_time, 1.0)
 	var across := _from * (1.0 - t)
 	var up := height * (1.0 - t * t) # from the top, falling faster and faster
-	_standee.lift = across + Vector3.UP * up * minf(1.0, 4.0 * t + 0.5) # leaves the ground in the first frames
+	_standee.card_offset = across + Vector3.UP * up * minf(1.0, 4.0 * t + 0.5) # leaves the ground in the first frames

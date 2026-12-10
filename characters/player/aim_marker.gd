@@ -9,13 +9,13 @@ const AIM_COLOR := Color(1.0, 0.82, 0.48, 0.9)
 const CANCEL_COLOR := Color(0.6, 0.63, 0.7, 0.7)
 ## How wide the Range ring's line is.
 const RING_WIDTH := 0.07
-## The spot ring's outer radius as the scene draws it, in world units.
-const SPOT_RADIUS := 0.42
 
 @onready var _material: StandardMaterial3D = ($RangeRing as MeshInstance3D).material_override
 @onready var _ring: TorusMesh = ($RangeRing as MeshInstance3D).mesh
 @onready var _line: Node3D = $Line
 @onready var _spot: Node3D = $Spot
+## The spot ring's outer radius as the scene draws it, in world units.
+@onready var spot_size: float = (($Spot as MeshInstance3D).mesh as TorusMesh).outer_radius
 @onready var _target: Node3D = $Target
 
 
@@ -37,7 +37,7 @@ func show_aim(skill: Skill, aim: Vector3, reach: float, spot_radius: float, canc
 	_line.visible = not spot and flat.length() > 0.01
 	if _spot.visible:
 		_spot.position = skill.spot_for(flat, reach)
-		_spot.scale = Vector3.ONE * (spot_radius / SPOT_RADIUS if spot_radius > 0.0 else 1.0)
+		_spot.scale = Vector3.ONE * (spot_radius / spot_size if spot_radius > 0.0 else 1.0)
 	elif _line.visible:
 		# Stretched along its own length (scaled() would stretch along the world's axes).
 		_line.basis = Basis.looking_at(flat.normalized()) * Basis.from_scale(Vector3(1.0, 1.0, flat.length()))

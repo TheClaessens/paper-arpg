@@ -96,7 +96,7 @@ Fork at Skill level 2. A Branch's own Modifier can carry an activation Trigger t
 | Branch (placeholder) | Made of | Branch test |
 |---|---|---|
 | Swing all round | own: activation Trigger, gives "Melee Skills swing all round" (the existing `placeholder_swing_all_round.tres`) | Passes: for 6 s the Attack needs no aiming, so the player stands inside the Pack. |
-| Restless | own: activation Trigger, gives "Movement Skills have 75% reduced Cooldown" for 6 s | Passes: the cry opens a window of Teleports and Leaps in a row. |
+| Restless | own: activation Trigger, gives "Movement Skills have 75% less Cooldown" for 6 s (less, not reduced: on Leap, Melee too, it multiplies with the cry's 50% reduced instead of adding up past the shortest Cooldown; changed at step 5) | Passes: the cry opens a window of Teleports and Leaps in a row. |
 
 ### Mage: Nova
 

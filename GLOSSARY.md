@@ -113,7 +113,7 @@ A Skill tag for a Skill whose activation lands its Hit itself, such as the Attac
 _Avoid_: Offensive, harmful, attack (the Attack is a Skill)
 
 **Landing spot**:
-Where a movement Skill puts its Character: the end of its line, its Range away along Facing. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
+Where a movement Skill puts its Character: the end of its line, its Range away along Facing, or the spot it is aimed at within its Range, as for Leap. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
