@@ -1023,13 +1023,20 @@ func test_a_refused_lower_says_why() -> void:
 # points (Q51).
 
 func test_inside_a_dungeon_a_refused_change_says_the_lock_once() -> void:
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	fireball.skill_level = 2 # its first Fork open, and − not at the lowest
 	player.build.points = 1
 	player.build.can_customise = false
 	_open_page(0)
 	_show("Fireball")
-	(page.get_node("%Raise") as Button).pressed.emit()
-	assert_true((page.get_node("%Lock") as Label).is_visible_in_tree())
-	assert_false((page.get_node("%Report") as Label).is_visible_in_tree(), "the report would only say it again")
+	for press: String in ["+", "−", "a Branch"]:
+		match press:
+			"+": (page.get_node("%Raise") as Button).pressed.emit()
+			"−": (page.get_node("%Lower") as Button).pressed.emit()
+			"a Branch": _reading("Placeholder: the ball pierces").pressed.emit()
+		assert_true((page.get_node("%Lock") as Label).is_visible_in_tree(), press)
+		assert_false((page.get_node("%Report") as Label).is_visible_in_tree(), "%s: the report would only say it again" % press)
+	assert_eq([fireball.skill_level, fireball.chosen[0]], [2, null], "nothing changed")
 
 
 func test_minus_and_plus_fade_only_for_their_own_reasons_and_stay_pressable() -> void:

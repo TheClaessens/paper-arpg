@@ -72,7 +72,7 @@ func test_a_closed_fork_refuses_a_branch() -> void:
 func test_raising_a_skill_level_spends_a_point() -> void:
 	for slot in SkillBar.SLOTS:
 		assert_ne(player.skill_bar.skill_in(slot), fireball, "Fireball starts in no Skill slot")
-	assert_ne(player.build.raise_skill_level(fireball).refusal, "", "no point to spend")
+	assert_eq(player.build.raise_skill_level(fireball).refusal, "No points left: each Character level gives one", "no point to spend")
 	assert_eq(fireball.skill_level, 1)
 	player.build.points = 1
 	assert_eq(player.build.raise_skill_level(fireball).refusal, "", "Fireball sits in no Skill slot, and can still be raised")
@@ -84,19 +84,19 @@ func test_raising_stops_at_the_highest_fork() -> void:
 	player.build.points = 5
 	for _step in 3: # to 4, where its highest Fork opens
 		_raise_fireball()
-	assert_ne(player.build.raise_skill_level(fireball).refusal, "", "its highest Fork opens at 4")
+	assert_eq(player.build.raise_skill_level(fireball).refusal, "Fireball is at its highest Skill level, 4", "its highest Fork opens at 4")
 	for skill: Skill in [attack, teleport]: # their last Fork, where paths meet, opens at 3
 		player.build.points += 2
 		assert_eq(player.build.raise_skill_level(skill).refusal, "")
 		assert_eq(player.build.raise_skill_level(skill).refusal, "")
-		assert_ne(player.build.raise_skill_level(skill).refusal, "", "%s's last Fork opens at 3" % skill.title)
+		assert_eq(player.build.raise_skill_level(skill).refusal, "%s is at its highest Skill level, 3" % skill.title, "%s's last Fork opens at 3" % skill.title)
 	assert_eq([fireball.skill_level, attack.skill_level, teleport.skill_level], [4, 3, 3])
 	assert_eq(player.build.points, 5, "no point spent on a Skill level that opens nothing")
 	var skill := _skill_with_a_fork(3, SkillTag.SPELL)
 	assert_eq(skill.highest_skill_level(), 3, "the highest moves with the data")
 	assert_eq(player.build.raise_skill_level(skill).refusal, "")
 	assert_eq(player.build.raise_skill_level(skill).refusal, "")
-	assert_ne(player.build.raise_skill_level(skill).refusal, "")
+	assert_eq(player.build.raise_skill_level(skill).refusal, "%s is at its highest Skill level, 3" % skill.title)
 	assert_eq(skill.skill_level, 3)
 
 
@@ -106,7 +106,7 @@ func test_lowering_a_skill_level_gives_its_point_back() -> void:
 	assert_eq(player.build.lower_skill_level(fireball).refusal, "")
 	assert_eq(fireball.skill_level, 1)
 	assert_eq(player.build.points, 1, "the point is back")
-	assert_ne(player.build.lower_skill_level(fireball).refusal, "", "refused at Skill level 1")
+	assert_eq(player.build.lower_skill_level(fireball).refusal, "Fireball is at Skill level 1, the lowest", "refused at Skill level 1")
 	assert_eq(fireball.skill_level, 1)
 	assert_eq(player.build.points, 1)
 
@@ -158,7 +158,7 @@ func test_choosing_another_branch_replaces_the_first() -> void:
 func test_a_branch_opens_a_supports_fit() -> void:
 	assert_eq(attack.fits(SPELL_RANGE), [SkillTag.SPELL] as Array[StringName])
 	player.build.collection.append(SPELL_RANGE)
-	assert_ne(player.build.socket_support(attack, 0, SPELL_RANGE).refusal, "")
+	assert_eq(player.build.socket_support(attack, 0, SPELL_RANGE).refusal, "Placeholder: Spells have 100% more range doesn't fit Attack: not Spell")
 	player.build.choose_branch(attack, 0, counts_as_a_spell)
 	assert_eq(attack.fits(SPELL_RANGE), [] as Array[StringName])
 	assert_eq(player.build.socket_support(attack, 0, SPELL_RANGE).refusal, "")

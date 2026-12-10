@@ -25,7 +25,7 @@ Candidate 1 of the architecture review on 2026-12-10, second of two steps. The f
    | Branch | its Fork follows a Branch not chosen | `This Fork follows <Branch>: choose <Branch> first` |
    | Branch | its Fork isn't open yet | `This Fork opens at Skill level <n>` |
    | Socket | the Support doesn't fit | `<Support> doesn't fit <Skill>: not <tags>` (the Console's, as today) |
-   | Socket | no copy in the Collection, nor on this Skill | `No <Support> in the Collection` |
+   | Socket | no copy in the Collection, nor on this Skill | `No copy of <Support> in the Collection` (reworded after the build: a Support's title is a sentence of its own) |
 
    Titles are the Skill's, the Branch's and the Support's `title`. Emptying a Socket is refused only by the lock; emptying an empty one is done and takes nothing out. Choosing in a Fork what is already chosen there, or none where none is, is done and takes nothing out.
 3. **The Console commands ask the Build and show its answer.** They lose their own copies of the checks in the table. They keep what only a typed command can get wrong (the usage lines, an unknown Skill, a Socket, Fork or Branch number it doesn't have) and their replies when a change is done. Two add a hint after the Build's sentence: no points, `Grant some with \`points <n>\``; no copy, `Add one with \`support <name>\``.

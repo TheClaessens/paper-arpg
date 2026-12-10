@@ -64,7 +64,7 @@ func test_a_support_that_doesnt_fit_is_refused_with_the_tag_it_lacks() -> void:
 	assert_eq(attack.fits(SPELL_COOLDOWN), [&"Spell"] as Array[StringName])
 	assert_eq(fireball.fits(PIERCE), [] as Array[StringName], "it fits Fireball")
 	player.build.collection.append(PIERCE)
-	assert_ne(player.build.socket_support(attack, 0, PIERCE).refusal, "")
+	assert_eq(player.build.socket_support(attack, 0, PIERCE).refusal, "Projectiles pierce an Enemy doesn't fit Attack: not Projectile")
 	assert_eq(attack.socketed, [null, null] as Array[Modifier], "nothing went in")
 	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "the copy stays in the collection")
 

@@ -14,7 +14,7 @@ const LOCKED := "Changes wait until you are outside a Dungeon"
 const _NO_POINTS := "No points left: each Character level gives one"
 ## Why socketing is refused without a copy, with the Support's title. The Console names its
 ## `support` command after it.
-const _NO_COPY := "No %s in the Collection"
+const _NO_COPY := "No copy of %s in the Collection"
 
 
 ## How the Build answers each of its five changes: either refused, saying why, and changing

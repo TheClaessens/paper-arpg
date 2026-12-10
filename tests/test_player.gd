@@ -393,7 +393,7 @@ func test_socket_refuses_what_it_cant_do() -> void:
 	assert_eq(Console.execute("socket fireball 1 bounce"), usage)
 	assert_string_starts_with(Console.execute("socket hammer 1 pierce"), "Unknown Skill 'hammer'")
 	assert_eq(Console.execute("socket fireball 3 pierce"), "Fireball has 2 Sockets")
-	assert_eq(Console.execute("socket fireball 1 pierce"), "No Projectiles pierce an Enemy in the Collection. Add one with `support pierce`")
+	assert_eq(Console.execute("socket fireball 1 pierce"), "No copy of Projectiles pierce an Enemy in the Collection. Add one with `support pierce`")
 	assert_eq(Console.execute("support bounce"), "Usage: support <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost|after-kill>")
 
 
@@ -402,8 +402,8 @@ func test_no_changes_inside_a_dungeon() -> void:
 	player.build.collection.append_array([PIERCE, SPELL_COOLDOWN])
 	player.build.socket_support(fireball, 0, PIERCE)
 	player.build.can_customise = false
-	assert_ne(player.build.socket_support(fireball, 1, SPELL_COOLDOWN).refusal, "", "socketing is refused")
-	assert_ne(player.build.unsocket_support(fireball, 0).refusal, "", "and so is unsocketing")
+	assert_eq(player.build.socket_support(fireball, 1, SPELL_COOLDOWN).refusal, Build.LOCKED, "socketing is refused")
+	assert_eq(player.build.unsocket_support(fireball, 0).refusal, Build.LOCKED, "and so is unsocketing")
 	assert_eq(fireball.socketed, [PIERCE, null] as Array[Modifier], "nothing moved")
 	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier])
 	assert_eq(Console.execute("socket fireball 2 spell-cooldown"), "Changes wait until you are outside a Dungeon")
@@ -421,8 +421,8 @@ func test_no_branch_changes_inside_a_dungeon() -> void:
 	player.build.can_customise = false
 	player.build.choose_branch(attack, 0, attack.forks[0].branches[0])
 	assert_null(attack.chosen[0], "choosing a Branch is refused")
-	assert_ne(player.build.raise_skill_level(attack).refusal, "", "raising is refused")
-	assert_ne(player.build.lower_skill_level(fireball).refusal, "", "and lowering")
+	assert_eq(player.build.raise_skill_level(attack).refusal, Build.LOCKED, "raising is refused")
+	assert_eq(player.build.lower_skill_level(fireball).refusal, Build.LOCKED, "and lowering")
 	assert_eq([fireball.skill_level, player.build.points], [2, 1], "nothing changed")
 	assert_eq(Console.execute("branch attack 1 1"), "Changes wait until you are outside a Dungeon")
 	assert_eq(Console.execute("raise fireball"), "Changes wait until you are outside a Dungeon")

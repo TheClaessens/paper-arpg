@@ -80,6 +80,11 @@ func test_inside_a_dungeon_every_change_says_the_lock_first_and_changes_nothing(
 	before = _state()
 	assert_eq(build.lower_skill_level(bolt).refusal, Build.LOCKED, "lowering, at Skill level 1")
 	assert_eq(build.raise_skill_level(bolt).refusal, Build.LOCKED, "raising, with a point")
+	assert_eq(build.choose_branch(bolt, 0, spell_branch).refusal, Build.LOCKED, "a Fork not open yet")
+	assert_eq(build.socket_support(bolt, 1, plain_support).refusal, Build.LOCKED, "a Support with no copy")
+	build.points = 0
+	before[3] = 0
+	assert_eq(build.raise_skill_level(bolt).refusal, Build.LOCKED, "raising, without a point")
 	assert_eq(_state(), before, "nothing changed")
 
 
@@ -184,7 +189,7 @@ func test_a_support_that_doesnt_fit_says_the_tags_it_lacks_before_no_copy() -> v
 
 func test_a_support_with_no_copy_says_so_and_changes_nothing() -> void:
 	var before := _state()
-	assert_eq(build.socket_support(bolt, 0, plain_support).refusal, "No Plain support in the Collection")
+	assert_eq(build.socket_support(bolt, 0, plain_support).refusal, "No copy of Plain support in the Collection")
 	assert_eq(_state(), before)
 
 
@@ -211,6 +216,16 @@ func test_emptying_a_socket_says_what_it_held_and_an_empty_one_nothing() -> void
 	assert_eq(build.collection, [plain_support] as Array[Modifier], "back in the Collection")
 	answer = build.unsocket_support(bolt, 0)
 	assert_eq([answer.refusal, answer.out], ["", [] as Array[Modifier]], "an empty Socket: done, nothing out")
+
+
+# A Socket or Fork number the Skill doesn't have: a caller's mistake, refused all the same.
+
+func test_a_socket_or_fork_the_skill_doesnt_have_says_how_many_it_has_and_changes_nothing() -> void:
+	build.collection.append(plain_support)
+	var before := _state()
+	assert_eq(build.socket_support(bolt, 2, plain_support).refusal, "Bolt has 2 Sockets")
+	assert_eq(build.choose_branch(bolt, 3, null).refusal, "Bolt has 3 Forks")
+	assert_eq(_state(), before, "nothing changed")
 
 
 # What the Skill page fades − and + by: a reason of their own, never the lock.
