@@ -43,7 +43,7 @@ func _zombie_at(x: float, z := 0.0) -> Enemy:
 ## Opens Shards' Fork with a point granted for it and chooses its Branch `index`.
 func _choose(index: int) -> void:
 	player.build.points += 1
-	assert_true(player.build.raise_skill_level(shards))
+	assert_eq(player.build.raise_skill_level(shards).refusal, "")
 	player.build.choose_branch(shards, 0, shards.forks[0].branches[index])
 
 

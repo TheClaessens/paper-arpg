@@ -226,8 +226,8 @@ func _refresh() -> void:
 	_points.text = str(player.build.points)
 	_skill_level.text = str(_skill.skill_level)
 	# Faded only for their own reasons, never for the Dungeon lock: a press then says why (Q52).
-	_lower.modulate = Color.WHITE if _skill.skill_level > 1 else DIM
-	_raise.modulate = Color.WHITE if player.build.points > 0 and _skill.skill_level < _skill.highest_skill_level() else DIM
+	_lower.modulate = Color.WHITE if player.build.why_not_lowered(_skill).is_empty() else DIM
+	_raise.modulate = Color.WHITE if player.build.why_not_raised(_skill).is_empty() else DIM
 	_stats.text = "%s s Cooldown · %s Damage" % [_number(_skill.cooldown), _number(_skill.damage)]
 	_lock.visible = not player.build.can_customise
 	_lock_icon.visible = _lock.visible
@@ -641,7 +641,7 @@ func _picker_entries() -> Array[Entry]:
 			entries.append(Entry.new(_skill.socketed[index], index, []))
 	var listed: Array[Modifier] = []
 	var unfit: Array[Entry] = []
-	for support in player.build.supports:
+	for support in player.build.collection:
 		if support in listed or support in _skill.socketed:
 			continue
 		listed.append(support)
@@ -776,46 +776,43 @@ func _choose_socket(index: int) -> void:
 
 
 ## Puts `support` in the open Socket, or takes it out when it is the one there (Q53), then closes the
-## picker. A change the player refuses changes nothing; inside a Dungeon the caption says why.
+## picker. A refused change changes nothing; inside a Dungeon the caption says why.
 func _choose(support: Modifier) -> void:
-	var done := player.build.unsocket_support(_skill, _socket) if support == _skill.socketed[_socket] \
+	var answer := player.build.unsocket_support(_skill, _socket) if support == _skill.socketed[_socket] \
 			else player.build.socket_support(_skill, _socket, support)
-	if done:
+	if answer.refusal.is_empty():
 		_report.text = "" # what the last change took out may be back in a Socket now
 		back()
-	elif not player.build.can_customise:
+	elif answer.refusal == Build.LOCKED:
 		_picker_state.text = Build.LOCKED # until focus moves
 		_picker_state.visible = true
 
 
 ## Takes `branch` in Fork `fork`, or empties the Fork when `branch` is the taken one, then says
-## which Branches it let go of and which Supports stopped fitting, and keeps focus on its button.
-## A refused change changes nothing.
+## why it was refused, or which Branches it let go of and which Supports stopped fitting, and keeps
+## focus on its button.
 func _choose_branch(fork: int, branch: Branch) -> void:
-	if not _skill.is_open(fork) and player.build.can_customise: # says why: what it follows, or when it opens
-		_report.text = "%s: %s" % [branch.title, _branches[branch].state]
-		_refresh()
-		_branches[branch].grab_focus(_by_pointer)
-		return
-	var let_go: Array[Branch] = []
-	var out := player.build.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch, let_go)
-	_report.text = Build.took_out(let_go, out)
+	_say(player.build.choose_branch(_skill, fork, null if branch == _skill.chosen[fork] else branch))
 	_refresh()
 	_branches[branch].grab_focus(_by_pointer)
 
 
-## Raises the Skill level with a point, or says why it can't (see Build.why_not_raised()).
+## Raises the Skill level with a point, or says why it can't.
 func _raise_level() -> void:
-	_report.text = "" if player.build.raise_skill_level(_skill) else player.build.why_not_raised(_skill)
+	_say(player.build.raise_skill_level(_skill))
 	_refresh()
 
 
-## Lowers the Skill level, then says what it took out: the Branches of the Forks it closed, and
-## Supports that stopped fitting.
+## Lowers the Skill level, then says why it can't, or what it took out: the Branches of the Forks
+## it closed, and Supports that stopped fitting.
 func _lower_level() -> void:
-	var lowered := player.build.lower_skill_level(_skill)
-	_report.text = Build.took_out(lowered.branches, lowered.supports) if lowered else ""
+	_say(player.build.lower_skill_level(_skill))
 	_refresh()
+
+
+## Puts the Build's `answer` on the read-out line: why the change was refused, or what it took out.
+func _say(answer: Build.Answer) -> void:
+	_report.text = answer.refusal if not answer.refusal.is_empty() else Build.took_out(answer)
 
 
 func _focus_socket(index: int) -> void:

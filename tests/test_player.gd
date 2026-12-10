@@ -351,13 +351,13 @@ const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
 
 func test_support_and_socket_put_a_copy_in_a_socket_and_the_listing_shows_it() -> void:
 	assert_eq(Console.execute("support pierce"), "support pierce")
-	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "a copy in the collection")
+	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "a copy in the collection")
 	assert_eq(Console.execute("socket fireball 1 pierce"), "socket Fireball 1 pierce")
 	var listing := Console.execute("modifier")
 	assert_string_contains(listing, "Fireball › Socket 1: Projectiles pierce an Enemy")
 	assert_string_contains(listing, "Fireball › Projectiles pierce an Enemy: applied, adds Pierce")
 	assert_eq(Console.execute("socket fireball 1 empty"), "socket Fireball 1 empty")
-	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "back in the collection")
+	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "back in the collection")
 
 
 func test_the_projectile_count_support_goes_in_a_socket_by_its_console_name() -> void:
@@ -384,7 +384,7 @@ func test_the_burst_supports_go_in_a_socket_by_their_console_names() -> void:
 func test_socket_prints_the_tag_a_support_lacks() -> void:
 	Console.execute("support pierce")
 	assert_eq(Console.execute("socket attack 1 pierce"), "Projectiles pierce an Enemy doesn't fit Attack: not Projectile")
-	assert_eq(player.build.supports, [PIERCE] as Array[Modifier], "it stays in the collection")
+	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "it stays in the collection")
 
 
 func test_socket_refuses_what_it_cant_do() -> void:
@@ -393,19 +393,19 @@ func test_socket_refuses_what_it_cant_do() -> void:
 	assert_eq(Console.execute("socket fireball 1 bounce"), usage)
 	assert_string_starts_with(Console.execute("socket hammer 1 pierce"), "Unknown Skill 'hammer'")
 	assert_eq(Console.execute("socket fireball 3 pierce"), "Fireball has 2 Sockets")
-	assert_eq(Console.execute("socket fireball 1 pierce"), "No pierce in the collection: add one with `support pierce`")
+	assert_eq(Console.execute("socket fireball 1 pierce"), "No copy of Projectiles pierce an Enemy in the Collection. Add one with `support pierce`")
 	assert_eq(Console.execute("support bounce"), "Usage: support <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost|after-kill>")
 
 
 func test_no_changes_inside_a_dungeon() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
-	player.build.supports.append_array([PIERCE, SPELL_COOLDOWN])
+	player.build.collection.append_array([PIERCE, SPELL_COOLDOWN])
 	player.build.socket_support(fireball, 0, PIERCE)
 	player.build.can_customise = false
-	assert_false(player.build.socket_support(fireball, 1, SPELL_COOLDOWN), "socketing is refused")
-	assert_false(player.build.unsocket_support(fireball, 0), "and so is unsocketing")
+	assert_eq(player.build.socket_support(fireball, 1, SPELL_COOLDOWN).refusal, Build.LOCKED, "socketing is refused")
+	assert_eq(player.build.unsocket_support(fireball, 0).refusal, Build.LOCKED, "and so is unsocketing")
 	assert_eq(fireball.socketed, [PIERCE, null] as Array[Modifier], "nothing moved")
-	assert_eq(player.build.supports, [SPELL_COOLDOWN] as Array[Modifier])
+	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier])
 	assert_eq(Console.execute("socket fireball 2 spell-cooldown"), "Changes wait until you are outside a Dungeon")
 	assert_eq(Console.execute("socket fireball 1 empty"), "Changes wait until you are outside a Dungeon")
 
@@ -421,8 +421,8 @@ func test_no_branch_changes_inside_a_dungeon() -> void:
 	player.build.can_customise = false
 	player.build.choose_branch(attack, 0, attack.forks[0].branches[0])
 	assert_null(attack.chosen[0], "choosing a Branch is refused")
-	assert_false(player.build.raise_skill_level(attack), "raising is refused")
-	assert_null(player.build.lower_skill_level(fireball), "and lowering")
+	assert_eq(player.build.raise_skill_level(attack).refusal, Build.LOCKED, "raising is refused")
+	assert_eq(player.build.lower_skill_level(fireball).refusal, Build.LOCKED, "and lowering")
 	assert_eq([fireball.skill_level, player.build.points], [2, 1], "nothing changed")
 	assert_eq(Console.execute("branch attack 1 1"), "Changes wait until you are outside a Dungeon")
 	assert_eq(Console.execute("raise fireball"), "Changes wait until you are outside a Dungeon")
@@ -430,7 +430,7 @@ func test_no_branch_changes_inside_a_dungeon() -> void:
 
 
 func test_points_raise_and_lower_change_a_skill_level() -> void:
-	assert_eq(Console.execute("raise fireball"), "No points left: each Character level gives one, or grant some with `points <n>`")
+	assert_eq(Console.execute("raise fireball"), "No points left: each Character level gives one. Grant some with `points <n>`")
 	assert_eq(Console.execute("points 1"), "Points: 1")
 	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 2. Points: 0")
 	assert_eq(Console.execute("points 3"), "Points: 3")
@@ -446,7 +446,7 @@ func test_points_raise_and_lower_change_a_skill_level() -> void:
 
 
 func test_branch_chooses_a_branch_and_lower_says_what_it_cleared() -> void:
-	assert_eq(Console.execute("branch fireball 1 1"), "Fork 1 of Fireball opens at Skill level 2")
+	assert_eq(Console.execute("branch fireball 1 1"), "This Fork opens at Skill level 2")
 	Console.execute("points 1")
 	Console.execute("raise fireball")
 	assert_eq(Console.execute("branch fireball 1 1"), "branch Fireball 1: Placeholder: wide swings")

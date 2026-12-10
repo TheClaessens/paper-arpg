@@ -52,7 +52,7 @@ func _shortened(before: Dictionary[String, float], after: Dictionary[String, flo
 ## Opens `skill`'s Fork with a point granted for it and chooses its Branch `index`.
 func _choose(skill: Skill, index: int) -> void:
 	player.build.points += 1
-	assert_true(player.build.raise_skill_level(skill))
+	assert_eq(player.build.raise_skill_level(skill).refusal, "")
 	player.build.choose_branch(skill, 0, skill.forks[0].branches[index])
 
 

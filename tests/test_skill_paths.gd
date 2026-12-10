@@ -32,7 +32,7 @@ func before_each() -> void:
 func _raise_fireball_to(skill_level: int) -> void:
 	player.build.points += skill_level - fireball.skill_level
 	while fireball.skill_level < skill_level:
-		assert_true(player.build.raise_skill_level(fireball))
+		assert_eq(player.build.raise_skill_level(fireball).refusal, "")
 
 
 ## A Skill three Forks deep, each following the first Branch of the one before, at Skill levels
@@ -79,8 +79,7 @@ func test_choosing_another_branch_lets_go_of_what_followed_it() -> void:
 	player.build.choose_branch(fireball, 0, the_ball_pierces)
 	player.build.choose_branch(fireball, 2, lance_of_fire)
 	player.build.choose_branch(fireball, 4, volley)
-	var let_go: Array[Branch] = []
-	player.build.choose_branch(fireball, 0, wide_swings, let_go)
+	var let_go := player.build.choose_branch(fireball, 0, wide_swings).let_go
 	assert_eq(fireball.chosen, [wide_swings, null, null, null, volley] as Array[Branch], "a Fork on the line keeps its Branch")
 	assert_eq(let_go, [lance_of_fire] as Array[Branch], "what it let go of, not what it replaced")
 
@@ -119,7 +118,7 @@ func test_lowering_closes_a_fork_that_follows_a_branch() -> void:
 	player.build.choose_branch(fireball, 0, the_ball_pierces)
 	player.build.choose_branch(fireball, 2, lance_of_fire)
 	var lowered := player.build.lower_skill_level(fireball)
-	assert_eq(lowered.branches, [lance_of_fire] as Array[Branch])
+	assert_eq(lowered.let_go, [lance_of_fire] as Array[Branch])
 	assert_eq(fireball.chosen, [the_ball_pierces, null, null, null, null] as Array[Branch])
 
 
@@ -127,8 +126,8 @@ func test_the_console_reaches_every_fork() -> void:
 	player.build.points = 3
 	Console.execute("raise fireball")
 	Console.execute("raise fireball")
-	assert_eq(Console.execute("branch fireball 3 1"), "Fork 3 of Fireball follows Placeholder: the ball pierces")
+	assert_eq(Console.execute("branch fireball 3 1"), "This Fork follows Placeholder: the ball pierces: choose Placeholder: the ball pierces first")
 	Console.execute("branch fireball 1 2")
 	assert_eq(Console.execute("branch fireball 3 1"), "branch Fireball 3: Placeholder: lance of fire")
 	assert_eq(Console.execute("branch fireball 1 1"), "branch Fireball 1: Placeholder: wide swings. Cleared Placeholder: lance of fire")
-	assert_eq(Console.execute("branch fireball 5 1"), "Fork 5 of Fireball opens at Skill level 4")
+	assert_eq(Console.execute("branch fireball 5 1"), "This Fork opens at Skill level 4")

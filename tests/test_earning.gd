@@ -168,12 +168,12 @@ func test_the_same_seed_rolls_the_same_supports() -> void:
 
 func test_walking_over_a_drop_puts_a_copy_in_the_collection_even_in_a_dungeon() -> void:
 	player.build.can_customise = false
-	player.build.supports.append(Player.PROOF_MODIFIERS["pierce"]) # a copy already owned
+	player.build.collection.append(Player.PROOF_MODIFIERS["pierce"]) # a copy already owned
 	var drop: Drop = DropScene.instantiate()
 	drop.support = Player.PROOF_MODIFIERS["pierce"]
 	add_child(drop)
 	await wait_physics_frames(3)
-	assert_eq(player.build.supports.count(Player.PROOF_MODIFIERS["pierce"]), 2, "one more copy")
+	assert_eq(player.build.collection.count(Player.PROOF_MODIFIERS["pierce"]), 2, "one more copy")
 	assert_true(not is_instance_valid(drop) or drop.is_queued_for_deletion(), "picked up")
 
 
@@ -185,4 +185,4 @@ func test_an_enemy_doesnt_pick_up_a_drop() -> void:
 	add_child(drop)
 	await wait_physics_frames(3)
 	assert_true(is_instance_valid(drop) and not drop.is_queued_for_deletion(), "still on the ground")
-	assert_eq(player.build.supports, [] as Array[Modifier])
+	assert_eq(player.build.collection, [] as Array[Modifier])

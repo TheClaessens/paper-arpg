@@ -41,7 +41,7 @@ func _cry() -> void:
 ## Opens War cry's Fork with a point granted for it and chooses its Branch `index`.
 func _choose(index: int) -> void:
 	player.build.points += 1
-	assert_true(player.build.raise_skill_level(war_cry))
+	assert_eq(player.build.raise_skill_level(war_cry).refusal, "")
 	player.build.choose_branch(war_cry, 0, war_cry.forks[0].branches[index])
 
 

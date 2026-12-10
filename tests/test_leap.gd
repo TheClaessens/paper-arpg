@@ -57,7 +57,7 @@ func _wall_at(x: float, z := 0.0) -> void:
 
 func _choose(index: int) -> void:
 	player.build.points += 1
-	assert_true(player.build.raise_skill_level(leap))
+	assert_eq(player.build.raise_skill_level(leap).refusal, "")
 	player.build.choose_branch(leap, 0, leap.forks[0].branches[index])
 
 
