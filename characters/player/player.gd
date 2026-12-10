@@ -240,8 +240,9 @@ func _range_of(skill: Skill) -> float:
 	return skill.number(Skill.RANGE, activation_modifiers())
 
 
-## The Character's list, then the Synergies of each Skill in its Skill bar, once for a Skill in
-## several slots: emptying a slot takes its Synergies away from the next activation.
+## Its Modifiers and Timed Modifiers (see Character.activation_modifiers()), then the Synergies of
+## each Skill in its Skill bar, once for a Skill in several slots: emptying a slot takes its
+## Synergies away from the next activation.
 func activation_modifiers() -> Array[Modifier]:
 	var all := super()
 	var slotted: Array[Skill] = []
