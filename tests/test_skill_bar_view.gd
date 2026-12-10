@@ -415,7 +415,10 @@ func test_sixteen_skills_show_two_rows_and_a_track_that_is_only_a_mark() -> void
 	assert_eq(_in_view(), _rows_in_view(0), "the first two rows")
 	assert_true(_track().visible, "a track")
 	assert_eq(_track().mouse_filter, Control.MOUSE_FILTER_IGNORE, "that can't be dragged or tapped")
-	assert_eq((view.get_node("%Scroll") as ScrollContainer).scroll_deadzone, 8, "a drag starts after 8 units")
+
+
+func test_a_drag_starts_after_the_finger_moves_8_units() -> void:
+	assert_eq((view.get_node("%Scroll") as ScrollContainer).scroll_deadzone, 8)
 
 
 func test_focus_is_followed_a_whole_row_at_a_time() -> void:
@@ -463,10 +466,15 @@ func test_choosing_a_slot_opens_the_drawer_at_the_tile_in_it() -> void:
 	assert_eq(_in_view(), _rows_in_view(0), "an empty slot opens at the top")
 
 
+## How far apart the rows lie: a tile's height and the grid's gap.
+func _row_pitch() -> float:
+	return _tile("Empty").size.y + (view.get_node("%Tiles") as GridContainer).get_theme_constant(&"v_separation")
+
+
 func _drag_to(row: float) -> void:
 	var scroll := view.get_node("%Scroll") as ScrollContainer
 	scroll.scroll_started.emit()
-	scroll.scroll_vertical = roundi(row * 118.0)
+	scroll.scroll_vertical = roundi(row * _row_pitch())
 	scroll.scroll_ended.emit()
 
 
@@ -492,6 +500,20 @@ func test_a_drag_doesnt_pick_the_tile_it_started_on() -> void:
 	assert_eq(player.skill_bar.skill_in(0), _skill("Fireball"), "a tap after the drag picks")
 
 
+func test_a_drag_that_starts_on_a_tile_leaves_focus_where_it_was() -> void:
+	await _open_with_sixteen_skills()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = _tile("Nova").get_global_rect().get_center()
+	get_viewport().push_input(press, true) # the finger lands on Nova, which Godot focuses
+	(view.get_node("%Scroll") as ScrollContainer).scroll_started.emit() # and moves past the dead zone
+	assert_eq(_focused(), _tile("Attack"))
+	assert_eq(_text("PageTitle"), "Attack page")
+	press.pressed = false
+	get_viewport().push_input(press, true)
+
+
 func test_down_from_the_slots_lands_on_the_top_row_in_view_in_the_slots_column() -> void:
 	await _open_with_sixteen_skills()
 	_pad(&"ui_up") # Attack to Slot 2, over its column
@@ -510,13 +532,14 @@ func test_down_from_a_tile_with_none_below_goes_to_the_last_tile() -> void:
 
 func test_the_first_press_after_a_touch_scrolls_back_to_focus() -> void:
 	await _open_with_sixteen_skills()
-	_click(_tile("Fireball")) # focus hidden on Fireball, row 0
+	_click(_tile("Empty")) # focus hidden on Empty, row 0, column 1
 	_drag_to(2.0)
 	await wait_process_frames(1)
-	assert_false(_rows_in_view(2).has(String(_focused().name)), "focus scrolled out of view")
-	_pad(&"ui_right")
+	assert_false(_in_view().has("Empty"), "focus scrolled out of view")
+	_pad(&"ui_left") # shows focus without moving it: there is no tile left of Empty
 	await wait_process_frames(1)
-	assert_true(_in_view().has(String(_focused().name)), "focus is never shown off-screen")
+	assert_eq(_focused(), _tile("Empty"))
+	assert_eq(_in_view(), _rows_in_view(0), "focus is never shown off-screen")
 
 
 func test_the_scroll_animates() -> void:
@@ -524,9 +547,9 @@ func test_the_scroll_animates() -> void:
 	view.scroll_seconds = 0.16
 	var scroll := view.get_node("%Scroll") as ScrollContainer
 	_tile("Skill 11").grab_focus()
-	assert_lt(scroll.scroll_vertical, 118, "it starts moving")
+	assert_lt(scroll.scroll_vertical, roundi(_row_pitch()), "it starts moving")
 	await get_tree().create_timer(0.3, true).timeout # GUT's waits stop while the menu pauses the tree
-	assert_eq(scroll.scroll_vertical, 118, "and ends a row down")
+	assert_eq(scroll.scroll_vertical, roundi(_row_pitch()), "and ends a row down")
 	assert_eq(_in_view(), _rows_in_view(1))
 
 

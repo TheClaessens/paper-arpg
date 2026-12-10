@@ -31,8 +31,7 @@ const SLOT_Y := 80.0
 const MAIN_AREA := 136.0
 const MAIN_DIAMOND := 92.0
 const SMALL := 88.0
-## The drawer's columns, and how many rows it shows at once.
-const COLUMNS := 5
+## How many rows the drawer shows at once: as many as its plate holds.
 const ROWS_IN_VIEW := 2
 
 ## Seconds the drawer takes to scroll to a row; it jumps when the device asks for less motion.
@@ -46,6 +45,7 @@ var chosen_slot := 0
 var _page_skill: Skill # the Skill the page button opens; null while it is hidden
 var _top_row := 0 # the drawer's upper row in view
 var _dragging := false # a finger drags the drawer
+var _focus_before_press: Control # what had focus before the last touch or click landed
 var _tween: Tween # the drawer scrolling to _top_row
 
 @onready var _content: Control = %Content
@@ -82,7 +82,7 @@ func _ready() -> void:
 	track.changed.connect(_settle) # the grid's height changed: keep _top_row in view
 	_scroll.scroll_started.connect(_start_drag)
 	_scroll.scroll_ended.connect(_end_drag)
-	_scroll.gui_input.connect(_wheel)
+	_scroll.gui_input.connect(_wheel_by_rows)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -110,7 +110,7 @@ func open(hidden: bool) -> void:
 		_add_tile(skill)
 	# Down from a tile with none below goes to the last tile, on a last row short of five.
 	var last := _tiles.get_child(-1) as Control
-	for i in range(maxi(0, last.get_index() - COLUMNS + 1), _row(last) * COLUMNS):
+	for i in range(maxi(0, last.get_index() - _tiles.columns + 1), _row(last) * _tiles.columns):
 		var above := _tiles.get_child(i) as Control
 		above.focus_neighbor_bottom = above.get_path_to(last)
 	_choose_slot(0, hidden)
@@ -210,25 +210,25 @@ func _draw_pointer(pointer: Control) -> void:
 
 
 func _row(tile: Control) -> int:
-	return tile.get_index() / COLUMNS
+	return tile.get_index() / _tiles.columns
+
+
+func _in_view(row: int) -> bool:
+	return row >= _top_row and row < _top_row + ROWS_IN_VIEW
 
 
 # Scrolls a row at a time to keep the focused tile in view: up so its row is the upper row in view,
 # down so it is the lower.
 func _follow(tile: Control) -> void:
 	var row := _row(tile)
-	if row < _top_row:
-		_scroll_to(row, true)
-	elif row >= _top_row + ROWS_IN_VIEW:
-		_scroll_to(row - ROWS_IN_VIEW + 1, true)
+	if not _in_view(row):
+		_scroll_to(row if row < _top_row else row - ROWS_IN_VIEW + 1, true)
 
 
 func _scroll_to(row: int, animate: bool) -> void:
-	var rows := ceili(_tiles.get_child_count() / float(COLUMNS))
+	var rows := ceili(_tiles.get_child_count() / float(_tiles.columns))
 	_top_row = clampi(row, 0, maxi(0, rows - ROWS_IN_VIEW))
-	for i in SkillBar.SLOTS: # down from a slot: the top row in view, in the slot's column
-		var below := _tiles.get_child(mini(_top_row * COLUMNS + i, _tiles.get_child_count() - 1)) as Control
-		_cell(i).focus_neighbor_bottom = _cell(i).get_path_to(below)
+	_aim_slots_down()
 	if _tween:
 		_tween.kill()
 	_tween = null
@@ -240,6 +240,13 @@ func _scroll_to(row: int, animate: bool) -> void:
 		_tween.finished.connect(_settle)
 	else:
 		_settle()
+
+
+# Down from a slot lands on the top row in view, in the slot's column.
+func _aim_slots_down() -> void:
+	for i in SkillBar.SLOTS:
+		var below := _tiles.get_child(mini(_top_row * _tiles.columns + i, _tiles.get_child_count() - 1)) as Control
+		_cell(i).focus_neighbor_bottom = _cell(i).get_path_to(below)
 
 
 # Puts the drawer on _top_row and shows only the rows in view.
@@ -265,14 +272,16 @@ func _row_pitch() -> float:
 func _show_rows(moving: bool) -> void:
 	_scroll.clip_contents = moving
 	for tile: SkillTile in _tiles.get_children():
-		var row := _row(tile)
-		var shown := moving or (row >= _top_row and row < _top_row + ROWS_IN_VIEW)
+		var shown := moving or _in_view(_row(tile))
 		tile.modulate.a = 1.0 if shown else 0.0
 		tile.mouse_filter = Control.MOUSE_FILTER_PASS if shown else Control.MOUSE_FILTER_IGNORE
 
 
+# Godot focuses the tile a finger lands on; a drag gives focus back to where it was.
 func _start_drag() -> void:
 	_dragging = true
+	if is_instance_valid(_focus_before_press) and _focus_before_press != get_viewport().gui_get_focus_owner():
+		_focus_before_press.grab_focus(true)
 	_show_rows(true)
 
 
@@ -283,19 +292,24 @@ func _end_drag() -> void:
 
 
 # One row per notch of the mouse wheel, in place of the ScrollContainer's own step.
-func _wheel(event: InputEvent) -> void:
+func _wheel_by_rows(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		_scroll.accept_event()
 		_scroll_to(_top_row + (1 if button.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1), true)
 
 
-# The first key or button press after a touch shows the hidden focus: scroll it into view first.
+# Runs before the GUI. While a touch or click is down: remembers what had focus. The first key or button press
+# after a touch shows the hidden focus: scrolls it into view first.
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or event is InputEventMouse or event is InputEventScreenTouch \
-			or event is InputEventScreenDrag or not event.is_pressed():
+	if not is_visible_in_tree() or event is InputEventScreenDrag or event is InputEventMouseMotion:
 		return
 	var focused := get_viewport().gui_get_focus_owner()
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		_focus_before_press = focused if event.is_pressed() else null # only while the finger is down
+		return
+	if not event.is_pressed():
+		return
 	if focused is SkillTile and focused.get_parent() == _tiles and not focused.has_focus(true):
 		_follow(focused)
 
