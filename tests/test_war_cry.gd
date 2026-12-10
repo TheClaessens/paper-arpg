@@ -23,8 +23,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	for shown: Node in find_children("*", "CryRing", false, false) + find_children("*", "TeleportAnimation", false, false):
-		shown.free() # each lives beside its Character, not under it
+	for shown: Node in find_children("*", "TeleportAnimation", false, false):
+		shown.free() # it lives beside its Character, not under it
 
 
 func _skill(title: String) -> Skill:
@@ -101,13 +101,13 @@ func test_crying_again_while_it_lasts_starts_its_time_over_and_does_not_stack() 
 	assert_eq(player.timed[war_cry.gives], 6.0, "its time started over")
 	assert_almost_eq(_skill("Attack").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), 0.2, 0.001,
 			"still 50% reduced, not 75%")
-	assert_eq(find_children("*", "CryRing", false, false).size(), 1, "one ring under the Character")
+	assert_eq(find_children("*", "CryRing", true, false).size(), 1, "one ring under the Character")
 
 
 func test_its_ring_stays_while_the_cry_lasts_and_goes_with_it() -> void:
 	_cry()
 	await wait_process_frames(2)
-	var rings := find_children("*", "CryRing", false, false)
+	var rings := find_children("*", "CryRing", true, false)
 	assert_eq(rings.size(), 1)
 	player.wear_off(5.9)
 	await wait_process_frames(2)
@@ -115,6 +115,28 @@ func test_its_ring_stays_while_the_cry_lasts_and_goes_with_it() -> void:
 	player.wear_off(0.2)
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(rings[0]), "gone once the cry is")
+
+
+func test_its_ring_goes_when_its_character_dies() -> void:
+	_cry()
+	var rings := find_children("*", "CryRing", true, false)
+	player.health.damage(player.health.max_health) # death ends the cry, and stops the player's Skills
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(rings[0]), "gone with the cry, not frozen under the sinking Character")
+
+
+func test_its_ring_stays_through_a_level_change() -> void:
+	_cry()
+	for child in get_children(): # as Game.change_level() frees all of World but the player's Character
+		if child is Node3D and child != player: # not GUT's own nodes, which a wait needs
+			remove_child(child)
+			child.queue_free()
+	player.global_position = Vector3(5.0, 0.0, -3.0) # on the new Level's Entrance
+	await wait_process_frames(2)
+	assert_gt(player.time_left(war_cry.gives), 0.0, "the cry still holds")
+	var rings := find_children("*", "CryRing", true, false)
+	assert_eq(rings.size(), 1, "and so does its ring")
+	assert_almost_eq((rings[0] as Node3D).global_position, Vector3(5.0, 0.04, -3.0), Vector3.ONE * 0.001, "under its feet")
 
 
 func test_swing_all_round_makes_the_attack_swing_all_round_for_six_seconds() -> void:

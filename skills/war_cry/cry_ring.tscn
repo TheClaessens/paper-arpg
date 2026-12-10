@@ -21,6 +21,7 @@ shader_parameter/inner = 0.75
 size = Vector2(2, 2)
 
 [node name="CryRing" type="Node3D"]
+process_mode = 1
 script = ExtResource("1_ring")
 
 [node name="Spread" type="MeshInstance3D" parent="."]
