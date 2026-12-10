@@ -274,6 +274,14 @@ func _activate(_snapshot: Snapshot, _aim: Vector3) -> void:
 	pass
 
 
+## The Skill's colour in the world, as its Skill slot shows it: the Theme's SkillColour named after
+## its scene, or white for a Skill without one. For what a Skill draws in the world in its colour.
+func colour() -> Color:
+	var named := StringName(scene_file_path.get_file().get_basename())
+	var theme := ThemeDB.get_project_theme()
+	return theme.get_color(named, &"SkillColour") if theme.has_color(named, &"SkillColour") else Color.WHITE
+
+
 ## What an activation aimed at `aim` would pick out, to ring it while aiming; null for most Skills.
 func target_for(_aim: Vector3) -> Node3D:
 	return null
