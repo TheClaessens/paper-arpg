@@ -17,7 +17,7 @@ Candidate 2 of the architecture review on 2026-12-10. This is a move: nothing a 
    - where each path ends;
    - each Socket's spot;
    - each Branch's Fork, spot, look (taken, untaken, closed), the Skill level its Fork opens at, and the Branch its Fork follows when it is not offered;
-   - the cost pill, if one shows: the tick it stands by, how far right it may reach, and whether it goes under the tick's number;
+   - the cost pills, none or several (every path shows one while no Branch is chosen): for each, the tick it stands by, how far right it may reach, and whether it goes under the tick's number;
    - the points along every stretch (`_stroke_points()` today), which the Branch caption's placing reads.
 3. **The 14 functions above move into it, with `_curve()` and `_stroke_points()`**, and with the constants only they use. A constant both scripts need has one home, in `SkillPageLine`, and the page names it from there. Nothing is added to `Skill`.
 4. **The page keeps everything that is a node, a press or a drawing**: it asks `SkillPageLine` once per refresh, creates the Socket and Branch buttons, the tick numbers and the cost pill at the spots it is given (in today's order under `%Tree`, so focus order and node names stay), connects them, places the Branch caption, and draws the stretches, ticks and ends in `_draw_lines()`.
