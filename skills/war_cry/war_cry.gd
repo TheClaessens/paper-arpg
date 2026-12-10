@@ -18,5 +18,5 @@ func _activate(_snapshot: Snapshot, _aim: Vector3) -> void:
 	if is_instance_valid(_ring):
 		_ring.free()
 	_ring = RingScene.instantiate()
-	_add_to_world(_ring)
+	add_child(_ring) # its own child, not in the world: see CryRing
 	_ring.play(character, gives, colour())

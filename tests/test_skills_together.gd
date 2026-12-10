@@ -19,7 +19,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Engine.time_scale = 1.0 # a Burst's impact freezes the world
 	for shown: Node in get_children():
-		if shown is Ally or shown is Burst or shown is CryRing or shown is LeapAnimation \
+		if shown is Ally or shown is Burst or shown is LeapAnimation \
 				or shown is TeleportAnimation or shown is Projectile:
 			shown.free() # each lives beside its Character, outside autofree
 	await Floor.remove(self, region)

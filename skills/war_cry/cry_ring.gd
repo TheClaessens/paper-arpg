@@ -3,7 +3,9 @@ extends Node3D
 ## What War cry shows: a ring in its Skill colour spreading from its Character as it cries, then a
 ## thin ring under the Character's feet for as long as the Character holds the Timed Modifier the
 ## cry gave, blinking in its last BLINK_TIME seconds. Not a Burst: it lands nothing. Drawn with the
-## swing's shader. Frees itself once the Modifier is gone or the Character is.
+## swing's shader. A child of its War cry, so it stands where the Character stands, goes with the
+## Character and stays through a Level change. Frees itself once the Modifier is gone. Pausable in
+## its scene, not inherited: a dead player's Skills stop, and the ring must still see death end the cry.
 
 ## How long the spread takes, in seconds.
 const SPREAD_TIME := 0.35
@@ -34,7 +36,7 @@ var _modifier: Modifier
 func play(character: Character, modifier: Modifier, colour: Color) -> void:
 	_character = character
 	_modifier = modifier
-	_follow()
+	position = Vector3.UP * 0.04 # just above the ground, as a Burst is
 	_held.scale = Vector3.ONE * HELD_RADIUS # the plane is 2×2, so its rim is the scale
 	var spread_material := _spread.material_override as ShaderMaterial
 	for material: ShaderMaterial in [spread_material, _held.material_override]:
@@ -46,14 +48,9 @@ func play(character: Character, modifier: Modifier, colour: Color) -> void:
 
 
 func _process(_delta: float) -> void:
-	var left := _character.time_left(_modifier) if is_instance_valid(_character) else 0.0
+	var left := _character.time_left(_modifier)
 	if left <= 0.0:
 		queue_free()
 		return
-	_follow()
 	var shown := left > BLINK_TIME or fmod(left * BLINKS, 1.0) > BLINK_OFF
 	(_held.material_override as ShaderMaterial).set_shader_parameter(&"alpha", HELD_ALPHA if shown else 0.0)
-
-
-func _follow() -> void:
-	global_position = _character.global_position + Vector3.UP * 0.04 # just above the ground, as a Burst is
