@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
 [ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
-[ext_resource type="Resource" path="res://skills/modifiers/placeholder_fan_for_a_while.tres" id="5_given"]
+[ext_resource type="Resource" uid="uid://c6hoskipuhrlr" path="res://skills/timed_modifiers/placeholder_fan_for_a_while.tres" id="5_given"]
 
 [sub_resource type="Resource" id="trigger_1"]
 script = ExtResource("3_trigger")
