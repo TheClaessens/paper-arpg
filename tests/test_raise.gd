@@ -85,7 +85,7 @@ func test_its_allys_kill_earns_experience() -> void:
 	var zombie := _zombie(Vector3(3.8, 0.0, 0.0))
 	zombie.health.damage(zombie.health.max_health - 1.0)
 	_raise(Vector3(3.0, 0.0, 0.0))
-	await wait_physics_frames(5)
+	await wait_seconds(Standee.SINK_TIME + 0.1) # it strikes once it has risen
 	assert_true(zombie.health.is_dead())
 	assert_gt(player.character_level.experience, 0)
 
@@ -93,7 +93,7 @@ func test_its_allys_kill_earns_experience() -> void:
 func test_slam_down_bursts_where_the_ally_rises_and_halves_the_cooldown() -> void:
 	raise.skill_level = 2
 	raise.choose(0, raise.forks[0].branches[0])
-	var zombie := _zombie(Vector3(4.5, 0.0, 1.5)) # within the Burst radius, out of the Ally's reach
+	var zombie := _zombie(Vector3(4.4, 0.0, 1.2)) # within the Burst radius, out of the Ally's reach
 	var full := zombie.health.current
 	await wait_physics_frames(2) # the zombie's Hurtbox is in the physics space
 	_raise(Vector3(3.0, 0.0, 0.0))
@@ -102,7 +102,7 @@ func test_slam_down_bursts_where_the_ally_rises_and_halves_the_cooldown() -> voi
 
 
 func test_without_slam_down_raising_hits_nothing() -> void:
-	var zombie := _zombie(Vector3(4.5, 0.0, 1.5))
+	var zombie := _zombie(Vector3(4.4, 0.0, 1.2))
 	var full := zombie.health.current
 	await wait_physics_frames(2)
 	_raise(Vector3(3.0, 0.0, 0.0))
@@ -118,6 +118,6 @@ func test_bursting_kills_an_enemy_the_ally_kills_bursts() -> void:
 	var full := beside.health.current
 	await wait_physics_frames(2) # the zombies' Hurtboxes are in the physics space
 	_raise(Vector3(3.0, 0.0, 0.0))
-	await wait_physics_frames(5) # one strike: the Ally's cooldown is far longer
+	await wait_seconds(Standee.SINK_TIME + 0.1) # risen, one strike: its cooldown is far longer
 	assert_true(dying.health.is_dead())
 	assert_eq(beside.health.current, full - raise.damage, "the kill's Burst landed on it")

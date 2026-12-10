@@ -113,7 +113,7 @@ A Skill tag for a Skill that moves its own Character, such as Teleport. A moveme
 _Avoid_: Mobility, dash, traversal skill
 
 **Damaging**:
-A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
+A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Raise is Damaging too: its Ally lands its Hit. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
 _Avoid_: Offensive, harmful, attack (the Attack is a Skill)
 
 **Landing spot**:

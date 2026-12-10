@@ -9,13 +9,12 @@ extends Skill
 
 const AllyScene := preload("res://characters/ally/ally.tscn")
 ## Whether the Ally's Hit freezes the world: it doesn't, as a projectile's doesn't.
-const FREEZES := false
 
 ## The name of the seconds between two of its Ally's strikes (see GLOSSARY.md, Ally cooldown).
 const ALLY_COOLDOWN := &"Ally cooldown"
 
 ## Seconds between two of its Ally's strikes.
-@export var ally_cooldown := 1.0
+@export var ally_cooldown := 0.8
 
 var _ally: Ally # the one it put down last, or null once that one is gone
 
@@ -32,7 +31,7 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	var spot := LandingSpot.find(from, from + flat, get_world_3d())
 	if is_instance_valid(_ally):
 		_ally.sink()
-	var hit := _hit(snapshot, FREEZES)
+	var hit := _hit(snapshot, false)
 	_ally = AllyScene.instantiate()
 	_ally.hit = hit
 	_ally.cooldown = snapshot.number(ALLY_COOLDOWN)
