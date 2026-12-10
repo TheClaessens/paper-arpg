@@ -3,7 +3,7 @@ extends Node3D
 ## A character drawn as a paper cut-out (see GLOSSARY.md). Owns everything visual about a
 ## character: the card and its Cut edge, animation, facing, walk wobble and Blob shadow.
 ## The character tells it what to show with play() and face(), and what happened to it with
-## flash(), squash(), lunge(), sink() and stand_up(), and marks it out with set_cut_edge(); a
+## flash(), squash(), lunge(), sink(), rise() and stand_up(), and marks it out with set_cut_edge(); a
 ## movement Skill pops it up with pop_up() and copies its card with cut_out().
 
 ## sink() has ended: the card is below the ground.
@@ -42,7 +42,7 @@ var _squash_amount := 0.0
 var _squash_elapsed := SQUASH_TIME # done
 var _sink := 0.0 # how far through sink(): 0 standing, 1 below the ground
 var _card_height := 0.0
-var _sink_tween: Tween # the sink under way or done, until stand_up()
+var _sink_tween: Tween # the sink or rise under way or done, until stand_up()
 var _pop := 1.0 # how far through pop_up(): 0 flat on the floor, 1 standing
 var _pop_tween: Tween # the pop-up under way
 
@@ -103,6 +103,8 @@ func squash(amount: float) -> void:
 ## little side to side, while the Blob shadow shrinks and fades. Emits `sunk` at the end. A tween
 ## on the game's time, so a hitstop holds it still and the Hit's flash and squash show first.
 func sink() -> void:
+	if _sink_tween: # a rise under way
+		_sink_tween.kill()
 	_sink_tween = create_tween().set_parallel()
 	_sink_tween.tween_property(self, ^"_sink", 1.0, SINK_TIME)
 	_sink_tween.tween_property(_blob_shadow, ^"scale", Vector3.ONE * 0.6, SINK_TIME)
@@ -123,6 +125,20 @@ func lunge(direction: Vector3) -> void:
 	lunge_tween.parallel().tween_property(_card, ^"position:z", direction.z * LUNGE_DISTANCE, LUNGE_TIME * 0.3).set_ease(Tween.EASE_OUT)
 	lunge_tween.tween_property(_card, ^"position:x", 0.0, LUNGE_TIME * 0.7).set_ease(Tween.EASE_IN_OUT)
 	lunge_tween.parallel().tween_property(_card, ^"position:z", 0.0, LUNGE_TIME * 0.7).set_ease(Tween.EASE_IN_OUT)
+
+
+## The reverse of sink(): starts below the ground and rises to standing over SINK_TIME, slowing as
+## it comes up, while the Blob shadow grows back. An Ally put down rises out of the floor.
+func rise() -> void:
+	_sink = 1.0
+	_blob_shadow.scale = Vector3.ONE * 0.6
+	_blob_shadow.transparency = 1.0
+	if _sink_tween:
+		_sink_tween.kill()
+	_sink_tween = create_tween().set_parallel()
+	_sink_tween.tween_property(self, ^"_sink", 0.0, SINK_TIME).set_ease(Tween.EASE_OUT)
+	_sink_tween.tween_property(_blob_shadow, ^"scale", Vector3.ONE, SINK_TIME)
+	_sink_tween.tween_property(_blob_shadow, ^"transparency", 0.0, SINK_TIME)
 
 
 ## Flips the card up from flat on the floor, hinged at its feet, to standing over `duration`
