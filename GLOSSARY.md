@@ -121,7 +121,7 @@ A change that a game system, such as gear, a Support or a Branch, makes to Skill
 _Avoid_: Mod, affix, stat
 
 **Timed Modifier**:
-A Modifier a Character is given for a while by a Trigger, such as after one of its Skills activates or after its Hit kills a Character. Every activation of the Character's Skills made meanwhile is made with it, by its filter, and once its time is up it is gone. How long it lasts is its own, not a number Modifiers change; given again while it lasts, its time starts over. Its time stops while the game does, and death ends it. A Skill already in flight keeps its Snapshot, so it never counts there.
+A Modifier a Character is given for a while, by a Skill such as War cry or by a Trigger, such as after one of its Skills activates or after its Hit kills a Character. Every activation of the Character's Skills made meanwhile is made with it, by its filter, and once its time is up it is gone. How long it lasts is its own, not a number Modifiers change; given again while it lasts, its time starts over. Its time stops while the game does, and death ends it. A Skill already in flight keeps its Snapshot, so it never counts there.
 _Avoid_: Buff, aura, effect, status
 
 **Socket**:

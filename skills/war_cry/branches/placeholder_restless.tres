@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://etr8o1lxa56w"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="quarter_cooldown"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 1
+amount = -75.0
+
+[sub_resource type="Resource" id="restless_for_a_while"]
+script = ExtResource("1_modifier")
+title = "Placeholder: Movement Skills have 75% reduced Cooldown"
+filter = Array[StringName]([&"Movement"])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("quarter_cooldown")])
+lasts = 6.0
+
+[sub_resource type="Resource" id="restless_on_activation"]
+script = ExtResource("3_trigger")
+give = SubResource("restless_for_a_while")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: after War cry, Movement Skills have 75% reduced Cooldown for 6 s"
+triggers = Array[ExtResource("3_trigger")]([SubResource("restless_on_activation")])

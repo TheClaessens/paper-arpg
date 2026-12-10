@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://hd0hnppqinmt"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+
+[sub_resource type="Resource" id="halve_cooldown"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 1
+amount = -50.0
+
+[sub_resource type="Resource" id="harder"]
+script = ExtResource("2_number_change")
+number = &"Damage"
+kind = 2
+amount = 30.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: Melee Skills have 50% reduced Cooldown and 30% more Damage"
+filter = Array[StringName]([&"Melee"])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("halve_cooldown"), SubResource("harder")])
+lasts = 6.0
