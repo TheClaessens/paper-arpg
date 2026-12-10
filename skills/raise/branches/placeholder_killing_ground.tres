@@ -22,5 +22,5 @@ give = SubResource("gift_1")
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: where the Ally rises, Spells burst on kill for 3 s"
+title = "Placeholder: after the Ally rises, Spells burst on kill for 3 s"
 triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])

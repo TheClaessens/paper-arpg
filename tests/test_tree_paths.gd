@@ -54,7 +54,6 @@ func test_war_cry_each_path_gives_what_its_branches_say() -> void:
 	var teleport := _skill("Teleport")
 	var fireball := _skill("Fireball")
 	var attack_range := attack.range
-	var teleport_range := teleport.range
 	for first: int in 2:
 		for second: int in 2:
 			for last: int in 2:
@@ -67,9 +66,9 @@ func test_war_cry_each_path_gives_what_its_branches_say() -> void:
 					assert_eq(_bursts(attack, Trigger.When.KILL), second == 0, path + ": Bloodbath, a Melee kill bursts")
 					assert_eq(_number(attack, Skill.RANGE), attack_range * (1.5 if second == 1 else 1.0), path + ": Wide circle")
 				else:
-					assert_lt(_number(teleport, Skill.COOLDOWN), teleport.cooldown, path + ": restless")
+					assert_almost_eq(_number(teleport, Skill.COOLDOWN), teleport.cooldown * 0.25, 0.001, path + ": restless")
 					assert_eq(_bursts(teleport, Trigger.When.LANDING), second == 0, path + ": Hit and run")
-					assert_eq(_number(teleport, Skill.RANGE), teleport_range * (2.0 if second == 1 else 1.0), path + ": Slipstream")
+					assert_eq(_bursts(teleport, Trigger.When.DEPARTURE), second == 1, path + ": Slipstream")
 				assert_eq(_bursts(fireball, Trigger.When.KILL), last == 0, path + ": Spell cry, a Spell kill bursts")
 				var gives_cry := attack.snapshot(player.activation_modifiers()).triggers(Trigger.When.KILL).any(
 						func(t: Trigger) -> bool: return t.give == CRY)
@@ -93,7 +92,8 @@ func test_rallying_cry_a_kill_gives_the_cry_anew() -> void:
 
 func test_nova_each_path_has_the_numbers_its_branches_say() -> void:
 	var nova := _skill("Nova")
-	# fork 0 Branch, its follow-up, Quick pulse (0) or Aftershock (1): Burst radius, Damage, Knockback, Stagger, Cooldown
+	# Branches by index: Fork 1's, its follow-up's, then Quick pulse (0) or Aftershock (1).
+	# Numbers: Burst radius, Damage, Knockback, Stagger, Cooldown.
 	var expected := {
 		[0, 0, 0]: [3.5 * 2.0 * 0.7, 0.0, 2.0 * 2.5, 0.5, 2.5],
 		[0, 0, 1]: [3.5 * 2.0, 0.0, 2.0 * 2.5, 0.5, 5.0],
@@ -152,13 +152,15 @@ func test_leap_each_path_has_the_numbers_its_branches_say() -> void:
 		elif path == [1, 0, 1] or path == [1, 1, 1]:
 			var attack := _skill("Attack")
 			assert_almost_eq(_number_with(attack, gift, Skill.COOLDOWN), attack.cooldown * 0.25, 0.001, "Leap %s: Light feet" % [path])
+			assert_almost_eq(_number_with(attack, gift, Skill.DAMAGE), attack.damage * 0.5, 0.001, "Leap %s: Light feet" % [path])
 		else:
 			assert_null(gift, "Leap %s gives nothing on landing" % [path])
 
 
 func test_raise_each_path_has_the_numbers_its_branches_say() -> void:
 	var raise := _skill("Raise")
-	# fork 0 Branch, level 3 Branch, level 4 Branch: Burst radius, Damage, Cooldown, Ally cooldown, Knockback, Stagger
+	# Branches by index: Fork 1's, level 3's, level 4's.
+	# Numbers: Burst radius, Damage, Cooldown, Ally cooldown, Knockback, Stagger.
 	var expected := {
 		[0, 0, 0]: [4.0, 12.0, 4.0, 0.8, 0.2, 0.85],
 		[0, 0, 1]: [4.0, 12.0, 4.0, 0.8, 0.2, 0.05],
@@ -190,7 +192,8 @@ func test_raise_each_path_has_the_numbers_its_branches_say() -> void:
 		var kill_gift: Modifier = null
 		for trigger in raise.snapshot([]).triggers(Trigger.When.KILL):
 			kill_gift = trigger.give if trigger.give else kill_gift
-		var soul_link := kill_gift != null and _number_with(_skill("Fireball"), kill_gift, Skill.COOLDOWN) == _skill("Fireball").cooldown / 2.0
+		var soul_link := kill_gift != null and _skill("Fireball").snapshot([kill_gift]).triggers(Trigger.When.END).any(
+				func(t: Trigger) -> bool: return t.burst)
 		assert_eq(soul_link, path == [1, 0, 0] or path == [1, 1, 0], "Raise %s: Soul link" % [path])
 
 

@@ -15,7 +15,7 @@ script = ExtResource("1_modifier")
 title = "Placeholder: Spells have 50% more Burst radius"
 filter = Array[StringName]([&"Spell"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_2")])
-lasts = 3.0
+lasts = 5.0
 
 [sub_resource type="Resource" id="trigger_3"]
 script = ExtResource("3_trigger")
@@ -24,5 +24,5 @@ give = SubResource("gift_1")
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: after a Nova kill, Spells have 50% more Burst radius for 3 s"
+title = "Placeholder: after a Nova kill, Spells have 50% more Burst radius for 5 s"
 triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])
