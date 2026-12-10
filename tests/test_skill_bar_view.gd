@@ -156,7 +156,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1", "War cry/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
@@ -324,8 +324,8 @@ func test_a_tiles_texts_stand_clear_of_its_disc_and_stay_inside_the_tile() -> vo
 
 ## Gives the player stand-in Skills until it has nine, named for the Skills the spec adds.
 func _nine_skills() -> void:
-	var names: Array[String] = ["War cry", "Nova", "Leap", "Raise"]
-	for stand_in: String in names.slice(0, 9 - player.skills.size()):
+	var names: Array[String] = ["Nova", "Leap", "Raise"] # the Skills still to build, the last built first
+	for stand_in: String in names.slice(names.size() - (9 - player.skills.size())):
 		var skill := Skill.new()
 		skill.name = stand_in
 		skill.title = stand_in
