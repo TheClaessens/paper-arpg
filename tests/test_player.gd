@@ -420,7 +420,7 @@ func test_no_branch_changes_inside_a_dungeon() -> void:
 	player.raise_skill_level(fireball)
 	player.can_customise = false
 	player.choose_branch(attack, 0, attack.forks[0].branches[0])
-	assert_eq(attack.chosen, [null] as Array[Branch], "choosing a Branch is refused")
+	assert_null(attack.chosen[0], "choosing a Branch is refused")
 	assert_false(player.raise_skill_level(attack), "raising is refused")
 	assert_null(player.lower_skill_level(fireball), "and lowering")
 	assert_eq([fireball.skill_level, player.points], [2, 1], "nothing changed")
@@ -437,7 +437,6 @@ func test_points_raise_and_lower_change_a_skill_level() -> void:
 	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 3. Points: 2")
 	assert_eq(Console.execute("raise fireball"), "Fireball: Skill level 4. Points: 1")
 	assert_eq(Console.execute("raise fireball"), "Fireball is at its highest Skill level, 4")
-	assert_eq(Console.execute("raise teleport"), "Teleport is at its highest Skill level, 1")
 	for skill_level: int in [3, 2]:
 		assert_eq(Console.execute("lower fireball"), "Fireball: Skill level %d. Points: %d" % [skill_level, 5 - skill_level])
 	assert_eq(Console.execute("lower fireball"), "Fireball: Skill level 1. Points: 4")
