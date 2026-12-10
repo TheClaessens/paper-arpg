@@ -140,6 +140,10 @@ _Avoid_: Gem, rune, augment, mod
 The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back, and picking up a Drop adds one.
 _Avoid_: Inventory, stash, bag
 
+**Build**:
+What the player has made of their Character's Skills: each Skill's Skill level, its chosen Branches and the Supports in its Sockets, with the Collection and the points left. The Character level, the Experience and what sits in each Skill slot are not part of it.
+_Avoid_: Loadout, spec, progression, setup
+
 **Fork**:
 One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon. A Fork is either **on the line**, offered whatever was chosen before it, or **follows a Branch** of an earlier Fork, offered and open only while that Branch is chosen; so paths through a Skill can stay apart, and a later Fork on the line is where they meet again. Along every path, each Skill level from the first Fork's to the highest offers exactly one Fork.
 _Avoid_: Node, talent, choice point. A projectile that splits is not a fork.
