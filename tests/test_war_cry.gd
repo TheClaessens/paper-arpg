@@ -6,8 +6,7 @@ extends GutTest
 ## Restless gives every Movement Skill 75% less Cooldown for 6 s: less, not reduced, so on Leap, also
 ## Melee, it multiplies with the cry's 50% reduced (0.625 s) instead of adding up past the shortest.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 ## The Movement Skills Restless must speed up.
 const MOVEMENT_SKILLS: Array[String] = ["Teleport", "Leap"]
 
@@ -16,9 +15,7 @@ var war_cry: WarCry
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	war_cry = player.get_node("Skills/WarCry")
 
 
@@ -27,22 +24,8 @@ func after_each() -> void:
 		shown.free() # it lives beside its Character, not under it
 
 
-func _skill(title: String) -> Skill:
-	for skill in player.skills:
-		if skill.title == title:
-			return skill
-	return null
-
-
 func _cry() -> void:
 	assert_true(war_cry.try_activate(Vector3.FORWARD, player.activation_modifiers()))
-
-
-## Opens War cry's Fork with a point granted for it and chooses its Branch `index`.
-func _choose(index: int) -> void:
-	player.build.points += 1
-	assert_eq(player.build.raise_skill_level(war_cry).refusal, "")
-	player.build.choose_branch(war_cry, 0, war_cry.forks[0].branches[index])
 
 
 ## How many times the Attack, held in the main slot, swings in one second.
@@ -56,17 +39,17 @@ func _swings_in_a_second() -> int:
 
 
 func test_the_cry_lands_no_hit_and_gives_its_character_the_timed_modifier() -> void:
-	var zombie := _zombie_beside()
+	var zombie := Fixture.zombie_at(self, Vector3(0.8, 0.0, 0.0))
 	_cry()
 	assert_true(war_cry.gives in player.timed)
 	assert_eq(player.timed[war_cry.gives], 6.0, "held for 6 s")
 	await wait_physics_frames(2)
 	assert_eq(zombie.health.current, zombie.health.max_health, "no Hit")
-	var attack := _skill("Attack").snapshot(player.activation_modifiers())
+	var attack := Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers())
 	assert_almost_eq(attack.number(Skill.COOLDOWN), 0.2, 0.001, "50% reduced from 0.4")
-	assert_almost_eq(attack.number(Skill.DAMAGE), _skill("Attack").damage * 1.3, 0.001, "30% more")
-	assert_almost_eq(_skill("Fireball").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN),
-			_skill("Fireball").cooldown, 0.001, "not Melee: unchanged")
+	assert_almost_eq(attack.number(Skill.DAMAGE), Fixture.skill_titled(player, "Attack").damage * 1.3, 0.001, "30% more")
+	assert_almost_eq(Fixture.skill_titled(player, "Fireball").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN),
+			Fixture.skill_titled(player, "Fireball").cooldown, 0.001, "not Melee: unchanged")
 
 
 func test_the_player_cries_from_a_skill_slot() -> void:
@@ -74,13 +57,6 @@ func test_the_player_cries_from_a_skill_slot() -> void:
 	player.skill_bar.press(1) # aimed by the player: along Facing, as an Around Skill is
 	await wait_physics_frames(2)
 	assert_true(war_cry.gives in player.timed)
-
-
-func _zombie_beside() -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(0.8, 0.0, 0.0)
-	return zombie
 
 
 func test_a_held_attack_swings_twice_as_often_while_the_cry_lasts() -> void:
@@ -99,7 +75,7 @@ func test_crying_again_while_it_lasts_starts_its_time_over_and_does_not_stack() 
 	_cry()
 	assert_eq(player.timed.size(), 1, "held once")
 	assert_eq(player.timed[war_cry.gives], 6.0, "its time started over")
-	assert_almost_eq(_skill("Attack").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), 0.2, 0.001,
+	assert_almost_eq(Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), 0.2, 0.001,
 			"still 50% reduced, not 75%")
 	assert_eq(find_children("*", "CryRing", true, false).size(), 1, "one ring under the Character")
 
@@ -140,37 +116,37 @@ func test_its_ring_stays_through_a_level_change() -> void:
 
 
 func test_swing_all_round_makes_the_attack_swing_all_round_for_six_seconds() -> void:
-	_choose(0)
+	Fixture.choose(self, player, war_cry, 0)
 	_cry()
-	var sweep := _skill("Attack").snapshot(player.activation_modifiers()).number(Attack.SWEEP)
+	var sweep := Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers()).number(Attack.SWEEP)
 	assert_gte(sweep, 360.0, "all round")
 	player.wear_off(6.1)
-	assert_lt(_skill("Attack").snapshot(player.activation_modifiers()).number(Attack.SWEEP), 360.0, "over after 6 s")
+	assert_lt(Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers()).number(Attack.SWEEP), 360.0, "over after 6 s")
 
 
 func test_restless_cuts_every_movement_skills_cooldown_to_a_quarter_for_six_seconds() -> void:
-	_choose(1)
+	Fixture.choose(self, player, war_cry, 1)
 	_cry()
 	for title: String in MOVEMENT_SKILLS: # Leap is Melee too: the cry's own 50% reduced applies first
-		var skill := _skill(title)
+		var skill := Fixture.skill_titled(player, title)
 		var with_the_cry := skill.snapshot([war_cry.gives]).number(Skill.COOLDOWN)
 		assert_almost_eq(skill.snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), with_the_cry / 4.0, 0.001,
 				"%s: 75%% less" % title)
-	assert_almost_eq(_skill("Attack").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), 0.2, 0.001,
+	assert_almost_eq(Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), 0.2, 0.001,
 			"the cry's own Modifier still applies")
 	player.wear_off(6.1)
 	for title: String in MOVEMENT_SKILLS:
-		var skill := _skill(title)
+		var skill := Fixture.skill_titled(player, title)
 		assert_almost_eq(skill.snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), skill.cooldown, 0.001,
 				"%s: over after 6 s" % title)
 
 
 func test_restless_opens_a_run_of_teleports() -> void:
-	_choose(1)
+	Fixture.choose(self, player, war_cry, 1)
 	_cry()
 	var hops := 0
 	for frame: int in Engine.physics_ticks_per_second: # one second
-		if _skill("Teleport").try_activate(Vector3.RIGHT if frame % 2 == 0 else Vector3.LEFT, player.activation_modifiers()):
+		if Fixture.skill_titled(player, "Teleport").try_activate(Vector3.RIGHT if frame % 2 == 0 else Vector3.LEFT, player.activation_modifiers()):
 			hops += 1
 		await wait_physics_frames(1)
 	assert_gte(hops, 7, "one every 0.125 s, not every 0.5 s")

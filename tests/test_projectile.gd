@@ -8,9 +8,9 @@ extends GutTest
 ## Character, and an Enemy's goes into its Level and goes with it.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 
+const Fixture := preload("res://tests/fixture.gd")
 const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 const FireballScene := preload("res://skills/fireball/fireball.tscn")
 ## The placeholder Support that adds Projectile count.
 const COUNT_SUPPORT := preload("res://skills/modifiers/placeholder_projectile_count.tres")
@@ -26,8 +26,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Engine.time_scale = 1.0 # in case a test froze it
-	for ball in _balls():
-		ball.free() # a ball lives beside its Character, not under it: free it, or it flies on into the next test
+	Fixture.free_thrown(self)
 
 
 func test_flies_along_its_direction_then_disappears_after_its_range() -> void:
@@ -56,12 +55,9 @@ func test_a_ball_in_flight_keeps_its_throws_snapshot() -> void:
 	assert_eq(fireball.snapshot(modifiers).number(Skill.RANGE), 10.0, "the next throw goes 10")
 
 
-## The player's own Fireball, the player standing at the origin with its physics off (no camera
-## here to read input against, as in test_player.gd).
+## The player's own Fireball, the player standing at the origin.
 func _players_fireball() -> Throw:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false)
-	return player.get_node("Skills/Fireball")
+	return Fixture.player(self).get_node("Skills/Fireball")
 
 
 ## The balls in the test's node: those a test made itself and those the player's Fireball threw
@@ -72,24 +68,9 @@ func _balls() -> Array[Node]:
 
 ## A zombie at `x`, `z`, by its Hurtbox. A Hit landing on it is recorded in `hits`.
 func _zombie_at(x: float, z := 0.0) -> Hurtbox:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, z)
-	var hurtbox := zombie.hurtbox
+	var hurtbox := Fixture.zombie_at(self, Vector3(x, 0.0, z)).hurtbox
 	hurtbox.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void: hits.append(hurtbox))
 	return hurtbox
-
-
-## A box wall of `size` centred at `position`, on the `world` layer as walls are.
-func _wall_at(position: Vector3, size := Vector3.ONE) -> StaticBody3D:
-	var wall := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = size
-	wall.add_child(shape)
-	add_child_autofree(wall)
-	wall.global_position = position
-	return wall
 
 
 ## A ball thrown from the origin along `Vector3.RIGHT`, looking on the layers hostile to the
@@ -128,7 +109,7 @@ func test_a_piercing_ball_passes_through_the_first_enemy_and_stops_at_the_second
 
 
 func test_a_piercing_ball_never_passes_through_a_wall() -> void:
-	_wall_at(Vector3(2.0, 0.5, 0.0))
+	Fixture.wall_at(self, Vector3(2.0, 0.5, 0.0))
 	_zombie_at(4.0)
 	await wait_physics_frames(2)
 	var ball := _fire([&"Pierce"])
@@ -155,7 +136,7 @@ func test_a_fast_ball_lands_on_a_hurtbox_it_grazes_whatever_the_phase_of_its_ste
 func test_a_fast_ball_stops_at_a_thin_wall_whatever_the_phase_of_its_steps() -> void:
 	# At Projectile speed 60 a step is 1.0, longer than the ball (0.4) and the wall (0.1) together.
 	for i in 5:
-		var wall := _wall_at(Vector3(3.0 + i * 0.2, 0.5, 0.0), Vector3(0.1, 1.0, 1.0))
+		var wall := Fixture.wall_at(self, Vector3(3.0 + i * 0.2, 0.5, 0.0), Vector3(0.1, 1.0, 1.0))
 		var behind := _zombie_at(wall.global_position.x + 1.0)
 		await wait_physics_frames(2)
 		var ball := _fire([], 60.0)
@@ -380,8 +361,7 @@ func _more(number: StringName, amount: float) -> Modifier:
 ## Throws `count` balls along +X from the player's `fireball` at the origin, first freeing the
 ## balls already thrown and running its Cooldown out, so one test can throw again.
 func _throw(fireball: Throw, count: int) -> void:
-	for ball in _balls():
-		ball.free()
+	Fixture.free_thrown(self)
 	fireball.cool_down(100.0)
 	fireball.try_activate(Vector3.RIGHT, [_more_balls(count - 1)])
 
@@ -596,7 +576,7 @@ func test_pierce_is_spent_before_chain() -> void:
 
 func test_a_chain_skips_an_enemy_out_of_sight() -> void:
 	var first := _zombie_at(2.0)
-	_wall_at(Vector3(2.0, 0.5, 1.0), Vector3(1.0, 1.0, 0.4)) # between the first and the nearest to it
+	Fixture.wall_at(self, Vector3(2.0, 0.5, 1.0), Vector3(1.0, 1.0, 0.4)) # between the first and the nearest to it
 	var hidden := _zombie_at(2.0, 2.0)
 	var seen := _zombie_at(2.0, -3.0)
 	await wait_physics_frames(2)

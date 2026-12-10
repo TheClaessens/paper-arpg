@@ -5,8 +5,7 @@ extends GutTest
 ## a kill (KILL), read from the activation's Snapshot.
 @warning_ignore_start("unsafe_call_argument")
 
-const PlayerScene := preload("res://characters/player/player.tscn")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
 const AFTER_KILL := preload("res://skills/modifiers/placeholder_after_kill.tres")
 
@@ -54,12 +53,6 @@ func _stand_in() -> Character:
 	return autofree(Character.new())
 
 
-func _player() -> Player:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false) # no camera here to read input against
-	return player
-
-
 # Giving and wearing off.
 
 func test_giving_holds_it_for_its_time_and_it_wears_off() -> void:
@@ -91,7 +84,7 @@ func test_a_frozen_frame_wears_nothing_off() -> void:
 
 
 func test_it_wears_off_by_itself_but_not_while_the_game_is_paused() -> void:
-	var player := _player()
+	var player := Fixture.player(self)
 	var timed := _timed(0.05)
 	player.give(timed)
 	get_tree().paused = true
@@ -103,7 +96,7 @@ func test_it_wears_off_by_itself_but_not_while_the_game_is_paused() -> void:
 
 
 func test_it_doesnt_wear_off_during_a_hitstop() -> void:
-	var player := _player()
+	var player := Fixture.player(self)
 	var timed := _timed(0.05)
 	player.give(timed)
 	Engine.time_scale = 0.0 # as a hitstop sets it
@@ -113,7 +106,7 @@ func test_it_doesnt_wear_off_during_a_hitstop() -> void:
 
 
 func test_death_ends_it_and_the_dead_are_given_none() -> void:
-	var player := _player()
+	var player := Fixture.player(self)
 	player.give(_timed(5.0))
 	player.health.damage(player.health.max_health)
 	assert_true(player.timed.is_empty(), "death ended it")
@@ -122,7 +115,7 @@ func test_death_ends_it_and_the_dead_are_given_none() -> void:
 
 
 func test_the_players_activations_are_made_with_it_until_it_wears_off() -> void:
-	var player := _player()
+	var player := Fixture.player(self)
 	var timed := _timed(1.0)
 	player.give(timed)
 	assert_has(player.activation_modifiers(), timed)
@@ -175,9 +168,7 @@ func test_a_refused_activation_gives_nothing() -> void:
 
 ## A zombie at `x` on the ground with `left` Health left, its Hurtbox ready to be hit.
 func _zombie_at(x: float, left: float) -> Enemy:
-	var zombie: Enemy = add_child_autofree(ZombieScene.instantiate())
-	zombie.set_physics_process(false)
-	zombie.global_position = Vector3(x, 0.0, 0.0)
+	var zombie := Fixture.zombie_at(self, Vector3(x, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.max_health - left)
 	return zombie
 
@@ -213,7 +204,7 @@ func test_a_kill_whose_dealer_was_freed_still_kills() -> void:
 
 func test_after_teleport_the_attack_swings_all_round() -> void:
 	await Floor.add(self, [Rect2(-20, -20, 40, 40)]) # a Landing spot is always on floor
-	var player := _player()
+	var player := Fixture.player(self)
 	var teleport: Teleport = player.get_node("Skills/Teleport")
 	var attack: Attack = player.get_node("Skills/Attack")
 	teleport.choose(0, teleport.forks[0].branches[2])
@@ -225,7 +216,7 @@ func test_after_teleport_the_attack_swings_all_round() -> void:
 
 
 func test_after_a_kill_the_fireball_fans_out() -> void:
-	var player := _player()
+	var player := Fixture.player(self)
 	var attack: Attack = player.get_node("Skills/Attack")
 	var fireball: Throw = player.get_node("Skills/Fireball")
 	player.build.collection.append(AFTER_KILL)
@@ -238,6 +229,6 @@ func test_after_a_kill_the_fireball_fans_out() -> void:
 
 
 func test_the_modifier_listing_shows_it_and_its_time_left() -> void:
-	var player := _player()
+	var player := Fixture.player(self)
 	player.give(_timed(2.5))
 	assert_string_contains(Console.execute("modifier"), "Timed: Placeholder: +1 Range, 2.5 s left")

@@ -5,9 +5,9 @@ extends GutTest
 ## the Skill level (Q33), and the tile of what is in the slot is marked "IN SLOT" (Q34). The page
 ## button follows the focused tile and opens its Skill's page; it hides on the Empty tile (Q35).
 
+const Fixture := preload("res://tests/fixture.gd")
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 
 var menu: PauseMenu
 var hud: SkillBarHud
@@ -16,9 +16,7 @@ var view: SkillBarView
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	hud = HudScene.instantiate()
 	hud.player = player
 	menu = MenuScene.instantiate()

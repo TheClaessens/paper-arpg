@@ -3,6 +3,7 @@ extends GutTest
 ## direction. The impact plays once per landing, and only when the Hit landed on an Enemy.
 ## A Hit never changes, and a dealer that is freed reads as none.
 
+const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
 const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
@@ -17,16 +18,9 @@ func _snapshot(damage: float, knockback: float, stagger: float) -> Snapshot:
 	return Snapshot.new([], {Skill.DAMAGE: damage, Skill.KNOCKBACK: knockback, Skill.STAGGER: stagger}, [])
 
 
-func _zombie_at(x: float) -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, 0.0)
-	return zombie
-
-
 func test_each_enemy_is_pushed_its_own_way() -> void:
-	var left := _zombie_at(-5.0)
-	var right := _zombie_at(5.0)
+	var left := Fixture.zombie_at(self, Vector3(-5.0, 0.0, 0.0))
+	var right := Fixture.zombie_at(self, Vector3(5.0, 0.0, 0.0))
 	Hit.new(_snapshot(0.0, 0.35, 0.05), null, true).land({left.hurtbox: Vector3.LEFT, right.hurtbox: Vector3.RIGHT})
 	await wait_physics_frames(30) # past the hitstop and the Stagger
 	assert_almost_eq(left.global_position.x, -5.35, 0.05)
@@ -85,8 +79,7 @@ func test_a_hits_fields_cannot_be_replaced() -> void:
 
 
 func test_a_hit_carries_its_hostile_mask() -> void:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false)
+	var player := Fixture.player(self)
 	var attack: Skill = player.get_node("Skills/Attack")
 	var hit := attack._hit(_snapshot(10.0, 0.0, 0.0))
 	assert_eq(hit.mask, attack.hostile_mask())

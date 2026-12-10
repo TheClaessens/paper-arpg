@@ -3,8 +3,8 @@ extends GutTest
 ## farther than its Range; a Support changes the Allies raised while it is socketed; one Ally at a
 ## time; and its two Branches, Slam down and Bursting kills.
 
+const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
-const ZOMBIE := preload("res://characters/enemy/zombie.tscn")
 
 var player: Player
 var raise: Raise
@@ -13,8 +13,7 @@ var region: NavigationRegion3D
 
 func before_each() -> void:
 	region = await Floor.add(self, [Rect2(-12.0, -12.0, 24.0, 24.0)]) # a Landing spot is on floor
-	player = add_child_autofree(preload("res://characters/player/player.tscn").instantiate())
-	player.set_physics_process(false) # no camera here to read input against, as in test_player.gd
+	player = Fixture.player(self)
 	raise = player.get_node(^"Skills/Raise")
 
 
@@ -33,13 +32,6 @@ func _raise(aim: Vector3) -> Ally:
 		if node is Ally and node.is_physics_processing(): # the one before has stopped to sink
 			return node
 	return null
-
-
-func _zombie(at: Vector3) -> Enemy:
-	var zombie: Enemy = add_child_autofree(ZOMBIE.instantiate())
-	zombie.global_position = at
-	zombie.set_physics_process(false) # stands where it is put
-	return zombie
 
 
 func _damage_change(amount: float) -> Modifier:
@@ -82,7 +74,7 @@ func test_one_ally_at_a_time_the_one_before_sinks() -> void:
 
 
 func test_its_allys_kill_earns_experience() -> void:
-	var zombie := _zombie(Vector3(3.8, 0.0, 0.0))
+	var zombie := Fixture.zombie_at(self, Vector3(3.8, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.max_health - 1.0)
 	_raise(Vector3(3.0, 0.0, 0.0))
 	await wait_seconds(Standee.SINK_TIME + 0.1) # it strikes once it has risen
@@ -93,7 +85,7 @@ func test_its_allys_kill_earns_experience() -> void:
 func test_slam_down_bursts_where_the_ally_rises_and_halves_the_cooldown() -> void:
 	raise.skill_level = 2
 	raise.choose(0, raise.forks[0].branches[0])
-	var zombie := _zombie(Vector3(4.4, 0.0, 1.2)) # within the Burst radius, out of the Ally's reach
+	var zombie := Fixture.zombie_at(self, Vector3(4.4, 0.0, 1.2), true) # within the Burst radius, out of the Ally's reach
 	var full := zombie.health.current
 	await wait_physics_frames(2) # the zombie's Hurtbox is in the physics space
 	_raise(Vector3(3.0, 0.0, 0.0))
@@ -102,7 +94,7 @@ func test_slam_down_bursts_where_the_ally_rises_and_halves_the_cooldown() -> voi
 
 
 func test_without_slam_down_raising_hits_nothing() -> void:
-	var zombie := _zombie(Vector3(4.4, 0.0, 1.2))
+	var zombie := Fixture.zombie_at(self, Vector3(4.4, 0.0, 1.2), true)
 	var full := zombie.health.current
 	await wait_physics_frames(2)
 	_raise(Vector3(3.0, 0.0, 0.0))
@@ -112,9 +104,9 @@ func test_without_slam_down_raising_hits_nothing() -> void:
 func test_bursting_kills_an_enemy_the_ally_kills_bursts() -> void:
 	raise.skill_level = 2
 	raise.choose(0, raise.forks[0].branches[1])
-	var dying := _zombie(Vector3(3.8, 0.0, 0.0))
+	var dying := Fixture.zombie_at(self, Vector3(3.8, 0.0, 0.0), true)
 	dying.health.damage(dying.health.max_health - 1.0)
-	var beside := _zombie(Vector3(5.2, 0.0, 0.0)) # within the Burst radius of the kill
+	var beside := Fixture.zombie_at(self, Vector3(5.2, 0.0, 0.0), true) # within the Burst radius of the kill
 	var full := beside.health.current
 	await wait_physics_frames(2) # the zombies' Hurtboxes are in the physics space
 	_raise(Vector3(3.0, 0.0, 0.0))

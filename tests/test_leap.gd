@@ -7,8 +7,7 @@ extends GutTest
 ## shortens its Cooldown. A tap with no drag leaps at the nearest Enemy ahead in Range, or its whole
 ## Range along Facing; the Console aims it at an offset.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
 
 var player: Player
@@ -26,9 +25,7 @@ func before_all() -> void:
 func before_each() -> void:
 	rings.clear()
 	floor = await Floor.add(self, [Rect2(-20, -20, 40, 40)]) # a Landing spot is always on floor
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	leap = player.get_node("Skills/Leap")
 
 
@@ -37,28 +34,6 @@ func after_each() -> void:
 	for node: Node in find_children("*", "Burst", false, false) + find_children("*", "LeapAnimation", false, false):
 		node.free()
 	await Floor.remove(self, floor)
-
-
-func _zombie_at(x: float, z := 0.0) -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, z)
-	return zombie
-
-
-func _wall_at(x: float, z := 0.0) -> void:
-	var wall := StaticBody3D.new() # on the world layer, as walls are
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	wall.add_child(shape)
-	add_child_autofree(wall)
-	wall.global_position = Vector3(x, 0.5, z)
-
-
-func _choose(index: int) -> void:
-	player.build.points += 1
-	assert_eq(player.build.raise_skill_level(leap).refusal, "")
-	player.build.choose_branch(leap, 0, leap.forks[0].branches[index])
 
 
 func _leap(aim: Vector3, modifiers: Array[Modifier] = []) -> void:
@@ -70,7 +45,7 @@ func _flat(at: Vector3) -> Vector2:
 
 
 func test_it_lands_at_once_and_bursts_as_the_standee_comes_down() -> void:
-	var zombie := _zombie_at(4.0, 1.2)
+	var zombie := Fixture.zombie_at(self, Vector3(4.0, 0.0, 1.2))
 	await wait_physics_frames(2)
 	_leap(Vector3(4.0, 0.0, 0.0))
 	assert_almost_eq(_flat(player.global_position), Vector2(4.0, 0.0), Vector2.ONE * 0.06, "on the spot at once")
@@ -129,7 +104,7 @@ func test_it_goes_no_farther_than_its_range() -> void:
 
 
 func test_it_never_lands_in_a_wall_or_off_the_floor() -> void:
-	_wall_at(3.0)
+	Fixture.wall_at(self, Vector3(3.0, 0.5, 0.0))
 	await wait_physics_frames(2)
 	_leap(Vector3(3.0, 0.0, 0.0))
 	var x := player.global_position.x
@@ -142,7 +117,7 @@ func test_it_never_lands_in_a_wall_or_off_the_floor() -> void:
 
 
 func test_a_support_that_bursts_on_landing_adds_no_second_burst() -> void:
-	var zombie := _zombie_at(4.0, 1.2)
+	var zombie := Fixture.zombie_at(self, Vector3(4.0, 0.0, 1.2))
 	var landing_burst := Modifier.new()
 	var trigger := Trigger.new()
 	trigger.when = Trigger.When.LANDING
@@ -156,7 +131,7 @@ func test_a_support_that_bursts_on_landing_adds_no_second_burst() -> void:
 
 
 func test_the_aim_marker_shows_where_it_lands_as_wide_as_its_burst() -> void:
-	_wall_at(3.0)
+	Fixture.wall_at(self, Vector3(3.0, 0.5, 0.0))
 	await wait_physics_frames(2)
 	player.show_aim(leap, Vector3(10.0, 0.0, 0.0), false)
 	var spot: Node3D = player.get_node("AimMarker/Spot")
@@ -167,8 +142,8 @@ func test_the_aim_marker_shows_where_it_lands_as_wide_as_its_burst() -> void:
 
 
 func test_kick_off_bursts_where_it_left_too() -> void:
-	_choose(0)
-	var by_start := _zombie_at(-1.2)
+	Fixture.choose(self, player, leap, 0)
+	var by_start := Fixture.zombie_at(self, Vector3(-1.2, 0.0, 0.0))
 	await wait_physics_frames(2)
 	_leap(Vector3(5.0, 0.0, 0.0))
 	assert_eq(by_start.health.current, by_start.health.max_health - 25.0, "hit as it leaves")
@@ -177,7 +152,7 @@ func test_kick_off_bursts_where_it_left_too() -> void:
 
 
 func test_long_leap_goes_twice_as_far_with_half_the_burst() -> void:
-	_choose(1)
+	Fixture.choose(self, player, leap, 1)
 	_leap(Vector3(20.0, 0.0, 0.0))
 	assert_almost_eq(_flat(player.global_position), Vector2(12.0, 0.0), Vector2.ONE * 0.06)
 	await wait_seconds(0.3)
@@ -197,7 +172,7 @@ func test_a_tap_leaps_at_the_nearest_enemy_ahead_or_along_facing() -> void:
 	assert_almost_eq(_flat(player.global_position), Vector2(6.0, 0.0), Vector2.ONE * 0.06, "its whole Range along Facing")
 	player.global_position = Vector3.ZERO
 	leap.cooldown_left = 0.0
-	var zombie := _zombie_at(3.5)
+	var zombie := Fixture.zombie_at(self, Vector3(3.5, 0.0, 0.0))
 	await wait_physics_frames(2)
 	player.skill_bar.press(1)
 	await wait_physics_frames(2)

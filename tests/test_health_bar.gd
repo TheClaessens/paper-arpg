@@ -2,14 +2,15 @@ extends GutTest
 ## An Enemy's Health bar shows only while Health is below its maximum, filled by current over
 ## maximum, and hides when its Enemy dies. The player's Character has none: the HUD shows its Health.
 
+const Fixture := preload("res://tests/fixture.gd")
+
 var player: Player
 var attack: Attack
 var zombie: Enemy
 
 
 func before_each() -> void:
-	player = add_child_autofree(preload("res://characters/player/player.tscn").instantiate())
-	player.set_physics_process(false) # no camera here to read input against, as in test_player.gd
+	player = Fixture.player(self)
 	attack = player.get_node("Skills/Attack")
 	zombie = preload("res://characters/enemy/zombie.tscn").instantiate()
 	add_child_autoqfree(zombie)

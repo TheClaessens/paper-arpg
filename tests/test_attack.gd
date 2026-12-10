@@ -4,7 +4,7 @@ extends GutTest
 ## A swing's Hit freezes the world, unlike a projectile's (see test_projectile.gd).
 
 const AttackScene := preload("res://skills/attack/attack.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 
 
@@ -12,12 +12,9 @@ func after_each() -> void:
 	Engine.time_scale = 1.0 # a test that froze the world mustn't freeze the next
 
 
-## The player's own Attack, the player standing at the origin with its physics off (no camera here
-## to read input against, as in test_player.gd).
+## The player's own Attack, the player standing at the origin.
 func _players_attack() -> Attack:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false)
-	return player.get_node("Skills/Attack")
+	return Fixture.player(self).get_node("Skills/Attack")
 
 
 func _at(degrees: float, distance: float) -> Vector3:

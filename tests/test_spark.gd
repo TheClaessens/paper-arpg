@@ -5,8 +5,7 @@ extends GutTest
 ## but comes back half as often.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 
 var player: Player
 var spark: Throw
@@ -15,15 +14,12 @@ var hits: Array[Hurtbox] = [] # every Hurtbox a Hit landed on, in order
 
 func before_each() -> void:
 	hits.clear()
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	spark = player.get_node("Skills/Spark")
 
 
 func after_each() -> void:
-	for ball in _balls():
-		ball.free() # a ball lives beside its Character, not under it: free it, or it flies on into the next test
+	Fixture.free_thrown(self)
 
 
 func _balls() -> Array[Node]:
@@ -32,19 +28,9 @@ func _balls() -> Array[Node]:
 
 ## A zombie at `x`, `z`, by its Hurtbox. A Hit landing on it is recorded in `hits`.
 func _zombie_at(x: float, z := 0.0) -> Hurtbox:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, z)
-	var hurtbox := zombie.hurtbox
+	var hurtbox := Fixture.zombie_at(self, Vector3(x, 0.0, z)).hurtbox
 	hurtbox.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void: hits.append(hurtbox))
 	return hurtbox
-
-
-## Opens Spark's Fork with a point granted for it and chooses its Branch `index`.
-func _choose(index: int) -> void:
-	player.build.points += 1
-	assert_eq(player.build.raise_skill_level(spark).refusal, "")
-	player.build.choose_branch(spark, 0, spark.forks[0].branches[index])
 
 
 func test_each_throw_skill_throws_the_ball_its_scene_names() -> void:
@@ -72,7 +58,7 @@ func test_a_spark_chains_on_to_two_more_enemies_of_a_pack() -> void:
 
 
 func test_three_bolts_sprays_a_fan_that_stops_at_the_first_enemies() -> void:
-	_choose(0)
+	Fixture.choose(self, player, spark, 0)
 	var ahead := _zombie_at(3.0)
 	var left := _zombie_at(3.0 * cos(deg_to_rad(15.0)), 3.0 * sin(deg_to_rad(15.0)))
 	_zombie_at(4.5, 0.0) # behind the middle one: a single bolt would chain to it
@@ -86,7 +72,7 @@ func test_three_bolts_sprays_a_fan_that_stops_at_the_first_enemies() -> void:
 
 
 func test_long_chain_hunts_through_six_enemies_half_as_often() -> void:
-	_choose(1)
+	Fixture.choose(self, player, spark, 1)
 	var pack: Array[Hurtbox] = []
 	for i in 7:
 		pack.append(_zombie_at(2.0 + 1.5 * i, 1.0 if i % 2 else 0.0))

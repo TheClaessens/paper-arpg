@@ -10,9 +10,9 @@ extends GutTest
 # Assertions compare Variant arrays.
 @warning_ignore_start("unsafe_call_argument")
 
+const Fixture := preload("res://tests/fixture.gd")
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 const PIERCE := preload("res://skills/modifiers/pierce.tres")
 const SPELL_RANGE := preload("res://skills/modifiers/placeholder_spell_range.tres")
 
@@ -24,9 +24,7 @@ var _test_size := Vector2i.ZERO # the test window's, while a test shows the game
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	hud = HudScene.instantiate()
 	hud.player = player
 	menu = MenuScene.instantiate()
@@ -602,31 +600,6 @@ func test_with_no_branch_taken_every_path_reads_as_equally_possible() -> void:
 	assert_eq(sizes.keys(), [SkillPageButton.SMALL_BRANCH], "Leap's two paths alike")
 
 
-## Gives `skill` paths that never meet, in place of its own tree: after each Branch of its first
-## Fork, a Fork of two placeholder Branches at each of the next two Skill levels, with Fireball's
-## Branch icons.
-func _apart(skill: Skill) -> void:
-	var icons: Array[Texture2D] = []
-	for fork in (player.get_node("Skills/Fireball") as Skill).forks:
-		for branch in fork.branches:
-			icons.append(branch.icon)
-	var first := skill.forks[0]
-	var forks: Array[Fork] = [first]
-	for level: int in [first.skill_level + 1, first.skill_level + 2]:
-		for after in first.branches:
-			var fork := Fork.new()
-			fork.skill_level = level
-			fork.after = after
-			for index in 2:
-				var branch := Branch.new()
-				branch.title = "%s, Skill level %d, %d" % [after.title, level, index + 1]
-				branch.icon = icons[(forks.size() * 2 + index) % icons.size()]
-				branch.modifier = after.modifier
-				fork.branches.append(branch)
-			forks.append(fork)
-	skill.forks = forks
-
-
 func test_a_branch_that_cant_be_chosen_says_why_and_can_still_be_read() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	fireball.skill_level = 2
@@ -751,7 +724,7 @@ func test_nothing_on_the_tree_overlaps_at_16_9_or_on_an_iphone() -> void:
 	apart.title = "Three apart"
 	apart.forks = [(player.get_node("Skills/Teleport") as Skill).forks[0]]
 	apart.sockets = 2
-	_apart(apart)
+	Fixture.apart(player, apart)
 	add_child_autofree(apart)
 	skills.append(apart)
 	_open_page(0)

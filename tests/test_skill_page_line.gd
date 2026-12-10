@@ -6,7 +6,7 @@ extends GutTest
 # Assertions compare Variant arrays.
 @warning_ignore_start("unsafe_call_argument")
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 ## The room the Skill page gives the line at the game's size, 1152 × 648: its content's width, and
 ## how far down the Forks that follow a Branch may stand, the content's 600 less the read-out line's
 ## 52 and TREE_CLEAR.
@@ -17,9 +17,7 @@ var player: Player
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 
 
 ## The line of the player's Skill `skill`, as it stands, in the game's room.
@@ -84,30 +82,5 @@ func test_paths_that_stay_apart_meet_at_the_mark_on_the_line_and_paths_that_neve
 		assert_eq(_line(skill).ends.size(), 2, "%s's two paths never meet: two ends" % skill)
 	assert_eq(_line("Teleport").ends.size(), 1, "Teleport's three paths meet at its last Fork")
 	var teleport: Skill = player.get_node("Skills/Teleport")
-	_apart(teleport) # no Skill has three paths that never meet yet
+	Fixture.apart(player, teleport) # no Skill has three paths that never meet yet
 	assert_eq(_line("Teleport").ends.size(), 3, "three paths, three ends")
-
-
-## Gives `skill` paths that never meet, in place of its own: after each Branch of its first Fork, a
-## Fork of two placeholder Branches at each of the next two Skill levels, with Fireball's Branch
-## icons. As tests/test_skill_page.gd does.
-func _apart(skill: Skill) -> void:
-	var icons: Array[Texture2D] = []
-	for fork in (player.get_node("Skills/Fireball") as Skill).forks:
-		for branch in fork.branches:
-			icons.append(branch.icon)
-	var first := skill.forks[0]
-	var forks: Array[Fork] = [first]
-	for level: int in [first.skill_level + 1, first.skill_level + 2]:
-		for after in first.branches:
-			var fork := Fork.new()
-			fork.skill_level = level
-			fork.after = after
-			for index in 2:
-				var branch := Branch.new()
-				branch.title = "%s, Skill level %d, %d" % [after.title, level, index + 1]
-				branch.icon = icons[(forks.size() * 2 + index) % icons.size()]
-				branch.modifier = after.modifier
-				fork.branches.append(branch)
-			forks.append(fork)
-	skill.forks = forks

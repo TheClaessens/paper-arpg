@@ -1,12 +1,14 @@
 extends GutTest
 ## An Enemy with its Chase: the reach and path rules are the Chase's (test_chase.gd).
 
+const Fixture := preload("res://tests/fixture.gd")
+
+
 # Rule 29: an aggroed Enemy stops chasing while the player is dead, and stays where it is.
 
 func test_an_aggroed_enemy_stands_still_while_the_player_is_dead() -> void:
 	add_child_autofree(preload("res://scenes/sandbox.tscn").instantiate()) # a navmesh to chase on
-	var player: Player = add_child_autofree(preload("res://characters/player/player.tscn").instantiate())
-	player.set_physics_process(false) # no camera here to read input against, as in test_player.gd
+	var player := Fixture.player(self)
 	var zombie: Enemy = preload("res://characters/enemy/zombie.tscn").instantiate()
 	add_child_autofree(zombie)
 	zombie.global_position = Vector3(3.0, 0.0, 0.0)

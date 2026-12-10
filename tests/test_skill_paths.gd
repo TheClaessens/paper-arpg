@@ -5,7 +5,7 @@ extends GutTest
 ## that follow it, all the way down, with their own Modifiers and Synergies. Fireball has the Forks
 ## every Skill will get.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 
 var player: Player
 var fireball: Skill
@@ -17,9 +17,7 @@ var volley: Branch
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against
+	player = Fixture.player(self)
 	fireball = player.get_node("Skills/Fireball")
 	wide_swings = fireball.forks[0].branches[0]
 	the_ball_pierces = fireball.forks[0].branches[1]

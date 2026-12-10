@@ -7,9 +7,8 @@ extends GutTest
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 @warning_ignore_start("unsafe_call_argument")
 
+const Fixture := preload("res://tests/fixture.gd")
 const ProjectileScene := preload("res://skills/fireball/ball.tscn")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
 const Floor := preload("res://tests/floor.gd")
 
@@ -36,32 +35,19 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Engine.time_scale = 1.0 # in case a test froze it
-	for ball in find_children("*", "Projectile", false, false):
-		ball.free()
+	Fixture.free_thrown(self)
 	for ring in find_children("*", "Burst", false, false):
 		ring.free() # the fade stops while the world is frozen
 
 
 ## A zombie at `x`, `z`. A Hit landing on it is recorded in `pushes` and `landings`.
 func _zombie_at(x: float, z := 0.0) -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, z)
+	var zombie := Fixture.zombie_at(self, Vector3(x, 0.0, z))
 	var hurtbox := zombie.hurtbox
 	hurtbox.hit_taken.connect(func(_hit: Hit, direction: Vector3) -> void:
 		pushes[hurtbox] = direction
 		landings[hurtbox] = landings.get(hurtbox, 0) + 1)
 	return zombie
-
-
-## A wall a unit wide, on the `world` layer as walls are, standing at `x`, `z`.
-func _wall_at(x: float, z := 0.0) -> void:
-	var wall := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	wall.add_child(shape)
-	add_child_autofree(wall)
-	wall.global_position = Vector3(x, 0.5, z)
 
 
 ## A Hit dealt by the player's Faction (it lands on Enemies) that bursts at each of `bursts_at`
@@ -129,7 +115,7 @@ func test_a_burst_lands_its_hit_on_every_hostile_hurtbox_in_its_radius() -> void
 
 
 func test_a_burst_doesnt_reach_behind_a_wall() -> void:
-	_wall_at(1.0) # from x 0.5 to 1.5
+	Fixture.wall_at(self, Vector3(1.0, 0.5, 0.0)) # from x 0.5 to 1.5
 	var behind := _zombie_at(1.8) # its edge is 1.55 from the point, inside the radius
 	var beside := _zombie_at(0.0, 1.2)
 	await wait_physics_frames(2)
@@ -139,7 +125,7 @@ func test_a_burst_doesnt_reach_behind_a_wall() -> void:
 
 
 func test_a_balls_burst_at_a_wall_doesnt_reach_behind_it() -> void:
-	_wall_at(2.0) # from x 1.5 to 2.5: the ball stops with its centre short of 1.5
+	Fixture.wall_at(self, Vector3(2.0, 0.5, 0.0)) # from x 1.5 to 2.5: the ball stops with its centre short of 1.5
 	var behind := _zombie_at(3.0) # its edge 1.25 past the wall's face
 	var beside := _zombie_at(1.0, 1.2)
 	await wait_physics_frames(2)
@@ -171,8 +157,7 @@ func test_a_burst_plays_one_impact() -> void:
 
 
 func test_burst_radius_is_a_number_of_every_skill() -> void:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false)
+	var player := Fixture.player(self)
 	var wider := Modifier.new()
 	var change := NumberChange.new()
 	change.number = Skill.BURST_RADIUS
@@ -189,7 +174,7 @@ func test_a_ball_with_an_end_burst_bursts_where_it_ends() -> void:
 	# Three lanes, far enough apart that no Burst reaches another lane.
 	var landed_on := _zombie_at(2.0) # after its landing
 	var by_landing := _zombie_at(2.0, 1.5)
-	_wall_at(2.0, 10.0) # at a wall
+	Fixture.wall_at(self, Vector3(2.0, 0.5, 10.0)) # at a wall
 	var by_wall := _zombie_at(1.0, 11.2)
 	var by_range_end := _zombie_at(11.6, 21.5) # at the end of its Range, on empty floor
 	await wait_physics_frames(2)
@@ -252,8 +237,7 @@ func test_a_ball_that_kills_its_last_enemy_bursts_twice() -> void:
 
 
 func test_each_ball_bursts() -> void:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false)
+	var player := Fixture.player(self)
 	var fireball: Throw = player.get_node("Skills/Fireball")
 	var more := Modifier.new()
 	var change := NumberChange.new()
@@ -332,8 +316,7 @@ func test_a_bursts_kills_dont_burst() -> void:
 ## The player at the origin, with open floor around it (a Landing spot is always on floor) and
 ## Teleport's Branch `branch` chosen, or none.
 func _teleport_with(branch: int) -> Teleport:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false)
+	var player := Fixture.player(self)
 	var teleport: Teleport = player.get_node("Skills/Teleport")
 	if branch >= 0:
 		teleport.choose(0, teleport.forks[0].branches[branch])

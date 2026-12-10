@@ -3,8 +3,8 @@ extends GutTest
 ## kill is Raise's and not another Skill's, that nothing the player does hits the Ally, and that
 ## the Ally follows the player across a Teleport or a Leap.
 
+const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
-const ZOMBIE := preload("res://characters/enemy/zombie.tscn")
 
 var player: Player
 var region: NavigationRegion3D
@@ -12,24 +12,16 @@ var region: NavigationRegion3D
 
 func before_each() -> void:
 	region = await Floor.add(self, [Rect2(-14.0, -14.0, 28.0, 28.0)]) # a Landing spot is on floor
-	player = add_child_autofree(preload("res://characters/player/player.tscn").instantiate())
-	player.set_physics_process(false) # no camera here to read input against, as in test_player.gd
+	player = Fixture.player(self)
 
 
 func after_each() -> void:
 	Engine.time_scale = 1.0 # a Burst's impact freezes the world
+	Fixture.free_thrown(self)
 	for shown: Node in get_children():
-		if shown is Ally or shown is Burst or shown is LeapAnimation \
-				or shown is TeleportAnimation or shown is Projectile:
+		if shown is Ally or shown is Burst or shown is LeapAnimation or shown is TeleportAnimation:
 			shown.free() # each lives beside its Character, outside autofree
 	await Floor.remove(self, region)
-
-
-func _skill(title: String) -> Skill:
-	for skill in player.skills:
-		if skill.title == title:
-			return skill
-	return null
 
 
 ## Each Skill's Cooldown, by title, with the player's Modifiers as they stand.
@@ -49,24 +41,10 @@ func _shortened(before: Dictionary[String, float], after: Dictionary[String, flo
 	return titles
 
 
-## Opens `skill`'s Fork with a point granted for it and chooses its Branch `index`.
-func _choose(skill: Skill, index: int) -> void:
-	player.build.points += 1
-	assert_eq(player.build.raise_skill_level(skill).refusal, "")
-	player.build.choose_branch(skill, 0, skill.forks[0].branches[index])
-
-
 func _activate(title: String, aim: Vector3) -> void:
-	var skill := _skill(title)
+	var skill := Fixture.skill_titled(player, title)
 	skill.cooldown_left = 0.0
 	assert_true(skill.try_activate(aim, player.activation_modifiers()), title)
-
-
-func _zombie(at: Vector3) -> Enemy:
-	var zombie: Enemy = add_child_autofree(ZOMBIE.instantiate())
-	zombie.global_position = at
-	zombie.set_physics_process(false) # stands where it is put
-	return zombie
 
 
 func _ally() -> Ally:
@@ -78,18 +56,18 @@ func _ally() -> Ally:
 
 func test_the_cry_shortens_the_melee_skills_leap_among_them_and_leaves_raise_and_its_ally_alone() -> void:
 	var before := _cooldowns()
-	var raise_before := (_skill("Raise") as Raise).snapshot(player.activation_modifiers())
+	var raise_before := (Fixture.skill_titled(player, "Raise") as Raise).snapshot(player.activation_modifiers())
 	_activate("War cry", Vector3.FORWARD)
 	assert_eq(_shortened(before, _cooldowns()), ["Attack", "Leap"] as Array[String])
-	var raise_after := (_skill("Raise") as Raise).snapshot(player.activation_modifiers())
+	var raise_after := (Fixture.skill_titled(player, "Raise") as Raise).snapshot(player.activation_modifiers())
 	for number: StringName in [Skill.DAMAGE, Raise.ALLY_COOLDOWN]:
 		assert_eq(raise_after.number(number), raise_before.number(number), "Raise's %s" % number)
 
 
 func test_finisher_shortens_every_spell_raise_spark_shards_and_teleport_among_them() -> void:
-	_choose(_skill("Nova"), 1)
+	Fixture.choose(self, player, Fixture.skill_titled(player, "Nova"), 1)
 	var before := _cooldowns()
-	var weak := _zombie(Vector3(2.0, 0.0, 0.0))
+	var weak := Fixture.zombie_at(self, Vector3(2.0, 0.0, 0.0), true)
 	weak.health.current = 1.0
 	await wait_physics_frames(2)
 	_activate("Nova", Vector3.FORWARD)
@@ -99,10 +77,10 @@ func test_finisher_shortens_every_spell_raise_spark_shards_and_teleport_among_th
 
 
 func test_restless_shortens_leap_and_teleport_and_nothing_else() -> void:
-	_choose(_skill("War cry"), 1)
+	Fixture.choose(self, player, Fixture.skill_titled(player, "War cry"), 1)
 	_activate("War cry", Vector3.FORWARD)
 	var cry_only := player.activation_modifiers().filter(
-			func(modifier: Modifier) -> bool: return modifier == (_skill("War cry") as WarCry).gives)
+			func(modifier: Modifier) -> bool: return modifier == (Fixture.skill_titled(player, "War cry") as WarCry).gives)
 	var with_the_cry: Dictionary[String, float] = {}
 	for skill in player.skills:
 		with_the_cry[skill.title] = skill.snapshot(cry_only).number(Skill.COOLDOWN)
@@ -110,9 +88,9 @@ func test_restless_shortens_leap_and_teleport_and_nothing_else() -> void:
 
 
 func test_an_allys_kill_is_raises_so_raises_kill_trigger_fires_and_novas_finisher_does_not() -> void:
-	_choose(_skill("Nova"), 1)
-	_choose(_skill("Raise"), 1) # Bursting kills: Raise's own kill Trigger
-	var weak := _zombie(Vector3(2.0, 0.0, 0.0))
+	Fixture.choose(self, player, Fixture.skill_titled(player, "Nova"), 1)
+	Fixture.choose(self, player, Fixture.skill_titled(player, "Raise"), 1) # Bursting kills: Raise's own kill Trigger
+	var weak := Fixture.zombie_at(self, Vector3(2.0, 0.0, 0.0), true)
 	weak.health.current = 1.0
 	var bursts := [0]
 	child_entered_tree.connect(func(node: Node) -> void: bursts[0] += int(node is Burst))
