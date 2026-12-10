@@ -18,7 +18,7 @@ A Drop writes the Collection directly (`props/drop.gd`: `player.supports.append(
 
 1. **New `characters/player/build.gd`, `class_name Build extends Node`**, and a `Build` node in `characters/player/player.tscn` beside `CharacterLevel` and `Drops`. It is a component in the sense of `docs/agents/godot-conventions.md`, "Composition".
 2. **Everything listed under "Today" moves to it, as it is**: same names, same signatures, same doc comments (reworded only where they say "the player's" of something that is now the Build's), same order of checks, same wording.
-3. **The player hands the Build its Character** (`build.character = self` in `Player._ready()`, as a Character hands itself to each Skill), so the Build can list the player's Skills. It finds nothing by itself: no `get_parent()`, no node paths.
+3. **The player hands itself to the Build** (`build.player = self` in `Player._ready()`, as a Character hands itself to each Skill), so the Build can list the player's Skills. It finds nothing by itself: no `get_parent()`, no node paths.
 4. **The Build registers its six Console commands itself**, in `_enter_tree()`, with the same names, help texts and replies. `tp`, `bar`, `activate`, `damage`, `heal`, `immortal` and `modifier` stay on the player.
 5. **Others reach it as `player.build`**, as they reach `player.skill_bar` and `player.character_level`. The player keeps no forwarding copies. Callers that change:
    - `ui/skill_page.gd` (13 calls, and `Player.LOCKED`, `Player.took_out`),
@@ -29,7 +29,7 @@ A Drop writes the Collection directly (`props/drop.gd`: `player.supports.append(
    - the `modifier` command, where it lists Sockets or the Collection,
    - the tests (211 lines in 18 files, by search): only what they call changes.
 6. **One addition: `Build.add_support(support)`** puts one more copy in the Collection. The Drop and the `support` command call it; nothing outside the Build appends to `supports`.
-7. **What both the player's and the Build's commands need** (`_skill_named()`, `_unknown_skill()`) gets one home both can reach, on `Character`, made public. Not copied.
+7. **What both the player's and the Build's commands need** (`_skill_named()`, `_unknown_skill()`) stays on the player, made public. Not copied. (First written as "on `Character`"; the code review of 2026-12-10 pointed out that a base script holds identity and wiring, not Console wording only the player wants, per `docs/agents/godot-conventions.md`.)
 8. **Doc comments that name the moved functions follow**: `skills/skill.gd` ("the player's through Player.socket_support()" and two like it), `ui/skill_page.gd`'s header, and any line of `docs/agents/godot-conventions.md` that names them. A search for each old `Player.` name finds none left.
 
 ## What stays

@@ -5,7 +5,7 @@ extends Node
 ## player's Skills' Sockets, Branches and Skill levels. Each Skill keeps its own part and its own
 ## rules (Skill.socket(), Skill.choose()); the Build is the one thing that changes them for the
 ## player. It registers the Console commands over them.
-## The Player hands it its Character (see character) when ready; it finds nothing by itself.
+## The Player hands itself to it (see player) when ready; it finds nothing by itself.
 
 ## What the Console says when a change to a Skill is refused inside a Dungeon.
 const LOCKED := "Changes wait until you are outside a Dungeon"
@@ -28,8 +28,8 @@ var points := 0
 ## Whether the player's Skills' Sockets, Branches and Skill levels can change: false while the Level
 ## is a Dungeon, which the game scene says (see Game.change_level()).
 var can_customise := true
-## The player's Character, whose Skills it changes. Handed over by the Player in its _ready().
-var character: Character
+## The Player, whose Skills it changes. It hands itself over in its _ready().
+var player: Player
 
 
 # Registered while in the tree, so a reloaded scene's new Build takes the command over.
@@ -69,7 +69,7 @@ func socket_support(skill: Skill, index: int, support: Modifier) -> bool:
 ## holds any, with its Supports in Socket order. Found by walking the Sockets; nothing is stored.
 func socketed_elsewhere(skill: Skill) -> Dictionary[Skill, Array]:
 	var found: Dictionary[Skill, Array] = {}
-	for other in character.skills:
+	for other in player.skills:
 		if other == skill:
 			continue
 		for support in other.socketed:
@@ -146,9 +146,9 @@ func _cmd_support(args: PackedStringArray) -> String:
 func _cmd_socket(args: PackedStringArray) -> String:
 	if args.size() != 3 or not args[1].is_valid_int() or not (args[2] in Player.PROOF_MODIFIERS or args[2] == "empty"):
 		return "Usage: socket <skill> <1-n> <%s|empty>" % "|".join(Player.PROOF_MODIFIERS.keys())
-	var skill := character.skill_named(args[0])
+	var skill := player.skill_named(args[0])
 	if skill == null:
-		return character.unknown_skill(args[0])
+		return player.unknown_skill(args[0])
 	var index := args[1].to_int() - 1
 	if index not in range(skill.sockets):
 		return "%s has %d Sockets" % [skill.title, skill.sockets]
@@ -176,9 +176,9 @@ func _cmd_points(args: PackedStringArray) -> String:
 func _cmd_raise(args: PackedStringArray) -> String:
 	if args.size() != 1:
 		return "Usage: raise <skill>"
-	var skill := character.skill_named(args[0])
+	var skill := player.skill_named(args[0])
 	if skill == null:
-		return character.unknown_skill(args[0])
+		return player.unknown_skill(args[0])
 	if not raise_skill_level(skill):
 		return why_not_raised(skill)
 	return "%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points]
@@ -199,9 +199,9 @@ func why_not_raised(skill: Skill) -> String:
 func _cmd_lower(args: PackedStringArray) -> String:
 	if args.size() != 1:
 		return "Usage: lower <skill>"
-	var skill := character.skill_named(args[0])
+	var skill := player.skill_named(args[0])
 	if skill == null:
-		return character.unknown_skill(args[0])
+		return player.unknown_skill(args[0])
 	if not can_customise:
 		return LOCKED
 	var lowered := lower_skill_level(skill)
@@ -214,9 +214,9 @@ func _cmd_branch(args: PackedStringArray) -> String:
 	var usage := "Usage: branch <skill> <fork> <n|none>"
 	if args.size() != 3 or not args[1].is_valid_int() or not (args[2].is_valid_int() or args[2] == "none"):
 		return usage
-	var skill := character.skill_named(args[0])
+	var skill := player.skill_named(args[0])
 	if skill == null:
-		return character.unknown_skill(args[0])
+		return player.unknown_skill(args[0])
 	var fork := args[1].to_int() - 1
 	if fork not in range(skill.forks.size()):
 		return "%s has %d Forks" % [skill.title, skill.forks.size()]

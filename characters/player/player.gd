@@ -19,8 +19,8 @@ const HOVER_REACH := 1.0
 const FACE_AIM_TIME := 0.35
 ## Auto-aim takes a Hurtbox at most this far either side of Facing.
 const AUTO_AIM_ANGLE := 60.0
-## The proof Modifiers the `modifier` console command switches, and the `support` and `socket`
-## commands take as Supports, by the name they take.
+## The proof Modifiers the `modifier` console command switches, and the Build's `support` and
+## `socket` commands take as Supports, by the name they take.
 const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 	"spell-cooldown": preload("res://skills/modifiers/spell_cooldown.tres"),
 	"pierce": preload("res://skills/modifiers/pierce.tres"),
@@ -77,7 +77,7 @@ func _ready() -> void:
 	_controls.slot_pressed.connect(skill_bar.set_held.bind(true))
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
 	killed.connect(_on_killed)
-	build.character = self
+	build.player = self
 
 
 ## Its Hit killed `victim`: it earns the kill's Experience, a point per Character level that raised,
@@ -251,6 +251,20 @@ func _cmd_bar(args: PackedStringArray) -> String:
 		return unknown_skill(args[1])
 	skill_bar.set_skill(slot, skill)
 	return "bar %d %s" % [slot + 1, skill.title]
+
+
+## The player's Skill whose node name is `name`, in any case, or null. For the Console commands
+## that name a Skill: the player's and its Build's.
+func skill_named(name: String) -> Skill:
+	for skill in skills:
+		if String(skill.name).to_lower() == name.to_lower():
+			return skill
+	return null
+
+
+## What a Console command says when the player has no Skill named `name`.
+func unknown_skill(name: String) -> String:
+	return "Unknown Skill '%s'. The player has: %s" % [name, ", ".join(skills.map(func(skill: Skill) -> String: return skill.name))]
 
 
 func _cmd_activate(args: PackedStringArray) -> String:
