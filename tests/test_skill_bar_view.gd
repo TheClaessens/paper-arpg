@@ -156,7 +156,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Raise/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1", "War cry/Skill level 1", "Nova/Skill level 1", "Leap/Skill level 1", "Raise/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
@@ -248,7 +248,7 @@ func _pad(action: StringName) -> void:
 
 func test_the_d_pad_moves_along_a_row_and_between_the_tray_and_the_drawer() -> void:
 	_open()
-	await wait_process_frames(1) # the row lays its new tiles out
+	await wait_process_frames(1) # the grid lays its new tiles out
 	assert_eq(_focused(), _tile("Attack"))
 	_pad(&"ui_right")
 	assert_eq(_focused(), _tile("Fireball"), "right along the tiles")
@@ -282,7 +282,7 @@ func test_a_tap_on_a_slot_moves_the_drawer_with_its_focus_hidden() -> void:
 
 func test_a_tap_on_a_tile_picks_it_and_takes_focus_hidden() -> void:
 	_open()
-	await wait_process_frames(1) # the row lays its tiles out: until then they overlap, and the last one takes the tap
+	await wait_process_frames(1) # the grid lays its tiles out: until then they overlap, and the last one takes the tap
 	_click(_tile("Teleport"))
 	assert_eq(player.skill_bar.skill_in(0), _skill("Teleport"))
 	assert_true(_tile("Teleport").has_focus())
@@ -308,12 +308,58 @@ func test_back_sits_in_the_safe_area_margins_corner_and_is_a_touch_target() -> v
 	assert_true(_tile("Empty").size >= Vector2.ONE * theme.get_constant(&"touch_target", &"Sticker"), "a tile too")
 
 
-func test_a_tiles_title_stands_clear_of_its_disc_and_the_texts_stay_inside_the_tile() -> void:
+func test_a_tiles_texts_stand_clear_of_its_disc_and_stay_inside_the_tile() -> void:
 	_open()
 	for tile in _tiles():
 		var disc := tile.get_node("Disc") as Control
 		var title := tile.get_node("Title") as Control
 		var level := tile.get_node("Level") as Control
 		var name := tile.name
-		assert_gte(title.get_global_rect().position.y - disc.get_global_rect().end.y, 10.0, "%s: room under its disc" % name)
+		assert_gte(title.get_global_rect().position.x - disc.get_global_rect().end.x, 4.0, "%s: its title right of its disc" % name)
+		assert_gte(level.get_global_rect().position.x - disc.get_global_rect().end.x, 4.0, "%s: its level right of its disc" % name)
 		assert_lte(level.get_global_rect().end.y, tile.get_global_rect().end.y, "%s: its level stays in the tile" % name)
+
+
+func test_ten_tiles_lie_in_two_rows_of_five_clear_of_the_page_button() -> void:
+	_open()
+	await wait_process_frames(1) # the grid lays its tiles out
+	var tiles := _tiles()
+	assert_eq(tiles.size(), 10, "Empty and nine Skills")
+	var drawer := (view.get_node("%Content/Drawer") as Control).get_global_rect()
+	var page := _page().get_global_rect()
+	assert_true(_page().is_visible_in_tree())
+	for i: int in tiles.size():
+		var rect := tiles[i].get_global_rect()
+		assert_true(drawer.encloses(rect), "%s lies in the drawer" % tiles[i].name)
+		assert_false(rect.intersects(page), "%s lies clear of the page button" % tiles[i].name)
+		assert_gte(minf(rect.size.x, rect.size.y), 110.0, "a comfortable touch target")
+		assert_almost_eq(rect.position.y, tiles[0 if i < 5 else 5].get_global_rect().position.y, 0.5, "rows of five")
+	assert_true(SafeArea.within_margin(view).encloses(drawer), "in the safe area's margin")
+	var content := (view.get_node("%Content") as Control).get_global_rect()
+	assert_gte(_page().size.y, ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker"), "the page button is a touch target")
+	# An iPhone 17 Pro in landscape (402 pt tall, 21 pt home indicator) leaves 648 - 34 - 2 x 24 units.
+	assert_lte(drawer.end.y - content.position.y, 566.0, "it fits above the iPhone's home indicator")
+
+
+func test_every_tile_of_ten_picks_its_skill_or_empties_the_slot_by_a_tap() -> void:
+	_open()
+	await wait_process_frames(1) # the grid lays its tiles out
+	for skill in player.skills:
+		_click(_tile(skill.title))
+		assert_eq(player.skill_bar.skill_in(0), skill, "a tap on %s's tile" % skill.title)
+	_click(_tile("Empty"))
+	assert_null(player.skill_bar.skill_in(0), "a tap on the Empty tile")
+
+
+func test_the_d_pad_moves_down_and_up_between_the_rows() -> void:
+	_open()
+	await wait_process_frames(1) # the grid lays its tiles out
+	_pad(&"ui_right") # Attack to Fireball
+	_pad(&"ui_down")
+	assert_eq(_focused(), _tile("Nova"), "down to the tile under it")
+	_pad(&"ui_left")
+	assert_eq(_focused(), _tile("War cry"), "left along the second row")
+	_pad(&"ui_up")
+	assert_eq(_focused(), _tile("Attack"), "up to the tile over it")
+	_pad(&"ui_up")
+	assert_eq(_focused().get_parent().name, &"Tray", "and up into the tray")

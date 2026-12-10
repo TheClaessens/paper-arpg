@@ -227,14 +227,14 @@ func test_after_teleport_the_attack_swings_all_round() -> void:
 func test_after_a_kill_the_fireball_fans_out() -> void:
 	var player := _player()
 	var attack: Attack = player.get_node("Skills/Attack")
-	var fireball: Fireball = player.get_node("Skills/Fireball")
+	var fireball: Throw = player.get_node("Skills/Fireball")
 	player.supports.append(AFTER_KILL)
 	assert_true(player.socket_support(attack, 0, AFTER_KILL))
 	var zombie := _zombie_at(0.8, 1.0)
 	await wait_physics_frames(2) # the zombie's Hurtbox takes its place
 	assert_true(attack.try_activate(Vector3.RIGHT, player.activation_modifiers()))
 	assert_true(zombie.health.is_dead())
-	assert_eq(fireball.snapshot(player.activation_modifiers()).count(Fireball.PROJECTILE_COUNT, 1), 3)
+	assert_eq(fireball.snapshot(player.activation_modifiers()).count(Projectile.PROJECTILE_COUNT, 1), 3)
 
 
 func test_the_modifier_listing_shows_it_and_its_time_left() -> void:

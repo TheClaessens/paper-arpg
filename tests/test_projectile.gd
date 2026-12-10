@@ -8,7 +8,7 @@ extends GutTest
 ## Character, and an Enemy's goes into its Level and goes with it.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 
-const ProjectileScene := preload("res://skills/fireball/projectile.tscn")
+const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
 const FireballScene := preload("res://skills/fireball/fireball.tscn")
@@ -32,7 +32,7 @@ func after_each() -> void:
 
 func test_flies_along_its_direction_then_disappears_after_its_range() -> void:
 	var projectile: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
-	var snapshot := Snapshot.new([], {Fireball.PROJECTILE_SPEED: 60.0, Skill.RANGE: 5.0}, []) # 1 unit per frame at 60 Hz
+	var snapshot := Snapshot.new([], {Projectile.PROJECTILE_SPEED: 60.0, Skill.RANGE: 5.0}, []) # 1 unit per frame at 60 Hz
 	projectile.launch(Hit.new(snapshot, null, false), Vector3.ZERO, Vector3.LEFT)
 	await wait_physics_frames(2)
 	assert_lt(projectile.global_position.x, -0.5, "moving left")
@@ -58,7 +58,7 @@ func test_a_ball_in_flight_keeps_its_throws_snapshot() -> void:
 
 ## The player's own Fireball, the player standing at the origin with its physics off (no camera
 ## here to read input against, as in test_player.gd).
-func _players_fireball() -> Fireball:
+func _players_fireball() -> Throw:
 	var player: Player = add_child_autofree(PlayerScene.instantiate())
 	player.set_physics_process(false)
 	return player.get_node("Skills/Fireball")
@@ -85,8 +85,8 @@ func _zombie_at(x: float, z := 0.0) -> Hurtbox:
 ## (0.25 units a frame at 15) and `chain` that does `damage` and no knockback or stagger: a Range of 12.
 func _fire(tags: Array[StringName], projectile_speed := 15.0, damage := 0.0, chain := 0.0) -> Projectile:
 	var numbers: Dictionary[StringName, float] = {
-		Fireball.PROJECTILE_SPEED: projectile_speed, Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0,
-		Fireball.CHAIN: chain,
+		Projectile.PROJECTILE_SPEED: projectile_speed, Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0,
+		Projectile.CHAIN: chain,
 	}
 	var hit := Hit.new(Snapshot.new(tags, numbers, []), null, false, Faction.hostile_mask(Faction.Id.PLAYER))
 	var ball: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
@@ -244,7 +244,7 @@ func test_an_enemys_ball_goes_into_its_level_and_goes_with_it() -> void:
 	var level: Node3D = add_child_autofree(Node3D.new()) # stands in for a Level
 	var zombie: Enemy = ZombieScene.instantiate()
 	level.add_child(zombie)
-	var fireball: Fireball = FireballScene.instantiate()
+	var fireball: Throw = FireballScene.instantiate()
 	zombie.add_skill(fireball)
 	fireball.try_activate(Vector3.RIGHT, [])
 	var balls := level.find_children("*", "Projectile", true, false)
@@ -322,7 +322,7 @@ func test_a_ball_frozen_by_a_hitstop_flies_on_after_it() -> void:
 
 ## A Modifier made for a test: `amount` more Projectile count, and nothing else.
 func _more_balls(amount: float) -> Modifier:
-	return _more(Fireball.PROJECTILE_COUNT, amount)
+	return _more(Projectile.PROJECTILE_COUNT, amount)
 
 
 ## A Modifier made for a test: `amount` more of the number called `number`, and nothing else.
@@ -337,7 +337,7 @@ func _more(number: StringName, amount: float) -> Modifier:
 
 ## Throws `count` balls along +X from the player's `fireball` at the origin, first freeing the
 ## balls already thrown and running its Cooldown out, so one test can throw again.
-func _throw(fireball: Fireball, count: int) -> void:
+func _throw(fireball: Throw, count: int) -> void:
 	for ball in _balls():
 		ball.free()
 	fireball.cool_down(100.0)
@@ -452,7 +452,7 @@ func test_the_count_support_carries_its_own_price() -> void:
 	var player := fireball.character as Player
 	player.supports.append(COUNT_SUPPORT)
 	assert_true(player.socket_support(fireball, 0, COUNT_SUPPORT))
-	assert_eq(fireball.number(Fireball.PROJECTILE_COUNT, player.modifiers), 3.0)
+	assert_eq(fireball.number(Projectile.PROJECTILE_COUNT, player.modifiers), 3.0)
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 12.0, 0.001, "20 × 0.6")
 	var zombies: Array[Enemy] = [_zombie_along(-15.0, 5.0), _zombie_along(0.0, 5.0), _zombie_along(15.0, 5.0)]
 	await wait_physics_frames(2)
@@ -468,7 +468,7 @@ func test_the_count_support_stacks_with_the_same_character_modifier() -> void:
 	player.supports.append(COUNT_SUPPORT)
 	player.socket_support(fireball, 0, COUNT_SUPPORT)
 	player.modifiers.append(COUNT_SUPPORT)
-	assert_eq(fireball.number(Fireball.PROJECTILE_COUNT, player.modifiers), 5.0, "1 + 2 + 2")
+	assert_eq(fireball.number(Projectile.PROJECTILE_COUNT, player.modifiers), 5.0, "1 + 2 + 2")
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 7.2, 0.001, "20 × 0.6 × 0.6")
 	fireball.try_activate(Vector3.RIGHT, player.modifiers)
 	assert_eq(_balls().size(), 5)
@@ -598,7 +598,7 @@ func test_each_ball_chains_on_its_own() -> void:
 	var firsts: Array[Hurtbox] = [_zombie_along(-7.5, 5.0).hurtbox, _zombie_along(7.5, 5.0).hurtbox]
 	var shared := _zombie_at(5.8) # 1.06 from each first zombie, nearer than they are to each other
 	await wait_physics_frames(2)
-	fireball.try_activate(Vector3.RIGHT, [_more_balls(1.0), _more(Fireball.CHAIN, 1.0)])
+	fireball.try_activate(Vector3.RIGHT, [_more_balls(1.0), _more(Projectile.CHAIN, 1.0)])
 	await wait_physics_frames(40)
 	for hurtbox in firsts:
 		assert_eq(hits.count(hurtbox), 1)
@@ -608,10 +608,10 @@ func test_each_ball_chains_on_its_own() -> void:
 func test_the_chain_support_adds_two_chains() -> void:
 	var fireball := _players_fireball()
 	var player := fireball.character as Player
-	assert_eq(fireball.number(Fireball.CHAIN, player.modifiers), 0.0, "none without it")
+	assert_eq(fireball.number(Projectile.CHAIN, player.modifiers), 0.0, "none without it")
 	player.supports.append(CHAIN_SUPPORT)
 	assert_true(player.socket_support(fireball, 0, CHAIN_SUPPORT))
-	assert_eq(fireball.number(Fireball.CHAIN, player.modifiers), 2.0)
+	assert_eq(fireball.number(Projectile.CHAIN, player.modifiers), 2.0)
 
 
 func test_a_ball_that_cant_fly_never_chains() -> void:

@@ -2,16 +2,17 @@ class_name SkillBarView
 extends Control
 ## The Skill bar view (see GLOSSARY.md): a Menu screen, opened from the pause menu's Skill bar tile,
 ## with Back, "SKILL BAR", the five Skill slots in a row on the tray, and under it the Skill drawer,
-## always open for the chosen slot (Q31). The chosen slot sits in a Well with a white tag, and a
-## white pointer joins it to the drawer.
-## It opens with the main slot chosen. Choosing a slot (a tap, or A) moves the drawer to it, and
-## focus to the tile of what is in it: its Skill's tile, or the Empty tile for an empty slot.
-## Choosing a tile puts that Skill in the slot, or empties it, and the drawer stays open. Each
-## Skill's tile shows its Skill level (Q33); the tile of what is in the slot is white with "IN
-## SLOT" (Q34). The page button follows the focused tile: after a tap, the tile just tapped. It opens
-## that Skill's Skill page, as Y does, and is hidden on the Empty tile, where Y does nothing (Q35).
-## Back, Esc, Start and B return to the pause menu in one step: the pause menu hears those.
-## On a controller its Controller hints show: A "Pick", B "Back", Y "<Skill> page".
+## always open for the chosen slot (Q31): its tiles in rows of five, all in view, and the page
+## button at the right of its head line, clear of every tile. The chosen slot sits in a Well with a
+## white tag, and a white pointer joins it to the drawer. It opens with the main slot chosen.
+## Choosing a slot (a tap, or A) moves the drawer to it, and focus to the tile of what is in it: its
+## Skill's tile, or the Empty tile for an empty slot. Choosing a tile puts that Skill in the slot,
+## or empties it, and the drawer stays open. Each Skill's tile shows its Skill level (Q33); the tile
+## of what is in the slot is white with "IN SLOT" (Q34). The page button follows the focused tile:
+## after a tap, the tile just tapped. It opens that Skill's Skill page, as Y does, and is hidden on
+## the Empty tile, where Y does nothing (Q35). Back, Esc, Start and B return to the pause menu in
+## one step: the pause menu hears those. On a controller its Controller hints show: A "Pick", B
+## "Back", Y "<Skill> page".
 
 ## Back was pressed.
 signal back_pressed
@@ -19,7 +20,7 @@ signal back_pressed
 signal page_chosen(skill: Skill)
 
 const SkillTileScene := preload("res://ui/skill_tile.tscn")
-## The tiles' tilts, in turn, so the row looks laid by hand: between −1.4° and +1.6°.
+## The tiles' tilts, in turn, so the grid looks laid by hand: between −1.4° and +1.6°.
 const TILE_TILTS: Array[float] = [-1.0, 1.6, -1.4, 0.8]
 ## A tag's tilt, turned the other way on every other slot.
 const TAG_TILT := 2.5
@@ -39,7 +40,7 @@ var _page_skill: Skill # the Skill the page button opens; null while it is hidde
 
 @onready var _content: Control = %Content
 @onready var _drawer_title: Label = %DrawerTitle
-@onready var _tiles: HBoxContainer = %Tiles
+@onready var _tiles: GridContainer = %Tiles
 @onready var _page: Button = %Page
 @onready var _page_title: Label = %PageTitle
 @onready var _page_level: Label = %PageLevel

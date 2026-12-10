@@ -1,6 +1,6 @@
 # Six new Skills
 
-Status: ready-for-agent. Settled: the developer accepted the six Skills and every default below on 2026-12-10 (see "Who decided what"). Each build step still starts only on the developer's word.
+Status: built, awaiting the developer's review. All eight steps are built, as PRs 77 to 85, and joined in one more PR, `claude/new-skills-all`, so the nine Skills can be played together; nothing is merged. Settled: the developer accepted the six Skills and every default below on 2026-12-10 (see "Who decided what"). Where what was built differs from what is written, the place says both.
 
 Six Skills on top of Attack, Fireball and Teleport, two under each of three headings: warrior, mage, necromancer. Each is built as its own step, cheapest first. The code facts below were checked against `master` at `6b53097`.
 
@@ -64,10 +64,10 @@ A short, wide fan of five bone shards. At arm's length all five land on one Enem
 | Knockback / Stagger | 0.2 / 0.05 s |
 | Projectile speed / count / Chain | 14 / 5 / 0 |
 | Health cost | 0 (question 1) |
-| Needs | Nothing new after Spark: data, and a ball scene from `kenney_particle-pack` (`trace_*` or `scratch_*`). |
+| Needs | Nothing new after Spark: data, and a ball scene from `kenney_particle-pack` (`trace_*` or `scratch_*`). Built: the ball is a hand-drawn splinter, `standin_art/shards_shard.svg`, bone-white with a teal edge, because the pack's soft glows read as teal leaves under the paper shader. |
 | Icon, colour | `icon_arrow`, teal |
 
-Five shards fan 15° apart (`Fireball.FAN_ANGLE`), 60° in all. Each ball keeps its own list of Hurtboxes hit, so several shards of one activation can land on the same Enemy: that is what makes it strong up close.
+Five shards fan 15° apart (`Throw.FAN_ANGLE`), 60° in all. Each ball keeps its own list of Hurtboxes hit, so several shards of one activation can land on the same Enemy: that is what makes it strong up close.
 
 Fork at Skill level 2:
 
@@ -89,14 +89,14 @@ Gives its own Character a Timed Modifier: for 6 s, Melee Skills have 50% reduced
 | Needs | A Skill script of a few lines: an `@export var gives: Modifier` and `character.give(gives)` in `_activate()`. The Timed Modifier is an ordinary Modifier file with `lasts = 6`. |
 | Icon, colour | `icon_sound`, pink |
 
-With the Attack's Cooldown at 0.4 s, the swing repeats every 0.2 s while it lasts: seen at once.
+With the Attack's Cooldown at 0.4 s, the swing repeats every 0.2 s while it lasts: seen at once. Built with a cue nothing above asks for: a pink ring spreads from the Character as it cries, and a thin one stays under its feet while the cry lasts, blinking in its last 1.5 s.
 
 Fork at Skill level 2. A Branch's own Modifier can carry an activation Trigger that gives a second Timed Modifier, which works today:
 
 | Branch (placeholder) | Made of | Branch test |
 |---|---|---|
-| Swing all round | own: activation Trigger, gives "Melee Skills swing all round" (the existing `placeholder_swing_all_round.tres`) | Passes: for 6 s the Attack needs no aiming, so the player stands inside the Pack. |
-| Restless | own: activation Trigger, gives "Movement Skills have 75% reduced Cooldown" for 6 s | Passes: the cry opens a window of Teleports and Leaps in a row. |
+| Swing all round | own: activation Trigger, gives "Melee Skills swing all round" (the existing `placeholder_swing_all_round.tres`; built as its own copy that lasts 6 s, as the cry does, since the file lasts 3 s for Teleport) | Passes: for 6 s the Attack needs no aiming, so the player stands inside the Pack. |
+| Restless | own: activation Trigger, gives "Movement Skills have 75% less Cooldown" for 6 s (less, not reduced: on Leap, Melee too, it multiplies with the cry's 50% reduced instead of adding up past the shortest Cooldown; changed at step 5) | Passes: the cry opens a window of Teleports and Leaps in a row. |
 
 ### Mage: Nova
 
@@ -112,14 +112,14 @@ A ring around the Character that pushes every Enemy near it away and staggers it
 | Needs | A Skill script of a few lines that calls `Burst.land()` around its Character. A glossary change: a Skill can burst by itself, not only by a Trigger (see "Glossary"). |
 | Icon, colour | `icon_burst`, blue |
 
-It is a Burst, so it reaches only what is in sight, a Modifier that widens Bursts widens it, and nothing it kills bursts. It is not Damaging: its Hit lands only through a Burst (question 4).
+Built: its ring is drawn in Nova's blue (`Skill.colour()`), not white, as is Leap's in red; Bursts that Triggers set off stay white. It is a Burst, so it reaches only what is in sight, a Modifier that widens Bursts widens it, and nothing it kills bursts. It is not Damaging: its Hit lands only through a Burst (question 4).
 
 Fork at Skill level 2:
 
 | Branch (placeholder) | Made of | Branch test |
 |---|---|---|
-| Shove | own: 150% more Knockback, 100% less Damage | Passes: no Damage at all, a tool to throw a Pack back and then throw at it. |
-| Finisher | own: kill Trigger, gives "Spells have 50% reduced Cooldown" for 3 s | Passes: the player saves Nova for Enemies it will kill. A kill Trigger still gives when the kill is a Burst's (`Trigger.fire()`). |
+| Shove | own: 150% more Knockback, 100% less Damage | Passes: no Damage at all, a tool to throw a Pack back and then throw at it. Built: a Hit with no Damage doesn't flash the Enemy (glossary, Hit feedback); it still freezes the world and shakes the screen. |
+| Finisher | own: kill Trigger, gives "Spells have 50% reduced Cooldown" for 3 s | Passes: the player saves Nova for Enemies it will kill. A kill Trigger still gives when the kill is a Burst's (`Trigger.fire()`). Built: Teleport is a Spell, so Finisher shortens it too; an Ally's kill is Raise's Hit, so it gives nothing Nova's Finisher gives. |
 
 ### Warrior: Leap
 
@@ -135,7 +135,7 @@ Puts its Character on a spot the player aims, up to its Range, and bursts there.
 | Needs | A Skill script like Teleport's: `LandingSpot.find()`, then the departure and landing Triggers, then `Burst.land()` on the Landing spot. Its own animation. Whether it takes time in the air is question 2. |
 | Icon, colour | `icon_arrow_curved`, red |
 
-Melee is there so the War cry's Timed Modifier shortens Leap's Cooldown too. A Support that bursts on landing also fits it; by the glossary a Skill bursts once at one place, so the two don't add up.
+Built: the Character lands at once (question 2); its Standee arcs onto the spot over 0.2 s and the Burst lands on the Landing spot as the Standee comes down, not at activation. Its departure Triggers fire at once; its landing Triggers give as it comes down but don't burst, Leap's own Burst being the one there. The aim marker shows the real Landing spot, as wide as the Burst. Melee is there so the War cry's Timed Modifier shortens Leap's Cooldown too. A Support that bursts on landing also fits it; by the glossary a Skill bursts once at one place, so the two don't add up.
 
 Fork at Skill level 2:
 
@@ -179,7 +179,7 @@ Fork at Skill level 2:
 | Branch | Made of | Branch test |
 |---|---|---|
 | Slam down | own: landing Trigger, bursts where the Ally rises; 50% reduced Cooldown | Passes: the player re-raises it into each new Pack as an aimed blow, where the plain Ally is put down once and left. Re-raised every 4 s it cleared the Pack in 12.5 s against the plain Ally's 21. |
-| Bursting kills | own: kill Trigger, an Enemy the Ally kills bursts | Passes: the player puts the Ally in the middle of a Pack and herds Enemies to it, so one kill spills over the rest. It cleared the Pack in 15.5 s from one raise. |
+| Bursting kills | own: kill Trigger, an Enemy the Ally kills bursts | Passes: the player puts the Ally in the middle of a Pack and herds Enemies to it, so one kill spills over the rest. It cleared the Pack in 15.5 s from one raise. Both Branches' Bursts are drawn white, not Raise's green: they come from Triggers, and the glossary draws a Burst in a Skill colour only when the Skill bursts by itself. |
 
 Not built: **Brute** (100% more Damage and Ally cooldown, much more Knockback and Stagger). It cleared the Pack in 24 s, close to the plain Ally's way of wearing Enemies down, so it failed the Branch test against the other two.
 
@@ -203,7 +203,7 @@ Each was open with a default; the developer accepted every default. Numbered as 
 | 10 | How many Allies, and for how long? | One, until replaced or the Level changes. |
 | 11 | Does the Skill bar start differently? | No: the Attack in the Main slot and Teleport in Slot 2, as today. New Skills start in no slot. |
 | 12 | The names Spark, Shards, War cry, Nova, Leap, Raise. | Placeholders. The developer names them. |
-| 13 | Does the Skill drawer hold ten Skill tiles? | Not checked. Step 1 looks; if not, the drawer gets a design pass and a step of its own before the fifth Skill. |
+| 13 | Does the Skill drawer hold ten Skill tiles? | No: step 1 found that the fifth tile was already under the page button. The drawer got a step of its own, `.scratch/skill-drawer/spec.md`: two rows of five, with the page button out of the drawer. |
 
 ## Build steps
 

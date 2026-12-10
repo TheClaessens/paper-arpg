@@ -31,6 +31,10 @@ const LUNGE_TIME := 0.2
 @export_range(0.0, 20.0, 0.5, "suffix:°") var wobble_angle := 4.5
 @export var wobble_speed := 14.0
 
+## How far the card is moved off its spot, its Blob shadow staying on the ground: Leap's arc sets
+## it while the Standee comes down onto the Landing spot (see LeapAnimation).
+var card_offset := Vector3.ZERO
+
 var _animation: StringName = &"idle"
 var _frame := 0
 var _frame_elapsed := 0.0
@@ -193,7 +197,7 @@ func _process(delta: float) -> void:
 		wobble = deg_to_rad(wobble_angle) * sin(_wobble_phase)
 	# Sinking: ease-in down past the card's own height (the floor hides what is below it),
 	# rocking one and a half times, less as it goes, and ending upright.
-	_card.position.y = -_card_height * ease(_sink, 2.0)
+	_card.position = card_offset + Vector3.DOWN * _card_height * ease(_sink, 2.0)
 	wobble -= deg_to_rad(SINK_WOBBLE) * (1.0 - _sink / 2.0) * sin(_sink * 3.0 * PI)
 	# Popping up: tipped back away from the camera, about the feet, by what is left of the pop-up.
 	_card.global_rotation = Vector3(-PI / 2.0 * (1.0 - _pop), camera.global_rotation.y, wobble)

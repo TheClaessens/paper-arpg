@@ -147,6 +147,26 @@ func test_a_broken_fork_gives_a_problem_for_each_fault() -> void:
 	assert_eq(_fork_problems(fine, 1), [] as Array[String])
 
 
+func test_broken_paths_give_a_problem_for_each_fault() -> void:
+	var line := _fork(2, null)
+	var follows_first := _fork(3, line.branches[0]) # nothing follows line.branches[1] at 3
+	var also_at_3 := _fork(3, null)
+	also_at_3.branches[1] = line.branches[1] # offered twice; and two Forks at 3 after the first
+	var too_low := _fork(2, follows_first.branches[0])
+	var skill: Skill = autofree(Skill.new())
+	skill.forks = [line, follows_first, also_at_3, too_low]
+	var problems := _path_problems(skill)
+	_assert_says(problems, "Fork 4 follows 'a', a Branch of no earlier Fork at a lower Skill level")
+	_assert_says(problems, "Fork 3 offers 'b', which Fork 1 offers too")
+	_assert_says(problems, "Skill level 3 offers 2 Forks after 'a'")
+	var fine: Skill = autofree(Skill.new())
+	var first := _fork(2, null)
+	fine.forks = [first, _fork(3, first.branches[0]), _fork(3, first.branches[1]), _fork(4, null)]
+	assert_eq(_path_problems(fine), [] as Array[String])
+	skill.forks = [first, _fork(3, first.branches[0])]
+	_assert_says(_path_problems(skill), "Skill level 3 offers 0 Forks after 'b'")
+
+
 func test_an_implied_tag_that_implies_more_gives_a_problem() -> void:
 	var table: Dictionary[StringName, Array] = {
 		SkillTag.FIRE: [SkillTag.ELEMENTAL],
@@ -174,7 +194,58 @@ func _skill_problems(skill: Skill) -> Array[String]:
 		problems.append("Cooldown is %s, it needs one above 0" % skill.cooldown)
 	for index in skill.forks.size():
 		problems.append_array(_fork_problems(skill.forks[index], index + 1))
+	if null not in skill.forks: # an empty Fork has its own problem, and no paths to walk
+		problems.append_array(_path_problems(skill))
 	return problems
+
+
+## Each problem with the paths through `skill`'s Forks (.scratch/skill-trees/spec.md, rule 4): a Fork
+## follows a Branch of an earlier Fork that opens at a lower Skill level, no Branch is offered
+## twice, and along every path each Skill level from the first Fork's to the highest offers exactly
+## one Fork.
+func _path_problems(skill: Skill) -> Array[String]:
+	var problems: Array[String] = []
+	var offered: Dictionary[Branch, int] = {} # each Branch, by the Fork that offers it first
+	var lowest := skill.highest_skill_level()
+	for index in skill.forks.size():
+		var fork := skill.forks[index]
+		lowest = mini(lowest, fork.skill_level)
+		var after := fork.after
+		if after and (after not in offered or skill.forks[offered[after]].skill_level >= fork.skill_level):
+			problems.append("Fork %d follows '%s', a Branch of no earlier Fork at a lower Skill level" % [index + 1, after.title])
+		for branch in fork.branches:
+			if branch in offered:
+				problems.append("Fork %d offers '%s', which Fork %d offers too" % [index + 1, branch.title, offered[branch] + 1])
+			elif branch:
+				offered[branch] = index
+	if not skill.forks.is_empty():
+		_walk(skill, [], lowest, problems)
+	return problems
+
+
+## Walks every path through `skill`'s Forks from Skill level `level`, having chosen `chosen`: adds to
+## `problems`, once each, every Skill level that offers no Fork or more than one on some path.
+func _walk(skill: Skill, chosen: Array[Branch], level: int, problems: Array[String]) -> void:
+	if level > skill.highest_skill_level():
+		return
+	var at: Array[Fork] = []
+	for fork in skill.forks:
+		if fork.skill_level == level and (fork.after == null or fork.after in chosen):
+			at.append(fork)
+	if at.size() != 1:
+		var path: Array[String] = []
+		for branch in chosen:
+			path.append("'%s'" % branch.title)
+		var said := "Skill level %d offers %d Forks after %s" % [level, at.size(), ", ".join(path) if path else "nothing"]
+		if said not in problems:
+			problems.append(said)
+	if at.is_empty():
+		_walk(skill, chosen, level + 1, problems)
+	for branch in at[0].branches if at else []: # past two Forks, the first one's paths go on
+		var further: Array[Branch] = []
+		further.assign(chosen) # a copy
+		further.append(branch)
+		_walk(skill, further, level + 1, problems)
 
 
 ## Each problem with `fork`, the Skill's Fork number `number` (spec rule 14): it opens at a Skill
@@ -287,6 +358,19 @@ func _tag_problem(tag: StringName) -> String:
 	if _is_implied(tag):
 		return "is implied by another tag"
 	return ""
+
+
+## A Fork for a paths test, opening at `skill_level` and following `after` (null: on the line), with
+## two new Branches titled "a" and "b".
+func _fork(skill_level: int, after: Branch) -> Fork:
+	var fork := Fork.new()
+	fork.skill_level = skill_level
+	fork.after = after
+	for title: String in ["a", "b"]:
+		var branch := _fine_branch()
+		branch.title = title
+		fork.branches.append(branch)
+	return fork
 
 
 ## A Branch made of a Synergy alone, which is well made.

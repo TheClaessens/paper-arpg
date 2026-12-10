@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://duvr5mdjisxq8"]
+
+[ext_resource type="Script" uid="uid://us35pjv6rt7h" path="res://skills/war_cry/cry_ring.gd" id="1_ring"]
+[ext_resource type="Shader" uid="uid://cbsfbjgwyvi3m" path="res://skills/attack/swing.gdshader" id="2_swing"]
+
+[sub_resource type="ShaderMaterial" id="spread_material"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_swing")
+shader_parameter/half_sweep = 3.1416
+shader_parameter/inner = 0.8
+
+[sub_resource type="ShaderMaterial" id="held_material"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_swing")
+shader_parameter/half_sweep = 3.1416
+shader_parameter/inner = 0.75
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+size = Vector2(2, 2)
+
+[node name="CryRing" type="Node3D"]
+script = ExtResource("1_ring")
+
+[node name="Spread" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("spread_material")
+mesh = SubResource("ring_mesh")
+
+[node name="Held" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("held_material")
+mesh = SubResource("ring_mesh")

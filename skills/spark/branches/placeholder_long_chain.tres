@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://c68n6ohli8qrw"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+
+[sub_resource type="Resource" id="three_more_chains"]
+script = ExtResource("2_number_change")
+number = &"Chain"
+amount = 3.0
+
+[sub_resource type="Resource" id="slower"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 2
+amount = 100.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: long chain"
+number_changes = Array[ExtResource("2_number_change")]([SubResource("three_more_chains"), SubResource("slower")])

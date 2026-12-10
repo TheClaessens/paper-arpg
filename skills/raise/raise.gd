@@ -8,7 +8,6 @@ extends Skill
 ## Triggers fire where the Ally rises (see Trigger).
 
 const AllyScene := preload("res://characters/ally/ally.tscn")
-## Whether the Ally's Hit freezes the world: it doesn't, as a projectile's doesn't.
 
 ## The name of the seconds between two of its Ally's strikes (see GLOSSARY.md, Ally cooldown).
 const ALLY_COOLDOWN := &"Ally cooldown"
@@ -26,16 +25,20 @@ func numbers() -> Dictionary[StringName, float]:
 
 
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
-	var from := character.global_position
-	var flat := Vector3(aim.x, 0.0, aim.z).limit_length(snapshot.number(RANGE)) # a mouse aims past it
-	var spot := LandingSpot.find(from, from + flat, get_world_3d())
+	var spot := character.global_position + spot_for(aim, snapshot.number(RANGE))
 	if is_instance_valid(_ally):
 		_ally.sink()
 	var hit := _hit(snapshot, false)
 	_ally = AllyScene.instantiate()
 	_ally.hit = hit
 	_ally.cooldown = snapshot.number(ALLY_COOLDOWN)
-	_ally.ring_colour = ThemeDB.get_project_theme().get_color(&"raise", &"SkillColour")
+	_ally.ring_colour = colour()
 	_add_to_world(_ally)
 	_ally.global_position = spot
-	Trigger.fire(Trigger.When.LANDING, hit, character, spot, flat.normalized())
+	Trigger.fire(Trigger.When.LANDING, hit, character, spot, Vector3(aim.x, 0.0, aim.z).normalized())
+
+
+## Where an Ally raised at `aim` rises, as an offset on the ground from its Character: the Landing
+## spot of the aimed spot, brought within `reach`, as for Leap.
+func spot_for(aim: Vector3, reach: float) -> Vector3:
+	return LandingSpot.offset(character.global_position, super.spot_for(aim, reach), get_world_3d())

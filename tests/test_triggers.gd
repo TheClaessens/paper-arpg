@@ -7,7 +7,7 @@ extends GutTest
 
 const PlayerScene := preload("res://characters/player/player.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
-const ProjectileScene := preload("res://skills/fireball/projectile.tscn")
+const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 
 
 func after_each() -> void:
@@ -40,7 +40,7 @@ func _carrying(triggers: Array[Trigger]) -> Modifier:
 func _hit(dealer: Character, applied: Array[Modifier], damage := 0.0) -> Hit:
 	var numbers: Dictionary[StringName, float] = {
 		Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
-		Fireball.PROJECTILE_SPEED: 12.0, Fireball.CHAIN: 0.0,
+		Projectile.PROJECTILE_SPEED: 12.0, Projectile.CHAIN: 0.0,
 	}
 	return Hit.new(Snapshot.new([], numbers, [], applied), dealer, false, Faction.hostile_mask(Faction.Id.PLAYER))
 
@@ -128,7 +128,7 @@ func test_a_bursts_kill_gives_but_doesnt_burst() -> void:
 func test_after_a_ball_ends_the_attack_swings_all_round() -> void:
 	var player: Player = add_child_autofree(PlayerScene.instantiate())
 	player.set_physics_process(false) # no camera here to read input against
-	var fireball: Fireball = player.get_node("Skills/Fireball")
+	var fireball: Throw = player.get_node("Skills/Fireball")
 	var attack: Attack = player.get_node("Skills/Attack")
 	fireball.skill_level = 2
 	assert_eq(fireball.choose(0, fireball.forks[0].branches[2]), [] as Array[Modifier])

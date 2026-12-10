@@ -63,9 +63,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -549.0
-offset_top = 82.0
+offset_top = 76.0
 offset_right = 549.0
-offset_bottom = 276.0
+offset_bottom = 270.0
 grow_horizontal = 2
 mouse_filter = 2
 
@@ -121,9 +121,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -549.0
-offset_top = 296.0
+offset_top = 276.0
 offset_right = 549.0
-offset_bottom = 552.0
+offset_bottom = 566.0
 grow_horizontal = 2
 mouse_filter = 2
 
@@ -140,7 +140,7 @@ grow_vertical = 2
 [node name="Head" type="HBoxContainer" parent="Content/Drawer"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 8.0
+offset_top = 0.0
 mouse_filter = 2
 theme_type_variation = &"DrawerHead"
 
@@ -156,31 +156,30 @@ size_flags_vertical = 8
 theme_type_variation = &"CaptionLabel"
 text = "Pick a Skill for this slot"
 
-[node name="Tiles" type="HBoxContainer" parent="Content/Drawer"]
+[node name="Tiles" type="GridContainer" parent="Content/Drawer"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 24.0
-offset_top = 66.0
+offset_left = 27.0
+offset_top = 50.0
 mouse_filter = 2
-theme_type_variation = &"DrawerRow"
+theme_type_variation = &"DrawerGrid"
+columns = 5
 
-[node name="Page" type="Button" parent="Content/Drawer"]
+[node name="Page" type="Button" parent="Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -230.0
-offset_top = 76.0
-offset_right = -24.0
-offset_bottom = 200.0
+offset_left = -236.0
+offset_bottom = 72.0
 grow_horizontal = 0
 focus_mode = 0
 theme_type_variation = &"MenuTile"
 shortcut = SubResource("page")
 
-[node name="Sticker" parent="Content/Drawer/Page" instance=ExtResource("5_sticker")]
+[node name="Sticker" parent="Content/Page" instance=ExtResource("5_sticker")]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
@@ -190,11 +189,10 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-base = 10
+base = 4
 wobble = 4.0
-tilt = 1.0
 
-[node name="Words" type="VBoxContainer" parent="Content/Drawer/Page"]
+[node name="Words" type="VBoxContainer" parent="Content/Page"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -205,19 +203,19 @@ mouse_filter = 2
 theme_type_variation = &"HudHintColumn"
 alignment = 1
 
-[node name="Row" type="HBoxContainer" parent="Content/Drawer/Page/Words"]
+[node name="Row" type="HBoxContainer" parent="Content/Page/Words"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudHintRow"
 alignment = 1
 
-[node name="PageTitle" type="Label" parent="Content/Drawer/Page/Words/Row"]
+[node name="PageTitle" type="Label" parent="Content/Page/Words/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PageButtonTitle"
 text = "Attack page"
 
-[node name="Arrow" type="TextureRect" parent="Content/Drawer/Page/Words/Row"]
+[node name="Arrow" type="TextureRect" parent="Content/Page/Words/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
@@ -227,24 +225,24 @@ texture = ExtResource("8_arrow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PageLevel" type="Label" parent="Content/Drawer/Page/Words"]
+[node name="PageLevel" type="Label" parent="Content/Page/Words"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PageButtonLevel"
 text = "Skill level 1"
 horizontal_alignment = 1
 
-[node name="Hints" parent="Content" instance=ExtResource("6_hints")]
+[node name="Hints" parent="Content/Drawer" instance=ExtResource("6_hints")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = 0.0
+offset_right = -24.0
 grow_horizontal = 0
-grow_vertical = 0
 hints = Dictionary[String, String]({
 "A": "Pick",
 "B": "Back",

@@ -7,7 +7,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
-all_cases=(swing ball pierce fan chain burst detour raise)
+all_cases=(swing ball pierce fan chain burst spark shards war_cry nova leap detour raise)
 
 # Sets `commands` to the console commands of the case and `seconds` to how long it plays, or
 # returns 1 for a name that is none.
@@ -20,6 +20,11 @@ set_commands() {
 	fan) commands=("level res://scenes/sandbox.tscn" "tp 17 5.5" "bar 2 Fireball" "modifier projectile-count on" "activate 2 1 0") ;;
 	chain) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "modifier chain on" "activate 2 1 0") ;;
 	burst) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Fireball" "modifier burst-at-end on" "activate 2 1 0") ;;
+	spark) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Spark" "activate 2 1 0") ;;
+	shards) commands=("level res://scenes/sandbox.tscn" "tp 16.8 5.6" "bar 2 Shards" "activate 2 1 -0.3") ;;
+	war_cry) commands=("level res://scenes/sandbox.tscn" "tp 16.8 5.6" "bar 2 WarCry" "activate 2" "activate 1 1 -0.3") ;;
+	nova) commands=("level res://scenes/sandbox.tscn" "tp 17.4 6.6" "bar 2 Nova" "activate 2") ;;
+	leap) commands=("level res://scenes/sandbox.tscn" "tp 14 6" "bar 2 Leap" "activate 2 4 0.6") ;;
 	# The detour zombie chases the player around its room's walls: close in a straight line, far by path.
 	detour) commands=("level res://scenes/sandbox.tscn" "tp -3.6 -2") seconds=12 ;;
 	# Raise puts an Ally into the Pack's edge: it kills zombies one after the other.

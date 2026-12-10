@@ -5,21 +5,37 @@
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_skull.png" id="3_icon"]
 [ext_resource type="Script" path="res://skills/fork.gd" id="4_fork"]
 [ext_resource type="Script" path="res://skills/branch.gd" id="5_branch"]
-[ext_resource type="Resource" uid="uid://bmmvkvaa8mviy" path="res://skills/raise/branches/slam_down.tres" id="6_slam_down"]
-[ext_resource type="Resource" uid="uid://b7yrnx8gpg5e3" path="res://skills/raise/branches/bursting_kills.tres" id="7_bursting_kills"]
+[ext_resource type="Resource" uid="uid://bmmvkvaa8mviy" path="res://skills/raise/branches/placeholder_slam_down.tres" id="6_slam_down"]
+[ext_resource type="Resource" uid="uid://b7yrnx8gpg5e3" path="res://skills/raise/branches/placeholder_bursting_kills.tres" id="7_bursting_kills"]
 [ext_resource type="Texture2D" path="res://standin_art/teleport_arrival_burst.svg" id="icon_1"]
 [ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="icon_2"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_crater.tres" id="m_crater"]
+[ext_resource type="Texture2D" path="res://standin_art/shards_ring_of_shards.svg" id="i_crater"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_relentless.tres" id="m_relentless"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_cooldown.svg" id="i_relentless"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_big_bursts.tres" id="m_big_bursts"]
+[ext_resource type="Texture2D" path="res://standin_art/teleport_departure_burst.svg" id="i_big_bursts"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_frenzy.tres" id="m_frenzy"]
+[ext_resource type="Texture2D" path="res://standin_art/fan_for_a_while.svg" id="i_frenzy"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_shock_rise.tres" id="m_shock_rise"]
+[ext_resource type="Texture2D" path="res://standin_art/chain.svg" id="i_shock_rise"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_killing_ground.tres" id="m_killing_ground"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_killing_ground"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_soul_link.tres" id="m_soul_link"]
+[ext_resource type="Texture2D" path="res://standin_art/nova_finisher.svg" id="i_soul_link"]
+[ext_resource type="Resource" path="res://skills/raise/branches/placeholder_bone_guard.tres" id="m_bone_guard"]
+[ext_resource type="Texture2D" path="res://standin_art/nova_shove.svg" id="i_bone_guard"]
 
 [sub_resource type="Resource" id="slam_down"]
 script = ExtResource("5_branch")
 icon = ExtResource("icon_1")
-title = "Slam down: the Ally bursts where it rises, and Raise has 50% reduced Cooldown"
+title = "Placeholder: slam down"
 modifier = ExtResource("6_slam_down")
 
 [sub_resource type="Resource" id="bursting_kills"]
 script = ExtResource("5_branch")
 icon = ExtResource("icon_2")
-title = "Bursting kills: an Enemy the Ally kills bursts"
+title = "Placeholder: bursting kills"
 modifier = ExtResource("7_bursting_kills")
 
 [sub_resource type="Resource" id="fork_1"]
@@ -27,13 +43,85 @@ script = ExtResource("4_fork")
 skill_level = 2
 branches = Array[ExtResource("5_branch")]([SubResource("slam_down"), SubResource("bursting_kills")])
 
+[sub_resource type="Resource" id="crater"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_crater")
+title = "Placeholder: crater"
+modifier = ExtResource("m_crater")
+
+[sub_resource type="Resource" id="relentless"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_relentless")
+title = "Placeholder: relentless"
+modifier = ExtResource("m_relentless")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("slam_down")
+branches = Array[ExtResource("5_branch")]([SubResource("crater"), SubResource("relentless")])
+
+[sub_resource type="Resource" id="big_bursts"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_big_bursts")
+title = "Placeholder: big bursts"
+modifier = ExtResource("m_big_bursts")
+
+[sub_resource type="Resource" id="frenzy"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_frenzy")
+title = "Placeholder: frenzy"
+modifier = ExtResource("m_frenzy")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("4_fork")
+skill_level = 3
+after = SubResource("bursting_kills")
+branches = Array[ExtResource("5_branch")]([SubResource("big_bursts"), SubResource("frenzy")])
+
+[sub_resource type="Resource" id="shock_rise"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_shock_rise")
+title = "Placeholder: shock rise"
+modifier = ExtResource("m_shock_rise")
+
+[sub_resource type="Resource" id="killing_ground"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_killing_ground")
+title = "Placeholder: killing ground"
+modifier = ExtResource("m_killing_ground")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("4_fork")
+skill_level = 4
+after = SubResource("slam_down")
+branches = Array[ExtResource("5_branch")]([SubResource("shock_rise"), SubResource("killing_ground")])
+
+[sub_resource type="Resource" id="soul_link"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_soul_link")
+title = "Placeholder: soul link"
+modifier = ExtResource("m_soul_link")
+
+[sub_resource type="Resource" id="bone_guard"]
+script = ExtResource("5_branch")
+icon = ExtResource("i_bone_guard")
+title = "Placeholder: bone guard"
+modifier = ExtResource("m_bone_guard")
+
+[sub_resource type="Resource" id="fork_5"]
+script = ExtResource("4_fork")
+skill_level = 4
+after = SubResource("bursting_kills")
+branches = Array[ExtResource("5_branch")]([SubResource("soul_link"), SubResource("bone_guard")])
+
 [node name="Raise" type="Node3D"]
 script = ExtResource("1_raise")
 ally_cooldown = 0.8
 aim_mode = ExtResource("2_spot")
 cooldown = 8.0
 sockets = 2
-forks = Array[ExtResource("4_fork")]([SubResource("fork_1")])
+forks = Array[ExtResource("4_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4"), SubResource("fork_5")])
 tags = Array[StringName]([&"Spell", &"Damaging"])
 title = "Raise"
 icon = ExtResource("3_icon")
