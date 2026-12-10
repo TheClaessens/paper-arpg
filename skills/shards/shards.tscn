@@ -1,0 +1,134 @@
+[gd_scene format=3 uid="uid://dax10rtl3jlvq"]
+
+[ext_resource type="Script" path="res://skills/projectile/throw.gd" id="1_throw"]
+[ext_resource type="PackedScene" uid="uid://c0wj8v7t3nr0o" path="res://skills/shards/ball.tscn" id="2_ball"]
+[ext_resource type="Resource" uid="uid://h0dl72cs6ogq" path="res://skills/aim_modes/line.tres" id="3_line"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Default/icon_arrow.png" id="4_icon"]
+[ext_resource type="Script" path="res://skills/fork.gd" id="5_fork"]
+[ext_resource type="Script" path="res://skills/branch.gd" id="6_branch"]
+[ext_resource type="Resource" uid="uid://dybu3l5vitwbs" path="res://skills/shards/branches/placeholder_ring_of_shards.tres" id="7_ring"]
+[ext_resource type="Resource" uid="uid://iq3pl24vx3vg" path="res://skills/shards/branches/placeholder_one_spear.tres" id="8_spear"]
+[ext_resource type="Texture2D" path="res://standin_art/shards_ring_of_shards.svg" id="icon_1"]
+[ext_resource type="Texture2D" path="res://standin_art/shards_one_spear.svg" id="icon_2"]
+
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_bone_wall.tres" id="m_bone_wall"]
+[ext_resource type="Texture2D" path="res://standin_art/nova_shove.svg" id="i_bone_wall"]
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_grinder.tres" id="m_grinder"]
+[ext_resource type="Texture2D" path="res://standin_art/war_cry_restless.svg" id="i_grinder"]
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_twin_spears.tres" id="m_twin_spears"]
+[ext_resource type="Texture2D" path="res://standin_art/projectile_count.svg" id="i_twin_spears"]
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_spear_burst.tres" id="m_spear_burst"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_spear_burst"]
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_chaining_ring.tres" id="m_chaining_ring"]
+[ext_resource type="Texture2D" path="res://standin_art/chain.svg" id="i_chaining_ring"]
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_bone_burst.tres" id="m_bone_burst"]
+[ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="i_bone_burst"]
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_javelin.tres" id="m_javelin"]
+[ext_resource type="Texture2D" path="res://standin_art/spell_range.svg" id="i_javelin"]
+[ext_resource type="Resource" path="res://skills/shards/branches/placeholder_impaler.tres" id="m_impaler"]
+[ext_resource type="Texture2D" path="res://standin_art/leap_kick_off.svg" id="i_impaler"]
+[sub_resource type="Resource" id="ring_of_shards"]
+script = ExtResource("6_branch")
+icon = ExtResource("icon_1")
+title = "Placeholder: ring of shards"
+modifier = ExtResource("7_ring")
+
+[sub_resource type="Resource" id="one_spear"]
+script = ExtResource("6_branch")
+icon = ExtResource("icon_2")
+title = "Placeholder: one spear"
+modifier = ExtResource("8_spear")
+
+[sub_resource type="Resource" id="fork_1"]
+script = ExtResource("5_fork")
+skill_level = 2
+branches = Array[ExtResource("6_branch")]([SubResource("ring_of_shards"), SubResource("one_spear")])
+
+[sub_resource type="Resource" id="bone_wall"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_bone_wall")
+title = "Placeholder: bone wall"
+modifier = ExtResource("m_bone_wall")
+
+[sub_resource type="Resource" id="grinder"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_grinder")
+title = "Placeholder: grinder"
+modifier = ExtResource("m_grinder")
+
+[sub_resource type="Resource" id="fork_2"]
+script = ExtResource("5_fork")
+skill_level = 3
+after = SubResource("ring_of_shards")
+branches = Array[ExtResource("6_branch")]([SubResource("bone_wall"), SubResource("grinder")])
+
+[sub_resource type="Resource" id="twin_spears"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_twin_spears")
+title = "Placeholder: twin spears"
+modifier = ExtResource("m_twin_spears")
+
+[sub_resource type="Resource" id="spear_burst"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_spear_burst")
+title = "Placeholder: spear burst"
+modifier = ExtResource("m_spear_burst")
+
+[sub_resource type="Resource" id="fork_3"]
+script = ExtResource("5_fork")
+skill_level = 3
+after = SubResource("one_spear")
+branches = Array[ExtResource("6_branch")]([SubResource("twin_spears"), SubResource("spear_burst")])
+
+[sub_resource type="Resource" id="chaining_ring"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_chaining_ring")
+title = "Placeholder: chaining ring"
+modifier = ExtResource("m_chaining_ring")
+
+[sub_resource type="Resource" id="bone_burst"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_bone_burst")
+title = "Placeholder: bone burst"
+modifier = ExtResource("m_bone_burst")
+
+[sub_resource type="Resource" id="fork_4"]
+script = ExtResource("5_fork")
+skill_level = 4
+after = SubResource("ring_of_shards")
+branches = Array[ExtResource("6_branch")]([SubResource("chaining_ring"), SubResource("bone_burst")])
+
+[sub_resource type="Resource" id="javelin"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_javelin")
+title = "Placeholder: javelin"
+modifier = ExtResource("m_javelin")
+
+[sub_resource type="Resource" id="impaler"]
+script = ExtResource("6_branch")
+icon = ExtResource("i_impaler")
+title = "Placeholder: impaler"
+modifier = ExtResource("m_impaler")
+
+[sub_resource type="Resource" id="fork_5"]
+script = ExtResource("5_fork")
+skill_level = 4
+after = SubResource("one_spear")
+branches = Array[ExtResource("6_branch")]([SubResource("javelin"), SubResource("impaler")])
+
+[node name="Shards" type="Node3D"]
+script = ExtResource("1_throw")
+ball = ExtResource("2_ball")
+projectile_speed = 14.0
+projectile_count = 5.0
+aim_mode = ExtResource("3_line")
+cooldown = 1.5
+sockets = 2
+forks = Array[ExtResource("5_fork")]([SubResource("fork_1"), SubResource("fork_2"), SubResource("fork_3"), SubResource("fork_4"), SubResource("fork_5")])
+tags = Array[StringName]([&"Spell", &"Projectile", &"Damaging"])
+title = "Shards"
+icon = ExtResource("4_icon")
+range = 4.0
+damage = 10.0
+knockback = 0.2
+stagger = 0.05

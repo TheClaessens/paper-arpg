@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bnmj60dinp7oe"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="all_round"]
+script = ExtResource("2_number_change")
+number = &"Sweep"
+amount = 240.0
+
+[sub_resource type="Resource" id="all_round_for_a_while"]
+script = ExtResource("1_modifier")
+title = "Placeholder: Melee Skills swing all round"
+filter = Array[StringName]([&"Melee"])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("all_round")])
+lasts = 6.0
+
+[sub_resource type="Resource" id="all_round_on_activation"]
+script = ExtResource("3_trigger")
+give = SubResource("all_round_for_a_while")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: after War cry, Melee Skills swing all round for 6 s"
+triggers = Array[ExtResource("3_trigger")]([SubResource("all_round_on_activation")])

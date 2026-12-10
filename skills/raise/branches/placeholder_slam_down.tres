@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bmmvkvaa8mviy"]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="burst_on_landing"]
+script = ExtResource("3_trigger")
+when = 4
+burst = true
+
+[sub_resource type="Resource" id="halve_cooldown"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 1
+amount = -50.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: the Ally bursts where it rises, and Raise has 50% reduced Cooldown"
+triggers = Array[ExtResource("3_trigger")]([SubResource("burst_on_landing")])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("halve_cooldown")])

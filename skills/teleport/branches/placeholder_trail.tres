@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Modifier" format=3]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_number_change")
+number = &"Damage"
+amount = 15.0
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("2_number_change")
+number = &"Cooldown"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="trigger_3"]
+script = ExtResource("3_trigger")
+when = 3
+burst = true
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: Movement Skills burst where they leave, +15 Damage, 100% more Cooldown"
+filter = Array[StringName]([&"Movement"])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1"), SubResource("change_2")])
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])
