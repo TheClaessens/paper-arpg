@@ -4,7 +4,7 @@ extends GutTest
 ## what it picks out. A drag aims a direction its full Range and a spot as far as it goes. The four
 ## files in skills/aim_modes/ say what the spec's table says (.scratch/aim-modes/spec.md, rule 3).
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 
 
@@ -25,9 +25,7 @@ var skill: TestSkill
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	skill = TestSkill.new()
 	skill.cooldown = 1.0
 	skill.range = 2.0

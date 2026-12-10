@@ -5,8 +5,7 @@ extends GutTest
 ## with no Damage, and a Hit without Damage doesn't flash. Finisher: a Nova kill halves Spells'
 ## Cooldown for 3 s, so the next Fireball comes back in half the time.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const BurstOnKill := preload("res://skills/modifiers/placeholder_burst_on_kill.tres")
 
 var player: Player
@@ -24,9 +23,7 @@ func before_all() -> void:
 func before_each() -> void:
 	hits.clear()
 	rings.clear()
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	nova = player.get_node("Skills/Nova")
 
 
@@ -38,19 +35,10 @@ func after_each() -> void:
 
 ## A zombie at `x`, `z`. A Hit landing on it is counted in `hits`.
 func _zombie_at(x: float, z := 0.0) -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, z)
+	var zombie := Fixture.zombie_at(self, Vector3(x, 0.0, z))
 	var hurtbox := zombie.hurtbox
 	hurtbox.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void: hits[hurtbox] = hits.get(hurtbox, 0) + 1)
 	return zombie
-
-
-## Opens Nova's Fork with a point granted for it and chooses its Branch `index`.
-func _choose(index: int) -> void:
-	player.build.points += 1
-	assert_eq(player.build.raise_skill_level(nova).refusal, "")
-	player.build.choose_branch(nova, 0, nova.forks[0].branches[index])
 
 
 func _nova(modifiers: Array[Modifier] = []) -> void:
@@ -126,7 +114,7 @@ func test_it_throws_enemies_back_and_staggers_them_long_enough_to_throw() -> voi
 
 
 func test_shove_pushes_further_with_no_damage_and_no_flash() -> void:
-	_choose(0)
+	Fixture.choose(self, player, nova, 0)
 	var zombie := _zombie_at(1.5)
 	await wait_physics_frames(2)
 	_nova()
@@ -139,7 +127,7 @@ func test_shove_pushes_further_with_no_damage_and_no_flash() -> void:
 
 
 func test_finisher_a_nova_kill_brings_the_next_fireball_back_in_half_the_time() -> void:
-	_choose(1)
+	Fixture.choose(self, player, nova, 1)
 	var weak := _zombie_at(2.0)
 	weak.health.current = 1.0
 	await wait_physics_frames(2)
@@ -148,8 +136,7 @@ func test_finisher_a_nova_kill_brings_the_next_fireball_back_in_half_the_time() 
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	assert_true(fireball.try_activate(Vector3.RIGHT, player.activation_modifiers()))
 	assert_almost_eq(fireball.cooldown_left, fireball.cooldown / 2.0, 0.001)
-	for ball in find_children("*", "Projectile", false, false):
-		ball.free()
+	Fixture.free_thrown(self)
 
 
 func test_finishers_gift_is_less_so_it_never_adds_up_with_a_reduced_cooldown() -> void:
@@ -161,7 +148,7 @@ func test_finishers_gift_is_less_so_it_never_adds_up_with_a_reduced_cooldown() -
 
 
 func test_finisher_gives_nothing_without_a_kill() -> void:
-	_choose(1)
+	Fixture.choose(self, player, nova, 1)
 	_zombie_at(2.0)
 	await wait_physics_frames(2)
 	_nova()

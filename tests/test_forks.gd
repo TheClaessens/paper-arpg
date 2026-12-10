@@ -4,7 +4,7 @@ extends GutTest
 ## Skill; its Synergy applies to every Skill of the Character while its Skill is slotted. A Branch
 ## change, or a lowered Skill level, puts Supports that stop fitting back in the collection.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const PIERCE := preload("res://skills/modifiers/pierce.tres")
 const SPELL_RANGE := preload("res://skills/modifiers/placeholder_spell_range.tres")
 
@@ -19,9 +19,7 @@ var the_ball_pierces: Branch
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	attack = player.get_node("Skills/Attack")
 	fireball = player.get_node("Skills/Fireball")
 	teleport = player.get_node("Skills/Teleport")

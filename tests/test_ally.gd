@@ -3,15 +3,14 @@ extends GutTest
 ## its strikes once per cooldown with the player's Character as dealer, following the player,
 ## sinking away, and Enemies not noticing it.
 
+const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
-const ZOMBIE := preload("res://characters/enemy/zombie.tscn")
 
 var player: Player
 
 
 func before_each() -> void:
-	player = add_child_autofree(preload("res://characters/player/player.tscn").instantiate())
-	player.set_physics_process(false) # no camera here to read input against, as in test_player.gd
+	player = Fixture.player(self)
 
 
 func _ally(at: Vector3, acting := true) -> Ally:
@@ -25,18 +24,11 @@ func _ally(at: Vector3, acting := true) -> Ally:
 	return ally
 
 
-func _zombie(at: Vector3) -> Enemy:
-	var zombie: Enemy = add_child_autofree(ZOMBIE.instantiate())
-	zombie.global_position = at
-	zombie.set_physics_process(false) # stands where it is put
-	return zombie
-
-
 func test_picks_the_nearest_enemy_in_its_sight_radius() -> void:
 	player.global_position = Vector3(0.0, 0.0, 50.0) # out of every zombie's Aggro
 	var ally := _ally(Vector3.ZERO, false)
-	var near := _zombie(Vector3(3.0, 0.0, 0.0))
-	_zombie(Vector3(-5.0, 0.0, 0.0))
+	var near := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
+	Fixture.zombie_at(self, Vector3(-5.0, 0.0, 0.0), true)
 	await wait_physics_frames(2)
 	assert_eq(ally.pick_target(null), near.hurtbox)
 
@@ -44,7 +36,7 @@ func test_picks_the_nearest_enemy_in_its_sight_radius() -> void:
 func test_picks_no_enemy_past_its_sight_radius() -> void:
 	player.global_position = Vector3(0.0, 0.0, 50.0)
 	var ally := _ally(Vector3.ZERO, false)
-	_zombie(Vector3(ally.sight_radius + 0.5, 0.0, 0.0))
+	Fixture.zombie_at(self, Vector3(ally.sight_radius + 0.5, 0.0, 0.0), true)
 	await wait_physics_frames(2)
 	assert_null(ally.pick_target(null))
 
@@ -52,7 +44,7 @@ func test_picks_no_enemy_past_its_sight_radius() -> void:
 func test_picks_no_enemy_behind_a_wall() -> void:
 	player.global_position = Vector3(0.0, 0.0, 50.0)
 	var ally := _ally(Vector3.ZERO, false)
-	_zombie(Vector3(3.0, 0.0, 0.0))
+	Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
 	var wall := StaticBody3D.new() # on the `world` layer, as walls are
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
@@ -66,8 +58,8 @@ func test_picks_no_enemy_behind_a_wall() -> void:
 func test_keeps_its_enemy_when_another_comes_nearer_until_it_dies() -> void:
 	player.global_position = Vector3(0.0, 0.0, 50.0)
 	var ally := _ally(Vector3.ZERO, false)
-	var first := _zombie(Vector3(3.0, 0.0, 0.0))
-	var nearer := _zombie(Vector3(-1.5, 0.0, 0.0))
+	var first := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
+	var nearer := Fixture.zombie_at(self, Vector3(-1.5, 0.0, 0.0), true)
 	await wait_physics_frames(2)
 	assert_eq(ally.pick_target(first.hurtbox), first.hurtbox, "it keeps the one it chases")
 	first.health.damage(first.health.max_health)
@@ -76,7 +68,7 @@ func test_keeps_its_enemy_when_another_comes_nearer_until_it_dies() -> void:
 
 func test_strikes_once_per_cooldown() -> void:
 	player.global_position = Vector3(0.0, 0.0, 50.0)
-	var zombie := _zombie(Vector3(0.8, 0.0, 0.0))
+	var zombie := Fixture.zombie_at(self, Vector3(0.8, 0.0, 0.0), true)
 	var ally := _ally(Vector3.ZERO)
 	var full := zombie.health.current
 	await wait_seconds(Standee.SINK_TIME + 0.1)
@@ -89,7 +81,7 @@ func test_strikes_once_per_cooldown() -> void:
 
 func test_its_kill_is_the_players() -> void:
 	player.global_position = Vector3(0.0, 0.0, 50.0)
-	var zombie := _zombie(Vector3(0.8, 0.0, 0.0))
+	var zombie := Fixture.zombie_at(self, Vector3(0.8, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.max_health - 1.0)
 	watch_signals(player)
 	_ally(Vector3.ZERO)
@@ -110,7 +102,7 @@ func test_with_no_enemy_it_walks_to_the_player_and_stands_short_of_them() -> voi
 
 func test_enemies_dont_notice_it() -> void:
 	player.global_position = Vector3(0.0, 0.0, 50.0)
-	var zombie := _zombie(Vector3(1.0, 0.0, 0.0))
+	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0), true)
 	var noticed: Array[Node3D] = []
 	(zombie.get_node(^"Aggro") as Aggro).aggroed.connect(noticed.append)
 	var ally := _ally(Vector3.ZERO, false)

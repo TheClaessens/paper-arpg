@@ -3,17 +3,15 @@ extends GutTest
 ## number and a fill, always shown, with the lost chunk and the blink; the Experience bar's pips
 ## and count; and the Level badge's Character level.
 
+const Fixture := preload("res://tests/fixture.gd")
 const HudScene := preload("res://ui/status_hud.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 
 var hud: StatusHud
 var player: Player
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	hud = HudScene.instantiate()
 	hud.player = player
 	add_child_autofree(hud)

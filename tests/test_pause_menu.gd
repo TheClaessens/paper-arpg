@@ -3,9 +3,9 @@ extends GutTest
 ## Resume, Skill bar and Map tiles. "Skill bar" opens the Skill bar view (test_skill_bar_view.gd).
 ## Back steps out one level at a time.
 
+const Fixture := preload("res://tests/fixture.gd")
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 
 var menu: PauseMenu
 var hud: SkillBarHud
@@ -13,9 +13,7 @@ var player: Player
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	hud = HudScene.instantiate()
 	hud.player = player
 	menu = MenuScene.instantiate()

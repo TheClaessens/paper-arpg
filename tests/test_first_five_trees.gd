@@ -4,23 +4,14 @@ extends GutTest
 ## Branch is checked against the same path without it, so what the other Branches on the path do
 ## doesn't matter; a Synergy is checked on the Skill it reaches.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const When := Trigger.When
 
 var player: Player
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against
-
-
-func _skill(title: String) -> Skill:
-	for skill in player.skills:
-		if skill.title == title:
-			return skill
-	return null
+	player = Fixture.player(self)
 
 
 ## Every path through `skill`'s tree: one Branch for each Fork it offers, as [fork, Branch] pairs in
@@ -86,7 +77,7 @@ func _changes(timed: Array[Modifier], filter: Array[StringName], number: StringN
 ## Walks every path of `skill` and runs each chosen Branch's check, found in `checks` by the
 ## Branch's title without "Placeholder: ". A check gets the Skill with the Branch and without it.
 func _check_tree(title: String, checks: Dictionary[String, Callable], paths_expected: int) -> void:
-	var skill := _skill(title)
+	var skill := Fixture.skill_titled(player, title)
 	var paths := _paths(skill)
 	assert_eq(paths.size(), paths_expected, "%s's paths" % title)
 	var checked: Dictionary[String, bool] = {}
@@ -122,7 +113,7 @@ func test_the_attacks_paths() -> void:
 			var gifts := _timed_given(s, When.KILL).filter(func(timed: Modifier) -> bool: return timed.filter == [&"Spell"])
 			assert_eq(gifts.size(), 1, what)
 			var gift: Modifier = gifts[0]
-			var attack := _skill("Attack") # a Spell on this path, so its own gift reaches it
+			var attack := Fixture.skill_titled(player, "Attack") # a Spell on this path, so its own gift reaches it
 			assert_almost_eq(attack.number(Skill.RANGE, [gift]), attack.number(Skill.RANGE, []) * 2.0, 0.001, what)
 			assert_almost_eq(attack.number(Skill.COOLDOWN, [gift]), attack.number(Skill.COOLDOWN, []), 0.001,
 					"%s: no Cooldown cut, so it can't add up with Blood rush" % what),
@@ -138,14 +129,14 @@ func test_the_attacks_paths() -> void:
 			assert_true(_changes(_timed_given(s, When.KILL), [&"Melee"], Skill.COOLDOWN), what),
 		"hop and strike": func(_s: Snapshot, _w: Snapshot, what: String) -> void:
 			for movement: String in ["Teleport", "Leap"]: # its Synergy reaches the Movement Skills
-				var landing := _timed_given(_skill(movement).snapshot(player.activation_modifiers()), When.LANDING)
+				var landing := _timed_given(Fixture.skill_titled(player, movement).snapshot(player.activation_modifiers()), When.LANDING)
 				assert_true(_changes(landing, [&"Melee"], Attack.SWEEP), "%s: %s" % [what, movement]),
 	}, 8)
 
 
 func test_fireballs_paths() -> void:
-	var attack := _skill("Attack")
-	player.skill_bar.set_skill(1, _skill("Fireball")) # its Synergies reach other Skills only while it is slotted
+	var attack := Fixture.skill_titled(player, "Attack")
+	player.skill_bar.set_skill(1, Fixture.skill_titled(player, "Fireball")) # its Synergies reach other Skills only while it is slotted
 	_check_tree("Fireball", {
 		"wide swings": func(_s: Snapshot, _w: Snapshot, what: String) -> void: # a Synergy: on the Attack
 			assert_eq(attack.snapshot(player.activation_modifiers()).number(Attack.SWEEP), 240.0, what),
@@ -216,7 +207,7 @@ func test_teleports_paths() -> void:
 		"trail": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_more(s, w, Skill.DAMAGE, 15.0, what)
 			_ratio(s, w, Skill.COOLDOWN, 2.0, what)
-			assert_true(_bursts(_skill("Leap").snapshot(player.activation_modifiers()), When.DEPARTURE), what + ": Leap"),
+			assert_true(_bursts(Fixture.skill_titled(player, "Leap").snapshot(player.activation_modifiers()), When.DEPARTURE), what + ": Leap"),
 	}, 12)
 
 
@@ -272,6 +263,6 @@ func test_shards_paths_never_meet() -> void:
 			_ratio(s, w, Skill.KNOCKBACK, 6.0, what)
 			_more(s, w, Skill.STAGGER, 0.2, what),
 	}, 8)
-	var shards := _skill("Shards")
+	var shards := Fixture.skill_titled(player, "Shards")
 	for fork in shards.forks:
 		assert_true(fork.skill_level < 3 or fork.after != null, "no Fork of Shards past the first is on the line")

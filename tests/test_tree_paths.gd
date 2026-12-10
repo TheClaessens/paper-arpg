@@ -3,16 +3,14 @@ extends GutTest
 ## each, its Branches chosen, does what its Branches' lines say, and the three together leave the
 ## Skill's numbers sound (no Cooldown at its floor, no Burst radius near 0).
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const CRY := preload("res://skills/war_cry/cry.tres")
 
 var player: Player
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against
+	player = Fixture.player(self)
 
 
 ## Raises `skill` to its highest Skill level and chooses, in each Fork `path` names, the Branch it

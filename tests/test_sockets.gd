@@ -3,7 +3,7 @@ extends GutTest
 ## collection. A Support fits by the Skill's own tags, a Skill holds one copy of it, and once
 ## socketed it changes only its own Skill, as one more entry beside the Character's Modifiers.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const PIERCE := preload("res://skills/modifiers/pierce.tres")
 const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
 const SPELL_RANGE := preload("res://skills/modifiers/placeholder_spell_range.tres")
@@ -17,18 +17,14 @@ var teleport: Skill
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	attack = player.get_node("Skills/Attack")
 	fireball = player.get_node("Skills/Fireball")
 	teleport = player.get_node("Skills/Teleport")
 
 
-## The balls a Fireball threw live beside the player, not under it: free them.
 func after_each() -> void:
-	for ball in find_children("*", "Projectile", false, false):
-		ball.free()
+	Fixture.free_thrown(self)
 
 
 ## `skill`'s number called `name` as it stands now, with the player's Modifiers.

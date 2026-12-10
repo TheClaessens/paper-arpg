@@ -2,6 +2,7 @@ extends GutTest
 ## A zombie at 0 Health dies: it stops chasing, can't be hit, aimed at or ringed, blocks no one,
 ## and sinks where it stood before it is freed. A Hit on it after that misses.
 
+const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 
 var attack: Attack
@@ -9,8 +10,7 @@ var zombie: Enemy
 
 
 func before_each() -> void:
-	var player: Player = add_child_autofree(preload("res://characters/player/player.tscn").instantiate())
-	player.set_physics_process(false) # no camera here to read input against, as in test_player.gd
+	var player := Fixture.player(self)
 	attack = player.get_node("Skills/Attack")
 	zombie = ZombieScene.instantiate()
 	add_child_autoqfree(zombie)

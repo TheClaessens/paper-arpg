@@ -4,8 +4,8 @@ extends GutTest
 ## use, and the Map overlay over play (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). The pause
 ## menu's Map tile is the game scene's (test_game.gd).
 
+const Fixture := preload("res://tests/fixture.gd")
 const HudScene := preload("res://ui/map_hud.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 const DungeonScene := preload("res://scenes/dungeon.tscn")
 
 var hud: MapHud
@@ -14,9 +14,7 @@ var camera: Camera3D
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	camera = Camera3D.new()
 	add_child_autofree(camera)
 	camera.global_basis = Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, -0.9)

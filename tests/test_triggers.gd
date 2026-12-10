@@ -5,14 +5,15 @@ extends GutTest
 ## after_each frees every ball and ring a test left: they live beside their Character, not under it.
 @warning_ignore_start("unsafe_call_argument")
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 
 
 func after_each() -> void:
-	for node in find_children("*", "Projectile", false, false) + find_children("*", "Burst", false, false):
-		node.free()
+	Fixture.free_thrown(self)
+	for ring in find_children("*", "Burst", false, false):
+		ring.free()
 
 
 ## A Modifier that lasts `seconds` when given, with no effect of its own.
@@ -126,8 +127,7 @@ func test_a_bursts_kill_gives_but_doesnt_burst() -> void:
 # The placeholder Branch, end to end: a ball's end gives a Timed Modifier.
 
 func test_after_a_ball_ends_the_attack_swings_all_round() -> void:
-	var player: Player = add_child_autofree(PlayerScene.instantiate())
-	player.set_physics_process(false) # no camera here to read input against
+	var player := Fixture.player(self)
 	var fireball: Throw = player.get_node("Skills/Fireball")
 	var attack: Attack = player.get_node("Skills/Attack")
 	fireball.skill_level = 2

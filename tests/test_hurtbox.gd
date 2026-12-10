@@ -4,7 +4,7 @@ extends GutTest
 ## on a spot picks out, and which one the mouse cursor highlights). It finds up to
 ## Hurtbox.MOST_FOUND at once, with a warning when that many are found.
 
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
 const ENEMIES := 1 << 4 # Faction.layer(ENEMIES), written out so the test doesn't recompute it
 
@@ -27,13 +27,6 @@ func test_height_is_ignored() -> void:
 # Reach: a Hurtbox is within reach when any part of it is. A zombie's Hurtbox is its body's
 # capsule, 0.25 around its centre. Only Hurtboxes on the layers asked for are found.
 
-func _zombie_at(x: float) -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, 0.0)
-	return zombie
-
-
 func _player_hurtbox_at(x: float) -> Hurtbox:
 	var hurtbox: Hurtbox = HurtboxScene.instantiate()
 	hurtbox.collision_layer = Faction.layer(Faction.Id.PLAYER)
@@ -52,7 +45,7 @@ func _enemy_hurtboxes_at(count: int, x: float) -> void:
 
 
 func test_a_hurtbox_is_within_reach_when_any_part_of_it_is() -> void:
-	var zombie := _zombie_at(1.2) # its near edge at 0.95
+	var zombie := Fixture.zombie_at(self, Vector3(1.2, 0.0, 0.0)) # its near edge at 0.95
 	await wait_physics_frames(2) # the physics world learns where it stands
 	var world := get_tree().root.world_3d
 	assert_eq(Hurtbox.around(world, Vector3.ZERO, 1.0, ENEMIES), [zombie.hurtbox] as Array[Hurtbox])
@@ -60,7 +53,7 @@ func test_a_hurtbox_is_within_reach_when_any_part_of_it_is() -> void:
 
 
 func test_only_hurtboxes_on_the_layers_asked_for_are_found() -> void:
-	var zombie := _zombie_at(0.5)
+	var zombie := Fixture.zombie_at(self, Vector3(0.5, 0.0, 0.0))
 	_player_hurtbox_at(0.5)
 	await wait_physics_frames(2)
 	var world := get_tree().root.world_3d
@@ -109,34 +102,34 @@ func _box_at(x: float, height: float) -> void:
 
 
 func test_a_wall_between_hides_a_hurtbox() -> void:
-	_zombie_at(3.0)
+	Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0))
 	_box_at(1.5, 1.0) # a wall, from x 1 to 2
 	await wait_physics_frames(2)
 	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 4.0, ENEMIES), [] as Array[Hurtbox])
 
 
 func test_a_low_prop_between_hides_nothing() -> void:
-	var zombie := _zombie_at(3.0)
+	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0))
 	_box_at(1.5, 0.31) # a table
 	await wait_physics_frames(2)
 	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 4.0, ENEMIES), [zombie.hurtbox] as Array[Hurtbox])
 
 
 func test_a_wall_behind_hides_nothing() -> void:
-	var zombie := _zombie_at(3.0)
+	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0))
 	_box_at(4.0, 1.0) # a wall, from x 3.5 to 4.5: the ray stops at the zombie, at x 3
 	await wait_physics_frames(2)
 	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 4.0, ENEMIES), [zombie.hurtbox] as Array[Hurtbox])
 
 
 func test_a_hurtbox_out_of_reach_is_not_in_sight() -> void:
-	_zombie_at(3.0) # its near edge at 2.75
+	Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0)) # its near edge at 2.75
 	await wait_physics_frames(2)
 	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 2.5, ENEMIES), [] as Array[Hurtbox])
 
 
 func test_in_sight_finds_only_the_layers_asked_for() -> void:
-	var zombie := _zombie_at(1.0)
+	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0))
 	_player_hurtbox_at(1.0)
 	await wait_physics_frames(2)
 	assert_eq(Hurtbox.in_sight(get_tree().root.world_3d, Vector3.ZERO, 2.0, ENEMIES), [zombie.hurtbox] as Array[Hurtbox])

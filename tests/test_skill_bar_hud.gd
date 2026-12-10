@@ -3,8 +3,8 @@ extends GutTest
 ## aims it by hand, and dragging back onto the slot cancels it. Wherever on the button the thumb
 ## lands, a small wobble is still a tap.
 
+const Fixture := preload("res://tests/fixture.gd")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 
 var hud: SkillBarHud
 var player: Player
@@ -18,9 +18,7 @@ func before_each() -> void:
 	camera.rotation_degrees.x = -60.0
 	add_child_autofree(camera)
 	camera.make_current()
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	player.skill_bar.set_skill(1, player.get_node("Skills/Fireball") as Skill)
 	hud = HudScene.instantiate()
 	hud.player = player
@@ -30,11 +28,8 @@ func before_each() -> void:
 	player.skill_bar.activation_requested.connect(func(_slot: int, aim: Vector3) -> void: aims.append(aim))
 
 
-## The balls a Fireball threw live beside the player, not under it: free them, or they fly on into
-## the next test.
 func after_each() -> void:
-	for ball in find_children("*", "Projectile", false, false):
-		ball.free()
+	Fixture.free_thrown(self)
 
 
 ## `seconds` pass: the player's Skills cool down (as each does in its own physics step), then

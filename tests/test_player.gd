@@ -2,7 +2,7 @@ extends GutTest
 ## The Player: its Facing, aiming and Auto-aim, and the console commands it registers while
 ## in the tree.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const Floor := preload("res://tests/floor.gd")
 
@@ -10,16 +10,13 @@ var player: Player
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 
 
 ## The balls a Fireball threw, and Teleport's animations, live beside the player, not under it: free
 ## them, or they go on into the next test.
 func after_each() -> void:
-	for ball in find_children("*", "Projectile", false, false):
-		ball.free()
+	Fixture.free_thrown(self)
 	for animation in find_children("*", "TeleportAnimation", false, false):
 		animation.free()
 

@@ -4,7 +4,7 @@ extends GutTest
 ## for a Drop, which the player's Character picks up by walking over it.
 @warning_ignore_start("unsafe_call_argument")
 
-const PlayerScene := preload("res://characters/player/player.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const DropScene := preload("res://props/drop.tscn")
 
@@ -12,23 +12,13 @@ var player: Player
 
 
 func before_each() -> void:
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against
+	player = Fixture.player(self)
 	player.drops.chance = 0.0 # a test that wants Drops says so
 
 
 func after_each() -> void:
 	for drop in find_children("*", "Drop", false, false):
 		drop.free()
-
-
-func _zombie_at(x: float) -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, 0.0)
-	zombie.set_physics_process(false) # it stays where it is put
-	return zombie
 
 
 ## Lands a Hit dealt by `dealer` on `zombie`, with Damage enough to kill it.
@@ -66,13 +56,13 @@ func test_experience_past_the_need_counts_toward_the_next_character_level() -> v
 
 func test_a_kill_by_the_players_hit_earns_experience_and_a_point_per_character_level() -> void:
 	for kill in 5:
-		_kill(_zombie_at(2.0 + kill), player)
+		_kill(Fixture.zombie_at(self, Vector3(2.0 + kill, 0.0, 0.0), true), player)
 	assert_eq(player.character_level.current, 2)
 	assert_eq(player.build.points, 1, "one point for the Character level gained")
 
 
 func test_a_kill_by_the_attack_counts() -> void:
-	var zombie := _zombie_at(1.0)
+	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.current - 1.0) # one Health left
 	await wait_physics_frames(2) # the physics world learns where it stands
 	var attack: Skill = player.get_node("Skills/Attack")
@@ -82,7 +72,7 @@ func test_a_kill_by_the_attack_counts() -> void:
 
 
 func test_a_kill_by_a_ball_counts_even_after_its_skill_is_unslotted() -> void:
-	var zombie := _zombie_at(3.0)
+	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.current - 1.0)
 	await wait_physics_frames(2)
 	var fireball: Skill = player.get_node("Skills/Fireball")
@@ -92,12 +82,11 @@ func test_a_kill_by_a_ball_counts_even_after_its_skill_is_unslotted() -> void:
 	await wait_physics_frames(30)
 	assert_true(zombie.health.is_dead())
 	assert_eq(player.character_level.experience, 1)
-	for ball in find_children("*", "Projectile", false, false):
-		ball.free()
+	Fixture.free_thrown(self)
 
 
 func test_a_bursts_kill_counts_for_the_player() -> void:
-	var zombie := _zombie_at(1.0)
+	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.current - 1.0) # one Health left
 	var numbers: Dictionary[StringName, float] = {
 		Skill.DAMAGE: 5.0, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
@@ -112,8 +101,8 @@ func test_a_bursts_kill_counts_for_the_player() -> void:
 
 
 func test_a_kill_dealt_by_anyone_else_earns_the_player_nothing() -> void:
-	_kill(_zombie_at(2.0), _zombie_at(4.0))
-	_kill(_zombie_at(3.0), null)
+	_kill(Fixture.zombie_at(self, Vector3(2.0, 0.0, 0.0), true), Fixture.zombie_at(self, Vector3(4.0, 0.0, 0.0), true))
+	_kill(Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true), null)
 	assert_eq(player.character_level.experience, 0)
 
 
@@ -122,7 +111,7 @@ func test_a_kill_can_leave_a_drop_where_the_killed_character_stood() -> void:
 	player.drops.rolls.seed = 3
 	var rolled := player.drops.roll() # what the seed rolls first
 	player.drops.rolls.seed = 3
-	var zombie := _zombie_at(3.0)
+	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
 	_kill(zombie, player)
 	assert_eq(_drops().size(), 0, "added at the end of the step, not while the physics engine reports")
 	await wait_process_frames(1)
@@ -147,7 +136,7 @@ func test_a_drop_whose_level_is_freed_first_is_never_made() -> void:
 
 
 func test_a_kill_leaves_no_drop_at_chance_0() -> void:
-	_kill(_zombie_at(3.0), player)
+	_kill(Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true), player)
 	await wait_process_frames(1)
 	assert_eq(_drops().size(), 0)
 
@@ -178,7 +167,7 @@ func test_walking_over_a_drop_puts_a_copy_in_the_collection_even_in_a_dungeon() 
 
 
 func test_an_enemy_doesnt_pick_up_a_drop() -> void:
-	_zombie_at(5.0)
+	Fixture.zombie_at(self, Vector3(5.0, 0.0, 0.0), true)
 	var drop: Drop = DropScene.instantiate()
 	drop.support = Player.PROOF_MODIFIERS["chain"]
 	drop.position = Vector3(5.0, 0.0, 0.0) # under the zombie, away from the player

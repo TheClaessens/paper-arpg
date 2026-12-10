@@ -5,8 +5,7 @@ extends GutTest
 ## throws one long, hard shard that pierces the first Enemy and stops at the second.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 
-const PlayerScene := preload("res://characters/player/player.tscn")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 
 var player: Player
 var shards: Throw
@@ -15,15 +14,12 @@ var hits: Array[Hurtbox] = [] # every Hurtbox a Hit landed on, in order
 
 func before_each() -> void:
 	hits.clear()
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # no camera here to read input against; after add_child, or _ready turns it back on
+	player = Fixture.player(self)
 	shards = player.get_node("Skills/Shards")
 
 
 func after_each() -> void:
-	for ball in _balls():
-		ball.free() # a ball lives beside its Character, not under it: free it, or it flies on into the next test
+	Fixture.free_thrown(self)
 
 
 func _balls() -> Array[Node]:
@@ -32,19 +28,10 @@ func _balls() -> Array[Node]:
 
 ## A zombie at `x`, `z`. A Hit landing on it is recorded in `hits`.
 func _zombie_at(x: float, z := 0.0) -> Enemy:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(x, 0.0, z)
+	var zombie := Fixture.zombie_at(self, Vector3(x, 0.0, z))
 	var hurtbox := zombie.hurtbox
 	hurtbox.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void: hits.append(hurtbox))
 	return zombie
-
-
-## Opens Shards' Fork with a point granted for it and chooses its Branch `index`.
-func _choose(index: int) -> void:
-	player.build.points += 1
-	assert_eq(player.build.raise_skill_level(shards).refusal, "")
-	player.build.choose_branch(shards, 0, shards.forks[0].branches[index])
 
 
 ## Each ball's direction as its angle from +X about the up axis, in degrees, smallest first. Read
@@ -82,7 +69,7 @@ func test_a_few_steps_away_the_shards_spread_over_a_pack() -> void:
 
 
 func test_the_ring_throws_24_shards_all_round_none_doubled() -> void:
-	_choose(0)
+	Fixture.choose(self, player, shards, 0)
 	shards.try_activate(Vector3.RIGHT, [])
 	var angles := _ball_angles()
 	assert_eq(angles.size(), 24)
@@ -92,7 +79,7 @@ func test_the_ring_throws_24_shards_all_round_none_doubled() -> void:
 
 
 func test_the_spear_pierces_one_enemy_and_stops_at_the_second() -> void:
-	_choose(1)
+	Fixture.choose(self, player, shards, 1)
 	var first := _zombie_at(3.0)
 	var second := _zombie_at(6.0)
 	_zombie_at(8.5) # within its Range of 10, but the spear stops at the second
