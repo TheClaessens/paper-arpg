@@ -5,7 +5,7 @@ extends GutTest
 ## doesn't matter; a Synergy is checked on the Skill it reaches.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
-const W := Trigger.When
+const When := Trigger.When
 
 var player: Player
 
@@ -68,18 +68,18 @@ func _bursts(snapshot: Snapshot, when: Trigger.When) -> bool:
 
 
 ## What the Triggers of `snapshot` at `when` give.
-func _gifts(snapshot: Snapshot, when: Trigger.When) -> Array[Modifier]:
-	var gifts: Array[Modifier] = []
+func _timed_given(snapshot: Snapshot, when: Trigger.When) -> Array[Modifier]:
+	var timed: Array[Modifier] = []
 	for trigger in snapshot.triggers(when):
 		if trigger.give:
-			gifts.append(trigger.give)
-	return gifts
+			timed.append(trigger.give)
+	return timed
 
 
-## Whether one of `gifts` changes `number` for Skills with `filter`.
-func _gives(gifts: Array[Modifier], filter: Array[StringName], number: StringName) -> bool:
-	return gifts.any(func(gift: Modifier) -> bool:
-		return gift.filter == filter and gift.number_changes.any(
+## Whether one of `timed` changes `number` for Skills with `filter`.
+func _changes(timed: Array[Modifier], filter: Array[StringName], number: StringName) -> bool:
+	return timed.any(func(timed: Modifier) -> bool:
+		return timed.filter == filter and timed.number_changes.any(
 				func(change: NumberChange) -> bool: return change.number == number))
 
 
@@ -119,9 +119,9 @@ func test_the_attacks_paths() -> void:
 		"counts as a Spell": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			assert_true(&"Spell" in s.tags and &"Spell" not in w.tags, what),
 		"spell blade": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_gives(_gifts(s, W.KILL), [&"Spell", &"Projectile"], Skill.COOLDOWN), what),
+			assert_true(_changes(_timed_given(s, When.KILL), [&"Spell"], Skill.COOLDOWN), what),
 		"bursting blade": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			assert_true(_bursts(s, W.KILL) and not _bursts(w, W.KILL), what),
+			assert_true(_bursts(s, When.KILL) and not _bursts(w, When.KILL), what),
 		"pin": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_ratio(s, w, Skill.KNOCKBACK, 3.0, what)
 			_more(s, w, Skill.STAGGER, 0.3, what),
@@ -129,23 +129,23 @@ func test_the_attacks_paths() -> void:
 			assert_gte(s.number(Attack.SWEEP), 360.0, what)
 			_ratio(s, w, Skill.COOLDOWN, 2.0, what),
 		"blood rush": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_gives(_gifts(s, W.KILL), [&"Melee"], Skill.COOLDOWN), what),
+			assert_true(_changes(_timed_given(s, When.KILL), [&"Melee"], Skill.COOLDOWN), what),
 		"hop and strike": func(_s: Snapshot, _w: Snapshot, what: String) -> void:
 			for movement: String in ["Teleport", "Leap"]: # its Synergy reaches the Movement Skills
-				var landing := _gifts(_skill(movement).snapshot(player.activation_modifiers()), W.LANDING)
-				assert_true(_gives(landing, [&"Melee"], Attack.SWEEP), "%s: %s" % [what, movement]),
+				var landing := _timed_given(_skill(movement).snapshot(player.activation_modifiers()), When.LANDING)
+				assert_true(_changes(landing, [&"Melee"], Attack.SWEEP), "%s: %s" % [what, movement]),
 	}, 8)
 
 
 func test_teleports_paths() -> void:
 	_check_tree("Teleport", {
 		"arrival burst": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			assert_true(_bursts(s, W.LANDING) and not _bursts(w, W.LANDING), what),
+			assert_true(_bursts(s, When.LANDING) and not _bursts(w, When.LANDING), what),
 		"departure burst": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			assert_true(_bursts(s, W.DEPARTURE), what)
+			assert_true(_bursts(s, When.DEPARTURE), what)
 			assert_gt(s.number(Skill.DAMAGE), w.number(Skill.DAMAGE), what),
 		"after Teleport, Melee Skills swing all round for 3 s": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_gives(_gifts(s, W.ACTIVATION), [&"Melee"], Attack.SWEEP), what),
+			assert_true(_changes(_timed_given(s, When.ACTIVATION), [&"Melee"], Attack.SWEEP), what),
 		"crater": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_ratio(s, w, Skill.BURST_RADIUS, 2.0, what)
 			_ratio(s, w, Skill.COOLDOWN, 2.0, what),
@@ -154,16 +154,17 @@ func test_teleports_paths() -> void:
 			_more(s, w, Skill.STAGGER, 0.75, what),
 		"parting shot": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_ratio(s, w, Skill.KNOCKBACK, 3.0, what),
-		"run and gun": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_gives(_gifts(s, W.DEPARTURE), [&"Projectile"], Projectile.PROJECTILE_COUNT), what),
+		"smoke": func(s: Snapshot, w: Snapshot, what: String) -> void:
+			assert_eq(s.number(Skill.KNOCKBACK), 0.0, what)
+			_more(s, w, Skill.STAGGER, 1.0, what),
 		"long whirl": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			var whirls := _gifts(s, W.ACTIVATION).filter(func(gift: Modifier) -> bool: return gift.lasts == 6.0)
+			var whirls := _timed_given(s, When.ACTIVATION).filter(func(timed: Modifier) -> bool: return timed.lasts == 6.0)
 			assert_eq(whirls.size(), 1, what)
 			_ratio(s, w, Skill.COOLDOWN, 2.0, what),
 		"blink strike": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			var bursting := _gifts(s, W.ACTIVATION).filter(func(gift: Modifier) -> bool:
-				return gift.filter == [&"Melee"] and gift.triggers.any(
-						func(trigger: Trigger) -> bool: return trigger.when == W.KILL and trigger.burst))
+			var bursting := _timed_given(s, When.ACTIVATION).filter(func(timed: Modifier) -> bool:
+				return timed.filter == [&"Melee"] and timed.triggers.any(
+						func(trigger: Trigger) -> bool: return trigger.when == When.KILL and trigger.burst))
 			assert_eq(bursting.size(), 1, what),
 		"double hop": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_ratio(s, w, Skill.COOLDOWN, 0.5, what)
@@ -172,7 +173,7 @@ func test_teleports_paths() -> void:
 		"trail": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_more(s, w, Skill.DAMAGE, 15.0, what)
 			_ratio(s, w, Skill.COOLDOWN, 2.0, what)
-			assert_true(_bursts(_skill("Leap").snapshot(player.activation_modifiers()), W.DEPARTURE), what + ": Leap"),
+			assert_true(_bursts(_skill("Leap").snapshot(player.activation_modifiers()), When.DEPARTURE), what + ": Leap"),
 	}, 12)
 
 
@@ -186,17 +187,17 @@ func test_sparks_paths() -> void:
 		"piercing bolts": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			assert_true(&"Pierce" in s.tags and &"Pierce" not in w.tags, what),
 		"crackle": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			assert_true(_bursts(s, W.END) and not _bursts(w, W.END), what)
+			assert_true(_bursts(s, When.END) and not _bursts(w, When.END), what)
 			_ratio(s, w, Skill.BURST_RADIUS, 0.5, what),
 		"chain's end": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			assert_true(_bursts(s, W.END) and not _bursts(w, W.END), what),
+			assert_true(_bursts(s, When.END) and not _bursts(w, When.END), what),
 		"overcharge": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_gives(_gifts(s, W.KILL), [&"Spell", &"Projectile"], Skill.COOLDOWN), what),
+			assert_true(_changes(_timed_given(s, When.KILL), [&"Spell", &"Projectile"], Skill.COOLDOWN), what),
 		"rapid": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_ratio(s, w, Skill.COOLDOWN, 0.6, what)
 			_ratio(s, w, Skill.RANGE, 0.6, what),
 		"fork lightning": func(s: Snapshot, _w: Snapshot, what: String) -> void:
-			assert_true(_gives(_gifts(s, W.KILL), [&"Projectile"], Projectile.PROJECTILE_COUNT), what),
+			assert_true(_changes(_timed_given(s, When.KILL), [&"Projectile"], Projectile.PROJECTILE_COUNT), what),
 	}, 8)
 
 
@@ -215,11 +216,11 @@ func test_shards_paths_never_meet() -> void:
 		"twin spears": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_more(s, w, Projectile.PROJECTILE_COUNT, 1.0, what),
 		"spear burst": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			assert_true(_bursts(s, W.END) and not _bursts(w, W.END), what),
+			assert_true(_bursts(s, When.END) and not _bursts(w, When.END), what),
 		"chaining ring": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_more(s, w, Projectile.CHAIN, 1.0, what),
 		"bone burst": func(s: Snapshot, w: Snapshot, what: String) -> void:
-			assert_true(_bursts(s, W.KILL) and not _bursts(w, W.KILL), what),
+			assert_true(_bursts(s, When.KILL) and not _bursts(w, When.KILL), what),
 		"javelin": func(s: Snapshot, w: Snapshot, what: String) -> void:
 			_ratio(s, w, Skill.RANGE, 2.0, what)
 			_ratio(s, w, Projectile.PROJECTILE_SPEED, 2.0, what)
