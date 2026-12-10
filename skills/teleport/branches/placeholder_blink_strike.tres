@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Modifier" format=3]
+
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" uid="uid://dhok8ubkkq5kn" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="trigger_1"]
+script = ExtResource("3_trigger")
+when = 1
+burst = true
+
+[sub_resource type="Resource" id="gift_2"]
+script = ExtResource("1_modifier")
+title = "Placeholder: Melee Skills burst on kill"
+filter = Array[StringName]([&"Melee"])
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_1")])
+lasts = 3.0
+
+[sub_resource type="Resource" id="trigger_3"]
+script = ExtResource("3_trigger")
+give = SubResource("gift_2")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Placeholder: after Teleport, Melee Skills burst on kill for 3 s"
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])
