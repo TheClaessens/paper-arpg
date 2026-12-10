@@ -2,18 +2,20 @@ class_name SkillPageButton
 extends Button
 ## One piece of the Skill page's line that the player presses (see SkillPage): a Socket, a Branch,
 ## or a tile of the Socket picker. It shows only an icon, the Support's or the Branch's,
-## with an Ink shadow as a Skill slot's; its title and its state are what the page's read-out line
-## or the picker's caption say while it has focus, and `tooltip_text` says both in full.
+## with an Ink shadow as a Skill slot's; its title and its state are what the page's caption, read-out
+## line or picker caption say while it has focus, and `tooltip_text` says both in full.
 ## A taken Branch carries the white tick badge (Q48), and a Support in a Socket of this Skill a
-## "SOCKET 1" pill. An empty Socket and a closed Fork's Branch are dashed. Focus is only the yellow
-## outline, drawn by the Theme around its shape.
+## "SOCKET 1" pill. An empty Socket and a closed Fork's Branch are dashed, and a Branch on a path not
+## taken is small too. Focus is only the yellow outline, drawn by the Theme around its shape.
 
 ## How it looks: a Socket filled or empty; a Branch untaken in an open Fork, taken, or in a closed
 ## Fork; a picker tile, or a picker tile for a Support in one of this Skill's Sockets.
 enum Look { FILLED, EMPTY, UNTAKEN, TAKEN, CLOSED, TILE, SUNK }
 
-## How wide each kind is: a Branch's disc, and the square of a Socket and of a picker tile.
-const BRANCH_SIZE := 100.0
+## How wide each kind is: a Branch's disc, on the chosen path and on a path not taken, and the
+## square of a Socket and of a picker tile.
+const BRANCH_SIZE := 80.0
+const SMALL_BRANCH := 60.0
 const SOCKET_SIZE := 76.0
 const TILE_SIZE := 72.0
 ## The icon across, as a share of the piece, and on a sunk tile, whose face is smaller.
@@ -61,11 +63,15 @@ func show_socket(skill: Skill, index: int, held: Modifier) -> void:
 
 
 ## Shows `branch` of `skill` as `shown`: UNTAKEN, TAKEN or CLOSED, whose Fork opens at `opens_at`.
-func show_branch(skill: Skill, branch: Branch, shown: Look, opens_at: int) -> void:
-	_show(shown, skill, branch.icon, BRANCH_SIZE, roundi(BRANCH_SIZE / 2.0))
+## A Branch of a Fork that `follows` a Branch not chosen is small and CLOSED, and says what it follows.
+func show_branch(skill: Skill, branch: Branch, shown: Look, opens_at: int, follows: Branch = null) -> void:
+	var across := SMALL_BRANCH if follows else BRANCH_SIZE
+	_show(shown, skill, branch.icon, across, roundi(across / 2.0))
 	title = branch.title
 	state = {Look.TAKEN: "Taken", Look.UNTAKEN: "", Look.CLOSED: "Closed until Skill level %d" % opens_at}[shown]
-	tooltip_text = "%s: closed" % title if shown == Look.CLOSED else title
+	if follows:
+		state = "Follows %s" % follows.title
+	tooltip_text = "%s: follows %s" % [title, follows.title] if follows else "%s: closed" % title if shown == Look.CLOSED else title
 
 
 ## Shows `shown` on a picker tile for `skill`: sunk, with its pill, when it sits in this Skill's
