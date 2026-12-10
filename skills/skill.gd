@@ -282,6 +282,19 @@ func colour() -> Color:
 	return theme.get_color(named, &"SkillColour") if theme.has_color(named, &"SkillColour") else Color.WHITE
 
 
+## Where an activation aimed at `aim` acts, as an offset on the ground from its Character, for a
+## Skill whose Aim mode holds a spot: the aim, no farther than `reach`. A Skill that lands
+## elsewhere, such as Leap on its Landing spot, says so. The aim marker shows it.
+func spot_for(aim: Vector3, reach: float) -> Vector3:
+	return Vector3(aim.x, 0.0, aim.z).limit_length(reach)
+
+
+## How wide what it does at its spot is, for the aim marker to show, with `modifiers`; 0 for a
+## Skill that does nothing there that has a size: the marker shows its plain spot ring.
+func spot_radius(_modifiers: Array[Modifier]) -> float:
+	return 0.0
+
+
 ## What an activation aimed at `aim` would pick out, to ring it while aiming; null for most Skills.
 func target_for(_aim: Vector3) -> Node3D:
 	return null

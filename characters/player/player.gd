@@ -184,7 +184,7 @@ func aim_from_drag(skill: Skill, drag: Vector2, full_drag: float) -> Vector3:
 func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
 	if health.is_dead():
 		return
-	_aim_marker.show_aim(skill, aim, _range_of(skill), cancelling)
+	_aim_marker.show_aim(skill, aim, _range_of(skill), skill.spot_radius(activation_modifiers()), cancelling)
 
 
 func hide_aim() -> void:
