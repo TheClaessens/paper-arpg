@@ -4,7 +4,7 @@ extends Area3D
 ## layers hostile to the Faction of the Character that has them (see around()), and the Character
 ## puts it on its own Faction's layer. A Hurtbox doesn't look for anything; a Hit that lands on it is
 ## reported up to the Character through `hit_taken`. Its statics are how Skills and the player find
-## Hurtboxes in the world.
+## Hurtboxes in the world: around() by reach, in_sight() by reach and sight, nearest() by distance.
 
 ## A Hit landed on it, pushing along `direction` (a unit vector on the ground). The Character
 ## reads what the Hit does to it from `hit`.
@@ -15,6 +15,9 @@ signal hit_taken(hit: Hit, direction: Vector3)
 # the centre, or keep a list of Hurtboxes, if a pack ever gets that big.
 ## The most Hurtboxes around() finds at once.
 const MOST_FOUND := 128
+## How high above the ground a Character's body is looked for and looked from: around()'s sphere
+## and in_sight()'s rays. Above a low prop such as a table (0.31 high), below a wall.
+const BODY_HEIGHT := 0.5
 
 
 ## Takes `hit`, pushing along `direction`, and says whether it landed: off every layer (its
@@ -57,6 +60,20 @@ static func nearest_to(spot: Vector3, positions: Array[Vector3], reach: float) -
 	return best
 
 
+## Every Hurtbox around() finds within `reach` of `point` on the ground that is In sight of it
+## (see GLOSSARY.md): one level ray each at BODY_HEIGHT, from `point` to the Hurtbox, and any wall or
+## prop on the `world` layer it touches blocks. In no particular order, as around().
+static func in_sight(world: World3D, point: Vector3, reach: float, mask: int) -> Array[Hurtbox]:
+	var space := world.direct_space_state
+	var eye := point + Vector3.UP * BODY_HEIGHT
+	var seen: Array[Hurtbox] = []
+	for hurtbox in around(world, point, reach, mask):
+		var at := Vector3(hurtbox.global_position.x, eye.y, hurtbox.global_position.z)
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, LandingSpot.WORLD)):
+			seen.append(hurtbox)
+	return seen
+
+
 ## Every Hurtbox in `world` on the layers in `mask` with any part of it within `reach` of
 ## `centre`, up to MOST_FOUND of them, in no particular order: a warning says when that many were
 ## found, since any more were left out. The physics engine finds them: the sphere looks for areas
@@ -66,7 +83,7 @@ static func around(world: World3D, centre: Vector3, reach: float, mask: int) -> 
 	sphere.radius = reach
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = sphere
-	query.transform = Transform3D(Basis.IDENTITY, centre + Vector3.UP * 0.5) # body height
+	query.transform = Transform3D(Basis.IDENTITY, centre + Vector3.UP * BODY_HEIGHT)
 	query.collision_mask = mask
 	query.collide_with_areas = true
 	query.collide_with_bodies = false

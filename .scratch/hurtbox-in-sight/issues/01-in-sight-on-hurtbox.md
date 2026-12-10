@@ -1,6 +1,6 @@
 # In sight lives on Hurtbox
 
-Status: ready-for-agent
+Status: ready-for-human
 
 Make the change in `../spec.md`, "What moves where" 1 to 4, with the tests under "Tests". Read `docs/agents/godot-conventions.md` first.
 

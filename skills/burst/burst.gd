@@ -6,9 +6,6 @@ extends MeshInstance3D
 ## Character killed and Teleport all burst through land(), so the rule lives here once.
 
 const SCENE := "res://skills/burst/burst.tscn" # loaded, not preloaded: the scene names this script
-## How high above its point a Burst looks for what is in sight: body height, where Hurtbox.around()
-## looks, so a table (0.31 high) protects nothing and a wall does.
-const SIGHT_HEIGHT := 0.5
 
 # True only while land() lands its Hit, so a Character it kills doesn't burst (see Trigger.fire()).
 # A flag, not a mark on the Hit (a Hit never changes, ADR 0004) nor an argument of take_hit() (every
@@ -39,16 +36,11 @@ static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip:
 	var fade := ring.create_tween()
 	fade.tween_method(func(alpha: float) -> void: material.set_shader_parameter("alpha", alpha), 0.55, 0.0, Attack.SWING_FADE)
 	fade.tween_callback(ring.queue_free)
-	var world := beside.get_world_3d()
-	var eye := point + Vector3.UP * SIGHT_HEIGHT
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
-	for hurtbox in Hurtbox.around(world, point, radius, hit.mask):
+	for hurtbox in Hurtbox.in_sight(beside.get_world_3d(), point, radius, hit.mask):
 		if hurtbox in skip:
 			continue
 		var at := hurtbox.global_position
-		var sight := PhysicsRayQueryParameters3D.create(eye, Vector3(at.x, eye.y, at.z), LandingSpot.WORLD)
-		if world.direct_space_state.intersect_ray(sight):
-			continue
 		var offset := Vector3(at.x - point.x, 0.0, at.z - point.z)
 		pushes[hurtbox] = offset.normalized() if offset.length() > 0.01 else along
 	_landing = true
