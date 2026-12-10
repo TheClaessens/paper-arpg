@@ -45,8 +45,7 @@ var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on
 
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
-	area_entered.connect(_on_area_entered)
+	monitoring = false # it finds what it touches itself, along each step (see _physics_process())
 
 
 ## Throws it, once it is in the world (see Skill._add_to_world(); it sets its position and reads its
@@ -60,7 +59,6 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	assert(is_inside_tree(), "A ball is launched once it is in the world: Skill._add_to_world() first.")
 	_hit = ball_hit
 	_direction = direction
-	collision_mask |= hit.mask
 	global_position = centre + direction * LAUNCH_OFFSET + Vector3.UP * FLIGHT_HEIGHT
 	global_basis = Basis.looking_at(direction) # its look points where it flies, as Spark's bolt does
 	var can_fly := hit.snapshot.number(PROJECTILE_SPEED) > 0.0
@@ -68,33 +66,80 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	_flight = hit.snapshot.number(Skill.RANGE) - LAUNCH_OFFSET - _shape.radius if can_fly else 0.0
 
 
-# ponytail: moves by setting its position and trusts the physics step's overlaps, so it can skip
-# whatever is thinner than one step (Projectile speed / 60). At Fireball's 12 a step is 0.2, and
-# only a graze within 0.011 of a Hurtbox's edge can slip by. Above 24 a Hurtbox passed more than
-# 0.40 from its centre can slip by, above 46 the thinnest prop head-on (a table), above 54 a
-# Hurtbox head-on, above 84 a wall. With the first Modifier on Projectile speed, sweep it instead:
-# cast_motion along each step for the wall or prop that stops it, and the Hurtboxes the swept ball
-# touches before that point, taken in travel order.
+## Each physics step it looks along the whole step, so it touches all it passes however fast it
+## flies: a wall or a prop stops it where it first touches one, and it lands on the Hurtboxes it
+## touches before that point, nearest first. It ends at the wall after those landings.
 func _physics_process(delta: float) -> void:
 	if _flown >= _flight: # at its end, which the last physics step has looked at
 		_end()
 		return
 	var step := minf(hit.snapshot.number(PROJECTILE_SPEED) * delta, _flight - _flown)
-	global_position += _direction * step
+	var motion := _direction * step
+	var wall_at := _first_touch(motion, LandingSpot.WORLD, false, [])
+	if wall_at >= 0.0:
+		motion *= wall_at
+	var exclude: Array[RID] = []
+	for hurtbox in _hurtboxes_hit: # touching it again after knocking it ahead
+		exclude.append(hurtbox.get_rid())
+	var touched: Array[Hurtbox] = []
+	var hurtbox_at := _first_touch(motion, hit.mask, true, exclude)
+	while hurtbox_at >= 0.0:
+		for found in _touched_along(motion * hurtbox_at, hit.mask, true, exclude): # the first, or several at once
+			exclude.append(found.rid)
+			var hurtbox := found.collider as Hurtbox
+			if hurtbox:
+				touched.append(hurtbox)
+		hurtbox_at = _first_touch(motion, hit.mask, true, exclude)
+	global_position += motion
 	_flown += step
+	for hurtbox in touched:
+		if is_queued_for_deletion(): # it ended at an earlier one: nothing else counts
+			return
+		_land_on(hurtbox)
+	if wall_at >= 0.0:
+		_end()
 
 
-## A wall or a prop: it stops the ball.
-func _on_body_entered(_body: Node3D) -> void:
-	_end()
+## How far along `motion` (a fraction from 0 to 1) the ball moves from where it is when it first
+## touches something on `mask` that isn't in `exclude` (areas if `areas`, else bodies), or -1.0 if
+## it touches nothing all the way. Looking farther only ever touches more, so it halves the gap 10
+## times: the fraction it gives touches, and is within a thousandth of the motion of the first touch.
+func _first_touch(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) -> float:
+	if _touched_along(motion, mask, areas, exclude).is_empty():
+		return -1.0
+	var clear := 0.0 # it moves this far touching nothing
+	var touching := 1.0 # and touches something by here
+	for i in 10:
+		var half := (clear + touching) / 2.0
+		if _touched_along(motion * half, mask, areas, exclude).is_empty():
+			clear = half
+		else:
+			touching = half
+	return touching
 
 
-func _on_area_entered(area: Area3D) -> void:
-	if is_queued_for_deletion(): # it ended earlier in this physics step: nothing else counts
-		return
-	var hurtbox := area as Hurtbox
-	if not hurtbox or hurtbox in _hurtboxes_hit: # touching it again after knocking it ahead
-		return
+## What the ball touches on `mask` (areas if `areas`, else bodies), leaving out `exclude`, as it
+## moves from where it is along `motion`: all it covers on the way is a capsule of its radius,
+## lying along `motion` (intersect_shape's results, see PhysicsDirectSpaceState3D). Jolt's
+## cast_motion would be the engine's way, but it looks only at where the motion ends.
+func _touched_along(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) -> Array[Dictionary]:
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = _shape.radius
+	capsule.height = motion.length() + 2.0 * _shape.radius
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule
+	# A capsule stands along its Y; its look's Z lies along `motion`, so turn it a quarter about X.
+	query.transform = Transform3D(global_basis * Basis(Vector3.RIGHT, PI / 2.0), global_position + motion / 2.0)
+	query.collision_mask = mask
+	query.collide_with_areas = areas
+	query.collide_with_bodies = not areas
+	query.exclude = exclude
+	return get_world_3d().direct_space_state.intersect_shape(query)
+
+
+## Lands its Hit on `hurtbox`, which it touched: through it with Pierce, then on with a
+## Chain, else it ends here.
+func _land_on(hurtbox: Hurtbox) -> void:
 	# The Hit missed: the Character of the Hurtbox it touched died earlier in this physics step.
 	if not hit.land({hurtbox: _direction}):
 		return
@@ -118,7 +163,7 @@ func _on_area_entered(area: Area3D) -> void:
 
 
 ## Ends it where it is, firing its Hit's end Triggers first, on the ground under it. Once: a ball
-## already ending (a second wall in the same physics step) does nothing more.
+## already ending (at a Hurtbox, then at the wall behind it in the same step) does nothing more.
 func _end() -> void:
 	if is_queued_for_deletion():
 		return
