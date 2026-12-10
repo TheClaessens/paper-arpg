@@ -5,7 +5,7 @@ extends Control
 ## (.scratch/ui-overhaul/spec.md, "Skill page"). Back and the Skill's title head it, and the Points
 ## pill shows the points left. On the left, the Skill's disc, the Skill level between − and + under
 ## it, and its Cooldown and Damage. From the disc runs the line: a tick for Skill level 1, the
-## Sockets, then the whole tree: every Fork from the tick of the Skill level that opens it, fanning
+## Sockets, then every Fork of the Skill, from the tick of the Skill level that opens it, fanning
 ## into one button per Branch. Forks on the line stand on it; the Forks that follow a Branch stack
 ## down their column, each path in its own lane, and paths that stay apart meet again before the next
 ## Fork on the line, or end apart. The path the player is on is full size and lit in the Skill's
@@ -92,11 +92,13 @@ const CAPTION_GAP := 14.0
 const PICKER_CLEAR := 16.0
 ## How far the read-out line stops short of the Controller hints.
 const READOUT_GAP := 16.0
-## The focused Branch's caption: CALLOUT_GAP beside it, its words CALLOUT_PAD inside, and at most
-## CALLOUT_MAX wide; a longer one is read out on the read-out line instead.
-const CALLOUT_GAP := 10.0
-const CALLOUT_PAD := Vector2(14.0, 8.0)
-const CALLOUT_MAX := 320.0
+## The focused Branch's caption: BRANCH_CAPTION_GAP beside it, its words BRANCH_CAPTION_PAD inside,
+## and at most BRANCH_CAPTION_MAX wide; a longer one is read out on the read-out line instead.
+const BRANCH_CAPTION_GAP := 10.0
+const BRANCH_CAPTION_PAD := Vector2(14.0, 8.0)
+const BRANCH_CAPTION_MAX := 320.0
+## How far apart the caption checks points along the line.
+const STROKE_STEP := 8.0
 
 ## One tile of the Socket picker: its Support, the Socket of this Skill it sits in or NO_SOCKET,
 ## and why it can't be chosen.
@@ -154,10 +156,10 @@ var _branches: Dictionary[Branch, SkillPageButton] = {}
 @onready var _picker_state: Label = %PickerState
 @onready var _grid: GridContainer = %Grid
 @onready var _hints: ControllerHints = %Hints
-@onready var _callout: Control = %Callout
-@onready var _callout_words: Control = %Callout/Words
-@onready var _callout_title: Label = %CalloutTitle
-@onready var _callout_state: Label = %CalloutState
+@onready var _branch_caption: Control = %BranchCaption
+@onready var _branch_caption_words: Control = %BranchCaption/Words
+@onready var _branch_caption_title: Label = %BranchCaptionTitle
+@onready var _branch_caption_state: Label = %BranchCaptionState
 
 
 func _ready() -> void:
@@ -246,7 +248,7 @@ func _refresh() -> void:
 ## Lays out the line from the disc: tick 1, the Sockets, then every Fork with its Branches.
 func _build_line() -> void:
 	_clear(_tree)
-	_callout.visible = false
+	_branch_caption.visible = false
 	_strokes.clear()
 	_ticks.clear()
 	_sockets.clear()
@@ -300,7 +302,7 @@ func _build_fork(fork: int, marks: Dictionary[int, Vector2], knots: Dictionary[i
 		var on_line := _skill.forks[fork].after == null # under its number, clear of the Sockets
 		_add_cost(at, at.x + pitch * BRANCH_AT - SkillPageButton.BRANCH_SIZE / 2.0 - COST_GAP, number if on_line else null)
 	var line := Stroke.OPEN if open else Stroke.CLOSED
-	var sources := _sources(fork, marks, knots)
+	var sources := _sources(fork, marks, knots, pitch)
 	# Paths that stayed apart meet JOIN_GAP before the mark, and run on to it as one.
 	var join := at - Vector2(JOIN_GAP, 0.0) if sources.size() > 1 else at
 	var any_lit := false
@@ -326,8 +328,8 @@ func _build_fork(fork: int, marks: Dictionary[int, Vector2], knots: Dictionary[i
 			var on := taken and onward != -1 and _skill.is_open(onward)
 			_strokes.append([_curve(spot, knots[fork]), Stroke.LIT if on else line])
 		var button := _add_button(false)
-		button.focus_entered.connect(_show_callout.bind(button))
-		button.focus_exited.connect(_callout.hide)
+		button.focus_entered.connect(_show_branch_caption.bind(button))
+		button.focus_exited.connect(_branch_caption.hide)
 		var look := SkillPageButton.Look.TAKEN if taken else SkillPageButton.Look.UNTAKEN if open else SkillPageButton.Look.CLOSED
 		var follows := null if offered else _skill.forks[fork].after
 		button.show_branch(_skill, branch, look, opens, follows)
@@ -391,11 +393,11 @@ func _rows(fork: int, marks: Dictionary[int, Vector2]) -> Array[float]:
 	return rows
 
 
-## Where the stretch into Fork `fork` comes from, each as [the Fork it comes from, or -1, and a
-## point]: the first Fork from the line; a Fork on the line from the knot of every Fork the Skill
-## level before whose paths meet again; a Fork that follows a Branch from the knot of the Fork before
-## it in its lane, or else from that Branch.
-func _sources(fork: int, marks: Dictionary[int, Vector2], knots: Dictionary[int, Vector2]) -> Array[Array]:
+## Where the stretch into Fork `fork` comes from, each as [the Fork it comes from, and a point]: a
+## Fork on the line from the knot of every Fork the Skill level before whose paths meet again (none
+## for the first Fork: the line from the disc leads to it); a Fork that follows a Branch from the
+## knot of the Fork before it in its lane, or else from that Branch's button, `pitch` being a column.
+func _sources(fork: int, marks: Dictionary[int, Vector2], knots: Dictionary[int, Vector2], pitch: float) -> Array[Array]:
 	var sources: Array[Array] = []
 	var after := _skill.forks[fork].after
 	var level := _skill.forks[fork].skill_level
@@ -408,11 +410,8 @@ func _sources(fork: int, marks: Dictionary[int, Vector2], knots: Dictionary[int,
 	if before != -1 and knots.has(before):
 		return [[before, knots[before]]]
 	var parent := _offering(after)
-	var spot := Vector2(marks[parent].x, 0.0) # the Branch's button, as _build_fork places it
-	var pitch := marks[fork].x - marks[parent].x
-	spot.x += pitch * BRANCH_AT
-	spot.y = _rows(parent, marks)[_skill.forks[parent].branches.find(after)]
-	return [[parent, spot]]
+	var row := _rows(parent, marks)[_skill.forks[parent].branches.find(after)]
+	return [[parent, Vector2(marks[parent].x + pitch * BRANCH_AT, row)]] # where _build_fork puts it
 
 
 ## The latest Fork in Fork `fork`'s lane at a lower Skill level, other than the one its lane starts
@@ -500,25 +499,25 @@ func _add_button(reads := true) -> SkillPageButton:
 ## Shows the caption of the focused Branch `button` beside it, at the first place that covers
 ## nothing drawn: above, below, right or left of it, centred or flush with its edges. With no
 ## such place, or a caption too long, the read-out line reads it out instead.
-func _show_callout(button: SkillPageButton) -> void:
-	_callout_title.text = button.title
-	_callout_state.text = button.state
-	_callout_state.visible = button.state != ""
-	_callout_words.size = Vector2.ZERO
-	var words := _callout_words.get_combined_minimum_size()
-	var size := words + CALLOUT_PAD * 2.0
-	var spot := _callout_spot(button.get_rect(), size) if size.x <= CALLOUT_MAX else Vector2.INF
-	_callout.visible = spot != Vector2.INF
-	_read("" if _callout.visible else button.title, "" if _callout.visible else button.state)
-	if _callout.visible:
-		_callout.position = spot
-		_callout.size = size
-		_callout_words.position = CALLOUT_PAD
-		_callout_words.size = words
+func _show_branch_caption(button: SkillPageButton) -> void:
+	_branch_caption_title.text = button.title
+	_branch_caption_state.text = button.state
+	_branch_caption_state.visible = button.state != ""
+	_branch_caption_words.size = Vector2.ZERO
+	var words := _branch_caption_words.get_combined_minimum_size()
+	var size := words + BRANCH_CAPTION_PAD * 2.0
+	var spot := _branch_caption_spot(button.get_rect(), size) if size.x <= BRANCH_CAPTION_MAX else Vector2.INF
+	_branch_caption.visible = spot != Vector2.INF
+	_read("" if _branch_caption.visible else button.title, "" if _branch_caption.visible else button.state)
+	if _branch_caption.visible:
+		_branch_caption.position = spot
+		_branch_caption.size = size
+		_branch_caption_words.position = BRANCH_CAPTION_PAD
+		_branch_caption_words.size = words
 
 
 ## Where a caption `size` big beside `beside` covers nothing drawn, or Vector2.INF.
-func _callout_spot(beside: Rect2, size: Vector2) -> Vector2:
+func _branch_caption_spot(beside: Rect2, size: Vector2) -> Vector2:
 	var taken: Array[Rect2] = [Rect2(0.0, 0.0, COLUMN_END, _content.size.y)] # the disc's column
 	for control: Control in [%Back, _name, _points_pill, _readout, _hints]:
 		if control.visible:
@@ -527,21 +526,19 @@ func _callout_spot(beside: Rect2, size: Vector2) -> Vector2:
 		taken.append((child as Control).get_rect())
 	for tick in _ticks:
 		taken.append(Rect2(Vector2(tick.x, tick.y) - TICK / 2.0, TICK).grow(TICK_LINE))
-	var points := PackedVector2Array()
-	for stroke in _strokes:
-		points.append_array(stroke[0] as PackedVector2Array)
+	var points := _stroke_points()
 	var bounds := Rect2(Vector2.ZERO, _content.size)
 	var middle := beside.get_center() - size / 2.0
 	var spots: Array[Vector2] = []
-	for y: float in [beside.position.y - CALLOUT_GAP - size.y, beside.end.y + CALLOUT_GAP]:
+	for y: float in [beside.position.y - BRANCH_CAPTION_GAP - size.y, beside.end.y + BRANCH_CAPTION_GAP]:
 		for x: float in [middle.x, beside.position.x, beside.end.x - size.x]:
 			spots.append(Vector2(x, y))
-	for x: float in [beside.end.x + CALLOUT_GAP, beside.position.x - CALLOUT_GAP - size.x]:
+	for x: float in [beside.end.x + BRANCH_CAPTION_GAP, beside.position.x - BRANCH_CAPTION_GAP - size.x]:
 		for y: float in [middle.y, beside.position.y, beside.end.y - size.y]:
 			spots.append(Vector2(x, y))
 	# Else in the band over the tree, between the title and the Points pill, as near over it as fits.
-	var band := Rect2(_name.get_rect().end.x + CALLOUT_GAP, 0.0, 0.0, TREE_TOP - CALLOUT_GAP)
-	band.end.x = _points_pill.position.x - CALLOUT_GAP
+	var band := Rect2(_name.get_rect().end.x + BRANCH_CAPTION_GAP, 0.0, 0.0, TREE_TOP - BRANCH_CAPTION_GAP)
+	band.end.x = _points_pill.position.x - BRANCH_CAPTION_GAP
 	spots.append(Vector2(clampf(middle.x, band.position.x, band.end.x - size.x), maxf(0.0, band.end.y - size.y)))
 	for spot in spots:
 		var rect := Rect2(spot, size)
@@ -550,10 +547,23 @@ func _callout_spot(beside: Rect2, size: Vector2) -> Vector2:
 	return Vector2.INF
 
 
+## Points along every stroke of the line, at most STROKE_STEP apart, straight stretches included.
+func _stroke_points() -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for stroke in _strokes:
+		var line: PackedVector2Array = stroke[0]
+		for index in line.size() - 1:
+			var steps := maxi(1, ceili(line[index].distance_to(line[index + 1]) / STROKE_STEP))
+			for step in steps:
+				points.append(line[index].lerp(line[index + 1], step / float(steps)))
+		points.append(line[line.size() - 1])
+	return points
+
+
 ## Whether `rect`, with its drawn edge, covers any of `taken`, or comes within the line's Ink of any
 ## of `points`.
 func _covers(rect: Rect2, taken: Array[Rect2], points: PackedVector2Array) -> bool:
-	var drawn := rect.grow(CALLOUT_GAP / 2.0) # a Sticker's Ink edge is drawn past its rect
+	var drawn := rect.grow(BRANCH_CAPTION_GAP / 2.0) # a Sticker's Ink edge is drawn past its rect
 	for other in taken:
 		if drawn.intersects(other):
 			return true

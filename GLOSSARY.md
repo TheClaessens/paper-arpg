@@ -245,7 +245,7 @@ The plate of Support tiles that opens below a Socket on the Skill page, one word
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while its Socket picker is closed: it reads out the focused piece in full (a Branch only when its caption has no place beside it), says why a change was refused or what it took out, and shows the Dungeon lock.
+The plate along the bottom of the Skill page while its Socket picker is closed and it has something to say: it reads out the focused piece in full (a Branch only when its caption has no place beside it), says why a change was refused or what it took out, and shows the Dungeon lock.
 _Avoid_: Tooltip, status bar, caption (that is the Socket picker's, or a Branch's)
 
 **System button**:

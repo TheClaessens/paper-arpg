@@ -68,10 +68,14 @@ func show_branch(skill: Skill, branch: Branch, shown: Look, opens_at: int, follo
 	var across := SMALL_BRANCH if follows else BRANCH_SIZE
 	_show(shown, skill, branch.icon, across, roundi(across / 2.0))
 	title = branch.title
-	state = {Look.TAKEN: "Taken", Look.UNTAKEN: "", Look.CLOSED: "Closed until Skill level %d" % opens_at}[shown]
+	tooltip_text = title
 	if follows:
 		state = "Follows %s" % follows.title
-	tooltip_text = "%s: follows %s" % [title, follows.title] if follows else "%s: closed" % title if shown == Look.CLOSED else title
+		tooltip_text = "%s: follows %s" % [title, follows.title]
+		return
+	state = {Look.TAKEN: "Taken", Look.UNTAKEN: "", Look.CLOSED: "Closed until Skill level %d" % opens_at}[shown]
+	if shown == Look.CLOSED:
+		tooltip_text = "%s: closed" % title
 
 
 ## Shows `shown` on a picker tile for `skill`: sunk, with its pill, when it sits in this Skill's

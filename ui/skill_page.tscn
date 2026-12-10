@@ -308,13 +308,13 @@ size_flags_vertical = 4
 theme_type_variation = &"ReadoutLabel"
 autowrap_mode = 3
 
-[node name="Callout" type="Control" parent="Content"]
+[node name="BranchCaption" type="Control" parent="Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Sticker" parent="Content/Callout" instance=ExtResource("5_sticker")]
+[node name="Sticker" parent="Content/BranchCaption" instance=ExtResource("5_sticker")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -325,19 +325,19 @@ grow_horizontal = 2
 grow_vertical = 2
 corner_radius = 12
 
-[node name="Words" type="VBoxContainer" parent="Content/Callout"]
+[node name="Words" type="VBoxContainer" parent="Content/BranchCaption"]
 layout_mode = 0
 offset_left = 14.0
 offset_top = 8.0
 mouse_filter = 2
 theme_type_variation = &"PageGroup"
 
-[node name="CalloutTitle" type="Label" parent="Content/Callout/Words"]
+[node name="BranchCaptionTitle" type="Label" parent="Content/BranchCaption/Words"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ReadoutLabel"
 
-[node name="CalloutState" type="Label" parent="Content/Callout/Words"]
+[node name="BranchCaptionState" type="Label" parent="Content/BranchCaption/Words"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"

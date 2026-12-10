@@ -654,26 +654,25 @@ func test_the_focused_branchs_caption_covers_nothing_drawn_or_else_the_read_out_
 	_show("Fireball")
 	menu.show_device(InputDevice.Device.CONTROLLER)
 	await get_tree().process_frame
-	var callout := page.get_node("%Callout") as Control
+	var caption := page.get_node("%BranchCaption") as Control
 	var shown := 0
 	for reading in _branches():
 		var button := _reading(reading)
 		button.grab_focus()
-		if not callout.visible:
+		if not caption.visible:
 			assert_eq([_said("Detail"), _said("DetailState")], [button.title, button.state], "%s: read out on the line" % reading)
 			continue
 		shown += 1
-		assert_eq([_said("CalloutTitle"), _said("CalloutState")], [button.title, button.state])
+		assert_eq([_said("BranchCaptionTitle"), _said("BranchCaptionState")], [button.title, button.state])
 		assert_eq(_said("Detail"), "", "one caption at a time")
-		var rect := callout.get_rect()
+		var rect := caption.get_rect()
 		assert_true(Rect2(Vector2.ZERO, (page.get_node("%Content") as Control).size).encloses(rect), "%s: on screen" % reading)
 		for node: String in ["Back", "SkillName", "PointsPill", "Hints", "Disc", "Lower", "Raise", "Stats"]:
 			assert_false(rect.intersects((page.get_node("%Content/" + node) as Control).get_rect()), "%s: clear of %s" % [reading, node])
 		for child: Control in page.get_node("%Tree").get_children():
 			assert_false(rect.intersects(child.get_rect()), "%s: clear of %s" % [reading, child.name])
-		for stroke: Array in page._strokes:
-			for point: Vector2 in stroke[0] as PackedVector2Array:
-				assert_false(rect.has_point(point), "%s: clear of the line" % reading)
+		for point in page._stroke_points(): # straight stretches too, not only their ends
+			assert_false(rect.has_point(point), "%s: clear of the line" % reading)
 	assert_gt(shown, _branches().size() / 2, "most Branches find a place beside them")
 	await _back_to_test_size()
 
@@ -684,7 +683,7 @@ func test_a_caption_too_long_to_sit_beside_its_branch_is_read_out_on_the_line() 
 	lance.title = "Placeholder: a Branch whose title runs on long past what fits in a caption beside it"
 	_open_page(0)
 	_reading(lance.title).grab_focus()
-	assert_false((page.get_node("%Callout") as Control).visible)
+	assert_false((page.get_node("%BranchCaption") as Control).visible)
 	assert_eq(_said("Detail"), lance.title)
 	lance.title = title # the Branch is shared with every other Attack
 
@@ -819,8 +818,8 @@ func test_a_chooses_the_focused_branch() -> void:
 
 ## What the focused Branch's caption says, or the read-out line when it has no place: title, state.
 func _caption() -> Array[String]:
-	if (page.get_node("%Callout") as Control).visible:
-		return [_said("CalloutTitle"), _said("CalloutState")]
+	if (page.get_node("%BranchCaption") as Control).visible:
+		return [_said("BranchCaptionTitle"), _said("BranchCaptionState")]
 	return [_said("Detail"), _said("DetailState")]
 
 
@@ -1022,7 +1021,7 @@ func test_the_read_out_line_runs_to_the_hints_or_by_touch_to_the_margin() -> voi
 	assert_almost_eq(readout.get_global_rect().end.x, hints.position.x - SkillPage.READOUT_GAP, 1.0, "to the hints")
 
 
-func test_every_button_that_can_be_chosen_is_at_least_72_across() -> void:
+func test_every_button_that_can_be_chosen_is_at_least_the_touch_target_across() -> void:
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	player.supports.append_array([PIERCE, SPELL_RANGE])
 	player.socket_support(fireball, 0, PIERCE)
@@ -1033,7 +1032,8 @@ func test_every_button_that_can_be_chosen_is_at_least_72_across() -> void:
 	for button: Button in page.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree() and not button.is_queued_for_deletion() and button.name != "Scrim":
 			# A Branch on a path not taken can't be chosen: smaller, it is pressed only to read why.
-			var least := SkillPageButton.SMALL_BRANCH if button is SkillPageButton and (button as SkillPageButton).state.begins_with("Follows") else 72.0
+			var target := float(ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker"))
+			var least := SkillPageButton.SMALL_BRANCH if button is SkillPageButton and (button as SkillPageButton).state.begins_with("Follows") else target
 			assert_gte(minf(button.size.x, button.size.y), least, "%s is a touch target" % button.tooltip_text)
 
 
