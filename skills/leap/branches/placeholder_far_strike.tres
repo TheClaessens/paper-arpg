@@ -11,11 +11,11 @@ amount = 100.0
 
 [sub_resource type="Resource" id="change_2"]
 script = ExtResource("2_number_change")
-number = &"Burst radius"
+number = &"Cooldown"
 kind = 2
-amount = -50.0
+amount = 50.0
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: 100% more Damage, 50% less Burst radius"
+title = "Placeholder: 100% more Damage, 50% more Cooldown"
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1"), SubResource("change_2")])

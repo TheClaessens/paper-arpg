@@ -8,11 +8,11 @@
 script = ExtResource("2_number_change")
 number = &"Range"
 kind = 2
-amount = 100.0
+amount = 50.0
 
 [sub_resource type="Resource" id="gift_1"]
 script = ExtResource("1_modifier")
-title = "Placeholder: Melee Skills have 100% more Range"
+title = "Placeholder: Melee Skills have 50% more Range"
 filter = Array[StringName]([&"Melee"])
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_2")])
 lasts = 6.0
@@ -23,5 +23,5 @@ give = SubResource("gift_1")
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: after War cry, Melee Skills have 100% more Range for 6 s"
+title = "Placeholder: after War cry, Melee Skills have 50% more Range for 6 s"
 triggers = Array[ExtResource("3_trigger")]([SubResource("trigger_3")])

@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="change_1"]
 script = ExtResource("2_number_change")
 number = &"Knockback"
-amount = 1.0
+amount = 0.5
 
 [sub_resource type="Resource" id="change_2"]
 script = ExtResource("2_number_change")
@@ -15,5 +15,5 @@ amount = 0.4
 
 [resource]
 script = ExtResource("1_modifier")
-title = "Placeholder: +1 Knockback, +0.4 s Stagger"
+title = "Placeholder: +0.5 Knockback, +0.4 s Stagger"
 number_changes = Array[ExtResource("2_number_change")]([SubResource("change_1"), SubResource("change_2")])
