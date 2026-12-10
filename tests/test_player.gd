@@ -104,7 +104,7 @@ func test_its_skills_are_the_skill_nodes_it_holds() -> void:
 	var titles: Array[String] = []
 	for skill in player.skills:
 		titles.append(skill.title)
-	assert_eq(titles, ["Attack", "Fireball", "Teleport"] as Array[String])
+	assert_eq(titles, ["Attack", "Fireball", "Teleport", "Raise"] as Array[String])
 
 
 func test_its_skills_stand_where_it_stands() -> void:
@@ -259,6 +259,8 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Fireball › Socket 2: empty",
 		"Teleport › Socket 1: empty",
 		"Teleport › Socket 2: empty",
+		"Raise › Socket 1: empty",
+		"Raise › Socket 2: empty",
 	]))
 	Console.execute("modifier spell-cooldown on")
 	Console.execute("modifier pierce on")
@@ -284,6 +286,10 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Teleport › Socket 2: empty",
 		"Teleport › Spells have 50% reduced cooldown: applied",
 		"Teleport › Projectiles pierce an Enemy: missed, not Projectile",
+		"Raise › Socket 1: empty",
+		"Raise › Socket 2: empty",
+		"Raise › Spells have 50% reduced cooldown: applied",
+		"Raise › Projectiles pierce an Enemy: missed, not Projectile",
 	]))
 
 

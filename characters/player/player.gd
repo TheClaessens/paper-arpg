@@ -64,7 +64,6 @@ var skill_bar: SkillBar:
 		return $SkillBar
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
-var _ally: Ally # the one the `ally` command put down, or null; freed with the Level it was in
 
 @onready var _controls: Controls = $Controls
 @onready var _movement: Movement = $Movement
@@ -91,7 +90,6 @@ func _enter_tree() -> void:
 	Console.register(&"points", _cmd_points, "points <n>: grant points to buy Skill levels with (debug: Character levels grant them in play).")
 	Console.register(&"raise", _cmd_raise, "raise <skill>: spend a point to raise a Skill's Skill level by one.")
 	Console.register(&"lower", _cmd_lower, "lower <skill>: lower a Skill's Skill level by one, getting its point back.")
-	Console.register(&"ally", _cmd_ally, "ally [<x> <z>]: put down an Ally where the player stands, or at a spot, in place of the one before.")
 	Console.register(&"branch", _cmd_branch, "branch <skill> <fork> <n|none>: choose a Branch in a Skill's Fork, or empty it.")
 
 
@@ -353,22 +351,6 @@ func _cmd_tp(args: PackedStringArray) -> String:
 	global_position = Vector3(args[0].to_float(), 0.0, args[1].to_float())
 	velocity = Vector3.ZERO
 	return "tp %s %s" % [args[0], args[1]]
-
-
-# shortcut: a fixed Hit (Raise's numbers) until Raise puts the Ally down with its own Snapshot's Hit.
-func _cmd_ally(args: PackedStringArray) -> String:
-	var at_spot := args.size() == 2
-	if not (args.is_empty() or at_spot and args[0].is_valid_float() and args[1].is_valid_float()):
-		return "Usage: ally [<x> <z>]"
-	if is_instance_valid(_ally):
-		_ally.sink()
-	var tags: Array[StringName] = []
-	var numbers: Dictionary[StringName, float] = {Skill.DAMAGE: 8.0, Skill.KNOCKBACK: 0.2, Skill.STAGGER: 0.05}
-	_ally = preload("res://characters/ally/ally.tscn").instantiate()
-	_ally.hit = Hit.new(Snapshot.new(tags, numbers, []), self, false, Faction.hostile_mask(faction))
-	add_sibling(_ally)
-	_ally.global_position = Vector3(args[0].to_float(), 0.0, args[1].to_float()) if at_spot else global_position
-	return "ally at %.1f %.1f" % [_ally.global_position.x, _ally.global_position.z]
 
 
 func _cmd_bar(args: PackedStringArray) -> String:

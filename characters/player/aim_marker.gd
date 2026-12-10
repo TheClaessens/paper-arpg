@@ -32,7 +32,7 @@ func show_aim(skill: Skill, aim: Vector3, reach: float, cancelling: bool) -> voi
 	_spot.visible = spot
 	_line.visible = not spot and flat.length() > 0.01
 	if _spot.visible:
-		_spot.position = flat
+		_spot.position = flat.limit_length(reach) # a mouse aims past the Range; the Skill goes no farther
 	elif _line.visible:
 		# Stretched along its own length (scaled() would stretch along the world's axes).
 		_line.basis = Basis.looking_at(flat.normalized()) * Basis.from_scale(Vector3(1.0, 1.0, flat.length()))

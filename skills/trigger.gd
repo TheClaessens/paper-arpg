@@ -11,7 +11,7 @@ enum When {
 	KILL, ## Its Hit killed a Character, where that Character stood.
 	END, ## Its projectile ended, on the ground under it.
 	DEPARTURE, ## A movement Skill moved its Character, where it stood.
-	LANDING, ## A movement Skill moved its Character, on its Landing spot.
+	LANDING, ## A movement Skill moved its Character, or Raise put its Ally down, on its Landing spot.
 }
 
 ## When it fires.
