@@ -3,9 +3,10 @@ extends GutTest
 ## front reaches its Range from that Character's centre. It carries its throw's Hit and lands it
 ## itself, so it flies on when its Skill and its Character are gone. It stops at the first hostile
 ## Hurtbox its Hit lands on, or with Pierce at the second, lands on each once, flies on past one its
-## Hit misses or one it passed through that is freed, and stops at any wall. Its front reaches exactly its Range, never farther. A ball that
-## can't fly ends where it starts. A ball frozen by a hitstop flies on after it. A ball outlives its
-## Character, and an Enemy's goes into its Level and goes with it.
+## Hit misses or one it passed through that is freed, and stops at any wall. Its front reaches
+## exactly its Range, never farther. A ball that can't fly ends where it starts. A ball frozen by a
+## hitstop flies on after it. A ball outlives its Character, and an Enemy's goes into its Level and
+## goes with it.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 
 const Fixture := preload("res://tests/fixture.gd")
