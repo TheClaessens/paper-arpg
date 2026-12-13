@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var step := minf(hit.snapshot.number(PROJECTILE_SPEED) * delta, _flight - _flown)
 	var motion := _direction * step
-	var wall_at := _first_touch(motion, LandingSpot.WORLD, false, [])
+	var wall_at := _first_touch(motion, Hurtbox.WORLD, false, [])
 	if wall_at >= 0.0:
 		motion *= wall_at
 	var exclude: Array[RID] = []

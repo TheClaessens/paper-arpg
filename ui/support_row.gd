@@ -22,12 +22,7 @@ func _ready() -> void:
 func show_support(skill: Skill, shown: Modifier, in_socket: bool, state: String, fits: bool) -> void:
 	support = shown
 	var disc := $Row/Disc/Sticker as Sticker
-	if shown:
-		disc.paint_skill(skill)
-		disc.line = &"ink"
-		disc.hatched = true
-	else:
-		disc.paint_empty_on_dark()
+	disc.paint_support_place(skill, shown)
 	($Row/Disc/Icon as TextureRect).texture = shown.icon if shown else null
 	($Row/Words/Title as Label).text = shown.title if shown else "Empty"
 	($Row/Words/State as Label).text = state

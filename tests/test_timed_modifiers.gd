@@ -6,7 +6,6 @@ extends GutTest
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
-const Floor := preload("res://tests/floor.gd")
 const AFTER_KILL := preload("res://skills/modifiers/placeholder_after_kill.tres")
 
 

@@ -67,13 +67,8 @@ func show_node(skill: Skill, shown: TreeNode) -> void:
 		return
 	_icon.texture = held.icon if held else null
 	_icon.self_modulate = get_theme_color(&"ink", &"Sticker")
-	# The Support as a light tile in the frame, or an empty place like an empty Skill slot's.
-	if held:
-		_inner_sticker.paint_skill(skill, "_light")
-		_inner_sticker.line = &"ink"
-		_inner_sticker.hatched = true
-	else:
-		_inner_sticker.paint_empty_on_dark()
+	# The Support as a light tile in the frame, or an empty place.
+	_inner_sticker.paint_support_place(skill, held, "_light")
 
 
 ## Shows `skill` itself, the root of its tree.

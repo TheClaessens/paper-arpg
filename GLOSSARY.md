@@ -105,16 +105,12 @@ A Skill tag that is also a behaviour: a Pierce projectile passes through the fir
 _Avoid_: Penetrate, pass-through
 
 **Movement**:
-A Skill tag for a Skill that moves its own Character; no Skill in the game is one yet. A movement Skill puts its Character on a Landing spot. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
+A Skill tag for a Skill that moves its own Character; no Skill in the game is one yet. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
 _Avoid_: Mobility, dash, traversal skill
 
 **Damaging**:
 A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
 _Avoid_: Offensive, harmful, attack (the Attack is a Skill)
-
-**Landing spot**:
-Where a Skill puts a Character: a movement Skill its own Character, at the end of its line, its Range away along Facing, or at the spot it is aimed at within its Range. No Skill in the game puts a Character anywhere yet. If the end falls inside something that blocks walking, the Character lands on whichever side of it is nearer: before it if the end is short of its middle, past it if the end is at or beyond its middle, unless there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
-_Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
 A change that a game system, such as gear, a Support or a Node, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Node's own Modifier changes only its own Skill. A Modifier can also be given to a Character for a while, as a Timed Modifier, and can carry Triggers.
@@ -297,7 +293,7 @@ A Skill with every Modifier that applied when it was activated, fixed from that 
 _Avoid_: Activation, cast, invocation, instance
 
 **Range**:
-How far a Skill reaches from the centre of the Character that has it: the length of a swing, how far a projectile's front gets, or how far a movement Skill's line goes before its Landing spot is worked out. A Hurtbox is within Range when any part of it is. A projectile that chains reaches its Range again from where it chained.
+How far a Skill reaches from the centre of the Character that has it: the length of a swing, how far a projectile's front gets, or how far a movement Skill moves its Character. A Hurtbox is within Range when any part of it is. A projectile that chains reaches its Range again from where it chained.
 _Avoid_: Reach, distance, radius
 
 **Projectile speed**:
@@ -313,11 +309,11 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, where a movement Skill lands or where it starts; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, or where its Hit kills a Character; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or a movement Skill starts or lands. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst, and nor does a landing Trigger of a Skill that bursts where it lands: a Skill bursts once at one place, so its landing Triggers only give.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, or its projectile ends. Do: burst there, give a Timed Modifier to the Character that activated, or both. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:

@@ -10,7 +10,6 @@ extends GutTest
 const Fixture := preload("res://tests/fixture.gd")
 const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
-const Floor := preload("res://tests/floor.gd")
 
 ## Where the Hurtboxes a Hit landed on were pushed, by Hurtbox, read from the zombies.
 var pushes: Dictionary[Hurtbox, Vector3] = {}

@@ -60,7 +60,7 @@ func test_a_snapshot_lists_the_applied_modifiers_triggers_for_a_moment_in_order(
 	var snapshot := Snapshot.of([SkillTag.SPELL], {}, modifiers)
 	assert_eq(snapshot.triggers(Trigger.When.END), [first, second] as Array[Trigger])
 	assert_eq(snapshot.triggers(Trigger.When.KILL), [at_kill] as Array[Trigger])
-	assert_eq(snapshot.triggers(Trigger.When.LANDING), [] as Array[Trigger])
+	assert_eq(snapshot.triggers(Trigger.When.ACTIVATION), [] as Array[Trigger])
 
 
 func test_at_one_moment_it_bursts_once_and_every_trigger_gives() -> void:

@@ -120,7 +120,7 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 		return
 	facing = aim.normalized() # turn to what it was aimed at, for a moment
 	_face_aim_left = FACE_AIM_TIME
-	# A movement Skill shows its own pop-up instead. The tags are the activation's Snapshot's, after
+	# A movement Skill shows its own animation instead. The tags are the activation's Snapshot's, after
 	# Modifiers: the same Modifiers make the same Snapshot.
 	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
 		_standee.squash(ACTIVATE_STRETCH)

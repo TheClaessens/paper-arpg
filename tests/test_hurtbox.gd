@@ -88,7 +88,7 @@ func test_a_hurtbox_is_of_the_faction_whose_layer_it_is_on() -> void:
 # Sight: a Hurtbox found is in sight when a level ray at body height from the spot reaches it. A
 # wall between blocks it; a low prop such as a table (0.31 high) doesn't, nor a wall behind it.
 
-## A box on LandingSpot.WORLD, as walls and props are, a unit wide and `height` high, standing on the
+## A box on Hurtbox.WORLD, as walls and props are, a unit wide and `height` high, standing on the
 ## ground at `x`.
 func _box_at(x: float, height: float) -> void:
 	var box := StaticBody3D.new()

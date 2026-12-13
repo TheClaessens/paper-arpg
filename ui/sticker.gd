@@ -135,9 +135,14 @@ func paint_skill(skill: Skill, tone := "") -> void:
 	face = StringName((colour if face_type == &"SkillColour" else &"indigo") + tone)
 
 
-## Paints it as an empty place on a dark ground, as an empty Skill slot's: a faint face and line, no
-## Hatching.
-func paint_empty_on_dark() -> void:
+## Paints it as the place of `held`, a Support, on a dark ground: `skill`'s Skill colour in its
+## `tone`, inked and hatched, or for null an empty place, a faint face and line, unhatched.
+func paint_support_place(skill: Skill, held: Modifier, tone := "") -> void:
+	if held:
+		paint_skill(skill, tone)
+		line = &"ink"
+		hatched = true
+		return
 	face_type = &"Sticker"
 	face = &"empty_on_dark"
 	line = &"empty_on_dark_line"

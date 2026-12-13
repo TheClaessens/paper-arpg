@@ -7,7 +7,7 @@ folder when the last is gone.
 
 ## Skill tree icons
 
-The 17 SVGs are the icons of the Supports (every file of `skills/modifiers/`) and, borrowed, of
+The 18 SVGs are the icons of the Supports (every file of `skills/modifiers/`) and, borrowed, of
 the Nodes of Fireball's test tree. Each is named after the resource it was first drawn for: a Support
 after its file, the rest after the Skill and the retired Branch they were drawn for. Two keep the name of a file that is no longer a Support:
 `fan_for_a_while.svg` and `swing_all_round.svg` are named after the Timed Modifiers now in

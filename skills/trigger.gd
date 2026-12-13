@@ -10,8 +10,6 @@ enum When {
 	ACTIVATION, ## A Skill activated, after it did what it does (see Skill.try_activate()).
 	KILL, ## Its Hit killed a Character, where that Character stood.
 	END, ## Its projectile ended, on the ground under it.
-	DEPARTURE, ## A movement Skill moved its Character, where it stood.
-	LANDING, ## A movement Skill moved its Character, on its Landing spot.
 }
 
 ## When it fires.
