@@ -137,7 +137,7 @@ What the player has made of their Character's Skills: the Rank of each Node of e
 _Avoid_: Loadout, spec, progression, setup
 
 **Skill tree**:
-The Nodes of one Skill and the Connections between them, written for that Skill and starting at the Skill itself. It holds more Ranks than the Skill ever has points, so the player never takes all of it. Paths through it do not exclude each other.
+The Nodes of one Skill and the Connections between them, written for that Skill and starting at the Skill itself. It holds more Ranks than the Skill ever has points, so the player never takes all of it. Paths through it do not exclude each other. It is kept in a file of its own, set on its Skill, and drawn in the editor's Skill tree tab.
 _Avoid_: Talent tree, passive tree, Fork
 
 **Node**:
