@@ -91,6 +91,13 @@ func show_root(skill: Skill) -> void:
 	tooltip_text = skill.title
 
 
+## Shows its title and the Support's name under it, or hides them while the piece itself is out of
+## view, so they don't show alone at the map's edge.
+func show_labels(shown: bool) -> void:
+	_title.visible = shown
+	_holds.visible = shown
+
+
 func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) -> void:
 	_square = square
 	custom_minimum_size = Vector2.ONE * across

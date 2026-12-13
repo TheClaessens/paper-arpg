@@ -418,3 +418,12 @@ func test_a_drag_that_starts_on_a_node_moves_the_tree_and_presses_nothing() -> v
 	_button("Searing line").pressed.emit() # the lift
 	assert_eq(tree.position, before + drag.relative)
 	assert_false(_panel_open(), "the lift ends the drag, not a press")
+
+
+func test_a_node_out_of_view_shows_no_labels() -> void:
+	_open_fireball()
+	var map := page.get_node("%Map") as Control
+	assert_true(map.get_global_rect().intersects(_button("Piercing flame").get_global_rect()))
+	assert_true((_button("Piercing flame").get_node("Title") as Label).visible)
+	assert_false(map.get_global_rect().intersects(_button("Meteor").get_global_rect()), "past the right edge")
+	assert_false((_button("Meteor").get_node("Title") as Label).visible)

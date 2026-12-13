@@ -88,6 +88,7 @@ func _ready() -> void:
 	(%Close as Button).pressed.connect(back)
 	_map.gui_input.connect(_drag)
 	_lines.draw.connect(_draw_lines)
+	_tree.item_rect_changed.connect(_show_labels) # each time the tree moves
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
 	for lock: Control in [_lock_icon, %Locked/Margin/Row/Lock, %Needs/Margin/Row/Lock]:
 		lock.self_modulate = ink
@@ -121,7 +122,10 @@ func show_skill(skill: Skill) -> void:
 ## Shows the Controller hints while a controller is the device in use. Handed by the pause menu.
 func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
-	_panel.offset_bottom = -_hints.get_combined_minimum_size().y - get_theme_constant(&"space_m", &"Sticker") if _hints.visible else 0.0
+	# The panel and the map stop above the hints, so no piece of the tree shows beside them.
+	var above := -_hints.get_combined_minimum_size().y - get_theme_constant(&"space_m", &"Sticker") if _hints.visible else 0.0
+	_panel.offset_bottom = above
+	_map.offset_bottom = above
 
 
 ## Closes the open panel, returning focus to its Node. Whether there was one to close.
@@ -417,6 +421,13 @@ func _keep_in_view(button: SkillNodeButton) -> void:
 		view.end.x -= _panel.size.x
 	var at := _tree.position + _spot(button.node)
 	_tree.position += at.clamp(view.position, view.end) - at
+
+
+## Shows the labels of the pieces in view on the map and hides the others'.
+func _show_labels() -> void:
+	var view := Rect2(Vector2.ZERO, _map.size)
+	for button: SkillNodeButton in _buttons.values():
+		button.show_labels(view.intersects(Rect2(_tree.position + button.position, button.size)))
 
 
 ## Where the whole tree stands within itself: every button's rect.
