@@ -257,7 +257,7 @@ The screen for one of the player's Skills, opened from the Skill drawer, where t
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
-The plate of Support tiles that opens for a Socket on the Skill page, one wordless tile per Support the player could put there, with one caption for the focused tile. Choosing a tile puts its Support in the Socket.
+The list of Supports that opens inside a Socket's panel on the Skill page, one row per Support the player owns: its icon, its title and what it does, with the one in the Socket marked and one that does not fit saying why. Choosing a row puts its Support in the Socket.
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:

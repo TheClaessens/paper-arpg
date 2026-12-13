@@ -108,7 +108,21 @@ Cases 5 to 9 are the recommendations the developer accepted. Cases 1 to 4 and 10
 9. **Death and restart keep** Skill levels, Skill Experience and Ranks, as the Build is kept today.
 10. **Points left show where the Skill is picked.** The Character card and the pause menu line lose "points left". A Skill tile whose Skill has points left shows their number in a small badge. Nothing else on that screen changes.
 
-The frames for cases 1, 2, 4 and 10 sit on the board under the four reference frames.
+Frames for these cases, under the four reference frames on the board:
+
+- [The Skill as root](https://paraframe.app/boards/01m9n4ppaa6krj9wax8w2xj79m?frame=01m9q4zyg2p7kqmf1cpgdrfck5) (case 1, and the header of rule 20)
+- [A Node that is not open](https://paraframe.app/boards/01m9n4ppaa6krj9wax8w2xj79m?frame=01m9q4zygqfggrn1jgx430m6zb) (case 2)
+- [Picking a Support inside the panel](https://paraframe.app/boards/01m9n4ppaa6krj9wax8w2xj79m?frame=01m9q4zyh9yvqagm6mtf0rbdcx) (case 4)
+- [Inside a Dungeon](https://paraframe.app/boards/01m9n4ppaa6krj9wax8w2xj79m?frame=01m9q4zyhrtm998h7w7bn5ggkh) (rule 25: the lock shows before pressing, the reason after)
+
+The look, on two of those states redrawn (the developer, 13 December 2026: the page must have the pencil-drawn look the rest of the UI has):
+
+- [A Node that is not open, pencil-drawn](https://paraframe.app/boards/01m9n4ppaa6krj9wax8w2xj79m?frame=01m9q59b6xn2sthseqxx2kremx)
+- [Picking a Support, pencil-drawn](https://paraframe.app/boards/01m9n4ppaa6krj9wax8w2xj79m?frame=01m9q59b67jccq3kab0gb9wm56)
+
+Every piece of the page is a Sticker: Nodes, Sockets, the panel, its rows and buttons, the pills on the Connections, with Hatching on the lower faces. A Connection is drawn with the Ink line and Cut edge too. The other frames show layout and behaviour only; their clean drawing is not the look.
+
+Case 10's badge has no frame. The drawn examples with "Replay example" in the frames mark where a preview would go; rule 27 builds none.
 
 ## Glossary
 
