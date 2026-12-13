@@ -1,7 +1,6 @@
 extends GutTest
-## The nine Skills against each other: which Timed Modifiers shorten which Skills, that an Ally's
-## kill is Raise's and not another Skill's, that nothing the player does hits the Ally, and that
-## the Ally follows the player across a Teleport or a Leap.
+## The nine Skills against each other: which Skills War cry shortens, that nothing the player does
+## hits the Ally, and that the Ally follows the player across a Teleport or a Leap.
 
 const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
@@ -62,43 +61,6 @@ func test_the_cry_shortens_the_melee_skills_leap_among_them_and_leaves_raise_and
 	var raise_after := (Fixture.skill_titled(player, "Raise") as Raise).snapshot(player.activation_modifiers())
 	for number: StringName in [Skill.DAMAGE, Raise.ALLY_COOLDOWN]:
 		assert_eq(raise_after.number(number), raise_before.number(number), "Raise's %s" % number)
-
-
-func test_finisher_shortens_every_spell_raise_spark_shards_and_teleport_among_them() -> void:
-	Fixture.choose(self, player, Fixture.skill_titled(player, "Nova"), 1)
-	var before := _cooldowns()
-	var weak := Fixture.zombie_at(self, Vector3(2.0, 0.0, 0.0), true)
-	weak.health.current = 1.0
-	await wait_physics_frames(2)
-	_activate("Nova", Vector3.FORWARD)
-	assert_true(weak.health.is_dead())
-	assert_eq(_shortened(before, _cooldowns()), ["Fireball", "Teleport", "Spark", "Shards", "Nova", "Raise"] as Array[String],
-			"every Spell: Teleport is one too")
-
-
-func test_restless_shortens_leap_and_teleport_and_nothing_else() -> void:
-	Fixture.choose(self, player, Fixture.skill_titled(player, "War cry"), 1)
-	_activate("War cry", Vector3.FORWARD)
-	var cry_only := player.activation_modifiers().filter(
-			func(modifier: Modifier) -> bool: return modifier == (Fixture.skill_titled(player, "War cry") as WarCry).gives)
-	var with_the_cry: Dictionary[String, float] = {}
-	for skill in player.skills:
-		with_the_cry[skill.title] = skill.snapshot(cry_only).number(Skill.COOLDOWN)
-	assert_eq(_shortened(with_the_cry, _cooldowns()), ["Teleport", "Leap"] as Array[String])
-
-
-func test_an_allys_kill_is_raises_so_raises_kill_trigger_fires_and_novas_finisher_does_not() -> void:
-	Fixture.choose(self, player, Fixture.skill_titled(player, "Nova"), 1)
-	Fixture.choose(self, player, Fixture.skill_titled(player, "Raise"), 1) # Bursting kills: Raise's own kill Trigger
-	var weak := Fixture.zombie_at(self, Vector3(2.0, 0.0, 0.0), true)
-	weak.health.current = 1.0
-	var bursts := [0]
-	child_entered_tree.connect(func(node: Node) -> void: bursts[0] += int(node is Burst))
-	_activate("Raise", Vector3(1.0, 0.0, 0.0))
-	await wait_seconds(Standee.SINK_TIME + 0.3) # it rises, then strikes
-	assert_true(weak.health.is_dead(), "the Ally killed it")
-	assert_eq(bursts[0] as int, 1, "Raise's kill Trigger burst where it died")
-	assert_true(player.timed.is_empty(), "Finisher's Trigger is Nova's: it fires only for Nova's own Hit")
 
 
 func test_nothing_the_player_lands_hits_the_ally() -> void:

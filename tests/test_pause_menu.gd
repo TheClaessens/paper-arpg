@@ -198,14 +198,13 @@ func _text(unique: String) -> String:
 	return (menu.get_node("%" + unique) as Label).text
 
 
-func test_the_character_card_shows_the_character_level_experience_and_points_as_it_opens() -> void:
-	player.build.points = 2
+func test_the_character_card_shows_the_character_level_and_experience_as_it_opens() -> void:
 	player.character_level.earn(7) # 5 to reach Character level 2, 2 toward 3
 	menu.open()
 	assert_eq(_text("LevelNumber"), "2", "the Level badge")
 	assert_eq(_text("CharacterLevel"), "Character level 2", "in full (Q7)")
 	assert_eq(_text("ExperienceCount"), "2 / 10")
-	assert_eq(_text("Points"), "2")
+	assert_false(menu.has_node("%Points"), "no points: they are each Skill's own")
 	var full := 0
 	for pip in (menu.get_node("%Pips") as Node).get_children():
 		if (pip as Control).theme_type_variation == &"ExperiencePipFull":

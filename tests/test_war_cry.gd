@@ -2,9 +2,7 @@ extends GutTest
 ## War cry: gives its Character a Timed Modifier for 6 s, Melee Skills with 50% reduced Cooldown
 ## and 30% more Damage, and lands no Hit. A held Attack then swings every 0.2 s, not every 0.4 s.
 ## Crying again while it lasts starts its time over: held once, never stacked. Its ring stays under
-## the Character while the cry lasts. Swing all round makes the Attack swing all round for 6 s;
-## Restless gives every Movement Skill 75% less Cooldown for 6 s: less, not reduced, so on Leap, also
-## Melee, it multiplies with the cry's 50% reduced (0.625 s) instead of adding up past the shortest.
+## the Character while the cry lasts.
 
 const Fixture := preload("res://tests/fixture.gd")
 ## The Movement Skills Restless must speed up.
@@ -113,40 +111,3 @@ func test_its_ring_stays_through_a_level_change() -> void:
 	var rings := find_children("*", "CryRing", true, false)
 	assert_eq(rings.size(), 1, "and so does its ring")
 	assert_almost_eq((rings[0] as Node3D).global_position, Vector3(5.0, 0.04, -3.0), Vector3.ONE * 0.001, "under its feet")
-
-
-func test_swing_all_round_makes_the_attack_swing_all_round_for_six_seconds() -> void:
-	Fixture.choose(self, player, war_cry, 0)
-	_cry()
-	var sweep := Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers()).number(Attack.SWEEP)
-	assert_gte(sweep, 360.0, "all round")
-	player.wear_off(6.1)
-	assert_lt(Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers()).number(Attack.SWEEP), 360.0, "over after 6 s")
-
-
-func test_restless_cuts_every_movement_skills_cooldown_to_a_quarter_for_six_seconds() -> void:
-	Fixture.choose(self, player, war_cry, 1)
-	_cry()
-	for title: String in MOVEMENT_SKILLS: # Leap is Melee too: the cry's own 50% reduced applies first
-		var skill := Fixture.skill_titled(player, title)
-		var with_the_cry := skill.snapshot([war_cry.gives]).number(Skill.COOLDOWN)
-		assert_almost_eq(skill.snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), with_the_cry / 4.0, 0.001,
-				"%s: 75%% less" % title)
-	assert_almost_eq(Fixture.skill_titled(player, "Attack").snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), 0.2, 0.001,
-			"the cry's own Modifier still applies")
-	player.wear_off(6.1)
-	for title: String in MOVEMENT_SKILLS:
-		var skill := Fixture.skill_titled(player, title)
-		assert_almost_eq(skill.snapshot(player.activation_modifiers()).number(Skill.COOLDOWN), skill.cooldown, 0.001,
-				"%s: over after 6 s" % title)
-
-
-func test_restless_opens_a_run_of_teleports() -> void:
-	Fixture.choose(self, player, war_cry, 1)
-	_cry()
-	var hops := 0
-	for frame: int in Engine.physics_ticks_per_second: # one second
-		if Fixture.skill_titled(player, "Teleport").try_activate(Vector3.RIGHT if frame % 2 == 0 else Vector3.LEFT, player.activation_modifiers()):
-			hops += 1
-		await wait_physics_frames(1)
-	assert_gte(hops, 7, "one every 0.125 s, not every 0.5 s")

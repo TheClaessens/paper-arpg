@@ -56,17 +56,10 @@ const SHORTEST_COOLDOWN := 0.1
 ## How much Health one activation takes from its Character (its Health cost). An activation
 ## whose Health cost is not below the Health left is refused (see try_activate()).
 @export var health_cost := 0.0
-## How many Sockets it has (see GLOSSARY.md). None unless its scene sets some, so a Skill only an
-## Enemy has takes no Supports.
-@export var sockets := 0:
-	set(value):
-		sockets = value
-		socketed.resize(value)
-## Its Forks (see GLOSSARY.md), in order. None unless its scene sets some.
-@export var forks: Array[Fork] = []:
-	set(value):
-		forks = value
-		chosen.resize(value.size())
+## Its Skill tree (see GLOSSARY.md): its Nodes, each with its Connections in. None unless its scene
+## sets some, so a Skill only an Enemy has takes no points and no Supports. The Console numbers the
+## Nodes in this order, and effects stack in it.
+@export var tree: Array[TreeNode] = []
 
 ## The Character that has the Skill, set by that Character when it is ready and by
 ## Character.add_skill(). The Skill hits only Hurtboxes hostile to the Character's Faction, as it
@@ -78,15 +71,19 @@ var character: Character
 ## Seconds until the Skill can be activated again. The Skill runs this clock itself.
 var cooldown_left := 0.0
 
-## What each of its Sockets holds, in order: a Support, or null when empty. One entry per Socket.
-## Changed only through socket() and unsocket(); the player's through Build.socket_support().
-var socketed: Array[Modifier] = []
-## The Branch chosen in each of its Forks, in order: null when none. One entry per Fork. Changed
-## only through choose(); the player's through Build.choose_branch().
-var chosen: Array[Branch] = []
-## Its Skill level (see GLOSSARY.md), from 1 up to highest_skill_level(). It only opens Forks: no
-## number changes with it. The player's changes through Build.raise_skill_level().
+## How many points each Node of its tree holds, its Rank; a Node not in it holds none (see rank()).
+## Changed only through invest() and take_back(); the player's through the Build.
+var ranks: Dictionary[TreeNode, int] = {}
+## The Support each Socket Node holds; an empty Socket is not in it. Changed only through socket()
+## and unsocket(), and by take_back(); the player's through the Build.
+var socketed: Dictionary[TreeNode, Modifier] = {}
+## Its Skill level (see GLOSSARY.md), from 1 up. Skill Experience raises it, and it never goes down
+## (see SkillExperience). No number changes with it: each Skill level gained gives a point.
 var skill_level := 1
+## The Skill Experience it has toward its next Skill level.
+var skill_experience := 0
+## Its points left to invest in its own tree: one per Skill level gained, and each one taken back.
+var points := 0
 
 var _cooldown_length := 0.0 # how long the running cooldown is in all
 
@@ -182,108 +179,123 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 
 
 ## The Skill as one activation sees it: a Snapshot of its tags and numbers with every one of
-## `modifiers` that applies, then each Support in its Sockets, in Socket order, then the own
-## Modifier of each chosen Branch, in Fork order: one list, so a Support or a Branch stacks and
-## meets the tag pass as any Modifier does (see Snapshot.of()).
+## `modifiers` that applies, then each Support in its Sockets, in tree order, then the Modifier of
+## each point its Nodes hold (see held_effects()): one list, so a Support or a Node stacks and meets
+## the tag pass as any Modifier does (see Snapshot.of()).
 func snapshot(modifiers: Array[Modifier]) -> Snapshot:
 	var entries: Array[Modifier] = []
 	entries.append_array(modifiers)
-	for support in socketed:
-		if support:
-			entries.append(support)
-	entries.append_array(_branch_modifiers())
+	for node in tree:
+		if node in socketed:
+			entries.append(socketed[node])
+	entries.append_array(held_effects(false))
 	return Snapshot.of(tags, numbers(), entries)
 
 
 ## The tags of `support`'s filter that the Skill lacks, as it stands on its own: its own tags, the
-## tags they imply and its chosen Branches' tag changes, never the Character's Modifiers, Synergies
-## or its other Supports. Empty: it fits.
+## tags they imply and the tag changes of the points its Nodes hold, never the Character's
+## Modifiers, Synergies or its other Supports. Empty: it fits.
 func fits(support: Modifier) -> Array[StringName]:
-	return support.missing(TagPass.new(tags, _branch_modifiers()).tags)
+	return support.missing(TagPass.new(tags, held_effects(false)).tags)
 
 
-## The own Modifier of each chosen Branch that has one, in Fork order.
-func _branch_modifiers() -> Array[Modifier]:
+## What the points its Nodes hold add, in tree order and, within a Node, point order: their own
+## Modifiers, or with `synergy` their Synergies. A point written with none adds nothing here.
+func held_effects(synergy: bool) -> Array[Modifier]:
 	var found: Array[Modifier] = []
-	for branch in chosen:
-		if branch and branch.modifier:
-			found.append(branch.modifier)
+	for node in tree:
+		var effects := node.synergies if synergy else node.modifiers
+		for point in mini(rank(node), effects.size()):
+			if effects[point]:
+				found.append(effects[point])
 	return found
 
 
-## The Synergy of each chosen Branch that has one, in Fork order. The Character adds them to its
+## The Synergies of the points its Nodes hold (see held_effects()). The Character adds them to its
 ## Modifiers while the Skill is slotted (see Player.activation_modifiers()).
 func synergies() -> Array[Modifier]:
-	var found: Array[Modifier] = []
-	for branch in chosen:
-		if branch and branch.synergy:
-			found.append(branch.synergy)
-	return found
+	return held_effects(true)
 
 
-## Whether Fork `fork` is open: it is offered (see is_offered()) and the Skill level is at least
-## the one it opens at.
-func is_open(fork: int) -> bool:
-	return is_offered(fork) and forks[fork].skill_level <= skill_level
+## How many points `node` holds, its Rank: 0 for a Node it has none in.
+func rank(node: TreeNode) -> int:
+	return ranks.get(node, 0)
 
 
-## Whether Fork `fork` is offered on the path chosen so far: it is on the line, or the Branch it
-## follows is chosen.
-func is_offered(fork: int) -> bool:
-	return forks[fork].after == null or forks[fork].after in chosen
+## Whether `connection` is met: it comes from the Skill itself, or its Node holds the points it asks.
+func is_met(connection: Connection) -> bool:
+	return connection.from == null or rank(connection.from) >= connection.points
 
 
-## The highest its Skill level goes: the Skill level its highest Fork opens at, or 1 without Forks.
-func highest_skill_level() -> int:
-	var highest := 1
-	for fork in forks:
-		highest = maxi(highest, fork.skill_level)
-	return highest
+## Whether `node` is open: any one Connection into it is met.
+func is_open(node: TreeNode) -> bool:
+	for connection in node.connections:
+		if is_met(connection):
+			return true
+	return false
 
 
-## Chooses `branch` in Fork `fork`, replacing the one chosen there, or empties the Fork with null,
-## then lets go of the Branches chosen in every Fork that is no longer offered, all the way down,
-## adding each to `let_go`, in Fork order. Refused, changing nothing, for a Fork it doesn't have,
-## a closed Fork, or a Branch the Fork doesn't offer. Each Support that stops fitting comes out of
-## its Socket, so every socketed Support fits: what came out, in Socket order.
-func choose(fork: int, branch: Branch, let_go: Array[Branch] = []) -> Array[Modifier]:
+## Puts one of its points in `node`. Whether it did: refused, changing nothing, for a Node not in
+## its tree, one that is not open, one at its highest Rank, or with no points left.
+func invest(node: TreeNode) -> bool:
+	if node not in tree or not is_open(node) or rank(node) >= node.highest_rank or points < 1:
+		return false
+	points -= 1
+	ranks[node] = rank(node) + 1
+	return true
+
+
+## Takes one point back from `node`, returning it to the Skill's points. Every Node that is then no
+## longer open loses all its points too, all the way down, each added to `cleared` once, and their
+## points return. Then each Socket without its point, and each Support that no longer fits, gives up
+## its Support: what came out, in tree order. Nothing changes for a Node that holds no points.
+func take_back(node: TreeNode, cleared: Array[TreeNode] = []) -> Array[Modifier]:
 	var out: Array[Modifier] = []
-	if fork not in range(forks.size()) or not is_open(fork) or (branch and branch not in forks[fork].branches):
+	if rank(node) < 1:
 		return out
-	chosen[fork] = branch
-	# One pass reaches all the way down: a Fork follows a Branch of an earlier Fork (content rule).
-	for later in range(fork + 1, forks.size()):
-		if chosen[later] and not is_offered(later):
-			let_go.append(chosen[later])
-			chosen[later] = null
-	for index in sockets:
-		var support := socketed[index]
-		if support and not fits(support).is_empty():
-			out.append(unsocket(index))
+	_lose(node, 1)
+	var losing := true
+	while losing: # a Node cut off can cut off the Nodes past it, in any order of the tree
+		losing = false
+		for other in tree:
+			if rank(other) > 0 and not is_open(other):
+				_lose(other, rank(other))
+				cleared.append(other)
+				losing = true
+	for socket in tree:
+		if socket in socketed and (rank(socket) < 1 or not fits(socketed[socket]).is_empty()):
+			out.append(unsocket(socket))
 	return out
 
 
-## Puts `support` in Socket `index`. A Support already in another of its Sockets moves, leaving
-## that one empty: a Skill holds one copy. What is left over: what the Socket held (null if
-## empty), or `support` itself when refused, for an `index` it has no Socket for or a Support
-## that doesn't fit (see fits()).
-func socket(index: int, support: Modifier) -> Modifier:
-	if index not in range(sockets) or not fits(support).is_empty():
+## Takes `count` points out of `node` and returns them to the Skill's points.
+func _lose(node: TreeNode, count: int) -> void:
+	ranks[node] = rank(node) - count
+	if ranks[node] == 0:
+		ranks.erase(node)
+	points += count
+
+
+## Puts `support` in Socket `node`. A Support already in another of its Sockets moves, leaving that
+## one empty: a Skill holds one copy. What is left over: what the Socket held (null if empty), or
+## `support` itself when refused, for a Node that is not one of its Sockets, a Socket without its
+## point, or a Support that doesn't fit (see fits()).
+func socket(node: TreeNode, support: Modifier) -> Modifier:
+	if node not in tree or not node.is_socket or rank(node) < 1 or not fits(support).is_empty():
 		return support
-	var was_at := socketed.find(support)
-	if was_at != -1:
-		socketed[was_at] = null
-	var out := socketed[index] # read after the move, so a Support put where it already is gives null
-	socketed[index] = support
+	var was_at: Variant = socketed.find_key(support)
+	if was_at != null:
+		socketed.erase(was_at)
+	var out := unsocket(node) # after the move, so a Support put where it already is gives null
+	socketed[node] = support
 	return out
 
 
-## Empties Socket `index`. What came out, or null for an empty Socket or one it doesn't have.
-func unsocket(index: int) -> Modifier:
-	if index not in range(sockets):
-		return null
-	var out := socketed[index]
-	socketed[index] = null
+## Empties Socket `node`, leaving its point in. What came out, or null for an empty Socket or a Node
+## that is not one.
+func unsocket(node: TreeNode) -> Modifier:
+	var out: Modifier = socketed.get(node)
+	socketed.erase(node)
 	return out
 
 

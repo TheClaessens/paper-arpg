@@ -1,7 +1,7 @@
 extends GutTest
 ## Raise: it puts an Ally down with its activation's Hit, dealt by the player's Character, no
 ## farther than its Range; a Support changes the Allies raised while it is socketed; one Ally at a
-## time; and its two Branches, Slam down and Bursting kills.
+## time.
 
 const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
@@ -58,9 +58,10 @@ func test_it_puts_the_ally_down_no_farther_than_its_range() -> void:
 
 
 func test_a_support_changes_an_ally_raised_while_it_is_socketed_and_stays_when_taken_out() -> void:
-	raise.socket(0, _damage_change(5.0))
+	var socket := Fixture.socket(raise)
+	raise.socket(socket, _damage_change(5.0))
 	var ally := _raise(Vector3(3.0, 0.0, 0.0))
-	raise.unsocket(0)
+	raise.unsocket(socket)
 	assert_eq(ally.hit.snapshot.number(Skill.DAMAGE), raise.damage + 5.0, "the raised Ally keeps it")
 	assert_eq(_raise(Vector3(3.0, 0.0, 0.0)).hit.snapshot.number(Skill.DAMAGE), raise.damage, "the next has none")
 
@@ -82,34 +83,10 @@ func test_its_allys_kill_earns_experience() -> void:
 	assert_gt(player.character_level.experience, 0)
 
 
-func test_slam_down_bursts_where_the_ally_rises_and_halves_the_cooldown() -> void:
-	raise.skill_level = 2
-	raise.choose(0, raise.forks[0].branches[0])
-	var zombie := Fixture.zombie_at(self, Vector3(4.4, 0.0, 1.2), true) # within the Burst radius, out of the Ally's reach
-	var full := zombie.health.current
-	await wait_physics_frames(2) # the zombie's Hurtbox is in the physics space
-	_raise(Vector3(3.0, 0.0, 0.0))
-	assert_eq(zombie.health.current, full - raise.damage, "the Burst lands the Hit at once")
-	assert_eq(raise.cooldown_left, raise.cooldown / 2.0)
-
-
-func test_without_slam_down_raising_hits_nothing() -> void:
+func test_raising_hits_nothing() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3(4.4, 0.0, 1.2), true)
 	var full := zombie.health.current
 	await wait_physics_frames(2)
 	_raise(Vector3(3.0, 0.0, 0.0))
 	assert_eq(zombie.health.current, full)
 
-
-func test_bursting_kills_an_enemy_the_ally_kills_bursts() -> void:
-	raise.skill_level = 2
-	raise.choose(0, raise.forks[0].branches[1])
-	var dying := Fixture.zombie_at(self, Vector3(3.8, 0.0, 0.0), true)
-	dying.health.damage(dying.health.max_health - 1.0)
-	var beside := Fixture.zombie_at(self, Vector3(5.2, 0.0, 0.0), true) # within the Burst radius of the kill
-	var full := beside.health.current
-	await wait_physics_frames(2) # the zombies' Hurtboxes are in the physics space
-	_raise(Vector3(3.0, 0.0, 0.0))
-	await wait_seconds(Standee.SINK_TIME + 0.1) # risen, one strike: its cooldown is far longer
-	assert_true(dying.health.is_dead())
-	assert_eq(beside.health.current, full - raise.damage, "the kill's Burst landed on it")

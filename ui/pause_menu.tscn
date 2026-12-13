@@ -329,42 +329,6 @@ theme_type_variation = &"StatNumber"
 text = "0 / 5"
 vertical_alignment = 1
 
-[node name="Points" type="PanelContainer" parent="Menu/Content/Card/Margin/Rows"]
-size_flags_vertical = 3
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"Plate"
-
-[node name="Plate" parent="Menu/Content/Card/Margin/Rows/Points" instance=ExtResource("6_sticker")]
-layout_mode = 2
-face = &"ground"
-corner_radius = 12
-edged = false
-tilt = -0.9
-
-[node name="Margin" type="MarginContainer" parent="Menu/Content/Card/Margin/Rows/Points"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PlateMargin"
-
-[node name="Row" type="HBoxContainer" parent="Menu/Content/Card/Margin/Rows/Points/Margin"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Word" type="Label" parent="Menu/Content/Card/Margin/Rows/Points/Margin/Row"]
-size_flags_horizontal = 3
-layout_mode = 2
-theme_type_variation = &"StatLabel"
-text = "Points"
-vertical_alignment = 1
-
-[node name="Points" type="Label" parent="Menu/Content/Card/Margin/Rows/Points/Margin/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"StatNumber"
-text = "0"
-vertical_alignment = 1
-
 [node name="Tiles" type="Control" parent="Menu/Content"]
 layout_mode = 1
 anchors_preset = 1

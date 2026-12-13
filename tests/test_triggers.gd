@@ -122,19 +122,3 @@ func test_a_bursts_kill_gives_but_doesnt_burst() -> void:
 	assert_true(killed.health.is_dead())
 	assert_eq(_rings(), 1, "the Burst's own ring, no second")
 	assert_eq(dealer.timed, {timed: 3.0} as Dictionary[Modifier, float], "its kill still gives")
-
-
-# The placeholder Branch, end to end: a ball's end gives a Timed Modifier.
-
-func test_after_a_ball_ends_the_attack_swings_all_round() -> void:
-	var player := Fixture.player(self)
-	var fireball: Throw = player.get_node("Skills/Fireball")
-	var attack: Attack = player.get_node("Skills/Attack")
-	fireball.skill_level = 2
-	assert_eq(fireball.choose(0, fireball.forks[0].branches[2]), [] as Array[Modifier])
-	assert_true(fireball.try_activate(Vector3.RIGHT, player.activation_modifiers()))
-	assert_eq(attack.number(Attack.SWEEP, player.activation_modifiers()), 120.0, "not while the ball flies")
-	await wait_physics_frames(70)
-	assert_eq(attack.number(Attack.SWEEP, player.activation_modifiers()), 360.0, "once it has ended")
-	player.wear_off(3.0)
-	assert_eq(attack.number(Attack.SWEEP, player.activation_modifiers()), 120.0, "gone after 3 s")

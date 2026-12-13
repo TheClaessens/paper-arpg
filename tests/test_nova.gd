@@ -1,9 +1,7 @@
 extends GutTest
 ## Nova: a Burst around its Character, in its Skill colour, the size of its Burst radius. It
 ## lands 12 Damage on every Enemy within 3.5 and in sight, pushes each 2 away and staggers it for
-## 0.5 s. A Modifier that widens Bursts widens it, and nothing it kills bursts. Shove pushes 5 away
-## with no Damage, and a Hit without Damage doesn't flash. Finisher: a Nova kill halves Spells'
-## Cooldown for 3 s, so the next Fireball comes back in half the time.
+## 0.5 s. A Modifier that widens Bursts widens it, and nothing it kills bursts.
 
 const Fixture := preload("res://tests/fixture.gd")
 const BurstOnKill := preload("res://skills/modifiers/placeholder_burst_on_kill.tres")
@@ -111,45 +109,3 @@ func test_it_throws_enemies_back_and_staggers_them_long_enough_to_throw() -> voi
 	assert_true((zombie.get_node("Stagger") as Stagger).is_active(), "still staggered a quarter second on")
 	await wait_seconds(0.35)
 	assert_gt(zombie.global_position.x, 3.2, "pushed about 2 further away")
-
-
-func test_shove_pushes_further_with_no_damage_and_no_flash() -> void:
-	Fixture.choose(self, player, nova, 0)
-	var zombie := _zombie_at(1.5)
-	await wait_physics_frames(2)
-	_nova()
-	assert_eq((hits.get(zombie.hurtbox, 0) as int), 1, "it still lands")
-	assert_eq(zombie.health.current, zombie.health.max_health, "no Damage")
-	assert_eq(zombie.standee.get(&"_flash_left") as float, 0.0, "no flash of a wound")
-	assert_true((zombie.get_node("Stagger") as Stagger).is_active(), "staggered")
-	await wait_seconds(0.6)
-	assert_gt(zombie.global_position.x, 5.5, "pushed 5 away")
-
-
-func test_finisher_a_nova_kill_brings_the_next_fireball_back_in_half_the_time() -> void:
-	Fixture.choose(self, player, nova, 1)
-	var weak := _zombie_at(2.0)
-	weak.health.current = 1.0
-	await wait_physics_frames(2)
-	_nova()
-	assert_true(weak.health.is_dead())
-	var fireball: Skill = player.get_node("Skills/Fireball")
-	assert_true(fireball.try_activate(Vector3.RIGHT, player.activation_modifiers()))
-	assert_almost_eq(fireball.cooldown_left, fireball.cooldown / 2.0, 0.001)
-	Fixture.free_thrown(self)
-
-
-func test_finishers_gift_is_less_so_it_never_adds_up_with_a_reduced_cooldown() -> void:
-	var gift := nova.forks[0].branches[1].modifier.triggers[0].give
-	var fireball: Skill = player.get_node("Skills/Fireball")
-	var reduced := preload("res://skills/modifiers/spell_cooldown.tres") # Spells have 50% reduced cooldown
-	assert_almost_eq(fireball.number(Skill.COOLDOWN, [reduced, gift]), fireball.cooldown * 0.25, 0.001,
-			"50% reduced, then 50% less: a quarter, not 0")
-
-
-func test_finisher_gives_nothing_without_a_kill() -> void:
-	Fixture.choose(self, player, nova, 1)
-	_zombie_at(2.0)
-	await wait_physics_frames(2)
-	_nova()
-	assert_true(player.timed.is_empty())

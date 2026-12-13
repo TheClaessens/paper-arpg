@@ -7,6 +7,7 @@ extends GutTest
 ## test on any engine error or warning too, so these also fail if the main scene logs one as it gets
 ## ready or in its first physics step. Then changing Levels, step by step.
 
+const Fixture := preload("res://tests/fixture.gd")
 const SANDBOX := "res://scenes/sandbox.tscn"
 const DUNGEON := "res://scenes/dungeon.tscn"
 ## What every test seeds the game's source of random Seeds with, so the Dungeons they reach are
@@ -75,18 +76,15 @@ func test_the_testing_aid_setting_lets_skills_change_inside_a_dungeon() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
 	var player := game.player
-	var attack: Skill = player.get_node("Skills/Attack")
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	assert_false(player.build.can_customise, "locked with the Setting off")
 	Settings.set_value(&"customise_in_dungeon", true)
 	assert_true(player.build.can_customise, "lifted at once")
-	player.build.points = 1
+	fireball.points = 1
 	player.build.collection.append(PIERCE)
-	assert_eq(player.build.raise_skill_level(fireball).refusal, "", "raising")
-	assert_eq(player.build.lower_skill_level(fireball).refusal, "", "lowering")
-	player.build.choose_branch(attack, 0, attack.forks[0].branches[0])
-	assert_eq(attack.chosen[0], attack.forks[0].branches[0], "choosing a Branch")
-	assert_eq(player.build.socket_support(fireball, 0, PIERCE).refusal, "", "filling a Socket")
+	assert_eq(player.build.invest(fireball, fireball.tree[0]).refusal, "", "investing")
+	assert_eq(player.build.take_back(fireball, fireball.tree[0]).refusal, "", "taking back")
+	assert_eq(player.build.socket_support(fireball, Fixture.socket(fireball), PIERCE).refusal, "", "filling a Socket")
 	player.skill_bar.set_skill(2, fireball)
 	assert_eq(player.skill_bar.skill_in(2), fireball, "a slot")
 	Console.execute("dungeon")
@@ -245,12 +243,17 @@ func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
 	assert_eq(player.collision_layer, layer, "alive again")
 
 
-# Rule 28: any other Level restarts from its scene file.
+# Rule 28: any other Level restarts from its scene file. A death keeps each Skill's Skill level,
+# Skill Experience, points and Ranks (.scratch/skill-tree-nodes/spec.md, edge case 9).
 func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
 	Console.execute("level " + SANDBOX)
 	var old_level := game.world.get_child(1)
+	var fireball: Skill = game.player.get_node("Skills/Fireball")
+	game.player.skill_experience.earn(fireball, 6) # Skill level 2, one point, 1 toward 3
+	Console.execute("grant fireball 1")
+	Console.execute("invest fireball 1")
 	game.restart_delay = 0.1
 	Console.execute("damage 100")
 	await wait_for_signal(game.player.sunk, 1.0)
@@ -259,6 +262,7 @@ func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 	assert_ne(level, old_level, "a new sandbox")
 	assert_eq(level.scene_file_path, SANDBOX)
 	assert_false(game.player.health.is_dead())
+	assert_eq([fireball.skill_level, fireball.skill_experience, fireball.points, fireball.rank(fireball.tree[0])], [2, 1, 1, 1], "kept")
 
 
 # Rule 20.5: changing Levels restores the player's Health, even from 0, and a restart the death

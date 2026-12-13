@@ -12,8 +12,8 @@ extends Control
 ## Skill page (see SkillPage), a Menu screen too. Back, Esc, Start and the controller's B step out
 ## one level: the page's list for a Socket, the page (back to the Skill bar view), then the view,
 ## then the menu. The menu shows the Level's Seed, which the game scene hands it (see
-## show_seed()), and the Character card: the player's Character level, Experience and points, read
-## each time it opens.
+## show_seed()), and the Character card: the player's Character level and Experience, read each
+## time it opens.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
@@ -57,7 +57,6 @@ var _device := InputDevice.Device.TOUCH
 @onready var _character_level: Label = %CharacterLevel
 @onready var _experience: Label = %ExperienceCount
 @onready var _pips: Control = %Pips
-@onready var _points: Label = %Points
 @onready var _skill_bar: SkillBarView = %SkillBarView
 @onready var _page: SkillPage = %SkillPage
 
@@ -194,7 +193,7 @@ func _show_for_device() -> void:
 
 
 # The Character card: the Level badge, the Character level, the Experience with its pips (as the
-# HUD's Experience bar fills them) and the points left.
+# HUD's Experience bar fills them).
 func _show_character() -> void:
 	var level := player.character_level
 	_level_number.text = str(level.current)
@@ -203,7 +202,6 @@ func _show_character() -> void:
 	var full := StatusHud.full_pips(level)
 	for pip in _pips.get_child_count():
 		(_pips.get_child(pip) as Control).theme_type_variation = &"ExperiencePipFull" if pip < full else &"ExperiencePip"
-	_points.text = str(player.build.points)
 
 
 # The Skill bar tile's slots: each slot that holds a Skill, in TILE_ORDER, in a row centred on the

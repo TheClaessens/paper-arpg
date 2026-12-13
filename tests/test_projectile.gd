@@ -473,7 +473,7 @@ func test_the_count_support_carries_its_own_price() -> void:
 	var fireball := _players_fireball()
 	var player := fireball.character as Player
 	player.build.collection.append(COUNT_SUPPORT)
-	assert_eq(player.build.socket_support(fireball, 0, COUNT_SUPPORT).refusal, "")
+	assert_eq(player.build.socket_support(fireball, Fixture.socket(fireball), COUNT_SUPPORT).refusal, "")
 	assert_eq(fireball.number(Projectile.PROJECTILE_COUNT, player.modifiers), 3.0)
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 12.0, 0.001, "20 × 0.6")
 	var zombies: Array[Enemy] = [_zombie_along(-15.0, 5.0), _zombie_along(0.0, 5.0), _zombie_along(15.0, 5.0)]
@@ -488,7 +488,7 @@ func test_the_count_support_stacks_with_the_same_character_modifier() -> void:
 	var fireball := _players_fireball()
 	var player := fireball.character as Player
 	player.build.collection.append(COUNT_SUPPORT)
-	player.build.socket_support(fireball, 0, COUNT_SUPPORT)
+	player.build.socket_support(fireball, Fixture.socket(fireball), COUNT_SUPPORT)
 	player.modifiers.append(COUNT_SUPPORT)
 	assert_eq(fireball.number(Projectile.PROJECTILE_COUNT, player.modifiers), 5.0, "1 + 2 + 2")
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 7.2, 0.001, "20 × 0.6 × 0.6")
@@ -626,7 +626,7 @@ func test_the_chain_support_adds_two_chains() -> void:
 	var player := fireball.character as Player
 	assert_eq(fireball.number(Projectile.CHAIN, player.modifiers), 0.0, "none without it")
 	player.build.collection.append(CHAIN_SUPPORT)
-	assert_eq(player.build.socket_support(fireball, 0, CHAIN_SUPPORT).refusal, "")
+	assert_eq(player.build.socket_support(fireball, Fixture.socket(fireball), CHAIN_SUPPORT).refusal, "")
 	assert_eq(fireball.number(Projectile.CHAIN, player.modifiers), 2.0)
 
 

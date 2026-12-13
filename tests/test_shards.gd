@@ -1,8 +1,7 @@
 extends GutTest
 ## Shards: a scene of Throw throwing five bone shards 15° apart. At arm's length all five land on
 ## one Enemy, since each shard keeps its own list of what it hit; a few steps away they spread over
-## a Pack. Ring of shards throws 24 all round, one every 15°, none doubled at the seam. One spear
-## throws one long, hard shard that pierces the first Enemy and stops at the second.
+## a Pack.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -66,26 +65,3 @@ func test_a_few_steps_away_the_shards_spread_over_a_pack() -> void:
 	assert_eq(hits.size(), 5)
 	for hurtbox in pack:
 		assert_has(hits, hurtbox, "one shard each")
-
-
-func test_the_ring_throws_24_shards_all_round_none_doubled() -> void:
-	Fixture.choose(self, player, shards, 0)
-	shards.try_activate(Vector3.RIGHT, [])
-	var angles := _ball_angles()
-	assert_eq(angles.size(), 24)
-	for i in angles.size():
-		var next := angles[(i + 1) % angles.size()] + (360.0 if i == angles.size() - 1 else 0.0)
-		assert_almost_eq(next - angles[i], 15.0, 0.01, "15° to the next, the seam too")
-
-
-func test_the_spear_pierces_one_enemy_and_stops_at_the_second() -> void:
-	Fixture.choose(self, player, shards, 1)
-	var first := _zombie_at(3.0)
-	var second := _zombie_at(6.0)
-	_zombie_at(8.5) # within its Range of 10, but the spear stops at the second
-	await wait_physics_frames(2)
-	shards.try_activate(Vector3.RIGHT, [])
-	assert_eq(_balls().size(), 1, "one spear")
-	await wait_physics_frames(60)
-	assert_eq(hits, [first.hurtbox, second.hurtbox])
-	assert_eq(first.health.current, 30.0, "100% more Damage: 20")

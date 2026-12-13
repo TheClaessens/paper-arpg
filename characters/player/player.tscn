@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b7lxromdaqgee"]
 
 [ext_resource type="Script" uid="uid://qjyokai73hl8" path="res://characters/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://characters/player/skill_experience.gd" id="22_skill_experience"]
 [ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="2_standee"]
 [ext_resource type="SpriteFrames" path="res://characters/standee/frames/adventurer.tres" id="3_frames"]
 [ext_resource type="Script" uid="uid://bc551mjhw7rop" path="res://characters/movement.gd" id="4_movement"]
@@ -66,6 +67,9 @@ script = ExtResource("12_health")
 
 [node name="CharacterLevel" type="Node" parent="."]
 script = ExtResource("14_character_level")
+
+[node name="SkillExperience" type="Node" parent="."]
+script = ExtResource("22_skill_experience")
 
 [node name="Drops" type="Node" parent="."]
 script = ExtResource("15_drops")

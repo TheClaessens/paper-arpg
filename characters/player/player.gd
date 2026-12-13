@@ -52,9 +52,11 @@ var _face_aim_left := 0.0 # time left facing the last activation's aim
 @onready var _hover_ring: Node3D = $HoverRing
 ## Its Character level and Experience.
 @onready var character_level: CharacterLevel = $CharacterLevel
+## How its slotted Skills earn Skill Experience and Skill levels.
+@onready var skill_experience: SkillExperience = $SkillExperience
 ## Which Drops its kills leave.
 @onready var drops: Drops = $Drops
-## Its Build: the collection of Supports, the points, and the changes to its Skills.
+## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
 @onready var build: Build = $Build
 
 
@@ -80,10 +82,11 @@ func _ready() -> void:
 	build.player = self
 
 
-## Its Hit killed `victim`: it earns the kill's Experience, a point per Character level that raised,
-## and a roll for a Drop where `victim` stands.
+## Its Hit killed `victim`: it earns the kill's Experience, each slotted Skill earns the kill's Skill
+## Experience, and it rolls for a Drop where `victim` stands. A Character level gives no points.
 func _on_killed(victim: Character) -> void:
-	build.points += character_level.earn_kill()
+	character_level.earn_kill()
+	skill_experience.earn_kill(slotted_skills())
 	drops.leave(victim)
 
 
@@ -222,13 +225,19 @@ func _range_of(skill: Skill) -> float:
 ## Synergies away from the next activation.
 func activation_modifiers() -> Array[Modifier]:
 	var all := super()
+	for skill in slotted_skills():
+		all.append_array(skill.synergies())
+	return all
+
+
+## The Skills in its Skill bar, in slot order, once for a Skill in several slots.
+func slotted_skills() -> Array[Skill]:
 	var slotted: Array[Skill] = []
 	for slot in SkillBar.SLOTS:
 		var skill := skill_bar.skill_in(slot)
 		if skill and skill not in slotted:
 			slotted.append(skill)
-			all.append_array(skill.synergies())
-	return all
+	return slotted
 
 
 func _cmd_tp(args: PackedStringArray) -> String:
@@ -311,10 +320,11 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 			lines.append("%s: %s (%s)" % [name, "on" if modifier in modifiers else "off", modifier.title])
 		for modifier in timed:
 			lines.append("Timed: %s, %.1f s left" % [modifier.title, timed[modifier]])
-		for skill in skills: # what its Sockets hold, and why each Modifier applies to it or not
-			for index in skill.sockets:
-				var support := skill.socketed[index]
-				lines.append("%s › Socket %d: %s" % [skill.title, index + 1, support.title if support else "empty"])
+		for skill in skills: # what its invested Sockets hold, and why each Modifier applies to it or not
+			for node in skill.tree:
+				if node.is_socket and skill.rank(node) > 0:
+					var support := skill.socketed.get(node) as Modifier
+					lines.append("%s › Node %d: %s" % [skill.title, skill.tree.find(node) + 1, support.title if support else "empty"])
 			for line in skill.snapshot(activation_modifiers()).why:
 				lines.append("%s › %s" % [skill.title, line])
 		return "\n".join(lines)

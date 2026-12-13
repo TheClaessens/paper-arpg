@@ -2,9 +2,8 @@ extends GutTest
 ## Leap: puts its Character on the Landing spot of the spot it is aimed at, within its Range of 6,
 ## at once, and bursts there (25 Damage, radius 2, in red) as its Standee comes down. It never
 ## lands in a wall or off the floor. Once at one place: a Support that bursts on landing adds no
-## second Burst. The aim marker shows where it will really land, as wide as its Burst. Kick off
-## bursts where it left too; Long leap goes twice as far with half the Burst. War cry, Melee,
-## shortens its Cooldown. A tap with no drag leaps at the nearest Enemy ahead in Range, or its whole
+## second Burst. The aim marker shows where it will really land, as wide as its Burst. War cry,
+## Melee, shortens its Cooldown. A tap with no drag leaps at the nearest Enemy ahead in Range, or its whole
 ## Range along Facing; the Console aims it at an offset.
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -139,24 +138,6 @@ func test_the_aim_marker_shows_where_it_lands_as_wide_as_its_burst() -> void:
 	assert_almost_eq(spot.scale.x, 2.0 / (player.get_node("AimMarker") as AimMarker).spot_size, 0.001, "its Burst radius")
 	player.show_aim(leap, Vector3(2.9, 0.0, 0.0), false) # into the wall, short of its middle
 	assert_lt(spot.position.x, 2.6, "where it really lands: before the wall")
-
-
-func test_kick_off_bursts_where_it_left_too() -> void:
-	Fixture.choose(self, player, leap, 0)
-	var by_start := Fixture.zombie_at(self, Vector3(-1.2, 0.0, 0.0))
-	await wait_physics_frames(2)
-	_leap(Vector3(5.0, 0.0, 0.0))
-	assert_eq(by_start.health.current, by_start.health.max_health - 25.0, "hit as it leaves")
-	await wait_seconds(0.3)
-	assert_eq(rings.size(), 2, "where it left and where it landed")
-
-
-func test_long_leap_goes_twice_as_far_with_half_the_burst() -> void:
-	Fixture.choose(self, player, leap, 1)
-	_leap(Vector3(20.0, 0.0, 0.0))
-	assert_almost_eq(_flat(player.global_position), Vector2(12.0, 0.0), Vector2.ONE * 0.06)
-	await wait_seconds(0.3)
-	assert_almost_eq(rings[0].scale.x, 1.0, 0.001)
 
 
 func test_war_cry_shortens_its_cooldown() -> void:

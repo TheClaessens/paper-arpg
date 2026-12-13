@@ -1,29 +1,30 @@
 class_name Build
 extends Node
 ## The player's Build (see GLOSSARY.md): the part that isn't a Skill's own, the Collection of
-## Supports, the points left and whether changes are allowed now, and the five changes to the
-## player's Skills' Sockets, Branches and Skill levels. Each Skill keeps its own part and its own
-## rules (Skill.socket(), Skill.choose()); the Build is the one thing that changes them for the
-## player. Each change answers the same way (see Answer), and each refusal is worded here once.
-## It registers the Console commands over them.
-## The Player hands itself to it (see player) when ready; it finds nothing by itself.
+## Supports and whether changes are allowed now, and the four changes to the player's Skills' trees
+## and Sockets. Each Skill keeps its own part and its own rules (Skill.invest(), Skill.take_back(),
+## Skill.socket()); the Build is the one thing that changes them for the player. Each change answers
+## the same way (see Answer), and each refusal is worded here once. It registers the Console
+## commands over them. The Player hands itself to it (see player) when ready; it finds nothing by
+## itself.
 
 ## Why a change to a Skill is refused inside a Dungeon, before every other reason.
 const LOCKED := "Changes wait until you are outside a Dungeon"
-## Why raising is refused without a point to spend. The Console names its `points` command after it.
-const _NO_POINTS := "No points left: each Character level gives one"
+## Why investing is refused without a point to spend, with the Skill's title. The Console names its
+## `grant` command after it.
+const _NO_POINTS := "No points left for %s: each Skill level gives one"
 ## Why socketing is refused without a copy, with the Support's title. The Console names its
 ## `support` command after it.
 const _NO_COPY := "No copy of %s in the Collection"
 
 
-## How the Build answers each of its five changes: either refused, saying why, and changing
+## How the Build answers each of its four changes: either refused, saying why, and changing
 ## nothing, or done, with what it took out, which may be nothing.
 class Answer:
 	## Why the change was refused, as one sentence, or empty when it was done.
 	var refusal := ""
-	## The Branches the change let go of, in Fork order.
-	var let_go: Array[Branch] = []
+	## The Nodes the change cleared of all their points, in the order they were cleared.
+	var cleared: Array[TreeNode] = []
 	## The Supports the change took out of their Sockets, back in the Collection now.
 	var out: Array[Modifier] = []
 
@@ -34,13 +35,10 @@ class Answer:
 ## The player's Collection of Supports (see GLOSSARY.md): one entry per copy that sits in no
 ## Socket. A copy is here or in one Socket, never both, and never lost (see socket_support()).
 var collection: Array[Modifier] = []
-## The points it has left to buy Skill levels with: one per Character level gained (see
-## Player._on_killed()), and any the `points` Console command grants.
-var points := 0
-## Whether the player's Skills' Sockets, Branches and Skill levels can change: false while the Level
-## is a Dungeon, which the game scene says (see Game.change_level()).
+## Whether the player's Skills' trees and Sockets can change: false while the Level is a Dungeon,
+## which the game scene says (see Game.change_level()).
 var can_customise := true
-## The Player, whose Skills it changes. It hands itself over in its _ready(). The five changes
+## The Player, whose Skills it changes. It hands itself over in its _ready(). The four changes
 ## don't need it.
 var player: Player
 
@@ -48,11 +46,11 @@ var player: Player
 # Registered while in the tree, so a reloaded scene's new Build takes the command over.
 func _enter_tree() -> void:
 	Console.register(&"support", _cmd_support, "support <name>: add a copy of a proof Modifier to the player's collection of Supports (debug: Drops add them in play).")
-	Console.register(&"socket", _cmd_socket, "socket <skill> <1-n> <name|empty>: put a Support from the collection in a Skill's Socket, or empty it.")
-	Console.register(&"points", _cmd_points, "points <n>: grant points to buy Skill levels with (debug: Character levels grant them in play).")
-	Console.register(&"raise", _cmd_raise, "raise <skill>: spend a point to raise a Skill's Skill level by one.")
-	Console.register(&"lower", _cmd_lower, "lower <skill>: lower a Skill's Skill level by one, getting its point back.")
-	Console.register(&"branch", _cmd_branch, "branch <skill> <fork> <n|none>: choose a Branch in a Skill's Fork, or empty it.")
+	Console.register(&"socket", _cmd_socket, "socket <skill> <node> <name|empty>: put a Support from the collection in a Skill's Socket, numbered as `tree` lists it, or empty it.")
+	Console.register(&"tree", _cmd_tree, "tree <skill>: list a Skill's Nodes, numbered, with their Ranks, and its Skill level and points left.")
+	Console.register(&"invest", _cmd_invest, "invest <skill> <node>: put one of a Skill's points in its Node, numbered as `tree` lists it.")
+	Console.register(&"takeback", _cmd_takeback, "takeback <skill> <node>: take one point back from a Skill's Node, clearing the Nodes no longer open.")
+	Console.register(&"grant", _cmd_grant, "grant <skill> <n>: grant a Skill points for its tree (debug: Skill levels give them in play).")
 
 
 ## Puts one more copy of `support` in the Collection: a Drop picked up, or the `support` command.
@@ -60,24 +58,27 @@ func add_support(support: Modifier) -> void:
 	collection.append(support)
 
 
-## Puts a copy of `support` in `skill`'s Socket `index`: from the Collection, or moved from the
+## Puts a copy of `support` in `skill`'s Socket `node`: from the Collection, or moved from the
 ## Skill's other Socket, where it already sits (see Skill.socket()). Whatever the Socket held goes
-## back to the Collection: that is what it took out. Refused while can_customise is false, then
+## back to the Collection: that is what it took out. The Socket's point, and every Node past it,
+## stay as they are. Refused while can_customise is false, then for a Socket without its point, then
 ## for a Support that doesn't fit the Skill (see Skill.fits()), then without a copy in the
 ## Collection or on the Skill.
-func socket_support(skill: Skill, index: int, support: Modifier) -> Answer:
+func socket_support(skill: Skill, node: TreeNode, support: Modifier) -> Answer:
 	if not can_customise:
 		return Answer.new(LOCKED)
-	if index not in range(skill.sockets): # a mistake only a caller makes: the Console checks first
-		return Answer.new(_how_many_sockets(skill))
+	if node not in skill.tree or not node.is_socket: # a mistake only a caller makes: the Console checks first
+		return Answer.new(_not_a_socket(skill, node))
+	if skill.rank(node) < 1:
+		return Answer.new("Invest in %s first" % node.title)
 	var lacking := skill.fits(support)
 	if not lacking.is_empty():
 		return Answer.new("%s doesn't fit %s: not %s" % [support.title, skill.title, ", ".join(lacking)])
-	var moving := support in skill.socketed
+	var moving := support in skill.socketed.values()
 	if not (moving or support in collection):
 		return Answer.new(_NO_COPY % support.title)
 	var answer := Answer.new()
-	var left_over := skill.socket(index, support)
+	var left_over := skill.socket(node, support)
 	if not moving:
 		collection.erase(support) # one copy
 	if left_over:
@@ -87,105 +88,71 @@ func socket_support(skill: Skill, index: int, support: Modifier) -> Answer:
 
 
 ## The copies of Supports socketed on the player's Skills other than `skill`: each Skill that
-## holds any, with its Supports in Socket order. Found by walking the Sockets; nothing is stored.
+## holds any, with its Supports in tree order. Found by walking the Sockets; nothing is stored.
 func socketed_elsewhere(skill: Skill) -> Dictionary[Skill, Array]:
 	var found: Dictionary[Skill, Array] = {}
 	for other in player.skills:
 		if other == skill:
 			continue
-		for support in other.socketed:
-			if support:
+		for node in other.tree:
+			if node in other.socketed:
 				if other not in found:
 					found[other] = []
-				found[other].append(support)
+				found[other].append(other.socketed[node])
 	return found
 
 
-## Empties `skill`'s Socket `index`, putting what it held back in the Collection: what it took
-## out, none for an empty Socket. Refused only while can_customise is false.
-func unsocket_support(skill: Skill, index: int) -> Answer:
+## Empties `skill`'s Socket `node`, putting what it held back in the Collection: what it took out,
+## none for an empty Socket. Its point stays. Refused only while can_customise is false.
+func unsocket_support(skill: Skill, node: TreeNode) -> Answer:
 	if not can_customise:
 		return Answer.new(LOCKED)
 	var answer := Answer.new()
-	var out := skill.unsocket(index)
+	var out := skill.unsocket(node)
 	if out:
 		collection.append(out)
 		answer.out.append(out)
 	return answer
 
 
-## Spends a point to raise `skill`'s Skill level by one, on any of the player's Skills, slotted or
-## not. Refused while can_customise is false, then for a reason of its own (see why_not_raised()),
-## so no point buys a Skill level above every Fork. One whose Fork follows a Branch left unchosen
-## opens nothing on that path. It takes nothing out.
-func raise_skill_level(skill: Skill) -> Answer:
-	var why := LOCKED if not can_customise else why_not_raised(skill)
+## Puts one of `skill`'s points in its Node `node` (see Skill.invest()), on any of the player's
+## Skills, slotted or not. Refused while can_customise is false, then for a reason of its own (see
+## why_not_invested()). It takes nothing out.
+func invest(skill: Skill, node: TreeNode) -> Answer:
+	var why := LOCKED if not can_customise else why_not_invested(skill, node)
 	if not why.is_empty():
 		return Answer.new(why)
-	points -= 1
-	skill.skill_level += 1
+	skill.invest(node)
 	return Answer.new()
 
 
-## Why raise_skill_level() refuses `skill` for a reason of its own, the Dungeon lock left aside,
-## or empty when it has none: at its highest Skill level (see Skill.highest_skill_level()), then
-## without a point. The Skill page fades + by it.
-func why_not_raised(skill: Skill) -> String:
-	if skill.skill_level >= skill.highest_skill_level():
-		return "%s is at its highest Skill level, %d" % [skill.title, skill.skill_level]
-	if points < 1:
-		return _NO_POINTS
+## Why invest() refuses `node` of `skill` for a reason of its own, the Dungeon lock left aside, or
+## empty when it has none: a Node not in its tree, then at its highest Rank, then not open (naming
+## its first Connection, none of which is met), then without a point.
+func why_not_invested(skill: Skill, node: TreeNode) -> String:
+	if node not in skill.tree: # a mistake only a caller makes: the Console checks first
+		return "%s has no Node %s" % [skill.title, node.title]
+	if skill.rank(node) >= node.highest_rank:
+		return "%s is at its highest Rank, %d" % [node.title, node.highest_rank]
+	if not skill.is_open(node):
+		var connection := node.connections[0] # none is met, so none comes from the Skill itself
+		return "Needs %d point%s in %s" % [connection.points, "" if connection.points == 1 else "s", connection.from.title]
+	if skill.points < 1:
+		return _NO_POINTS % skill.title
 	return ""
 
 
-## Lowers `skill`'s Skill level by one and gives its point back. The Forks that open at the Skill
-## level it leaves close: their Branches are cleared, with their Synergies, and Supports that stop
-## fitting go back to the Collection; both are what it took out. Refused while can_customise is
-## false, then for a reason of its own (see why_not_lowered()).
-func lower_skill_level(skill: Skill) -> Answer:
-	var why := LOCKED if not can_customise else why_not_lowered(skill)
-	if not why.is_empty():
-		return Answer.new(why)
-	var answer := Answer.new()
-	for fork in skill.forks.size():
-		var branch := skill.chosen[fork]
-		# Only a Fork that opens at the level it leaves can hold a Branch, as those above are closed.
-		if branch and skill.forks[fork].skill_level >= skill.skill_level:
-			answer.let_go.append(branch)
-			answer.out.append_array(skill.choose(fork, null)) # while the Fork is still open
-	skill.skill_level -= 1
-	collection.append_array(answer.out)
-	points += 1
-	return answer
-
-
-## Why lower_skill_level() refuses `skill` for a reason of its own, the Dungeon lock left aside,
-## or empty when it has none: at Skill level 1. The Skill page fades − by it.
-func why_not_lowered(skill: Skill) -> String:
-	if skill.skill_level <= 1:
-		return "%s is at Skill level 1, the lowest" % skill.title
-	return ""
-
-
-## Chooses `branch` in `skill`'s Fork `fork`, or empties the Fork with null (see Skill.choose()).
-## What it took out: the Branches it let go of, and the Supports that stopped fitting, back in the
-## Collection. Choosing what is already chosen takes nothing out. Refused while can_customise is
-## false, then for a Fork that follows a Branch not chosen, then for a Fork not open yet.
-func choose_branch(skill: Skill, fork: int, branch: Branch) -> Answer:
+## Takes one point back from `skill`'s Node `node` (see Skill.take_back()). What it took out: the
+## Nodes no longer open, cleared of their points, and the Supports of Sockets that lost their point
+## or that no longer fit, back in the Collection. Refused while can_customise is false, then for a
+## Node that holds no points.
+func take_back(skill: Skill, node: TreeNode) -> Answer:
 	if not can_customise:
 		return Answer.new(LOCKED)
-	# Mistakes only a caller makes: the Console checks first.
-	if fork not in range(skill.forks.size()):
-		return Answer.new(_how_many_forks(skill))
-	if branch and branch not in skill.forks[fork].branches:
-		return Answer.new(_how_many_branches(skill, fork))
-	if not skill.is_offered(fork):
-		var after := skill.forks[fork].after.title
-		return Answer.new("This Fork follows %s: choose %s first" % [after, after])
-	if not skill.is_open(fork):
-		return Answer.new("This Fork opens at Skill level %d" % skill.forks[fork].skill_level)
+	if skill.rank(node) < 1:
+		return Answer.new("%s holds no points" % node.title)
 	var answer := Answer.new()
-	answer.out = skill.choose(fork, branch, answer.let_go)
+	answer.out = skill.take_back(node, answer.cleared)
 	collection.append_array(answer.out)
 	return answer
 
@@ -198,104 +165,113 @@ func _cmd_support(args: PackedStringArray) -> String:
 
 
 func _cmd_socket(args: PackedStringArray) -> String:
-	if args.size() != 3 or not args[1].is_valid_int() or not (args[2] in Player.PROOF_MODIFIERS or args[2] == "empty"):
-		return "Usage: socket <skill> <1-n> <%s|empty>" % "|".join(Player.PROOF_MODIFIERS.keys())
+	if args.size() != 3 or not (args[2] in Player.PROOF_MODIFIERS or args[2] == "empty"):
+		return "Usage: socket <skill> <node> <%s|empty>" % "|".join(Player.PROOF_MODIFIERS.keys())
 	var skill := player.skill_named(args[0])
 	if skill == null:
 		return player.unknown_skill(args[0])
-	var index := args[1].to_int() - 1
-	if index not in range(skill.sockets):
-		return _how_many_sockets(skill)
+	var node := _node_at(skill, args[1])
+	if node == null or not node.is_socket:
+		return _not_a_socket(skill, node)
 	var answer: Answer
 	if args[2] == "empty":
-		answer = unsocket_support(skill, index)
+		answer = unsocket_support(skill, node)
 	else:
 		var support := Player.PROOF_MODIFIERS[args[2]]
-		answer = socket_support(skill, index, support)
+		answer = socket_support(skill, node, support)
 		if answer.refusal == _NO_COPY % support.title:
 			return "%s. Add one with `support %s`" % [answer.refusal, args[2]]
 	if not answer.refusal.is_empty():
 		return answer.refusal
-	return "socket %s %d %s" % [skill.title, index + 1, args[2]]
+	return _and_took_out("socket %s %s %s" % [skill.title, args[1], args[2]], answer)
 
 
-func _cmd_points(args: PackedStringArray) -> String:
-	if args.size() != 1 or not args[0].is_valid_int() or args[0].to_int() < 1:
-		return "Usage: points <n>"
-	points += args[0].to_int()
-	return "Points: %d" % points
-
-
-func _cmd_raise(args: PackedStringArray) -> String:
+func _cmd_tree(args: PackedStringArray) -> String:
 	if args.size() != 1:
-		return "Usage: raise <skill>"
+		return "Usage: tree <skill>"
 	var skill := player.skill_named(args[0])
 	if skill == null:
 		return player.unknown_skill(args[0])
-	var answer := raise_skill_level(skill)
-	if answer.refusal == _NO_POINTS:
-		return "%s. Grant some with `points <n>`" % answer.refusal
-	if not answer.refusal.is_empty():
-		return answer.refusal
-	return "%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points]
+	var lines: Array[String] = ["%s: Skill level %d, %d points left" % [skill.title, skill.skill_level, skill.points]]
+	for index in skill.tree.size():
+		var node := skill.tree[index]
+		var line := "%d %s %d/%d%s" % [index + 1, node.title, skill.rank(node), node.highest_rank, "" if skill.is_open(node) else ", not open"]
+		if node in skill.socketed:
+			line += ", holds %s" % skill.socketed[node].title
+		lines.append(line)
+	return "\n".join(lines)
 
 
-func _cmd_lower(args: PackedStringArray) -> String:
-	if args.size() != 1:
-		return "Usage: lower <skill>"
+func _cmd_invest(args: PackedStringArray) -> String:
+	if args.size() != 2:
+		return "Usage: invest <skill> <node>"
 	var skill := player.skill_named(args[0])
 	if skill == null:
 		return player.unknown_skill(args[0])
-	var answer := lower_skill_level(skill)
+	var node := _node_at(skill, args[1])
+	if node == null:
+		return _how_many_nodes(skill)
+	var answer := invest(skill, node)
+	if answer.refusal == _NO_POINTS % skill.title:
+		return "%s. Grant some with `grant %s <n>`" % [answer.refusal, args[0]]
 	if not answer.refusal.is_empty():
 		return answer.refusal
-	return _and_took_out("%s: Skill level %d. Points: %d" % [skill.title, skill.skill_level, points], answer)
+	return "%s: %d/%d. Points left: %d" % [node.title, skill.rank(node), node.highest_rank, skill.points]
 
 
-func _cmd_branch(args: PackedStringArray) -> String:
-	var usage := "Usage: branch <skill> <fork> <n|none>"
-	if args.size() != 3 or not args[1].is_valid_int() or not (args[2].is_valid_int() or args[2] == "none"):
-		return usage
+func _cmd_takeback(args: PackedStringArray) -> String:
+	if args.size() != 2:
+		return "Usage: takeback <skill> <node>"
 	var skill := player.skill_named(args[0])
 	if skill == null:
 		return player.unknown_skill(args[0])
-	var fork := args[1].to_int() - 1
-	if fork not in range(skill.forks.size()):
-		return _how_many_forks(skill)
-	var offered := skill.forks[fork].branches
-	var branch: Branch = null
-	if args[2] != "none":
-		var index := args[2].to_int() - 1
-		if index not in range(offered.size()):
-			return _how_many_branches(skill, fork)
-		branch = offered[index]
-	var answer := choose_branch(skill, fork, branch)
+	var node := _node_at(skill, args[1])
+	if node == null:
+		return _how_many_nodes(skill)
+	var answer := take_back(skill, node)
 	if not answer.refusal.is_empty():
 		return answer.refusal
-	return _and_took_out("branch %s %d: %s" % [skill.title, fork + 1, branch.title if branch else "none"], answer)
+	return _and_took_out("%s: %d/%d. Points left: %d" % [node.title, skill.rank(node), node.highest_rank, skill.points], answer)
 
 
-## A Socket number `skill` doesn't have, as the Console and socket_support() refuse it.
-static func _how_many_sockets(skill: Skill) -> String:
-	return "%s has %d Sockets" % [skill.title, skill.sockets]
+func _cmd_grant(args: PackedStringArray) -> String:
+	if args.size() != 2 or not args[1].is_valid_int() or args[1].to_int() < 1:
+		return "Usage: grant <skill> <n>"
+	var skill := player.skill_named(args[0])
+	if skill == null:
+		return player.unknown_skill(args[0])
+	skill.points += args[1].to_int()
+	return "%s: points left %d" % [skill.title, skill.points]
 
 
-## A Fork number `skill` doesn't have, as the Console and choose_branch() refuse it.
-static func _how_many_forks(skill: Skill) -> String:
-	return "%s has %d Forks" % [skill.title, skill.forks.size()]
+## `skill`'s Node numbered `number` from 1, as `tree` lists them, or null for one it doesn't have.
+static func _node_at(skill: Skill, number: String) -> TreeNode:
+	if not number.is_valid_int() or number.to_int() not in range(1, skill.tree.size() + 1):
+		return null
+	return skill.tree[number.to_int() - 1]
 
 
-## A Branch `skill`'s Fork `fork` doesn't offer, as the Console and choose_branch() refuse it.
-static func _how_many_branches(skill: Skill, fork: int) -> String:
-	return "Fork %d of %s has %d Branches" % [fork + 1, skill.title, skill.forks[fork].branches.size()]
+## A Node number `skill` doesn't have, as the Console refuses it.
+static func _how_many_nodes(skill: Skill) -> String:
+	return "%s has %d Nodes: list them with `tree %s`" % [skill.title, skill.tree.size(), String(skill.name).to_lower()]
 
 
-## What a change that was done took out, as the Console and the Skill page say it: the Branches it
-## let go of and the Supports that went back to the Collection. Empty when it took nothing out.
+## A Node of `skill` that is not a Socket, or null for none, as the Console and socket_support()
+## refuse it.
+static func _not_a_socket(skill: Skill, node: TreeNode) -> String:
+	var numbers: PackedStringArray = []
+	for index in skill.tree.size():
+		if skill.tree[index].is_socket:
+			numbers.append(str(index + 1))
+	return "%s's Sockets are Nodes %s" % [skill.title, ", ".join(numbers)] if not numbers.is_empty() else "%s has no Sockets" % skill.title
+
+
+## What a change that was done took out, as the Console and the Skill page say it: the Nodes it
+## cleared and the Supports that went back to the Collection. Empty when it took nothing out.
 static func took_out(answer: Answer) -> String:
 	var parts: PackedStringArray = []
-	if not answer.let_go.is_empty():
-		parts.append("Cleared %s" % _titles(answer.let_go))
+	if not answer.cleared.is_empty():
+		parts.append("Cleared %s" % _titles(answer.cleared))
 	if not answer.out.is_empty():
 		parts.append("Back in the collection: %s" % _titles(answer.out))
 	return ". ".join(parts)
@@ -307,7 +283,7 @@ static func _and_took_out(said: String, answer: Answer) -> String:
 	return said if report.is_empty() else "%s. %s" % [said, report]
 
 
-## The titles of `items`, Branches or Modifiers, joined with commas.
+## The titles of `items`, Nodes or Modifiers, joined with commas.
 static func _titles(items: Array) -> String:
 	var titles: PackedStringArray = []
 	for item: Resource in items:

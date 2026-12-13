@@ -313,33 +313,9 @@ func test_a_bursts_kills_dont_burst() -> void:
 
 # Where Teleport lands and starts.
 
-## The player at the origin, with open floor around it (a Landing spot is always on floor) and
-## Teleport's Branch `branch` chosen, or none.
-func _teleport_with(branch: int) -> Teleport:
-	var player := Fixture.player(self)
-	var teleport: Teleport = player.get_node("Skills/Teleport")
-	if branch >= 0:
-		teleport.choose(0, teleport.forks[0].branches[branch])
-	return teleport
-
-
-func test_teleport_bursts_where_it_lands() -> void:
-	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)])
-	var teleport := _teleport_with(0) # arrival burst
-	var landing := Vector3(teleport.range, 0.0, 0.0)
-	var near := _zombie_at(landing.x, 1.2)
-	var far := _zombie_at(landing.x, 3.5)
-	var by_start := _zombie_at(0.0, 1.2)
-	await wait_physics_frames(2)
-	teleport.try_activate(Vector3.RIGHT, [])
-	assert_eq(rings.size(), 1)
-	assert_eq([_health(near), _health(far), _health(by_start)], [35.0, 50.0, 50.0])
-	await Floor.remove(self, floor)
-
-
-func test_teleport_without_a_burst_branch_hits_nothing() -> void:
-	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)])
-	var teleport := _teleport_with(-1)
+func test_teleport_without_a_burst_hits_nothing() -> void:
+	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)]) # a Landing spot is always on floor
+	var teleport: Teleport = Fixture.player(self).get_node("Skills/Teleport")
 	var near := _zombie_at(teleport.range, 1.2)
 	await wait_physics_frames(2)
 	teleport.try_activate(Vector3.RIGHT, [])
@@ -347,14 +323,3 @@ func test_teleport_without_a_burst_branch_hits_nothing() -> void:
 	assert_eq(_health(near), 50.0)
 	await Floor.remove(self, floor)
 
-
-func test_teleport_bursts_where_it_starts() -> void:
-	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)])
-	var teleport := _teleport_with(1) # departure burst
-	var by_start := _zombie_at(0.0, 1.2)
-	var by_landing := _zombie_at(teleport.range, 1.2)
-	await wait_physics_frames(2)
-	teleport.try_activate(Vector3.RIGHT, [])
-	assert_eq(rings.size(), 1)
-	assert_eq([_health(by_start), _health(by_landing)], [35.0, 50.0])
-	await Floor.remove(self, floor)

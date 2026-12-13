@@ -1,16 +1,18 @@
 extends GutTest
-## The Build's answers to its five changes: each refusal's sentence, the order of the reasons (the
+## The Build's answers to its four changes: each refusal's sentence, the order of the reasons (the
 ## Dungeon lock first), and what a change that was done took out. Here the Build stands on its own,
-## out of the tree and without a player, with a stand-in Skill: Bolt, two Sockets, no tags of its
-## own, and three Forks: the first opens at 2 and its Spell Branch adds the Spell tag, the second
-## follows that Branch and opens at 3, the third is on the line and opens at 3.
+## out of the tree and without a player, with a stand-in Skill, Bolt, with no tags of its own and a
+## tree of five Nodes: Arc (highest Rank 2, its first point adds the Spell tag) from the Skill; a
+## Socket after 1 point in Arc, and Beam after that Socket; Coil after 2 points in Arc; and a second
+## Socket straight from the Skill.
 
 var build: Build
 var bolt: Skill
-var spell_branch: Branch
-var plain_branch: Branch
-var after_spell: Branch
-var on_line: Branch
+var arc: TreeNode
+var socket: TreeNode
+var beam: TreeNode
+var coil: TreeNode
+var near_socket: TreeNode
 ## A Support only a Spell takes, and one any Skill takes.
 var spell_support: Modifier
 var plain_support: Modifier
@@ -18,22 +20,22 @@ var plain_support: Modifier
 
 func before_each() -> void:
 	build = autofree(Build.new())
-	spell_branch = _branch("Spell branch")
-	spell_branch.modifier = Modifier.new()
 	var adds_spell := TagChange.new()
 	adds_spell.tag = SkillTag.SPELL
-	spell_branch.modifier.tag_changes = [adds_spell] as Array[TagChange]
-	plain_branch = _branch("Plain branch")
-	after_spell = _branch("After spell")
-	on_line = _branch("On the line")
+	var spell_point := Modifier.new()
+	spell_point.tag_changes = [adds_spell] as Array[TagChange]
+	arc = _node("Arc", null, 1)
+	arc.highest_rank = 2
+	arc.modifiers = [spell_point] as Array[Modifier] # the second point adds nothing
+	socket = _node("Socket", arc, 1)
+	socket.is_socket = true
+	beam = _node("Beam", socket, 1)
+	coil = _node("Coil", arc, 2)
+	near_socket = _node("Near socket", null, 1)
+	near_socket.is_socket = true
 	bolt = autofree(Skill.new())
 	bolt.title = "Bolt"
-	bolt.sockets = 2
-	bolt.forks = [
-		_fork(2, [spell_branch, plain_branch], null),
-		_fork(3, [after_spell, _branch("Other after spell")], spell_branch),
-		_fork(3, [on_line, _branch("Other on the line")], null),
-	] as Array[Fork]
+	bolt.tree = [arc, socket, beam, coil, near_socket] as Array[TreeNode]
 	spell_support = Modifier.new()
 	spell_support.title = "Spell support"
 	spell_support.filter = [SkillTag.SPELL] as Array[StringName]
@@ -41,199 +43,128 @@ func before_each() -> void:
 	plain_support.title = "Plain support"
 
 
-static func _branch(title: String) -> Branch:
-	var branch := Branch.new()
-	branch.title = title
-	return branch
+## A Node titled `title` with one Connection in, from `from` (null: the Skill) needing `points`.
+static func _node(title: String, from: TreeNode, points: int) -> TreeNode:
+	var node := TreeNode.new()
+	node.title = title
+	var connection := Connection.new()
+	connection.from = from
+	connection.points = points
+	node.connections = [connection] as Array[Connection]
+	return node
 
 
-static func _fork(skill_level: int, branches: Array[Branch], after: Branch) -> Fork:
-	var fork := Fork.new()
-	fork.skill_level = skill_level
-	fork.branches = branches
-	fork.after = after
-	return fork
-
-
-## Bolt as it stands, and the Build's points and Collection: to check a refused change changed nothing.
+## Bolt's points, Ranks and Sockets and the Build's Collection: to check a refused change changed nothing.
 func _state() -> Array:
-	return [bolt.skill_level, bolt.chosen.duplicate(), bolt.socketed.duplicate(), build.points, build.collection.duplicate()]
+	return [bolt.points, bolt.ranks.duplicate(), bolt.socketed.duplicate(), build.collection.duplicate()]
+
+
+## Grants Bolt `count` points and invests one in each of `nodes`, in order, asserting each is done.
+func _invest(nodes: Array[TreeNode]) -> void:
+	bolt.points += nodes.size()
+	for node in nodes:
+		assert_eq(build.invest(bolt, node).refusal, "", node.title)
 
 
 # The Dungeon lock, before every other reason.
 
 func test_inside_a_dungeon_every_change_says_the_lock_first_and_changes_nothing() -> void:
-	bolt.skill_level = 3
-	build.points = 1
+	_invest([arc, arc, near_socket])
 	build.collection.append(plain_support)
-	build.socket_support(bolt, 0, plain_support)
+	build.socket_support(bolt, near_socket, plain_support)
 	build.can_customise = false
 	var before := _state()
 	# Each of these also has a reason of its own, which the lock comes before.
-	assert_eq(build.raise_skill_level(bolt).refusal, Build.LOCKED, "raising, at its highest Skill level")
-	assert_eq(build.choose_branch(bolt, 1, after_spell).refusal, Build.LOCKED, "a Fork that follows")
-	assert_eq(build.socket_support(bolt, 1, spell_support).refusal, Build.LOCKED, "a Support that doesn't fit")
-	assert_eq(build.unsocket_support(bolt, 0).refusal, Build.LOCKED, "emptying a Socket")
-	assert_eq(build.choose_branch(bolt, 0, spell_branch).refusal, Build.LOCKED, "an open Fork")
-	assert_eq(_state(), before, "nothing changed")
-	bolt.skill_level = 1
-	before = _state()
-	assert_eq(build.lower_skill_level(bolt).refusal, Build.LOCKED, "lowering, at Skill level 1")
-	assert_eq(build.raise_skill_level(bolt).refusal, Build.LOCKED, "raising, with a point")
-	assert_eq(build.choose_branch(bolt, 0, spell_branch).refusal, Build.LOCKED, "a Fork not open yet")
-	assert_eq(build.socket_support(bolt, 1, plain_support).refusal, Build.LOCKED, "a Support with no copy")
-	build.points = 0
-	before[3] = 0
-	assert_eq(build.raise_skill_level(bolt).refusal, Build.LOCKED, "raising, without a point")
+	assert_eq(build.invest(bolt, arc).refusal, Build.LOCKED, "investing, at its highest Rank")
+	assert_eq(build.invest(bolt, beam).refusal, Build.LOCKED, "a Node not open")
+	assert_eq(build.take_back(bolt, coil).refusal, Build.LOCKED, "taking back from a Node with none")
+	assert_eq(build.take_back(bolt, arc).refusal, Build.LOCKED, "taking back")
+	assert_eq(build.socket_support(bolt, socket, spell_support).refusal, Build.LOCKED, "a Socket without its point")
+	assert_eq(build.unsocket_support(bolt, near_socket).refusal, Build.LOCKED, "emptying a Socket")
 	assert_eq(_state(), before, "nothing changed")
 
 
-# Raising.
+# Investing.
 
-func test_raising_at_the_highest_skill_level_says_so_before_no_points() -> void:
-	bolt.skill_level = 3
+func test_investing_at_the_highest_rank_says_so_before_anything_else() -> void:
+	_invest([arc, arc])
+	assert_eq(build.invest(bolt, arc).refusal, "Arc is at its highest Rank, 2", "without a point left too")
+
+
+func test_a_node_not_open_names_the_connection_before_no_points() -> void:
+	_invest([arc])
 	var before := _state()
-	assert_eq(build.raise_skill_level(bolt).refusal, "Bolt is at its highest Skill level, 3")
-	build.points = 1
-	assert_eq(build.raise_skill_level(bolt).refusal, "Bolt is at its highest Skill level, 3", "with a point too")
-	before[3] = 1
+	assert_eq(build.invest(bolt, coil).refusal, "Needs 2 points in Arc")
+	assert_eq(build.invest(bolt, beam).refusal, "Needs 1 point in Socket")
 	assert_eq(_state(), before, "nothing changed")
 
 
-func test_raising_without_a_point_says_so_and_changes_nothing() -> void:
+func test_investing_without_a_point_says_so_and_changes_nothing() -> void:
 	var before := _state()
-	assert_eq(build.raise_skill_level(bolt).refusal, "No points left: each Character level gives one")
+	assert_eq(build.invest(bolt, arc).refusal, "No points left for Bolt: each Skill level gives one")
 	assert_eq(_state(), before)
 
 
-func test_raising_spends_a_point_and_takes_nothing_out() -> void:
-	build.points = 1
-	var answer := build.raise_skill_level(bolt)
-	assert_eq(answer.refusal, "")
-	assert_eq([bolt.skill_level, build.points], [2, 0])
-	assert_eq([answer.let_go, answer.out], [[] as Array[Branch], [] as Array[Modifier]])
+func test_investing_spends_a_point_and_takes_nothing_out() -> void:
+	bolt.points = 2
+	var answer := build.invest(bolt, arc)
+	assert_eq([answer.refusal, answer.cleared, answer.out], ["", [] as Array[TreeNode], [] as Array[Modifier]])
+	assert_eq([bolt.points, bolt.rank(arc)], [1, 1])
 
 
-# Lowering.
+# Taking back.
 
-func test_lowering_at_skill_level_1_says_so_and_changes_nothing() -> void:
-	var before := _state()
-	assert_eq(build.lower_skill_level(bolt).refusal, "Bolt is at Skill level 1, the lowest")
-	assert_eq(_state(), before)
+func test_taking_back_from_a_node_with_no_points_says_so() -> void:
+	assert_eq(build.take_back(bolt, arc).refusal, "Arc holds no points")
 
 
-func test_lowering_says_what_it_took_out() -> void:
-	bolt.skill_level = 2
-	build.choose_branch(bolt, 0, spell_branch)
-	build.collection.append(spell_support)
-	build.socket_support(bolt, 0, spell_support)
-	var answer := build.lower_skill_level(bolt)
-	assert_eq(answer.refusal, "")
-	assert_eq(answer.let_go, [spell_branch] as Array[Branch], "the Branch of the Fork it closed")
-	assert_eq(answer.out, [spell_support] as Array[Modifier], "the Support that stopped fitting")
-	assert_eq(build.collection, [spell_support] as Array[Modifier], "back in the Collection")
-	assert_eq([bolt.skill_level, build.points], [1, 1], "the point back")
-
-
-# Choosing a Branch.
-
-func test_a_fork_that_follows_a_branch_not_chosen_says_so_before_it_isnt_open() -> void:
-	var before := _state()
-	assert_eq(build.choose_branch(bolt, 1, after_spell).refusal, "This Fork follows Spell branch: choose Spell branch first", "not open either, at 1")
-	bolt.skill_level = 3
-	before[0] = 3
-	assert_eq(build.choose_branch(bolt, 1, after_spell).refusal, "This Fork follows Spell branch: choose Spell branch first", "open by its Skill level")
-	assert_eq(_state(), before, "nothing changed")
-
-
-func test_a_fork_not_open_yet_says_when_it_opens() -> void:
-	var before := _state()
-	assert_eq(build.choose_branch(bolt, 0, spell_branch).refusal, "This Fork opens at Skill level 2")
-	assert_eq(build.choose_branch(bolt, 2, null).refusal, "This Fork opens at Skill level 3", "emptying it too")
-	assert_eq(_state(), before, "nothing changed")
-
-
-func test_choosing_a_branch_says_what_it_let_go_of_and_what_went_back() -> void:
-	bolt.skill_level = 3
-	build.choose_branch(bolt, 0, spell_branch)
-	build.choose_branch(bolt, 1, after_spell)
-	build.collection.append(spell_support)
-	build.socket_support(bolt, 1, spell_support)
-	var answer := build.choose_branch(bolt, 0, plain_branch)
-	assert_eq(answer.refusal, "")
-	assert_eq(answer.let_go, [after_spell] as Array[Branch], "the Branch of the Fork no longer offered")
-	assert_eq(answer.out, [spell_support] as Array[Modifier], "the Support that stopped fitting")
-	assert_eq(build.collection, [spell_support] as Array[Modifier], "back in the Collection")
-	assert_eq(bolt.chosen, [plain_branch, null, null] as Array[Branch])
-
-
-func test_choosing_what_is_already_chosen_is_done_and_takes_nothing_out() -> void:
-	bolt.skill_level = 3
-	build.choose_branch(bolt, 2, on_line)
-	for branch: Branch in [on_line, null, null]: # the same Branch, none, none again
-		var answer := build.choose_branch(bolt, 2, branch)
-		assert_eq([answer.refusal, answer.let_go, answer.out], ["", [] as Array[Branch], [] as Array[Modifier]])
-	assert_eq(bolt.chosen, [null, null, null] as Array[Branch])
+func test_taking_back_says_what_it_cleared_and_what_went_back() -> void:
+	_invest([arc, arc, coil, socket, beam, near_socket])
+	build.collection.append_array([spell_support, plain_support])
+	build.socket_support(bolt, socket, plain_support)
+	build.socket_support(bolt, near_socket, spell_support)
+	var answer := build.take_back(bolt, arc) # Arc 1: Coil is cut off
+	assert_eq(answer.cleared, [coil] as Array[TreeNode])
+	assert_eq(answer.out, [] as Array[Modifier], "Arc's first point, and so the Spell tag, stay")
+	assert_eq(Build.took_out(answer), "Cleared Coil")
+	answer = build.take_back(bolt, arc) # Arc 0: the Socket and Beam past it are cut off, and Spell goes
+	assert_eq(answer.cleared, [socket, beam] as Array[TreeNode], "all the way down")
+	assert_eq(answer.out, [plain_support, spell_support] as Array[Modifier], "a Socket's that lost its point, and one that no longer fits")
+	assert_eq(Build.took_out(answer), "Cleared Socket, Beam. Back in the collection: Plain support, Spell support")
+	assert_eq([bolt.points, bolt.rank(near_socket)], [6 - 1, 1], "every point back but the near Socket's, which keeps its own")
+	assert_eq(build.collection, [plain_support, spell_support] as Array[Modifier])
 
 
 # Socketing.
 
-func test_a_support_that_doesnt_fit_says_the_tags_it_lacks_before_no_copy() -> void:
-	var before := _state()
-	assert_eq(build.socket_support(bolt, 0, spell_support).refusal, "Spell support doesn't fit Bolt: not Spell", "with no copy either")
+func test_a_socket_without_its_point_says_so_before_a_support_that_doesnt_fit() -> void:
 	build.collection.append(spell_support)
-	assert_eq(build.socket_support(bolt, 0, spell_support).refusal, "Spell support doesn't fit Bolt: not Spell", "with a copy")
-	before[4] = [spell_support] as Array[Modifier]
-	assert_eq(_state(), before, "nothing changed")
+	assert_eq(build.socket_support(bolt, near_socket, spell_support).refusal, "Invest in Near socket first")
+
+
+func test_a_support_that_doesnt_fit_says_the_tags_it_lacks_before_no_copy() -> void:
+	_invest([near_socket])
+	assert_eq(build.socket_support(bolt, near_socket, spell_support).refusal, "Spell support doesn't fit Bolt: not Spell")
 
 
 func test_a_support_with_no_copy_says_so_and_changes_nothing() -> void:
+	_invest([near_socket])
 	var before := _state()
-	assert_eq(build.socket_support(bolt, 0, plain_support).refusal, "No copy of Plain support in the Collection")
+	assert_eq(build.socket_support(bolt, near_socket, plain_support).refusal, "No copy of Plain support in the Collection")
 	assert_eq(_state(), before)
 
 
-func test_socketing_says_what_the_socket_held() -> void:
+func test_a_node_that_is_not_a_socket_says_where_the_sockets_are() -> void:
+	assert_eq(build.socket_support(bolt, arc, plain_support).refusal, "Bolt's Sockets are Nodes 2, 5")
+
+
+func test_socketing_says_what_the_socket_held_and_leaves_its_point_and_the_path_past_it() -> void:
+	_invest([arc, socket, beam])
 	build.collection.append_array([plain_support, spell_support])
-	bolt.skill_level = 2
-	build.choose_branch(bolt, 0, spell_branch)
-	var answer := build.socket_support(bolt, 0, plain_support)
-	assert_eq([answer.refusal, answer.out], ["", [] as Array[Modifier]], "into an empty Socket: nothing out")
-	answer = build.socket_support(bolt, 0, spell_support)
-	assert_eq([answer.refusal, answer.out], ["", [plain_support] as Array[Modifier]], "over another: that one out")
-	assert_eq(build.collection, [plain_support] as Array[Modifier], "back in the Collection")
-	answer = build.socket_support(bolt, 1, spell_support)
-	assert_eq([answer.refusal, answer.out], ["", [] as Array[Modifier]], "moved from its other Socket, without a copy left")
-	assert_eq(bolt.socketed, [null, spell_support] as Array[Modifier])
-	assert_eq(answer.let_go, [] as Array[Branch])
-
-
-func test_emptying_a_socket_says_what_it_held_and_an_empty_one_nothing() -> void:
-	build.collection.append(plain_support)
-	build.socket_support(bolt, 0, plain_support)
-	var answer := build.unsocket_support(bolt, 0)
-	assert_eq([answer.refusal, answer.out], ["", [plain_support] as Array[Modifier]])
-	assert_eq(build.collection, [plain_support] as Array[Modifier], "back in the Collection")
-	answer = build.unsocket_support(bolt, 0)
-	assert_eq([answer.refusal, answer.out], ["", [] as Array[Modifier]], "an empty Socket: done, nothing out")
-
-
-# A Socket or Fork number the Skill doesn't have: a caller's mistake, refused all the same.
-
-func test_a_socket_or_fork_the_skill_doesnt_have_says_how_many_it_has_and_changes_nothing() -> void:
-	build.collection.append(plain_support)
-	var before := _state()
-	assert_eq(build.socket_support(bolt, 2, plain_support).refusal, "Bolt has 2 Sockets")
-	assert_eq(build.choose_branch(bolt, 3, null).refusal, "Bolt has 3 Forks")
-	assert_eq(_state(), before, "nothing changed")
-
-
-# What the Skill page fades − and + by: a reason of their own, never the lock.
-
-func test_why_not_raised_and_lowered_leave_the_lock_aside() -> void:
-	build.can_customise = false
-	assert_eq(build.why_not_lowered(bolt), "Bolt is at Skill level 1, the lowest")
-	assert_eq(build.why_not_raised(bolt), "No points left: each Character level gives one")
-	build.points = 1
-	bolt.skill_level = 2
-	assert_eq([build.why_not_raised(bolt), build.why_not_lowered(bolt)], ["", ""], "none of their own, though locked")
+	assert_eq(build.socket_support(bolt, socket, plain_support).out, [] as Array[Modifier], "it was empty")
+	var answer := build.socket_support(bolt, socket, spell_support)
+	assert_eq(answer.out, [plain_support] as Array[Modifier], "swapped")
+	assert_eq(build.unsocket_support(bolt, socket).out, [spell_support] as Array[Modifier], "removed")
+	assert_eq(build.unsocket_support(bolt, socket).out, [] as Array[Modifier], "an empty Socket gives nothing")
+	assert_eq([bolt.rank(socket), bolt.rank(beam)], [1, 1], "the Socket's point and Beam past it stay")
+	assert_eq(build.collection, [plain_support, spell_support] as Array[Modifier])
