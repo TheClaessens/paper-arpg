@@ -253,7 +253,7 @@ The one colour a Skill owns, such as yellow for the Attack: its Skill slot's fac
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player invests its points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Skill level, the Skill Experience and the points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and the button to invest or take back, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player invests its points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Skill level, the Skill Experience and the points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:

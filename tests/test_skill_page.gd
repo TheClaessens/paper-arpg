@@ -152,8 +152,12 @@ func _readout() -> String:
 	return _text("%Said") if (page.get_node("%Readout") as Control).visible else ""
 
 
-func _action() -> Button:
-	return page.get_node("%Action")
+func _invest_button() -> Button:
+	return page.get_node("%Invest")
+
+
+func _take_back_button() -> Button:
+	return page.get_node("%TakeBack")
 
 
 func _invest(title: String, times := 1) -> void:
@@ -215,25 +219,42 @@ func test_a_pressed_node_glides_to_the_left() -> void:
 	assert_almost_eq(button.global_position.x + button.size.x / 2.0 - map.global_position.x, SkillPage.PRESSED_LEFT, 1.0)
 
 
-func test_its_button_invests_then_takes_back_at_the_highest_rank() -> void:
+func test_invest_and_take_back_each_show_while_they_apply() -> void:
 	fireball.points = 1
 	_open_fireball()
 	_button("Piercing flame").pressed.emit()
-	assert_eq(_text("%Word"), "Invest 1 point")
-	_action().pressed.emit()
+	assert_true(_invest_button().visible)
+	assert_false(_take_back_button().visible, "nothing to take back at Rank 0")
+	_invest_button().grab_focus()
+	_invest_button().pressed.emit()
+	assert_true(_take_back_button().has_focus(), "focus moves off Invest as it hides")
 	assert_eq(fireball.rank(_node("Piercing flame")), 1)
 	assert_eq(_text("%Rank/Margin/Text"), "RANK 1 / 1")
-	assert_eq(_text("%Word"), "Take back 1 point")
-	_action().pressed.emit()
+	assert_false(_invest_button().visible, "nothing to invest at the highest Rank")
+	assert_true(_take_back_button().visible)
+	_take_back_button().pressed.emit()
 	assert_eq(fireball.rank(_node("Piercing flame")), 0)
 	assert_eq(fireball.points, 1)
+
+
+func test_a_node_at_2_of_3_with_points_left_can_take_one_back() -> void:
+	_invest("Longer reach")
+	_invest("Quick ember", 2)
+	fireball.points = 2 # points left, so Invest still applies
+	_open_fireball()
+	_button("Quick ember").pressed.emit()
+	assert_true(_invest_button().visible)
+	assert_true(_take_back_button().visible)
+	_take_back_button().pressed.emit()
+	assert_eq(fireball.rank(_node("Quick ember")), 1)
+	assert_eq(fireball.points, 3, "the point is back")
 
 
 func test_without_points_its_button_is_faded_and_says_why() -> void:
 	_open_fireball()
 	_button("Piercing flame").pressed.emit()
-	assert_eq(_action().modulate, SkillPage.DIM)
-	_action().pressed.emit()
+	assert_eq(_invest_button().modulate, SkillPage.DIM)
+	_invest_button().pressed.emit()
 	assert_eq(_readout(), "No points left for Fireball: each Skill level gives one")
 
 
@@ -243,9 +264,9 @@ func test_a_node_not_open_names_its_connection() -> void:
 	_button("Lance of fire").pressed.emit()
 	assert_true((page.get_node("%Needs") as Control).visible, "on its own plate")
 	assert_eq(_text("%NeedsSaid"), "Needs 2 points in Quick ember")
-	assert_eq(_action().modulate, SkillPage.DIM, "faded")
-	assert_true((page.get_node("%Action/Row/Lock") as Control).visible, "drawn locked")
-	_action().pressed.emit()
+	assert_eq(_invest_button().modulate, SkillPage.DIM, "faded")
+	assert_true((page.get_node("%Invest/Row/Lock") as Control).visible, "drawn locked")
+	_invest_button().pressed.emit()
 	assert_eq(_readout(), "Needs 2 points in Quick ember", "pressing it says the same")
 
 
@@ -259,7 +280,8 @@ func test_the_skill_itself_shows_its_numbers_and_has_no_button() -> void:
 	assert_eq(wells.get("Damage"), str(int(fireball.damage)))
 	assert_eq(wells.get("Cooldown"), "%d s" % fireball.cooldown, "with its unit")
 	assert_false("Chain" in wells, "a number that is 0 is left out")
-	assert_false(_action().visible)
+	assert_false(_invest_button().is_visible_in_tree())
+	assert_false(_take_back_button().is_visible_in_tree())
 
 
 func test_a_socket_picks_its_support_inside_its_panel() -> void:
@@ -278,7 +300,9 @@ func test_a_socket_picks_its_support_inside_its_panel() -> void:
 	socket_button.pressed.emit()
 	assert_false((page.get_node("%Picker") as Control).visible, "no picker before its point")
 	fireball.points += 1
-	_action().pressed.emit()
+	_invest_button().pressed.emit()
+	assert_false(_invest_button().visible, "a Socket with its point in keeps one button")
+	assert_true(_take_back_button().visible)
 	assert_true((page.get_node("%Picker") as Control).visible)
 	var rows := page.get_node("%Rows").get_children()
 	assert_eq(rows.size(), 3, "Empty, then each Support")
@@ -344,7 +368,9 @@ func test_a_drag_after_a_glide_to_a_far_node_moves_the_tree_without_a_jump() -> 
 func test_the_panels_button_and_the_pickers_rows_are_as_tall_as_a_thumb_needs() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()
-	assert_gte(_action().size.y, 64.0)
+	assert_gte(_invest_button().size.y, 64.0)
+	assert_gte(_take_back_button().get_combined_minimum_size().y, 64.0)
+	assert_gte(_take_back_button().get_combined_minimum_size().x, 64.0)
 	assert_gte((RowScene.instantiate() as Control).get_combined_minimum_size().y, 64.0)
 
 
@@ -367,8 +393,8 @@ func test_inside_a_dungeon_the_lock_shows_before_and_a_press_is_refused() -> voi
 	assert_eq(_readout(), "")
 	_button("Piercing flame").pressed.emit()
 	assert_eq(_text("%Title"), "Piercing flame", "can be inspected")
-	assert_true((page.get_node("%Action/Row/Lock") as Control).visible, "its button drawn locked")
-	_action().pressed.emit()
+	assert_true((page.get_node("%Invest/Row/Lock") as Control).visible, "its button drawn locked")
+	_invest_button().pressed.emit()
 	assert_eq(fireball.rank(_node("Piercing flame")), 0)
 	assert_eq(_readout(), Build.LOCKED)
 
@@ -378,7 +404,7 @@ func test_a_change_says_what_it_cleared() -> void:
 	_invest("Searing line")
 	_open_fireball()
 	_button("Piercing flame").pressed.emit()
-	_action().pressed.emit()
+	_take_back_button().pressed.emit()
 	assert_eq(_readout(), "Cleared Searing line")
 
 
@@ -392,16 +418,25 @@ func test_focus_starts_on_the_skill_then_on_the_node_last_inspected() -> void:
 	assert_true(_button("Echo").has_focus())
 
 
-func test_a_opens_the_panel_on_its_button_and_b_returns_to_the_node() -> void:
-	fireball.points = 1
+func test_a_opens_the_panel_on_invest_which_reaches_take_back_and_b_returns_to_the_node() -> void:
+	_invest("Longer reach")
+	_invest("Quick ember", 2)
+	fireball.points = 2 # points left, so Invest still applies
 	_open_fireball()
-	_button("Piercing flame").grab_focus()
+	_button("Quick ember").grab_focus()
 	_press_pad(JOY_BUTTON_A)
 	assert_true(_panel_open())
-	assert_true(_action().has_focus())
+	assert_true(_invest_button().has_focus())
+	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	assert_true(_take_back_button().has_focus(), "Take back can be reached")
+	for direction: JoyButton in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP]:
+		_press_pad(direction)
+		assert_true(_take_back_button().has_focus(), "focus stays in the panel")
+	_press_pad(JOY_BUTTON_A)
+	assert_eq(fireball.rank(_node("Quick ember")), 1)
 	_press_pad(JOY_BUTTON_B)
 	assert_false(_panel_open())
-	assert_true(_button("Piercing flame").has_focus())
+	assert_true(_button("Quick ember").has_focus())
 
 
 func test_a_direction_moves_focus_to_the_nearest_node_that_way_in_view() -> void:

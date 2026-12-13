@@ -1,20 +1,19 @@
 class_name SkillPage
 extends Control
-## The Skill page (see GLOSSARY.md): a Menu screen for one of the player's Skills, opened from the
-## Skill bar view's page button (see PauseMenu). It draws the Skill's tree as a map the player drags
-## (rule 19): the Skill at its root, each Node where the developer set it (TreeNode.position), and
-## the Connections between them, lit in the Skill colour between Nodes that hold points. The header
-## shows the title, the Skill level, the Skill Experience toward the next and the points left (rule 20).
-## Pressing a Node glides it to the left, rings it, and opens its panel on the right (rules 21 to
-## 23): what it does, its Rank, its numbers before and after the next point, what it needs while it
-## is not open, and one button, which invests while it can and else takes a point back. A Socket's
-## panel holds the Socket picker once its point is in. The Skill's own panel shows its numbers as
-## built now in wells (case 1). Pressing another Node switches the panel; dragging the tree, its close
-## button, or Back closes it (rule 24). Inside a Dungeon a lock plate shows in the header and the
-## panel's button is drawn locked (rule 25). The Read-out line says why a change was refused or what
-## it cleared (case 4). On a controller focus starts on the Skill or the Node last inspected, and a
-## direction moves it to the nearest Node that way, scrolling the tree to keep it in view; the
-## Controller hints say what A and B do here (case 3).
+## The Skill page (see GLOSSARY.md): a Menu screen for one of the player's Skills, opened from the Skill bar
+## view's page button (see PauseMenu). It draws the Skill's tree as a map the player drags (rule 19): the
+## Skill at its root, each Node where the developer set it (TreeNode.position), and the Connections between
+## them, lit in the Skill colour between Nodes that hold points. The header shows the title, the Skill level,
+## the Skill Experience toward the next and the points left (rule 20). Pressing a Node glides it to the left,
+## rings it, and opens its panel on the right (rules 21 to 23): what it does, its Rank, its numbers before and
+## after the next point, what it needs while it is not open, and two buttons, Invest and a smaller Take back,
+## each shown while it applies to the Node (rule 22). A Socket's panel holds the Socket picker once its point
+## is in. The Skill's own panel shows its numbers as built now in wells (case 1). Pressing another Node
+## switches the panel; dragging the tree, its close button, or Back closes it (rule 24). Inside a Dungeon a
+## lock plate shows in the header and the panel's buttons are drawn locked (rule 25). The Read-out line says
+## why a change was refused or what it cleared (case 4). On a controller focus starts on the Skill or the Node
+## last inspected, and a direction moves it to the nearest Node that way, scrolling the tree to keep it in
+## view; the Controller hints say what A and B do here (case 3).
 
 ## Back was pressed.
 signal back_pressed
@@ -70,12 +69,12 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _needs_said: Label = %NeedsSaid
 @onready var _stats: Control = %Stats
 @onready var _locked: Control = %Locked
-@onready var _action_lock: Control = %Action/Row/Lock
 @onready var _picker: Control = %Picker
 @onready var _rows: Control = %Rows
 @onready var _spacer: Control = %Spacer
-@onready var _action: Button = %Action
-@onready var _word: Label = %Word
+@onready var _buttons_row: Control = %Buttons
+@onready var _invest: Button = %Invest
+@onready var _take_back: Button = %TakeBack
 @onready var _readout: Control = %Readout
 @onready var _lock_icon: Control = %LockIcon
 @onready var _readout_said: Label = %Said
@@ -84,13 +83,14 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 
 func _ready() -> void:
 	(%Back as Button).pressed.connect(back_pressed.emit)
-	_action.pressed.connect(_act)
+	_invest.pressed.connect(func() -> void: _answer(player.build.invest(_skill, _shown.node)))
+	_take_back.pressed.connect(func() -> void: _answer(player.build.take_back(_skill, _shown.node)))
 	(%Close as Button).pressed.connect(back)
 	_map.gui_input.connect(_drag)
 	_lines.draw.connect(_draw_lines)
 	_tree.item_rect_changed.connect(_show_labels) # each time the tree moves
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
-	for lock: Control in [_lock_icon, %Locked/Margin/Row/Lock, %Needs/Margin/Row/Lock]:
+	for lock: Control in [_lock_icon, %Locked/Margin/Row/Lock, %Needs/Margin/Row/Lock, %Invest/Row/Lock, %TakeBack/Row/Lock]:
 		lock.self_modulate = ink
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -206,7 +206,7 @@ func _refresh() -> void:
 	_hints.set_word("B", "Close" if _shown else "Back")
 
 
-## Opens the panel of `button`'s Node, gliding it to the left; focus goes to the panel's button.
+## Opens the panel of `button`'s Node, gliding it to the left; focus goes to Invest, else Take back.
 func _press(button: SkillNodeButton) -> void:
 	if _moved > DRAG_SLOP: # the press ended a drag that started on it
 		return
@@ -220,7 +220,7 @@ func _press(button: SkillNodeButton) -> void:
 	var target := Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(button.node)
 	_glide = create_tween()
 	_glide.tween_property(_tree, ^"position", target, GLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	(_action if _action.visible else button as Control).grab_focus(_by_pointer)
+	_first_shown([_invest, _take_back], button).grab_focus(_by_pointer)
 
 
 ## Fills the panel for the open Node: the Skill's own (case 1), a Socket's (rule 23) or a Node's
@@ -249,7 +249,7 @@ func _fill_panel() -> void:
 		_does.text = "The highest Skill level" if highest else "%d Skill Experience to Skill level %d" % [left, _skill.skill_level + 1]
 		_numbers.text = ""
 		_add_wells()
-		_action.visible = false
+		_buttons_row.visible = false
 		_spacer.visible = true
 		return
 	var rank := _skill.rank(node)
@@ -276,19 +276,20 @@ func _fill_panel() -> void:
 	if not _skill.is_open(node):
 		_needs_said.text = player.build.why_not_invested(_skill, node)
 	_spacer.visible = not _picker.visible
-	_action.visible = true
-	var invests := _invests(node)
-	_word.text = "Invest 1 point" if invests else "Take back 1 point"
-	# Drawn locked inside a Dungeon or while the Node is not open; a press still says why (rule 25).
-	var locked := not player.build.can_customise or not _skill.is_open(node)
-	_action_lock.visible = locked
-	_action.modulate = DIM if locked or invests and player.build.why_not_invested(_skill, node) != "" else Color.WHITE
-
-
-## Whether the panel's button invests in `node`: while it can, or while the Node holds no points to
-## take back. Else it takes one back.
-func _invests(node: TreeNode) -> bool:
-	return _skill.rank(node) == 0 or player.build.why_not_invested(_skill, node) == ""
+	# Invest below the highest Rank, Take back above 0 (rule 22). Drawn locked inside a Dungeon, and
+	# Invest while the Node is not open, and faded while refused; a press still says why (rule 25).
+	_buttons_row.visible = true
+	_invest.visible = rank < node.highest_rank
+	_take_back.visible = rank > 0
+	var locked := not player.build.can_customise
+	(_invest.get_node(^"Row/Lock") as Control).visible = locked or not _skill.is_open(node)
+	(_take_back.get_node(^"Row/Lock") as Control).visible = locked
+	_invest.modulate = DIM if locked or player.build.why_not_invested(_skill, node) != "" else Color.WHITE
+	_take_back.modulate = DIM if locked else Color.WHITE
+	# Focus stays in the panel while it is open: up from the buttons reaches the picker's last row.
+	var up: Control = _rows.get_child(-1) if _picker.visible and _rows.get_child_count() > 0 else null
+	for button: Button in [_invest, _take_back]:
+		button.focus_neighbor_top = button.get_path_to(up) if up else ^"."
 
 
 ## A well for each of the Skill's numbers as built now, with its Nodes and Supports, that the player
@@ -366,6 +367,10 @@ func _add_row(socket: TreeNode, support: Modifier, in_socket: bool, state: Strin
 	_rows.add_child(row)
 	row.show_support(_skill, support, in_socket, state, fits)
 	row.pressed.connect(_choose.bind(socket, support))
+	row.focus_neighbor_left = ^"." # focus stays in the panel
+	row.focus_neighbor_right = ^"."
+	if row.get_index() == 0:
+		row.focus_neighbor_top = ^"."
 
 
 ## Puts `support` in `socket`, or takes it out when it is the one there. A refusal says why.
@@ -378,16 +383,22 @@ func _choose(socket: TreeNode, support: Modifier) -> void:
 			break
 
 
-## Invests in the open Node or takes a point back, as its button says.
-func _act() -> void:
-	var node := _shown.node
-	_answer(player.build.invest(_skill, node) if _invests(node) else player.build.take_back(_skill, node))
-
-
 ## Shows the Skill after a change, and on the Read-out line why it was refused, or what it cleared.
+## Focus on a button the change hid moves to the other, or to the Node.
 func _answer(answer: Build.Answer) -> void:
 	_said = answer.refusal if answer.refusal != "" else Build.took_out(answer)
+	var focused := get_viewport().gui_get_focus_owner() # before: a button that hides loses focus
 	_refresh()
+	if _shown and focused in [_invest, _take_back] and not focused.visible:
+		_first_shown([_invest, _take_back], _shown).grab_focus(_by_pointer)
+
+
+## The first of `buttons` that shows, else `otherwise`.
+func _first_shown(buttons: Array[Button], otherwise: Control) -> Control:
+	for button in buttons:
+		if button.is_visible_in_tree():
+			return button
+	return otherwise
 
 
 func _close_panel() -> void:

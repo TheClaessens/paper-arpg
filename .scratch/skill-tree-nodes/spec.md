@@ -49,7 +49,7 @@ They show the interaction and what is prominent. Their words, icons, numbers and
 19. **The Skill tree is drawn as a map the player drags.** It need not fit on one screen. Nodes that hold points and the Connections between them are drawn in the Skill colour. A Socket is square, so it reads as the place where something is swapped; a Support in it shows its own icon.
 20. **The header** shows the Skill's title, its Skill level, its Skill Experience toward the next one, and its points left.
 21. **Pressing a Node** moves it to the left of the screen and opens a panel on the right. This changes nothing in the Build.
-22. **A Node's panel** shows its name, what it does, its Rank out of its highest, the numbers before and after the next point where it has numbers, and one button to invest or to take back.
+22. **A Node's panel** shows its name, what it does, its Rank out of its highest, the numbers before and after the next point where it has numbers, and two buttons: Invest, the main one, and a smaller Take back beside it. Each shows only while it applies to the Node: no Take back at Rank 0, no Invest at the highest Rank, so a Socket with its point in keeps Take back alone. One that applies but is refused is drawn faded or locked, and pressing it says why. On a controller focus starts on Invest when it shows and can move to Take back. The developer settled this on 13 December 2026, after a play-test found that one button could not take back a point from a Node that could still take more.
 23. **A Socket's panel** shows the Support in it, with swap and remove, or that it is empty.
 24. **Pressing another Node** switches the panel. Dragging the tree, or Back, closes it; Back again leaves the page.
 25. **Inside a Dungeon** everything can be inspected, and a refused change says why.
@@ -100,7 +100,7 @@ Cases 5 to 9 are the recommendations the developer accepted. Cases 1 to 4 and 10
 1. **The Skill itself is the root and can be pressed.** Its panel shows the Skill's title, its Skill level and Skill Experience, and its numbers as built now, with its Nodes and Supports counted, each in a well. It shows only the numbers a player can act on: one a Node of its tree or a Support that fits it changes, and that is not 0. It has no button.
 2. **A Node that is not open can be inspected.** Its panel names the Connection that is not met ("Needs 2 points in Quick ember"), and its button is faded. Pressing the faded button says the same reason.
 3. **Controller.** Focus starts on the Skill, or on the Node last inspected when the page is opened again. A direction moves focus to the nearest Node that way, and the tree scrolls to keep the focused Node in view. Accept opens the panel and puts focus on its button; Back closes the panel and returns focus to the Node. The Controller hints show these.
-4. **The Socket picker opens inside the Socket's panel**, with an Empty row first that takes the Support out and leaves the Socket its point. The Read-out line stays for what a panel cannot say: why a change was refused and what a change cleared. It no longer reads out the focused piece. Inside a Dungeon a lock plate in the header shows before pressing, and the panel's button is drawn locked and faded; a press still says why on the Read-out line (review of 13 December 2026, overruling the old rule that a button is never faded for the Dungeon lock).
+4. **The Socket picker opens inside the Socket's panel**, with an Empty row first that takes the Support out and leaves the Socket its point. The Read-out line stays for what a panel cannot say: why a change was refused and what a change cleared. It no longer reads out the focused piece. Inside a Dungeon a lock plate in the header shows before pressing, and the panel's buttons are drawn locked and faded; a press still says why on the Read-out line (review of 13 December 2026, overruling the old rule that a button is never faded for the Dungeon lock).
 5. **Each Node has a position the developer sets by hand** in the editor.
 6. **Dragging only.** No pinch-zoom in this step.
 7. **No notice when a Skill level is gained**, as for a Character level.
@@ -131,7 +131,7 @@ New: **Skill tree**, **Node**, **Rank**, **Connection**, **Skill Experience**. R
 ## Done when
 
 - A slotted Skill gains Skill levels from kills, and each gives a point only that Skill can spend.
-- On Fireball's page the player drags the tree, inspects any Node, invests, takes back, and sees cut-off Nodes cleared and their Supports returned.
+- On Fireball's page the player drags the tree, inspects any Node, invests, takes back, and sees cut-off Nodes cleared and their Supports returned. At a Node at 2/3 with points left, both Invest and Take back show: the player can spend a point and change their mind.
 - A Socket takes a point, stays usable empty, and keeps its point when its Support is swapped or removed.
 - Inside a Dungeon the page inspects everything and refuses changes with a reason.
 - No other screen looks or behaves differently, apart from the points that left the pause menu.
