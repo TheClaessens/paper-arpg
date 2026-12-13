@@ -321,10 +321,10 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 		for modifier in timed:
 			lines.append("Timed: %s, %.1f s left" % [modifier.title, timed[modifier]])
 		for skill in skills: # what its invested Sockets hold, and why each Modifier applies to it or not
-			for node in skill.tree:
+			for node in skill.tree_nodes():
 				if node.is_socket and skill.rank(node) > 0:
 					var support := skill.socketed.get(node) as Modifier
-					lines.append("%s › Node %d: %s" % [skill.title, skill.tree.find(node) + 1, support.title if support else "empty"])
+					lines.append("%s › Node %d: %s" % [skill.title, skill.tree_nodes().find(node) + 1, support.title if support else "empty"])
 			for line in skill.snapshot(activation_modifiers()).why:
 				lines.append("%s › %s" % [skill.title, line])
 		return "\n".join(lines)

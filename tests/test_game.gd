@@ -82,8 +82,8 @@ func test_the_testing_aid_setting_lets_skills_change_inside_a_dungeon() -> void:
 	assert_true(player.build.can_customise, "lifted at once")
 	fireball.points = 1
 	player.build.collection.append(PIERCE)
-	assert_eq(player.build.invest(fireball, fireball.tree[0]).refusal, "", "investing")
-	assert_eq(player.build.take_back(fireball, fireball.tree[0]).refusal, "", "taking back")
+	assert_eq(player.build.invest(fireball, fireball.tree_nodes()[0]).refusal, "", "investing")
+	assert_eq(player.build.take_back(fireball, fireball.tree_nodes()[0]).refusal, "", "taking back")
 	assert_eq(player.build.socket_support(fireball, Fixture.socket(fireball), PIERCE).refusal, "", "filling a Socket")
 	player.skill_bar.set_skill(2, fireball)
 	assert_eq(player.skill_bar.skill_in(2), fireball, "a slot")
@@ -262,7 +262,7 @@ func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 	assert_ne(level, old_level, "a new sandbox")
 	assert_eq(level.scene_file_path, SANDBOX)
 	assert_false(game.player.health.is_dead())
-	assert_eq([fireball.skill_level, fireball.skill_experience, fireball.points, fireball.rank(fireball.tree[0])], [2, 1, 1, 1], "kept")
+	assert_eq([fireball.skill_level, fireball.skill_experience, fireball.points, fireball.rank(fireball.tree_nodes()[0])], [2, 1, 1, 1], "kept")
 
 
 # Rule 20.5: changing Levels restores the player's Health, even from 0, and a restart the death

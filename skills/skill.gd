@@ -56,10 +56,9 @@ const SHORTEST_COOLDOWN := 0.1
 ## How much Health one activation takes from its Character (its Health cost). An activation
 ## whose Health cost is not below the Health left is refused (see try_activate()).
 @export var health_cost := 0.0
-## Its Skill tree (see GLOSSARY.md): its Nodes, each with its Connections in. None unless its scene
-## sets some, so a Skill only an Enemy has takes no points and no Supports. The Console numbers the
-## Nodes in this order, and effects stack in it.
-@export var tree: Array[TreeNode] = []
+## Its Skill tree (see GLOSSARY.md), a file of its own. None unless its scene sets one, so a Skill
+## only an Enemy has takes no points and no Supports.
+@export var tree: SkillTree
 
 ## The Character that has the Skill, set by that Character when it is ready and by
 ## Character.add_skill(). The Skill hits only Hurtboxes hostile to the Character's Faction, as it
@@ -185,7 +184,7 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 func snapshot(modifiers: Array[Modifier]) -> Snapshot:
 	var entries: Array[Modifier] = []
 	entries.append_array(modifiers)
-	for node in tree:
+	for node in tree_nodes():
 		if node in socketed:
 			entries.append(socketed[node])
 	entries.append_array(held_effects(false))
@@ -203,7 +202,7 @@ func fits(support: Modifier) -> Array[StringName]:
 ## Modifiers, or with `synergy` their Synergies. A point written with none adds nothing here.
 func held_effects(synergy: bool) -> Array[Modifier]:
 	var found: Array[Modifier] = []
-	for node in tree:
+	for node in tree_nodes():
 		var effects := node.synergies if synergy else node.modifiers
 		for point in mini(rank(node), effects.size()):
 			if effects[point]:
@@ -215,6 +214,11 @@ func held_effects(synergy: bool) -> Array[Modifier]:
 ## Modifiers while the Skill is slotted (see Player.activation_modifiers()).
 func synergies() -> Array[Modifier]:
 	return held_effects(true)
+
+
+## The Nodes of its Skill tree, in its order, or none without a tree.
+func tree_nodes() -> Array[TreeNode]:
+	return tree.nodes if tree else ([] as Array[TreeNode])
 
 
 ## How many points `node` holds, its Rank: 0 for a Node it has none in.
@@ -238,7 +242,7 @@ func is_open(node: TreeNode) -> bool:
 ## Puts one of its points in `node`. Whether it did: refused, changing nothing, for a Node not in
 ## its tree, one that is not open, one at its highest Rank, or with no points left.
 func invest(node: TreeNode) -> bool:
-	if node not in tree or not is_open(node) or rank(node) >= node.highest_rank or points < 1:
+	if node not in tree_nodes() or not is_open(node) or rank(node) >= node.highest_rank or points < 1:
 		return false
 	points -= 1
 	ranks[node] = rank(node) + 1
@@ -257,12 +261,12 @@ func take_back(node: TreeNode, cleared: Array[TreeNode] = []) -> Array[Modifier]
 	var losing := true
 	while losing: # a Node cut off can cut off the Nodes past it, in any order of the tree
 		losing = false
-		for other in tree:
+		for other in tree_nodes():
 			if rank(other) > 0 and not is_open(other):
 				_lose(other, rank(other))
 				cleared.append(other)
 				losing = true
-	for socket in tree:
+	for socket in tree_nodes():
 		if socket in socketed and (rank(socket) < 1 or not fits(socketed[socket]).is_empty()):
 			out.append(unsocket(socket))
 	return out
@@ -281,7 +285,7 @@ func _lose(node: TreeNode, count: int) -> void:
 ## `support` itself when refused, for a Node that is not one of its Sockets, a Socket without its
 ## point, or a Support that doesn't fit (see fits()).
 func socket(node: TreeNode, support: Modifier) -> Modifier:
-	if node not in tree or not node.is_socket or rank(node) < 1 or not fits(support).is_empty():
+	if node not in tree_nodes() or not node.is_socket or rank(node) < 1 or not fits(support).is_empty():
 		return support
 	var was_at: Variant = socketed.find_key(support)
 	if was_at != null:

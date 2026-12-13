@@ -1,7 +1,7 @@
 extends GutTest
-## Content: every Skill in every scene and every Modifier file is well made: it names only Skill
-## tags and numbers that exist, has a Cooldown above 0 and no empty effect, has what its script needs
-## (rule 8), and TagPass.IMPLIED_TAGS is sound (see
+## Content: every Skill in every scene, every Skill tree file and every Modifier file is well
+## made: it names only Skill tags and numbers that exist, has a Cooldown above 0 and no empty
+## effect, has what its script needs (rule 8), and TagPass.IMPLIED_TAGS is sound (see
 ## .scratch/content-checks/spec.md). The walk is the check's: the same function, LoadAll.find_files,
 ## with its own extensions, so a new folder is covered the day it exists. The
 ## problem functions are checked on hand-made broken Skills, Modifiers and a table, so they can't
@@ -32,9 +32,12 @@ func test_every_skill_and_modifier_file_is_well_made() -> void:
 				for problem in _skill_problems(skill, root is Player):
 					var place := "" if skill == root else " › %s" % root.get_path_to(skill)
 					problems.append("%s%s: %s" % [path, place, problem])
-				for modifier in _node_modifiers(skill): # checked as any Modifier file
-					modifiers[modifier.resource_path] = modifier
 			root.free()
+		elif resource is SkillTree:
+			for problem in _tree_problems((resource as SkillTree).nodes):
+				problems.append("%s: %s" % [path, problem])
+			for modifier in _node_modifiers((resource as SkillTree).nodes): # checked as any Modifier file
+				modifiers[modifier.resource_path] = modifier
 		elif resource is Modifier:
 			modifiers[path] = resource as Modifier
 	for path in modifiers:
@@ -61,13 +64,15 @@ func test_a_broken_skill_gives_a_problem_for_each_fault() -> void:
 	var broken := Skill.new()
 	broken.tags = [&"Projectiles", SkillTag.ELEMENTAL]
 	broken.cooldown = 0.0
+	broken.tree = SkillTree.new() # written into its scene, not a file
 	var problems := _skill_problems(broken)
-	assert_eq(problems.size(), 3, str(problems))
+	assert_eq(problems.size(), 4, str(problems))
+	_assert_says(problems, "its Skill tree is not a file of its own")
 	_assert_says(problems, "tag 'Projectiles' is not a Skill tag")
 	_assert_says(problems, "tag 'Elemental' is implied by another tag")
 	_assert_says(problems, "Cooldown is 0")
 	var players := _skill_problems(broken, true)
-	assert_eq(players.size(), 4, str(players))
+	assert_eq(players.size(), 5, str(players))
 	_assert_says(players, "has no Skill colour: the Theme's SkillColour has no ''")
 	broken.free()
 	var ballless: Throw = autofree(Throw.new())
@@ -78,6 +83,8 @@ func test_a_broken_skill_gives_a_problem_for_each_fault() -> void:
 	fine.cooldown = 1.0
 	assert_eq(_skill_problems(fine), [] as Array[String])
 	fine.scene_file_path = "res://skills/fireball/fireball.tscn"
+	fine.tree = load("res://skills/fireball/fireball_tree.tres") as SkillTree
+	assert_eq(_skill_problems(fine), [] as Array[String], "a tree in a file of its own")
 	assert_eq(_skill_problems(fine, true), [] as Array[String])
 	fine.free()
 
@@ -135,7 +142,6 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 
 
 func test_a_broken_tree_gives_a_problem_for_each_fault() -> void:
-	var skill: Skill = autofree(Skill.new())
 	var root := _node(null, 1)
 	root.highest_rank = 2 # its second point adds nothing
 	var lonely := _node(null, 1)
@@ -148,8 +154,7 @@ func test_a_broken_tree_gives_a_problem_for_each_fault() -> void:
 	var loop_a := _node(null, 1)
 	var loop_b := _node(loop_a, 1)
 	loop_a.connections[0].from = loop_b # each opens the other, and nothing opens either
-	skill.tree = [root, lonely, socket, stranger, loop_a, loop_b, null]
-	var problems := _tree_problems(skill)
+	var problems := _tree_problems([root, lonely, socket, stranger, loop_a, loop_b, null])
 	assert_eq(problems.size(), 10, str(problems))
 	_assert_says(problems, "Node 1's point 2 adds nothing")
 	_assert_says(problems, "Node 2 has no Connection in")
@@ -161,12 +166,11 @@ func test_a_broken_tree_gives_a_problem_for_each_fault() -> void:
 	_assert_says(problems, "Node 5 can never be reached from the Skill")
 	_assert_says(problems, "Node 6 can never be reached from the Skill")
 	_assert_says(problems, "Node 7 is empty")
-	var fine: Skill = autofree(Skill.new())
 	var first := _node(null, 1)
 	var fine_socket := _node(first, 1)
 	fine_socket.is_socket = true
 	fine_socket.modifiers = []
-	fine.tree = [first, fine_socket, _node(fine_socket, 1)]
+	var fine: Array[TreeNode] = [first, fine_socket, _node(fine_socket, 1)]
 	assert_eq(_tree_problems(fine), [] as Array[String])
 	fine_socket.synergies = [Modifier.new()]
 	_assert_says(_tree_problems(fine), "Node 2 is a Socket with an effect of its own")
@@ -203,18 +207,19 @@ func _skill_problems(skill: Skill, of_player := false) -> Array[String]:
 			problems.append("tag '%s' %s" % [tag, tag_problem])
 	if skill.cooldown <= 0.0:
 		problems.append("Cooldown is %s, it needs one above 0" % skill.cooldown)
-	problems.append_array(_tree_problems(skill))
+	if skill.tree and skill.tree.resource_path.get_extension() != "tres": # its file is checked on its own
+		problems.append("its Skill tree is not a file of its own")
 	return problems
 
 
-## Each problem with `skill`'s tree (.scratch/skill-tree-nodes/spec.md, rules 2 to 4 and 7): no Node
+## Each problem with the Nodes of a tree (.scratch/skill-tree-nodes/spec.md, rules 2 to 4 and 7): no Node
 ## is empty; each has a Connection in, from the Skill or a Node of the tree, asking no more points
 ## than that Node takes, and can be reached from the Skill; a Socket takes one point and adds
 ## nothing; any other Node's every point adds a Modifier, a Synergy or both.
-func _tree_problems(skill: Skill) -> Array[String]:
+func _tree_problems(nodes: Array[TreeNode]) -> Array[String]:
 	var problems: Array[String] = []
-	for index in skill.tree.size():
-		var node := skill.tree[index]
+	for index in nodes.size():
+		var node := nodes[index]
 		var place := "Node %d" % (index + 1)
 		if node == null:
 			problems.append("%s is empty" % place)
@@ -224,7 +229,7 @@ func _tree_problems(skill: Skill) -> Array[String]:
 		for connection in node.connections:
 			if connection == null:
 				problems.append("%s has an empty Connection" % place)
-			elif connection.from and connection.from not in skill.tree:
+			elif connection.from and connection.from not in nodes:
 				problems.append("%s's Connection comes from a Node outside the tree" % place)
 			elif connection.from and connection.points > connection.from.highest_rank:
 				problems.append("%s's Connection needs %d points in a Node whose highest Rank is %d" % [place, connection.points, connection.from.highest_rank])
@@ -239,19 +244,20 @@ func _tree_problems(skill: Skill) -> Array[String]:
 			var synergy := node.synergies[point] if point < node.synergies.size() else null
 			if own == null and synergy == null:
 				problems.append("%s's point %d adds nothing" % [place, point + 1])
-	for index in skill.tree.size():
-		if skill.tree[index] and skill.tree[index] not in _reachable(skill):
+	var reached := _reachable(nodes)
+	for index in nodes.size():
+		if nodes[index] and nodes[index] not in reached:
 			problems.append("Node %d can never be reached from the Skill" % (index + 1))
 	return problems
 
 
-## The Nodes of `skill`'s tree that a path of Connections reaches from the Skill itself.
-func _reachable(skill: Skill) -> Array[TreeNode]:
+## The Nodes of `nodes` that a path of Connections reaches from the Skill itself.
+func _reachable(nodes: Array[TreeNode]) -> Array[TreeNode]:
 	var reached: Array[TreeNode] = []
 	var growing := true
 	while growing:
 		growing = false
-		for node in skill.tree:
+		for node in nodes:
 			if node == null or node in reached:
 				continue
 			for connection in node.connections:
@@ -262,10 +268,10 @@ func _reachable(skill: Skill) -> Array[TreeNode]:
 	return reached
 
 
-## Every Modifier and Synergy the points of `skill`'s Nodes add.
-func _node_modifiers(skill: Skill) -> Array[Modifier]:
+## Every Modifier and Synergy the points of `nodes` add.
+func _node_modifiers(nodes: Array[TreeNode]) -> Array[Modifier]:
 	var found: Array[Modifier] = []
-	for node in skill.tree:
+	for node in nodes:
 		for modifier in node.modifiers + node.synergies if node else []:
 			if modifier:
 				found.append(modifier)

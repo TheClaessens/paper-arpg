@@ -169,7 +169,7 @@ func _invest(title: String, times := 1) -> void:
 func test_the_tree_has_the_skill_and_each_node_with_sockets_square() -> void:
 	_open_fireball()
 	assert_not_null(_button(""), "the Skill at the root")
-	for node in fireball.tree:
+	for node in fireball.tree_nodes():
 		var button := _button(node.title)
 		assert_not_null(button, node.title)
 		assert_eq(button.theme_type_variation, &"PageButton" if node.is_socket else &"PageButtonRound", node.title)
@@ -293,7 +293,7 @@ func test_a_socket_picks_its_support_inside_its_panel() -> void:
 	player.build.add_support(melee)
 	_invest("Longer reach", 2)
 	_open_fireball()
-	var sockets := fireball.tree.filter(func(node: TreeNode) -> bool: return node.is_socket)
+	var sockets := fireball.tree_nodes().filter(func(node: TreeNode) -> bool: return node.is_socket)
 	var socket: TreeNode = sockets[0]
 	var socket_button: SkillNodeButton = _button("Support socket")
 	assert_eq(socket_button.node, socket)

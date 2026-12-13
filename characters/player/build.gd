@@ -67,7 +67,7 @@ func add_support(support: Modifier) -> void:
 func socket_support(skill: Skill, node: TreeNode, support: Modifier) -> Answer:
 	if not can_customise:
 		return Answer.new(LOCKED)
-	if node not in skill.tree or not node.is_socket: # a mistake only a caller makes: the Console checks first
+	if node not in skill.tree_nodes() or not node.is_socket: # a mistake only a caller makes: the Console checks first
 		return Answer.new(_not_a_socket(skill, node))
 	if skill.rank(node) < 1:
 		return Answer.new("Invest in %s first" % node.title)
@@ -94,7 +94,7 @@ func socketed_elsewhere(skill: Skill) -> Dictionary[Skill, Array]:
 	for other in player.skills:
 		if other == skill:
 			continue
-		for node in other.tree:
+		for node in other.tree_nodes():
 			if node in other.socketed:
 				if other not in found:
 					found[other] = []
@@ -130,7 +130,7 @@ func invest(skill: Skill, node: TreeNode) -> Answer:
 ## empty when it has none: a Node not in its tree, then at its highest Rank, then not open (naming
 ## its first Connection, none of which is met), then without a point.
 func why_not_invested(skill: Skill, node: TreeNode) -> String:
-	if node not in skill.tree: # a mistake only a caller makes: the Console checks first
+	if node not in skill.tree_nodes(): # a mistake only a caller makes: the Console checks first
 		return "%s has no Node %s" % [skill.title, node.title]
 	if skill.rank(node) >= node.highest_rank:
 		return "%s is at its highest Rank, %d" % [node.title, node.highest_rank]
@@ -193,8 +193,8 @@ func _cmd_tree(args: PackedStringArray) -> String:
 	if skill == null:
 		return player.unknown_skill(args[0])
 	var lines: Array[String] = ["%s: Skill level %d, %d points left" % [skill.title, skill.skill_level, skill.points]]
-	for index in skill.tree.size():
-		var node := skill.tree[index]
+	for index in skill.tree_nodes().size():
+		var node := skill.tree_nodes()[index]
 		var line := "%d %s %d/%d%s" % [index + 1, node.title, skill.rank(node), node.highest_rank, "" if skill.is_open(node) else ", not open"]
 		if node in skill.socketed:
 			line += ", holds %s" % skill.socketed[node].title
@@ -246,22 +246,22 @@ func _cmd_grant(args: PackedStringArray) -> String:
 
 ## `skill`'s Node numbered `number` from 1, as `tree` lists them, or null for one it doesn't have.
 static func _node_at(skill: Skill, number: String) -> TreeNode:
-	if not number.is_valid_int() or number.to_int() not in range(1, skill.tree.size() + 1):
+	if not number.is_valid_int() or number.to_int() not in range(1, skill.tree_nodes().size() + 1):
 		return null
-	return skill.tree[number.to_int() - 1]
+	return skill.tree_nodes()[number.to_int() - 1]
 
 
 ## A Node number `skill` doesn't have, as the Console refuses it.
 static func _how_many_nodes(skill: Skill) -> String:
-	return "%s has %d Nodes: list them with `tree %s`" % [skill.title, skill.tree.size(), String(skill.name).to_lower()]
+	return "%s has %d Nodes: list them with `tree %s`" % [skill.title, skill.tree_nodes().size(), String(skill.name).to_lower()]
 
 
 ## A Node of `skill` that is not a Socket, or null for none, as the Console and socket_support()
 ## refuse it.
 static func _not_a_socket(skill: Skill, node: TreeNode) -> String:
 	var numbers: PackedStringArray = []
-	for index in skill.tree.size():
-		if skill.tree[index].is_socket:
+	for index in skill.tree_nodes().size():
+		if skill.tree_nodes()[index].is_socket:
 			numbers.append(str(index + 1))
 	return "%s's Sockets are Nodes %s" % [skill.title, ", ".join(numbers)] if not numbers.is_empty() else "%s has no Sockets" % skill.title
 
