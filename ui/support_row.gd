@@ -24,11 +24,10 @@ func show_support(skill: Skill, shown: Modifier, in_socket: bool, state: String,
 	var disc := $Row/Disc/Sticker as Sticker
 	if shown:
 		disc.paint_skill(skill)
-	else: # an empty place, like an empty Skill slot's
-		disc.face_type = &"Sticker"
-		disc.face = &"empty_on_dark"
-	disc.line = &"ink" if shown else &"empty_on_dark_line"
-	disc.hatched = shown != null
+		disc.line = &"ink"
+		disc.hatched = true
+	else:
+		disc.paint_empty_on_dark()
 	($Row/Disc/Icon as TextureRect).texture = shown.icon if shown else null
 	($Row/Words/Title as Label).text = shown.title if shown else "Empty"
 	($Row/Words/State as Label).text = state

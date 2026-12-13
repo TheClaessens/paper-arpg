@@ -620,9 +620,6 @@ content_margin_bottom = -1.0
 script = ExtResource("2_nrcby")
 layers = Array[StyleBox]([SubResource("round_focus_ink"), SubResource("round_focus_band")])
 
-[sub_resource type="StyleBoxFlat" id="scrim"]
-bg_color = Color(0.07058824, 0.05490196, 0.13333334, 0.56)
-
 [sub_resource type="StyleBoxFlat" id="drawer_track"]
 content_margin_left = 3.0
 content_margin_right = 3.0
@@ -887,9 +884,6 @@ StatNumber/colors/font_outline_color = Color(0.078431375, 0.0627451, 0.12156863,
 StatNumber/constants/outline_size = 7
 StatNumber/font_sizes/font_size = 40
 StatNumber/fonts/font = ExtResource("3_jvt1x")
-StepButton/base_type = &"StickerButton"
-StepButton/font_sizes/font_size = 44
-StepButton/fonts/font = ExtResource("4_quw8e")
 Sticker/colors/cooldown = Color(0.16862746, 0.14509805, 0.28235295, 1)
 Sticker/colors/cooldown_stripe = Color(0.12156863, 0.101960786, 0.21960784, 1)
 Sticker/colors/cut_edge = Color(1, 1, 1, 1)
@@ -991,21 +985,7 @@ TrayTitle/fonts/font = SubResource("semibold")
 TrayTitleEmpty/base_type = &"TrayTitle"
 TrayTitleEmpty/colors/font_color = Color(0.078431375, 0.0627451, 0.12156863, 0.72)
 VBoxContainer/constants/separation = 16
-LevelPlateNumber/base_type = &"SkillLevelNumber"
-LevelPlateNumber/font_sizes/font_size = 38
-PageCaptionTitle/base_type = &"Label"
-PageCaptionTitle/colors/font_color = Color(1, 1, 1, 1)
-PageCaptionTitle/font_sizes/font_size = 20
-PageCaptionTitle/fonts/font = SubResource("semibold")
 PageButton/base_type = &"MenuTile"
 PageButton/styles/focus = SubResource("focus")
 PageButtonRound/base_type = &"PageButton"
 PageButtonRound/styles/focus = SubResource("round_focus")
-PickerGrid/base_type = &"GridContainer"
-PickerGrid/constants/h_separation = 10
-PickerGrid/constants/v_separation = 10
-Scrim/base_type = &"Panel"
-Scrim/styles/panel = SubResource("scrim")
-TickNumber/base_type = &"SkillLevelNumber"
-TickNumber/constants/outline_size = 5
-TickNumber/font_sizes/font_size = 26
