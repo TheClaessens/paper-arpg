@@ -6,6 +6,7 @@ extends GutTest
 
 const Fixture := preload("res://tests/fixture.gd")
 const MenuScene := preload("res://ui/pause_menu.tscn")
+const RowScene := preload("res://ui/support_row.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
 
 var menu: PauseMenu
@@ -321,6 +322,30 @@ func test_dragging_closes_the_panel_and_moves_the_tree() -> void:
 	(page.get_node("%Map") as Control).gui_input.emit(drag)
 	assert_false(_panel_open())
 	assert_eq(tree.position, before + drag.relative)
+
+
+func test_a_drag_after_a_glide_to_a_far_node_moves_the_tree_without_a_jump() -> void:
+	_open_fireball()
+	_button("Meteor").pressed.emit() # the far right: the glide puts the tree past where a drag may
+	get_tree().paused = false
+	await wait_seconds(SkillPage.GLIDE + 0.1)
+	var tree := page.get_node("%Tree") as Control
+	var before := tree.position
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.relative = Vector2(40.0, 0.0)
+	(page.get_node("%Map") as Control).gui_input.emit(drag)
+	assert_eq(tree.position, before + drag.relative, "it moves with the finger")
+	drag.relative = Vector2(-80.0, 0.0)
+	(page.get_node("%Map") as Control).gui_input.emit(drag)
+	assert_eq(tree.position, before + Vector2(40.0, 0.0), "no further out than it stands")
+
+
+func test_the_panels_button_and_the_pickers_rows_are_as_tall_as_a_thumb_needs() -> void:
+	_open_fireball()
+	_button("Longer reach").pressed.emit()
+	assert_gte(_action().size.y, 64.0)
+	assert_gte((RowScene.instantiate() as Control).get_combined_minimum_size().y, 64.0)
 
 
 func test_back_closes_the_panel_then_leaves_the_page() -> void:

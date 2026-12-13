@@ -382,7 +382,7 @@ mouse_filter = 2
 
 [node name="Action" type="Button" parent="Content/Panel/Body"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_type_variation = &"PageButton"
 

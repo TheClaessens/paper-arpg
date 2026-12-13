@@ -399,7 +399,8 @@ func _close_panel() -> void:
 
 
 ## Drags the tree once the pointer has moved past DRAG_SLOP, closing the panel (rule 24) with focus
-## back on its Node, as far as keeps the map's middle on the tree. A touch drags as the mouse does.
+## back on its Node, as far as keeps the map's middle on the tree, or no further out than it stands:
+## a glide to a far Node puts it past that, and the tree must not jump. A touch drags as the mouse does.
 func _drag(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if not motion or not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -413,7 +414,8 @@ func _drag(event: InputEvent) -> void:
 		_glide.kill()
 	var area := _area()
 	var middle := _map.size / 2.0
-	_tree.position = (_tree.position + motion.relative).clamp(middle - area.end, middle - area.position)
+	var at := _tree.position
+	_tree.position = (at + motion.relative).clamp((middle - area.end).min(at), (middle - area.position).max(at))
 
 
 ## Scrolls the tree just enough to keep `button` in view, clear of the panel while it is open.
