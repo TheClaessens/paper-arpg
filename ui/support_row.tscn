@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/support_row.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="PackedScene" path="res://ui/pill.tscn" id="3_pill"]
+
+[node name="SupportRow" type="Button"]
+custom_minimum_size = Vector2(0, 64)
+theme_type_variation = &"PageButton"
+script = ExtResource("1_script")
+
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"tile"
+corner_radius = 12
+hatched = true
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Disc" type="Control" parent="Row"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Sticker" parent="Row/Disc" instance=ExtResource("2_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+corner_radius = 10
+hatched = true
+
+[node name="Icon" type="TextureRect" parent="Row/Disc"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"PageGroup"
+
+[node name="Title" type="Label" parent="Row/Words"]
+layout_mode = 2
+theme_type_variation = &"ReadoutLabel"
+autowrap_mode = 3
+
+[node name="State" type="Label" parent="Row/Words"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+autowrap_mode = 3
+
+[node name="InSocket" parent="Row" instance=ExtResource("3_pill")]
+layout_mode = 2
+size_flags_vertical = 4
+

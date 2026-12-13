@@ -11,6 +11,8 @@ extends Resource
 @export var title := ""
 ## What the player sees of it on the Skill page: a stand-in icon (standin_art/).
 @export var icon: Texture2D
+## Where it stands on the Skill page's map, set by hand: its centre, in pixels from the Skill's own.
+@export var position := Vector2.ZERO
 ## How many points it takes at most, 1 or more. A Socket's is 1.
 @export_range(1, 20, 1, "or_greater") var highest_rank := 1
 ## Whether it is a Socket: with its point in, it holds one Support or is empty (see Skill.socket()).

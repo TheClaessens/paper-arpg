@@ -261,8 +261,8 @@ The list of Supports that opens inside a Socket's panel on the Skill page, one r
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while its Socket picker is closed and it has something to say: it reads out the focused piece in full, says why a change was refused or what it took out, and shows the Dungeon lock.
-_Avoid_: Tooltip, status bar, caption (that is the Socket picker's)
+The plate along the bottom of the Skill page while it has something to say: why a change was refused, what a change cleared or took out, and the Dungeon lock. What a Node or Socket is, its panel says.
+_Avoid_: Tooltip, status bar, caption
 
 **System button**:
 A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.

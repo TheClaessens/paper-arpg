@@ -1,6 +1,8 @@
 extends GutTest
-## The Skill page, bare until its redesign (.scratch/skill-tree-nodes/, ticket 03): it opens from the
-## Skill drawer's page button on the slot's Skill, shows its title, and Back leaves it.
+## The Skill page (.scratch/skill-tree-nodes/spec.md, rules 19 to 25 and edge cases 1 to 4, 6 and 10):
+## it opens from the Skill drawer's page button on the slot's Skill and draws its tree as a map the
+## player drags, with the header, the panel of the pressed Node and the Read-out line.
+@warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
 const MenuScene := preload("res://ui/pause_menu.tscn")
@@ -10,6 +12,7 @@ var menu: PauseMenu
 var hud: SkillBarHud
 var player: Player
 var page: SkillPage
+var fireball: Skill
 
 
 func before_each() -> void:
@@ -25,6 +28,7 @@ func before_each() -> void:
 	layer.add_child(menu)
 	layer.add_child(hud)
 	page = menu.get_node("%SkillPage")
+	fireball = Fixture.skill_titled(player, "Fireball")
 
 
 func after_each() -> void:
@@ -96,3 +100,273 @@ func test_on_a_controller_it_shows_select_and_back() -> void:
 	menu.show_device(InputDevice.Device.CONTROLLER)
 	assert_true(hints.visible)
 	assert_eq(hints.hints, {"A": "Select", "B": "Back"} as Dictionary[String, String])
+
+
+## Opens Fireball's page from the drawer of the first slot: its tile has focus, then the page button.
+func _open_fireball() -> void:
+	_choose_slot(0)
+	for tile: SkillTile in menu.get_node("%SkillBarView").find_children("*", "SkillTile", true, false):
+		if tile.skill == fireball:
+			tile.grab_focus()
+	(menu.get_node("%SkillBarView/%Page") as Button).pressed.emit()
+
+
+func _node(title: String) -> TreeNode:
+	return Fixture.node_titled(fireball, title)
+
+
+## The page's button for `title`'s Node, or for the Skill itself with "".
+func _button(title: String) -> SkillNodeButton:
+	for child in page.get_node("%Tree").get_children():
+		var button := child as SkillNodeButton
+		if button and (button.node.title == title if button.node else title == ""):
+			return button
+	return null
+
+
+func _text(unique: String) -> String:
+	return (page.get_node(unique) as Label).text
+
+
+func _panel_open() -> bool:
+	return (page.get_node("%Panel") as Control).visible
+
+
+func _readout() -> String:
+	return _text("%Said") if (page.get_node("%Readout") as Control).visible else ""
+
+
+func _action() -> Button:
+	return page.get_node("%Action")
+
+
+func _invest(title: String, times := 1) -> void:
+	for time in times:
+		fireball.points += 1
+		assert_true(fireball.invest(_node(title)), "invests in %s" % title)
+
+
+func test_the_tree_has_the_skill_and_each_node_with_sockets_square() -> void:
+	_open_fireball()
+	assert_not_null(_button(""), "the Skill at the root")
+	for node in fireball.tree:
+		var button := _button(node.title)
+		assert_not_null(button, node.title)
+		assert_eq(button.theme_type_variation, &"PageButton" if node.is_socket else &"PageButtonRound", node.title)
+	assert_eq(_button("Longer reach").position + _button("Longer reach").size / 2.0, _node("Longer reach").position, "where the developer set it")
+
+
+func test_nodes_that_hold_points_are_in_the_skill_colour() -> void:
+	_invest("Longer reach")
+	_open_fireball()
+	assert_eq((_button("Longer reach").get_node("Sticker") as Sticker).face_type, &"SkillColour")
+	assert_eq((_button("Quick ember").get_node("Sticker") as Sticker).face, &"tile", "open, holding none")
+	assert_eq((_button("Lance of fire").get_node("Sticker") as Sticker).face, &"well", "not open")
+
+
+func test_the_header_shows_level_experience_and_points() -> void:
+	fireball.skill_level = 7
+	fireball.skill_experience = 12
+	fireball.points = 2
+	_open_fireball()
+	assert_eq(_text("%SkillName"), "Fireball")
+	assert_eq(_text("%SkillLevel"), "Skill level 7 / 20")
+	assert_eq(_text("%Experience"), "12 / 35")
+	assert_eq(_text("%Points"), "2")
+
+
+func test_pressing_a_node_opens_its_panel_and_changes_nothing() -> void:
+	fireball.points = 1
+	_open_fireball()
+	_button("Longer reach").pressed.emit()
+	assert_true(_panel_open())
+	assert_eq(_text("%Title"), "Longer reach")
+	assert_eq(_text("%Rank/Margin/Text"), "RANK 0 / 5")
+	assert_string_contains(_text("%Does"), "+1 Range")
+	assert_string_contains(_text("%Numbers"), "Range")
+	assert_string_contains(_text("%Numbers"), "→")
+	assert_eq(fireball.rank(_node("Longer reach")), 0, "changes nothing in the Build")
+	assert_eq(fireball.points, 1)
+
+
+func test_a_pressed_node_glides_to_the_left() -> void:
+	_open_fireball()
+	_button("Meteor").pressed.emit()
+	get_tree().paused = false # GUT's own wait stops while the game is paused; the page runs either way
+	await wait_seconds(SkillPage.GLIDE + 0.1)
+	var map := page.get_node("%Map") as Control
+	var button := _button("Meteor")
+	assert_almost_eq(button.global_position.x + button.size.x / 2.0 - map.global_position.x, SkillPage.PRESSED_LEFT, 1.0)
+
+
+func test_its_button_invests_then_takes_back_at_the_highest_rank() -> void:
+	fireball.points = 1
+	_open_fireball()
+	_button("Piercing flame").pressed.emit()
+	assert_eq(_text("%Word"), "Invest 1 point")
+	_action().pressed.emit()
+	assert_eq(fireball.rank(_node("Piercing flame")), 1)
+	assert_eq(_text("%Rank/Margin/Text"), "RANK 1 / 1")
+	assert_eq(_text("%Word"), "Take back 1 point")
+	_action().pressed.emit()
+	assert_eq(fireball.rank(_node("Piercing flame")), 0)
+	assert_eq(fireball.points, 1)
+
+
+func test_without_points_its_button_is_faded_and_says_why() -> void:
+	_open_fireball()
+	_button("Piercing flame").pressed.emit()
+	assert_eq(_action().modulate, SkillPage.DIM)
+	_action().pressed.emit()
+	assert_eq(_readout(), "No points left for Fireball: each Skill level gives one")
+
+
+func test_a_node_not_open_names_its_connection() -> void:
+	fireball.points = 3
+	_open_fireball()
+	_button("Lance of fire").pressed.emit()
+	assert_eq(_text("%Numbers"), "Needs 2 points in Quick ember")
+	assert_eq(_action().modulate, SkillPage.DIM, "faded")
+	_action().pressed.emit()
+	assert_eq(_readout(), "Needs 2 points in Quick ember", "pressing it says the same")
+
+
+func test_the_skill_itself_shows_its_numbers_and_has_no_button() -> void:
+	_open_fireball()
+	_button("").pressed.emit()
+	assert_eq(_text("%Title"), "Fireball")
+	assert_string_contains(_text("%Numbers"), "Damage")
+	assert_false(_action().visible)
+
+
+func test_a_socket_picks_its_support_inside_its_panel() -> void:
+	var pierce: Modifier = load("res://skills/modifiers/pierce.tres")
+	var melee := Modifier.new()
+	melee.title = "Melee only"
+	melee.filter = [&"Melee"]
+	player.build.add_support(pierce)
+	player.build.add_support(melee)
+	_invest("Longer reach", 2)
+	_open_fireball()
+	var sockets := fireball.tree.filter(func(node: TreeNode) -> bool: return node.is_socket)
+	var socket: TreeNode = sockets[0]
+	var socket_button: SkillNodeButton = _button("Support socket")
+	assert_eq(socket_button.node, socket)
+	socket_button.pressed.emit()
+	assert_false((page.get_node("%Picker") as Control).visible, "no picker before its point")
+	fireball.points += 1
+	_action().pressed.emit()
+	assert_true((page.get_node("%Picker") as Control).visible)
+	assert_eq(_text("%Does"), "Empty")
+	var rows := page.get_node("%Rows").get_children()
+	assert_eq(rows.size(), 2)
+	assert_eq((rows[1] as SupportRow).modulate, SupportRow.DIM, "one that does not fit is faded")
+	(rows[0] as SupportRow).pressed.emit()
+	assert_eq(fireball.socketed.get(socket), pierce)
+	assert_eq(_text("%Does"), pierce.title)
+	(page.get_node("%Rows").get_child(0) as SupportRow).pressed.emit()
+	assert_false(socket in fireball.socketed, "choosing the one in it takes it out")
+
+
+func test_pressing_another_node_switches_the_panel() -> void:
+	_open_fireball()
+	_button("Longer reach").pressed.emit()
+	_button("Wider flare").pressed.emit()
+	assert_eq(_text("%Title"), "Wider flare")
+
+
+func test_dragging_closes_the_panel_and_moves_the_tree() -> void:
+	_open_fireball()
+	_button("Longer reach").pressed.emit()
+	get_tree().paused = false # GUT's own wait stops while the game is paused; the page runs either way
+	await wait_seconds(SkillPage.GLIDE + 0.1)
+	var tree := page.get_node("%Tree") as Control
+	var before := tree.position
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.relative = Vector2(-40.0, 10.0)
+	(page.get_node("%Map") as Control).gui_input.emit(drag)
+	assert_false(_panel_open())
+	assert_eq(tree.position, before + drag.relative)
+
+
+func test_back_closes_the_panel_then_leaves_the_page() -> void:
+	_open_fireball()
+	_button("Longer reach").pressed.emit()
+	menu.back()
+	assert_false(_panel_open())
+	assert_eq(_shown_skill(), "Fireball", "still on the page")
+	assert_true(_button("Longer reach").has_focus(), "focus back on the Node")
+	menu.back()
+	assert_eq(_shown_skill(), "")
+
+
+func test_inside_a_dungeon_the_lock_shows_before_and_a_press_is_refused() -> void:
+	fireball.points = 1
+	player.build.can_customise = false
+	_open_fireball()
+	assert_eq(_readout(), Build.LOCKED, "before pressing")
+	_button("Piercing flame").pressed.emit()
+	assert_eq(_text("%Title"), "Piercing flame", "can be inspected")
+	assert_eq(_action().modulate, Color.WHITE, "not faded for the lock")
+	_action().pressed.emit()
+	assert_eq(fireball.rank(_node("Piercing flame")), 0)
+	assert_eq(_readout(), Build.LOCKED)
+
+
+func test_a_change_says_what_it_cleared() -> void:
+	_invest("Piercing flame")
+	_invest("Searing line")
+	_open_fireball()
+	_button("Piercing flame").pressed.emit()
+	_action().pressed.emit()
+	assert_eq(_readout(), "Cleared Searing line")
+
+
+func test_focus_starts_on_the_skill_then_on_the_node_last_inspected() -> void:
+	_open_fireball()
+	assert_true(_button("").has_focus())
+	_button("Echo").pressed.emit()
+	menu.back()
+	menu.back()
+	_open_fireball()
+	assert_true(_button("Echo").has_focus())
+
+
+func test_a_opens_the_panel_on_its_button_and_b_returns_to_the_node() -> void:
+	fireball.points = 1
+	_open_fireball()
+	_button("Piercing flame").grab_focus()
+	_press_pad(JOY_BUTTON_A)
+	assert_true(_panel_open())
+	assert_true(_action().has_focus())
+	_press_pad(JOY_BUTTON_B)
+	assert_false(_panel_open())
+	assert_true(_button("Piercing flame").has_focus())
+
+
+func test_a_direction_moves_focus_to_the_nearest_node_that_way_in_view() -> void:
+	_open_fireball()
+	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	var focused := page.get_viewport().gui_get_focus_owner() as SkillNodeButton
+	assert_not_null(focused)
+	assert_eq(focused.node, _node("Piercing flame"), "level with the Skill")
+	for step in 4:
+		_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	focused = page.get_viewport().gui_get_focus_owner() as SkillNodeButton
+	assert_eq(focused.node, _node("Meteor"))
+	var map := (page.get_node("%Map") as Control).get_global_rect()
+	assert_true(map.has_point(focused.get_global_rect().get_center()), "scrolled into view")
+
+
+func test_a_skill_tile_shows_its_points_left() -> void:
+	fireball.points = 2
+	_choose_slot(0)
+	var badges: Array[String] = []
+	for tile: SkillTile in menu.get_node("%SkillBarView").find_children("*", "SkillTile", true, false):
+		if tile.skill == fireball:
+			assert_true((tile.get_node("Points") as Control).visible)
+			badges.append((tile.get_node("Points/Margin/Text") as Label).text)
+		elif tile.skill:
+			assert_false((tile.get_node("Points") as Control).visible, tile.skill.title)
+	assert_eq(badges, ["2 POINTS"] as Array[String])

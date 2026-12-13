@@ -119,6 +119,7 @@ script = ExtResource("t_connection")
 [sub_resource type="Resource" id="longer_reach"]
 script = ExtResource("t_node")
 title = "Longer reach"
+position = Vector2(220, -200)
 icon = ExtResource("i_spell_range")
 highest_rank = 5
 connections = Array[ExtResource("t_connection")]([SubResource("longer_reach_in1")])
@@ -132,6 +133,7 @@ points = 2
 [sub_resource type="Resource" id="socket_1"]
 script = ExtResource("t_node")
 title = "Support socket"
+position = Vector2(440, -280)
 is_socket = true
 connections = Array[ExtResource("t_connection")]([SubResource("socket_1_in1")])
 
@@ -142,6 +144,7 @@ from = SubResource("socket_1")
 [sub_resource type="Resource" id="split_flame"]
 script = ExtResource("t_node")
 title = "Split flame"
+position = Vector2(660, -280)
 icon = ExtResource("i_projectile_count")
 connections = Array[ExtResource("t_connection")]([SubResource("split_flame_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_projectile_count")])
@@ -153,6 +156,7 @@ from = SubResource("split_flame")
 [sub_resource type="Resource" id="far_blaze"]
 script = ExtResource("t_node")
 title = "Far blaze"
+position = Vector2(880, -280)
 icon = ExtResource("i_leap_long_leap")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("far_blaze_in1")])
@@ -165,6 +169,7 @@ from = SubResource("longer_reach")
 [sub_resource type="Resource" id="quick_ember"]
 script = ExtResource("t_node")
 title = "Quick ember"
+position = Vector2(440, -130)
 icon = ExtResource("i_spell_cooldown")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("quick_ember_in1")])
@@ -178,6 +183,7 @@ points = 2
 [sub_resource type="Resource" id="lance_of_fire"]
 script = ExtResource("t_node")
 title = "Lance of fire"
+position = Vector2(660, -130)
 icon = ExtResource("i_attack_lance")
 connections = Array[ExtResource("t_connection")]([SubResource("lance_of_fire_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_spell_range")])
@@ -189,6 +195,7 @@ from = SubResource("lance_of_fire")
 [sub_resource type="Resource" id="echo"]
 script = ExtResource("t_node")
 title = "Echo"
+position = Vector2(880, -130)
 icon = ExtResource("i_chain")
 connections = Array[ExtResource("t_connection")]([SubResource("echo_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_chain")])
@@ -199,6 +206,7 @@ script = ExtResource("t_connection")
 [sub_resource type="Resource" id="piercing_flame"]
 script = ExtResource("t_node")
 title = "Piercing flame"
+position = Vector2(220, 20)
 icon = ExtResource("i_pierce")
 connections = Array[ExtResource("t_connection")]([SubResource("piercing_flame_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_pierce")])
@@ -210,6 +218,7 @@ from = SubResource("piercing_flame")
 [sub_resource type="Resource" id="searing_line"]
 script = ExtResource("t_node")
 title = "Searing line"
+position = Vector2(440, 20)
 icon = ExtResource("i_burst_on_kill")
 connections = Array[ExtResource("t_connection")]([SubResource("searing_line_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_burst_on_kill")])
@@ -221,6 +230,7 @@ from = SubResource("searing_line")
 [sub_resource type="Resource" id="burning_wake"]
 script = ExtResource("t_node")
 title = "Burning wake"
+position = Vector2(660, 20)
 icon = ExtResource("i_fireball_swing_after_the_ball")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("burning_wake_in1")])
@@ -234,6 +244,7 @@ points = 2
 [sub_resource type="Resource" id="socket_2"]
 script = ExtResource("t_node")
 title = "Support socket"
+position = Vector2(880, 20)
 is_socket = true
 connections = Array[ExtResource("t_connection")]([SubResource("socket_2_in1")])
 
@@ -244,6 +255,7 @@ from = SubResource("socket_2")
 [sub_resource type="Resource" id="meteor"]
 script = ExtResource("t_node")
 title = "Meteor"
+position = Vector2(1100, 20)
 icon = ExtResource("i_burst_at_end")
 connections = Array[ExtResource("t_connection")]([SubResource("meteor_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_burst_at_end")])
@@ -254,6 +266,7 @@ script = ExtResource("t_connection")
 [sub_resource type="Resource" id="wider_flare"]
 script = ExtResource("t_node")
 title = "Wider flare"
+position = Vector2(220, 240)
 icon = ExtResource("i_nova_shove")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("wider_flare_in1")])
@@ -266,6 +279,7 @@ from = SubResource("wider_flare")
 [sub_resource type="Resource" id="rising_heat"]
 script = ExtResource("t_node")
 title = "Rising heat"
+position = Vector2(440, 180)
 icon = ExtResource("i_fireball_the_ball_pierces")
 highest_rank = 5
 connections = Array[ExtResource("t_connection")]([SubResource("rising_heat_in1")])
@@ -279,6 +293,7 @@ points = 3
 [sub_resource type="Resource" id="fire_nova"]
 script = ExtResource("t_node")
 title = "Fire nova"
+position = Vector2(660, 180)
 icon = ExtResource("i_health_cost")
 connections = Array[ExtResource("t_connection")]([SubResource("fire_nova_in1")])
 synergies = Array[ExtResource("t_modifier")]([ExtResource("m_spell_cooldown")])
@@ -290,6 +305,7 @@ from = SubResource("fire_nova")
 [sub_resource type="Resource" id="ring_of_fire"]
 script = ExtResource("t_node")
 title = "Ring of fire"
+position = Vector2(880, 180)
 icon = ExtResource("i_after_kill")
 connections = Array[ExtResource("t_connection")]([SubResource("ring_of_fire_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_after_kill")])
@@ -302,6 +318,7 @@ points = 2
 [sub_resource type="Resource" id="socket_3"]
 script = ExtResource("t_node")
 title = "Support socket"
+position = Vector2(440, 330)
 is_socket = true
 connections = Array[ExtResource("t_connection")]([SubResource("socket_3_in1")])
 
@@ -312,6 +329,7 @@ from = SubResource("socket_3")
 [sub_resource type="Resource" id="ash_trail"]
 script = ExtResource("t_node")
 title = "Ash trail"
+position = Vector2(660, 330)
 icon = ExtResource("i_fireball_wide_swings")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("ash_trail_in1")])
