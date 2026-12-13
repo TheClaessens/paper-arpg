@@ -51,7 +51,7 @@ They show the interaction and what is prominent. Their words, icons, numbers and
 21. **Pressing a Node** moves it to the left of the screen and opens a panel on the right. This changes nothing in the Build.
 22. **A Node's panel** shows its name, what it does, its Rank out of its highest, the numbers before and after the next point where it has numbers, and two buttons: Invest, the main one, and a smaller Take back beside it. Each shows only while it applies to the Node: no Take back at Rank 0, no Invest at the highest Rank, so a Socket with its point in keeps Take back alone. One that applies but is refused is drawn faded or locked, and pressing it says why. On a controller focus starts on Invest when it shows and can move to Take back. The developer settled this on 13 December 2026, after a play-test found that one button could not take back a point from a Node that could still take more.
 23. **A Socket's panel** shows the Support in it, with swap and remove, or that it is empty.
-24. **Pressing another Node** switches the panel. Dragging the tree, or Back, closes it; Back again leaves the page.
+24. **Pressing another Node** switches the panel. Dragging the tree, or Back, closes it; Back again leaves the page. The header's back arrow, tapped or clicked, leaves the page in one go even with a panel open, as the panel has its own close button; on a controller Back closes the panel first. The orchestrator settled this on 13 December 2026 under the developer's goal of the best experience, after a play-test found that leaving by touch took two taps; the developer may overrule it.
 25. **Inside a Dungeon** everything can be inspected, and a refused change says why.
 
 ### Previews

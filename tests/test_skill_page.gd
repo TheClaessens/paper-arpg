@@ -374,14 +374,30 @@ func test_the_panels_button_and_the_pickers_rows_are_as_tall_as_a_thumb_needs() 
 	assert_gte((RowScene.instantiate() as Control).get_combined_minimum_size().y, 64.0)
 
 
-func test_back_closes_the_panel_then_leaves_the_page() -> void:
+func test_the_header_back_arrow_leaves_in_one_go_even_with_a_panel_open() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()
-	menu.back()
+	(page.get_node("%Back") as Button).pressed.emit()
+	assert_eq(_shown_skill(), "", "left the page")
+	_open_fireball()
+	assert_false(_panel_open(), "and the panel is closed when it opens again")
+
+
+func test_it_opens_with_the_skill_and_its_highest_first_node_in_view() -> void:
+	_open_fireball()
+	var map := (page.get_node("%Map") as Control).get_global_rect()
+	assert_true(map.encloses(_button("").get_global_rect()), "the Skill")
+	assert_true(map.encloses(_button("Longer reach").get_global_rect()), "the highest Node it leads to")
+
+
+func test_on_a_controller_back_closes_the_panel_then_leaves_the_page() -> void:
+	_open_fireball()
+	_button("Longer reach").pressed.emit()
+	_press_pad(JOY_BUTTON_B)
 	assert_false(_panel_open())
 	assert_eq(_shown_skill(), "Fireball", "still on the page")
 	assert_true(_button("Longer reach").has_focus(), "focus back on the Node")
-	menu.back()
+	_press_pad(JOY_BUTTON_B)
 	assert_eq(_shown_skill(), "")
 
 

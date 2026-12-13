@@ -32,6 +32,8 @@ const PRESSED_LEFT := 150.0
 const GLIDE := 0.25
 ## How much room a focused Node keeps from the map's edges, and from the panel, when the tree scrolls.
 const IN_VIEW := 96.0
+## How much room the opening keeps between the map's edges and the Nodes it shows whole.
+const OPENING_MARGIN := 16.0
 ## A Connection's coloured middle, inside its Ink line and Cut edge.
 const LINE := 8.0
 ## How far a finger or the mouse moves before it drags the tree rather than pressing a Node.
@@ -82,7 +84,7 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 
 
 func _ready() -> void:
-	(%Back as Button).pressed.connect(back_pressed.emit)
+	(%Back as Button).pressed.connect(_leave) # in one go: the panel has its own close button
 	_invest.pressed.connect(func() -> void: _answer(player.build.invest(_skill, _shown.node)))
 	_take_back.pressed.connect(func() -> void: _answer(player.build.take_back(_skill, _shown.node)))
 	(%Close as Button).pressed.connect(back)
@@ -115,7 +117,7 @@ func show_skill(skill: Skill) -> void:
 	_close_panel()
 	var last: TreeNode = _last.get(skill)
 	var focused := _button_of(last)
-	_tree.position = Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(last)
+	_tree.position = Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(last) if last else _opening()
 	focused.grab_focus(_by_pointer)
 	_refresh()
 	_show_labels() # the tree may stand where it stood, so it sent no move
@@ -129,6 +131,12 @@ func show_device(device: InputDevice.Device) -> void:
 	_panel.offset_bottom = above
 	_map.offset_bottom = above
 	_show_labels()
+
+
+## The header's back arrow leaves the page even with a panel open, closing it first.
+func _leave() -> void:
+	_close_panel()
+	back_pressed.emit()
 
 
 ## Closes the open panel, returning focus to its Node. Whether there was one to close.
@@ -445,6 +453,21 @@ func _show_labels() -> void:
 	var view := Rect2(Vector2.ZERO, _map.size)
 	for button: SkillNodeButton in _buttons.values():
 		button.show_labels(view.intersects(Rect2(_tree.position + button.position, button.size)))
+
+
+## Where the tree opens with no Node inspected yet: the Skill at PRESSED_LEFT, and up and down the Skill
+## with the Nodes its own Connections lead to centred in the map, or, when they are taller than the map,
+## the highest of them just inside its top edge. Either way the Skill itself stays fully in view.
+func _opening() -> Vector2:
+	var ring := _root.get_rect()
+	for node in _buttons:
+		if node.connections.any(func(connection: Connection) -> bool: return not connection.from):
+			ring = ring.merge(_buttons[node].get_rect())
+	var room := _map.size.y - 2.0 * OPENING_MARGIN
+	var y := _map.size.y / 2.0 - ring.get_center().y if ring.size.y <= room else OPENING_MARGIN - ring.position.y
+	var skill := _root.get_rect()
+	y = clampf(y, OPENING_MARGIN - skill.position.y, _map.size.y - OPENING_MARGIN - skill.end.y)
+	return Vector2(PRESSED_LEFT, y)
 
 
 ## Where the whole tree stands within itself: every button's rect.
