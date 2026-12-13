@@ -117,6 +117,8 @@ func show_skill(skill: Skill) -> void:
 	var focused := _button_of(last)
 	_tree.position = Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(last)
 	focused.grab_focus(_by_pointer)
+	_refresh()
+	_show_labels() # the tree may stand where it stood, so it sent no move
 
 
 ## Shows the Controller hints while a controller is the device in use. Handed by the pause menu.
@@ -126,6 +128,7 @@ func show_device(device: InputDevice.Device) -> void:
 	var above := -_hints.get_combined_minimum_size().y - get_theme_constant(&"space_m", &"Sticker") if _hints.visible else 0.0
 	_panel.offset_bottom = above
 	_map.offset_bottom = above
+	_show_labels()
 
 
 ## Closes the open panel, returning focus to its Node. Whether there was one to close.
@@ -199,7 +202,7 @@ func _refresh() -> void:
 	_readout_said.text = _said
 	_lock_icon.visible = _said == Build.LOCKED
 	_readout.visible = _said != ""
-	_hints.set_word("A", "Choose" if _shown else "Inspect")
+	_hints.set_word("A", "Inspect" if not _shown else "Choose" if _shown.node else "") # the Skill's panel has no button
 	_hints.set_word("B", "Close" if _shown else "Back")
 
 
@@ -289,11 +292,12 @@ func _invests(node: TreeNode) -> bool:
 
 
 ## A well for each of the Skill's numbers as built now, with its Nodes and Supports, that the player
-## can act on: one a Node of its tree or one of the player's Supports changes, and that is not 0.
+## can act on: one a Node of its tree or a Support that fits it changes, and that is not 0.
 func _add_wells() -> void:
 	var now := _skill.snapshot([]).numbers
 	var changed: Array[StringName] = []
-	var changers: Array[Modifier] = player.build.collection + _skill.socketed.values()
+	var changers: Array[Modifier] = _skill.socketed.values()
+	changers.append_array(player.build.collection.filter(func(support: Modifier) -> bool: return _skill.fits(support).is_empty()))
 	for node in _skill.tree:
 		changers.append_array(node.modifiers + node.synergies)
 	for changer in changers:
@@ -335,7 +339,7 @@ func _fill_picker(socket: TreeNode) -> void:
 		_rows.remove_child(row)
 		row.queue_free()
 	var held: Modifier = _skill.socketed.get(socket)
-	_add_row(socket, null, held == null, "The Socket keeps its point" if held else "", true)
+	_add_row(socket, null, held == null, "The Socket keeps its point" if held else "", held != null)
 	var listed: Array[Modifier] = []
 	for at: TreeNode in _skill.socketed:
 		var support := _skill.socketed[at]
@@ -481,3 +485,4 @@ func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
 	_content.position = inside.position
 	_content.size = inside.size
+	_show_labels()

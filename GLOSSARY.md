@@ -257,11 +257,11 @@ The screen for one of the player's Skills, opened from the Skill drawer, where t
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
-The list of Supports that opens inside a Socket's panel on the Skill page, one row per Support the player owns: its icon, its title and what it does, with the one in the Socket marked and one that does not fit saying why. Choosing a row puts its Support in the Socket.
+The list of Supports that opens inside a Socket's panel on the Skill page, one row per Support the player owns: its icon, its title and what it does, with the one in the Socket marked and one that does not fit saying why. Choosing a row puts its Support in the Socket. The Empty row comes first: choosing it takes the Support out and leaves the Socket its point.
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while it has something to say: why a change was refused, what a change cleared or took out, and the Dungeon lock. What a Node or Socket is, its panel says.
+The plate along the bottom of the Skill page while it has something to say: why a change was refused, the Dungeon lock included, and what a change cleared or took out. What a Node or Socket is, its panel says; that changes wait inside a Dungeon, the lock plate in the header says before anything is pressed.
 _Avoid_: Tooltip, status bar, caption
 
 **System button**:

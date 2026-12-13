@@ -97,10 +97,10 @@ Ticket 1 leaves the current Skill page unable to draw a Skill, so 1 and 3 land i
 
 Cases 5 to 9 are the recommendations the developer accepted. Cases 1 to 4 and 10 had none: Claude settled them under the developer's goal of the best experience for this spec, with frames on the board to react to. Overrule any of them.
 
-1. **The Skill itself is the root and can be pressed.** Its panel shows the Skill's title, its Skill level and Skill Experience, and its numbers as built now, with its Nodes and Supports counted. It has no button.
+1. **The Skill itself is the root and can be pressed.** Its panel shows the Skill's title, its Skill level and Skill Experience, and its numbers as built now, with its Nodes and Supports counted, each in a well. It shows only the numbers a player can act on: one a Node of its tree or a Support that fits it changes, and that is not 0. It has no button.
 2. **A Node that is not open can be inspected.** Its panel names the Connection that is not met ("Needs 2 points in Quick ember"), and its button is faded. Pressing the faded button says the same reason.
 3. **Controller.** Focus starts on the Skill, or on the Node last inspected when the page is opened again. A direction moves focus to the nearest Node that way, and the tree scrolls to keep the focused Node in view. Accept opens the panel and puts focus on its button; Back closes the panel and returns focus to the Node. The Controller hints show these.
-4. **The Socket picker opens inside the Socket's panel.** The Read-out line stays for what a panel cannot say: why a change was refused, what a change cleared, and the Dungeon lock. It no longer reads out the focused piece.
+4. **The Socket picker opens inside the Socket's panel**, with an Empty row first that takes the Support out and leaves the Socket its point. The Read-out line stays for what a panel cannot say: why a change was refused and what a change cleared. It no longer reads out the focused piece. Inside a Dungeon a lock plate in the header shows before pressing, and the panel's button is drawn locked and faded; a press still says why on the Read-out line (review of 13 December 2026, overruling the old rule that a button is never faded for the Dungeon lock).
 5. **Each Node has a position the developer sets by hand** in the editor.
 6. **Dragging only.** No pinch-zoom in this step.
 7. **No notice when a Skill level is gained**, as for a Character level.

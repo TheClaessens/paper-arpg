@@ -113,6 +113,8 @@ func test_on_a_controller_it_shows_what_a_and_b_do_here() -> void:
 	assert_eq(_hint_words(), ["Choose", "Close"] as Array[String])
 	menu.back()
 	assert_eq(_hint_words(), ["Inspect", "Back"] as Array[String])
+	_button("").pressed.emit()
+	assert_false((page.get_node("%Hints").get_child(0) as Control).visible, "the Skill's panel has no button for A")
 
 
 ## Opens Fireball's page from the drawer of the first slot: its tile has focus, then the page button.
@@ -280,6 +282,7 @@ func test_a_socket_picks_its_support_inside_its_panel() -> void:
 	var rows := page.get_node("%Rows").get_children()
 	assert_eq(rows.size(), 3, "Empty, then each Support")
 	assert_null((rows[0] as SupportRow).support)
+	assert_eq((rows[0] as SupportRow).modulate, SupportRow.DIM, "Empty is faded while the Socket is empty")
 	assert_eq((rows[2] as SupportRow).modulate, SupportRow.DIM, "one that does not fit is faded")
 	(rows[1] as SupportRow).pressed.emit()
 	assert_eq(fireball.socketed.get(socket), pierce)
