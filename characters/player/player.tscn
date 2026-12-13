@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://qjyokai73hl8" path="res://characters/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://characters/player/skill_experience.gd" id="22_skill_experience"]
 [ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="2_standee"]
-[ext_resource type="SpriteFrames" path="res://characters/standee/frames/adventurer.tres" id="3_frames"]
+[ext_resource type="SpriteFrames" path="res://standin_art/hero/hero.tres" id="3_frames"]
 [ext_resource type="Script" uid="uid://bc551mjhw7rop" path="res://characters/movement.gd" id="4_movement"]
 [ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="5_attack"]
 [ext_resource type="Script" uid="uid://y4k7t2l0tssu" path="res://skills/skill_bar.gd" id="6_slot"]
@@ -51,6 +51,7 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Standee" parent="." unique_id=656968990 instance=ExtResource("2_standee")]
 frames = ExtResource("3_frames")
+wobble_angle = 0.0
 
 [node name="Movement" type="Node" parent="." unique_id=656968991]
 script = ExtResource("4_movement")

@@ -1,11 +1,18 @@
 # Stand-in art
 
 AI-drawn stand-ins, and the project's one exception to the README's rule against AI-generated art.
-They are here so the Skill page shows something readable until real art replaces them. To replace
-one, draw a white shape on a transparent ground, save it over the file here, and delete this
-folder when the last is gone.
+
+## Player
+
+`hero/` holds the player's temporary Standee. Replace the 96 × 128 transparent PNGs with
+right-facing drawings, boots at the bottom. The Standee adds the Cut edge and mirrors the poses.
+`hero.tres` sets their order and timing. At 100 frames per second each duration unit is 10 ms.
+Idle shares Anticipation with Fireball. Walk begins on the second pose after the step out.
+The five poses of `cast` sit inside `walk_cast`, which also plants the feet and lowers the arm.
 
 ## Skill tree icons
+
+Replace each icon with a white shape on a transparent ground.
 
 The 18 SVGs are the icons of the Supports (every file of `skills/modifiers/`) and, borrowed, of
 the Nodes of Fireball's test tree. Each is named after the resource it was first drawn for: a Support

@@ -1,0 +1,106 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bfhgwms368jlf"]
+
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_01.png" id="1_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_02.png" id="2_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_03.png" id="3_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_04.png" id="4_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_05.png" id="5_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_06.png" id="6_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_07.png" id="7_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/walk_08.png" id="8_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/plant.png" id="9_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/anticipation.png" id="10_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/lift.png" id="11_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/gather.png" id="12_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/extend.png" id="13_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/release.png" id="14_pose"]
+[ext_resource type="Texture2D" path="res://standin_art/hero/step_out.png" id="15_pose"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 100.0,
+"texture": ExtResource("10_pose")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 11.0,
+"texture": ExtResource("2_pose")
+}, {
+"duration": 11.0,
+"texture": ExtResource("3_pose")
+}, {
+"duration": 11.0,
+"texture": ExtResource("4_pose")
+}, {
+"duration": 11.0,
+"texture": ExtResource("5_pose")
+}, {
+"duration": 11.0,
+"texture": ExtResource("6_pose")
+}, {
+"duration": 11.0,
+"texture": ExtResource("7_pose")
+}, {
+"duration": 11.0,
+"texture": ExtResource("8_pose")
+}, {
+"duration": 11.0,
+"texture": ExtResource("1_pose")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 7.5,
+"texture": ExtResource("10_pose")
+}, {
+"duration": 6.5,
+"texture": ExtResource("11_pose")
+}, {
+"duration": 9.0,
+"texture": ExtResource("12_pose")
+}, {
+"duration": 5.0,
+"texture": ExtResource("13_pose")
+}, {
+"duration": 12.0,
+"texture": ExtResource("14_pose")
+}],
+"loop": 0,
+"name": &"cast",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 6.5,
+"texture": ExtResource("9_pose")
+}, {
+"duration": 7.5,
+"texture": ExtResource("10_pose")
+}, {
+"duration": 6.5,
+"texture": ExtResource("11_pose")
+}, {
+"duration": 9.0,
+"texture": ExtResource("12_pose")
+}, {
+"duration": 5.0,
+"texture": ExtResource("13_pose")
+}, {
+"duration": 12.0,
+"texture": ExtResource("14_pose")
+}, {
+"duration": 5.5,
+"texture": ExtResource("13_pose")
+}, {
+"duration": 8.0,
+"texture": ExtResource("15_pose")
+}],
+"loop": 0,
+"name": &"walk_cast",
+"speed": 100.0
+}]

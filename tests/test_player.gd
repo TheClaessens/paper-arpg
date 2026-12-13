@@ -504,3 +504,82 @@ func test_immortal_keeps_the_player_alive_and_toggles_off() -> void:
 	assert_eq(Console.execute("damage 5"), "Health 0")
 	assert_true(player.health.is_dead())
 	assert_eq(Console.execute("immortal now"), "Usage: immortal")
+
+
+func test_player_poses_fit_the_standee_and_walk_loops_in_880_ms() -> void:
+	var frames := player._standee.frames
+	for animation in frames.get_animation_names():
+		for i in frames.get_frame_count(animation):
+			assert_eq(frames.get_frame_texture(animation, i).get_size(), Vector2(96, 128))
+	assert_eq(frames.get_frame_count(&"walk"), 8)
+	assert_true(frames.get_animation_loop(&"walk"))
+	for i in 8:
+		assert_almost_eq(frames.get_frame_duration(&"walk", i) / frames.get_animation_speed(&"walk"), 0.11, 0.0001)
+	assert_eq(player._standee.wobble_angle, 0.0)
+
+
+func test_fireball_plays_through_release_and_returns_to_idle() -> void:
+	_tilted_camera()
+	var standee := player._standee
+	_activate_slot(1)
+	assert_eq(find_children("*", "Projectile", false, false).size(), 1)
+	player._physics_process(0.01)
+	assert_eq(standee._animation, &"walk_cast")
+	assert_eq(standee._squash_amount, 0.0)
+	standee._process(0.35)
+	assert_eq(standee._shown_texture, preload("res://standin_art/hero/release.png"))
+	standee._process(0.249)
+	assert_true(standee.is_playing_once())
+	standee._process(0.002)
+	player._physics_process(0.01)
+	assert_eq(standee._animation, &"idle")
+
+
+func test_cast_ends_on_the_second_walk_pose_if_moving() -> void:
+	_tilted_camera()
+	_activate_slot(1)
+	player.velocity = Vector3.RIGHT * 4.0
+	player._physics_process(0.01)
+	assert_eq(player._standee._animation, &"walk_cast")
+	player._standee._process(0.601)
+	player._physics_process(0.01)
+	assert_eq(player._standee._animation, &"walk")
+	assert_eq(player._standee._shown_texture, preload("res://standin_art/hero/walk_02.png"))
+
+
+func test_attack_still_stretches_the_player_without_casting() -> void:
+	_activate_slot(0)
+	assert_eq(player._standee._squash_amount, Player.ACTIVATE_STRETCH)
+	assert_false(player._standee.is_playing_once())
+
+
+func test_only_a_successful_repeat_restarts_the_cast() -> void:
+	var standee := player._standee
+	_activate_slot(1)
+	standee._process(0.25)
+	player._on_activation_requested(1, Vector3.RIGHT)
+	assert_eq(standee._frame, 3)
+	player.skill_bar.skill_in(1).cooldown_left = 0.0
+	_activate_slot(1)
+	assert_eq(standee._frame, 0)
+	assert_true(standee.is_playing_once())
+
+
+func test_movement_skill_and_death_interrupt_casting() -> void:
+	_activate_slot(1)
+	assert_true(player._standee.is_playing_once())
+	player.skill_bar.skill_in(0).tags.append(SkillTag.MOVEMENT)
+	player.velocity = Vector3.RIGHT
+	_activate_slot(0)
+	assert_eq(player._standee._animation, &"walk")
+	player.skill_bar.skill_in(1).cooldown_left = 0.0
+	_activate_slot(1)
+	assert_true(player._standee.is_playing_once())
+	player.health.damage(100)
+	assert_false(player._standee.is_playing_once())
+	assert_eq(player._standee._animation, &"idle")
+
+
+func _activate_slot(slot: int) -> void:
+	player.skill_bar.press(slot, Vector3.RIGHT)
+	player.skill_bar.advance()

@@ -28,6 +28,7 @@ const SINK_WOBBLE := 3.0
 @export var wobble_speed := 14.0
 
 var _animation: StringName = &"idle"
+var _playing_once := false
 var _frame := 0
 var _frame_elapsed := 0.0
 var _wobble_phase := 0.0
@@ -60,9 +61,25 @@ func _ready() -> void:
 
 
 func play(animation: StringName) -> void:
-	assert(frames.has_animation(animation), "Standee has no animation '%s'" % animation)
 	if animation == _animation:
 		return
+	_start(animation)
+
+
+## Restart even if the previous activation is still showing.
+func play_once(animation: StringName) -> void:
+	assert(not frames.get_animation_loop(animation))
+	_start(animation)
+	_playing_once = true
+
+
+func is_playing_once() -> bool:
+	return _playing_once
+
+
+func _start(animation: StringName) -> void:
+	assert(frames.has_animation(animation), "Standee has no animation '%s'" % animation)
+	_playing_once = false
 	_animation = animation
 	_frame = 0
 	_frame_elapsed = 0.0
@@ -167,6 +184,7 @@ func _advance(delta: float) -> void:
 		elif frames.get_animation_loop(_animation):
 			_frame = 0
 		else:
+			_playing_once = false
 			_frame_elapsed = 0.0
 			return
 		_frame_elapsed -= frame_seconds

@@ -11,7 +11,7 @@ extends Character
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
 
-## How far the card stretches when the player activates a Skill.
+## How far the Standee stretches for a Skill without its own animation.
 const ACTIVATE_STRETCH := -0.15
 ## How near the mouse cursor's spot a hostile Hurtbox must be to be highlighted.
 const HOVER_REACH := 1.0
@@ -107,6 +107,11 @@ func _physics_process(delta: float) -> void:
 	_highlight_hovered()
 	_facing_arrow.basis = Basis.looking_at(facing)
 	_standee.face(facing)
+	if not _standee.is_playing_once():
+		_show_movement()
+
+
+func _show_movement() -> void:
 	_standee.play(&"idle" if velocity.is_zero_approx() else &"walk")
 
 
@@ -120,9 +125,12 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 		return
 	facing = aim.normalized() # turn to what it was aimed at, for a moment
 	_face_aim_left = FACE_AIM_TIME
-	# A movement Skill shows its own animation instead. The tags are the activation's Snapshot's, after
-	# Modifiers: the same Modifiers make the same Snapshot.
-	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
+	# A movement Skill interrupts the cast and restores idle or walk. Check the tags after Modifiers.
+	if SkillTag.MOVEMENT in skill.snapshot(made_with).tags:
+		_show_movement()
+	elif skill == $Skills/Fireball:
+		_standee.play_once(&"walk_cast")
+	else:
 		_standee.squash(ACTIVATE_STRETCH)
 	skill_activated.emit(slot)
 
