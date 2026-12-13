@@ -1,6 +1,6 @@
 # Skill page: inspect Branches on the path
 
-Status: **needs-info**. The developer approved the tree-first direction, contextual Branch detail, preview approach and consequences below. The remaining layout and interaction details must be settled before implementation. Recommendations are identified separately from agreed behaviour.
+Status: **wontfix**. Superseded by `.scratch/skill-tree-nodes/spec.md`, which replaces Forks and Branches with a Skill tree of Nodes. Kept for its record of the panel decisions.
 
 ## Design references
 

@@ -121,7 +121,7 @@ Where a Skill puts a Character: a movement Skill its own Character, at the end o
 _Avoid_: Destination, target point, landing (alone)
 
 **Modifier**:
-A change that a game system, such as gear, a Support or a Branch, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Branch's own Modifier changes only its own Skill. A Modifier can also be given to a Character for a while, as a Timed Modifier, and can carry Triggers.
+A change that a game system, such as gear, a Support or a Node, makes to Skills. It picks the Skills it applies to by their Skill tags, or applies to every Skill. A Support's or a Node's own Modifier changes only its own Skill. A Modifier can also be given to a Character for a while, as a Timed Modifier, and can carry Triggers.
 _Avoid_: Mod, affix, stat
 
 **Timed Modifier**:
@@ -129,11 +129,11 @@ A Modifier a Character is given for a while, by a Skill such as War cry or by a 
 _Avoid_: Buff, aura, effect, status
 
 **Socket**:
-A place on a Skill that holds one Support or is empty. How many Sockets a Skill has is the Skill's own.
+A Node of a Skill tree that, once it holds its one point, holds one Support or is empty. Empty, it still counts as invested for the Connections out of it, and changing its Support leaves its point where it is. Where it sits decides only what it costs to reach.
 _Avoid_: Slot (that is the Skill slot), link, gem socket
 
 **Support**:
-A Modifier the player owns and puts in a Socket. It fits a Skill whose tags, with that Skill's chosen Branches, match its filter, and then changes only that Skill. A Skill holds one copy of a Support; other copies can sit on other Skills.
+A Modifier the player owns and puts in a Socket. It fits a Skill whose tags, with the Nodes of that Skill that hold points, match its filter, and then changes only that Skill. A Skill holds one copy of a Support; other copies can sit on other Skills.
 _Avoid_: Gem, rune, augment, mod
 
 **Collection**:
@@ -141,32 +141,44 @@ The Supports the player owns that sit in no Socket, one entry per copy. Socketin
 _Avoid_: Inventory, stash, bag
 
 **Build**:
-What the player has made of their Character's Skills: each Skill's Skill level, its chosen Branches and the Supports in its Sockets, with the Collection and the points left. The Character level, the Experience and what sits in each Skill slot are not part of it.
+What the player has made of their Character's Skills: the Rank of each Node of each Skill tree and the Supports in its Sockets, with the Collection. The Skill levels, the Character level, the Experience and what sits in each Skill slot are not part of it.
 _Avoid_: Loadout, spec, progression, setup
 
-**Fork**:
-One of the places on a Skill where the player chooses a Branch. It opens at a Skill level and offers two or more Branches. The player chooses one or none, and can choose again outside a Dungeon. A Fork is either **on the line**, offered whatever was chosen before it, or **follows a Branch** of an earlier Fork, offered and open only while that Branch is chosen; so paths through a Skill can stay apart, and a later Fork on the line is where they meet again. Along every path, each Skill level from the first Fork's to the highest offers exactly one Fork.
-_Avoid_: Node, talent, choice point. A projectile that splits is not a fork.
+**Skill tree**:
+The Nodes of one Skill and the Connections between them, written for that Skill and starting at the Skill itself. It holds more Ranks than the Skill ever has points, so the player never takes all of it. Paths through it do not exclude each other.
+_Avoid_: Talent tree, passive tree, Fork
 
-**Branch**:
-One of a Fork's options, written for that Skill. It is made of a Modifier for its own Skill, a Synergy, or both. After choosing it, the player uses the Skill differently: numbers alone pass if they reshape how the Skill is used, and a Synergy that only raises another Skill's numbers does not. Choosing another Branch in its Fork, or none, **lets go** of the Branches chosen in the Forks that follow it, all the way down.
-_Avoid_: Node, perk, upgrade, talent
+**Node**:
+A place in a Skill tree that takes points, from none up to its own highest Rank. Each point adds to its effect: a Modifier for its own Skill, a Synergy, or both, written for that point. It is **open**, and can take a point, when one Connection into it is met. A Socket is a Node too.
+_Avoid_: Talent, perk, upgrade, Branch
+
+**Rank**:
+How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to its Skill.
+_Avoid_: Level (that is a place, or a Skill level), tier, stack
+
+**Connection**:
+The line from a Skill, or from one of its Nodes, to a Node, with the number of points the Node it comes from must hold: one unless written otherwise. One from the Skill itself is always met.
+_Avoid_: Link, edge, path, requirement
 
 **Skill level**:
-How far one of the player's Skills has grown, from 1 up to the Skill level its highest Fork opens at. Each Skill level is bought with a point, and can be given back for it outside a Dungeon. Forks open at Skill levels (one that follows a Branch only while that Branch is chosen), and giving one back closes the Forks above it.
+How far one of the player's Skills has grown, from 1 up to the highest Skill level. Enough Skill Experience raises it by one, and each Skill level gained gives one point for that Skill's tree alone. It never goes down.
 _Avoid_: Level (alone: that is a place), rank, mastery
 
 **Character level**:
-How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one, and each Character level gained gives one point to buy Skill levels.
+How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one.
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
-The plate on the pause menu that shows the player's Character: its Level badge, its Character level in full, the Experience toward the next one with five pips, and the points left.
+The plate on the pause menu that shows the player's Character: its Level badge, its Character level in full, and the Experience toward the next one with five pips.
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
 What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
 _Avoid_: XP, exp, souls
+
+**Skill Experience**:
+What a Skill earns toward its next Skill level. Each Character the player's Hits kill gives the same amount to every Skill that sits in a Skill slot, whichever Skill made the kill; a Skill in several slots earns once.
+_Avoid_: Skill XP, mastery, proficiency
 
 **Experience bar**:
 The bar under the player's Health in the HUD that shows the Experience gained toward the next Character level.
@@ -181,7 +193,7 @@ A Support lying on the ground where a Character the player killed stood. Walking
 _Avoid_: Loot, pickup, item (alone), reward
 
 **Synergy**:
-A Branch's Modifier that applies by its filter to every Skill of the Character, its own Skill included, while that Branch is chosen and its Skill sits in a Skill slot.
+A Node's Modifier that applies by its filter to every Skill of the Character, its own Skill included, while that Node holds the point it is written for and its Skill sits in a Skill slot.
 _Avoid_: Link, aura, combo
 
 **Tag pass**:
@@ -237,20 +249,20 @@ One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its tit
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:
-The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the line as far as its Skill level reaches, its filled Sockets and its taken Branches are drawn in it.
+The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the Nodes that hold points and the Connections between them are drawn in it.
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player raises or lowers its Skill level, chooses its Branches and puts Supports in its Sockets. It draws the Skill as a line from its disc, marked with its Skill levels and lit in its Skill colour up to the one reached, with its Sockets on the line and every Fork fanning into its Branches from its Skill level's mark. The path the player is on is drawn full size and lit as far as the Skill level reaches; a Fork that follows a Branch not chosen is drawn small and dashed, so the player sees what another path would give, and says what it follows when pressed. Paths that stay apart meet again at the mark of the next Fork on the line, or end apart. Inspecting a Branch opens its detail beside the path, with its name and what it does, explained with numbers, a fixed example, or both as the developer chooses for that Branch. Inspecting it does not choose it. Inside a Dungeon every control stays pressable, and a refused change says why.
-_Avoid_: Skill screen, Skill tree, Skill menu
+The screen for one of the player's Skills, opened from the Skill drawer, where the player invests its points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Skill level, the Skill Experience and the points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and the button to invest or take back, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
+_Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
-The plate of Support tiles that opens below a Socket on the Skill page, one wordless tile per Support the player could put there, with one caption for the focused tile. Choosing a tile puts its Support in the Socket.
+The plate of Support tiles that opens for a Socket on the Skill page, one wordless tile per Support the player could put there, with one caption for the focused tile. Choosing a tile puts its Support in the Socket.
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while its Socket picker is closed and it has something to say: it reads out the focused piece in full (a Branch only when its caption has no place beside it), says why a change was refused or what it took out, and shows the Dungeon lock.
-_Avoid_: Tooltip, status bar, caption (that is the Socket picker's, or a Branch's)
+The plate along the bottom of the Skill page while its Socket picker is closed and it has something to say: it reads out the focused piece in full, says why a change was refused or what it took out, and shows the Dungeon lock.
+_Avoid_: Tooltip, status bar, caption (that is the Socket picker's)
 
 **System button**:
 A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.
