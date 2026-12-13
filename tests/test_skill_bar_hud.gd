@@ -360,8 +360,13 @@ func test_a_slot_whose_skill_has_points_left_shows_them_off_its_face_and_clear_o
 		var rect := pill.get_global_rect()
 		# Up and left of the face's upper left edge, so off the face and its Cooldown wedge.
 		assert_almost_eq(rect.end, rim, Vector2.ONE * 0.01, "slot %d" % slot)
-		assert_false(rect.intersects(_badge(slot).get_global_rect()), "clear of the Button badge")
-		assert_true(get_viewport().get_visible_rect().encloses(rect), "on screen")
+		assert_true(SafeArea.within_margin(hud).encloses(rect), "inside the safe area's margin")
+		for other in SkillBar.SLOTS: # clear of every Button badge and every other slot's touch area
+			assert_false(rect.intersects(_badge(other).get_global_rect()), "slot %d's badge by Badge%d" % [slot, other])
+			var other_button := hud.get_node("Slot%d" % other) as SkillSlotButton
+			var nearest := other_button.centre().clamp(rect.position, rect.end)
+			if other != slot:
+				assert_false(other_button.covers(nearest), "slot %d's badge on slot %d" % [slot, other])
 	assert_eq((hud.get_node("Points1/Margin/Text") as Label).text, "2")
 	assert_false((hud.get_node("Points2") as Control).visible, "an empty slot")
 	fireball.points = 0

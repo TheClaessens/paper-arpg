@@ -14,7 +14,7 @@ extends Control
 ## the Empty tile, where Y does nothing (Q35). Back, Esc, Start and B return to the pause menu in
 ## one step: the pause menu hears those. On a controller its Controller hints show: A "Pick", B
 ## "Back", Y "<Skill> page".
-## A slot or tile whose Skill has points left shows them in the points badge; tapping or clicking a
+## A slot or tile whose Skill has points left shows them in the Points badge; tapping or clicking a
 ## tile's badge opens that Skill's page instead of picking the tile (cases 7 and 10 of
 ## .scratch/skill-tree-nodes/spec.md).
 
@@ -142,8 +142,7 @@ func _add_tile(skill: Skill) -> void:
 	tile.tilt = TILE_TILTS[_tiles.get_child_count() % TILE_TILTS.size()]
 	_tiles.add_child(tile)
 	tile.show_skill(skill, false)
-	tile.pressed.connect(_pick.bind(skill))
-	tile.points_pressed.connect(_open_page_from_badge.bind(tile))
+	tile.pressed.connect(_press_tile.bind(tile))
 	tile.focus_entered.connect(_show_page.bind(skill))
 	tile.focus_entered.connect(_follow.bind(tile))
 
@@ -172,12 +171,14 @@ func _pick(skill: Skill) -> void:
 	_refresh()
 
 
-# As the page button would after a tap on the tile, without putting its Skill in the slot.
-func _open_page_from_badge(tile: SkillTile) -> void:
-	if _dragging:
-		return
-	tile.grab_focus(true) # so coming back from the page lands on it
-	page_chosen.emit(tile.skill)
+# A tap on the tile's Points badge opens its Skill's page, as the page button does for the tile
+# just tapped, and puts nothing in the slot; anything else picks the tile.
+func _press_tile(tile: SkillTile) -> void:
+	if tile.take_badge_tap():
+		if not _dragging:
+			page_chosen.emit(tile.skill)
+	else:
+		_pick(tile.skill)
 
 
 # Draws the tray, the drawer's head, the tiles and the page button from the Skill bar as it stands.
@@ -189,12 +190,13 @@ func _refresh() -> void:
 		var button := cell.get_node("Slot") as SkillSlotButton
 		button.show_skill(skill)
 		button.on_dark = chosen # an empty slot in the dark Well
-		var points := cell.get_node("Points") as Control
-		SkillTile.show_points(points, skill.points if skill else 0, false)
-		# Its lower left corner on the face's upper right edge: off the face and clear of the tag.
-		points.size = points.get_combined_minimum_size()
+		var badge := cell.get_node("Points") as PointsBadge
+		badge.show_points(skill.points if skill else 0)
+		# Its lower left corner on the face's upper right edge, off the face and clear of the tag:
+		# that edge's middle lies half the face's width times √½ up and right of the slot's centre.
 		var face := MAIN_DIAMOND if button.diamond else SMALL
-		points.position = Vector2(cell.size.x / 2.0, SLOT_Y) + Vector2(1.0, -1.0) * face / 2.0 * sqrt(0.5) - Vector2(0.0, points.size.y)
+		var rim := Vector2(cell.size.x / 2.0, SLOT_Y) + Vector2(1.0, -1.0) * face / 2.0 * sqrt(0.5)
+		badge.place_on(rim, false)
 		var title := cell.get_node("Title") as Label
 		title.text = skill.title if skill else "Empty"
 		title.theme_type_variation = &"TrayTitleEmpty" if skill == null and not chosen else &"TrayTitle"

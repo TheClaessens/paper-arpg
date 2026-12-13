@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://cpsltm7asmcsw" path="res://ui/icon_map.svg" id="12_map"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="13_hints"]
 [ext_resource type="PackedScene" path="res://ui/skill_bar_view.tscn" id="14_view"]
-[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="20_pill"]
+[ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="20_points"]
 
 [node name="PauseMenu" type="Control" unique_id=1454124470]
 process_mode = 3
@@ -459,7 +459,7 @@ horizontal_alignment = 1
 theme_type_variation = &"MenuTileLabel"
 text = "Skill bar"
 
-[node name="SkillBarPoints" parent="Menu/Content/Tiles/SkillBarTile" instance=ExtResource("20_pill")]
+[node name="SkillBarPoints" parent="Menu/Content/Tiles/SkillBarTile" instance=ExtResource("20_points")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

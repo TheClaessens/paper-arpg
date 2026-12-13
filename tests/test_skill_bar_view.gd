@@ -613,3 +613,26 @@ func test_the_badge_takes_a_thumb_sized_tap_and_the_rest_of_the_tile_still_picks
 	_click(tile) # its middle
 	assert_eq(player.skill_bar.skill_in(0), _skill("Fireball"))
 	assert_false((menu.get_node("%SkillPage") as Control).is_visible_in_tree())
+
+
+func test_a_press_on_a_tiles_points_badge_still_reaches_the_drawer_so_a_drag_can_scroll_it() -> void:
+	_skill("Fireball").points = 1
+	await _open_with_sixteen_skills()
+	var presses: Array[InputEvent] = []
+	# The drawer drags only on a touchscreen, which a headless run lacks: the press reaching it is
+	# what lets a drag start.
+	(view.get_node("%Scroll") as ScrollContainer).gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.is_pressed():
+			presses.append(event))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = (_tile("Fireball").get_node("Points") as Control).get_global_rect().get_center()
+	get_viewport().push_input(press, true)
+	assert_eq(presses.size(), 1, "the drawer heard it")
+	(view.get_node("%Scroll") as ScrollContainer).scroll_started.emit() # the finger moves on
+	press.pressed = false
+	get_viewport().push_input(press, true)
+	(view.get_node("%Scroll") as ScrollContainer).scroll_ended.emit()
+	assert_false((menu.get_node("%SkillPage") as Control).is_visible_in_tree(), "a drag opens no page")
+	assert_eq(player.skill_bar.skill_in(0), _skill("Attack"), "and picks nothing")
