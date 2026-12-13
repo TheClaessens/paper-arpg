@@ -3,7 +3,7 @@ class_name Raise
 extends Skill
 ## Raise: puts an Ally (see GLOSSARY.md) on the Landing spot (see LandingSpot) of the spot it is
 ## aimed at, no farther than its Range. The Ally lands the activation's Hit, dealt by this Skill's
-## Character, once every Ally cooldown, so the Supports and Branches of that activation are the
+## Character, once every Ally cooldown, so the Supports and Nodes of that activation are the
 ## Ally's for as long as it stands. One Ally at a time: the one before sinks. Its landing
 ## Triggers fire where the Ally rises (see Trigger).
 
