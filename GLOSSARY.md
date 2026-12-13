@@ -85,7 +85,7 @@ The on-screen stick a thumb drags to move the player. It appears where the thumb
 _Avoid_: Virtual joystick, thumbstick, d-pad
 
 **Facing**:
-The direction on the ground a Character points, at any angle. The player's Facing follows the mouse cursor once the mouse moves, and otherwise the stick, keeping its last direction when the stick is let go.
+The direction on the ground a Character points, at any angle. The player's Facing follows the mouse cursor once the mouse moves, and otherwise the stick, keeping its last direction when the stick is let go. During the player's Fireball, Facing holds the Aim chosen at activation for 250 ms.
 _Avoid_: Heading, orientation
 
 **Skill**:
@@ -93,7 +93,7 @@ Something a Character activates, such as Fireball or Attack; the player activate
 _Avoid_: Ability, spell, action, power
 
 **Activate**:
-To set a Skill off: it checks its Cooldown, makes a Snapshot, pays the Snapshot's Health cost, starts the Snapshot's Cooldown and does what it does. One such time is an activation.
+To set a Skill off: it checks its Cooldown, makes a Snapshot, pays the Snapshot's Health cost, starts the Snapshot's Cooldown and does what it does. One such time is an activation. The player stands still for 250 ms when activating Fireball, throwing the balls 150 ms in. During that time the player cannot activate another Skill.
 _Avoid_: Use, cast, invoke, trigger (that is a Trigger's: a Skill set off by another event would be a Trigger that activates it)
 
 **Skill tag**:

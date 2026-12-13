@@ -1,6 +1,6 @@
 # Player Standee
 
-Replace the player's art only. The approved illustrated walk and cast are temporary AI-generated art under
+Replace the player’s art and time Fireball to the hand opening. The approved illustrated walk and cast are temporary AI-generated art under
 `standin_art/hero/`, alongside the existing exception for stand-in icons. Keep the Kenney frames available.
 No new glossary terms.
 
@@ -8,13 +8,14 @@ No new glossary terms.
   Blob shadow, hit feedback, Facing and mirroring. Turn off walk wobble for the player only.
 - Hold Anticipation while idle. Loop eight walk poses at 110 ms each. Start on pose 2 so the first weight
   transfer follows the recovery step. Use the same order when starting from rest.
-- On successful Fireball activation, plant for 65 ms, then play Anticipation, Lift, Gather, Extend and
-  Release for 75, 65, 90, 50 and 120 ms. Return through Extend for 55 ms and step out for 80 ms.
-  This replaces the activation stretch for Fireball. Keep the direct 400 ms cast available in the art package.
-- The 600 ms animation only changes the picture. Keep movement, Facing, Cooldowns and immediate Skill effects.
-  A ball may already be in flight when the hand opens. Hitstop and pause freeze playback.
-- A successful new Fireball restarts the sequence. A failed activation leaves it alone. A movement Skill
-  cancels it. Other Skills keep their existing stretch. Death cancels it and sinks in idle.
-  When the sequence ends, use current velocity to choose idle or walk. Enemies are unchanged.
-- Verify timing, pose dimensions, transitions and interruptions in GUT, run tools/check.sh and capture in-game
-  views. The standalone preview remains a reference for the art and timing.
+- Fireball from the Skill bar plants the player for 250 ms. Play Plant, Anticipation, Lift, Gather
+  and Extend for 25, 30, 30, 40 and 25 ms. Launch all balls once when Release begins at 150 ms.
+  Show Release for 50 ms, retract through Extend for 20 ms, then step out for 30 ms.
+- On successful activation, fix the Aim and Facing, take the Snapshot, pay Health, start the Cooldown
+  and apply activation Triggers as usual. Hold velocity at zero and refuse further Skill requests until
+  the full animation ends. Do not buffer taps. A held input can resume on the first free physics step.
+- Run the poses and release on physics time. Hitstop and pause freeze them. Death and Level changes
+  cancel the sequence and discard any unreleased balls without refund. A failed activation never locks
+  movement. Keep Attack, Enemies and direct Skill tests independent of the player's animation.
+- Verify pose dimensions, release and recovery timing, interruption, movement, Aim and input in GUT.
+  Run tools/check.sh and capture in-game views. The original art preview shows the earlier slower study.
