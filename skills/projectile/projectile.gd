@@ -39,7 +39,7 @@ var _hit: Hit
 var _direction := Vector3.FORWARD # a unit vector on the ground
 var _flight := 0.0 # how far its centre flies before it ends
 var _flown := 0.0
-var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on
+var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on, even once freed
 
 @onready var _shape: SphereShape3D = ($CollisionShape3D as CollisionShape3D).shape
 
@@ -80,7 +80,8 @@ func _physics_process(delta: float) -> void:
 		motion *= wall_at
 	var exclude: Array[RID] = []
 	for hurtbox in _hurtboxes_hit: # touching it again after knocking it ahead
-		exclude.append(hurtbox.get_rid())
+		if is_instance_valid(hurtbox): # not freed with its Character: the list keeps it, as it counts landings
+			exclude.append(hurtbox.get_rid())
 	var touched: Array[Hurtbox] = []
 	var hurtbox_at := _first_touch(motion, hit.mask, true, exclude)
 	while hurtbox_at >= 0.0:
