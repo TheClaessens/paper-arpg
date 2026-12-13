@@ -3,7 +3,7 @@ extends GutTest
 ## front reaches its Range from that Character's centre. It carries its throw's Hit and lands it
 ## itself, so it flies on when its Skill and its Character are gone. It stops at the first hostile
 ## Hurtbox its Hit lands on, or with Pierce at the second, lands on each once, flies on past one its
-## Hit misses, and stops at any wall. Its front reaches exactly its Range, never farther. A ball that
+## Hit misses or one it passed through that is freed, and stops at any wall. Its front reaches exactly its Range, never farther. A ball that
 ## can't fly ends where it starts. A ball frozen by a hitstop flies on after it. A ball outlives its
 ## Character, and an Enemy's goes into its Level and goes with it.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
@@ -162,6 +162,18 @@ func test_it_hits_an_enemy_only_once_even_when_it_touches_it_again() -> void:
 		first.set_deferred(&"global_position", Vector3(4.0, 0.0, 0.0))) # knocked ahead of the ball
 	await wait_physics_frames(40)
 	assert_eq(hits, [first, second], "touching the first again neither hits it nor stops the ball")
+	assert_freed(ball)
+
+
+func test_a_piercing_ball_flies_on_when_a_hurtbox_it_passed_through_is_freed() -> void:
+	var first := _zombie_at(2.0)
+	var second := _zombie_at(6.0)
+	await wait_physics_frames(2)
+	var ball := _fire([&"Pierce"])
+	first.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void:
+		first.get_parent().queue_free()) # its zombie dies with the ball still flying
+	await wait_physics_frames(40)
+	assert_eq(hits, [first, second], "it still lands on the second, its Pierce spent on the first")
 	assert_freed(ball)
 
 
