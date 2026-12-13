@@ -1,6 +1,6 @@
 # Skill trees of Nodes
 
-Status: **needs-info**. The rules below are settled by the developer (13 December 2026). The open edge cases at the end must be settled before code.
+Status: **ready-for-agent**. The rules below are settled by the developer (13 December 2026), and the edge cases at the end are settled too.
 
 This replaces Forks and Branches with a **Skill tree** of **Nodes** per Skill, makes Sockets part of that tree, gives each Skill its own points, and rebuilds the Skill page around the tree. It supersedes `.scratch/skill-tree-inspection/spec.md` and takes in the first two directions in `.scratch/skill-system/issues/` (Sockets on paths, Connection thresholds).
 
@@ -93,19 +93,22 @@ Each is the developer's to set, as an `@export` with a `Placeholder:` comment.
 
 Ticket 1 leaves the current Skill page unable to draw a Skill, so 1 and 3 land in one PR unless the developer prefers a bare page in between.
 
-## Open edge cases: settle before code
+## Settled edge cases
 
-1. **The Skill itself as the root.** What its panel shows when pressed (what the Skill does, its numbers as built), or whether it has one.
-2. **A Node that is not open.** The recommendation: it can be inspected, its panel names the Connection that is not met ("needs 2 points in Quick ember"), and its button is faded. No route planner.
-3. **Controller.** How focus moves between Nodes (along Connections, or to the nearest Node in the pressed direction), where it starts, and how it reaches the panel's button.
-4. **The Socket picker and the Read-out line.** Whether the picker opens inside the panel, and whether the Read-out line stays now that the panel reads a Node out.
-5. **Where Nodes sit.** The recommendation: each Node has a position the developer sets by hand in the editor.
-6. **Zoom.** The recommendation: dragging only, no pinch-zoom, in this step.
-7. **Noticing a Skill level.** The recommendation: no notice, as for a Character level; the Skill tile and the page show it.
-8. **Taking back from a Node with several points.** The recommendation: one point per press.
-9. **Death and restart.** The recommendation: Skill levels, Skill Experience and Ranks carry over, as the Build does today.
-10. **The Character card and the pause menu line** lose their "points left". Whether anything replaces it there.
-11. **A frame for cases 1 to 4** on the board before the page is built.
+Cases 5 to 9 are the recommendations the developer accepted. Cases 1 to 4 and 10 had none: Claude settled them under the developer's goal of the best experience for this spec, with frames on the board to react to. Overrule any of them.
+
+1. **The Skill itself is the root and can be pressed.** Its panel shows the Skill's title, its Skill level and Skill Experience, and its numbers as built now, with its Nodes and Supports counted. It has no button.
+2. **A Node that is not open can be inspected.** Its panel names the Connection that is not met ("Needs 2 points in Quick ember"), and its button is faded. Pressing the faded button says the same reason.
+3. **Controller.** Focus starts on the Skill, or on the Node last inspected when the page is opened again. A direction moves focus to the nearest Node that way, and the tree scrolls to keep the focused Node in view. Accept opens the panel and puts focus on its button; Back closes the panel and returns focus to the Node. The Controller hints show these.
+4. **The Socket picker opens inside the Socket's panel.** The Read-out line stays for what a panel cannot say: why a change was refused, what a change cleared, and the Dungeon lock. It no longer reads out the focused piece.
+5. **Each Node has a position the developer sets by hand** in the editor.
+6. **Dragging only.** No pinch-zoom in this step.
+7. **No notice when a Skill level is gained**, as for a Character level.
+8. **Taking back removes one point per press.**
+9. **Death and restart keep** Skill levels, Skill Experience and Ranks, as the Build is kept today.
+10. **Points left show where the Skill is picked.** The Character card and the pause menu line lose "points left". A Skill tile whose Skill has points left shows their number in a small badge. Nothing else on that screen changes.
+
+The frames for cases 1, 2, 4 and 10 sit on the board under the four reference frames.
 
 ## Glossary
 
