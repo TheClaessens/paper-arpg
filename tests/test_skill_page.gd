@@ -93,13 +93,26 @@ func test_back_leaves_the_page_for_the_drawer_of_the_same_slot() -> void:
 	assert_eq((menu.get_node("%SkillBarView/%DrawerTitle") as Label).text, "Slot 2", "of the same slot")
 
 
-func test_on_a_controller_it_shows_select_and_back() -> void:
+## The words of the Controller hints, by button.
+func _hint_words() -> Array[String]:
+	var words: Array[String] = []
+	for hint in page.get_node("%Hints").get_children():
+		words.append((hint.get_child(1) as Label).text)
+	return words
+
+
+func test_on_a_controller_it_shows_what_a_and_b_do_here() -> void:
 	var hints := page.get_node("%Hints") as ControllerHints
-	_open_page(0)
+	_open_fireball()
 	assert_false(hints.visible, "not by touch")
 	menu.show_device(InputDevice.Device.CONTROLLER)
 	assert_true(hints.visible)
-	assert_eq(hints.hints, {"A": "Select", "B": "Back"} as Dictionary[String, String])
+	assert_eq(hints.hints.keys(), ["A", "B"])
+	assert_eq(_hint_words(), ["Inspect", "Back"] as Array[String])
+	_button("Longer reach").pressed.emit()
+	assert_eq(_hint_words(), ["Choose", "Close"] as Array[String])
+	menu.back()
+	assert_eq(_hint_words(), ["Inspect", "Back"] as Array[String])
 
 
 ## Opens Fireball's page from the drawer of the first slot: its tile has focus, then the page button.
@@ -225,8 +238,10 @@ func test_a_node_not_open_names_its_connection() -> void:
 	fireball.points = 3
 	_open_fireball()
 	_button("Lance of fire").pressed.emit()
-	assert_eq(_text("%Numbers"), "Needs 2 points in Quick ember")
+	assert_true((page.get_node("%Needs") as Control).visible, "on its own plate")
+	assert_eq(_text("%NeedsSaid"), "Needs 2 points in Quick ember")
 	assert_eq(_action().modulate, SkillPage.DIM, "faded")
+	assert_true((page.get_node("%Action/Row/Lock") as Control).visible, "drawn locked")
 	_action().pressed.emit()
 	assert_eq(_readout(), "Needs 2 points in Quick ember", "pressing it says the same")
 
@@ -235,7 +250,12 @@ func test_the_skill_itself_shows_its_numbers_and_has_no_button() -> void:
 	_open_fireball()
 	_button("").pressed.emit()
 	assert_eq(_text("%Title"), "Fireball")
-	assert_string_contains(_text("%Numbers"), "Damage")
+	var wells: Dictionary[String, String] = {}
+	for well in page.get_node("%Stats").get_children():
+		wells[(well.get_node("Margin/Words/Name") as Label).text] = (well.get_node("Margin/Words/Number") as Label).text
+	assert_eq(wells.get("Damage"), str(int(fireball.damage)))
+	assert_eq(wells.get("Cooldown"), "%d s" % fireball.cooldown, "with its unit")
+	assert_false("Chain" in wells, "a number that is 0 is left out")
 	assert_false(_action().visible)
 
 
@@ -257,22 +277,32 @@ func test_a_socket_picks_its_support_inside_its_panel() -> void:
 	fireball.points += 1
 	_action().pressed.emit()
 	assert_true((page.get_node("%Picker") as Control).visible)
-	assert_eq(_text("%Does"), "Empty")
 	var rows := page.get_node("%Rows").get_children()
-	assert_eq(rows.size(), 2)
-	assert_eq((rows[1] as SupportRow).modulate, SupportRow.DIM, "one that does not fit is faded")
-	(rows[0] as SupportRow).pressed.emit()
+	assert_eq(rows.size(), 3, "Empty, then each Support")
+	assert_null((rows[0] as SupportRow).support)
+	assert_eq((rows[2] as SupportRow).modulate, SupportRow.DIM, "one that does not fit is faded")
+	(rows[1] as SupportRow).pressed.emit()
 	assert_eq(fireball.socketed.get(socket), pierce)
-	assert_eq(_text("%Does"), pierce.title)
-	(page.get_node("%Rows").get_child(0) as SupportRow).pressed.emit()
+	assert_eq((socket_button.get_node("Holds") as Label).text, pierce.title, "named under the Socket")
+	(page.get_node("%Rows").get_child(1) as SupportRow).pressed.emit()
 	assert_false(socket in fireball.socketed, "choosing the one in it takes it out")
+	(page.get_node("%Rows").get_child(1) as SupportRow).pressed.emit()
+	(page.get_node("%Rows").get_child(0) as SupportRow).pressed.emit()
+	assert_false(socket in fireball.socketed, "the Empty row takes it out")
+	assert_eq(fireball.rank(socket), 1, "and the Socket keeps its point")
 
 
-func test_pressing_another_node_switches_the_panel() -> void:
+func test_pressing_another_node_switches_the_panel_and_its_ring() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()
+	assert_true(_button("Longer reach").inspected)
 	_button("Wider flare").pressed.emit()
 	assert_eq(_text("%Title"), "Wider flare")
+	assert_false(_button("Longer reach").inspected)
+	assert_true(_button("Wider flare").inspected)
+	(page.get_node("%Close") as Button).pressed.emit()
+	assert_false(_panel_open(), "its close button closes it")
+	assert_false(_button("Wider flare").inspected)
 
 
 func test_dragging_closes_the_panel_and_moves_the_tree() -> void:
@@ -305,10 +335,11 @@ func test_inside_a_dungeon_the_lock_shows_before_and_a_press_is_refused() -> voi
 	fireball.points = 1
 	player.build.can_customise = false
 	_open_fireball()
-	assert_eq(_readout(), Build.LOCKED, "before pressing")
+	assert_true((page.get_node("%Locked") as Control).visible, "the lock shows before pressing")
+	assert_eq(_readout(), "")
 	_button("Piercing flame").pressed.emit()
 	assert_eq(_text("%Title"), "Piercing flame", "can be inspected")
-	assert_eq(_action().modulate, Color.WHITE, "not faded for the lock")
+	assert_true((page.get_node("%Action/Row/Lock") as Control).visible, "its button drawn locked")
 	_action().pressed.emit()
 	assert_eq(fireball.rank(_node("Piercing flame")), 0)
 	assert_eq(_readout(), Build.LOCKED)

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="6_hints"]
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="7_pill"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png" id="8_lock"]
+[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_cross.png" id="9_cross"]
 
 [node name="SkillPage" type="Control"]
 visible = false
@@ -43,7 +44,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 88.0
+offset_top = 112.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -62,49 +63,40 @@ unique_name_in_owner = true
 layout_mode = 0
 focus_mode = 0
 
-[node name="Header" type="HBoxContainer" parent="Content"]
+[node name="SkillName" type="Label" parent="Content"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 92.0
 offset_top = -14.0
-offset_right = 900.0
-offset_bottom = 86.0
-mouse_filter = 2
-theme_type_variation = &"PageHeader"
-
-[node name="SkillName" type="Label" parent="Content/Header"]
-unique_name_in_owner = true
-layout_mode = 2
 rotation = -0.05235988
 text = "Fireball"
 label_settings = ExtResource("4_title")
 uppercase = true
 
-[node name="Level" type="VBoxContainer" parent="Content/Header"]
-layout_mode = 2
-size_flags_vertical = 4
+[node name="Level" type="HBoxContainer" parent="Content"]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 70.0
+offset_right = 600.0
+offset_bottom = 96.0
 mouse_filter = 2
-theme_type_variation = &"PageGroup"
+theme_type_variation = &"HudHintRow"
 
-[node name="SkillLevel" type="Label" parent="Content/Header/Level"]
+[node name="SkillLevel" type="Label" parent="Content/Level"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudHintWord"
 text = "Skill level 1 / 20"
 uppercase = true
 
-[node name="Row" type="HBoxContainer" parent="Content/Header/Level"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-
-[node name="Bar" type="Control" parent="Content/Header/Level/Row"]
+[node name="Bar" type="Control" parent="Content/Level"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 20)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sticker" parent="Content/Header/Level/Row/Bar" instance=ExtResource("5_sticker")]
+[node name="Sticker" parent="Content/Level/Bar" instance=ExtResource("5_sticker")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -117,7 +109,7 @@ corner_radius = 10
 hatched = true
 edged = false
 
-[node name="Fill" parent="Content/Header/Level/Row/Bar" instance=ExtResource("5_sticker")]
+[node name="Fill" parent="Content/Level/Bar" instance=ExtResource("5_sticker")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 9
@@ -130,7 +122,7 @@ corner_radius = 10
 hatched = true
 edged = false
 
-[node name="Experience" type="Label" parent="Content/Header/Level/Row"]
+[node name="Experience" type="Label" parent="Content/Level"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
@@ -177,6 +169,52 @@ layout_mode = 2
 theme_type_variation = &"LevelBadgeNumber"
 text = "0"
 
+[node name="Locked" type="PanelContainer" parent="Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -172.0
+offset_top = 10.0
+offset_right = -172.0
+offset_bottom = 58.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Content/Locked" instance=ExtResource("5_sticker")]
+layout_mode = 2
+face = &"yellow"
+corner_radius = 14
+hatched = true
+tilt = -2.0
+
+[node name="Margin" type="MarginContainer" parent="Content/Locked"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Row" type="HBoxContainer" parent="Content/Locked/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Lock" type="TextureRect" parent="Content/Locked/Margin/Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Word" type="Label" parent="Content/Locked/Margin/Row"]
+layout_mode = 2
+theme_type_variation = &"LevelBadgeTag"
+text = "INSIDE A DUNGEON"
+
 [node name="Panel" type="Control" parent="Content"]
 unique_name_in_owner = true
 visible = false
@@ -186,8 +224,7 @@ anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -440.0
-offset_top = 88.0
-offset_bottom = -60.0
+offset_top = 112.0
 grow_horizontal = 0
 grow_vertical = 2
 
@@ -219,11 +256,42 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PagePanel"
 
-[node name="Title" type="Label" parent="Content/Panel/Body"]
+[node name="TitleRow" type="HBoxContainer" parent="Content/Panel/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Title" type="Label" parent="Content/Panel/Body/TitleRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Content/Panel/Body/TitleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 0
+tooltip_text = "Close"
+focus_mode = 0
+theme_type_variation = &"SystemButton"
+
+[node name="Cross" type="TextureRect" parent="Content/Panel/Body/TitleRow/Close"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_cross")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Rank" parent="Content/Panel/Body" instance=ExtResource("7_pill")]
 unique_name_in_owner = true
@@ -242,6 +310,51 @@ layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 autowrap_mode = 3
 
+[node name="Needs" type="PanelContainer" parent="Content/Panel/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Content/Panel/Body/Needs" instance=ExtResource("5_sticker")]
+layout_mode = 2
+face = &"cut_edge"
+corner_radius = 12
+hatched = true
+edged = false
+
+[node name="Margin" type="MarginContainer" parent="Content/Panel/Body/Needs"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Row" type="HBoxContainer" parent="Content/Panel/Body/Needs/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Lock" type="TextureRect" parent="Content/Panel/Body/Needs/Margin/Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NeedsSaid" type="Label" parent="Content/Panel/Body/Needs/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PageButtonLevel"
+autowrap_mode = 3
+
+[node name="Stats" type="GridContainer" parent="Content/Panel/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+columns = 2
+
 [node name="Picker" type="ScrollContainer" parent="Content/Panel/Body"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -259,7 +372,7 @@ theme_type_variation = &"ScrollInset"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"PageRows"
+theme_type_variation = &"PageGroup"
 
 [node name="Spacer" type="Control" parent="Content/Panel/Body"]
 unique_name_in_owner = true
@@ -269,7 +382,7 @@ mouse_filter = 2
 
 [node name="Action" type="Button" parent="Content/Panel/Body"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_type_variation = &"PageButton"
 
@@ -288,18 +401,32 @@ corner_radius = 16
 hatched = true
 tilt = -1.0
 
-[node name="Word" type="Label" parent="Content/Panel/Body/Action"]
-unique_name_in_owner = true
+[node name="Row" type="HBoxContainer" parent="Content/Panel/Body/Action"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"MenuTileLabel"
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+alignment = 1
+
+[node name="Lock" type="TextureRect" parent="Content/Panel/Body/Action/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Word" type="Label" parent="Content/Panel/Body/Action/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SkillTileTitle"
 text = "Invest 1 point"
-horizontal_alignment = 1
-vertical_alignment = 1
 uppercase = true
 
 [node name="Readout" type="PanelContainer" parent="Content"]
@@ -362,6 +489,6 @@ anchor_bottom = 1.0
 grow_horizontal = 0
 grow_vertical = 0
 hints = Dictionary[String, String]({
-"A": "Select",
+"A": "Inspect",
 "B": "Back"
 })

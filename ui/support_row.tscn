@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
 
 [node name="SupportRow" type="Button"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 56)
 theme_type_variation = &"PageButton"
 script = ExtResource("1_script")
 
