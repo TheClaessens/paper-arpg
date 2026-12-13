@@ -253,19 +253,7 @@ func _tree_problems(nodes: Array[TreeNode]) -> Array[String]:
 
 ## The Nodes of `nodes` that a path of Connections reaches from the Skill itself.
 func _reachable(nodes: Array[TreeNode]) -> Array[TreeNode]:
-	var reached: Array[TreeNode] = []
-	var growing := true
-	while growing:
-		growing = false
-		for node in nodes:
-			if node == null or node in reached:
-				continue
-			for connection in node.connections:
-				if connection and (connection.from == null or connection.from in reached):
-					reached.append(node)
-					growing = true
-					break
-	return reached
+	return SkillTree.new(nodes).led_to(null)
 
 
 ## Every Modifier and Synergy the points of `nodes` add.

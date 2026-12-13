@@ -51,6 +51,16 @@ Cases 1 to 9 are Claude's recommendations, accepted by the developer on 13 Decem
 9. **Glossary**: "Skill tree" keeps its meaning. Its entry adds that it is kept in a file of its own and drawn in the editor's Skill tree tab. `SkillTree` is the code's name for that file, as `TreeNode` is for Node.
 10. **The plugin lives in `addons/skill_tree_editor/`**, because Godot only finds editor plugins under `addons/`. It is the one folder there that is the game's own, not vendored, and the "Where code lives" line in `CLAUDE.md` says so. Settled by Claude; overrule it.
 
+## Settled while building
+
+Claude's calls, made while building on 13 December 2026, where Godot's graph editor could not do what a rule above says, or where the rules left something open. Overrule any of them.
+
+1. **A Socket's box has no dashed edge** (rule 2): Godot's boxes can't draw one without drawing the box by hand. The square icon and "holds one Support" mark it.
+2. **A Connection is removed by dragging its line's end away from a box** (rule 10): Godot's graph can't select a line, so Delete removes Nodes only. The hint row under the graph says so.
+3. **The number on a line is always a small number field** (edge case 2), not a number that opens one when clicked.
+4. **A Skill tree written into a Skill's scene, not in a file of its own, fails the content check** (rule 3), so every tree is one the tab can open.
+5. **`tools/check.sh` compiles the tab's scripts**, which its load step leaves out with the rest of `addons/`.
+
 ## Suggested tickets
 
 1. **The tree file**: the `SkillTree` resource, the Skill's `tree` field taking it, every reader of `skill.tree` and its tests changed over, Fireball's tree moved into `fireball_tree.tres`, and the content tests run over every tree file. Nothing visible changes in the game.

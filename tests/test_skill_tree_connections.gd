@@ -1,6 +1,7 @@
 extends GutTest
-## Which Connections the Skill tree tab refuses (.scratch/skill-tree-authoring/spec.md, edge case
-## 3): one from a Node to itself, a second between the same two, and one that would make a loop.
+## The rules the Skill tree tab asks of a tree (.scratch/skill-tree-authoring/spec.md): which
+## Connections it refuses (edge case 3: from a Node to itself, a second between the same two, one
+## that would make a loop), and which Connections go with deleted Nodes.
 
 var tree: SkillTree
 var first: TreeNode # from the Skill
@@ -32,6 +33,20 @@ func test_two_nodes_connect_once() -> void:
 func test_a_connection_that_makes_a_loop_is_refused() -> void:
 	third.title = "Ember"
 	assert_eq(tree.refusal(third, first), "That would make a loop: Node 1 already leads to Ember")
+
+
+func test_a_node_leads_to_the_nodes_past_it_and_the_skill_to_all() -> void:
+	assert_eq(tree.led_to(second), [second, third] as Array[TreeNode])
+	assert_eq(tree.led_to(null), [null, first, second, third] as Array[TreeNode])
+
+
+func test_deleting_a_node_takes_its_connections_out_and_keeps_the_rest() -> void:
+	third.connections.append(_node_from(null).connections[0]) # a second way in, from the Skill
+	var gone: Array[TreeNode] = [second]
+	assert_eq(SkillTree.without(third.connections, gone).size(), 1)
+	assert_null(SkillTree.without(third.connections, gone)[0].from, "the one from the Skill stays")
+	var skill_gone: Array[TreeNode] = [null]
+	assert_eq(SkillTree.without(first.connections, skill_gone), [] as Array[Connection], "null is the Skill")
 
 
 func _node_from(from: TreeNode) -> TreeNode:

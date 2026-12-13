@@ -22,13 +22,14 @@ func refusal(from: TreeNode, into: TreeNode) -> String:
 	for connection in into.connections:
 		if connection and connection.from == from:
 			return "These two are connected already"
-	if from and from in _led_to(into):
+	if from and from in led_to(into):
 		return "That would make a loop: %s already leads to %s" % [_named(into), _named(from)]
 	return ""
 
 
-## `start` and every Node a path of Connections leads to from it.
-func _led_to(start: TreeNode) -> Array[TreeNode]:
+## `start` and every Node a path of Connections leads to from it. From null, the Skill itself:
+## every Node that can ever be reached, with null first.
+func led_to(start: TreeNode) -> Array[TreeNode]:
 	var reached: Array[TreeNode] = [start]
 	var index := 0
 	while index < reached.size():
@@ -40,6 +41,16 @@ func _led_to(start: TreeNode) -> Array[TreeNode]:
 						break
 		index += 1
 	return reached
+
+
+## `connections` less those from a Node in `gone` (null in it: the Skill). The Skill tree tab
+## deletes Nodes with it, their Connections out going with them.
+static func without(connections: Array[Connection], gone: Array[TreeNode]) -> Array[Connection]:
+	var kept: Array[Connection] = []
+	for connection in connections:
+		if connection == null or connection.from not in gone:
+			kept.append(connection)
+	return kept
 
 
 func _named(node: TreeNode) -> String:

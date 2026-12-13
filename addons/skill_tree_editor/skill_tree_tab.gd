@@ -11,14 +11,35 @@ const BOX := Vector2(200.0, 72.0)
 const SKILL := &"Skill" # the root box's name
 const NEW_TREE := 1_000_000 # the picker's "New tree…", past any tree file's id
 
+
+## One property set in an undoable change.
+class PropertyChange:
+	var object: Object
+	var property: StringName
+	var value: Variant
+
+	func _init(on: Object, named: StringName, to: Variant) -> void:
+		object = on
+		property = named
+		value = to
+
+
+## The number field halfway along a Connection's line, and what it stands between.
+class LineNumber:
+	var holder: GraphElement
+	var connection: Connection
+	var into: TreeNode
+
+
 ## The editor's undo history, handed over by the plugin.
 var undo_redo: EditorUndoRedoManager
 
 var _tree: SkillTree
-var _user_names := PackedStringArray() # of the Skills using it
+var _user_names := PackedStringArray() # the Skills whose `tree` is this file
 var _changed := false # since the tree file was last saved
+var _keep_boxes := false # the next history change is a points field's own, already shown
 var _listed: Array[String] = [] # the picker's tree files, by item id
-var _points: Array[Array] = [] # [the number's GraphElement, the Connection, the Node it goes into]
+var _numbers: Array[LineNumber] = []
 
 @onready var _graph: GraphEdit = %Graph
 @onready var _picker: MenuButton = %Picker
@@ -37,7 +58,8 @@ func _ready() -> void:
 	_graph.end_node_move.connect(_on_moved)
 	_graph.node_selected.connect(_on_selected)
 	_new_dialog.file_selected.connect(_create)
-	EditorInterface.get_inspector().property_edited.connect(_on_property_edited)
+	# A tree file and its Nodes are in no scene, so their changes go to the editor's global history.
+	undo_redo.get_history_undo_redo(EditorUndoRedoManager.GLOBAL_HISTORY).version_changed.connect(_on_history_changed)
 
 
 ## Shows `tree` in the tab.
@@ -51,11 +73,24 @@ func open(tree: SkillTree) -> void:
 	_rebuild()
 
 
-## Writes the tree file if the tab changed it, as the editor saves.
+## Writes the tree file if it changed, as the editor saves.
 func save() -> void:
 	if _tree and _changed and _tree.resource_path:
 		ResourceSaver.save(_tree)
 	_changed = false
+
+
+# Any change, undo or redo, the tab's own or the Inspector's, may change the open tree. Telling
+# them apart costs more than saving an unchanged file and drawing it again; the drawing waits for
+# the end of the frame, out of GraphEdit's own handling of the drag or click that made the change.
+func _on_history_changed() -> void:
+	if _tree == null:
+		return
+	_changed = true
+	if _keep_boxes:
+		_keep_boxes = false
+	else:
+		_rebuild.call_deferred()
 
 
 # Draws the tree again from the file, keeping which Nodes are selected.
@@ -69,7 +104,7 @@ func _rebuild() -> void:
 		if child is GraphElement:
 			_graph.remove_child(child)
 			child.queue_free()
-	_points.clear()
+	_numbers.clear()
 	if _tree == null:
 		return
 	_add_box(null)
@@ -83,10 +118,10 @@ func _rebuild() -> void:
 			if connection and (connection.from == null or connection.from in _tree.nodes):
 				_graph.connect_node(_name_of(connection.from), 0, _name_of(node), 0)
 				if connection.from:
-					_add_points(connection, node)
+					_add_number(connection, node)
 	for box in _boxes():
 		box.selected = _node_of(box.name) in selected
-	_place_points.call_deferred()
+	_place_numbers.call_deferred()
 
 
 # A box for `node`, or for the Skill itself when null: its icon, its title and its highest Rank.
@@ -106,11 +141,11 @@ func _add_box(node: TreeNode) -> void:
 		box.draggable = false # the root stays at the origin (edge case 1)
 		words.text = "the Skill · root"
 	elif node.is_socket:
-		box.title = node.title if node.title else "Socket"
+		box.title = _title_of(node, "Socket")
 		icon.texture = get_theme_icon(&"RectangleShape2D", &"EditorIcons")
 		words.text = "holds one Support"
 	else:
-		box.title = node.title if node.title else "Untitled"
+		box.title = _title_of(node, "Untitled")
 		icon.texture = node.icon
 		words.text = "%d Rank%s" % [node.highest_rank, "" if node.highest_rank == 1 else "s"]
 	row.add_child(icon)
@@ -122,50 +157,51 @@ func _add_box(node: TreeNode) -> void:
 		warning.tooltip_text = "No Connection in: the content check fails on it until it has one."
 		row.add_child(warning)
 	box.add_child(row)
+	# Plain white ports: the tab is drawn in the editor's theme, not the game's (the Theme rule).
 	box.set_slot(0, node != null, 0, Color.WHITE, true, 0, Color.WHITE)
-	box.position_offset_changed.connect(_place_points)
+	box.position_offset_changed.connect(_place_numbers)
 	_graph.add_child(box)
 
 
 # The number halfway along a Connection's line: the points it needs (edge case 2).
-func _add_points(connection: Connection, into: TreeNode) -> void:
-	var holder := GraphElement.new()
-	holder.draggable = false
-	holder.selectable = false
+func _add_number(connection: Connection, into: TreeNode) -> void:
+	var number := LineNumber.new()
+	number.holder = GraphElement.new()
+	number.holder.draggable = false
+	number.holder.selectable = false
+	number.connection = connection
+	number.into = into
 	var field := SpinBox.new()
 	field.min_value = 1
+	# Up to the highest Rank, unless the file already asks more: shown as it is, so the content
+	# check's complaint matches what the tab shows.
 	field.max_value = maxi(connection.from.highest_rank, connection.points)
 	field.value = connection.points
-	field.tooltip_text = "Points needed in %s" % (connection.from.title if connection.from.title else "the Node it comes from")
+	field.tooltip_text = "Points needed in %s" % _title_of(connection.from, "the Node it comes from")
 	field.value_changed.connect(_set_points.bind(connection))
-	holder.add_child(field)
-	holder.custom_minimum_size = field.get_combined_minimum_size()
-	_graph.add_child(holder)
-	_points.append([holder, connection, into])
+	number.holder.add_child(field)
+	number.holder.custom_minimum_size = field.get_combined_minimum_size()
+	_graph.add_child(number.holder)
+	_numbers.append(number)
 
 
-func _place_points() -> void:
-	for entry: Array in _points:
-		var holder := entry[0] as GraphElement
-		var connection := entry[1] as Connection
-		var from := _graph.get_node_or_null(NodePath(_name_of(connection.from))) as GraphNode
-		var into := _graph.get_node_or_null(NodePath(_name_of(entry[2] as TreeNode))) as GraphNode
-		if from and into and is_instance_valid(holder):
+func _place_numbers() -> void:
+	for number in _numbers:
+		var from := _graph.get_node_or_null(NodePath(_name_of(number.connection.from))) as GraphNode
+		var into := _graph.get_node_or_null(NodePath(_name_of(number.into))) as GraphNode
+		if from and into and is_instance_valid(number.holder):
 			# Halfway between the right edge of one box and the left edge of the other: the centres'
 			# midpoint, as both boxes are BOX wide. Ports aren't laid out while the tab is hidden.
-			holder.position_offset = (from.position_offset + into.position_offset + BOX) / 2.0 - holder.size / 2.0
+			number.holder.position_offset = (from.position_offset + into.position_offset + BOX) / 2.0 \
+					- number.holder.size / 2.0
 
 
+# The field already shows the new value, so the change is made here and committed without being
+# done again, and the boxes stay: drawing them again would take the field from under the cursor.
 func _set_points(value: float, connection: Connection) -> void:
-	var before := connection.points
-	connection.points = int(value) # already shown: committed without doing it again
-	undo_redo.create_action("Set a Connection's points", UndoRedo.MERGE_DISABLE, _tree)
-	undo_redo.add_do_property(connection, &"points", int(value))
-	undo_redo.add_undo_property(connection, &"points", before)
-	undo_redo.add_do_method(self, &"_rebuild")
-	undo_redo.add_undo_method(self, &"_rebuild")
-	undo_redo.commit_action(false)
-	_changed = true
+	var change := PropertyChange.new(connection, &"points", int(value))
+	_keep_boxes = true
+	_commit("Set a Connection's points", [change], false)
 
 
 func _on_connection_request(from_name: StringName, _from_port: int, to_name: StringName, _to_port: int) -> void:
@@ -179,13 +215,14 @@ func _on_connection_request(from_name: StringName, _from_port: int, to_name: Str
 	connection.from = from
 	var grown := into.connections.duplicate()
 	grown.append(connection)
-	_commit("Connect Skill tree Nodes", [[into, &"connections", grown]])
+	_commit("Connect Skill tree Nodes", [PropertyChange.new(into, &"connections", grown)])
 
 
 func _on_disconnection_request(from_name: StringName, _from_port: int, to_name: StringName, _to_port: int) -> void:
 	var into := _node_of(to_name)
 	var gone: Array[TreeNode] = [_node_of(from_name)]
-	_commit("Remove a Skill tree Connection", [[into, &"connections", _without(into.connections, gone)]])
+	var kept := SkillTree.without(into.connections, gone)
+	_commit("Remove a Skill tree Connection", [PropertyChange.new(into, &"connections", kept)])
 
 
 # Delete removes the selected Nodes, and their Connections in and out with them. The Skill stays.
@@ -197,24 +234,24 @@ func _on_delete_request(names: Array[StringName]) -> void:
 	if gone.is_empty():
 		return
 	var kept: Array[TreeNode] = []
-	var changes: Array[Array] = []
+	var changes: Array[PropertyChange] = []
 	for node in _tree.nodes:
 		if node in gone:
 			continue
 		kept.append(node)
-		var connections := _without(node.connections, gone)
+		var connections := SkillTree.without(node.connections, gone)
 		if connections.size() != node.connections.size():
-			changes.append([node, &"connections", connections])
-	changes.append([_tree, &"nodes", kept])
+			changes.append(PropertyChange.new(node, &"connections", connections))
+	changes.append(PropertyChange.new(_tree, &"nodes", kept))
 	_commit("Delete Skill tree Nodes", changes)
 
 
 func _on_moved() -> void:
-	var changes: Array[Array] = []
+	var changes: Array[PropertyChange] = []
 	for box in _boxes():
 		var node := _node_of(box.name)
 		if node and box.position_offset + BOX / 2.0 != node.position:
-			changes.append([node, &"position", box.position_offset + BOX / 2.0])
+			changes.append(PropertyChange.new(node, &"position", box.position_offset + BOX / 2.0))
 	if changes:
 		_commit("Move Skill tree Nodes", changes)
 
@@ -225,47 +262,36 @@ func _on_selected(box: Node) -> void:
 		EditorInterface.inspect_object(node)
 
 
-# An edit in the Inspector to the tree or one of its Nodes shows in the boxes.
-func _on_property_edited(_property: String) -> void:
-	var edited := EditorInterface.get_inspector().get_edited_object()
-	if _tree and (edited == _tree or edited in _tree.nodes):
-		_changed = true
-		_rebuild()
-
-
 # "+ Node" and "+ Socket": a Node in the middle of the view, with no Connection in.
 func _add(socket: bool) -> void:
 	if _tree == null:
 		return
 	var node := TreeNode.new()
 	node.position = (_graph.scroll_offset + _graph.size / 2.0) / _graph.zoom
-	if socket:
-		node.is_socket = true
-		node.title = "Support socket"
+	node.is_socket = socket
 	var grown := _tree.nodes.duplicate()
 	grown.append(node)
-	_commit("Add a Skill tree Node", [[_tree, &"nodes", grown]])
+	_commit("Add a Skill tree Node", [PropertyChange.new(_tree, &"nodes", grown)])
 
 
-# One undoable change: each [object, property, new value], then the boxes drawn again.
-func _commit(action: String, changes: Array[Array]) -> void:
+# One undoable change. With `redo_now` false the changes are made here, and the commit doesn't
+# make them again.
+func _commit(action: String, changes: Array[PropertyChange], redo_now := true) -> void:
 	undo_redo.create_action(action, UndoRedo.MERGE_DISABLE, _tree)
 	for change in changes:
-		var object := change[0] as Object
-		var property := change[1] as StringName
-		undo_redo.add_do_property(object, property, change[2])
-		undo_redo.add_undo_property(object, property, object.get(property))
-	undo_redo.add_do_method(self, &"_rebuild")
-	undo_redo.add_undo_method(self, &"_rebuild")
-	undo_redo.commit_action()
-	_changed = true
+		undo_redo.add_do_property(change.object, change.property, change.value)
+		undo_redo.add_undo_property(change.object, change.property, change.object.get(change.property))
+	if not redo_now:
+		for change in changes:
+			change.object.set(change.property, change.value)
+	undo_redo.commit_action(redo_now)
 
 
 func _list_trees() -> void:
 	var popup := _picker.get_popup()
 	popup.clear()
 	_listed.clear()
-	for path in _files(EditorInterface.get_resource_filesystem().get_filesystem()):
+	for path in _project_files():
 		if _is_tree_file(path):
 			popup.add_item(path.trim_prefix("res://"), _listed.size())
 			_listed.append(path)
@@ -287,19 +313,36 @@ func _create(path: String) -> void:
 	EditorInterface.edit_resource(load(path))
 
 
-# The titles of the Skills whose scene sets `tree` on them, from the scenes that depend on its file.
+# The titles of the Skills whose `tree` is `tree`, in any scene that sets it: the Skill's own, or
+# one that holds it and sets its tree there. A scene that sets it depends on its file.
 func _users(tree: SkillTree) -> PackedStringArray:
 	var names := PackedStringArray()
 	if tree == null or tree.resource_path.is_empty():
 		return names
-	for path in _files(EditorInterface.get_resource_filesystem().get_filesystem()):
-		if path.get_extension() != "tscn":
+	for path in _project_files():
+		if path.get_extension() != "tscn" or not _depends_on(path, tree.resource_path):
 			continue
-		for dependency in ResourceLoader.get_dependencies(path):
-			if dependency.ends_with(tree.resource_path):
-				names.append((load(path) as PackedScene).get_state().get_node_name(0))
-				break
+		var scene := (load(path) as PackedScene).get_state()
+		for node in scene.get_node_count():
+			var title := ""
+			var uses := false
+			for property in scene.get_node_property_count(node):
+				var value: Variant = scene.get_node_property_value(node, property)
+				match scene.get_node_property_name(node, property):
+					&"tree":
+						uses = value is SkillTree and (value as SkillTree).resource_path == tree.resource_path
+					&"title":
+						title = str(value)
+			if uses:
+				names.append(title if title else String(scene.get_node_name(node)))
 	return names
+
+
+func _depends_on(path: String, file: String) -> bool:
+	for dependency in ResourceLoader.get_dependencies(path):
+		if dependency.ends_with(file):
+			return true
+	return false
 
 
 func _is_tree_file(path: String) -> bool:
@@ -308,7 +351,11 @@ func _is_tree_file(path: String) -> bool:
 	return index >= 0 and folder.get_file_script_class_name(index) == &"SkillTree"
 
 
-# Every file under `folder`, in the editor's view of the project.
+# Every file of the project, in the editor's view of it.
+func _project_files() -> PackedStringArray:
+	return _files(EditorInterface.get_resource_filesystem().get_filesystem())
+
+
 func _files(folder: EditorFileSystemDirectory) -> PackedStringArray:
 	var found := PackedStringArray()
 	for index in folder.get_file_count():
@@ -326,18 +373,14 @@ func _boxes() -> Array[GraphNode]:
 	return boxes
 
 
+# A TreeNode is a stand-in in the editor (its script isn't a tool), so the tab reads its title here.
+func _title_of(node: TreeNode, untitled: String) -> String:
+	return node.title if node.title else untitled
+
+
 func _name_of(node: TreeNode) -> StringName:
 	return SKILL if node == null else StringName("Node%d" % (_tree.nodes.find(node) + 1))
 
 
 func _node_of(name: StringName) -> TreeNode:
 	return null if name == SKILL else _tree.nodes[int(name.trim_prefix("Node")) - 1]
-
-
-# `connections` less those from a Node in `gone` (null in it: the Skill).
-func _without(connections: Array[Connection], gone: Array[TreeNode]) -> Array[Connection]:
-	var kept: Array[Connection] = []
-	for connection in connections:
-		if connection == null or connection.from not in gone:
-			kept.append(connection)
-	return kept
