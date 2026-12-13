@@ -4,7 +4,7 @@ extends Node3D
 ## A Skill (see GLOSSARY.md): something a Character activates, the player from a Skill slot.
 ## Each Skill is a node under its Character's Skills node and knows that Character (see
 ## `character`), so it acts from where the Character stands and hits what is hostile to the
-## Character's Faction. try_activate() is the one way to set it off. The Skill runs its own
+## Character's Faction. try_activate() sets it off immediately. The Skill runs its own
 ## Cooldown, and a Skill script's own _physics_process() can't stop it. Subclasses do their work in
 ## _activate(). Each Skill script is a @tool, as this one is, so the editor shows its configuration
 ## warnings.
@@ -160,22 +160,30 @@ func _can_pay(cost: float) -> bool:
 ## also prints an error. A Skill without a Character fails an assertion. Once it has activated, its
 ## Character is given what its activation Triggers give (see Trigger.give_all()).
 func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
-	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
-	if not is_ready():
+	var made := _begin_activation(aim, modifiers)
+	if made == null:
 		return false
-	if Vector3(aim.x, 0.0, aim.z).is_zero_approx(): # every Skill goes where aim.normalized() points
-		push_error("%s: an Aim needs a direction on the ground." % name)
-		return false
-	var made := snapshot(modifiers)
-	var cost := made.number(HEALTH_COST)
-	if not _can_pay(cost):
-		return false
-	if cost > 0.0: # a cost of 0 pays nothing, so a Character without Health is never asked
-		character.health.damage(cost) # plain Health loss, not a Hit: nothing staggers or bursts
-	start_cooldown(made.number(COOLDOWN))
 	_activate(made, aim)
 	Trigger.give_all(made.triggers(Trigger.When.ACTIVATION), character)
 	return true
+
+
+## Pay and start the Cooldown once, even when the effect waits for a later pose.
+func _begin_activation(aim: Vector3, modifiers: Array[Modifier]) -> Snapshot:
+	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
+	if not is_ready():
+		return null
+	if Vector3(aim.x, 0.0, aim.z).is_zero_approx(): # every Skill goes where aim.normalized() points
+		push_error("%s: an Aim needs a direction on the ground." % name)
+		return null
+	var made := snapshot(modifiers)
+	var cost := made.number(HEALTH_COST)
+	if not _can_pay(cost):
+		return null
+	if cost > 0.0: # a cost of 0 pays nothing, so a Character without Health is never asked
+		character.health.damage(cost) # plain Health loss, not a Hit: nothing staggers or bursts
+	start_cooldown(made.number(COOLDOWN))
+	return made
 
 
 ## The Skill as one activation sees it: a Snapshot of its tags and numbers with every one of

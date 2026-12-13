@@ -378,3 +378,17 @@ func _seed_line(game: Game) -> Control:
 ## The Seed as the pill reads: "Seed" and the number.
 func _seed_text(game: Game) -> String:
 	return "Seed " + (game.pause_menu.get_node("%SeedNumber") as Label).text
+
+
+func test_level_change_cancels_an_unreleased_fireball() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	var player := game.player
+	player.skill_bar.press(1, Vector3.RIGHT)
+	player.skill_bar.advance()
+	assert_true(player._standee.is_playing_once())
+	Console.execute("level " + SANDBOX)
+	assert_false(player._standee.is_playing_once())
+	player._physics_process(0.25)
+	assert_eq(game.world.find_children("*", "Projectile", false, false).size(), 0)
+	assert_false(player.skill_bar.skill_in(1).is_ready())

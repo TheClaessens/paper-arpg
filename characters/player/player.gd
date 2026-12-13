@@ -17,6 +17,8 @@ const ACTIVATE_STRETCH := -0.15
 const HOVER_REACH := 1.0
 ## How long the player keeps facing what a Skill was aimed at before the walk takes Facing back.
 const FACE_AIM_TIME := 0.35
+## Zero-based pose in walk_cast where the hand opens.
+const FIREBALL_RELEASE := 5
 ## Auto-aim takes a Hurtbox at most this far either side of Facing.
 const AUTO_AIM_ANGLE := 60.0
 ## The proof Modifiers the `modifier` console command switches, and the Build's `support` and
@@ -44,6 +46,9 @@ var skill_bar: SkillBar:
 		return $SkillBar
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
+var _pending_fireball: Snapshot
+
+@onready var _fireball: Throw = $Skills/Fireball
 
 @onready var _controls: Controls = $Controls
 @onready var _movement: Movement = $Movement
@@ -91,11 +96,19 @@ func _on_killed(victim: Character) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_face_aim_left = maxf(0.0, _face_aim_left - delta)
+	if _standee.is_playing_once():
+		velocity = Vector3.ZERO
+		var pose := _standee.advance_once(delta)
+		if _pending_fireball != null and pose >= FIREBALL_RELEASE:
+			_fireball.throw_balls(_pending_fireball, facing)
+			_pending_fireball = null
+		if _standee.is_playing_once():
+			return
 	var direction := _controls.move_direction()
 	velocity = _movement.next_velocity(velocity, direction, delta)
 	move_and_slide()
 	var aim := _controls.aim_direction()
-	_face_aim_left = maxf(0.0, _face_aim_left - delta)
 	if not aim.is_zero_approx():
 		facing = aim
 	elif _face_aim_left > 0.0:
@@ -107,37 +120,45 @@ func _physics_process(delta: float) -> void:
 	_highlight_hovered()
 	_facing_arrow.basis = Basis.looking_at(facing)
 	_standee.face(facing)
-	if not _standee.is_playing_once():
-		_show_movement()
-
-
-func _show_movement() -> void:
 	_standee.play(&"idle" if velocity.is_zero_approx() else &"walk")
 
 
 ## Activates the Skill in `slot`, aimed at `given_aim` or, with NO_AIM, by the player.
 func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
+	if _standee.is_playing_once():
+		return
 	var skill := skill_bar.skill_in(slot)
 	var aim := given_aim if given_aim.is_finite() else _aim_for(skill)
 	# One list for both: the activation may give a Timed Modifier, which its own Snapshot doesn't have.
 	var made_with := activation_modifiers()
-	if not skill.try_activate(aim, made_with):
-		return
-	facing = aim.normalized() # turn to what it was aimed at, for a moment
-	_face_aim_left = FACE_AIM_TIME
-	# A movement Skill interrupts the cast and restores idle or walk. Check the tags after Modifiers.
-	if SkillTag.MOVEMENT in skill.snapshot(made_with).tags:
-		_show_movement()
-	elif skill == $Skills/Fireball:
+	if skill == _fireball:
+		_pending_fireball = _fireball.prepare_throw(aim, made_with)
+		if _pending_fireball == null:
+			return
+		velocity = Vector3.ZERO
 		_standee.play_once(&"walk_cast")
-	else:
+	elif not skill.try_activate(aim, made_with):
+		return
+	elif SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
 		_standee.squash(ACTIVATE_STRETCH)
+	facing = aim.normalized()
+	_face_aim_left = FACE_AIM_TIME
+	_facing_arrow.basis = Basis.looking_at(facing)
+	_standee.face(facing)
 	skill_activated.emit(slot)
+
+
+## Death and changing Levels leave no throw waiting for the new life or Level.
+func cancel_fireball() -> void:
+	if _standee.is_playing_once():
+		_pending_fireball = null
+		_standee.play(&"idle")
 
 
 ## Dies as every Character does, stops its Controls, Skills and Skill bar, and hides what follows
 ## its Facing and the mouse cursor.
 func _die() -> void:
+	cancel_fireball()
 	super()
 	_stop(true)
 	_facing_arrow.hide()

@@ -66,7 +66,7 @@ func play(animation: StringName) -> void:
 	_start(animation)
 
 
-## Restart even if the previous activation is still showing.
+## The Character advances this animation in physics time so its effects match the poses.
 func play_once(animation: StringName) -> void:
 	assert(not frames.get_animation_loop(animation))
 	_start(animation)
@@ -75,6 +75,14 @@ func play_once(animation: StringName) -> void:
 
 func is_playing_once() -> bool:
 	return _playing_once
+
+
+## Return the pose reached, even if a long step crossed several.
+func advance_once(delta: float) -> int:
+	assert(_playing_once)
+	_advance(delta)
+	_show_frame()
+	return _frame
 
 
 func _start(animation: StringName) -> void:
@@ -135,8 +143,9 @@ func stand_up() -> void:
 
 
 func _process(delta: float) -> void:
-	_advance(delta)
-	_show_frame()
+	if not _playing_once:
+		_advance(delta)
+		_show_frame()
 	_wobble_phase = fmod(_wobble_phase + delta * wobble_speed, TAU)
 	# The camera never rotates (ADR 0001), but following its yaw keeps the card square to the
 	# screen however the character itself is turned.
@@ -177,7 +186,7 @@ func _advance(delta: float) -> void:
 	_frame_elapsed += delta
 	while true:
 		var frame_seconds := frames.get_frame_duration(_animation, _frame) / fps
-		if _frame_elapsed < frame_seconds:
+		if _frame_elapsed < frame_seconds and not is_equal_approx(_frame_elapsed, frame_seconds):
 			return
 		if _frame + 1 < count:
 			_frame += 1

@@ -33,10 +33,22 @@ func numbers() -> Dictionary[StringName, float]:
 	return all
 
 
+## The player keeps the Snapshot until the hand opens. Activation Triggers still apply now.
+func prepare_throw(aim: Vector3, modifiers: Array[Modifier]) -> Snapshot:
+	var made := _begin_activation(aim, modifiers)
+	if made != null:
+		Trigger.give_all(made.triggers(Trigger.When.ACTIVATION), character)
+	return made
+
+
+func _activate(snapshot: Snapshot, aim: Vector3) -> void:
+	throw_balls(snapshot, aim)
+
+
 ## Throws Projectile count balls, every one carrying the activation's one Hit, fanned around `aim`:
 ## FAN_ANGLE apart, or evenly all round once that many would pass a full circle. With an odd count
 ## one flies along `aim`; with an even count `aim` lies between the middle two.
-func _activate(snapshot: Snapshot, aim: Vector3) -> void:
+func throw_balls(snapshot: Snapshot, aim: Vector3) -> void:
 	var hit := _hit(snapshot, FREEZES)
 	var count := snapshot.count(Projectile.PROJECTILE_COUNT, 1)
 	var apart := deg_to_rad(minf(FAN_ANGLE, 360.0 / count))

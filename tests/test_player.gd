@@ -518,32 +518,48 @@ func test_player_poses_fit_the_standee_and_walk_loops_in_880_ms() -> void:
 	assert_eq(player._standee.wobble_angle, 0.0)
 
 
-func test_fireball_plays_through_release_and_returns_to_idle() -> void:
+func test_fireball_releases_once_at_150_ms_with_the_original_aim_and_snapshot() -> void:
 	_tilted_camera()
-	var standee := player._standee
+	var fireball: Throw = player.get_node("Skills/Fireball")
+	fireball.health_cost = 5.0
+	fireball.projectile_count = 2.0
 	_activate_slot(1)
-	assert_eq(find_children("*", "Projectile", false, false).size(), 1)
-	player._physics_process(0.01)
-	assert_eq(standee._animation, &"walk_cast")
-	assert_eq(standee._squash_amount, 0.0)
-	standee._process(0.35)
-	assert_eq(standee._shown_texture, preload("res://standin_art/hero/release.png"))
-	standee._process(0.249)
-	assert_true(standee.is_playing_once())
-	standee._process(0.002)
-	player._physics_process(0.01)
-	assert_eq(standee._animation, &"idle")
+	assert_eq(player.health.current, 95.0)
+	assert_gt(fireball.cooldown_left, 0.0)
+	fireball.projectile_count = 1.0
+	player._standee._process(0.5) # render time cannot advance the throw
+	player._physics_process(0.149)
+	assert_eq(_balls().size(), 0)
+	assert_eq(player._standee._shown_texture, preload("res://standin_art/hero/extend.png"))
+	player._physics_process(0.001)
+	assert_eq(player._standee._shown_texture, preload("res://standin_art/hero/release.png"))
+	assert_eq(_balls().size(), 2)
+	for node in _balls():
+		assert_gt((node as Projectile)._direction.x, 0.98)
+	player._physics_process(0.1)
+	assert_eq(_balls().size(), 2)
+	assert_eq(player.health.current, 95.0)
+	assert_eq(player._standee._animation, &"idle")
 
 
-func test_cast_ends_on_the_second_walk_pose_if_moving() -> void:
+func test_fireball_stops_a_walk_for_250_ms_then_resumes_held_movement() -> void:
 	_tilted_camera()
-	_activate_slot(1)
 	player.velocity = Vector3.RIGHT * 4.0
-	player._physics_process(0.01)
+	var start := player.global_position
+	_activate_slot(1)
+	assert_eq(player.velocity, Vector3.ZERO)
+	Input.action_press(&"move_left")
+	Input.action_press(&"aim_left")
+	player._physics_process(0.149)
+	player._physics_process(0.1)
+	assert_eq(player.facing, Vector3.RIGHT)
+	assert_eq(player.global_position, start)
+	assert_eq(player.velocity, Vector3.ZERO)
 	assert_eq(player._standee._animation, &"walk_cast")
-	player._standee._process(0.601)
-	player._physics_process(0.01)
-	assert_eq(player._standee._animation, &"walk")
+	player._physics_process(0.001)
+	Input.action_release(&"move_left")
+	Input.action_release(&"aim_left")
+	assert_lt(player.velocity.x, 0.0)
 	assert_eq(player._standee._shown_texture, preload("res://standin_art/hero/walk_02.png"))
 
 
@@ -553,31 +569,49 @@ func test_attack_still_stretches_the_player_without_casting() -> void:
 	assert_false(player._standee.is_playing_once())
 
 
-func test_only_a_successful_repeat_restarts_the_cast() -> void:
-	var standee := player._standee
+func test_fireball_discards_taps_but_a_held_attack_can_repeat_after_recovery() -> void:
+	_tilted_camera()
+	var attack := player.skill_bar.skill_in(0)
 	_activate_slot(1)
-	standee._process(0.25)
-	player._on_activation_requested(1, Vector3.RIGHT)
-	assert_eq(standee._frame, 3)
-	player.skill_bar.skill_in(1).cooldown_left = 0.0
-	_activate_slot(1)
-	assert_eq(standee._frame, 0)
-	assert_true(standee.is_playing_once())
-
-
-func test_movement_skill_and_death_interrupt_casting() -> void:
-	_activate_slot(1)
-	assert_true(player._standee.is_playing_once())
-	player.skill_bar.skill_in(0).tags.append(SkillTag.MOVEMENT)
-	player.velocity = Vector3.RIGHT
 	_activate_slot(0)
-	assert_eq(player._standee._animation, &"walk")
+	assert_true(attack.is_ready())
+	player._physics_process(0.25)
+	player.skill_bar.advance()
+	assert_true(attack.is_ready())
 	player.skill_bar.skill_in(1).cooldown_left = 0.0
 	_activate_slot(1)
-	assert_true(player._standee.is_playing_once())
+	player.skill_bar.set_held(0, true, Vector3.RIGHT)
+	player._physics_process(0.2)
+	player.skill_bar.advance()
+	assert_true(attack.is_ready())
+	player._physics_process(0.05)
+	player.skill_bar.advance()
+	assert_false(attack.is_ready())
+
+
+func test_death_cancels_the_unreleased_fireball_without_refunding_cooldown() -> void:
+	_tilted_camera()
+	_activate_slot(1)
+	player._physics_process(0.1)
 	player.health.damage(100)
 	assert_false(player._standee.is_playing_once())
 	assert_eq(player._standee._animation, &"idle")
+	player.health.restore()
+	player._physics_process(0.3)
+	assert_eq(_balls().size(), 0)
+	assert_false(player.skill_bar.skill_in(1).is_ready())
+
+
+func test_a_refused_fireball_does_not_stop_movement() -> void:
+	player.velocity = Vector3.RIGHT
+	player.skill_bar.skill_in(1).start_cooldown(1.0)
+	player._on_activation_requested(1, Vector3.RIGHT)
+	assert_false(player._standee.is_playing_once())
+	assert_eq(player.velocity, Vector3.RIGHT)
+
+
+func _balls() -> Array[Node]:
+	return find_children("*", "Projectile", false, false)
 
 
 func _activate_slot(slot: int) -> void:

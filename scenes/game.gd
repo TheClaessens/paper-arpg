@@ -68,6 +68,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	world.add_child(level) # last, after the player's Character, so the player takes their physics step first
 	_level = level
 	_update_can_customise()
+	player.cancel_fireball()
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
 	player.health.restore() # even from 0, which ends the player's death
