@@ -572,3 +572,44 @@ func test_coming_back_from_the_skill_page_scrolls_to_its_skill() -> void:
 	await wait_process_frames(2)
 	assert_eq(_focused(), _tile("Skill 16"))
 	assert_eq(_in_view(), _rows_in_view(2))
+
+
+# Points badges (edge cases 7 and 10 of .scratch/skill-tree-nodes/spec.md).
+
+func test_a_slot_and_a_tile_whose_skill_has_points_left_show_them() -> void:
+	_skill("Fireball").points = 2
+	player.skill_bar.set_skill(1, _skill("Fireball"))
+	_open()
+	var badge := _cell(1).get_node("Points") as Control
+	assert_true(badge.visible)
+	assert_eq((badge.get_node("Margin/Text") as Label).text, "2")
+	assert_true(_cell(1).get_global_rect().encloses(badge.get_global_rect()), "inside its cell")
+	assert_false(badge.get_global_rect().intersects((_cell(1).get_node("Tag") as Control).get_global_rect()), "clear of its tag")
+	assert_false((_cell(0).get_node("Points") as Control).visible, "the Attack has none")
+	assert_eq((_tile("Fireball").get_node("Points/Margin/Text") as Label).text, "2 POINTS")
+
+
+func test_a_tap_on_a_tiles_points_badge_opens_its_page_and_leaves_the_slot_as_it_was() -> void:
+	_skill("Fireball").points = 2
+	_open()
+	await wait_process_frames(1) # the grid lays its tiles out
+	_click(_tile("Fireball").get_node("Points") as Control)
+	var page := menu.get_node("%SkillPage") as SkillPage
+	assert_true(page.is_visible_in_tree())
+	assert_eq((page.get_node("%SkillName") as Label).text, "Fireball")
+	assert_eq(player.skill_bar.skill_in(0), _skill("Attack"), "nothing put in the slot")
+	menu.back()
+	assert_eq(_focused(), _tile("Fireball"), "back on the tile whose badge was tapped")
+
+
+func test_the_badge_takes_a_thumb_sized_tap_and_the_rest_of_the_tile_still_picks() -> void:
+	_skill("Fireball").points = 1
+	_open()
+	await wait_process_frames(1)
+	var tile := _tile("Fireball")
+	assert_eq(tile.size, _tile("Attack").size, "the tile keeps its size")
+	var target := tile._points_target()
+	assert_true(target.size.x >= 64.0 and target.size.y >= 64.0, "a thumb's area")
+	_click(tile) # its middle
+	assert_eq(player.skill_bar.skill_in(0), _skill("Fireball"))
+	assert_false((menu.get_node("%SkillPage") as Control).is_visible_in_tree())

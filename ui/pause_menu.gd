@@ -50,6 +50,7 @@ var _device := InputDevice.Device.TOUCH
 @onready var _skill_bar_tile: Button = %SkillBarTile
 @onready var _map_tile: Button = %MapTile
 @onready var _slots: Control = %Slots
+@onready var _skill_bar_points: Control = %SkillBarPoints
 @onready var _hints: Control = %Hints
 @onready var _seed: Control = %Seed
 @onready var _seed_number: Label = %SeedNumber
@@ -205,8 +206,17 @@ func _show_character() -> void:
 
 
 # The Skill bar tile's slots: each slot that holds a Skill, in TILE_ORDER, in a row centred on the
-# Slots node, which stands at the tile's middle.
+# Slots node, which stands at the tile's middle. Its points badge counts the points left of every
+# slotted Skill, once for a Skill in several slots (edge case 7 of .scratch/skill-tree-nodes/spec.md).
 func _show_slots() -> void:
+	var counted: Array[Skill] = []
+	var points := 0
+	for slot in SkillBar.SLOTS:
+		var skill := player.skill_bar.skill_in(slot)
+		if skill and skill not in counted:
+			counted.append(skill)
+			points += skill.points
+	SkillTile.show_points(_skill_bar_points, points, true)
 	var shown: Array[SkillSlotButton] = []
 	var row := -TILE_SLOT_GAP # the row's width: every slot shown, with a gap between each two
 	for slot in TILE_ORDER:

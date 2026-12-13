@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://cpsltm7asmcsw" path="res://ui/icon_map.svg" id="12_map"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="13_hints"]
 [ext_resource type="PackedScene" path="res://ui/skill_bar_view.tscn" id="14_view"]
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="20_pill"]
 
 [node name="PauseMenu" type="Control" unique_id=1454124470]
 process_mode = 3
@@ -457,6 +458,17 @@ grow_vertical = 0
 horizontal_alignment = 1
 theme_type_variation = &"MenuTileLabel"
 text = "Skill bar"
+
+[node name="SkillBarPoints" parent="Menu/Content/Tiles/SkillBarTile" instance=ExtResource("20_pill")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = -8.0
+offset_right = 10.0
+grow_horizontal = 0
 
 [node name="MapTile" type="Button" parent="Menu/Content/Tiles"]
 unique_name_in_owner = true

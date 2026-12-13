@@ -341,3 +341,29 @@ func test_a_slot_s_button_held_down_shows_it_held() -> void:
 	Input.action_release(&"activate_skill_slot_2")
 	hud._process(0.0)
 	assert_false(button.button_held)
+
+
+# Points badges (edge case 7 of .scratch/skill-tree-nodes/spec.md).
+
+func test_a_slot_whose_skill_has_points_left_shows_them_off_its_face_and_clear_of_its_button_badge() -> void:
+	var fireball := player.skill_bar.skill_in(1)
+	fireball.points = 2
+	player.skill_bar.skill_in(0).points = 1 # the Attack, in the main slot's diamond
+	hud.show_device(InputDevice.Device.CONTROLLER)
+	hud._process(0.0)
+	for slot: int in [0, 1]:
+		var slot_button := hud.get_node("Slot%d" % slot) as SkillSlotButton
+		var pill := hud.get_node("Points%d" % slot) as Control
+		assert_true(pill.visible)
+		var face := (slot_button.get_node("Face") as Control).size.x
+		var rim := slot_button.centre() - Vector2.ONE * face / 2.0 * sqrt(0.5)
+		var rect := pill.get_global_rect()
+		# Up and left of the face's upper left edge, so off the face and its Cooldown wedge.
+		assert_almost_eq(rect.end, rim, Vector2.ONE * 0.01, "slot %d" % slot)
+		assert_false(rect.intersects(_badge(slot).get_global_rect()), "clear of the Button badge")
+		assert_true(get_viewport().get_visible_rect().encloses(rect), "on screen")
+	assert_eq((hud.get_node("Points1/Margin/Text") as Label).text, "2")
+	assert_false((hud.get_node("Points2") as Control).visible, "an empty slot")
+	fireball.points = 0
+	hud._process(0.0)
+	assert_false((hud.get_node("Points1") as Control).visible, "none left")

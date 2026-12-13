@@ -48,6 +48,22 @@ func test_pausing_shows_the_menu_and_resume_ends_it() -> void:
 	assert_false(get_tree().paused)
 
 
+func test_the_skill_bar_tile_counts_the_points_left_of_the_slotted_skills_once_each() -> void:
+	var fireball := player.get_node("Skills/Fireball") as Skill
+	fireball.points = 2
+	player.skill_bar.set_skill(1, fireball)
+	player.skill_bar.set_skill(2, fireball)
+	(player.get_node("Skills/Teleport") as Skill).points = 5 # in no slot
+	menu.open()
+	var badge := menu.get_node("%SkillBarPoints") as Control
+	assert_true(badge.visible)
+	assert_eq((badge.get_node("Margin/Text") as Label).text, "2 POINTS")
+	menu.close()
+	fireball.points = 0
+	menu.open()
+	assert_false(badge.visible, "none left")
+
+
 func test_back_steps_out_one_level_at_a_time() -> void:
 	menu.open()
 	_button("SkillBarTile").pressed.emit()

@@ -103,10 +103,10 @@ Cases 5 to 9 are the recommendations the developer accepted. Cases 1 to 4 and 10
 4. **The Socket picker opens inside the Socket's panel**, with an Empty row first that takes the Support out and leaves the Socket its point. The Read-out line stays for what a panel cannot say: why a change was refused and what a change cleared. It no longer reads out the focused piece. Inside a Dungeon a lock plate in the header shows before pressing, and the panel's buttons are drawn locked and faded; a press still says why on the Read-out line (review of 13 December 2026, overruling the old rule that a button is never faded for the Dungeon lock).
 5. **Each Node has a position the developer sets by hand** in the editor.
 6. **Dragging only.** No pinch-zoom in this step.
-7. **No notice when a Skill level is gained**, as for a Character level.
+7. **No notice when a Skill level is gained**, as for a Character level: no toast, no sound, no pause. The point gained is seen in play instead: a Skill slot on the HUD whose Skill has points left carries the Points badge, the number alone, at its upper left, off its face and Cooldown wedge, clear of its Button badge and inside the safe area; so does that slot in the Skill bar view, at its upper right, clear of its tag. The pause menu's Skill bar tile carries the badge with the points left of every slotted Skill together, a Skill in several slots counted once. Settled by the developer on 13 December 2026, from the play-test.
 8. **Taking back removes one point per press.**
 9. **Death and restart keep** Skill levels, Skill Experience and Ranks, as the Build is kept today.
-10. **Points left show where the Skill is picked.** The Character card and the pause menu line lose "points left". A Skill tile whose Skill has points left shows their number in a small badge. Nothing else on that screen changes.
+10. **Points left show where the Skill is picked.** The Character card and the pause menu line lose "points left". A Skill tile whose Skill has points left shows their number in a small badge, the Points badge. Tapping or clicking that badge opens the Skill's page instead of putting the Skill in the slot, through a thumb-sized area around it that leaves the tile its size; the rest of the tile picks as before, and on a controller nothing changes (the page button already opens the focused tile's page). Settled by the developer on 13 December 2026, from the play-test. Nothing else on that screen changes.
 
 Frames for these cases, under the four reference frames on the board:
 
