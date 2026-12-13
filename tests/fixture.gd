@@ -1,5 +1,6 @@
 extends RefCounted
-## What test files set up alike: a player, a zombie, a wall, a Skill raised and its Branch chosen.
+## What test files set up alike: a player, a stand-in Skill, a zombie, a wall, a Socket on a Skill, a
+## Node by its title.
 ## Preload it: `const Fixture := preload("res://tests/fixture.gd")`.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -43,12 +44,28 @@ static func wall_at(test: GutTest, spot: Vector3, size := Vector3.ONE) -> Static
 	return wall
 
 
-## Grants `player` one more point, raises `skill` one Skill level with it (asserted) and chooses
-## Branch `index` of the Skill's first Fork.
-static func choose(test: GutTest, player: Player, skill: Skill, index: int) -> void:
-	player.build.points += 1
-	test.assert_eq(player.build.raise_skill_level(skill).refusal, "")
-	player.build.choose_branch(skill, 0, skill.forks[0].branches[index])
+## A new Socket at the end of `skill`'s tree, connected from the Skill itself, with its point in:
+## a place a test can put a Support on any Skill, whatever its tree. A copy of the tree is grown, so
+## the scene's own stays as it is.
+static func socket(skill: Skill) -> TreeNode:
+	var added := TreeNode.new()
+	added.title = "Test socket"
+	added.is_socket = true
+	added.connections = [Connection.new()]
+	var grown := skill.tree.duplicate()
+	grown.append(added)
+	skill.tree = grown
+	skill.points += 1
+	assert(skill.invest(added))
+	return added
+
+
+## `skill`'s Node titled `title`, the first if several are, or null.
+static func node_titled(skill: Skill, title: String) -> TreeNode:
+	for node in skill.tree:
+		if node.title == title:
+			return node
+	return null
 
 
 ## The one of `player`'s Skills whose title is `title`, or null.
@@ -59,26 +76,13 @@ static func skill_titled(player: Player, title: String) -> Skill:
 	return null
 
 
-## Gives `skill` paths that never meet, in place of its own tree: after each Branch of its first
-## Fork, a Fork of two placeholder Branches at each of the next two Skill levels, with the Branch
-## icons of `player`'s Fireball.
-static func apart(player: Player, skill: Skill) -> void:
-	var icons: Array[Texture2D] = []
-	for fork in (player.get_node("Skills/Fireball") as Skill).forks:
-		for branch in fork.branches:
-			icons.append(branch.icon)
-	var first := skill.forks[0]
-	var forks: Array[Fork] = [first]
-	for level: int in [first.skill_level + 1, first.skill_level + 2]:
-		for after in first.branches:
-			var fork := Fork.new()
-			fork.skill_level = level
-			fork.after = after
-			for index in 2:
-				var branch := Branch.new()
-				branch.title = "%s, Skill level %d, %d" % [after.title, level, index + 1]
-				branch.icon = icons[(forks.size() * 2 + index) % icons.size()]
-				branch.modifier = after.modifier
-				fork.branches.append(branch)
-			forks.append(fork)
-	skill.forks = forks
+## A Skill of nothing but `title`, `tags` and a 1 s Cooldown, given to `player`: one more Skill for a
+## test that needs it, since the player has only the Attack and Fireball.
+static func stand_in(player: Player, title: String, tags: Array[StringName] = []) -> Skill:
+	var skill := Skill.new()
+	skill.title = title
+	skill.tags = tags
+	skill.cooldown = 1.0
+	skill.aim_mode = AimMode.new()
+	player.add_skill(skill)
+	return skill

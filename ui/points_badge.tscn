@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="1_pill"]
+[ext_resource type="Script" path="res://ui/points_badge.gd" id="2_script"]
+
+[node name="PointsBadge" instance=ExtResource("1_pill")]
+script = ExtResource("2_script")
+
+[node name="Sticker" parent="." index="0"]
+face = &"purple"

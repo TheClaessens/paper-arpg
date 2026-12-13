@@ -1,7 +1,7 @@
 extends GutTest
-## Icons: every Support (each Modifier file in skills/modifiers/) and every Branch of every Skill
-## has an icon, no two Supports share one, and no two Branches of one Skill do, so the Skill
-## page's wordless buttons can be told apart.
+## Icons: every Support (each Modifier file in skills/modifiers/) and every Node of every Skill tree
+## but a Socket has an icon, no two Supports share one, and no two such Nodes of one Skill do, so
+## the Skill page's buttons can be told apart. A Socket shows the icon of the Support in it.
 
 const LoadAll := preload("res://tools/load_all.gd")
 
@@ -28,7 +28,7 @@ func test_the_supports_that_drop_are_the_files_in_skills_modifiers() -> void:
 		"Player.PROOF_MODIFIERS entries outside skills/modifiers/")
 
 
-func test_every_branch_has_an_icon_of_its_own_in_its_skill() -> void:
+func test_every_node_but_a_socket_has_an_icon_of_its_own_in_its_skill() -> void:
 	var skills_found := 0
 	for path in LoadAll.find_files("res://skills", ["tscn"]):
 		var skill := (load(path) as PackedScene).instantiate() as Skill
@@ -37,11 +37,11 @@ func test_every_branch_has_an_icon_of_its_own_in_its_skill() -> void:
 		skills_found += 1
 		var titles: Array[String] = []
 		var icons: Array[Texture2D] = []
-		for fork in skill.forks:
-			for branch in fork.branches:
-				titles.append(branch.title)
-				icons.append(branch.icon)
-		assert_eq(_icon_problems(titles, icons, "Branch"), [] as Array[String], path)
+		for node in skill.tree:
+			if not node.is_socket:
+				titles.append(node.title)
+				icons.append(node.icon)
+		assert_eq(_icon_problems(titles, icons, "Node"), [] as Array[String], path)
 		skill.free()
 	assert_gt(skills_found, 0, "found no Skill scene")
 

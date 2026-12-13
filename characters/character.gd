@@ -1,12 +1,12 @@
 class_name Character
 extends CharacterBody3D
-## A Character (see GLOSSARY.md): the player's hero, an Enemy or an Ally. It holds its Faction, its
+## A Character (see GLOSSARY.md): the player's hero or an Enemy. It holds its Faction, its
 ## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, if it
 ## has one, and a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes (if it has
 ## Damage) and squashes its Standee. At 0 Health it dies (see _die()); restored, it stands up
 ## again (see _restore()). A killing Hit fires its kill Triggers where it stood (see Trigger) and
 ## tells its dealer (killed).
-## Wiring and identity only: Player, Enemy and Ally decide where it walks, what it activates and what
+## Wiring and identity only: Player and Enemy decide where it walks, what it activates and what
 ## follows its death, and the script driving the body (the Enemy) slides with the Stagger.
 ## Without a Hurtbox it can't be hit; without a Stagger it is never staggered. It puts its Hurtbox
 ## on its Faction's layer and hands itself to its Skills; its body's collision layers and its Aggro
@@ -37,11 +37,6 @@ var skills: Array[Skill]:
 			if child is Skill:
 				found.append(child as Skill)
 		return found
-
-## The Character's Standee, for a Skill that shows something on it: Teleport's pop-up.
-var standee: Standee:
-	get:
-		return _standee
 
 ## How much more Damage it can take.
 @onready var health: Health = $Health

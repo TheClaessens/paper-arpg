@@ -2,15 +2,14 @@ extends GutTest
 ## A Burst (see GLOSSARY.md): the activation's own Hit landed again, at once, on every hostile
 ## Hurtbox within its Burst radius of a point and in sight of it, pushing each away from the point,
 ## with one impact and a white ring on the ground. Triggers say where a Skill bursts: where its
-## ball ends (END), where its Hit kills (KILL), where Teleport lands (LANDING) or starts
-## (DEPARTURE). A ball's Burst skips what that ball's Hit landed on, and a Burst's kills don't burst.
+## ball ends (END) and where its Hit kills (KILL). A ball's Burst skips what that ball's Hit landed on,
+## and a Burst's kills don't burst.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
 const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
-const Floor := preload("res://tests/floor.gd")
 
 ## Where the Hurtboxes a Hit landed on were pushed, by Hurtbox, read from the zombies.
 var pushes: Dictionary[Hurtbox, Vector3] = {}
@@ -164,7 +163,7 @@ func test_burst_radius_is_a_number_of_every_skill() -> void:
 	change.amount = 1.0
 	wider.number_changes = [change]
 	for skill in player.skills:
-		assert_eq(skill.number(Skill.BURST_RADIUS, []), skill.burst_radius, skill.title) # 2 unless its scene says otherwise, as Nova's does
+		assert_eq(skill.number(Skill.BURST_RADIUS, []), skill.burst_radius, skill.title) # 2 unless its scene says otherwise
 		assert_eq(skill.number(Skill.BURST_RADIUS, [wider]), skill.burst_radius + 1.0, skill.title)
 
 
@@ -310,51 +309,3 @@ func test_a_bursts_kills_dont_burst() -> void:
 	assert_eq(rings.size(), 2)
 	assert_eq(_health(by_next), 40.0)
 
-
-# Where Teleport lands and starts.
-
-## The player at the origin, with open floor around it (a Landing spot is always on floor) and
-## Teleport's Branch `branch` chosen, or none.
-func _teleport_with(branch: int) -> Teleport:
-	var player := Fixture.player(self)
-	var teleport: Teleport = player.get_node("Skills/Teleport")
-	if branch >= 0:
-		teleport.choose(0, teleport.forks[0].branches[branch])
-	return teleport
-
-
-func test_teleport_bursts_where_it_lands() -> void:
-	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)])
-	var teleport := _teleport_with(0) # arrival burst
-	var landing := Vector3(teleport.range, 0.0, 0.0)
-	var near := _zombie_at(landing.x, 1.2)
-	var far := _zombie_at(landing.x, 3.5)
-	var by_start := _zombie_at(0.0, 1.2)
-	await wait_physics_frames(2)
-	teleport.try_activate(Vector3.RIGHT, [])
-	assert_eq(rings.size(), 1)
-	assert_eq([_health(near), _health(far), _health(by_start)], [35.0, 50.0, 50.0])
-	await Floor.remove(self, floor)
-
-
-func test_teleport_without_a_burst_branch_hits_nothing() -> void:
-	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)])
-	var teleport := _teleport_with(-1)
-	var near := _zombie_at(teleport.range, 1.2)
-	await wait_physics_frames(2)
-	teleport.try_activate(Vector3.RIGHT, [])
-	assert_eq(rings.size(), 0)
-	assert_eq(_health(near), 50.0)
-	await Floor.remove(self, floor)
-
-
-func test_teleport_bursts_where_it_starts() -> void:
-	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)])
-	var teleport := _teleport_with(1) # departure burst
-	var by_start := _zombie_at(0.0, 1.2)
-	var by_landing := _zombie_at(teleport.range, 1.2)
-	await wait_physics_frames(2)
-	teleport.try_activate(Vector3.RIGHT, [])
-	assert_eq(rings.size(), 1)
-	assert_eq([_health(by_start), _health(by_landing)], [35.0, 50.0])
-	await Floor.remove(self, floor)

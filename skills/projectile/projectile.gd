@@ -1,6 +1,6 @@
 class_name Projectile
 extends Area3D
-## A ball a Throw Skill throws, such as Fireball's or Spark's: each Skill's ball is a scene with
+## A ball a Throw Skill throws, such as Fireball's: each Skill's ball is a scene with
 ## this script at its root, and only its look differs. Thrown with launch(), it flies straight at
 ## its Hit's Projectile speed and lands its Hit on each hostile Hurtbox it touches, until its front
 ## reaches its Hit's Range from the centre of the Character that threw it, or it touches a wall or a
@@ -60,7 +60,7 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	_hit = ball_hit
 	_direction = direction
 	global_position = centre + direction * LAUNCH_OFFSET + Vector3.UP * FLIGHT_HEIGHT
-	global_basis = Basis.looking_at(direction) # its look points where it flies, as Spark's bolt does
+	global_basis = Basis.looking_at(direction) # its look points where it flies
 	var can_fly := hit.snapshot.number(PROJECTILE_SPEED) > 0.0
 	# Its front is its radius ahead of its centre, and its centre starts LAUNCH_OFFSET out.
 	_flight = hit.snapshot.number(Skill.RANGE) - LAUNCH_OFFSET - _shape.radius if can_fly else 0.0
@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var step := minf(hit.snapshot.number(PROJECTILE_SPEED) * delta, _flight - _flown)
 	var motion := _direction * step
-	var wall_at := _first_touch(motion, LandingSpot.WORLD, false, [])
+	var wall_at := _first_touch(motion, Hurtbox.WORLD, false, [])
 	if wall_at >= 0.0:
 		motion *= wall_at
 	var exclude: Array[RID] = []

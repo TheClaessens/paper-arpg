@@ -32,7 +32,7 @@ func test_every_skill_and_modifier_file_is_well_made() -> void:
 				for problem in _skill_problems(skill, root is Player):
 					var place := "" if skill == root else " › %s" % root.get_path_to(skill)
 					problems.append("%s%s: %s" % [path, place, problem])
-				for modifier in _branch_modifiers(skill): # checked as any Modifier file (rule 14)
+				for modifier in _node_modifiers(skill): # checked as any Modifier file
 					modifiers[modifier.resource_path] = modifier
 			root.free()
 		elif resource is Modifier:
@@ -73,12 +73,6 @@ func test_a_broken_skill_gives_a_problem_for_each_fault() -> void:
 	var ballless: Throw = autofree(Throw.new())
 	ballless.cooldown = 1.0
 	_assert_says(_skill_problems(ballless), "throws a projectile but has no ball scene")
-	var silent: WarCry = autofree(WarCry.new())
-	silent.cooldown = 1.0
-	_assert_says(_skill_problems(silent), "gives no Timed Modifier")
-	silent.gives = Modifier.new()
-	silent.gives.lasts = -1.0
-	_assert_says(_skill_problems(silent), "gives a Timed Modifier that lasts -1.0 s, it needs above 0")
 	var fine := Skill.new()
 	fine.tags = [SkillTag.SPELL]
 	fine.cooldown = 1.0
@@ -140,46 +134,42 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	assert_eq(_modifier_problems(fine, [Skill.COOLDOWN]), [] as Array[String])
 
 
-func test_a_broken_fork_gives_a_problem_for_each_fault() -> void:
-	var neither := Branch.new()
-	var filtered := Branch.new()
-	filtered.modifier = Modifier.new()
-	filtered.modifier.filter = [SkillTag.SPELL]
-	var fork := Fork.new()
-	fork.skill_level = 0
-	fork.branches = [neither, filtered]
-	var lonely := Fork.new()
-	lonely.branches = [_fine_branch()]
-	var problems := _fork_problems(fork, 1)
-	problems.append_array(_fork_problems(lonely, 2))
-	assert_eq(problems.size(), 4, str(problems))
-	_assert_says(problems, "Fork 1 opens at Skill level 0")
-	_assert_says(problems, "Fork 1 › Branch 1 has neither an own Modifier nor a Synergy")
-	_assert_says(problems, "Fork 1 › Branch 2's own Modifier has a filter")
-	_assert_says(problems, "Fork 2 has 1 Branch")
-	var fine := Fork.new()
-	fine.branches = [_fine_branch(), _fine_branch()]
-	assert_eq(_fork_problems(fine, 1), [] as Array[String])
-
-
-func test_broken_paths_give_a_problem_for_each_fault() -> void:
-	var line := _fork(2, null)
-	var follows_first := _fork(3, line.branches[0]) # nothing follows line.branches[1] at 3
-	var also_at_3 := _fork(3, null)
-	also_at_3.branches[1] = line.branches[1] # offered twice; and two Forks at 3 after the first
-	var too_low := _fork(2, follows_first.branches[0])
+func test_a_broken_tree_gives_a_problem_for_each_fault() -> void:
 	var skill: Skill = autofree(Skill.new())
-	skill.forks = [line, follows_first, also_at_3, too_low]
-	var problems := _path_problems(skill)
-	_assert_says(problems, "Fork 4 follows 'a', a Branch of no earlier Fork at a lower Skill level")
-	_assert_says(problems, "Fork 3 offers 'b', which Fork 1 offers too")
-	_assert_says(problems, "Skill level 3 offers 2 Forks after 'a'")
+	var root := _node(null, 1)
+	root.highest_rank = 2 # its second point adds nothing
+	var lonely := _node(null, 1)
+	lonely.connections = []
+	var socket := _node(root, 3) # root never holds 3
+	socket.is_socket = true
+	socket.highest_rank = 2
+	socket.modifiers = [] # a Socket's other fault, an effect, is checked on its own below
+	var stranger := _node(_node(null, 1), 1) # from a Node outside the tree
+	var loop_a := _node(null, 1)
+	var loop_b := _node(loop_a, 1)
+	loop_a.connections[0].from = loop_b # each opens the other, and nothing opens either
+	skill.tree = [root, lonely, socket, stranger, loop_a, loop_b, null]
+	var problems := _tree_problems(skill)
+	assert_eq(problems.size(), 10, str(problems))
+	_assert_says(problems, "Node 1's point 2 adds nothing")
+	_assert_says(problems, "Node 2 has no Connection in")
+	_assert_says(problems, "Node 2 can never be reached from the Skill")
+	_assert_says(problems, "Node 4 can never be reached from the Skill")
+	_assert_says(problems, "Node 3 is a Socket with a highest Rank of 2")
+	_assert_says(problems, "Node 3's Connection needs 3 points in a Node whose highest Rank is 2")
+	_assert_says(problems, "Node 4's Connection comes from a Node outside the tree")
+	_assert_says(problems, "Node 5 can never be reached from the Skill")
+	_assert_says(problems, "Node 6 can never be reached from the Skill")
+	_assert_says(problems, "Node 7 is empty")
 	var fine: Skill = autofree(Skill.new())
-	var first := _fork(2, null)
-	fine.forks = [first, _fork(3, first.branches[0]), _fork(3, first.branches[1]), _fork(4, null)]
-	assert_eq(_path_problems(fine), [] as Array[String])
-	skill.forks = [first, _fork(3, first.branches[0])]
-	_assert_says(_path_problems(skill), "Skill level 3 offers 0 Forks after 'b'")
+	var first := _node(null, 1)
+	var fine_socket := _node(first, 1)
+	fine_socket.is_socket = true
+	fine_socket.modifiers = []
+	fine.tree = [first, fine_socket, _node(fine_socket, 1)]
+	assert_eq(_tree_problems(fine), [] as Array[String])
+	fine_socket.synergies = [Modifier.new()]
+	_assert_says(_tree_problems(fine), "Node 2 is a Socket with an effect of its own")
 
 
 func test_an_implied_tag_that_implies_more_gives_a_problem() -> void:
@@ -204,12 +194,6 @@ func _skill_problems(skill: Skill, of_player := false) -> Array[String]:
 	var problems: Array[String] = []
 	if skill is Throw and (skill as Throw).ball == null:
 		problems.append("throws a projectile but has no ball scene")
-	if skill is WarCry:
-		var gives := (skill as WarCry).gives
-		if gives == null:
-			problems.append("gives no Timed Modifier")
-		elif gives.lasts <= 0.0:
-			problems.append("gives a Timed Modifier that lasts %s s, it needs above 0" % gives.lasts)
 	var named := StringName(skill.scene_file_path.get_file().get_basename()) # as Skill.colour() reads it
 	if of_player and not ThemeDB.get_project_theme().has_color(named, &"SkillColour"):
 		problems.append("has no Skill colour: the Theme's SkillColour has no '%s'" % named)
@@ -219,93 +203,72 @@ func _skill_problems(skill: Skill, of_player := false) -> Array[String]:
 			problems.append("tag '%s' %s" % [tag, tag_problem])
 	if skill.cooldown <= 0.0:
 		problems.append("Cooldown is %s, it needs one above 0" % skill.cooldown)
-	for index in skill.forks.size():
-		problems.append_array(_fork_problems(skill.forks[index], index + 1))
-	if null not in skill.forks: # an empty Fork has its own problem, and no paths to walk
-		problems.append_array(_path_problems(skill))
+	problems.append_array(_tree_problems(skill))
 	return problems
 
 
-## Each problem with the paths through `skill`'s Forks (.scratch/skill-trees/spec.md, rule 4): a Fork
-## follows a Branch of an earlier Fork that opens at a lower Skill level, no Branch is offered
-## twice, and along every path each Skill level from the first Fork's to the highest offers exactly
-## one Fork.
-func _path_problems(skill: Skill) -> Array[String]:
+## Each problem with `skill`'s tree (.scratch/skill-tree-nodes/spec.md, rules 2 to 4 and 7): no Node
+## is empty; each has a Connection in, from the Skill or a Node of the tree, asking no more points
+## than that Node takes, and can be reached from the Skill; a Socket takes one point and adds
+## nothing; any other Node's every point adds a Modifier, a Synergy or both.
+func _tree_problems(skill: Skill) -> Array[String]:
 	var problems: Array[String] = []
-	var offered: Dictionary[Branch, int] = {} # each Branch, by the Fork that offers it first
-	var lowest := skill.highest_skill_level()
-	for index in skill.forks.size():
-		var fork := skill.forks[index]
-		lowest = mini(lowest, fork.skill_level)
-		var after := fork.after
-		if after and (after not in offered or skill.forks[offered[after]].skill_level >= fork.skill_level):
-			problems.append("Fork %d follows '%s', a Branch of no earlier Fork at a lower Skill level" % [index + 1, after.title])
-		for branch in fork.branches:
-			if branch in offered:
-				problems.append("Fork %d offers '%s', which Fork %d offers too" % [index + 1, branch.title, offered[branch] + 1])
-			elif branch:
-				offered[branch] = index
-	if not skill.forks.is_empty():
-		_walk(skill, [], lowest, problems)
-	return problems
-
-
-## Walks every path through `skill`'s Forks from Skill level `level`, having chosen `chosen`: adds to
-## `problems`, once each, every Skill level that offers no Fork or more than one on some path.
-func _walk(skill: Skill, chosen: Array[Branch], level: int, problems: Array[String]) -> void:
-	if level > skill.highest_skill_level():
-		return
-	var at: Array[Fork] = []
-	for fork in skill.forks:
-		if fork.skill_level == level and (fork.after == null or fork.after in chosen):
-			at.append(fork)
-	if at.size() != 1:
-		var path: Array[String] = []
-		for branch in chosen:
-			path.append("'%s'" % branch.title)
-		var said := "Skill level %d offers %d Forks after %s" % [level, at.size(), ", ".join(path) if path else "nothing"]
-		if said not in problems:
-			problems.append(said)
-	if at.is_empty():
-		_walk(skill, chosen, level + 1, problems)
-	for branch in at[0].branches if at else []: # past two Forks, the first one's paths go on
-		var further: Array[Branch] = []
-		further.assign(chosen) # a copy
-		further.append(branch)
-		_walk(skill, further, level + 1, problems)
-
-
-## Each problem with `fork`, the Skill's Fork number `number` (spec rule 14): it opens at a Skill
-## level of 1 or more and has two or more Branches, each made of an own Modifier with no filter, a
-## Synergy, or both.
-func _fork_problems(fork: Fork, number: int) -> Array[String]:
-	if fork == null:
-		return ["Fork %d is empty" % number]
-	var problems: Array[String] = []
-	if fork.skill_level < 1:
-		problems.append("Fork %d opens at Skill level %d, it needs 1 or more" % [number, fork.skill_level])
-	if fork.branches.size() < 2:
-		problems.append("Fork %d has %d Branch, it needs two or more" % [number, fork.branches.size()])
-	for index in fork.branches.size():
-		var branch := fork.branches[index]
-		var place := "Fork %d › Branch %d" % [number, index + 1]
-		if branch == null:
+	for index in skill.tree.size():
+		var node := skill.tree[index]
+		var place := "Node %d" % (index + 1)
+		if node == null:
 			problems.append("%s is empty" % place)
-		elif branch.modifier == null and branch.synergy == null:
-			problems.append("%s has neither an own Modifier nor a Synergy" % place)
-		elif branch.modifier and not branch.modifier.filter.is_empty():
-			problems.append("%s's own Modifier has a filter: it always applies to its Skill" % place)
+			continue
+		if node.connections.is_empty():
+			problems.append("%s has no Connection in" % place)
+		for connection in node.connections:
+			if connection == null:
+				problems.append("%s has an empty Connection" % place)
+			elif connection.from and connection.from not in skill.tree:
+				problems.append("%s's Connection comes from a Node outside the tree" % place)
+			elif connection.from and connection.points > connection.from.highest_rank:
+				problems.append("%s's Connection needs %d points in a Node whose highest Rank is %d" % [place, connection.points, connection.from.highest_rank])
+		if node.is_socket:
+			if node.highest_rank != 1:
+				problems.append("%s is a Socket with a highest Rank of %d, it needs 1" % [place, node.highest_rank])
+			if not (node.modifiers + node.synergies).filter(func(effect: Modifier) -> bool: return effect != null).is_empty():
+				problems.append("%s is a Socket with an effect of its own" % place)
+			continue
+		for point in node.highest_rank:
+			var own := node.modifiers[point] if point < node.modifiers.size() else null
+			var synergy := node.synergies[point] if point < node.synergies.size() else null
+			if own == null and synergy == null:
+				problems.append("%s's point %d adds nothing" % [place, point + 1])
+	for index in skill.tree.size():
+		if skill.tree[index] and skill.tree[index] not in _reachable(skill):
+			problems.append("Node %d can never be reached from the Skill" % (index + 1))
 	return problems
 
 
-## Every own Modifier and Synergy of `skill`'s Branches.
-func _branch_modifiers(skill: Skill) -> Array[Modifier]:
+## The Nodes of `skill`'s tree that a path of Connections reaches from the Skill itself.
+func _reachable(skill: Skill) -> Array[TreeNode]:
+	var reached: Array[TreeNode] = []
+	var growing := true
+	while growing:
+		growing = false
+		for node in skill.tree:
+			if node == null or node in reached:
+				continue
+			for connection in node.connections:
+				if connection and (connection.from == null or connection.from in reached):
+					reached.append(node)
+					growing = true
+					break
+	return reached
+
+
+## Every Modifier and Synergy the points of `skill`'s Nodes add.
+func _node_modifiers(skill: Skill) -> Array[Modifier]:
 	var found: Array[Modifier] = []
-	for fork in skill.forks:
-		for branch in fork.branches if fork else []:
-			for modifier: Modifier in [branch.modifier, branch.synergy] if branch else []:
-				if modifier:
-					found.append(modifier)
+	for node in skill.tree:
+		for modifier in node.modifiers + node.synergies if node else []:
+			if modifier:
+				found.append(modifier)
 	return found
 
 
@@ -387,24 +350,16 @@ func _tag_problem(tag: StringName) -> String:
 	return ""
 
 
-## A Fork for a paths test, opening at `skill_level` and following `after` (null: on the line), with
-## two new Branches titled "a" and "b".
-func _fork(skill_level: int, after: Branch) -> Fork:
-	var fork := Fork.new()
-	fork.skill_level = skill_level
-	fork.after = after
-	for title: String in ["a", "b"]:
-		var branch := _fine_branch()
-		branch.title = title
-		fork.branches.append(branch)
-	return fork
-
-
-## A Branch made of a Synergy alone, which is well made.
-func _fine_branch() -> Branch:
-	var branch := Branch.new()
-	branch.synergy = Modifier.new()
-	return branch
+## A Node with one Connection in, from `from` (null: the Skill) needing `points`, and one point
+## whose Modifier has no filter: well made.
+func _node(from: TreeNode, points: int) -> TreeNode:
+	var node := TreeNode.new()
+	var connection := Connection.new()
+	connection.from = from
+	connection.points = points
+	node.connections = [connection]
+	node.modifiers = [Modifier.new()]
+	return node
 
 
 func _trigger(when: Trigger.When, burst: bool, give: Modifier) -> Trigger:

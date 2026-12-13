@@ -10,6 +10,9 @@ extends Area3D
 ## reads what the Hit does to it from `hit`.
 signal hit_taken(hit: Hit, direction: Vector3)
 
+## The `world` physics layer: walls and props, what blocks walking and sight.
+const WORLD := 1 << 0
+
 # ponytail: one physics query, capped at MOST_FOUND and in no order. Past that a Skill misses the
 # rest and Auto-aim's nearest is the nearest of those found; around() warns. Ask in rings around
 # the centre, or keep a list of Hurtboxes, if a pack ever gets that big.
@@ -62,14 +65,14 @@ static func nearest_to(spot: Vector3, positions: Array[Vector3], reach: float) -
 
 ## Every Hurtbox around() finds within `reach` of `point` on the ground that is in sight of it
 ## (see GLOSSARY.md): one level ray each at BODY_HEIGHT, from `point` to the Hurtbox, and any wall or
-## prop on LandingSpot.WORLD it touches blocks. In no particular order, as around().
+## prop on WORLD it touches blocks. In no particular order, as around().
 static func in_sight(world: World3D, point: Vector3, reach: float, mask: int) -> Array[Hurtbox]:
 	var space := world.direct_space_state
 	var eye := point + Vector3.UP * BODY_HEIGHT
 	var seen: Array[Hurtbox] = []
 	for hurtbox in around(world, point, reach, mask):
 		var at := Vector3(hurtbox.global_position.x, eye.y, hurtbox.global_position.z)
-		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, LandingSpot.WORLD)):
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, WORLD)):
 			seen.append(hurtbox)
 	return seen
 

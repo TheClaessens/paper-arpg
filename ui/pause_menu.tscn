@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://cpsltm7asmcsw" path="res://ui/icon_map.svg" id="12_map"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="13_hints"]
 [ext_resource type="PackedScene" path="res://ui/skill_bar_view.tscn" id="14_view"]
+[ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="20_points"]
 
 [node name="PauseMenu" type="Control" unique_id=1454124470]
 process_mode = 3
@@ -329,42 +330,6 @@ theme_type_variation = &"StatNumber"
 text = "0 / 5"
 vertical_alignment = 1
 
-[node name="Points" type="PanelContainer" parent="Menu/Content/Card/Margin/Rows"]
-size_flags_vertical = 3
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"Plate"
-
-[node name="Plate" parent="Menu/Content/Card/Margin/Rows/Points" instance=ExtResource("6_sticker")]
-layout_mode = 2
-face = &"ground"
-corner_radius = 12
-edged = false
-tilt = -0.9
-
-[node name="Margin" type="MarginContainer" parent="Menu/Content/Card/Margin/Rows/Points"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PlateMargin"
-
-[node name="Row" type="HBoxContainer" parent="Menu/Content/Card/Margin/Rows/Points/Margin"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Word" type="Label" parent="Menu/Content/Card/Margin/Rows/Points/Margin/Row"]
-size_flags_horizontal = 3
-layout_mode = 2
-theme_type_variation = &"StatLabel"
-text = "Points"
-vertical_alignment = 1
-
-[node name="Points" type="Label" parent="Menu/Content/Card/Margin/Rows/Points/Margin/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"StatNumber"
-text = "0"
-vertical_alignment = 1
-
 [node name="Tiles" type="Control" parent="Menu/Content"]
 layout_mode = 1
 anchors_preset = 1
@@ -493,6 +458,17 @@ grow_vertical = 0
 horizontal_alignment = 1
 theme_type_variation = &"MenuTileLabel"
 text = "Skill bar"
+
+[node name="SkillBarPoints" parent="Menu/Content/Tiles/SkillBarTile" instance=ExtResource("20_points")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = -8.0
+offset_right = 10.0
+grow_horizontal = 0
 
 [node name="MapTile" type="Button" parent="Menu/Content/Tiles"]
 unique_name_in_owner = true

@@ -6,7 +6,6 @@ extends GutTest
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
-const Floor := preload("res://tests/floor.gd")
 const AFTER_KILL := preload("res://skills/modifiers/placeholder_after_kill.tres")
 
 
@@ -18,12 +17,9 @@ class RecordingSkill extends Skill:
 		snapshots.append(snapshot)
 
 
-## Teleport's animation lives beside the player, not under it: free it, or it goes on into the next test.
 func after_each() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0 # in case a test failed while frozen
-	for animation in find_children("*", "TeleportAnimation", false, false):
-		animation.free()
 
 
 ## A Modifier with no filter, Range +1, that lasts `seconds` when given.
@@ -202,25 +198,12 @@ func test_a_kill_whose_dealer_was_freed_still_kills() -> void:
 
 # The placeholders.
 
-func test_after_teleport_the_attack_swings_all_round() -> void:
-	await Floor.add(self, [Rect2(-20, -20, 40, 40)]) # a Landing spot is always on floor
-	var player := Fixture.player(self)
-	var teleport: Teleport = player.get_node("Skills/Teleport")
-	var attack: Attack = player.get_node("Skills/Attack")
-	teleport.choose(0, teleport.forks[0].branches[2])
-	assert_eq(attack.number(Attack.SWEEP, player.activation_modifiers()), 120.0)
-	assert_true(teleport.try_activate(Vector3.RIGHT, player.activation_modifiers()))
-	assert_eq(attack.number(Attack.SWEEP, player.activation_modifiers()), 360.0)
-	player.wear_off(3.0)
-	assert_eq(attack.number(Attack.SWEEP, player.activation_modifiers()), 120.0, "gone after 3 s")
-
-
 func test_after_a_kill_the_fireball_fans_out() -> void:
 	var player := Fixture.player(self)
 	var attack: Attack = player.get_node("Skills/Attack")
 	var fireball: Throw = player.get_node("Skills/Fireball")
 	player.build.collection.append(AFTER_KILL)
-	assert_eq(player.build.socket_support(attack, 0, AFTER_KILL).refusal, "")
+	assert_eq(player.build.socket_support(attack, Fixture.socket(attack), AFTER_KILL).refusal, "")
 	var zombie := _zombie_at(0.8, 1.0)
 	await wait_physics_frames(2) # the zombie's Hurtbox takes its place
 	assert_true(attack.try_activate(Vector3.RIGHT, player.activation_modifiers()))

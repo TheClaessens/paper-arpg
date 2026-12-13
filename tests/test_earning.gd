@@ -1,7 +1,8 @@
 extends GutTest
-## Earning points and Supports (.scratch/skill-earning/spec.md): a kill by the player earns
-## Experience, which raises the Character level and gives a point per Character level, and rolls
-## for a Drop, which the player's Character picks up by walking over it.
+## Earning Experience and Supports (.scratch/skill-earning/spec.md): a kill by the player earns
+## Experience, which raises the Character level and gives no point (Skill Experience does, see
+## test_skill_experience.gd), and rolls for a Drop, which the player's Character picks up by walking
+## over it.
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -54,11 +55,12 @@ func test_experience_past_the_need_counts_toward_the_next_character_level() -> v
 	level.free()
 
 
-func test_a_kill_by_the_players_hit_earns_experience_and_a_point_per_character_level() -> void:
+func test_a_kill_by_the_players_hit_earns_experience_and_a_character_level_gives_no_point() -> void:
 	for kill in 5:
 		_kill(Fixture.zombie_at(self, Vector3(2.0 + kill, 0.0, 0.0), true), player)
 	assert_eq(player.character_level.current, 2)
-	assert_eq(player.build.points, 1, "one point for the Character level gained")
+	for skill in player.skills:
+		assert_eq(skill.points, 1 if skill in player.slotted_skills() else 0, "%s: only Skill levels give points" % skill.title)
 
 
 func test_a_kill_by_the_attack_counts() -> void:

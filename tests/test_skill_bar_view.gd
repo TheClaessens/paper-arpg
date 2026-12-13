@@ -28,6 +28,10 @@ func before_each() -> void:
 	layer.add_child(menu)
 	layer.add_child(hud)
 	view = menu.get_node("%SkillBarView")
+	# Stand-ins fill the drawer to ten tiles, two full rows, with Skill 3 in Slot 2.
+	for n in range(3, 10):
+		Fixture.stand_in(player, "Skill %d" % n)
+	player.skill_bar.set_skill(1, _skill("Skill 3"))
 
 
 func after_each() -> void:
@@ -67,7 +71,7 @@ func _page() -> Button:
 
 
 func _skill(title: String) -> Skill:
-	return player.get_node("Skills/" + title) as Skill
+	return Fixture.skill_titled(player, title)
 
 
 # Q31: always open for one slot; opens on the main slot; picking keeps it open; Back in one step.
@@ -86,7 +90,7 @@ func test_choosing_a_slot_moves_the_drawer_to_it() -> void:
 	_open()
 	_cell(1).pressed.emit()
 	assert_eq(_text("DrawerTitle"), "Slot 2", "the lowest small slot")
-	assert_eq(_focused(), _tile("Teleport"), "the tile of what is in it")
+	assert_eq(_focused(), _tile("Skill 3"), "the tile of what is in it")
 	assert_true((_cell(1).get_node("Well") as Control).visible)
 	assert_false((_cell(0).get_node("Well") as Control).visible, "one chosen slot")
 	_cell(4).pressed.emit()
@@ -154,7 +158,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Teleport/Skill level 1", "Spark/Skill level 1", "Shards/Skill level 1", "War cry/Skill level 1", "Nova/Skill level 1", "Leap/Skill level 1", "Raise/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Skill 3/Skill level 1", "Skill 4/Skill level 1", "Skill 5/Skill level 1", "Skill 6/Skill level 1", "Skill 7/Skill level 1", "Skill 8/Skill level 1", "Skill 9/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
@@ -193,15 +197,15 @@ func test_the_page_button_follows_the_focused_tile_and_hides_on_the_empty_tile()
 func test_the_page_button_opens_its_skills_page_and_back_returns_to_the_view() -> void:
 	_open()
 	_cell(2).pressed.emit() # empty
-	_tile("Teleport").grab_focus()
+	_tile("Skill 3").grab_focus()
 	_page().pressed.emit()
 	var page := menu.get_node("%SkillPage") as SkillPage
 	assert_true(page.is_visible_in_tree())
-	assert_eq((page.get_node("%SkillName") as Label).text, "Teleport", "the focused tile's Skill")
+	assert_eq((page.get_node("%SkillName") as Label).text, "Skill 3", "the focused tile's Skill")
 	menu.back()
 	assert_true(view.is_visible_in_tree(), "back in the view")
 	assert_eq(view.chosen_slot, 2, "on the same slot")
-	assert_eq(_focused(), _tile("Teleport"), "on the tile whose page was open")
+	assert_eq(_focused(), _tile("Skill 3"), "on the tile whose page was open")
 
 
 func _press_y() -> void:
@@ -274,18 +278,18 @@ func test_a_tap_on_a_slot_moves_the_drawer_with_its_focus_hidden() -> void:
 	_open()
 	_click(_cell(1))
 	assert_eq(view.chosen_slot, 1)
-	assert_true(_tile("Teleport").has_focus(), "the slot's tile has focus")
-	assert_false(_tile("Teleport").has_focus(true), "but doesn't show it")
+	assert_true(_tile("Skill 3").has_focus(), "the slot's tile has focus")
+	assert_false(_tile("Skill 3").has_focus(true), "but doesn't show it")
 
 
 func test_a_tap_on_a_tile_picks_it_and_takes_focus_hidden() -> void:
 	_open()
 	await wait_process_frames(1) # the grid lays its tiles out: until then they overlap, and the last one takes the tap
-	_click(_tile("Teleport"))
-	assert_eq(player.skill_bar.skill_in(0), _skill("Teleport"))
-	assert_true(_tile("Teleport").has_focus())
-	assert_false(_tile("Teleport").has_focus(true))
-	assert_eq(_text("PageTitle"), "Teleport page", "the page button follows the tile just tapped (Q35)")
+	_click(_tile("Skill 3"))
+	assert_eq(player.skill_bar.skill_in(0), _skill("Skill 3"))
+	assert_true(_tile("Skill 3").has_focus())
+	assert_false(_tile("Skill 3").has_focus(true))
+	assert_eq(_text("PageTitle"), "Skill 3 page", "the page button follows the tile just tapped (Q35)")
 
 
 # Its place: a Menu screen over the HUD, Back in the safe-area margin's corner.
@@ -354,9 +358,9 @@ func test_the_d_pad_moves_down_and_up_between_the_rows() -> void:
 	await wait_process_frames(1) # the grid lays its tiles out
 	_pad(&"ui_right") # Attack to Fireball
 	_pad(&"ui_down")
-	assert_eq(_focused(), _tile("Nova"), "down to the tile under it")
+	assert_eq(_focused(), _tile("Skill 7"), "down to the tile under it")
 	_pad(&"ui_left")
-	assert_eq(_focused(), _tile("War cry"), "left along the second row")
+	assert_eq(_focused(), _tile("Skill 6"), "left along the second row")
 	_pad(&"ui_up")
 	assert_eq(_focused(), _tile("Attack"), "up to the tile over it")
 	_pad(&"ui_up")
@@ -421,13 +425,13 @@ func test_a_drag_starts_after_the_finger_moves_8_units() -> void:
 
 func test_focus_is_followed_a_whole_row_at_a_time() -> void:
 	await _open_with_sixteen_skills()
-	_pad(&"ui_down") # Attack to War cry, row 1: in view
+	_pad(&"ui_down") # Attack to Skill 6, row 1: in view
 	assert_eq(_in_view(), _rows_in_view(0))
 	_pad(&"ui_down") # to Skill 11, row 2: the drawer scrolls one row
 	assert_eq(_focused(), _tile("Skill 11"))
 	await wait_process_frames(1)
 	assert_eq(_in_view(), _rows_in_view(1), "down: its row becomes the lower row")
-	_pad(&"ui_up") # War cry, row 1: in view, no scroll
+	_pad(&"ui_up") # Skill 6, row 1: in view, no scroll
 	await wait_process_frames(1)
 	assert_eq(_in_view(), _rows_in_view(1))
 	_pad(&"ui_up") # Attack, row 0
@@ -446,7 +450,7 @@ func test_up_on_the_top_row_in_view_moves_to_the_row_above() -> void:
 	_pad(&"ui_up") # Skill 10, row 2: the top row in view
 	assert_eq(_focused(), _tile("Skill 10"))
 	_pad(&"ui_up")
-	assert_eq(_focused(), _tile("Shards"), "the row above, not the slots")
+	assert_eq(_focused(), _tile("Skill 5"), "the row above, not the slots")
 	await wait_process_frames(1)
 	assert_eq(_in_view(), _rows_in_view(1))
 
@@ -503,8 +507,8 @@ func test_a_drag_that_starts_on_a_tile_leaves_focus_where_it_was() -> void:
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
-	press.position = _tile("Nova").get_global_rect().get_center()
-	get_viewport().push_input(press, true) # the finger lands on Nova, which Godot focuses
+	press.position = _tile("Skill 7").get_global_rect().get_center()
+	get_viewport().push_input(press, true) # the finger lands on Skill 7, which Godot focuses
 	(view.get_node("%Scroll") as ScrollContainer).scroll_started.emit() # and moves past the dead zone
 	assert_eq(_focused(), _tile("Attack"))
 	assert_eq(_text("PageTitle"), "Attack page")
@@ -557,7 +561,7 @@ func test_the_mouse_wheel_scrolls_one_row_per_notch() -> void:
 		var wheel := InputEventMouseButton.new()
 		wheel.button_index = button
 		wheel.pressed = true
-		wheel.position = _tile("Nova").get_global_rect().get_center()
+		wheel.position = _tile("Skill 7").get_global_rect().get_center()
 		get_viewport().push_input(wheel, true)
 		await wait_process_frames(1)
 	assert_eq(_in_view(), _rows_in_view(1), "down two rows, up one")
@@ -572,3 +576,67 @@ func test_coming_back_from_the_skill_page_scrolls_to_its_skill() -> void:
 	await wait_process_frames(2)
 	assert_eq(_focused(), _tile("Skill 16"))
 	assert_eq(_in_view(), _rows_in_view(2))
+
+
+# Points badges (edge cases 7 and 10 of .scratch/skill-tree-nodes/spec.md).
+
+func test_a_slot_and_a_tile_whose_skill_has_points_left_show_them() -> void:
+	_skill("Fireball").points = 2
+	player.skill_bar.set_skill(1, _skill("Fireball"))
+	_open()
+	var badge := _cell(1).get_node("Points") as Control
+	assert_true(badge.visible)
+	assert_eq((badge.get_node("Margin/Text") as Label).text, "2")
+	assert_true(_cell(1).get_global_rect().encloses(badge.get_global_rect()), "inside its cell")
+	assert_false(badge.get_global_rect().intersects((_cell(1).get_node("Tag") as Control).get_global_rect()), "clear of its tag")
+	assert_false((_cell(0).get_node("Points") as Control).visible, "the Attack has none")
+	assert_eq((_tile("Fireball").get_node("Points/Margin/Text") as Label).text, "2 POINTS")
+
+
+func test_a_tap_on_a_tiles_points_badge_opens_its_page_and_leaves_the_slot_as_it_was() -> void:
+	_skill("Fireball").points = 2
+	_open()
+	await wait_process_frames(1) # the grid lays its tiles out
+	_click(_tile("Fireball").get_node("Points") as Control)
+	var page := menu.get_node("%SkillPage") as SkillPage
+	assert_true(page.is_visible_in_tree())
+	assert_eq((page.get_node("%SkillName") as Label).text, "Fireball")
+	assert_eq(player.skill_bar.skill_in(0), _skill("Attack"), "nothing put in the slot")
+	menu.back()
+	assert_eq(_focused(), _tile("Fireball"), "back on the tile whose badge was tapped")
+
+
+func test_the_badge_takes_a_thumb_sized_tap_and_the_rest_of_the_tile_still_picks() -> void:
+	_skill("Fireball").points = 1
+	_open()
+	await wait_process_frames(1)
+	var tile := _tile("Fireball")
+	assert_eq(tile.size, _tile("Attack").size, "the tile keeps its size")
+	var target := tile._points_target()
+	assert_true(target.size.x >= 64.0 and target.size.y >= 64.0, "a thumb's area")
+	_click(tile) # its middle
+	assert_eq(player.skill_bar.skill_in(0), _skill("Fireball"))
+	assert_false((menu.get_node("%SkillPage") as Control).is_visible_in_tree())
+
+
+func test_a_press_on_a_tiles_points_badge_still_reaches_the_drawer_so_a_drag_can_scroll_it() -> void:
+	_skill("Fireball").points = 1
+	await _open_with_sixteen_skills()
+	var presses: Array[InputEvent] = []
+	# The drawer drags only on a touchscreen, which a headless run lacks: the press reaching it is
+	# what lets a drag start.
+	(view.get_node("%Scroll") as ScrollContainer).gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.is_pressed():
+			presses.append(event))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = (_tile("Fireball").get_node("Points") as Control).get_global_rect().get_center()
+	get_viewport().push_input(press, true)
+	assert_eq(presses.size(), 1, "the drawer heard it")
+	(view.get_node("%Scroll") as ScrollContainer).scroll_started.emit() # the finger moves on
+	press.pressed = false
+	get_viewport().push_input(press, true)
+	(view.get_node("%Scroll") as ScrollContainer).scroll_ended.emit()
+	assert_false((menu.get_node("%SkillPage") as Control).is_visible_in_tree(), "a drag opens no page")
+	assert_eq(player.skill_bar.skill_in(0), _skill("Attack"), "and picks nothing")

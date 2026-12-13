@@ -135,6 +135,20 @@ func paint_skill(skill: Skill, tone := "") -> void:
 	face = StringName((colour if face_type == &"SkillColour" else &"indigo") + tone)
 
 
+## Paints it as the place of `held`, a Support, on a dark ground: `skill`'s Skill colour in its
+## `tone`, inked and hatched, or for null an empty place, a faint face and line, unhatched.
+func paint_support_place(skill: Skill, held: Modifier, tone := "") -> void:
+	if held:
+		paint_skill(skill, tone)
+		line = &"ink"
+		hatched = true
+		return
+	face_type = &"Sticker"
+	face = &"empty_on_dark"
+	line = &"empty_on_dark_line"
+	hatched = false
+
+
 ## Where the Sticker is drawn in its own rect: tilted and slanted about its centre. A piece drawn
 ## on it from elsewhere (the HUD's Health fill) uses the same.
 func drawn_at() -> Transform2D:

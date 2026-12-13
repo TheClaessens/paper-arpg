@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bh776e40v48hy" path="res://ui/skill_tile.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="3_slot"]
+[ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="4_points"]
 
 [node name="SkillTile" type="Button"]
 custom_minimum_size = Vector2(196, 110)
@@ -76,3 +77,13 @@ theme_type_variation = &"PillMargin"
 layout_mode = 2
 theme_type_variation = &"PillTagInk"
 text = "IN SLOT"
+
+[node name="Points" parent="." instance=ExtResource("4_points")]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = -14.0
+offset_right = 10.0
+grow_horizontal = 0
