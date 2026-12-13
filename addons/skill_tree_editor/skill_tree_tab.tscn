@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/skill_tree_editor/skill_tree_tab.gd" id="1_tab"]
+
+[node name="SkillTreeTab" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+script = ExtResource("1_tab")
+
+[node name="Bar" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Picker" type="MenuButton" parent="Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pick a Skill tree ▾"
+flat = false
+
+[node name="UsedBy" type="Label" parent="Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Gap" type="VSeparator" parent="Bar"]
+layout_mode = 2
+
+[node name="AddNode" type="Button" parent="Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+ Node"
+
+[node name="AddSocket" type="Button" parent="Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+ Socket"
+
+[node name="Graph" type="GraphEdit" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+right_disconnects = true
+show_arrange_button = false
+
+[node name="Hints" type="Label" parent="."]
+layout_mode = 2
+text = "Drag a Node to place it   ·   Drag from a right edge to a left edge to connect   ·   Drag a line's end away to remove it   ·   Delete removes the selected Nodes"
+
+[node name="NewDialog" type="EditorFileDialog" parent="."]
+unique_name_in_owner = true
+title = "New Skill tree"
+file_mode = 4
+filters = PackedStringArray("*.tres")

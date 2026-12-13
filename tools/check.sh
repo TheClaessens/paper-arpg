@@ -58,6 +58,15 @@ fi
 step "import" "SCRIPT ERROR" "$GODOT" --headless --path . --import
 step "load every script, scene and resource" "Parse Error|GDScript::reload|FAILED|load_all:" \
 	"$GODOT" --headless --path . --script res://tools/load_all.gd
+# load_all leaves addons/ out, and the Skill tree tab's scripts only run in the editor. Godot exits
+# 0 on a parse error here, so the check reads its output.
+echo "== the Skill tree tab's scripts"
+for script in addons/skill_tree_editor/*.gd; do
+	if "$GODOT" --headless --path . --check-only --script "res://$script" 2>&1 | grep -E "SCRIPT ERROR|Parse Error"; then
+		echo "!! $script doesn't compile"
+		exit 1
+	fi
+done
 step "tests" "\[Failed\]|Passing Tests|Failing Tests|All tests passed" \
 	"$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd
 echo "== check passed"
