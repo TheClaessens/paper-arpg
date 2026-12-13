@@ -6,7 +6,7 @@
 [ext_resource type="LabelSettings" path="res://ui/theme/screen_title.tres" id="4_title"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="5_sticker"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="6_hints"]
-[ext_resource type="PackedScene" path="res://ui/pill.tscn" id="7_pill"]
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="7_pill"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png" id="8_lock"]
 
 [node name="SkillPage" type="Control"]
@@ -114,6 +114,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 corner_radius = 10
+hatched = true
 edged = false
 
 [node name="Fill" parent="Content/Header/Level/Row/Bar" instance=ExtResource("5_sticker")]
@@ -126,6 +127,7 @@ offset_bottom = 0.0
 grow_vertical = 2
 face = &"yellow"
 corner_radius = 10
+hatched = true
 edged = false
 
 [node name="Experience" type="Label" parent="Content/Header/Level/Row"]
@@ -200,6 +202,7 @@ grow_horizontal = 2
 grow_vertical = 2
 face = &"well"
 corner_radius = 20
+hatched = true
 tilt = -1.0
 
 [node name="Body" type="VBoxContainer" parent="Content/Panel"]

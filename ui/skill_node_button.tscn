@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b0cscjte7pxdt"]
 
 [ext_resource type="Script" path="res://ui/skill_node_button.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
-[ext_resource type="PackedScene" path="res://ui/pill.tscn" id="3_pill"]
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
 
 [node name="SkillNodeButton" type="Button"]
 custom_minimum_size = Vector2(88, 88)
@@ -21,6 +21,7 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
+hatched = true
 wobble = 4.0
 
 [node name="Icon" type="TextureRect" parent="."]

@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dahpefje25vap"]
 
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="1_sticker"]
 
@@ -10,6 +10,7 @@ theme_type_variation = &"Plate"
 layout_mode = 2
 face = &"cut_edge"
 corner_radius = 8
+hatched = true
 edged = false
 tilt = -2.0
 

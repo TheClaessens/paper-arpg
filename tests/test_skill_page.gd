@@ -370,3 +370,20 @@ func test_a_skill_tile_shows_its_points_left() -> void:
 		elif tile.skill:
 			assert_false((tile.get_node("Points") as Control).visible, tile.skill.title)
 	assert_eq(badges, ["2 POINTS"] as Array[String])
+
+
+func test_a_drag_that_starts_on_a_node_moves_the_tree_and_presses_nothing() -> void:
+	_open_fireball()
+	var tree := page.get_node("%Tree") as Control
+	var before := tree.position
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	get_viewport().push_input(down, true) # the finger lands, at the corner, on nothing
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.relative = Vector2(-60.0, 0.0)
+	_button("Searing line").gui_input.emit(drag)
+	_button("Searing line").pressed.emit() # the lift
+	assert_eq(tree.position, before + drag.relative)
+	assert_false(_panel_open(), "the lift ends the drag, not a press")

@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cwqg2tcnh43bv"]
 
 [ext_resource type="Script" path="res://ui/support_row.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
-[ext_resource type="PackedScene" path="res://ui/pill.tscn" id="3_pill"]
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
 
 [node name="SupportRow" type="Button"]
 custom_minimum_size = Vector2(0, 64)

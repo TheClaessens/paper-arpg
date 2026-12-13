@@ -19,8 +19,8 @@ signal back_pressed
 const NodeScene := preload("res://ui/skill_node_button.tscn")
 const PillScene := preload("res://ui/pill.tscn")
 const RowScene := preload("res://ui/support_row.tscn")
-## How a button that refuses is faded: a tint, not a colour.
-const DIM := Color(1.0, 1.0, 1.0, 0.4)
+## How a button that refuses is faded, as a Socket picker row is.
+const DIM := SupportRow.DIM
 ## Where a pressed Node's centre glides to: this far from the map's left edge, at its mid-height.
 const PRESSED_LEFT := 150.0
 ## How long the glide takes, in seconds.
@@ -29,6 +29,8 @@ const GLIDE := 0.25
 const IN_VIEW := 96.0
 ## A Connection's coloured middle, inside its Ink line and Cut edge.
 const LINE := 8.0
+## How far a finger or the mouse moves before it drags the tree rather than pressing a Node.
+const DRAG_SLOP := 12.0
 
 ## Whose Skills it shows. The pause menu hands it its own.
 var player: Player
@@ -41,6 +43,7 @@ var _said := "" # what the Read-out line says of the last change
 var _last: Dictionary[Skill, TreeNode] = {} # the Node last inspected on each Skill's page; null for the Skill
 var _by_pointer := false # the last press was a tap or a click, as the pause menu tracks it
 var _glide: Tween # the tree gliding a pressed Node to the left
+var _moved := 0.0 # how far the pointer has moved since it went down
 
 @onready var _content: Control = %Content
 @onready var _map: Control = %Map
@@ -81,8 +84,11 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton or event is InputEventScreenTouch:
 		_by_pointer = true
+		if event.is_pressed():
+			_moved = 0.0
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		_by_pointer = false
+		_moved = 0.0
 
 
 ## Shows `skill` with its panel closed, its tree placed so the Skill, or the Node last inspected on
@@ -150,6 +156,7 @@ func _add_button() -> SkillNodeButton:
 	_tree.add_child(button)
 	button.pressed.connect(_press.bind(button))
 	button.focus_entered.connect(_keep_in_view.bind(button))
+	button.gui_input.connect(_drag) # a drag can start on a Node
 	return button
 
 
@@ -178,6 +185,8 @@ func _refresh() -> void:
 
 ## Opens the panel of `button`'s Node, gliding it to the left; focus goes to the panel's button.
 func _press(button: SkillNodeButton) -> void:
+	if _moved > DRAG_SLOP: # the press ended a drag that started on it
+		return
 	_shown = button
 	_last[_skill] = button.node
 	_said = ""
@@ -336,13 +345,17 @@ func _close_panel() -> void:
 	_panel.visible = false
 
 
-## Drags the tree, closing the panel (rule 24), as far as keeps the map's middle on the tree.
+## Drags the tree once the pointer has moved past DRAG_SLOP, closing the panel (rule 24) with focus
+## back on its Node, as far as keeps the map's middle on the tree. A touch drags as the mouse does.
 func _drag(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if not motion or not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		return
+	_moved += motion.relative.length()
+	if _moved <= DRAG_SLOP:
+		return
 	if _shown:
-		_close_panel()
+		back()
 	if _glide:
 		_glide.kill()
 	var area := _area()
@@ -352,6 +365,8 @@ func _drag(event: InputEvent) -> void:
 
 ## Scrolls the tree just enough to keep `button` in view, clear of the panel while it is open.
 func _keep_in_view(button: SkillNodeButton) -> void:
+	if _glide:
+		_glide.kill()
 	var view := Rect2(Vector2.ZERO, _map.size).grow(-IN_VIEW)
 	if _panel.visible:
 		view.end.x -= _panel.size.x

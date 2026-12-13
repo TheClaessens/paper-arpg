@@ -1,10 +1,11 @@
 class_name SkillNodeButton
 extends Button
 ## One piece of the Skill page's tree that the player presses (see SkillPage): a Node, or the Skill
-## itself at the root. A disc, or a square for a Socket (rule 19), with its icon, its Rank pill under
-## it and its title under that. A Node that holds points is in the Skill's colour with the tick
-## badge; an open one that holds none is a Tile; one that is not open is a Well with the lock badge.
-## A Socket with a Support shows the Support's icon. Focus is the yellow outline of its Theme type.
+## itself at the root. A disc, or a square for a Socket (rule 19), with its icon, a pill under it
+## with its Rank, and its title under that. A Node that holds points is in the Skill's colour with
+## a tick; an open one that holds none is in the Sticker colour `tile`; one that is not open is in
+## the darker `well`, with a lock. A Socket with a Support shows the Support's icon. Focus is the
+## yellow outline of its Theme type.
 
 const TICK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png")
 const LOCK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png")
@@ -56,7 +57,6 @@ func _look(skill: Skill, across: float, square: bool, icon: Texture2D, held: boo
 	size = custom_minimum_size
 	theme_type_variation = &"PageButton" if square else &"PageButtonRound"
 	_sticker.corner_radius = SOCKET_CORNER if square else roundi(across / 2.0)
-	_sticker.hatched = open
 	if held:
 		_sticker.paint_skill(skill)
 	else:

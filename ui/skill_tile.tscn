@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bh776e40v48hy" path="res://ui/skill_tile.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="3_slot"]
-[ext_resource type="PackedScene" path="res://ui/pill.tscn" id="4_pill"]
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="4_pill"]
 
 [node name="SkillTile" type="Button"]
 custom_minimum_size = Vector2(196, 110)

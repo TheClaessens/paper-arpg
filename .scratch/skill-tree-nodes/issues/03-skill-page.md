@@ -1,6 +1,6 @@
 # The Skill page draws the Skill tree
 
-Status: ready-for-agent
+Status: done
 
 Blocked by: 01, 02
 
