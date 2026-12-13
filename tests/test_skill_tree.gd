@@ -96,6 +96,7 @@ func test_the_points_held_add_their_modifiers_and_synergies() -> void:
 	assert_eq(fireball.synergies(), [] as Array[Modifier])
 	fireball.ranks[_node("Fire nova")] = 1 # set straight: the Nodes before it don't matter here
 	assert_eq(fireball.synergies(), [SPELL_COOLDOWN] as Array[Modifier])
+	player.skill_bar.set_skill(1, null) # it starts in Slot 2
 	assert_does_not_have(player.activation_modifiers(), SPELL_COOLDOWN, "not while it sits in no slot")
 	player.skill_bar.set_skill(1, fireball)
 	assert_has(player.activation_modifiers(), SPELL_COOLDOWN, "slotted, its Synergy is the Character's")

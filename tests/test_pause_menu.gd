@@ -53,7 +53,7 @@ func test_the_skill_bar_tile_counts_the_points_left_of_the_slotted_skills_once_e
 	fireball.points = 2
 	player.skill_bar.set_skill(1, fireball)
 	player.skill_bar.set_skill(2, fireball)
-	(player.get_node("Skills/Teleport") as Skill).points = 5 # in no slot
+	Fixture.stand_in(player, "Unslotted").points = 5 # in no slot
 	menu.open()
 	var badge := menu.get_node("%SkillBarPoints") as Control
 	assert_true(badge.visible)

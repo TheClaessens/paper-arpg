@@ -10,7 +10,7 @@ const Fixture := preload("res://tests/fixture.gd")
 var player: Player
 var attack: Skill
 var fireball: Skill
-var leap: Skill
+var unslotted: Skill
 
 
 func before_each() -> void:
@@ -18,7 +18,7 @@ func before_each() -> void:
 	player.drops.chance = 0.0
 	attack = player.get_node("Skills/Attack")
 	fireball = player.get_node("Skills/Fireball")
-	leap = player.get_node("Skills/Leap")
+	unslotted = Fixture.stand_in(player, "Unslotted")
 	for slot in SkillBar.SLOTS:
 		player.skill_bar.set_skill(slot, null)
 	player.skill_bar.set_skill(0, attack)
@@ -37,7 +37,7 @@ func _kill(x: float) -> void:
 
 func test_a_kill_gives_every_slotted_skill_the_same_once_and_others_none() -> void:
 	_kill(2.0)
-	assert_eq([attack.skill_experience, fireball.skill_experience, leap.skill_experience], [1, 1, 0])
+	assert_eq([attack.skill_experience, fireball.skill_experience, unslotted.skill_experience], [1, 1, 0])
 
 
 func test_whichever_skill_made_the_kill_the_slotted_ones_earn() -> void:

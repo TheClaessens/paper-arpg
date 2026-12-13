@@ -4,7 +4,6 @@ extends GutTest
 
 const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
-const Floor := preload("res://tests/floor.gd")
 
 var player: Player
 
@@ -13,12 +12,10 @@ func before_each() -> void:
 	player = Fixture.player(self)
 
 
-## The balls a Fireball threw, and Teleport's animations, live beside the player, not under it: free
-## them, or they go on into the next test.
+## The balls a Fireball threw live beside the player, not under it: free them, or they go on into
+## the next test.
 func after_each() -> void:
 	Fixture.free_thrown(self)
-	for animation in find_children("*", "TeleportAnimation", false, false):
-		animation.free()
 
 
 func test_tp_moves_the_player() -> void:
@@ -101,7 +98,7 @@ func test_its_skills_are_the_skill_nodes_it_holds() -> void:
 	var titles: Array[String] = []
 	for skill in player.skills:
 		titles.append(skill.title)
-	assert_eq(titles, ["Attack", "Fireball", "Teleport", "Spark", "Shards", "War cry", "Nova", "Leap", "Raise"] as Array[String])
+	assert_eq(titles, ["Attack", "Fireball"] as Array[String])
 
 
 func test_its_skills_stand_where_it_stands() -> void:
@@ -119,7 +116,6 @@ func test_bar_finds_a_skill_by_its_node_name() -> void:
 	fireball.title = "Ball of fire"
 	assert_eq(Console.execute("bar 2 fireball"), "bar 2 Ball of fire")
 	assert_eq(player.skill_bar.skill_in(1), fireball)
-
 
 
 func test_every_skill_of_the_player_names_an_aim_mode() -> void:
@@ -163,34 +159,11 @@ func _elapse(seconds: float) -> void:
 	player.skill_bar.advance()
 
 
-## Open floor 40 wide around the player (see tests/floor.gd). A Landing spot is always on floor, so
-## a teleport needs one under it. Free it with Floor.remove(), or Enemies in later tests walk on it.
-func _open_floor() -> NavigationRegion3D:
-	return await Floor.add(self, [Rect2(-20, -20, 40, 40)])
-
-
-func test_teleport_starts_in_slot_2_and_goes_its_whole_range_along_facing() -> void:
-	var floor := await _open_floor()
-	assert_eq(player.skill_bar.skill_in(1).title, "Teleport")
-	player.facing = Vector3.BACK
-	Console.execute("activate 2")
-	_elapse(0.0)
-	var reach := player.skill_bar.skill_in(1).range
-	assert_almost_eq(player.global_position, Vector3(0.0, 0.0, reach), Vector3.ONE * 0.01, "open floor")
-	await Floor.remove(self, floor)
-
-
-func test_a_new_teleport_cuts_the_old_animation_off() -> void:
-	var floor := await _open_floor()
-	Console.execute("activate 2 1 0")
-	_elapse(0.0)
-	_elapse(1.0) # past the Cooldown, but not the animation: _process hasn't run
-	Console.execute("activate 2 1 0")
-	_elapse(0.0)
-	var reach := player.skill_bar.skill_in(1).range
-	assert_almost_eq(player.global_position, Vector3(2.0 * reach, 0.0, 0.0), Vector3.ONE * 0.01, "teleported twice")
-	assert_eq(find_children("*", "TeleportAnimation", false, false).size(), 1)
-	await Floor.remove(self, floor)
+func test_it_starts_with_the_attack_in_the_main_slot_and_fireball_in_slot_2() -> void:
+	assert_eq(player.skill_bar.skill_in(0).title, "Attack")
+	assert_eq(player.skill_bar.skill_in(1).title, "Fireball")
+	for slot in range(2, SkillBar.SLOTS):
+		assert_null(player.skill_bar.skill_in(slot))
 
 
 func test_activate_presses_a_slot_with_or_without_an_aim() -> void:
@@ -267,20 +240,6 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Attack › Projectiles pierce an Enemy: missed, not Projectile",
 		"Fireball › Spells have 50% reduced cooldown: applied",
 		"Fireball › Projectiles pierce an Enemy: applied, adds Pierce",
-		"Teleport › Spells have 50% reduced cooldown: applied",
-		"Teleport › Projectiles pierce an Enemy: missed, not Projectile",
-		"Spark › Spells have 50% reduced cooldown: applied",
-		"Spark › Projectiles pierce an Enemy: applied, adds Pierce",
-		"Shards › Spells have 50% reduced cooldown: applied",
-		"Shards › Projectiles pierce an Enemy: applied, adds Pierce",
-		"War cry › Spells have 50% reduced cooldown: missed, not Spell",
-		"War cry › Projectiles pierce an Enemy: missed, not Projectile",
-		"Nova › Spells have 50% reduced cooldown: applied",
-		"Nova › Projectiles pierce an Enemy: missed, not Projectile",
-		"Leap › Spells have 50% reduced cooldown: missed, not Spell",
-		"Leap › Projectiles pierce an Enemy: missed, not Projectile",
-		"Raise › Spells have 50% reduced cooldown: applied",
-		"Raise › Projectiles pierce an Enemy: missed, not Projectile",
 	]))
 
 

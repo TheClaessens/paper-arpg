@@ -67,8 +67,8 @@ func _press_pad(button: JoyButton) -> void:
 
 
 func test_the_drawer_opens_the_page_on_the_slots_skill() -> void:
-	_open_page(1) # holds Teleport
-	assert_eq(_shown_skill(), "Teleport")
+	_open_page(1) # holds Fireball
+	assert_eq(_shown_skill(), "Fireball")
 
 
 func test_y_opens_the_page_and_lb_and_rb_no_longer_step() -> void:

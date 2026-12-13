@@ -1,5 +1,5 @@
 class_name LandingSpot
-## The Landing spot (see GLOSSARY.md): where a movement Skill puts its Character, or Raise its Ally.
+## The Landing spot (see GLOSSARY.md): where a movement Skill puts its Character.
 ## Every such Skill shares the rule, so it lives here, and calls find() or offset().
 
 ## How far the line steps while it measures an obstacle, looks for floor or backs up, in world units.

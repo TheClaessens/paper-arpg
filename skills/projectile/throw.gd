@@ -1,7 +1,7 @@
 @tool
 class_name Throw
 extends Skill
-## A Skill that throws balls (see Projectile), such as Fireball and Spark: each is a scene of this
+## A Skill that throws balls (see Projectile), such as Fireball: each is a scene of this
 ## script with its own ball scene. It throws a ball straight where it is aimed, carrying the
 ## activation's Hit; with a Projectile count above 1, several, fanned around the Aim, all carrying
 ## that one Hit. A ball lands the Hit itself on each hostile Hurtbox it touches, with the same Hit

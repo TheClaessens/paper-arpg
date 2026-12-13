@@ -73,12 +73,6 @@ func test_a_broken_skill_gives_a_problem_for_each_fault() -> void:
 	var ballless: Throw = autofree(Throw.new())
 	ballless.cooldown = 1.0
 	_assert_says(_skill_problems(ballless), "throws a projectile but has no ball scene")
-	var silent: WarCry = autofree(WarCry.new())
-	silent.cooldown = 1.0
-	_assert_says(_skill_problems(silent), "gives no Timed Modifier")
-	silent.gives = Modifier.new()
-	silent.gives.lasts = -1.0
-	_assert_says(_skill_problems(silent), "gives a Timed Modifier that lasts -1.0 s, it needs above 0")
 	var fine := Skill.new()
 	fine.tags = [SkillTag.SPELL]
 	fine.cooldown = 1.0
@@ -200,12 +194,6 @@ func _skill_problems(skill: Skill, of_player := false) -> Array[String]:
 	var problems: Array[String] = []
 	if skill is Throw and (skill as Throw).ball == null:
 		problems.append("throws a projectile but has no ball scene")
-	if skill is WarCry:
-		var gives := (skill as WarCry).gives
-		if gives == null:
-			problems.append("gives no Timed Modifier")
-		elif gives.lasts <= 0.0:
-			problems.append("gives a Timed Modifier that lasts %s s, it needs above 0" % gives.lasts)
 	var named := StringName(skill.scene_file_path.get_file().get_basename()) # as Skill.colour() reads it
 	if of_player and not ThemeDB.get_project_theme().has_color(named, &"SkillColour"):
 		problems.append("has no Skill colour: the Theme's SkillColour has no '%s'" % named)

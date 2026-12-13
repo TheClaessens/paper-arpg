@@ -1,5 +1,6 @@
 extends RefCounted
-## What test files set up alike: a player, a zombie, a wall, a Socket on a Skill, a Node by its title.
+## What test files set up alike: a player, a stand-in Skill, a zombie, a wall, a Socket on a Skill, a
+## Node by its title.
 ## Preload it: `const Fixture := preload("res://tests/fixture.gd")`.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -73,3 +74,15 @@ static func skill_titled(player: Player, title: String) -> Skill:
 		if skill.title == title:
 			return skill
 	return null
+
+
+## A Skill of nothing but `title`, `tags` and a 1 s Cooldown, given to `player`: one more Skill for a
+## test that needs it, since the player has only the Attack and Fireball.
+static func stand_in(player: Player, title: String, tags: Array[StringName] = []) -> Skill:
+	var skill := Skill.new()
+	skill.title = title
+	skill.tags = tags
+	skill.cooldown = 1.0
+	skill.aim_mode = AimMode.new()
+	player.add_skill(skill)
+	return skill

@@ -325,7 +325,7 @@ func colour() -> Color:
 
 ## Where an activation aimed at `aim` acts, as an offset on the ground from its Character, for a
 ## Skill whose Aim mode holds a spot: the aim, no farther than `reach`. A Skill that lands
-## elsewhere, such as Leap on its Landing spot, says so. The aim marker shows it.
+## elsewhere, such as on its Landing spot, says so. The aim marker shows it.
 func spot_for(aim: Vector3, reach: float) -> Vector3:
 	return Vector3(aim.x, 0.0, aim.z).limit_length(reach)
 

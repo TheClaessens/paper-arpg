@@ -61,7 +61,7 @@ They show the interaction and what is prominent. Their words, icons, numbers and
 
 ### Content
 
-28. **The nine Skills lose their Forks, Branches and Socket counts** and become the bare Skill.
+28. **The nine Skills lose their Forks, Branches and Socket counts** and become the bare Skill. Seven of them have since been removed ("Removing the other Skills", below): Fireball and the Attack are left.
 29. **Fireball gets one test tree**: the 19 Nodes of the board's overview frame, three of them Sockets, built from the existing Modifier files where one fits. It is a fixture for the rules and the page, not game design, and goes when the developer designs the real Fireball.
 
 ## Placeholders
@@ -123,6 +123,15 @@ The look, on two of those states redrawn (the developer, 13 December 2026: the p
 Every piece of the page is a Sticker: Nodes, Sockets, the panel, its rows and buttons, the pills on the Connections, with Hatching on the lower faces. A Connection is drawn with the Ink line and Cut edge too. The other frames show layout and behaviour only; their clean drawing is not the look.
 
 Case 10's badge has no frame. The drawn examples with "Replay example" in the frames mark where a preview would go; rule 27 builds none.
+
+### Removing the other Skills
+
+On 13 December 2026 the developer decided to remove every Skill but two and to design Skills one by one from here: "Remove all the other skills we've developped so far. We'll start designing skills 1 by 1."
+
+- **Removed**: Teleport, Spark, Shards, War cry, Nova, Leap and Raise, and with Raise the Ally, a Character of the player's Faction (`characters/ally`). The Standee lost the effects only those Skills used (the Ally's cut edge, tint, lunge and rise, Teleport's pop-up and empty cut-out, and Leap's card offset), and Character lost its `standee` accessor, which only the movement Skills read.
+- **Kept**: Fireball, which carries the test Skill tree (rule 29), and the Attack, the Main slot's Skill. Keeping the Attack is the orchestrator's reading, not the developer's word: the developer can overrule it.
+- **The starting Skill bar**: the Attack in the Main slot and Fireball in Slot 2, where Teleport was.
+- **Shared rules kept with no Skill using them yet**: the Aim modes Around and Spot (Steer and Line stay in use by the Attack and Fireball), the Landing spot rule, the Movement tag, and the Trigger moments DEPARTURE and LANDING. Burst, Timed Modifiers and every Support stay too. They are kept because a Skill picks them as data, and the next Skills, designed one by one, may pick them up; the developer can overrule this and have them removed.
 
 ## Glossary
 

@@ -2,8 +2,8 @@ extends GutTest
 ## A Burst (see GLOSSARY.md): the activation's own Hit landed again, at once, on every hostile
 ## Hurtbox within its Burst radius of a point and in sight of it, pushing each away from the point,
 ## with one impact and a white ring on the ground. Triggers say where a Skill bursts: where its
-## ball ends (END), where its Hit kills (KILL), where Teleport lands (LANDING) or starts
-## (DEPARTURE). A ball's Burst skips what that ball's Hit landed on, and a Burst's kills don't burst.
+## ball ends (END) and where its Hit kills (KILL). A ball's Burst skips what that ball's Hit landed on,
+## and a Burst's kills don't burst.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
 @warning_ignore_start("unsafe_call_argument")
 
@@ -164,7 +164,7 @@ func test_burst_radius_is_a_number_of_every_skill() -> void:
 	change.amount = 1.0
 	wider.number_changes = [change]
 	for skill in player.skills:
-		assert_eq(skill.number(Skill.BURST_RADIUS, []), skill.burst_radius, skill.title) # 2 unless its scene says otherwise, as Nova's does
+		assert_eq(skill.number(Skill.BURST_RADIUS, []), skill.burst_radius, skill.title) # 2 unless its scene says otherwise
 		assert_eq(skill.number(Skill.BURST_RADIUS, [wider]), skill.burst_radius + 1.0, skill.title)
 
 
@@ -309,17 +309,4 @@ func test_a_bursts_kills_dont_burst() -> void:
 	hit.land({next.hurtbox: Vector3.RIGHT})
 	assert_eq(rings.size(), 2)
 	assert_eq(_health(by_next), 40.0)
-
-
-# Where Teleport lands and starts.
-
-func test_teleport_without_a_burst_hits_nothing() -> void:
-	var floor := await Floor.add(self, [Rect2(-20, -20, 40, 40)]) # a Landing spot is always on floor
-	var teleport: Teleport = Fixture.player(self).get_node("Skills/Teleport")
-	var near := _zombie_at(teleport.range, 1.2)
-	await wait_physics_frames(2)
-	teleport.try_activate(Vector3.RIGHT, [])
-	assert_eq(rings.size(), 0)
-	assert_eq(_health(near), 50.0)
-	await Floor.remove(self, floor)
 

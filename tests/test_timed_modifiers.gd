@@ -18,12 +18,9 @@ class RecordingSkill extends Skill:
 		snapshots.append(snapshot)
 
 
-## Teleport's animation lives beside the player, not under it: free it, or it goes on into the next test.
 func after_each() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0 # in case a test failed while frozen
-	for animation in find_children("*", "TeleportAnimation", false, false):
-		animation.free()
 
 
 ## A Modifier with no filter, Range +1, that lasts `seconds` when given.

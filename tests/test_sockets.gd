@@ -15,7 +15,7 @@ const BURST_ON_KILL := preload("res://skills/modifiers/placeholder_burst_on_kill
 var player: Player
 var attack: Skill
 var fireball: Skill
-var teleport: Skill
+var spell: Skill # a Spell that is not a Projectile, with a 0.5 s Cooldown and a 4.8 Range
 ## Each Skill's two test Sockets, in order.
 var sockets: Dictionary[Skill, Array] = {}
 
@@ -24,8 +24,10 @@ func before_each() -> void:
 	player = Fixture.player(self)
 	attack = player.get_node("Skills/Attack")
 	fireball = player.get_node("Skills/Fireball")
-	teleport = player.get_node("Skills/Teleport")
-	for skill: Skill in [attack, fireball, teleport]:
+	spell = Fixture.stand_in(player, "Stand-in spell", [SkillTag.SPELL])
+	spell.cooldown = 0.5
+	spell.range = 4.8
+	for skill: Skill in [attack, fireball, spell]:
 		sockets[skill] = [Fixture.socket(skill), Fixture.socket(skill)]
 
 
@@ -63,7 +65,7 @@ func test_a_socketed_support_changes_only_its_own_skill() -> void:
 	player.build.collection.append(SPELL_COOLDOWN)
 	assert_eq(player.build.socket_support(fireball, _at(fireball, 0), SPELL_COOLDOWN).refusal, "")
 	assert_eq(_number(fireball, Skill.COOLDOWN), 2.0, "Fireball's Cooldown is halved")
-	assert_eq(_number(teleport, Skill.COOLDOWN), 0.5, "Teleport's isn't: it holds no copy")
+	assert_eq(_number(spell, Skill.COOLDOWN), 0.5, "the stand-in spell's isn't: it holds no copy")
 
 
 func test_a_support_that_doesnt_fit_is_refused_with_the_tag_it_lacks() -> void:
@@ -79,16 +81,16 @@ func test_a_support_that_doesnt_fit_is_refused_with_the_tag_it_lacks() -> void:
 func test_the_burst_supports_fit_where_their_filters_say() -> void:
 	assert_eq(fireball.fits(BURST_AT_END), [] as Array[StringName])
 	assert_eq(attack.fits(BURST_AT_END), [&"Projectile"] as Array[StringName])
-	assert_eq(teleport.fits(BURST_AT_END), [&"Projectile"] as Array[StringName])
+	assert_eq(spell.fits(BURST_AT_END), [&"Projectile"] as Array[StringName])
 	assert_eq(attack.fits(BURST_ON_KILL), [] as Array[StringName])
 	assert_eq(fireball.fits(BURST_ON_KILL), [] as Array[StringName])
-	assert_eq(teleport.fits(BURST_ON_KILL), [&"Damaging"] as Array[StringName], "Teleport lacks it")
+	assert_eq(spell.fits(BURST_ON_KILL), [&"Damaging"] as Array[StringName], "the stand-in spell lacks it")
 
 
 func test_two_copies_sit_on_two_skills() -> void:
 	player.build.collection.append_array([SPELL_RANGE, SPELL_RANGE])
-	assert_eq(player.build.socket_support(teleport, _at(teleport, 0), SPELL_RANGE).refusal, "")
-	assert_almost_eq(_number(teleport, Skill.RANGE), 9.6, 0.001, "Teleport jumps twice as far")
+	assert_eq(player.build.socket_support(spell, _at(spell, 0), SPELL_RANGE).refusal, "")
+	assert_almost_eq(_number(spell, Skill.RANGE), 9.6, 0.001, "the stand-in spell reaches twice as far")
 	assert_eq(_number(fireball, Skill.RANGE), 10.0, "the ball flies its usual distance")
 	assert_eq(player.build.socket_support(fireball, _at(fireball, 0), SPELL_RANGE).refusal, "")
 	assert_eq(_number(fireball, Skill.RANGE), 20.0, "with its own copy, the ball flies twice as far")
@@ -149,7 +151,7 @@ func test_a_support_and_the_same_character_modifier_both_count() -> void:
 	assert_eq(_number(fireball, Skill.COOLDOWN), 0.0, "4 × (1 − 0.5 − 0.5)")
 	fireball.try_activate(Vector3.RIGHT, player.modifiers)
 	assert_eq(fireball.cooldown_left, Skill.SHORTEST_COOLDOWN, "the shortest Cooldown runs")
-	assert_eq(_number(teleport, Skill.COOLDOWN), 0.25, "Teleport has only the Character's")
+	assert_eq(_number(spell, Skill.COOLDOWN), 0.25, "the stand-in spell has only the Character's")
 
 
 func test_a_supports_tag_change_meets_character_modifiers_in_one_tag_pass() -> void:
