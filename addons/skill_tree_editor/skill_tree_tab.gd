@@ -345,10 +345,12 @@ func _depends_on(path: String, file: String) -> bool:
 	return false
 
 
+# A tree file's first line names its class, so one line is read rather than the whole file.
 func _is_tree_file(path: String) -> bool:
-	var folder := EditorInterface.get_resource_filesystem().get_filesystem_path(path.get_base_dir())
-	var index := folder.find_file_index(path.get_file()) if folder else -1
-	return index >= 0 and folder.get_file_script_class_name(index) == &"SkillTree"
+	if path.get_extension() != "tres":
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
+	return file != null and file.get_line().contains('script_class="SkillTree"')
 
 
 # Every file of the project, in the editor's view of it.
