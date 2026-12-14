@@ -6,8 +6,12 @@ extends VBoxContainer
 ## right edge to a left edge adds a Connection, and the number on a line sets its points. Every
 ## change goes through the editor's undo history; the Inspector edits the rest of a Node.
 
-## Every box's size. A Node's `position` is its box's centre, as the Skill page draws it.
+## Every box's width, and the least height. A Node's `position` is its box's centre, as the Skill
+## page draws it.
 const BOX := Vector2(200.0, 72.0)
+## The tab draws a tree this much further apart than the Skill page does: editor boxes are bigger
+## than the page's, and a line across needs room for its number.
+const SPREAD := Vector2(2.0, 1.6)
 const SKILL := &"Skill" # the root box's name
 const NEW_TREE := 1_000_000 # the picker's "New tree…", past any tree file's id
 
@@ -64,13 +68,25 @@ func _ready() -> void:
 
 ## Shows `tree` in the tab.
 func open(tree: SkillTree) -> void:
-	if tree != _tree:
+	var other := tree != _tree
+	if other:
 		save()
 	_tree = tree
 	_picker.text = "%s ▾" % tree.resource_path.get_file()
 	_user_names = _users(tree)
 	_used_by.text = "used by %s" % ", ".join(_user_names) if _user_names else "used by no Skill"
 	_rebuild()
+	if other:
+		_frame.call_deferred()
+
+
+# Scrolls so the tree's top left corner shows, a little in from the view's.
+func _frame() -> void:
+	var corner := Vector2.INF
+	for box in _boxes():
+		corner = corner.min(box.position_offset)
+	if corner != Vector2.INF:
+		_graph.scroll_offset = (corner - Vector2(40.0, 40.0)) * _graph.zoom
 
 
 ## Writes the tree file if it changed, as the editor saves.
@@ -129,7 +145,7 @@ func _add_box(node: TreeNode) -> void:
 	var box := GraphNode.new()
 	box.name = _name_of(node)
 	box.custom_minimum_size = BOX
-	box.position_offset = (node.position if node else Vector2.ZERO) - BOX / 2.0
+	box.position_offset = (node.position if node else Vector2.ZERO) * SPREAD - BOX / 2.0
 	var row := HBoxContainer.new()
 	var icon := TextureRect.new()
 	icon.custom_minimum_size = Vector2(28.0, 28.0)
@@ -177,6 +193,7 @@ func _add_number(connection: Connection, into: TreeNode) -> void:
 	# check's complaint matches what the tab shows.
 	field.max_value = maxi(connection.from.highest_rank, connection.points)
 	field.value = connection.points
+	field.get_line_edit().add_theme_constant_override(&"minimum_character_width", 2) # points fit in two
 	field.tooltip_text = "Points needed in %s" % _title_of(connection.from, "the Node it comes from")
 	field.value_changed.connect(_set_points.bind(connection))
 	number.holder.add_child(field)
@@ -190,10 +207,14 @@ func _place_numbers() -> void:
 		var from := _graph.get_node_or_null(NodePath(_name_of(number.connection.from))) as GraphNode
 		var into := _graph.get_node_or_null(NodePath(_name_of(number.into))) as GraphNode
 		if from and into and is_instance_valid(number.holder):
-			# Halfway between the right edge of one box and the left edge of the other: the centres'
-			# midpoint, as both boxes are BOX wide. Ports aren't laid out while the tab is hidden.
-			number.holder.position_offset = (from.position_offset + into.position_offset + BOX) / 2.0 \
-					- number.holder.size / 2.0
+			# Halfway between the right edge of one box and the left edge of the other, from the
+			# boxes' own size: ports aren't laid out while the tab is hidden.
+			var from_size := from.get_combined_minimum_size()
+			var into_size := into.get_combined_minimum_size()
+			var halfway := Vector2(
+					(from.position_offset.x + from_size.x + into.position_offset.x) / 2.0,
+					(from.position_offset.y + from_size.y / 2.0 + into.position_offset.y + into_size.y / 2.0) / 2.0)
+			number.holder.position_offset = halfway - number.holder.size / 2.0
 
 
 # The field already shows the new value, so the change is made here and committed without being
@@ -250,8 +271,9 @@ func _on_moved() -> void:
 	var changes: Array[PropertyChange] = []
 	for box in _boxes():
 		var node := _node_of(box.name)
-		if node and box.position_offset + BOX / 2.0 != node.position:
-			changes.append(PropertyChange.new(node, &"position", box.position_offset + BOX / 2.0))
+		var placed := ((box.position_offset + BOX / 2.0) / SPREAD).round()
+		if node and placed != node.position:
+			changes.append(PropertyChange.new(node, &"position", placed))
 	if changes:
 		_commit("Move Skill tree Nodes", changes)
 
@@ -267,7 +289,7 @@ func _add(socket: bool) -> void:
 	if _tree == null:
 		return
 	var node := TreeNode.new()
-	node.position = (_graph.scroll_offset + _graph.size / 2.0) / _graph.zoom
+	node.position = ((_graph.scroll_offset + _graph.size / 2.0) / _graph.zoom / SPREAD).round()
 	node.is_socket = socket
 	var grown := _tree.nodes.duplicate()
 	grown.append(node)

@@ -60,6 +60,7 @@ Claude's calls, made while building on 13 December 2026, where Godot's graph edi
 3. **The number on a line is always a small number field** (edge case 2), not a number that opens one when clicked.
 4. **A Skill tree written into a Skill's scene, not in a file of its own, fails the content check** (rule 3), so every tree is one the tab can open.
 5. **`tools/check.sh` compiles the tab's scripts**, which its load step leaves out with the rest of `addons/`.
+6. **The tab draws a tree twice as far apart across and 1.6 times as far down as the Skill page** (rule 5), because editor boxes are bigger than the page's and a line needs room for its number. The file keeps the Skill page's positions.
 
 ## Suggested tickets
 
