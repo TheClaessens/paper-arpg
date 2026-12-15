@@ -1,27 +1,29 @@
 class_name Standee
 extends Node3D
-## A character drawn as a paper cut-out (see GLOSSARY.md). Owns everything visual about a
-## character: the card and its Cut edge, animation, facing, walk wobble and Blob shadow.
-## The character tells it what to show with play() and face(), and what happened to it with
-## flash(), squash(), sink() and stand_up().
+## A Standee (see GLOSSARY.md). Its illustration, cardboard backing and foot turn and rock as a
+## single rigid piece. The Character chooses the underlying animation with play() and can show a
+## printed pose on top while aiming, activating a Skill or reeling from a Hit.
 
 ## sink() has ended: the card is below the ground.
 signal sunk
 
 ## Room around each frame for the Cut edge, in texture pixels.
-const PADDING_PX := 8.0
-## How long a squash takes, out and back.
-const SQUASH_TIME := 0.18
+const PADDING_PX := 16.0
+## How long the Standee rocks back on a Hit, and forward on a Skill activation.
+const RECOIL_TIME := 0.18
+const RELEASE_TIME := 0.23
 ## How long sink() takes.
 const SINK_TIME := 0.45
-## How far the card rocks side to side at the start of sink(), in degrees.
-const SINK_WOBBLE := 3.0
 
 ## Animations by name. Needs at least `idle`: the starting pose, which also sets the card size.
-## Every frame must be the same size.
+## Every frame has the same aspect ratio including its margin. Feet are at the bottom centre.
+## At zero FPS the frames are alternative prints. Each Standee keeps one, picked at spawn.
 @export var frames: SpriteFrames
 ## World units per texture pixel: sets how tall the Standee stands.
 @export var pixel_size := 0.008
+## The paper on the foot. The disc, its slot and the contact shadow scale together.
+@export var foot_colour := Color("244983")
+@export var foot_scale := 1.0
 ## While this animation plays, the card rocks side to side like a cut-out being walked along.
 @export var wobble_animation: StringName = &"walk"
 @export_range(0.0, 20.0, 0.5, "suffix:°") var wobble_angle := 4.5
@@ -33,17 +35,25 @@ var _frame_elapsed := 0.0
 var _wobble_phase := 0.0
 var _flash_left := 0.0
 var _flashing := false # what the shader's `flash` holds
-var _shown_texture: Texture2D # what the shader's `tex` holds
-var _squash_amount := 0.0
-var _squash_elapsed := SQUASH_TIME # done
+var _shown_texture: Texture2D
+var _aim := Vector3.ZERO
+var _facing := 1.0 # screen left (-1) or right (1)
+var _release_left := 0.0
+var _release_pose: StringName = &"release"
+var _recoil_left := 0.0
+var _recoil_angle := 0.0
+var _variation := 0
 var _sink := 0.0 # how far through sink(): 0 standing, 1 below the ground
 var _card_height := 0.0
 var _sink_tween: Tween # the sink under way or done, until stand_up()
 
 @onready var _card: Node3D = $Card
+@onready var _foot: MeshInstance3D = $Card/Foot
 @onready var _sprite: MeshInstance3D = $Card/Sprite
+@onready var _backing: MeshInstance3D = $Card/Backing
 @onready var _material: ShaderMaterial = _sprite.material_override
 @onready var _blob_shadow: MeshInstance3D = $BlobShadow
+@onready var _impact: CPUParticles3D = $Impact
 
 
 func _ready() -> void:
@@ -52,10 +62,17 @@ func _ready() -> void:
 	var frame_size := frames.get_frame_texture(_animation, 0).get_size()
 	var quad := QuadMesh.new()
 	quad.size = (frame_size + Vector2.ONE * PADDING_PX * 2.0) * pixel_size
-	quad.center_offset.y = quad.size.y / 2.0 - PADDING_PX * pixel_size # feet on the Standee's origin
+	quad.center_offset.y = quad.size.y / 2.0 - PADDING_PX * pixel_size # feet level with the slot
 	_sprite.mesh = quad
-	_card_height = quad.size.y
+	_backing.mesh = quad
+	_foot.set_instance_shader_parameter(&"dye", foot_colour)
+	_foot.scale = Vector3(foot_scale, 1.0, foot_scale * 0.56)
+	_blob_shadow.scale = Vector3(foot_scale, 1.0, foot_scale)
+	_card_height = quad.size.y + _sprite.position.y
 	_material.set_shader_parameter("pad_px", PADDING_PX)
+	_material.set_shader_parameter("frame_px", frame_size)
+	# Members of a Pack hold their ears differently without using any of the Level's random numbers.
+	_variation = roundi((global_position.x + global_position.z) * 2.0)
 	_show_frame()
 
 
@@ -76,32 +93,46 @@ func face(direction: Vector3) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
-	var side := camera.global_basis.x.dot(direction)
+	var side := camera.global_basis.x.dot(direction if _aim.is_zero_approx() else _aim)
 	if absf(side) > 0.01:
+		_facing = signf(side)
 		_material.set_shader_parameter("flip", side < 0.0)
+
+
+## Show the gathered pose during a drag. A cancelled drag or a lift clears it with Vector3.ZERO.
+func gather(aim: Vector3) -> void:
+	_aim = aim
+
+
+## The Skill already activated. A second activation restarts the pose immediately.
+func release(pose: StringName = &"release") -> void:
+	_release_pose = pose
+	_release_left = RELEASE_TIME
 
 
 ## Turns the card white for `duration` seconds.
 func flash(duration: float) -> void:
 	_flash_left = duration
+	_impact.restart()
 
 
-## Squashes the card and lets it spring back over SQUASH_TIME. At the peak it is `amount`
-## wider and shorter (0.3 is 30%). A negative amount stretches it instead.
-func squash(amount: float) -> void:
-	_squash_amount = amount
-	_squash_elapsed = 0.0
+## Rock back on the edge of the foot. Strength is the peak angle in radians.
+func recoil(strength: float) -> void:
+	_release_left = 0.0
+	_recoil_angle = strength
+	_recoil_left = RECOIL_TIME
 
 
-## Drops the card through the ground line over SINK_TIME, speeding up as it goes, rocking a
-## little side to side, while the Blob shadow shrinks and fades. Emits `sunk` at the end. A tween
-## on the game's time, so a hitstop holds it still and the Hit's flash and squash show first.
+## Tips the piece over and sinks it through the floor while its Blob shadow shrinks and fades.
+## Uses game time so hitstop holds it still and the Hit's flash shows first.
 func sink() -> void:
+	_aim = Vector3.ZERO
+	_release_left = 0.0
 	if _sink_tween:
 		_sink_tween.kill()
 	_sink_tween = create_tween().set_parallel()
 	_sink_tween.tween_property(self, ^"_sink", 1.0, SINK_TIME)
-	_sink_tween.tween_property(_blob_shadow, ^"scale", Vector3.ONE * 0.6, SINK_TIME)
+	_sink_tween.tween_property(_blob_shadow, ^"scale", _blob_shadow.scale * 0.6, SINK_TIME)
 	_sink_tween.tween_property(_blob_shadow, ^"transparency", 1.0, SINK_TIME)
 	_sink_tween.finished.connect(sunk.emit)
 
@@ -113,41 +144,47 @@ func stand_up() -> void:
 		_sink_tween.kill()
 		_sink_tween = null
 	_sink = 0.0
-	_blob_shadow.scale = Vector3.ONE
+	_release_left = 0.0
+	_aim = Vector3.ZERO
+	_recoil_left = 0.0
+	_flash_left = 0.0
+	_blob_shadow.scale = Vector3(foot_scale, 1.0, foot_scale)
 	_blob_shadow.transparency = 0.0
 
 
 func _process(delta: float) -> void:
 	_advance(delta)
-	_show_frame()
-	_wobble_phase = fmod(_wobble_phase + delta * wobble_speed, TAU)
-	# The camera never rotates (ADR 0001), but following its yaw keeps the card square to the
-	# screen however the character itself is turned.
-	var camera := get_viewport().get_camera_3d()
-	if camera == null:
-		return
-	var wobble := 0.0
-	if _animation == wobble_animation:
-		wobble = deg_to_rad(wobble_angle) * sin(_wobble_phase)
-	# Sinking: ease-in down past the card's own height (the floor hides what is below it),
-	# rocking one and a half times, less as it goes, and ending upright.
-	_card.position = Vector3.DOWN * _card_height * ease(_sink, 2.0)
-	wobble -= deg_to_rad(SINK_WOBBLE) * (1.0 - _sink / 2.0) * sin(_sink * 3.0 * PI)
-	_card.global_rotation = Vector3(0.0, camera.global_rotation.y, wobble)
-	_show_hit(delta)
-
-
-## The flash and squash. The card's feet stay on the ground: it scales around its origin.
-## Runs after the rotation is set, which resets the card's scale.
-func _show_hit(delta: float) -> void:
 	_flash_left = maxf(0.0, _flash_left - delta)
+	_recoil_left = maxf(0.0, _recoil_left - delta)
+	_release_left = maxf(0.0, _release_left - delta)
 	var flashing := _flash_left > 0.0
 	if flashing != _flashing:
 		_flashing = flashing
 		_material.set_shader_parameter("flash", flashing)
-	_squash_elapsed = minf(SQUASH_TIME, _squash_elapsed + delta)
-	var s := _squash_amount * sin(PI * _squash_elapsed / SQUASH_TIME)
-	_card.scale = Vector3(1.0 + s, 1.0 - s, 1.0)
+	_show_frame()
+	_wobble_phase = fmod(_wobble_phase + delta * wobble_speed, TAU)
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var tip := _sink * _sink * PI / 2.0
+	var wobble := _wobble() + _facing * tip * 0.6
+	# Turning slightly exposes the cardboard.
+	_card.global_rotation = Vector3(-tip, camera.global_rotation.y + _facing * 0.15, wobble)
+	# The rim is a circle in the foot's XZ plane. How far its two axes tilt down gives the lift
+	# needed to keep the lowest point on the ground. Let the piece fall before sinking it.
+	var rim := Vector2(_foot.global_basis.x.y, _foot.global_basis.z.y)
+	var lift := (_foot.mesh as CylinderMesh).bottom_radius * rim.length()
+	_card.position.y = lift - _card_height * pow(_sink, 5)
+
+
+func _wobble() -> float:
+	if _recoil_left > 0.0:
+		return _facing * _recoil_angle * sin(PI * _recoil_left / RECOIL_TIME)
+	if _release_left > 0.0:
+		return -_facing * 0.12 * sin(PI * _release_left / RELEASE_TIME)
+	if _animation == wobble_animation:
+		return deg_to_rad(wobble_angle) * sin(_wobble_phase)
+	return 0.0
 
 
 ## Moves through the frames like AnimatedSprite3D does: a frame lasts its relative
@@ -172,8 +209,36 @@ func _advance(delta: float) -> void:
 		_frame_elapsed -= frame_seconds
 
 
+func _print() -> Texture2D:
+	if (_recoil_left > 0.0 or _sink_tween) and frames.has_animation(&"hit"):
+		return frames.get_frame_texture(&"hit", 0)
+	if _release_left > 0.0 and frames.has_animation(_release_pose):
+		return frames.get_frame_texture(_release_pose, 0)
+	if not _aim.is_zero_approx() and frames.has_animation(&"gather"):
+		return frames.get_frame_texture(&"gather", 0)
+	if frames.get_animation_speed(_animation) == 0.0:
+		return frames.get_frame_texture(_animation, posmod(_variation, frames.get_frame_count(_animation)))
+	return frames.get_frame_texture(_animation, _frame)
+
+
 func _show_frame() -> void:
-	var texture := frames.get_frame_texture(_animation, _frame)
-	if texture != _shown_texture:
-		_shown_texture = texture
-		_material.set_shader_parameter("tex", texture)
+	var texture := _print()
+	if texture == _shown_texture:
+		return
+	_shown_texture = texture
+	# A sheet with more pixels per frame still fills exactly the same piece of card.
+	var idle := frames.get_frame_texture(&"idle", 0)
+	_material.set_shader_parameter("print_scale", texture.get_size() / idle.get_size())
+	# Shader samplers read the whole sheet. Pass the atlas region and the print's position in its
+	# frame separately, so a change of pose keeps both paws in the slot.
+	var region := Rect2(Vector2.ZERO, texture.get_size())
+	var margin := Vector2.ZERO
+	if texture is AtlasTexture:
+		var pose := texture as AtlasTexture
+		region = pose.region
+		margin = pose.margin.position
+		texture = pose.atlas
+	var bounds := Vector4(region.position.x, region.position.y, region.size.x, region.size.y)
+	_material.set_shader_parameter("tex", texture)
+	_material.set_shader_parameter("margin_px", margin)
+	_material.set_shader_parameter("region_px", bounds)

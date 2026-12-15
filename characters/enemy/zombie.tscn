@@ -8,6 +8,11 @@
 
 [node name="Standee" parent="." index="1" unique_id=1938276003]
 frames = ExtResource("3_frames")
+pixel_size = 0.00141
+foot_colour = Color(0.359, 0.119, 0.23, 1)
+foot_scale = 0.8
+wobble_angle = 6.0
+wobble_speed = 10.0
 
 [node name="Movement" parent="." index="2" unique_id=1938276004]
 speed = 2.5

@@ -13,7 +13,7 @@ const ELEMENTAL := &"Elemental"
 const PIERCE := &"Pierce"
 
 ## A Skill that moves its own Character. Also a behaviour: the player's
-## activation of one doesn't squash its Standee.
+## activation of one leaves the Standee's pose to the Skill.
 const MOVEMENT := &"Movement"
 
 ## A Skill whose activation lands its Hit itself, not only through a Burst.

@@ -63,7 +63,7 @@ func test_a_hit_after_the_killing_hit_misses() -> void:
 	watch_signals(zombie.hurtbox)
 	var snapshot := Snapshot.new([], {Skill.DAMAGE: 10.0}, [])
 	assert_false(zombie.hurtbox.take_hit(attack._hit(snapshot), Vector3.RIGHT), "missed")
-	assert_signal_not_emitted(zombie.hurtbox, "hit_taken", "no flash, squash or Damage")
+	assert_signal_not_emitted(zombie.hurtbox, "hit_taken", "no flash, recoil or Damage")
 	assert_signal_emit_count(zombie.health, "died", 1, "dies once")
 
 

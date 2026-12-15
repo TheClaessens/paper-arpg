@@ -1,8 +1,8 @@
 @tool
 class_name Attack
 extends Skill
-## The Attack (see GLOSSARY.md) with a sword: a swing along Facing that hits every hostile
-## Hurtbox inside its Sweep and Range once. A white wedge flashes flat on the ground over that area.
+## The Attack (see GLOSSARY.md) is a swing along Facing that hits every hostile
+## Hurtbox inside its Sweep and Range once. A paper wedge flashes flat on the ground over that area.
 
 ## Closer than this, a Hurtbox is hit from any side: its body is pressed against its Character's.
 const POINT_BLANK := 0.6

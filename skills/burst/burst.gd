@@ -1,7 +1,7 @@
 class_name Burst
 extends MeshInstance3D
 ## A Burst (see GLOSSARY.md): land() lands a Hit again, at once, on every hostile Hurtbox within
-## its Burst radius of a point and in sight of it, and shows it as a white ring on the ground. This
+## its Burst radius of a point and in sight of it, and shows it as a paper ring on the ground. This
 ## node is that ring: the Attack's swing drawn all the way round, which fades and frees itself. A ball
 ## and a Character killed both burst through land(), so the rule lives here once.
 
@@ -24,7 +24,7 @@ static func is_landing() -> bool:
 ## `point` (on the ground), in sight of it (no wall or prop between, one ray each), and not in
 ## `skip`. Each is pushed straight away from `point`; one at the point along `along`. Its impact
 ## plays once, as any landing's does (see Hit.land()). A ring of the radius goes into the world
-## beside `beside`, white.
+## beside `beside`.
 static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip: Array[Hurtbox] = []) -> void:
 	var radius := hit.snapshot.number(Skill.BURST_RADIUS)
 	var ring: Burst = (load(SCENE) as PackedScene).instantiate()

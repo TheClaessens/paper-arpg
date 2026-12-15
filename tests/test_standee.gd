@@ -4,6 +4,7 @@ extends GutTest
 @warning_ignore_start("unsafe_call_argument")
 
 const StandeeScene := preload("res://characters/standee/standee.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 
 var standee: Standee
 var frames: SpriteFrames
@@ -22,6 +23,10 @@ func before_each() -> void:
 	standee.frames = frames
 	add_child_autofree(standee)
 	standee.play(&"walk")
+
+
+func after_each() -> void:
+	Fixture.free_thrown(self)
 
 
 func test_steps_frames_at_animation_fps() -> void:
@@ -67,3 +72,115 @@ func test_the_texture_uniform_follows_an_animation_switch() -> void:
 	standee.play(&"hit")
 	standee._process(0.0)
 	assert_eq(standee._material.get_shader_parameter("tex"), other)
+
+
+func test_a_zero_fps_print_varies_by_spawn_and_stays_the_same_when_moving() -> void:
+	var first := StandeeScene.instantiate() as Standee
+	first.frames = preload("res://characters/standee/frames/zombie.tres")
+	add_child_autofree(first)
+	var second := StandeeScene.instantiate() as Standee
+	second.frames = first.frames
+	second.position.x = 0.5
+	add_child_autofree(second)
+	var resting := second._shown_texture
+	assert_ne(first._shown_texture, resting)
+	second.play(&"walk")
+	second.position.x = 0.0
+	second._process(0.7)
+	second.play(&"idle")
+	assert_eq(second._shown_texture, resting)
+
+
+func test_a_drag_turns_the_print_without_changing_facing_and_cancel_restores_the_walk() -> void:
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	var player := Fixture.player(self)
+	var fox: Standee = player.get_node("Standee")
+	var fireball := player.skill_named("Fireball")
+	fox.play(&"walk")
+	player.show_aim(fireball, Vector3.LEFT, false)
+	fox.face(player.facing)
+	fox._process(0.0)
+	assert_eq(player.facing, Vector3.RIGHT)
+	assert_true(player._facing_arrow.visible, "the gold arrow still shows Facing")
+	assert_true(player._aim_marker._line.is_visible_in_tree(), "the line shows the Aim")
+	assert_eq(fox._material.get_shader_parameter("flip"), true)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"gather", 0))
+	player.show_aim(fireball, Vector3.LEFT, true)
+	fox.face(player.facing)
+	fox._process(0.0)
+	assert_eq(fox._material.get_shader_parameter("flip"), false)
+	assert_true(player._facing_arrow.visible)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"walk", 0))
+
+
+func test_tapping_fireball_skips_the_gather_and_uses_the_release_region_of_the_sheet() -> void:
+	var player := Fixture.player(self)
+	var fox: Standee = player.get_node("Standee")
+	player.skill_bar.press(1)
+	player.skill_bar.advance()
+	fox._process(0.0)
+	var pose := fox.frames.get_frame_texture(&"release", 0) as AtlasTexture
+	assert_eq(fox._shown_texture, pose)
+	assert_eq(fox._material.get_shader_parameter("tex"), pose.atlas)
+	var crop := pose.region
+	var region := Vector4(crop.position.x, crop.position.y, crop.size.x, crop.size.y)
+	assert_eq(fox._material.get_shader_parameter("region_px"), region)
+	assert_eq(fox._material.get_shader_parameter("margin_px"), pose.margin.position)
+	assert_eq(fox._sprite.material_override, fox._backing.material_override)
+	fox._process(Standee.RELEASE_TIME)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"idle", 0))
+
+
+func test_the_attack_swings_the_satchel_and_a_hit_interrupts_it() -> void:
+	var player := Fixture.player(self)
+	var fox: Standee = player.get_node("Standee")
+	player.skill_bar.press(0)
+	player.skill_bar.advance()
+	fox._process(0.0)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"swing", 0))
+	assert_eq(fox._material.get_shader_parameter("print_scale"), Vector2(1.5, 1.5))
+	fox.recoil(0.3)
+	fox._process(0.01)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"hit", 0))
+	fox._process(Standee.RECOIL_TIME)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"idle", 0))
+	assert_eq(fox._material.get_shader_parameter("print_scale"), Vector2.ONE)
+
+
+func test_releasing_again_restarts_the_pose_while_the_walk_continues() -> void:
+	var player := Fixture.player(self)
+	var fox: Standee = player.get_node("Standee")
+	fox.release()
+	fox._process(Standee.RELEASE_TIME * 0.75)
+	fox.play(&"walk")
+	fox.release()
+	fox._process(Standee.RELEASE_TIME * 0.75)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"release", 0))
+	fox._process(Standee.RELEASE_TIME * 0.5)
+	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"walk", 0))
+
+
+func test_a_hit_rocks_the_whole_standee_and_holds_its_print_through_a_fall() -> void:
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	var hare: Standee = Fixture.zombie_at(self, Vector3.ZERO, true).get_node("Standee")
+	var resting := hare._shown_texture
+	hare.flash(0.1)
+	hare.recoil(0.3)
+	hare._process(Standee.RECOIL_TIME / 2.0)
+	assert_eq(hare._material.get_shader_parameter("flash"), true)
+	assert_almost_eq(hare._card.rotation.z, 0.3, 0.001)
+	assert_almost_eq(hare._card.scale, Vector3.ONE, Vector3.ONE * 0.001)
+	var radius := (hare._foot.mesh as CylinderMesh).bottom_radius * hare.foot_scale
+	assert_almost_eq(hare._card.position.y, radius * sin(0.3), 0.001, "the tilted rim stays on the ground")
+	hare.sink()
+	hare._process(Standee.RECOIL_TIME)
+	assert_eq(hare._material.get_shader_parameter("flash"), false)
+	assert_eq(hare._shown_texture, hare.frames.get_frame_texture(&"hit", 0))
+	hare.stand_up()
+	hare._process(0.0)
+	assert_eq(hare._shown_texture, resting)
+	assert_eq(hare._card.position.y, 0.0)

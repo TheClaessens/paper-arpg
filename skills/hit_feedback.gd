@@ -4,8 +4,8 @@ extends Resource
 ## per Skill: no game system changes it, and melee and ranged Hits felt the same in the tuning
 ## study the values started from (see .scratch/combat/spec.md). One shared set,
 ## `hit_feedback.tres`, serves everything: shared() returns it. Tune it in the editor. How hard a
-## Hit pushes (knockback, Stagger) belongs to the Skill. The Character hit shows the flash and
-## squash (see Character._on_hit_taken()); Hit.land() plays the impact, hitstop and screen shake,
+## Hit pushes (knockback, Stagger) belongs to the Skill. The Character hit flashes and rocks
+## (see Character._on_hit_taken()). Hit.land() plays the impact, hitstop and screen shake,
 ## and only for a Hit that landed on an Enemy. A projectile's Hit shakes the screen but doesn't
 ## freeze the world.
 
@@ -13,8 +13,8 @@ extends Resource
 @export var hitstop := 0.06
 ## The Character hit turns white this long.
 @export var flash := 0.1
-## How far the hit Standee squashes at the peak: 0.3 is 30% wider and 30% shorter.
-@export var squash := 0.3
+## How far the hit Standee rocks at the peak, in radians.
+@export var recoil := 0.3
 ## How far the screen shakes, in world units.
 @export var shake := 0.12
 ## How long the screen shakes.

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160">
+  <!-- Scraps, then the red, tangerine and saffron layers. -->
+  <path fill="#f35a16" d="M34 40 67 34 88 53 57 59ZM108 19 131 19 148 31 123 31Z"/>
+  <path fill="#ea2c17" d="M4 80 25 72 44 78 21 86ZM17 110 40 99 66 103 41 116ZM96 132 122 129 104 144 78 145Z"/>
+  <path fill="#ffb400" d="M63 121 96 119 76 139 43 141Z"/>
+  <path fill="#c7211d" d="M152 12Q307 0 310 81Q310 128 214 149L232 131L135 151L165 126L83 116L129 100L48 82L140 69L102 34L186 42Z"/>
+  <path fill="#f33513" d="M157 12Q264 4 293 48Q307 69 300 94L280 116L243 125L207 140L219 124L145 145L169 118L91 113L135 96L47 82L144 67L109 35L195 43Z"/>
+  <path fill="#ff7800" d="M172 43L218 53L189 25L249 46L244 30Q301 48 298 89Q293 111 253 127L258 115L178 132L199 113L136 111L177 96L95 82L180 69L157 55L199 58Z"/>
+  <path fill="#ffbb00" d="M225 54L211 42L270 59L289 85L268 106L202 120L215 104L168 108L193 92L149 82L204 72L181 63Z"/>
+  <!-- The flap is wide enough to stay visible on a phone. -->
+  <g transform="rotate(-11 245 80)" stroke="#d83b12" stroke-linejoin="round" stroke-width="5">
+    <path fill="#ffda16" d="M194 48H295V112H194Z"/>
+    <path fill="#ffea43" d="M194 112L245 69 295 112Z"/>
+    <path fill="#fff475" d="M194 48L245 91 295 48Z"/>
+    <path fill="none" stroke="#fffcd6" stroke-width="3" d="M202 52H286"/>
+  </g>
+</svg>

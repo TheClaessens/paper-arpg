@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://characters/player/aim_marker.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://k0mvbbnda8us" path="res://characters/player/aim_marker.gdshader" id="2_aim"]
 
-[sub_resource type="StandardMaterial3D" id="aim_material"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.82, 0.48, 0.9)
+[sub_resource type="ShaderMaterial" id="aim_material"]
+resource_local_to_scene = true
+shader = ExtResource("2_aim")
 
 [sub_resource type="TorusMesh" id="range_ring"]
 resource_local_to_scene = true
@@ -13,8 +13,8 @@ inner_radius = 0.93
 outer_radius = 1.0
 rings = 64
 
-[sub_resource type="BoxMesh" id="line_mesh"]
-size = Vector3(0.22, 0.02, 1)
+[sub_resource type="PlaneMesh" id="line_mesh"]
+size = Vector2(0.22, 1)
 
 [sub_resource type="TorusMesh" id="spot_ring"]
 inner_radius = 0.32
@@ -42,6 +42,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
 cast_shadow = 0
 material_override = SubResource("aim_material")
 mesh = SubResource("line_mesh")
+instance_shader_parameters/route = true
 
 [node name="Spot" type="MeshInstance3D" parent="."]
 cast_shadow = 0

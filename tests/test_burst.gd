@@ -1,7 +1,7 @@
 extends GutTest
 ## A Burst (see GLOSSARY.md): the activation's own Hit landed again, at once, on every hostile
 ## Hurtbox within its Burst radius of a point and in sight of it, pushing each away from the point,
-## with one impact and a white ring on the ground. Triggers say where a Skill bursts: where its
+## with one impact and a paper ring on the ground. Triggers say where a Skill bursts: where its
 ## ball ends (END) and where its Hit kills (KILL). A ball's Burst skips what that ball's Hit landed on,
 ## and a Burst's kills don't burst.
 ## after_each frees every ball a test threw: a ball lives beside its Character, not under it.
