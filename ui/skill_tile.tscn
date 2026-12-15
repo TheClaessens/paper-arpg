@@ -22,6 +22,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"tile"
+perforated = true
 base = 10
 
 [node name="Disc" parent="." instance=ExtResource("3_slot")]
@@ -32,7 +33,7 @@ on_dark = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 82.0
+offset_left = 86.0
 offset_top = 27.0
 offset_right = -8.0
 offset_bottom = 57.0
@@ -45,7 +46,7 @@ text_overrun_behavior = 3
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 82.0
+offset_left = 86.0
 offset_top = 55.0
 offset_right = -8.0
 offset_bottom = 79.0
@@ -64,7 +65,7 @@ theme_type_variation = &"Plate"
 
 [node name="Sticker" parent="InSlot" instance=ExtResource("2_sticker")]
 layout_mode = 2
-face = &"green"
+face = &"yellow"
 corner_radius = 8
 tilt = -6.0
 

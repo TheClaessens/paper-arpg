@@ -18,9 +18,6 @@ var _origin := Vector2.ZERO
 var _thumb := Vector2.ZERO
 var _stick := Vector2.ZERO # what the stick last pressed, so it releases only that
 
-@onready var _pad: Sprite2D = $Pad
-@onready var _nub: Sprite2D = $Nub
-
 
 ## Thumb offset from the origin as a stick vector, length 1 at the rim and clamped past it.
 static func stick_vector(origin: Vector2, thumb: Vector2, stick_radius: float) -> Vector2:
@@ -72,7 +69,7 @@ func _move_thumb(at: Vector2) -> void:
 	if follow:
 		_origin = followed_origin(_origin, _thumb, radius)
 	_press(stick_vector(_origin, _thumb, radius))
-	_place_sprites()
+	queue_redraw()
 
 
 func _release() -> void:
@@ -80,7 +77,7 @@ func _release() -> void:
 		return
 	_finger = NO_FINGER
 	_press(Vector2.ZERO)
-	_place_sprites()
+	queue_redraw()
 
 
 ## Presses each move_* action by its share of the stick; the Input Map deadzone applies on read.
@@ -101,11 +98,19 @@ func _press_action(action: StringName, strength: float, was: float) -> void:
 		Input.action_release(action)
 
 
-func _place_sprites() -> void:
-	_pad.visible = _finger != NO_FINGER
-	_nub.visible = _pad.visible
-	# Sized so the pad's ring sits on the radius the thumb has to reach.
-	_pad.scale = Vector2.ONE * radius * 2.0 / _pad.texture.get_width()
-	_nub.scale = _pad.scale
-	_pad.position = _origin
-	_nub.position = _origin + stick_vector(_origin, _thumb, radius) * radius
+# The ring marks exactly how far the thumb travels to push fully.
+func _draw() -> void:
+	if _finger == NO_FINGER:
+		return
+	var ink := get_theme_color(&"ink", &"Sticker")
+	var paper := get_theme_color(&"cut_edge", &"Sticker")
+	var blue := get_theme_color(&"indigo", &"Sticker")
+	var at := _origin + stick_vector(_origin, _thumb, radius) * radius
+	draw_circle(_origin, radius, Color(ink, 0.45), true, -1.0, true)
+	draw_circle(_origin, radius, Color(paper, 0.85), false, 3.0, true)
+	for i in 32:
+		var dot := _origin + Vector2.UP.rotated(TAU * i / 32.0) * (radius - 8.0)
+		draw_circle(dot, 1.5, Color(paper, 0.75), true, -1.0, true)
+	draw_circle(at, radius * 0.47, ink, true, -1.0, true)
+	draw_circle(at, radius * 0.42, blue, true, -1.0, true)
+	draw_circle(at, radius * 0.42, paper, false, 4.0, true)

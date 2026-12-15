@@ -371,7 +371,9 @@ func test_the_panels_button_and_the_pickers_rows_are_as_tall_as_a_thumb_needs() 
 	assert_gte(_invest_button().size.y, 64.0)
 	assert_gte(_take_back_button().get_combined_minimum_size().y, 64.0)
 	assert_gte(_take_back_button().get_combined_minimum_size().x, 64.0)
-	assert_gte((RowScene.instantiate() as Control).get_combined_minimum_size().y, 64.0)
+	var row := RowScene.instantiate() as Control
+	assert_gte(row.get_combined_minimum_size().y, 64.0)
+	row.free()
 
 
 func test_the_header_back_arrow_leaves_in_one_go_even_with_a_panel_open() -> void:

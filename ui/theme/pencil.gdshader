@@ -3,7 +3,7 @@ shader_type canvas_item;
 // option A). `ui/sticker.gd` draws one quad over the Sticker and its edges, with UV set to each
 // corner's position in the Sticker's own units (0,0 at its rect's top left, before the tilt). This
 // shader paints every pixel of it from distances to the Sticker's rounded outlines: the face with
-// its light and dark bands, the Ink base below it, then the Ink line and the white Cut edge around
+// its light and dark bands, the Ink base below it, then the Ink line and the ivory Cut edge around
 // both. Before any of that the pixel's position is moved by noise, which wobbles every edge.
 // A Skill slot adds the rest: the diamond, a face striped all over, the face shrunk on its base, and
 // the Cooldown wedge (see .scratch/ui-overhaul/spec.md, shared rule 11).
@@ -28,6 +28,7 @@ instance uniform vec4 dark_colour;
 instance uniform vec4 ink;
 instance uniform vec4 cut_edge_colour;
 instance uniform bool hatched;
+instance uniform bool perforated;
 // The face is the rect's rounded box turned 45° about its centre. The base still shows straight
 // down, and the bands and the Hatching turn with the face: light on its two upper edges, dark on its
 // two lower ones, Hatching in its lower corner.
@@ -39,7 +40,7 @@ instance uniform vec4 stripe_ground;
 instance uniform vec2 slot;
 // The face is drawn at this share of its size about its centre, while the base keeps its full size.
 #define face_scale slot.x
-// The share of the face, from 12 o'clock clockwise, drawn in `face_colour` with a white line at
+// The share of the face, from 12 o'clock clockwise, drawn in `face_colour` with an ivory line at
 // each end: the share of the Cooldown done.
 #define wedge slot.y
 instance uniform vec3 wobbling;
@@ -57,13 +58,13 @@ uniform sampler2D noise : filter_linear, repeat_enable;
 const float HATCH_WIDTH = 2.0;
 const float HATCH_STEP = 6.0;
 const float HATCH_ANGLE = -58.0;
-const float HATCH_ALPHA = 0.32;
+const float HATCH_ALPHA = 0.13;
 const float HATCH_LEFT = 0.68;
 const float HATCH_RIGHT = 0.52;
 // Hatching on the base: solid Ink stripes BASE_HATCH_WIDTH wide, Ink at BASE_GAP_ALPHA between.
 const float BASE_HATCH_WIDTH = 3.0;
 const float BASE_HATCH_STEP = 5.5;
-const float BASE_GAP_ALPHA = 0.25;
+const float BASE_GAP_ALPHA = 0.74;
 // The diamond's Hatching: the same stripes at DIAMOND_HATCH_ANGLE, below the line from the right edge
 // at DIAMOND_HATCH of the height to the bottom edge at DIAMOND_HATCH of the width.
 const float DIAMOND_HATCH_ANGLE = -103.0;
@@ -71,7 +72,7 @@ const float DIAMOND_HATCH = 0.34;
 // The stripes of a face striped all over.
 const float STRIPE_WIDTH = 3.0;
 const float STRIPE_STEP = 7.0;
-// The white line at each end of the wedge.
+// The ivory line at each end of the wedge.
 const float WEDGE_EDGE = 3.0;
 
 // Signed distance from `p` to a box from 0,0 to `box_size` with corners rounded by `radius`:
@@ -152,6 +153,18 @@ void fragment() {
 		float to_end = dot(from_centre, end) > 0.0 ? abs(from_centre.x * end.y - from_centre.y * end.x) : 1e3;
 		colour = mix(colour, cut_edge_colour, inside(min(to_start, to_end) - WEDGE_EDGE / 2.0, pixel));
 	}
+	// Fine printed rule inside the stamp. On an empty slot it stays visible over play.
+	if (hatched || perforated || stripe_colour.a > 0.0) {
+		float rule = inside(abs(face + 4.5) - 0.75, pixel);
+		if (corner_radius >= face_size.x * 0.5 && face_size.x >= 40.0) {
+			vec2 delta = local - face_size * 0.5;
+			float count = round(face_size.x * PI / 7.0);
+			float phase = atan(delta.y, delta.x) * count / TAU;
+			rule *= 1.0 - smoothstep(0.10, 0.26, abs(fract(phase) - 0.5));
+		}
+		vec4 print_colour = stripe_colour.a > 0.0 ? ink : cut_edge_colour;
+		colour = mix(colour, print_colour, rule * 0.68);
+	}
 	float base_stripe = stripes(local, stripe_angle, BASE_HATCH_WIDTH, BASE_HATCH_STEP, pixel);
 	vec4 base_colour = vec4(ink.rgb, mix(BASE_GAP_ALPHA, 1.0, base_stripe));
 	colour = mix(base_colour, colour, inside(face, pixel));
@@ -159,6 +172,15 @@ void fragment() {
 	if (cut_edge > 0.0) {
 		colour = mix(cut_edge_colour, colour, inside(plate - ink_line, pixel));
 	}
-	colour.a *= inside(plate - ink_line - cut_edge, pixel);
+	float edge = plate - ink_line - cut_edge;
+	if (perforated && cut_edge > 0.0) {
+		// Half-round punches every 12 units, centred on each straight edge of the stamp.
+		vec2 p = abs(local - face_size * 0.5);
+		vec2 side = p - face_size * 0.5;
+		float along = side.x > side.y ? p.y : p.x;
+		float punch = length(vec2(mod(along + 6.0, 12.0) - 6.0, edge));
+		edge = max(edge, 3.2 - punch);
+	}
+	colour.a *= inside(edge, pixel);
 	COLOR = colour * COLOR; // the vertex colour carries the Sticker's modulate: a fade or a tint
 }

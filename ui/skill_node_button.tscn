@@ -23,7 +23,6 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 hatched = true
-wobble = 4.0
 
 [node name="Inner" type="Control" parent="."]
 visible = false
@@ -174,7 +173,7 @@ offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"HudHintWord"
+theme_type_variation = &"NodeTitle"
 horizontal_alignment = 1
 
 [node name="Holds" type="Label" parent="."]
@@ -191,6 +190,6 @@ offset_bottom = 64.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"CaptionLabel"
+theme_type_variation = &"CaptionInk"
 horizontal_alignment = 1
 text_overrun_behavior = 3

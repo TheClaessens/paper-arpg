@@ -4,12 +4,12 @@ extends Control
 ## with Back, "SKILL BAR", the five Skill slots in a row on the tray, and under it the Skill drawer,
 ## always open for the chosen slot (Q31): its tiles in rows of five with two rows in view, scrolling
 ## a row at a time to follow focus (.scratch/skill-drawer-room/spec.md), and the page button at the
-## top right of the screen. The chosen slot sits in a Well with a white tag, and a white pointer
+## top right of the screen. The chosen slot sits in a Well with an ivory tag and an ivory pointer
 ## joins it to the drawer. It opens with the main slot chosen.
 ## Choosing a slot (a tap, or A) moves the drawer to it, and focus to the tile of what is in it: its
 ## Skill's tile, or the Empty tile for an empty slot. Choosing a tile puts that Skill in the slot,
 ## or empties it, and the drawer stays open. Each Skill's tile shows its Skill level (Q33); the tile
-## of what is in the slot is white with "IN SLOT" (Q34). The page button follows the focused tile:
+## of what is in the slot is ivory with "IN SLOT" (Q34). The page button follows the focused tile:
 ## after a tap, the tile just tapped. It opens that Skill's Skill page, as Y does, and is hidden on
 ## the Empty tile, where Y does nothing (Q35). Back, Esc, Start and B return to the pause menu in
 ## one step: the pause menu hears those. On a controller its Controller hints show: A "Pick", B
@@ -199,7 +199,7 @@ func _refresh() -> void:
 		badge.place_on(rim, false)
 		var title := cell.get_node("Title") as Label
 		title.text = skill.title if skill else "Empty"
-		title.theme_type_variation = &"TrayTitleEmpty" if skill == null and not chosen else &"TrayTitle"
+		title.theme_type_variation = &"TrayTitle" if chosen else &"TrayTitleInk" if skill else &"TrayTitleEmpty"
 		(cell.get_node("Well") as Control).visible = chosen
 		(cell.get_node("Pointer") as Control).visible = chosen
 		(cell.get_node("Tag/Sticker") as Sticker).face = &"cut_edge" if chosen else &"ink"
@@ -219,10 +219,10 @@ func _show_page(skill: Skill) -> void:
 	if skill:
 		_page_title.text = "%s page" % skill.title
 		_page_level.text = "Skill level %d" % skill.skill_level # as its tile reads (Q33)
-		(%Page/Sticker as Sticker).paint_skill(skill)
+		(%Page/Sticker as Sticker).paint_skill(skill, "_light")
 
 
-# The pointer under the chosen slot: a white triangle from the drawer's edge up into the slot's Well.
+# The pointer under the chosen slot: an ivory triangle from the drawer's edge up into the slot's Well.
 func _draw_pointer(pointer: Control) -> void:
 	var area := pointer.size
 	pointer.draw_colored_polygon(PackedVector2Array([Vector2(0.0, area.y), area, Vector2(area.x / 2.0, 0.0)]),

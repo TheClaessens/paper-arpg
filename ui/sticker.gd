@@ -2,7 +2,7 @@
 class_name Sticker
 extends Control
 ## A Sticker (see GLOSSARY.md): the plate behind a piece. Its face is a Theme colour with its light
-## band on top and its dark band below, inside a 4-unit Ink line and a 3-unit white Cut edge,
+## band on top and its dark band below, inside a fine Ink line and an ivory Cut edge,
 ## optionally on a Hatched Ink base, with the lower face Hatched. The pencil shader its scene
 ## carries (ui/theme/pencil.gdshader) paints all of it and wobbles its edge; this script only hands
 ## the shader the Theme's colours and sizes. Text and icons are the Sticker's siblings drawn after
@@ -24,7 +24,7 @@ extends Control
 	set(value):
 		corner_radius = value
 		queue_redraw()
-## How far the Ink base shows below the face: 0, 7 under a small slot, 10 under a menu button.
+## How far the Ink base shows below the face.
 @export var base := 0:
 	set(value):
 		base = value
@@ -33,10 +33,13 @@ extends Control
 	set(value):
 		hatched = value
 		queue_redraw()
-## How far the wobble moves the edge, in units: 3 on panels, text plates, the Health bar and the
-## Pause and Map buttons (4 left them ragged at play size), 4 on slots. The frames' 7 left a small
-## disc lumpy at play size.
-@export var wobble := 3.0:
+## Punch a row of half circles out of the Cut edge, as on a postage stamp.
+@export var perforated := false:
+	set(value):
+		perforated = value
+		queue_redraw()
+## How far the wobble moves the edge, in units.
+@export var wobble := 0.8:
 	set(value):
 		wobble = value
 		queue_redraw()
@@ -72,7 +75,7 @@ extends Control
 	set(value):
 		line = value
 		queue_redraw()
-## Whether the white Cut edge is drawn outside the line.
+## Whether the ivory Cut edge is drawn outside the line.
 @export var edged := true:
 	set(value):
 		edged = value
@@ -101,7 +104,7 @@ func _draw() -> void:
 		# A face without a light or dark tone gets bands in its own colour, which don't show.
 		&"light_colour": get_theme_color(light, face_type) if has_theme_color(light, face_type) else colour,
 		&"dark_colour": get_theme_color(dark, face_type) if has_theme_color(dark, face_type) else colour,
-		&"diamond": diamond, &"slot": Vector2(face_scale, wedge),
+		&"diamond": diamond, &"slot": Vector2(face_scale, wedge), &"perforated": perforated,
 		# No stripes is a transparent stripe colour.
 		&"stripe_colour": get_theme_color(StringName(stripes + "_stripe"), &"Sticker") if stripes else Color.TRANSPARENT,
 		&"stripe_ground": get_theme_color(stripes, &"Sticker") if stripes else Color.TRANSPARENT,

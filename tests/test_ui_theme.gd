@@ -38,7 +38,7 @@ func test_the_fonts_are_bowlby_one_lilita_one_and_fredoka() -> void:
 	assert_true(theme.default_font.get_font_name().begins_with("Fredoka"))
 
 
-func test_screen_titles_carry_an_ink_outline_and_a_white_cut_edge() -> void:
+func test_screen_titles_carry_an_ink_outline_and_an_ivory_cut_edge() -> void:
 	for path: String in ["res://ui/theme/screen_title.tres", "res://ui/theme/screen_title_56.tres"]:
 		_assert_title_edges(load(path) as LabelSettings)
 

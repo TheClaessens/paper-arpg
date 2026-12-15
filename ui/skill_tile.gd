@@ -3,14 +3,14 @@ extends Button
 ## One tile in the Skill drawer (see GLOSSARY.md): a Tile-coloured Sticker on an Ink base with the
 ## Skill's colour disc, its title and its Skill level (Q33), which puts that Skill in the chosen slot;
 ## or the Empty tile, an empty disc and "Empty", which empties the slot. The tile of what is in the
-## slot is white with an "IN SLOT" badge (Q34); it is not focus, which is only the yellow outline.
-## A Skill with points left shows how many in a Purple badge at the top right (edge case 10 of
+## slot is ivory with an "IN SLOT" badge (Q34); it is not focus, which is only the yellow outline.
+## A Skill with points left shows how many in a gold badge at the top right (edge case 10 of
 ## .scratch/skill-tree-nodes/spec.md), the Points badge. A tap or click on that badge, through a
 ## thumb-sized area that leaves the tile its size, is told apart by take_badge_tap().
 
 ## Where the disc's centre sits in the tile, left of its title, and how wide it is.
 const DISC_AT := Vector2(44.0, 55.0)
-const DISC := 64.0
+const DISC := 56.0
 ## The smallest area around the points badge that takes its tap: a thumb's.
 const POINTS_TARGET := Vector2(64.0, 64.0)
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_disc.place(DISC_AT, DISC)
 
 
-## Shows `shown`, or the Empty tile for null; `is_in_slot` makes it white with "IN SLOT".
+## Shows `shown`, or the Empty tile for null; `is_in_slot` makes it ivory with "IN SLOT".
 func show_skill(shown: Skill, is_in_slot: bool) -> void:
 	skill = shown
 	in_slot = is_in_slot

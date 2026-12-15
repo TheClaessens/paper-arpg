@@ -29,6 +29,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_ground")
+header_height = 100.0
 
 [node name="Content" type="Control" parent="."]
 unique_name_in_owner = true
@@ -68,7 +69,6 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 92.0
 offset_top = -14.0
-rotation = -0.05235988
 text = "Fireball"
 label_settings = ExtResource("4_title")
 uppercase = true
@@ -142,7 +142,7 @@ theme_type_variation = &"Plate"
 
 [node name="Sticker" parent="Content/PointsPill" instance=ExtResource("5_sticker")]
 layout_mode = 2
-face = &"purple"
+face = &"blue"
 corner_radius = 16
 hatched = true
 tilt = 3.0
@@ -212,7 +212,7 @@ stretch_mode = 5
 
 [node name="Word" type="Label" parent="Content/Locked/Margin/Row"]
 layout_mode = 2
-theme_type_variation = &"LevelBadgeTag"
+theme_type_variation = &"TagInk"
 text = "INSIDE A DUNGEON"
 
 [node name="Panel" type="Control" parent="Content"]
@@ -224,7 +224,7 @@ anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -440.0
-offset_top = 112.0
+offset_top = 122.0
 grow_horizontal = 0
 grow_vertical = 2
 
@@ -237,10 +237,10 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-face = &"well"
-corner_radius = 20
-hatched = true
-tilt = -1.0
+face = &"paper"
+perforated = true
+corner_radius = 8
+tilt = -0.5
 
 [node name="Body" type="VBoxContainer" parent="Content/Panel"]
 layout_mode = 1
@@ -261,12 +261,49 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudHintRow"
 
-[node name="Title" type="Label" parent="Content/Panel/Body/TitleRow"]
+[node name="Space" type="Control" parent="Content/Panel/Body/TitleRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Seal" type="Control" parent="Content/Panel/Body/TitleRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
-autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Sticker" parent="Content/Panel/Body/TitleRow/Seal" instance=ExtResource("5_sticker")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -31.0
+offset_top = -31.0
+offset_right = 31.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+corner_radius = 31
+hatched = true
+
+[node name="Icon" type="TextureRect" parent="Content/Panel/Body/TitleRow/Seal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Close" type="Button" parent="Content/Panel/Body/TitleRow"]
 unique_name_in_owner = true
@@ -293,21 +330,30 @@ texture = ExtResource("9_cross")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Title" type="Label" parent="Content/Panel/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Rank" parent="Content/Panel/Body" instance=ExtResource("7_pill")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 4
 
 [node name="Does" type="Label" parent="Content/Panel/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ReadoutLabel"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Numbers" type="Label" parent="Content/Panel/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
+theme_type_variation = &"CaptionInk"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Needs" type="PanelContainer" parent="Content/Panel/Body"]
@@ -353,6 +399,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+theme_type_variation = &"WellGrid"
 columns = 2
 
 [node name="Picker" type="ScrollContainer" parent="Content/Panel/Body"]
@@ -383,6 +430,7 @@ mouse_filter = 2
 [node name="Buttons" type="HBoxContainer" parent="Content/Panel/Body"]
 unique_name_in_owner = true
 layout_mode = 2
+alignment = 1
 theme_type_variation = &"HudHintRow"
 
 [node name="Invest" type="Button" parent="Content/Panel/Body/Buttons"]
@@ -405,7 +453,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"indigo"
-corner_radius = 16
+corner_radius = 28
 hatched = true
 tilt = -1.0
 
@@ -454,7 +502,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"tile"
-corner_radius = 16
+corner_radius = 28
 hatched = true
 tilt = 1.0
 
@@ -528,7 +576,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_type_variation = &"LevelBadgeTag"
+theme_type_variation = &"TagInk"
 autowrap_mode = 3
 max_lines_visible = 2
 

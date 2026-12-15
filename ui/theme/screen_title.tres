@@ -5,9 +5,9 @@
 [resource]
 font = ExtResource("1_bowlby")
 font_size = 68
-font_color = Color(1, 1, 1, 1)
-outline_size = 13
-outline_color = Color(0.078431375, 0.0627451, 0.12156863, 1)
+font_color = Color(1, 0.95686275, 0.83529412, 1)
+outline_size = 3
+outline_color = Color(0.08627451, 0.18431373, 0.34117647, 1)
 stacked_outline_count = 1
-stacked_outline_0/size = 6
-stacked_outline_0/color = Color(1, 1, 1, 1)
+stacked_outline_0/size = 1
+stacked_outline_0/color = Color(1, 0.95686275, 0.83529412, 1)

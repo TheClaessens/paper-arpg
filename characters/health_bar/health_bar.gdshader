@@ -1,15 +1,15 @@
 // A Health bar, Sticker look: a small rounded strip with an Ink line and no Cut edge, a Well
 // track, a Red fill covering `fraction` of it from the left with an Ink line at its end, and the
-// lost chunk in white up to `lost`. Under a quarter, the fill blinks twice a second. The quad
+// lost chunk in ivory up to `lost`. Under a quarter, the fill blinks twice a second. The quad
 // always faces the camera, so the bar reads flat and upright on screen. Unshaded, like the Standees.
 // A Theme doesn't reach a shader, so the colours of ui/theme/sticker.tres are copied here by hand.
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
-uniform vec4 fill_color : source_color = vec4(1.0, 0.231, 0.306, 1.0); // Sticker red
-uniform vec4 track_color : source_color = vec4(0.133, 0.114, 0.231, 1.0); // Sticker well
-uniform vec4 lost_color : source_color = vec4(1.0); // Sticker cut_edge, white
-uniform vec4 ink_color : source_color = vec4(0.078, 0.063, 0.122, 1.0); // Sticker ink
+uniform vec4 fill_color : source_color = vec4(0.875, 0.282, 0.220, 1.0); // Sticker red
+uniform vec4 track_color : source_color = vec4(0.129, 0.247, 0.408, 1.0); // Sticker well
+uniform vec4 lost_color : source_color = vec4(1.0, 0.957, 0.835, 1.0); // Sticker cut_edge
+uniform vec4 ink_color : source_color = vec4(0.086, 0.184, 0.341, 1.0); // Sticker ink
 // The bar's size, its Ink line and its corners' radius, in viewport units: the quad's size in
 // health_bar.tscn is `size` in world units.
 uniform vec2 size = vec2(44.0, 10.0);

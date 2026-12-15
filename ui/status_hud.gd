@@ -3,20 +3,20 @@ extends Control
 ## The HUD's status group, beside the Pause button at the top left: the Level badge, the player's
 ## Health and the Experience bar (see GLOSSARY.md), read by signal from the player's Health and
 ## CharacterLevel. Health always shows, as a number rounded up and a fill. The chunk just lost
-## shows white with a Red edge for a moment before it drops too, and under a quarter of the
+## shows ivory with a Red edge for a moment before it drops too, and under a quarter of the
 ## maximum the fill blinks, as on a Health bar. The Experience bar has five pips, each a fifth of
 ## the way to the next Character level, filled only when whole.
 
 ## How many pips the Experience bar has.
 const PIPS := 5
 ## A pip's size and the space between pips, and where the first one starts in its plate.
-const PIP_SIZE := Vector2(22, 14)
+const PIP_SIZE := Vector2(18, 9)
 const PIP_GAP := 4.0
-const PIP_START := 9.0
+const PIP_START := 2.0
 ## How many Ink ticks divide the Health fill: one every tenth.
 const TICKS := 10
 ## How far the Experience plate reaches past its "0 / 5", in units.
-const PLATE_END := 12.0
+const PLATE_END := 3.0
 
 ## The player's Character. Handed by the game scene.
 @export var player: Player
@@ -33,6 +33,7 @@ var _lost_left := 0.0 # how long the lost chunk still shows
 var _clock := 0.0 # seconds played, for the blink
 
 @onready var _group: Control = $Group
+@onready var _ticket: Sticker = $Group/Ticket
 @onready var _health: Sticker = %Health
 @onready var _plate: Sticker = %ExperiencePlate
 @onready var _fills: Control = %Fills
@@ -103,11 +104,13 @@ func _layout() -> void:
 # The plate runs from its pips to just past its "0 / 5", however long that grows.
 func _fit_plate() -> void:
 	_plate.size.x = _experience.position.x - _plate.position.x + _experience.size.x + PLATE_END
+	_ticket.size.x = _plate.position.x + _plate.size.x + 9.0 - _ticket.position.x
 
 
 # On the Fills node, over the Stickers and under the numbers, slanted and tilted as its Sticker:
 # the Health fill with its light and dark bands, the lost chunk, the ticks, then the pips.
 func _draw_fills() -> void:
+	MenuGround.airmail(_fills, Rect2(176, 4, 176, 6))
 	var ink := get_theme_color(&"ink", &"Sticker")
 	var inset := float(get_theme_constant(&"ink_line", &"Sticker"))
 	var inside := Rect2(Vector2.ZERO, _health.size).grow(-inset)
@@ -116,9 +119,9 @@ func _draw_fills() -> void:
 		var fill := Rect2(inside.position, Vector2(inside.size.x * fraction, inside.size.y))
 		var light := float(get_theme_constant(&"light_band", &"Sticker"))
 		var dark := float(get_theme_constant(&"dark_band", &"Sticker"))
-		_fills.draw_rect(fill, get_theme_color(&"green", &"Sticker"))
-		_fills.draw_rect(Rect2(fill.position, Vector2(fill.size.x, light)), get_theme_color(&"green_light", &"Sticker"))
-		_fills.draw_rect(Rect2(fill.position.x, fill.end.y - dark, fill.size.x, dark), get_theme_color(&"green_dark", &"Sticker"))
+		_fills.draw_rect(fill, get_theme_color(&"red", &"Sticker"))
+		_fills.draw_rect(Rect2(fill.position, Vector2(fill.size.x, light)), get_theme_color(&"red_light", &"Sticker"))
+		_fills.draw_rect(Rect2(fill.position.x, fill.end.y - dark, fill.size.x, dark), get_theme_color(&"red_dark", &"Sticker"))
 	if lost > fraction:
 		var chunk := Rect2(inside.position.x + inside.size.x * fraction, inside.position.y,
 				inside.size.x * (lost - fraction), inside.size.y)
@@ -127,12 +130,12 @@ func _draw_fills() -> void:
 		_fills.draw_rect(Rect2(chunk.end.x - edge, chunk.position.y, edge, chunk.size.y), get_theme_color(&"red", &"Sticker"))
 	for tick in range(1, TICKS):
 		var x := inside.position.x + inside.size.x * tick / TICKS
-		_fills.draw_rect(Rect2(x - 1.5, inside.position.y, 3.0, inside.size.y), Color(ink, 0.7))
+		_fills.draw_rect(Rect2(x - 1.0, inside.position.y, 2.0, inside.size.y), Color(ink, 0.5))
 	_fills.draw_set_transform_matrix(_on(_plate))
 	var top := (_plate.size.y - PIP_SIZE.y) / 2.0
 	for pip in PIPS:
 		var at := Vector2(PIP_START + pip * (PIP_SIZE.x + PIP_GAP), top)
-		_fills.draw_rect(Rect2(at, PIP_SIZE), get_theme_color(&"purple" if pip < pips else &"tile", &"Sticker"))
+		_fills.draw_rect(Rect2(at, PIP_SIZE), get_theme_color(&"blue" if pip < pips else &"pip", &"Sticker"))
 
 
 # From the Fills node's space into `sticker`'s rect, tilted and slanted as it is drawn.

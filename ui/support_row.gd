@@ -6,7 +6,7 @@ extends Button
 ## "IN SOCKET" pill; a row that can't be chosen is faded, and choosing it says why.
 
 ## How a row that can't be chosen is faded: a tint, not a colour.
-const DIM := Color(1.0, 1.0, 1.0, 0.4)
+const DIM := Color(1.0, 1.0, 1.0, 0.68)
 
 ## The Support it shows, or null for the Empty row.
 var support: Modifier

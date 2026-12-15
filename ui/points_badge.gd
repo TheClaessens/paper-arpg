@@ -1,6 +1,6 @@
 class_name PointsBadge
 extends PanelContainer
-## The Points badge (see GLOSSARY.md): a Purple Pill with how many points a Skill has left to invest,
+## The Points badge (see GLOSSARY.md): a gold Pill with how many points a Skill has left to invest,
 ## hidden at none.
 
 ## Whether it reads "2 POINTS", as on a Skill tile, or "2" alone, small enough for a Skill slot.
