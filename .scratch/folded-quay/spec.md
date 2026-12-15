@@ -20,13 +20,25 @@ where each roof ends, where the base meets the rail, what the shadows cover
 and whether the fox remains visible. Check the west Exit as well. Run the
 project checks and compare the seven play checks with the original village.
 
+## Selected direction for new regions
+
+The developer selected the folded result. Use it as the construction
+reference in the Paper Art Director skill. Retain the measured source
+for the four meshes so a fresh session can start with one small model,
+then judge it from the game camera. Allow a quick study to stop there.
+
+Leave the water beyond the pier open. Remove both boats, the lighthouse
+and their foam and shadows from both versions. Keep the painted waves,
+glints, structures on the pier and all gameplay. Preserve the source sheets
+and historical studies. Refresh the comparison captures in the guide.
+
 ## Try it in Godot
 
 Open [fishing_village.tscn](../../scenes/fishing_village.tscn) and press **F6**.
 Press **V** once for the old prints and again for the models. Walk up the pier
 with **W+D** and compare the chimney, the shed roof and the shadow on the
-deck beside the fox. The stair gate, postbox, lighthouse, boats, smaller
-decorations and Characters keep their original art in both versions.
+deck beside the fox. The stair gate, postbox, smaller decorations and
+Characters keep their original art in both versions.
 
 | Original prints | Folded card |
 | --- | --- |
