@@ -105,7 +105,7 @@ A Skill tag that is also a behaviour: a Pierce projectile passes through the fir
 _Avoid_: Penetrate, pass-through
 
 **Movement**:
-A Skill tag for a Skill that moves its own Character; no Skill in the game is one yet. It is also a behaviour: activating a movement Skill doesn't squash the Standee, since the Skill shows its own animation instead.
+A Skill tag for a Skill that moves its own Character. A movement Skill controls the pose of the Standee during activation. No Skill in the game has this tag yet.
 _Avoid_: Mobility, dash, traversal skill
 
 **Damaging**:
@@ -237,11 +237,11 @@ The Skill tiles under the slots in the Skill bar view, in rows of five with two 
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and its Skill level, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is white and marked "IN SLOT". A tile whose Skill has points left carries the Points badge; tapping or clicking the badge opens that Skill's page instead.
+One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and its Skill level, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is ivory and marked "IN SLOT". A tile whose Skill has points left carries the Points badge; tapping or clicking the badge opens that Skill's page instead.
 _Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:
-The one colour a Skill owns, such as yellow for the Attack: its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the Nodes that hold points and the Connections between them are drawn in it.
+The one colour a Skill owns, such as blue for the Attack. The colour appears on its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the Nodes that hold points and the Connections between them.
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
@@ -261,7 +261,7 @@ A square Sticker for a game control such as Pause, Map or Back. Its shape distin
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
-A screen that fills the whole game screen while the game is paused, on a dark striped ground, with a title and, below the first, a Back button: the pause menu, the Skill bar view and the Skill page.
+A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Skill bar view and the Skill page.
 _Avoid_: Overlay, popup, panel, modal
 
 **Controller hint**:
@@ -273,11 +273,11 @@ Whether the player is on a controller or on touch, from the last input that says
 _Avoid_: Input mode, input method, platform
 
 **Button badge**:
-The small white badge on a Skill slot that names the controller button which activates it. Shown only while a controller is in use.
+The small badge on a Skill slot that names the controller button which activates it. Shown only while a controller is in use.
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small Purple badge with how many points a Skill has left to invest: "2 POINTS" on its Skill tile, the number alone on each Skill slot that holds it, in play and in the Skill bar view, and on the pause menu's Skill bar tile the points left of every slotted Skill together. No toast, sound or pause comes with it.
+The small gold badge with how many points a Skill has left to invest: "2 POINTS" on its Skill tile, the number alone on each Skill slot that holds it, in play and in the Skill bar view, and on the pause menu's Skill bar tile the points left of every slotted Skill together. No toast, sound or pause comes with it.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:
@@ -309,7 +309,7 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a white ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, or where its Hit kills a Character; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a paper ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, or where its Hit kills a Character; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
@@ -329,7 +329,7 @@ What one activation of a Skill does to each Hurtbox it reaches. It carries the a
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 
 **Hit feedback**:
-How the game shows the moment a Hit lands so it feels solid: the Character hit flashes and squashes (a Hit with no Damage doesn't flash: it only pushes), and if it is an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill otherwise, and no game system changes it. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
+How the game shows the moment a Hit lands. The Standee rocks on its foot. When the Hit deals Damage the print also flashes and sheds paper scraps. For an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill otherwise, and no game system changes it. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
 _Avoid_: Juice, game feel, impact effects
 
 **Stagger**:

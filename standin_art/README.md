@@ -1,9 +1,20 @@
 # Stand-in art
 
-AI-drawn stand-ins, and the project's one exception to the README's rule against AI-generated art.
-They are here so the Skill page shows something readable until real art replaces them. To replace
-one, draw a white shape on a transparent ground, save it over the file here, and delete this
-folder when the last is gone.
+Temporary art for the prototype. Replace each sheet or icon together with the resources that refer to it.
+
+## Briar Post
+
+The fox experiment lives in `briar/`. The three character sheets and the six garden textures are original
+PNG outputs from built-in imagegen. The effects are hand-authored SVGs. No sound assets changed.
+
+- [Character prompts and alignment](../.scratch/briar-post/characters.md) cover the fox and hares.
+  In `characters/standee/frames/`, the atlas regions cut out the poses and the margins place the paws.
+  The pause portrait uses its own tighter crop of the idle drawing.
+- [Garden prompts](../.scratch/briar-post/garden.md) cover the scenery, props and surface textures.
+  `rendering/garden/garden.gd` holds the sheet rectangles for flowers, windows, the arch and the postbox.
+  Each sandbox prop scene selects a region of `props.png`.
+- `briar/effects/` contains the Skill icons, flaming letter, Drop and paper scrap.
+  The remaining marks are drawn in shaders.
 
 ## Skill tree icons
 
