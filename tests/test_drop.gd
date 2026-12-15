@@ -24,6 +24,18 @@ func test_drops_apart_all_show_their_titles() -> void:
 	assert_eq(Drop.shown_titles(titles, tokens), [true, true] as Array[bool])
 
 
+func test_a_drop_stays_on_its_spot_when_the_view_is_scaled_to_fit_the_hud() -> void:
+	var view := _pixelated_view()
+	view.stretch_shrink = 1
+	view.scale = Vector2(0.5, 0.5)
+	var world := view.get_child(0) as SubViewport
+	var camera := world.get_child(0) as Camera3D
+	var drop := _drop(world, Vector3(1.0, 0.0, -0.5))
+	await wait_process_frames(2)
+	var spot := view.position + camera.unproject_position(drop.position) * view.scale
+	assert_almost_eq((drop.get_node("Look/Place") as Control).position, spot, Vector2.ONE * 0.01)
+
+
 func test_of_two_titles_that_overlap_the_nearer_drops_shows() -> void:
 	var titles: Array[Rect2] = [Rect2(0, 0, 100, 20), Rect2(40, 10, 100, 20)]
 	var tokens: Array[Rect2] = [Rect2(35, 40, 30, 30), Rect2(75, 50, 30, 30)]

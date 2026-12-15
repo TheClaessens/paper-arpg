@@ -11,19 +11,19 @@ func before_each() -> void:
 
 
 func test_starts_with_declared_defaults() -> void:
-	assert_eq(settings.get_value(&"pixelated"), true)
+	assert_eq(settings.get_value(&"pixelated"), false)
 
 
 func test_set_value_emits_changed() -> void:
 	watch_signals(settings)
-	assert_eq(settings.set_value(&"pixelated", false), OK)
-	assert_eq(settings.get_value(&"pixelated"), false)
-	assert_signal_emitted_with_parameters(settings, "changed", [&"pixelated", false])
+	assert_eq(settings.set_value(&"pixelated", true), OK)
+	assert_eq(settings.get_value(&"pixelated"), true)
+	assert_signal_emitted_with_parameters(settings, "changed", [&"pixelated", true])
 
 
 func test_setting_same_value_does_not_emit() -> void:
 	watch_signals(settings)
-	settings.set_value(&"pixelated", true)
+	settings.set_value(&"pixelated", false)
 	assert_signal_not_emitted(settings, "changed")
 
 
@@ -33,7 +33,7 @@ func test_rejects_unknown_key() -> void:
 
 func test_rejects_wrong_type() -> void:
 	assert_eq(settings.set_value(&"pixelated", 1), ERR_INVALID_PARAMETER)
-	assert_eq(settings.get_value(&"pixelated"), true)
+	assert_eq(settings.get_value(&"pixelated"), false)
 
 
 func test_set_from_text_parses_bools() -> void:
@@ -49,4 +49,4 @@ func test_set_from_text_parses_bools() -> void:
 
 func test_set_from_text_rejects_garbage() -> void:
 	assert_eq(settings.set_from_text(&"pixelated", "maybe"), ERR_PARSE_ERROR)
-	assert_eq(settings.get_value(&"pixelated"), true)
+	assert_eq(settings.get_value(&"pixelated"), false)

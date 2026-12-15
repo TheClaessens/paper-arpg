@@ -20,14 +20,14 @@ skill_bar_hud = NodePath("HUD/SkillBarHud")
 input_device = NodePath("HUD/InputDevice")
 
 [node name="PixelatedView" type="SubViewportContainer" parent="." unique_id=1689867640]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+offset_right = 1152.0
+offset_bottom = 648.0
 stretch = true
 script = ExtResource("2_2d2mb")
 
 [node name="SubViewport" type="SubViewport" parent="PixelatedView" unique_id=2110600729]
 handle_input_locally = false
+msaa_3d = 2
 size = Vector2i(1152, 648)
 render_target_update_mode = 4
 
@@ -39,6 +39,8 @@ render_target_update_mode = 4
 transform = Transform3D(0.70710677, -0.4055798, 0.579228, 0, 0.81915206, 0.57357645, -0.70710677, -0.4055798, 0.579228, 11.584559, 11.471529, 11.584559)
 projection = 1
 size = 6.0
+near = 2.0
+far = 38.0
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1555595663]
 
