@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Art Director"
+  short_description: "Direct and review the Briar Post look in Paper ARPG"
+  default_prompt: "Use $paper-art-director to compare a proposed Enemy silhouette with the existing cast at game scale."

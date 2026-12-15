@@ -1,5 +1,7 @@
 # Garden prints
 
+See the [detail study](../../docs/art/references/briar-post-detail.png) and its [original prompt](studies.md).
+
 Built-in imagegen. Each original sheet used the chosen Briar Post detail study as its reference. The plants, abbey and props use transparency. Godot places and crops the prints. The paving, shade and canopy are continuous textures.
 
 ## standin_art/briar/garden/canopy.png

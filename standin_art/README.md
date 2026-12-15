@@ -16,6 +16,9 @@ PNG outputs from built-in imagegen. The effects are hand-authored SVGs. No sound
 - `briar/effects/` contains the Skill icons, flaming letter, Drop and paper scrap.
   The remaining marks are drawn in shaders.
 
+See the [original studies](../.scratch/briar-post/studies.md) for the visual references behind the prompts.
+The [art guide](../docs/art/ART_DIRECTION.md) shows how the finished prints look in Godot.
+
 ## Skill tree icons
 
 The 18 SVGs are the icons of the Supports (every file of `skills/modifiers/`) and, borrowed, of

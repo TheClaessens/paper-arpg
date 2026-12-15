@@ -27,6 +27,8 @@ It should prove the following concepts:
 
 The [Briar Post experiment](docs/adr/0005-briar-post.md) puts cardboard Standees in a ruined garden. Their prints change pose while the whole piece tips on a slotted foot. The maps and menus use the same postal stationery as the fox courier.
 
+The [illustrated art guide](docs/art/ART_DIRECTION.md) pairs the original studies with Godot captures and has briefs for new Enemies and regions. The project skill [`$paper-art-director`](.agents/skills/paper-art-director/SKILL.md) uses the same references.
+
 In terms of prototype development, I think we should develop the game step-by-step
 
 1. Movement

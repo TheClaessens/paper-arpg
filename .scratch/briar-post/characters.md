@@ -1,5 +1,7 @@
 # Briar Post character prints
 
+The [selected studies](studies.md) include the source images and prompts for the poses and detail used below.
+
 Built-in imagegen, transparent output. The three PNGs are the original sheets. Each pose has a region and an extra margin in Godot's SpriteFrames resource. The margin aligns the centre of the feet with the middle of the bottom edge of a 720 × 570 frame (1080 × 855 for the extra action sheet). The foot, Cut edge and thickness are drawn in the game.
 
 ## Shared prompt
