@@ -45,9 +45,9 @@ Characters keep their original art in both versions.
 | ![Prints at the pier](../../docs/art/references/coast/pier-prints.webp) | ![Solid cottages and crates](../../docs/art/references/coast/pier-folded.webp) |
 | ![Fireball with prints](../../docs/art/references/coast/battle-prints.webp) | ![Fireball with models](../../docs/art/references/coast/battle-folded.webp) |
 
-These are reduced captures from Godot 4.7.2 on Mac. The opening shot after
-pressing V matched the original scene at `5c13025` pixel for pixel. For the
-second pair, the capture script paused the game during one Fireball and
+These are reduced captures from Godot 4.7.2 on Mac with open water in both
+views. The first pair compares the starting position with and without V.
+For the second pair, the capture script paused the game during one Fireball and
 switched scenery between renders. Both use the normal camera and touch HUD.
 The [west Exit](../../docs/art/references/coast/west-folded.webp) shows Seed 4
 with controller hints in a wider window.
@@ -61,7 +61,9 @@ The [scene](../../rendering/coast/quay.tscn) groups them under two parents,
 shared scenery stay outside those parents. Each model has its own MultiMesh
 so both cottages of the same kind can share the geometry.
 
-The four Wavefront files are the editable meshes. Each uses metres, has
+The [construction script](../../tools/art/quay_models.cjs) contains the
+measured parts for all four Wavefront meshes. Follow the [folded card guide](../../docs/art/folded-card.md)
+to rebuild them or adapt one for another region. Each uses metres, has
 its origin at the foot of the front face and points along local +Z.
 The walls run back over the water. The doorsteps project towards the path.
 In each OBJ, `vt` records a position on the full original sheet, measured
@@ -76,11 +78,14 @@ the [print rectangles](../../rendering/coast/quay.gd).
 | [Net shed](../../standin_art/coast/net_shed.obj) | [Village](../../standin_art/coast/village.png) | Dormers, eaves and raised lifebuoy |
 | [Fish crate](../../standin_art/coast/fish_crate.obj) | [Tackle](../../standin_art/coast/tackle.png) | Slats and overlapping fish above the rim |
 
-In the [first pass](../../docs/art/references/coast/first-fold.webp), long
+In the [first pass before clearing the water](../../docs/art/references/coast/first-fold.webp), long
 strips stretched the roof paint, the fronts fell into deep shade and the
 back corners hung in midair. The final meshes break each course into shorter
 sections, stagger the seams and stand on piles. The [material](../../rendering/coast/folded.gdshader)
 adds a little warm reflected light above the sill and darkens the wood below.
+The mesh builder converts both position and normal from the drawing's downward
+Y to Godot's upward Y. The paint on upward faces is toned down to keep the roof
+detail visible in direct sun.
 The existing sun still lights each face and casts the shadows. The backs
 are designed for this fixed camera. The models have no collision or scripts.
 

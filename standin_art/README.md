@@ -29,8 +29,10 @@ and update the [crops](../rendering/coast/quay.gd) together. The game reuses the
 Characters, effects and controls.
 
 The [folded quay comparison](../.scratch/folded-quay/spec.md) maps the same sheets onto
-four editable OBJ meshes in `coast/`. Keep their texture coordinates aligned with the
-source sheets when changing the art. No extra texture files are needed.
+four OBJ meshes in `coast/`. The [model source](../tools/art/quay_models.cjs) records
+the folds and texture coordinates. Follow the [guide](../docs/art/folded-card.md)
+when editing or replacing them. The boats and lighthouse remain on the source
+sheets and are unused in both versions.
 
 ## Skill tree icons
 

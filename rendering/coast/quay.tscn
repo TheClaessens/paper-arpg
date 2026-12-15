@@ -69,6 +69,7 @@ mesh = SubResource("Print")
 [sub_resource type="ShaderMaterial" id="FoldedBuildings"]
 shader = ExtResource("Folded")
 shader_parameter/sheet = ExtResource("Buildings")
+shader_parameter/cool_base = true
 
 [sub_resource type="MultiMesh" id="BlueHouses"]
 resource_local_to_scene = true
@@ -79,6 +80,7 @@ mesh = SubResource("Print")
 [sub_resource type="ShaderMaterial" id="FoldedWharf"]
 shader = ExtResource("Folded")
 shader_parameter/sheet = ExtResource("Wharf")
+shader_parameter/cool_base = true
 
 [sub_resource type="MultiMesh" id="Crates"]
 resource_local_to_scene = true
@@ -89,6 +91,7 @@ mesh = SubResource("Print")
 [sub_resource type="ShaderMaterial" id="FoldedTackle"]
 shader = ExtResource("Folded")
 shader_parameter/sheet = ExtResource("Tackle")
+shader_parameter/cool_base = true
 
 [sub_resource type="MultiMesh" id="BlueCottage"]
 resource_local_to_scene = true

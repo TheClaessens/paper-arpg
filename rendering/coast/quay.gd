@@ -6,17 +6,14 @@ const COTTAGE := Rect2(10, 8, 742, 680)
 const GATE := Rect2(764, 44, 710, 639)
 const SHED := Rect2(1502, 24, 670, 667)
 
-const BOAT := Rect2(40, 62, 471, 400)
 const CRATE := Rect2(562, 143, 438, 324)
 const GULL := Rect2(1110, 36, 366, 451)
 const NET := Rect2(56, 541, 431, 446)
 const GRASS := Rect2(512, 522, 501, 457)
 const RING := Rect2(1072, 519, 403, 464)
 
-const LIGHTHOUSE := Rect2(36, 3, 472, 552)
 const BLUE_HOUSE := Rect2(556, 24, 437, 524)
 const POTS := Rect2(1025, 116, 474, 413)
-const SKIFF := Rect2(19, 618, 516, 344)
 const CABBAGE := Rect2(538, 565, 467, 432)
 const FISH := Rect2(1027, 575, 464, 423)
 
@@ -89,13 +86,12 @@ func _dress() -> void:
 	for batch: MultiMeshInstance3D in [_blue, _limewash, _shed, _crate]:
 		batch.multimesh.instance_count = walls.size()
 		batch.multimesh.visible_instance_count = 0
-	# One house or prop and one hanging print per wall, plus three prints on the water.
-	_tackle.reserve(walls.size() * 2 + 1)
-	_wharf.reserve(walls.size() * 2 + 2)
+	# Each wall can carry a prop on its cap and a hanging print.
+	_tackle.reserve(walls.size() * 2)
+	_wharf.reserve(walls.size() * 2)
 	for cell in walls:
 		if cell not in reserved:
 			_dress_rail(cell)
-	_harbour(walls)
 
 
 ## Each model has its origin on the ground at the front. Its depth runs away from the player.
@@ -104,29 +100,6 @@ func _place(batch: MultiMeshInstance3D, base: Vector3, front: Vector3) -> void:
 	var index := pieces.visible_instance_count
 	pieces.set_instance_transform(index, Transform3D(Basis.looking_at(-front), base))
 	pieces.visible_instance_count = index + 1
-
-
-## Anchor the boats and the light outside the walls. The two nearest corners of this pier
-## are the ends of the narrow approach and of the wider quay.
-func _harbour(walls: Array[Vector3i]) -> void:
-	var south := walls[0]
-	var east := walls[0]
-	var west := walls[0].x
-	for cell in walls:
-		west = mini(west, cell.x)
-		if cell.z > south.z or (cell.z == south.z and cell.x > south.x):
-			south = cell
-		if cell.x > east.x or (cell.x == east.x and cell.z > east.z):
-			east = cell
-	var tower := Vector3(west - 1.35, -0.4, south.z - 0.08)
-	var boat := tiles.map_to_local(south) + Vector3(-1.75, -0.4, 1.71)
-	var skiff := tiles.map_to_local(east) + Vector3(1.53, -0.4, -3.2)
-	_wharf.place(LIGHTHOUSE, tower, VIEW + Vector3.UP * 0.3, 1.97)
-	_tackle.place(BOAT, boat, VIEW + Vector3.UP * 0.6, 1.63)
-	_wharf.place(SKIFF, skiff, VIEW + Vector3.UP * 0.6, 1.21)
-	_water.set_instance_shader_parameter(&"tower", tower)
-	_water.set_instance_shader_parameter(&"boat", boat)
-	_water.set_instance_shader_parameter(&"skiff", skiff)
 
 
 ## Along a straight rail x + z advances by one per cell. A house every third cell lets

@@ -108,7 +108,13 @@ func test_both_approaches_keep_the_gate_and_postbox_behind_the_player() -> void:
 				assert_gt((centre - stairs.position).dot(toward), 0.25)
 		for path: String in ["Quay/Tackle", "Quay/Wharf"]:
 			var prints := level.get_node(path) as SceneryPrints
-			assert_gt(prints.multimesh.visible_instance_count, 2, "shore and water prints")
+			assert_gt(prints.multimesh.visible_instance_count, 2, "the rails still carry prints")
+			if DisplayServer.get_name() != "headless":
+				var harbour: MeshInstance3D = level.get_node("Quay/Harbour")
+				for index in prints.multimesh.visible_instance_count:
+					var pose := prints.multimesh.get_instance_transform(index)
+					var foot := pose.origin - pose.basis.y * 0.5
+					assert_gt(foot.y, harbour.position.y, "keep scenery off the water")
 
 
 func test_folded_scenery_has_depth_and_a_matching_set_of_prints() -> void:

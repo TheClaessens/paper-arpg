@@ -1,6 +1,6 @@
 ---
 name: paper-art-director
-description: Direct or review Briar Post artwork for Paper ARPG. Use for Standee lineups, new Enemy prints, region studies, effects, postal UI, and their visual integration in Godot.
+description: Direct or review Briar Post artwork for Paper ARPG. Use for new regions, folded cardboard scenery and props, Standee lineups, Enemy prints, effects, postal UI and their integration in Godot.
 ---
 
 # Paper Art Director
@@ -17,10 +17,17 @@ sheet for what to deliver. Reuse an existing selection when the developer has ma
   alternate prints from new Enemy kinds. For a cast, compare all silhouettes beside
   the fox and hare before finishing the extremes. Use the selected drawing of each
   Character for its poses. Leave physical construction to the Standee.
-- **Region.** Read [Environments](../../../docs/art/environments.md) and use the
-  [region brief](../../../docs/art/templates/region.md). Compare one familiar room
-  with fixed Characters and camera. Vary ground, landmarks, edge prints and light
-  separately. Check both Exit orientations.
+- **Regions and scenery.** Read [Environments](../../../docs/art/environments.md)
+  and open the [folded quay](../../../docs/art/references/coast/pier-folded.webp)
+  and [the same view with prints](../../../docs/art/references/coast/pier-prints.webp).
+  Use the folded version as the target for depth in **any region**. Build the
+  major landmarks and chunky nearby props from lit faces with real thickness,
+  visible supports and cast shadows. Keep thin details as cutouts, Characters
+  as Standees and the distant backdrop quiet. Omit isolated background props
+  by default. In a quick prototype prove one landmark at game size first.
+  Use the [region brief](../../../docs/art/templates/region.md) to plan the
+  scene and [folded card guide](../../../docs/art/folded-card.md) to build
+  or review it. The guide includes reusable mesh tools and worked examples.
 - **Skills and UI.** Use [Effects](../../../docs/art/effects.md) for the action
   timing and [Interface](../../../docs/art/interface.md) for controls. Keep the
   distinction between Facing and Aim visible. Inspect touch and controller states.

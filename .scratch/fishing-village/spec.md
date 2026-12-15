@@ -35,12 +35,13 @@ checks and compare play checks with the starting branch.
 
 ## Playing the room
 
-![The fox on the pier, lighthouse and moored boat to the left](../../docs/art/references/coast/pier.jpg)
+![The fox on the pier, folded cottages beside open water](../../docs/art/references/coast/pier-folded.webp)
 
 In Godot open [fishing_village.tscn](../../scenes/fishing_village.tscn) and run the current scene
 with **F6**. If the editor was open during the branch change, reload the project first.
 The [folded cottage comparison](../folded-quay/spec.md) starts with solid buildings
-and crates. Press **V** to see the original prints pictured here, and again to switch back.
+and crates. Press **V** to see the printed buildings and crates, and again to switch back.
+Both versions leave the water open.
 From the checkout, the equivalent command is
 
 ```sh
@@ -53,7 +54,11 @@ Fireball and lift to throw. The existing Enemy kind still uses the three hare pr
 restarts on the pier. The stairs by the postbox continue into a normal garden Dungeon.
 F6 reopens the study. There is no region selector or change to the main scene.
 
-## What Godot drew
+## Earlier studies with flat buildings
+
+The [first version of the pier](../../docs/art/references/coast/pier.jpg) and the
+captures below record the experiment before the change to folded buildings and open water.
+For current scenery, follow the [folded card guide](../../docs/art/folded-card.md).
 
 All images here are captures from Godot 4.7.2 on Mac, reduced or JPEG-compressed for review.
 The [original illustration](../../docs/art/references/briar-post-detail.png) guided the
@@ -74,9 +79,9 @@ when approaching the stairs. The low rail leaves the fox and both colours of foo
 | ![Bare pier](../../docs/art/references/coast/boards.jpg) | ![Cottage row](../../docs/art/references/coast/houses.jpg) | ![Repeated boats and gulls](../../docs/art/references/coast/crowded.jpg) |
 
 Both boats in the first approach were identical. A row of gulls put one on the mast, and
-repeated fish crates competed with the route. Space the prints along each rail, leave
-gaps, use the smaller rowing boat off the east side and set the lighthouse apart. The
-painted posts reach the water. Glints and broken reflections change gently in place.
+repeated fish crates competed with the route. The next pass spaced out the prints and
+varied the boats. The selected version drops both boats and the lighthouse, along
+with their foam and contact shadows. The posts and painted waves remain.
 
 | North, touch HUD, Seed 87 | West, controller hints, Seed 4 |
 | --- | --- |

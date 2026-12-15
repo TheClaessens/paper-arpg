@@ -21,7 +21,7 @@ The postbox draws the eye to the Exit without putting a red shape in the flight 
 | Work | First reference | What to return |
 | --- | --- | --- |
 | [Characters](characters.md) | [Pose study](references/briar-post-poses.png) and [hare print](../../standin_art/briar/characters/hare.png) | A [brief](templates/enemy.md) and a lineup beside the fox and hare |
-| [Environments](environments.md) | [Room study](references/briar-post-room.png) and [gameplay](references/courtyard.png) | A [region brief](templates/region.md) and the same room in each treatment |
+| [Environments](environments.md) | [Folded scenery](references/coast/folds.webp) for depth and [garden](references/courtyard.png) for play | A [region brief](templates/region.md) and a [landmark](folded-card.md) at game scale |
 | [Effects](effects.md) | [Aim](references/aim.png), [release](references/cast.png) and [Hit](references/impact.png) | The same event at the same time in both builds |
 | [Interface](interface.md) | [Pause menu](references/pause.png) and [Skill page](references/fireball.png) | A comparison with touch and controller controls, including focus and Cooldown |
 
@@ -34,7 +34,9 @@ subject, the stage you want and any choices you have already made.
 
 - **One physical scale.** The camera looks down at a tabletop. Each Standee is a
   rigid print seated in a slotted foot. The whole piece tips, the face changes
-  in one step and the Blob shadow stays on the ground.
+  in one step and the Blob shadow stays on the ground. Fold the scenery around
+  the Standees. Give substantial forms a footprint, sides and a top that
+  catches the light. Leave room around the playable area.
 - **Shape before surface.** Start with broad gouache shapes. Keep dark ink narrow
   and grain fine. Remove the stitches, leaf veins and envelope emblems in your
   mind. The pose, route and action should still be clear.
