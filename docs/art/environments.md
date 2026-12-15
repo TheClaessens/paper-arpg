@@ -34,8 +34,9 @@ batches changes between pictures.
    MultiMesh instance carries a crop origin and size for the [paper shader](../../rendering/garden/paper.gdshader).
 
 The [Garden scene](../../rendering/garden/garden.tscn) holds the sun, environment,
-canopy and two batches. Sheet sizes and crop rectangles live in the placement
-script. Measure new sheets. Keep decoration out of collision and navigation.
+canopy and two batches. [SceneryPrints](../../rendering/scenery_prints.gd)
+reads the sheet size, places each crop by its bottom edge and keeps the postbox
+clear of the route. Measure new sheets. Keep decoration out of collision and navigation.
 The [garden prompts](../../.scratch/briar-post/garden.md) show how to separate
 tileable textures, a shadow mask, flat cutouts and individual props.
 
@@ -46,10 +47,14 @@ floor and backdrop first. Then add one local landmark, a small family of edge
 shapes and a lighting pass. Compare after each change. Look at a narrow passage
 as well as the open room. Can the fox still cross the Exit in full view?
 
-For example, a coastal study could swap limestone for matte blue-grey boards,
-canopy for dark water and ivy for reeds. Keep the postbox by the stairs. Check
-the blue cape against the new ground before painting a whole prop sheet.
-This is a possible comparison, with no region selected yet.
+| Garden | Fishing village |
+| --- | --- |
+| ![Fireball in the abbey](references/coast/garden.jpg) | ![Fireball on the quay](references/coast/quay.jpg) |
+
+The [fishing village study](../../.scratch/fishing-village/spec.md) keeps the
+Exit room of Seed 87 and its approach. Try [the playable scene](../../scenes/fishing_village.tscn)
+with F6. Follow the postbox as the gate passes behind the Minimap. The gold fish
+comes into view as the fox reaches the steps.
 
 Once two rooms work, decide which varying materials, sheet rectangles, lighting
 and placement settings belong in an editor-configurable Godot resource. Keep

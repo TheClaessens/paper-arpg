@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bn5ljlvr8wud1"]
+
+[ext_resource type="MeshLibrary" uid="uid://d0x1kj10na74x" path="res://scenes/dungeon_tiles.tres" id="2_tiles"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_dungeon"]
+resource_local_to_scene = true
+cell_size = 0.1
+cell_height = 0.1
+agent_height = 1.0
+agent_radius = 0.3
+agent_max_climb = 0.2
+
+[node name="NavigationRegion3D" type="NavigationRegion3D"]
+navigation_mesh = SubResource("NavigationMesh_dungeon")
+
+[node name="Tiles" type="GridMap" parent="."]
+mesh_library = ExtResource("2_tiles")
+cell_size = Vector3(1, 1, 1)
+cell_center_y = false

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://standin_art/briar/garden/abbey.png" id="4_abbey"]
 [ext_resource type="Texture2D" path="res://standin_art/briar/garden/canopy.png" id="5_leaves"]
 [ext_resource type="Shader" path="res://rendering/garden/canopy.gdshader" id="6_backdrop"]
+[ext_resource type="Script" uid="uid://ctfxu6ctbg3mk" path="res://rendering/scenery_prints.gd" id="7_prints"]
 
 [sub_resource type="Environment" id="GardenLight"]
 background_mode = 1
@@ -67,7 +68,9 @@ mesh = SubResource("Canopy")
 [node name="Plants" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("Plants")
 material_override = SubResource("Foliage")
+script = ExtResource("7_prints")
 
 [node name="Abbey" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("Stones")
 material_override = SubResource("Ruins")
+script = ExtResource("7_prints")

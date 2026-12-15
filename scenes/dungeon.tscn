@@ -3,22 +3,12 @@
 [ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="21_garden"]
 [ext_resource type="Script" uid="uid://ct2sipfy10c5a" path="res://scenes/dungeon.gd" id="1_dungeon"]
 [ext_resource type="PackedScene" uid="uid://cech10ir0g2pw" path="res://characters/enemy/zombie.tscn" id="3_zombie"]
-[ext_resource type="MeshLibrary" uid="uid://d0x1kj10na74x" path="res://scenes/dungeon_tiles.tres" id="2_tiles"]
+[ext_resource type="PackedScene" uid="uid://bn5ljlvr8wud1" path="res://scenes/dungeon_ground.tscn" id="2_ground"]
+[ext_resource type="PackedScene" uid="uid://cnvkckjyf032a" path="res://scenes/dungeon_exit.tscn" id="5_exit"]
 [ext_resource type="Script" uid="uid://db276stks3jb0" path="res://scenes/dungeon_tuning.gd" id="4_tuning"]
 
 [sub_resource type="Resource" id="Resource_tuning"]
 script = ExtResource("4_tuning")
-
-[sub_resource type="NavigationMesh" id="NavigationMesh_dungeon"]
-resource_local_to_scene = true
-cell_size = 0.1
-cell_height = 0.1
-agent_height = 1.0
-agent_radius = 0.3
-agent_max_climb = 0.2
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
-size = Vector3(1.4, 1, 1.4)
 
 [node name="Dungeon" type="Node3D"]
 script = ExtResource("1_dungeon")
@@ -28,29 +18,10 @@ tuning = SubResource("Resource_tuning")
 [node name="Garden" parent="." node_paths=PackedStringArray("tiles") instance=ExtResource("21_garden")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
-navigation_mesh = SubResource("NavigationMesh_dungeon")
-
-[node name="Tiles" type="GridMap" parent="NavigationRegion3D"]
-mesh_library = ExtResource("2_tiles")
-cell_size = Vector3(1, 1, 1)
-cell_center_y = false
+[node name="NavigationRegion3D" parent="." instance=ExtResource("2_ground")]
 
 [node name="Entrance" type="Marker3D" parent="."]
 
-[node name="Exit" type="Area3D" parent="."]
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Exit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("BoxShape3D_exit")
-
-[node name="Light" type="OmniLight3D" parent="Exit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
-light_color = Color(1, 0.72, 0.4, 1)
-light_energy = 2.5
-omni_range = 4.5
+[node name="Exit" parent="." instance=ExtResource("5_exit")]
 
 [node name="Packs" type="Node3D" parent="."]

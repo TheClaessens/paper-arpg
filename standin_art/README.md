@@ -11,13 +11,22 @@ PNG outputs from built-in imagegen. The effects are hand-authored SVGs. No sound
   In `characters/standee/frames/`, the atlas regions cut out the poses and the margins place the paws.
   The pause portrait uses its own tighter crop of the idle drawing.
 - [Garden prompts](../.scratch/briar-post/garden.md) cover the scenery, props and surface textures.
-  `rendering/garden/garden.gd` holds the sheet rectangles for flowers, windows, the arch and the postbox.
+  `rendering/garden/garden.gd` holds the sheet rectangles for flowers, windows and the arch.
+  The shared postbox crop lives in [SceneryPrints](../rendering/scenery_prints.gd).
   Each sandbox prop scene selects a region of `props.png`.
 - `briar/effects/` contains the Skill icons, flaming letter, Drop and paper scrap.
   The remaining marks are drawn in shaders.
 
 See the [original studies](../.scratch/briar-post/studies.md) for the visual references behind the prompts.
 The [art guide](../docs/art/ART_DIRECTION.md) shows how the finished prints look in Godot.
+
+## Fishing village
+
+The [five prints in coast](coast/) are temporary built-in ImageGen outputs for the one-room study.
+[Prompts and sources](../.scratch/fishing-village/prints.md) pair the two surface textures with
+three transparent sheets. Replace the textures in the [quay scene](../rendering/coast/quay.tscn)
+and update the [crops](../rendering/coast/quay.gd) together. The game reuses the garden postbox,
+Characters, effects and controls.
 
 ## Skill tree icons
 

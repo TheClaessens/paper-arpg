@@ -6,6 +6,8 @@ const GardenScene := preload("res://rendering/garden/garden.tscn")
 
 var tiles: GridMap
 var garden: Garden
+var abbey: MultiMesh
+var plants: MultiMesh
 
 
 func before_each() -> void:
@@ -17,23 +19,25 @@ func before_each() -> void:
 	garden = GardenScene.instantiate()
 	garden.tiles = tiles
 	add_child_autofree(garden)
+	abbey = garden._abbey.multimesh
+	plants = garden._plants.multimesh
 
 
 func test_windows_need_a_straight_back_wall_and_visible_floor() -> void:
 	for x in range(1, 4):
 		tiles.set_cell_item(Vector3i(x, 0, 0), Dungeon.FULL_WALL)
 	await wait_process_frames(1)
-	assert_eq(garden._abbey.visible_instance_count, 0, "no floor")
+	assert_eq(abbey.visible_instance_count, 0, "no floor")
 	tiles.set_cell_item(Vector3i(2, 0, 1), Dungeon.FLOOR)
 	garden._plant()
-	assert_eq(garden._abbey.visible_instance_count, 1, "full wall")
+	assert_eq(abbey.visible_instance_count, 1, "full wall")
 	tiles.set_cell_item(Vector3i(1, 0, 0), Dungeon.HALF_WALL)
 	garden._plant()
-	assert_eq(garden._abbey.visible_instance_count, 0, "interrupted wall")
+	assert_eq(abbey.visible_instance_count, 0, "interrupted wall")
 	tiles.set_cell_item(Vector3i(1, 0, 0), Dungeon.FULL_WALL)
 	tiles.set_cell_item(Vector3i(2, 0, 0), Dungeon.HALF_WALL)
 	garden._plant()
-	assert_eq(garden._abbey.visible_instance_count, 0, "low wall")
+	assert_eq(abbey.visible_instance_count, 0, "low wall")
 
 
 func test_the_stairs_get_an_arch_and_a_postbox_clear_of_the_plants() -> void:
@@ -45,9 +49,9 @@ func test_the_stairs_get_an_arch_and_a_postbox_clear_of_the_plants() -> void:
 			var cell := Vector3i(toward + Vector3.UP.cross(toward) * offset)
 			tiles.set_cell_item(cell, Dungeon.FULL_WALL)
 		garden._plant()
-		assert_eq(garden._abbey.visible_instance_count, 2)
-		assert_eq(garden._plants.visible_instance_count, 0)
-		var postbox := garden._abbey.get_instance_transform(1).origin
+		assert_eq(abbey.visible_instance_count, 2)
+		assert_eq(plants.visible_instance_count, 0)
+		var postbox := abbey.get_instance_transform(1).origin
 		assert_gt((postbox - tiles.map_to_local(Vector3i.ZERO)).dot(toward), 0.25, "behind a passing player")
 
 
@@ -55,16 +59,16 @@ func test_planting_the_same_walls_twice_repeats_the_prints_and_leaves_the_tiles_
 	for z in 12:
 		tiles.set_cell_item(Vector3i(0, 0, z), Dungeon.FLOOR)
 	garden._plant()
-	assert_eq(garden._plants.visible_instance_count, 0, "no plants on plain floor")
+	assert_eq(plants.visible_instance_count, 0, "no plants on plain floor")
 	for z in 12:
 		tiles.set_cell_item(Vector3i(-1, 0, z), Dungeon.FULL_WALL)
 	garden._plant()
-	var prints := garden._plants.visible_instance_count
+	var prints := plants.visible_instance_count
 	assert_gt(prints, 0)
-	var first := garden._plants.get_instance_transform(0)
+	var first := plants.get_instance_transform(0)
 	garden._plant()
-	assert_eq(garden._plants.visible_instance_count, prints)
-	assert_eq(garden._plants.get_instance_transform(0), first)
+	assert_eq(plants.visible_instance_count, prints)
+	assert_eq(plants.get_instance_transform(0), first)
 	for z in 12:
 		assert_eq(tiles.get_cell_item(Vector3i(0, 0, z)), Dungeon.FLOOR)
 		assert_eq(tiles.get_cell_item(Vector3i(-1, 0, z)), Dungeon.FULL_WALL)

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cto6hywkpq4f"]
+
+[ext_resource type="PackedScene" uid="uid://boo2xfe37pn0q" path="res://scenes/game.tscn" id="1_game"]
+[ext_resource type="PackedScene" uid="uid://h5fxn5jpj73p" path="res://scenes/quay.tscn" id="2_quay"]
+
+[node name="FishingVillage" type="Node"]
+
+[node name="Game" parent="." instance=ExtResource("1_game")]
+opening_level = ExtResource("2_quay")
+opening_seed = 87
