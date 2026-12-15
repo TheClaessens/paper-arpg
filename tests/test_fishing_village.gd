@@ -98,7 +98,7 @@ func test_both_approaches_keep_the_gate_and_postbox_behind_the_player() -> void:
 		var toward := Vector3(step.x, 0.0, step.y)
 		var buildings: SceneryPrints = level.get_node("Quay/Buildings")
 		var postbox: SceneryPrints = level.get_node("Quay/Postbox")
-		assert_gt(buildings.multimesh.visible_instance_count, 1, "gate and houses")
+		assert_eq(buildings.multimesh.visible_instance_count, 1, "the gate stays up for both versions")
 		assert_eq(postbox.multimesh.visible_instance_count, 1)
 		# Godot's headless renderer keeps the count but reads back identity for every transform.
 		# Run this file with a window to check the actual positions as well.
@@ -109,6 +109,59 @@ func test_both_approaches_keep_the_gate_and_postbox_behind_the_player() -> void:
 		for path: String in ["Quay/Tackle", "Quay/Wharf"]:
 			var prints := level.get_node(path) as SceneryPrints
 			assert_gt(prints.multimesh.visible_instance_count, 2, "shore and water prints")
+
+
+func test_folded_scenery_has_depth_and_a_matching_set_of_prints() -> void:
+	var game := _start()
+	await wait_process_frames(2)
+	var level := game.world.get_child(1) as Dungeon
+	var quay: Quay = level.get_node("Quay")
+	var houses: SceneryPrints = quay.get_node("Prints/Houses")
+	var blue_houses: SceneryPrints = quay.get_node("Prints/BlueHouses")
+	var crates: SceneryPrints = quay.get_node("Prints/Crates")
+	var blue: MultiMeshInstance3D = quay.get_node("Folded/BlueCottage")
+	var limewash: MultiMeshInstance3D = quay.get_node("Folded/LimewashCottage")
+	var shed: MultiMeshInstance3D = quay.get_node("Folded/NetShed")
+	var crate: MultiMeshInstance3D = quay.get_node("Folded/FishCrate")
+	for batch: MultiMeshInstance3D in [blue, limewash, shed, crate]:
+		assert_gt(batch.multimesh.visible_instance_count, 0)
+		assert_gt(batch.multimesh.mesh.get_aabb().size.z, 0.3)
+	var shared := limewash.multimesh.visible_instance_count + shed.multimesh.visible_instance_count
+	assert_eq(shared, houses.multimesh.visible_instance_count)
+	assert_eq(blue.multimesh.visible_instance_count, blue_houses.multimesh.visible_instance_count)
+	assert_eq(crate.multimesh.visible_instance_count, crates.multimesh.visible_instance_count)
+
+
+func test_v_swaps_only_the_scenery_once_per_press() -> void:
+	var game := _start()
+	await wait_process_frames(2)
+	var level := game.world.get_child(1) as Dungeon
+	var prints: Node3D = level.get_node("Quay/Prints")
+	var folded: Node3D = level.get_node("Quay/Folded")
+	var pack := level.enemies()
+	var start := game.player.position
+	assert_true(folded.is_visible_in_tree())
+	assert_false(prints.is_visible_in_tree())
+	var key := InputEventKey.new()
+	key.keycode = KEY_V
+	key.pressed = true
+	get_viewport().push_input(key)
+	assert_true(prints.is_visible_in_tree())
+	assert_false(folded.is_visible_in_tree())
+	key.echo = true
+	get_viewport().push_input(key)
+	assert_true(prints.is_visible_in_tree())
+	key.echo = false
+	key.pressed = false
+	get_viewport().push_input(key)
+	assert_true(prints.is_visible_in_tree())
+	key.pressed = true
+	get_viewport().push_input(key)
+	assert_true(folded.is_visible_in_tree())
+	assert_false(prints.is_visible_in_tree())
+	assert_eq(game.world.get_child(1), level)
+	assert_eq(game.player.position, start)
+	assert_eq(level.enemies(), pack)
 
 
 func _start() -> Game:

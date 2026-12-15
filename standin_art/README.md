@@ -28,6 +28,10 @@ three transparent sheets. Replace the textures in the [quay scene](../rendering/
 and update the [crops](../rendering/coast/quay.gd) together. The game reuses the garden postbox,
 Characters, effects and controls.
 
+The [folded quay comparison](../.scratch/folded-quay/spec.md) maps the same sheets onto
+four editable OBJ meshes in `coast/`. Keep their texture coordinates aligned with the
+source sheets when changing the art. No extra texture files are needed.
+
 ## Skill tree icons
 
 The 18 SVGs are the icons of the Supports (every file of `skills/modifiers/`) and, borrowed, of

@@ -39,6 +39,8 @@ checks and compare play checks with the starting branch.
 
 In Godot open [fishing_village.tscn](../../scenes/fishing_village.tscn) and run the current scene
 with **F6**. If the editor was open during the branch change, reload the project first.
+The [folded cottage comparison](../folded-quay/spec.md) starts with solid buildings
+and crates. Press **V** to see the original prints pictured here, and again to switch back.
 From the checkout, the equivalent command is
 
 ```sh

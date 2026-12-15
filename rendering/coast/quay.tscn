@@ -11,6 +11,11 @@
 [ext_resource type="Texture2D" uid="uid://csa0ufvbytr5c" path="res://standin_art/briar/garden/abbey.png" id="Postbox"]
 [ext_resource type="Texture2D" uid="uid://haa7pcroyhwa" path="res://standin_art/coast/tackle.png" id="Tackle"]
 [ext_resource type="Texture2D" uid="uid://dlkr1ibtfgy4" path="res://standin_art/coast/wharf.png" id="Wharf"]
+[ext_resource type="Shader" uid="uid://ba3248bleh1ye" path="res://rendering/coast/folded.gdshader" id="Folded"]
+[ext_resource type="Mesh" uid="uid://ci4wbdwx48ov3" path="res://standin_art/coast/blue_cottage.obj" id="BlueCottage"]
+[ext_resource type="Mesh" uid="uid://dr4i7fe3q3fon" path="res://standin_art/coast/limewash_cottage.obj" id="LimewashCottage"]
+[ext_resource type="Mesh" uid="uid://i2pol6ofkb8o" path="res://standin_art/coast/net_shed.obj" id="NetShed"]
+[ext_resource type="Mesh" uid="uid://bayx0ymgf7hqv" path="res://standin_art/coast/fish_crate.obj" id="FishCrate"]
 
 [sub_resource type="QuadMesh" id="Print"]
 size = Vector2(1, 1)
@@ -54,6 +59,56 @@ resource_local_to_scene = true
 transform_format = 1
 use_custom_data = true
 mesh = SubResource("Print")
+
+[sub_resource type="MultiMesh" id="Houses"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="FoldedBuildings"]
+shader = ExtResource("Folded")
+shader_parameter/sheet = ExtResource("Buildings")
+
+[sub_resource type="MultiMesh" id="BlueHouses"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="FoldedWharf"]
+shader = ExtResource("Folded")
+shader_parameter/sheet = ExtResource("Wharf")
+
+[sub_resource type="MultiMesh" id="Crates"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="FoldedTackle"]
+shader = ExtResource("Folded")
+shader_parameter/sheet = ExtResource("Tackle")
+
+[sub_resource type="MultiMesh" id="BlueCottage"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("BlueCottage")
+
+[sub_resource type="MultiMesh" id="LimewashCottage"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("LimewashCottage")
+
+[sub_resource type="MultiMesh" id="NetShed"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("NetShed")
+
+[sub_resource type="MultiMesh" id="FishCrate"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("FishCrate")
 
 [sub_resource type="ShaderMaterial" id="Deck"]
 shader = ExtResource("2_timber")
@@ -127,3 +182,39 @@ script = ExtResource("6_prints")
 multimesh = SubResource("Wharf")
 material_override = SubResource("WharfInk")
 script = ExtResource("6_prints")
+
+[node name="Prints" type="Node3D" parent="."]
+visible = false
+
+[node name="Houses" type="MultiMeshInstance3D" parent="Prints"]
+multimesh = SubResource("Houses")
+material_override = SubResource("BuildingsInk")
+script = ExtResource("6_prints")
+
+[node name="BlueHouses" type="MultiMeshInstance3D" parent="Prints"]
+multimesh = SubResource("BlueHouses")
+material_override = SubResource("WharfInk")
+script = ExtResource("6_prints")
+
+[node name="Crates" type="MultiMeshInstance3D" parent="Prints"]
+multimesh = SubResource("Crates")
+material_override = SubResource("TackleInk")
+script = ExtResource("6_prints")
+
+[node name="Folded" type="Node3D" parent="."]
+
+[node name="BlueCottage" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("BlueCottage")
+material_override = SubResource("FoldedWharf")
+
+[node name="LimewashCottage" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("LimewashCottage")
+material_override = SubResource("FoldedBuildings")
+
+[node name="NetShed" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("NetShed")
+material_override = SubResource("FoldedBuildings")
+
+[node name="FishCrate" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("FishCrate")
+material_override = SubResource("FoldedTackle")

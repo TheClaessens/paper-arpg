@@ -56,6 +56,13 @@ Exit room of Seed 87 and its approach. Try [the playable scene](../../scenes/fis
 with F6. Follow the postbox as the gate passes behind the Minimap. The gold fish
 comes into view as the fox reaches the steps.
 
+Press **V** in that scene to compare [folded cottages and the original prints](../../.scratch/folded-quay/spec.md).
+Start with an object whose top and side are both visible. Give it a footprint,
+an overhang and something that visibly meets the ground. Reuse the printed
+art on those faces. Check where its shadow crosses the path and whether a
+passing Standee stays readable. The near fish crate makes a small test of
+the same idea. A flower or a hanging net can stay a single cutout.
+
 Once two rooms work, decide which varying materials, sheet rectangles, lighting
 and placement settings belong in an editor-configurable Godot resource. Keep
 shared placement and rendering rules together.
