@@ -59,8 +59,8 @@ For motion, the original temporary recorder used seed 87 and `tp 20.35 -42.6`.
 At 60 fps it sent the Fireball slot a press and drag on frame 29 and a release
 on frame 47. Saving every other frame after `RenderingServer.frame_post_draw`
 gave 182 PNGs from 364 frames. Swift and AVFoundation encoded them at 30 fps.
-The [next step](../../.scratch/art-direction/spec.md) covers permanent capture
-tools. The still command above works with the current checkout.
+For a quick Enemy study use the [lineup sizes](characters.md#a-quick-lineup-at-game-scale)
+and the still command above. The developer [skipped the dedicated viewer](../../.scratch/art-direction/spec.md).
 
 ## Decide whether it works
 

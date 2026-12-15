@@ -26,6 +26,36 @@ provide a consistent foot line. Leave air between silhouettes. Leave the Cut
 edge, backing, foot, ground shadow and separately moving effects to Godot.
 A recognisable solid silhouette is worth more than a new costume detail.
 
+## A quick lineup at game scale
+
+For a first look, use one drawing per Enemy. Place the fox and hare beside
+the candidates, with the paws on the same line. These are approximate sizes
+for flat prints before Godot adds the Cut edge, foot and tilt.
+
+| Print | Crop in pixels (x, y, width, height) | At [1728 × 972](references/courtyard.png) | At half size |
+| --- | ---: | ---: | ---: |
+| [Idle fox](../../characters/standee/frames/adventurer.tres) | 72, 53, 438, 530 | 135 × 146 px | 68 × 73 px |
+| [Hare, one ear up](../../characters/standee/frames/zombie.tres) | 135, 31, 379, 557 | 86 × 112 px | 43 × 56 px |
+| Hare, ears swept back | 654, 91, 554, 496 | 125 × 100 px | 63 × 50 px |
+
+Use the crop width and height without atlas margins. A 720 × 570 frame
+includes empty space around each drawing. The [camera](../../scenes/game.tscn)
+shows six metres vertically. At 972 px that gives 162 px per metre. For a rough
+lineup, multiply the crop dimensions by 162 and the Standee's `pixel_size`
+([fox](../../characters/player/player.tscn) 0.00193,
+[hare](../../characters/enemy/zombie.tscn) 0.00141). Multiply the resulting
+width by 0.989 and height by 0.879 for the turn and lean of the
+[print](../../characters/standee/standee.tscn) under this camera. Scale both
+dimensions with capture height if the camera stays the same.
+
+Try a crowded Pack with the hare and two candidates. In the 1728 × 972 layout,
+place their feet at offsets (−95, 0), (47, 2) and (0, −48) px from a common
+point, with positive y down. Face them towards the fox and take turns putting
+each drawing at the back. Cover the colour at half size. Can you still count
+three heads? Then [check the game](production.md) with the Cut edges and HUD.
+In the [study of two Enemies](../../.scratch/briar-post-enemy-study/spec.md),
+changing just the order let the hare's ears cover the hedgehog's entire face.
+
 ## What Godot supplies
 
 - [Standee](../../characters/standee/standee.tscn) groups the foot, slot, front
