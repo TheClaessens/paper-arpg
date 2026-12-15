@@ -5,7 +5,7 @@ An action RPG for handheld play, where 2D characters stand as paper cut-outs in 
 ## Language
 
 **Standee**:
-A character drawn as a flat 2D cut-out with a white border, standing upright in the 3D world and facing the camera.
+A rigid illustration printed on cardboard and set upright in a slotted foot. The print faces the camera, with a Cut edge and a visible thickness. A Standee can rock on its foot and change printed poses.
 _Avoid_: Card, sprite, billboard, paper doll
 
 **Character**:
@@ -13,15 +13,15 @@ Anything that moves through the world as a Standee and has a Faction: the player
 _Avoid_: Actor, entity, unit
 
 **Cut edge**:
-The white edge around a Standee, and the 3-unit white edge around every Sticker, outside its ink line.
+The light paper left around a printed Standee or outside the ink line of a Sticker.
 _Avoid_: Outline, stroke, border (alone)
 
 **Sticker**:
-A piece of UI drawn as a die-cut sticker: a flat coloured face, a dark ink line, then a white Cut edge, its edge wobbling slightly on big shapes as if cut by hand. Text and icons sit on it and never wobble.
+A piece of UI drawn as a die-cut sticker. A printed face, an ink line and a paper Cut edge surround text or an icon. In Briar Post the pieces look like stamps, seals and labels. Text and icons stay steady.
 _Avoid_: Card, panel (alone), badge, chip
 
 **Hatching**:
-Pencil shading drawn as slanted stripes on the lower part of a Sticker's face, on the base a Skill slot stands on, on an empty Skill slot, and on the ground under a Drop. The UI's only shading: no gradients, glows or blurred shadows.
+Slanted ink marks used to shade paper, including empty Skill slots and the ground under a Drop.
 _Avoid_: Shading (alone), shadow, texture
 
 **Blob shadow**:
@@ -177,7 +177,7 @@ The bar under the player's Health in the HUD that shows the Experience gained to
 _Avoid_: XP bar, progress bar
 
 **Level badge**:
-The round purple Sticker that shows the player's Character level, in the HUD beside the Health and on the pause menu's Character card.
+The round Sticker that shows the player's Character level, in the HUD beside the Health and on the pause menu's Character card.
 _Avoid_: Level icon, rank badge, LV
 
 **Drop**:
@@ -257,7 +257,7 @@ The plate along the bottom of the Skill page while it has something to say: why 
 _Avoid_: Tooltip, status bar, caption
 
 **System button**:
-A button that runs the game rather than a Skill, such as Pause, Map and Back: a square Indigo Sticker, never in a Skill colour, so it is never mistaken for a Skill slot.
+A square Sticker for a game control such as Pause, Map or Back. Its shape distinguishes it from a Skill slot.
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
