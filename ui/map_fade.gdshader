@@ -47,7 +47,7 @@ uniform sampler2D group : hint_screen_texture, filter_linear; // what the Canvas
 const float HATCH_WIDTH = 2.5;
 const float HATCH_STEP = 8.0;
 const float HATCH_ANGLE = 122.0;
-const float HATCH_ALPHA = 0.3;
+const float HATCH_ALPHA = 0.15;
 // How far the clear zone's edge fades in, in units: MapView.CLEAR_FADE.
 const float CLEAR_FADE = 8.0;
 

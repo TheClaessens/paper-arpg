@@ -1,37 +1,45 @@
-// A Standee's card: the current frame plus its white Cut edge, drawn on a quad
-// padded by `pad_px` on every side so the Cut edge has room. Unshaded: paper ignores scene lighting (revisit when lighting matters).
+// Printed front and a layer of brown cardboard just behind it. The two
+// meshes share one material so their silhouette always changes together.
 shader_type spatial;
-render_mode cull_disabled, unshaded;
+render_mode cull_disabled, unshaded, alpha_to_coverage;
 
-uniform sampler2D tex : source_color, filter_nearest_mipmap;
-uniform float pad_px = 8.0; // set by standee.gd, which also sizes the quad
-uniform float cut_edge_px = 5.0;
-uniform vec4 cut_edge_color : source_color = vec4(1.0);
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec2 frame_px;
+uniform vec2 print_scale = vec2(1.0);
+uniform vec2 margin_px;
+uniform vec4 region_px;
+uniform float pad_px;
+uniform float cut_edge_px = 14.0;
+uniform vec4 paper : source_color = vec4(1.0, 0.94, 0.76, 1.0);
+uniform vec4 fibre : source_color = vec4(0.52, 0.28, 0.15, 1.0);
+instance uniform bool backing = false;
 uniform bool flip = false;
-uniform bool flash = false; // a hit: the whole cut-out turns white
-// Paints the picture (not its Cut edge) one flat colour, as much as fill's alpha: a Kenney sprite in
-// cream. The default leaves the picture as it is.
-uniform vec4 fill : source_color = vec4(0.0);
+uniform bool flash = false;
 
-float alpha_at(vec2 uv) {
-	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
-	return texture(tex, uv).a;
+// A sample past the current print must never pick up the neighbouring pose.
+vec4 ink_at(vec2 p) {
+	// Keep the eyes, paws and tiny envelope emblem legible at play size.
+	vec4 ink = texture(tex, (p + region_px.xy) / vec2(textureSize(tex, 0)), -0.85);
+	if (any(lessThan(p, vec2(0.0))) || any(greaterThan(p, region_px.zw))) {
+		return vec4(0.0);
+	}
+	return ink;
 }
 
 void fragment() {
-	vec2 size = vec2(textureSize(tex, 0));
-	vec2 uv = (UV * (size + 2.0 * pad_px) - pad_px) / size;
-	if (flip) uv.x = 1.0 - uv.x;
-	vec4 c = alpha_at(uv) > 0.0 ? texture(tex, uv) : vec4(0.0);
-
-	// Dilate the silhouette: 16 directions at two radii covers thin parts.
-	float border = 0.0;
-	for (int i = 0; i < 16; i++) {
-		vec2 dir = vec2(cos(TAU * float(i) / 16.0), sin(TAU * float(i) / 16.0)) / size;
-		border = max(border, max(alpha_at(uv + dir * cut_edge_px), alpha_at(uv + dir * cut_edge_px * 0.5)));
+	vec2 p = UV * (frame_px + 2.0 * pad_px) - pad_px;
+	if (flip) p.x = frame_px.x - p.x;
+	p = p * print_scale - margin_px;
+	vec4 ink = ink_at(p);
+	float cut = ink.a;
+	for (int i = 0; i < 8; i++) {
+		float angle = float(i) * TAU / 8.0;
+		cut = max(cut, ink_at(p + vec2(cos(angle), sin(angle)) * cut_edge_px * print_scale).a);
 	}
-
-	ALBEDO = flash ? vec3(1.0) : mix(cut_edge_color.rgb, mix(c.rgb, fill.rgb, fill.a), c.a);
-	ALPHA = max(c.a, border);
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	vec3 print = mix(paper.rgb, ink.rgb, ink.a);
+	ALBEDO = flash ? vec3(1.0) : (backing ? fibre.rgb : print);
+	ALPHA = cut;
+	ALPHA_SCISSOR_THRESHOLD = 0.45;
+	ALPHA_ANTIALIASING_EDGE = 0.55;
+	ALPHA_TEXTURE_COORDINATE = p;
 }

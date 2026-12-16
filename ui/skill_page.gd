@@ -34,8 +34,8 @@ const GLIDE := 0.25
 const IN_VIEW := 96.0
 ## How much room the opening keeps between the map's edges and the Nodes it shows whole.
 const OPENING_MARGIN := 16.0
-## A Connection's coloured middle, inside its Ink line and Cut edge.
-const LINE := 8.0
+## The width of a Connection in the Skill colour.
+const LINE := 5.0
 ## How far a finger or the mouse moves before it drags the tree rather than pressing a Node.
 const DRAG_SLOP := 12.0
 
@@ -62,6 +62,7 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _fill: Control = %Fill
 @onready var _experience: Label = %Experience
 @onready var _points: Label = %Points
+@onready var _seal: Control = %Seal
 @onready var _panel: Control = %Panel
 @onready var _title: Label = %Title
 @onready var _rank: Label = %Rank/Margin/Text
@@ -90,10 +91,14 @@ func _ready() -> void:
 	(%Close as Button).pressed.connect(back)
 	_map.gui_input.connect(_drag)
 	_lines.draw.connect(_draw_lines)
+	_seal.draw.connect(_draw_tape)
+	(%Seal/Icon as TextureRect).self_modulate = get_theme_color(&"text", &"Sticker")
 	_tree.item_rect_changed.connect(_show_labels) # each time the tree moves
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
-	for lock: Control in [_lock_icon, %Locked/Margin/Row/Lock, %Needs/Margin/Row/Lock, %Invest/Row/Lock, %TakeBack/Row/Lock]:
+	for lock: Control in [_lock_icon, %Locked/Margin/Row/Lock, %Needs/Margin/Row/Lock]:
 		lock.self_modulate = ink
+	for lock: Control in [%Invest/Row/Lock, %TakeBack/Row/Lock]:
+		lock.self_modulate = get_theme_color(&"text", &"Sticker")
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -159,7 +164,7 @@ func _build_tree() -> void:
 	_buttons.clear()
 	_root = _add_button()
 	_root.show_root(_skill)
-	for node in _skill.tree:
+	for node in _skill.tree_nodes():
 		var button := _add_button()
 		button.show_node(_skill, node)
 		_buttons[node] = button
@@ -244,6 +249,8 @@ func _show_panel() -> void:
 func _fill_panel() -> void:
 	_panel.visible = true
 	var node := _shown.node
+	(%Seal/Sticker as Sticker).paint_skill(_skill)
+	(%Seal/Icon as TextureRect).texture = node.icon if node and node.icon else _skill.icon
 	_picker.visible = false
 	_needs_said.text = ""
 	for well in _stats.get_children():
@@ -307,7 +314,7 @@ func _add_wells() -> void:
 	var changed: Array[StringName] = []
 	var changers: Array[Modifier] = _skill.socketed.values()
 	changers.append_array(player.build.collection.filter(func(support: Modifier) -> bool: return _skill.fits(support).is_empty()))
-	for node in _skill.tree:
+	for node in _skill.tree_nodes():
 		changers.append_array(node.modifiers + node.synergies)
 	for changer in changers:
 		for change in changer.number_changes if changer else []:
@@ -496,25 +503,28 @@ func _curve(from: Vector2, to: Vector2) -> Curve2D:
 	return curve
 
 
-## Each Connection as a pencil line: the Cut edge, then the Ink line, then its middle, in the Skill's
-## colour between two Nodes that hold points, else in the Well colour. Each layer for every line before
-## the next, so where lines meet they join.
+# Printed across the centre of the Skill's seal behind its disc.
+func _draw_tape() -> void:
+	MenuGround.airmail(_seal, Rect2(0, _seal.size.y / 2.0 - 4.0, _seal.size.x, 8.0))
+
+
+## Print each Connection on a strip of paper. A solid Skill colour joins Nodes that hold points,
+## a dashed route marks every other Connection.
 func _draw_lines() -> void:
 	_lines.draw_set_transform(-_lines.position)
-	var ink := float(get_theme_constant(&"ink_line", &"Sticker"))
-	var cut := float(get_theme_constant(&"cut_edge", &"Sticker"))
-	var lines: Array[PackedVector2Array] = []
-	var lit: Array[bool] = []
-	for node in _skill.tree:
+	var paper := get_theme_color(&"cut_edge", &"Sticker")
+	var ink := get_theme_color(&"tile", &"Sticker")
+	for node in _skill.tree_nodes():
 		for connection in node.connections:
-			lines.append(_curve(_spot(connection.from), node.position).tessellate())
-			lit.append(_skill.rank(node) > 0 and (not connection.from or _skill.rank(connection.from) > 0))
-	for line in lines:
-		_lines.draw_polyline(line, get_theme_color(&"cut_edge", &"Sticker"), LINE + 2.0 * (ink + cut))
-	for line in lines:
-		_lines.draw_polyline(line, get_theme_color(&"ink", &"Sticker"), LINE + 2.0 * ink)
-	for index in lines.size():
-		_lines.draw_polyline(lines[index], _skill.colour() if lit[index] else get_theme_color(&"well", &"Sticker"), LINE)
+			var line := _curve(_spot(connection.from), node.position)
+			var path := line.get_baked_points()
+			_lines.draw_polyline(path, paper, LINE + 7.0, true)
+			if _skill.rank(node) > 0 and (not connection.from or _skill.rank(connection.from) > 0):
+				_lines.draw_polyline(path, _skill.colour(), LINE, true)
+			else:
+				for distance in range(0, floori(line.get_baked_length()), 14):
+					var start := line.sample_baked(distance)
+					_lines.draw_line(start, line.sample_baked(distance + 7), ink, 3.0, true)
 
 
 func _layout() -> void:

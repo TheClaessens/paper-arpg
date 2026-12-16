@@ -8,6 +8,10 @@ const DUNGEON := preload("res://scenes/dungeon.tscn")
 ## The Seed of a Level that has none. Handed to change_level(): a random Seed, for a Dungeon.
 const NO_SEED := -1
 
+## A playable study can start in a particular Level. The Exit still leads to a fresh Dungeon.
+@export var opening_level: PackedScene = DUNGEON
+@export var opening_seed := NO_SEED
+
 ## Holds the player's Character, then the Level and anything a Skill leaves in the world.
 @export var world: Node3D
 @export var player: Player
@@ -42,7 +46,7 @@ func _ready() -> void:
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
 	pause_menu.map_chosen.connect(map_hud.show_map)
-	change_level(_new_dungeon())
+	change_level(opening_level.instantiate() as Node3D, opening_seed)
 
 
 ## Changes to `level`, a Level's scene instanced and not yet in the tree. A Dungeon is laid out

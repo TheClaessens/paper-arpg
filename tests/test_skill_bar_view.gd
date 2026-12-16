@@ -168,7 +168,7 @@ func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
 		if tile.in_slot:
 			marked.append(tile.name)
 			assert_true((tile.get_node("InSlot") as Control).visible, "with the badge")
-			assert_eq((tile.get_node("Sticker") as Sticker).face, &"cut_edge", "white")
+			assert_eq((tile.get_node("Sticker") as Sticker).face, &"cut_edge", "ivory")
 		else:
 			assert_false((tile.get_node("InSlot") as Control).visible)
 	assert_eq(marked, ["Attack"] as Array[String])

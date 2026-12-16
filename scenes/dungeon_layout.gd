@@ -67,6 +67,27 @@ func lay_out(seed: int) -> bool:
 	return false
 
 
+## Take a playable excerpt after generation. Keep the actual floor, stairs and Pack spots.
+## Closing the corridor behind its new Entrance needs the same wall rule as the full Dungeon.
+func keep_exit_room() -> void:
+	var last := main_path_length - 1
+	var room := rooms[last]
+	var approach := corridors[last - 1]
+	for cell: Vector2i in floor_cells.keys():
+		if not room.has_point(cell) and not approach.has_point(cell):
+			floor_cells.erase(cell)
+	wall_cells = _walls()
+	for i in range(packs.size() - 1, -1, -1):
+		if packs[i].room == last:
+			packs[i].room = 0
+		else:
+			packs.remove_at(i)
+	rooms = [room]
+	corridors = [approach]
+	main_path_length = 1
+	entrance = _centre(approach)
+
+
 ## The room `cell` is in and the corridors that leave it; or, if `cell` is in a corridor, that
 ## corridor and the rooms it joins. Nothing for a cell outside both.
 func areas_at(cell: Vector2i) -> Array[Rect2i]:
@@ -87,8 +108,8 @@ func areas_at(cell: Vector2i) -> Array[Rect2i]:
 	return here
 
 
-## Every rule of 2–11 the result breaks, in words, or none (rule 6's chance can't be checked on one
-## layout).
+## Check rules 2–11 on the full generated layout, before taking an excerpt.
+## Rule 6's chance can't be checked on one layout.
 func problems() -> PackedStringArray:
 	var found := PackedStringArray()
 	var exit_room := main_path_length - 1

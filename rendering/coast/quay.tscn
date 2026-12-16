@@ -1,0 +1,223 @@
+[gd_scene format=3 uid="uid://c3op1oagg6q8g"]
+
+[ext_resource type="Script" uid="uid://olp8j8kpktnw" path="res://rendering/coast/quay.gd" id="1_quay"]
+[ext_resource type="Shader" uid="uid://cvu4i3oc3xsf6" path="res://rendering/coast/timber.gdshader" id="2_timber"]
+[ext_resource type="Texture2D" uid="uid://c3gkf7n2a54vt" path="res://standin_art/coast/boards.png" id="3_boards"]
+[ext_resource type="Shader" uid="uid://dcncavp1kjuox" path="res://rendering/coast/harbour.gdshader" id="4_sea"]
+[ext_resource type="Texture2D" uid="uid://sn70b6lxvp1e" path="res://standin_art/coast/harbour.png" id="5_waves"]
+[ext_resource type="Script" uid="uid://ctfxu6ctbg3mk" path="res://rendering/scenery_prints.gd" id="6_prints"]
+[ext_resource type="Shader" uid="uid://0ehhxogom1sy" path="res://rendering/garden/paper.gdshader" id="7_paper"]
+[ext_resource type="Texture2D" uid="uid://ekyehyv73jrn" path="res://standin_art/coast/village.png" id="Buildings"]
+[ext_resource type="Texture2D" uid="uid://csa0ufvbytr5c" path="res://standin_art/briar/garden/abbey.png" id="Postbox"]
+[ext_resource type="Texture2D" uid="uid://haa7pcroyhwa" path="res://standin_art/coast/tackle.png" id="Tackle"]
+[ext_resource type="Texture2D" uid="uid://dlkr1ibtfgy4" path="res://standin_art/coast/wharf.png" id="Wharf"]
+[ext_resource type="Shader" uid="uid://ba3248bleh1ye" path="res://rendering/coast/folded.gdshader" id="Folded"]
+[ext_resource type="Mesh" uid="uid://ci4wbdwx48ov3" path="res://standin_art/coast/blue_cottage.obj" id="BlueCottage"]
+[ext_resource type="Mesh" uid="uid://dr4i7fe3q3fon" path="res://standin_art/coast/limewash_cottage.obj" id="LimewashCottage"]
+[ext_resource type="Mesh" uid="uid://i2pol6ofkb8o" path="res://standin_art/coast/net_shed.obj" id="NetShed"]
+[ext_resource type="Mesh" uid="uid://bayx0ymgf7hqv" path="res://standin_art/coast/fish_crate.obj" id="FishCrate"]
+
+[sub_resource type="QuadMesh" id="Print"]
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="WharfInk"]
+shader = ExtResource("7_paper")
+shader_parameter/sheet = ExtResource("Wharf")
+
+[sub_resource type="MultiMesh" id="Wharf"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="BuildingsInk"]
+shader = ExtResource("7_paper")
+shader_parameter/sheet = ExtResource("Buildings")
+
+[sub_resource type="MultiMesh" id="Buildings"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="PostboxInk"]
+shader = ExtResource("7_paper")
+shader_parameter/sheet = ExtResource("Postbox")
+
+[sub_resource type="MultiMesh" id="Postbox"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="TackleInk"]
+shader = ExtResource("7_paper")
+shader_parameter/sheet = ExtResource("Tackle")
+
+[sub_resource type="MultiMesh" id="Tackle"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="MultiMesh" id="Houses"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="FoldedBuildings"]
+shader = ExtResource("Folded")
+shader_parameter/sheet = ExtResource("Buildings")
+shader_parameter/cool_base = true
+
+[sub_resource type="MultiMesh" id="BlueHouses"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="FoldedWharf"]
+shader = ExtResource("Folded")
+shader_parameter/sheet = ExtResource("Wharf")
+shader_parameter/cool_base = true
+
+[sub_resource type="MultiMesh" id="Crates"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="ShaderMaterial" id="FoldedTackle"]
+shader = ExtResource("Folded")
+shader_parameter/sheet = ExtResource("Tackle")
+shader_parameter/cool_base = true
+
+[sub_resource type="MultiMesh" id="BlueCottage"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("BlueCottage")
+
+[sub_resource type="MultiMesh" id="LimewashCottage"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("LimewashCottage")
+
+[sub_resource type="MultiMesh" id="NetShed"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("NetShed")
+
+[sub_resource type="MultiMesh" id="FishCrate"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("FishCrate")
+
+[sub_resource type="ShaderMaterial" id="Deck"]
+shader = ExtResource("2_timber")
+shader_parameter/boards = ExtResource("3_boards")
+
+[sub_resource type="ShaderMaterial" id="Rail"]
+shader = ExtResource("2_timber")
+shader_parameter/boards = ExtResource("3_boards")
+shader_parameter/height = 0.62
+shader_parameter/rail = true
+
+[sub_resource type="ShaderMaterial" id="LowRail"]
+shader = ExtResource("2_timber")
+shader_parameter/boards = ExtResource("3_boards")
+shader_parameter/height = 0.34
+shader_parameter/rail = true
+
+[sub_resource type="ShaderMaterial" id="Water"]
+shader = ExtResource("4_sea")
+shader_parameter/water = ExtResource("5_waves")
+
+[sub_resource type="PlaneMesh" id="Harbour"]
+material = SubResource("Water")
+size = Vector2(70, 70)
+
+[sub_resource type="Environment" id="Daylight"]
+background_mode = 1
+background_color = Color(0.04, 0.18, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.87, 1, 1)
+ambient_light_energy = 0.57
+
+[node name="Quay" type="Node3D"]
+script = ExtResource("1_quay")
+deck = SubResource("Deck")
+rail = SubResource("Rail")
+low_rail = SubResource("LowRail")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -55, 0)
+light_color = Color(1, 0.95, 0.82, 1)
+light_energy = 0.96
+shadow_enabled = true
+shadow_opacity = 0.71
+directional_shadow_mode = 0
+directional_shadow_max_distance = 36.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Daylight")
+
+[node name="Harbour" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Harbour")
+
+[node name="Buildings" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Buildings")
+material_override = SubResource("BuildingsInk")
+script = ExtResource("6_prints")
+
+[node name="Postbox" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Postbox")
+material_override = SubResource("PostboxInk")
+script = ExtResource("6_prints")
+
+[node name="Tackle" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Tackle")
+material_override = SubResource("TackleInk")
+script = ExtResource("6_prints")
+
+[node name="Wharf" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Wharf")
+material_override = SubResource("WharfInk")
+script = ExtResource("6_prints")
+
+[node name="Prints" type="Node3D" parent="."]
+visible = false
+
+[node name="Houses" type="MultiMeshInstance3D" parent="Prints"]
+multimesh = SubResource("Houses")
+material_override = SubResource("BuildingsInk")
+script = ExtResource("6_prints")
+
+[node name="BlueHouses" type="MultiMeshInstance3D" parent="Prints"]
+multimesh = SubResource("BlueHouses")
+material_override = SubResource("WharfInk")
+script = ExtResource("6_prints")
+
+[node name="Crates" type="MultiMeshInstance3D" parent="Prints"]
+multimesh = SubResource("Crates")
+material_override = SubResource("TackleInk")
+script = ExtResource("6_prints")
+
+[node name="Folded" type="Node3D" parent="."]
+
+[node name="BlueCottage" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("BlueCottage")
+material_override = SubResource("FoldedWharf")
+
+[node name="LimewashCottage" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("LimewashCottage")
+material_override = SubResource("FoldedBuildings")
+
+[node name="NetShed" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("NetShed")
+material_override = SubResource("FoldedBuildings")
+
+[node name="FishCrate" type="MultiMeshInstance3D" parent="Folded"]
+multimesh = SubResource("FishCrate")
+material_override = SubResource("FoldedTackle")

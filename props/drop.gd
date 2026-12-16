@@ -3,10 +3,9 @@ extends Area3D
 ## A Drop (see GLOSSARY.md): a Support lying on the ground. Its scene's mask sees only the player's
 ## body, so the player's Character walking over it picks it up: a copy goes into the Collection
 ## and the Drop is gone. It lies in its Level and goes with it.
-## It looks like a Sticker: a white token over a Hatched ellipse, under its Support's title on a
-## Well pill (.scratch/ui-overhaul/spec.md, "In the world"). These are Controls on its `Look`, a
-## CanvasLayer drawn on the window rather than in the world's viewport, which the pixelated view
-## renders blocky; each frame they move to where the Drop's spot on the ground shows.
+## It looks like a sealed envelope over a Hatched ellipse, with its Support's title above it.
+## Its `Look` is a CanvasLayer drawn on the window so the title stays sharp in pixelated view.
+## Each frame its Controls move to where the Drop's spot on the ground shows.
 ## A title shows only where it covers no other Drop (shown_titles()). The whole look fades while a
 ## wall or a Character stands between the camera and the Drop, since it draws over the world.
 

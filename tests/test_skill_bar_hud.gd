@@ -135,9 +135,9 @@ func test_a_thumb_held_through_a_pause_repeats_once_play_resumes() -> void:
 	assert_eq(aims.size(), 1, "control: the press activated it")
 	main.touch_moved.emit(main.centre() + Vector2(-40.0, 0.0)) # past the deadzone: it steers
 	get_tree().paused = true # the Skill bar lets go of every slot it holds
-	await wait_physics_frames(1)
+	await wait_process_frames(1) # The HUD reads pause in _process, once per rendered frame.
 	get_tree().paused = false
-	await wait_physics_frames(1) # the HUD sees play resume
+	await wait_process_frames(1) # the HUD sees play resume
 	_elapse(0.5) # the Attack's Cooldown ends: the hold repeats it
 	assert_eq(aims.size(), 2, "the thumb still holds it")
 	assert_true(aims[1].is_finite(), "steered as before the pause")
@@ -285,7 +285,7 @@ func test_a_skill_that_waits_for_the_lift_and_cant_be_paid_for_starts_no_aim() -
 func test_the_diamond_reaches_past_its_touch_area() -> void:
 	var diamond := hud.get_node("Slot0") as SkillSlotButton
 	# A 108 square with 24 corners, turned 45°: its corners' arcs reach 30·√2 + 24 = 66.4 out; then
-	# the 4 Ink line, the 3 Cut edge and half the 4 wobble, and the 10 base below.
+	# the 2 Ink line, the 5 Cut edge and half the 4 wobble, and the 10 base below.
 	var reach := diamond.drawn_reach(108.0)
 	assert_almost_eq(reach.x, 75.43, 0.01, "right of its centre")
 	assert_almost_eq(reach.y, 85.43, 0.01, "below it, base included")

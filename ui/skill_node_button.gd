@@ -7,7 +7,7 @@ extends Button
 ## A Socket is a square frame with a yellow swap tab on its top edge (rule 19): the frame is the
 ## tree's, coloured as any Node, and inside it sits the Support, the player's, as a smaller tile with
 ## the Support's icon, named under the title, or an empty recessed place. While its panel is open it
-## carries a white ring of its own (see inspected), apart from focus, the yellow outline of its
+## carries an ivory ring of its own (see inspected), apart from focus, the yellow outline of its
 ## Theme type.
 
 const TICK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png")
@@ -17,7 +17,7 @@ const NODE_SIZE := 88.0
 const ROOT_SIZE := 120.0
 ## A Socket's corners.
 const SOCKET_CORNER := 16
-## How far outside the piece the inspected ring runs, and how wide its white is inside its Ink.
+## How far outside the piece the inspected ring runs, and how wide its ivory is inside its Ink.
 const RING_GAP := 12.0
 const RING := 4.0
 
@@ -27,6 +27,7 @@ var node: TreeNode
 var inspected := false:
 	set(value):
 		inspected = value
+		_title.theme_type_variation = &"InspectedTitle" if value and node else &"NodeTitle"
 		queue_redraw()
 
 var _square := false # a Socket's frame
@@ -109,7 +110,7 @@ func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) ->
 	_rank.visible = true
 
 
-# The inspected ring: white inside an Ink line, RING_GAP outside the piece's own shape.
+# The inspected ring: ivory inside an Ink line, RING_GAP outside the piece's own shape.
 func _draw() -> void:
 	if not inspected:
 		return

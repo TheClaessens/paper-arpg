@@ -259,7 +259,7 @@ func test_an_empty_slot_is_faintly_hatched_sitting_low() -> void:
 	assert_eq(_count(button), "", "no count")
 	button.on_dark = true
 	button._process(0.0)
-	assert_eq([sticker.stripes, sticker.line], [&"empty_on_dark", &"empty_on_dark_line"], "white over a dark tile")
+	assert_eq([sticker.stripes, sticker.line], [&"empty_on_dark", &"empty_on_dark_line"], "ivory over a dark tile")
 
 
 func test_the_main_slot_is_a_diamond_inside_its_round_touch_area() -> void:

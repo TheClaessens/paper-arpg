@@ -14,6 +14,12 @@
 [ext_resource type="PackedScene" path="res://ui/skill_bar_view.tscn" id="14_view"]
 [ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="20_points"]
 
+[ext_resource type="Texture2D" path="res://standin_art/briar/characters/fox.png" id="21_fox"]
+
+[sub_resource type="AtlasTexture" id="portrait"]
+atlas = ExtResource("21_fox")
+region = Rect2(72, 53, 438, 530)
+
 [node name="PauseMenu" type="Control" unique_id=1454124470]
 process_mode = 3
 layout_mode = 3
@@ -48,7 +54,8 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"indigo"
-corner_radius = 16
+corner_radius = 8
+perforated = true
 hatched = true
 tilt = -2.0
 
@@ -93,19 +100,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("9_ground")
-
-[node name="Band" parent="Menu" instance=ExtResource("6_sticker")]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = -40.0
-offset_top = -70.0
-offset_right = 48.0
-offset_bottom = 100.0
-grow_horizontal = 2
-corner_radius = 0
-edged = false
-tilt = -2.0
+header_height = 74.0
 
 [node name="Content" type="Control" parent="Menu"]
 unique_name_in_owner = true
@@ -117,8 +112,7 @@ mouse_filter = 2
 [node name="Title" type="Label" parent="Menu/Content"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 6.0
-rotation = -0.05235988
+offset_top = -11.0
 text = "Paused"
 label_settings = ExtResource("5_title")
 uppercase = true
@@ -167,18 +161,23 @@ vertical_alignment = 1
 
 [node name="Card" type="PanelContainer" parent="Menu/Content"]
 custom_minimum_size = Vector2(380, 420)
-layout_mode = 0
-offset_left = 6.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -542.0
 offset_top = 100.0
-offset_right = 386.0
+offset_right = -162.0
 offset_bottom = 520.0
+grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"Plate"
 
 [node name="Plate" parent="Menu/Content/Card" instance=ExtResource("6_sticker")]
 layout_mode = 2
-face = &"well"
-corner_radius = 20
+face = &"paper"
+perforated = true
+corner_radius = 8
 tilt = -1.5
 
 [node name="Margin" type="MarginContainer" parent="Menu/Content/Card"]
@@ -209,8 +208,9 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-face = &"purple"
+face = &"blue"
 corner_radius = 52
+hatched = true
 tilt = -2.0
 
 [node name="Tag" type="Label" parent="Menu/Content/Card/Margin/Rows/Head/Badge"]
@@ -254,8 +254,15 @@ layout_mode = 2
 theme_type_variation = &"CardCaption"
 text = "Character level 1"
 
-[node name="Experience" type="PanelContainer" parent="Menu/Content/Card/Margin/Rows"]
+[node name="Portrait" type="TextureRect" parent="Menu/Content/Card/Margin/Rows"]
+layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
+texture = SubResource("portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Experience" type="PanelContainer" parent="Menu/Content/Card/Margin/Rows"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Plate"
@@ -332,14 +339,14 @@ vertical_alignment = 1
 
 [node name="Tiles" type="Control" parent="Menu/Content"]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -682.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -126.0
 offset_top = 96.0
-offset_right = -14.0
-offset_bottom = 424.0
-grow_horizontal = 0
+offset_right = 542.0
+offset_bottom = 500.0
+grow_horizontal = 2
 mouse_filter = 2
 
 [node name="Resume" type="Button" parent="Menu/Content/Tiles"]
@@ -348,7 +355,7 @@ layout_mode = 0
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 668.0
-offset_bottom = 150.0
+offset_bottom = 134.0
 tooltip_text = "Resume"
 theme_type_variation = &"MenuTile"
 
@@ -362,8 +369,9 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-face = &"green"
-corner_radius = 22
+face = &"red"
+corner_radius = 12
+perforated = true
 base = 10
 hatched = true
 tilt = -0.5
@@ -396,8 +404,8 @@ text = "Resume"
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
-offset_top = 170.0
-offset_right = 326.0
+offset_top = 168.0
+offset_right = 320.0
 offset_bottom = 404.0
 tooltip_text = "Skill bar"
 theme_type_variation = &"MenuTile"
@@ -413,7 +421,8 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"indigo"
-corner_radius = 22
+corner_radius = 12
+perforated = true
 base = 10
 hatched = true
 tilt = 1.2
@@ -473,8 +482,8 @@ grow_horizontal = 0
 [node name="MapTile" type="Button" parent="Menu/Content/Tiles"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 342.0
-offset_top = 170.0
+offset_left = 348.0
+offset_top = 168.0
 offset_right = 668.0
 offset_bottom = 404.0
 tooltip_text = "Map"
@@ -491,7 +500,8 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"teal"
-corner_radius = 22
+corner_radius = 12
+perforated = true
 base = 10
 hatched = true
 tilt = 0.8

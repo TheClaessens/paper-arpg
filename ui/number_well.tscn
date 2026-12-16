@@ -16,17 +16,21 @@ edged = false
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PlateMargin"
+theme_type_variation = &"PillMargin"
 
-[node name="Words" type="VBoxContainer" parent="Margin"]
+[node name="Words" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PageGroup"
+theme_type_variation = &"HudHintRow"
 
 [node name="Number" type="Label" parent="Margin/Words"]
 layout_mode = 2
-theme_type_variation = &"LevelBadgeNumber"
+size_flags_vertical = 4
+theme_type_variation = &"WellNumber"
 
 [node name="Name" type="Label" parent="Margin/Words"]
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"WellLabel"
+autowrap_mode = 3

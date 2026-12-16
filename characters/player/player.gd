@@ -11,8 +11,6 @@ extends Character
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
 
-## How far the card stretches when the player activates a Skill.
-const ACTIVATE_STRETCH := -0.15
 ## How near the mouse cursor's spot a hostile Hurtbox must be to be highlighted.
 const HOVER_REACH := 1.0
 ## How long the player keeps facing what a Skill was aimed at before the walk takes Facing back.
@@ -123,7 +121,7 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	# A movement Skill shows its own animation instead. The tags are the activation's Snapshot's, after
 	# Modifiers: the same Modifiers make the same Snapshot.
 	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
-		_standee.squash(ACTIVATE_STRETCH)
+		_standee.release(&"swing" if skill is Attack else &"release")
 	skill_activated.emit(slot)
 
 
@@ -132,9 +130,8 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 func _die() -> void:
 	super()
 	_stop(true)
-	_facing_arrow.hide()
 	_hover_ring.hide()
-	_aim_marker.hide()
+	hide_aim()
 
 
 ## Restored as every Character is: its Controls, Skills and Skill bar start again, and it shows
@@ -165,10 +162,15 @@ func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
 	if health.is_dead():
 		return
 	_aim_marker.show_aim(skill, aim, _range_of(skill), skill.spot_radius(activation_modifiers()), cancelling)
+	# The line and the gathered pose show the drag. The gold arrow still shows the actual Facing.
+	var gathering := skill is Throw and not cancelling and not aim.is_zero_approx()
+	_standee.gather(aim if gathering else Vector3.ZERO)
 
 
 func hide_aim() -> void:
 	_aim_marker.hide()
+	_facing_arrow.visible = not health.is_dead()
+	_standee.gather(Vector3.ZERO)
 
 
 ## Where `skill` goes, as an offset on the ground: exactly at the mouse cursor, along a pushed
@@ -321,10 +323,10 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 		for modifier in timed:
 			lines.append("Timed: %s, %.1f s left" % [modifier.title, timed[modifier]])
 		for skill in skills: # what its invested Sockets hold, and why each Modifier applies to it or not
-			for node in skill.tree:
+			for node in skill.tree_nodes():
 				if node.is_socket and skill.rank(node) > 0:
 					var support := skill.socketed.get(node) as Modifier
-					lines.append("%s › Node %d: %s" % [skill.title, skill.tree.find(node) + 1, support.title if support else "empty"])
+					lines.append("%s › Node %d: %s" % [skill.title, skill.tree_nodes().find(node) + 1, support.title if support else "empty"])
 			for line in skill.snapshot(activation_modifiers()).why:
 				lines.append("%s › %s" % [skill.title, line])
 		return "\n".join(lines)

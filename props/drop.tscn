@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ci86tmdkbkjmw" path="res://props/drop.gd" id="1_drop"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="Texture2D" uid="uid://hdslnaatbl8p" path="res://standin_art/briar/effects/drop.svg" id="3_envelope"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 0.5
@@ -35,14 +36,15 @@ stripes = &"drop_hatching"
 line = &"drop_hatching"
 edged = false
 
-[node name="Token" parent="Look/Place" instance=ExtResource("2_sticker")]
-offset_left = -15.0
-offset_top = -42.0
-offset_right = 15.0
-offset_bottom = -12.0
-face = &"cut_edge"
-corner_radius = 8
-tilt = 9.0
+[node name="Token" type="TextureRect" parent="Look/Place"]
+layout_mode = 0
+offset_left = -26.0
+offset_top = -47.0
+offset_right = 26.0
+offset_bottom = -8.0
+mouse_filter = 2
+texture = ExtResource("3_envelope")
+expand_mode = 1
 
 [node name="Title" type="PanelContainer" parent="Look/Place"]
 layout_mode = 0

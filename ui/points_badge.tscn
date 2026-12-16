@@ -7,4 +7,4 @@
 script = ExtResource("2_script")
 
 [node name="Sticker" parent="." index="0"]
-face = &"purple"
+face = &"yellow"

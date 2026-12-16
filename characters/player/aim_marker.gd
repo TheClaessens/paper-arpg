@@ -5,12 +5,10 @@ extends Node3D
 ## really acts (Skill.spot_for()) and as wide as what it does there, and a ring on whatever it
 ## would pick out. Grey while the aim is about to be cancelled.
 
-const AIM_COLOR := Color(1.0, 0.82, 0.48, 0.9)
-const CANCEL_COLOR := Color(0.6, 0.63, 0.7, 0.7)
 ## How wide the Range ring's line is.
 const RING_WIDTH := 0.07
 
-@onready var _material: StandardMaterial3D = ($RangeRing as MeshInstance3D).material_override
+@onready var _material: ShaderMaterial = ($RangeRing as MeshInstance3D).material_override
 @onready var _ring: TorusMesh = ($RangeRing as MeshInstance3D).mesh
 @onready var _line: Node3D = $Line
 @onready var _spot: Node3D = $Spot
@@ -28,7 +26,7 @@ func _ready() -> void:
 ## for 0.
 func show_aim(skill: Skill, aim: Vector3, reach: float, spot_radius: float, cancelling: bool) -> void:
 	show()
-	_material.albedo_color = CANCEL_COLOR if cancelling else AIM_COLOR
+	_material.set_shader_parameter("cancelling", cancelling)
 	_ring.outer_radius = reach
 	_ring.inner_radius = reach - RING_WIDTH
 	var flat := Vector3(aim.x, 0.0, aim.z)

@@ -21,11 +21,19 @@ height = 1.0
 
 [sub_resource type="StandardMaterial3D" id="arrow_material"]
 shading_mode = 0
-albedo_color = Color(0.94, 0.65, 0.23, 1)
+albedo_color = Color(0.11, 0.16, 0.28, 1)
 
 [sub_resource type="PrismMesh" id="arrow_mesh"]
 material = SubResource("arrow_material")
-size = Vector3(0.22, 0.22, 0.02)
+size = Vector3(0.19, 0.19, 0.018)
+
+[sub_resource type="StandardMaterial3D" id="arrow_trim"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.36, 1)
+
+[sub_resource type="PrismMesh" id="arrow_inset"]
+material = SubResource("arrow_trim")
+size = Vector3(0.115, 0.115, 0.004)
 
 [sub_resource type="StandardMaterial3D" id="hover_material"]
 transparency = 1
@@ -51,6 +59,8 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Standee" parent="." unique_id=656968990 instance=ExtResource("2_standee")]
 frames = ExtResource("3_frames")
+pixel_size = 0.00193
+foot_scale = 0.91
 
 [node name="Movement" type="Node" parent="." unique_id=656968991]
 script = ExtResource("4_movement")
@@ -77,9 +87,14 @@ script = ExtResource("11_controls")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="FacingArrow" unique_id=1807788607]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.55)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.52)
 cast_shadow = 0
 mesh = SubResource("arrow_mesh")
+
+[node name="Inset" type="MeshInstance3D" parent="FacingArrow/Mesh"]
+position = Vector3(0, -0.01, 0.011)
+cast_shadow = 0
+mesh = SubResource("arrow_inset")
 
 [node name="Skills" type="Node3D" parent="." unique_id=797767557]
 

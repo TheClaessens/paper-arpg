@@ -31,13 +31,15 @@ func test_the_supports_that_drop_are_the_files_in_skills_modifiers() -> void:
 func test_every_node_but_a_socket_has_an_icon_of_its_own_in_its_skill() -> void:
 	var skills_found := 0
 	for path in LoadAll.find_files("res://skills", ["tscn"]):
-		var skill := (load(path) as PackedScene).instantiate() as Skill
-		if skill == null:
+		var scene := (load(path) as PackedScene).instantiate()
+		if scene is not Skill:
+			scene.free()
 			continue
+		var skill := scene as Skill
 		skills_found += 1
 		var titles: Array[String] = []
 		var icons: Array[Texture2D] = []
-		for node in skill.tree:
+		for node in skill.tree_nodes():
 			if not node.is_socket:
 				titles.append(node.title)
 				icons.append(node.icon)

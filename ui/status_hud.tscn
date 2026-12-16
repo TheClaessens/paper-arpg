@@ -19,35 +19,43 @@ offset_right = 470.0
 offset_bottom = 110.0
 mouse_filter = 2
 
+[node name="Ticket" parent="Group" instance=ExtResource("2_sticker")]
+offset_left = 129.0
+offset_top = 1.0
+offset_right = 359.0
+offset_bottom = 75.0
+face = &"paper"
+corner_radius = 7
+perforated = true
+
 [node name="LevelBadge" parent="Group" instance=ExtResource("2_sticker")]
-offset_left = 96.0
-offset_top = 16.0
-offset_right = 162.0
-offset_bottom = 82.0
-face = &"purple"
-corner_radius = 33
-tilt = -2.0
+offset_left = 95.0
+offset_top = 2.0
+offset_right = 167.0
+offset_bottom = 74.0
+face = &"blue"
+corner_radius = 36
+hatched = true
 
 [node name="Health" parent="Group" instance=ExtResource("2_sticker")]
 unique_name_in_owner = true
-offset_left = 178.0
-offset_top = 4.0
-offset_right = 448.0
-offset_bottom = 50.0
-corner_radius = 9
-tilt = -2.0
-slant = 12.0
+offset_left = 175.0
+offset_top = 14.0
+offset_right = 281.0
+offset_bottom = 45.0
+corner_radius = 3
+edged = false
 
 [node name="ExperiencePlate" parent="Group" instance=ExtResource("2_sticker")]
 unique_name_in_owner = true
-offset_left = 173.0
-offset_top = 62.0
-offset_right = 378.0
-offset_bottom = 96.0
-face = &"ink"
-corner_radius = 8
-tilt = -2.0
-slant = 12.0
+offset_left = 174.0
+offset_top = 49.0
+offset_right = 348.0
+offset_bottom = 69.0
+face = &"paper"
+line = &"paper"
+corner_radius = 2
+edged = false
 
 [node name="Fills" type="Control" parent="Group"]
 unique_name_in_owner = true
@@ -60,10 +68,10 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="LevelTag" type="Label" parent="Group"]
-offset_left = 96.0
-offset_top = 25.0
-offset_right = 162.0
-offset_bottom = 43.0
+offset_left = 94.0
+offset_top = 12.0
+offset_right = 168.0
+offset_bottom = 28.0
 theme_type_variation = &"LevelBadgeTag"
 text = "LV"
 horizontal_alignment = 1
@@ -71,10 +79,10 @@ vertical_alignment = 1
 
 [node name="LevelNumber" type="Label" parent="Group"]
 unique_name_in_owner = true
-offset_left = 96.0
-offset_top = 38.0
-offset_right = 162.0
-offset_bottom = 74.0
+offset_left = 94.0
+offset_top = 27.0
+offset_right = 168.0
+offset_bottom = 63.0
 theme_type_variation = &"LevelBadgeNumber"
 text = "1"
 horizontal_alignment = 1
@@ -82,20 +90,22 @@ vertical_alignment = 1
 
 [node name="HealthNumber" type="Label" parent="Group"]
 unique_name_in_owner = true
-offset_left = 202.0
-offset_top = -4.0
-offset_right = 302.0
-offset_bottom = 56.0
+offset_left = 288.0
+offset_top = 14.0
+offset_right = 349.0
+offset_bottom = 45.0
 theme_type_variation = &"HealthNumber"
 text = "100"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ExperienceCount" type="Label" parent="Group"]
 unique_name_in_owner = true
-offset_left = 319.0
-offset_top = 62.0
-offset_right = 369.0
-offset_bottom = 96.0
+offset_left = 287.0
+offset_top = 48.0
+offset_right = 347.0
+offset_bottom = 69.0
 theme_type_variation = &"ExperienceCount"
 text = "0 / 5"
+horizontal_alignment = 1
 vertical_alignment = 1

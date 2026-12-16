@@ -90,20 +90,20 @@ func test_help_lists_commands_with_descriptions() -> void:
 
 
 func test_set_changes_setting() -> void:
-	assert_eq(console.execute("set pixelated 0"), "pixelated = false")
-	assert_eq(settings.get_value(&"pixelated"), false)
+	assert_eq(console.execute("set pixelated 1"), "pixelated = true")
+	assert_eq(settings.get_value(&"pixelated"), true)
 
 
 func test_set_reports_bad_input() -> void:
 	assert_string_contains(console.execute("set pixelated"), "Usage")
 	assert_string_contains(console.execute("set wobble 1"), "Unknown setting 'wobble'")
 	assert_string_contains(console.execute("set pixelated maybe"), "not a valid value")
-	assert_eq(settings.get_value(&"pixelated"), true)
+	assert_eq(settings.get_value(&"pixelated"), false)
 
 
 func test_get_and_settings_show_values() -> void:
-	assert_eq(console.execute("get pixelated"), "pixelated = true")
-	assert_string_contains(console.execute("settings"), "pixelated = true")
+	assert_eq(console.execute("get pixelated"), "pixelated = false")
+	assert_string_contains(console.execute("settings"), "pixelated = false")
 
 
 func test_open_console_pauses_game_and_closing_restores_it() -> void:

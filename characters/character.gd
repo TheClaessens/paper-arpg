@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## A Character (see GLOSSARY.md): the player's hero or an Enemy. It holds its Faction, its
 ## Modifiers and its Skills, and wires its components: its Health shows on its Health bar, if it
 ## has one, and a Hit on its Hurtbox lowers its Health, starts its Stagger and flashes (if it has
-## Damage) and squashes its Standee. At 0 Health it dies (see _die()); restored, it stands up
+## Damage) and rocks its Standee. At 0 Health it dies (see _die()); restored, it stands up
 ## again (see _restore()). A killing Hit fires its kill Triggers where it stood (see Trigger) and
 ## tells its dealer (killed).
 ## Wiring and identity only: Player and Enemy decide where it walks, what it activates and what
@@ -155,4 +155,4 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 	var feedback := HitFeedback.shared()
 	if snapshot.number(Skill.DAMAGE) > 0.0: # a Hit with no Damage only pushes: no flash of a wound
 		_standee.flash(feedback.flash)
-	_standee.squash(feedback.squash)
+	_standee.recoil(feedback.recoil)

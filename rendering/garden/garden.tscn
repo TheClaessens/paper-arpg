@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://t0bd85e5f278"]
+
+[ext_resource type="Script" path="res://rendering/garden/garden.gd" id="1_garden"]
+[ext_resource type="Shader" path="res://rendering/garden/paper.gdshader" id="2_paper"]
+[ext_resource type="Texture2D" path="res://standin_art/briar/garden/garden.png" id="3_flowers"]
+[ext_resource type="Texture2D" path="res://standin_art/briar/garden/abbey.png" id="4_abbey"]
+[ext_resource type="Texture2D" path="res://standin_art/briar/garden/canopy.png" id="5_leaves"]
+[ext_resource type="Shader" path="res://rendering/garden/canopy.gdshader" id="6_backdrop"]
+[ext_resource type="Script" uid="uid://ctfxu6ctbg3mk" path="res://rendering/scenery_prints.gd" id="7_prints"]
+
+[sub_resource type="Environment" id="GardenLight"]
+background_mode = 1
+background_color = Color(0.04, 0.18, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.88, 1, 1)
+ambient_light_energy = 0.62
+
+[sub_resource type="ShaderMaterial" id="Foliage"]
+shader = ExtResource("2_paper")
+shader_parameter/sheet = ExtResource("3_flowers")
+
+[sub_resource type="ShaderMaterial" id="Ruins"]
+shader = ExtResource("2_paper")
+shader_parameter/sheet = ExtResource("4_abbey")
+
+[sub_resource type="ShaderMaterial" id="Shade"]
+shader = ExtResource("6_backdrop")
+shader_parameter/leaves = ExtResource("5_leaves")
+
+[sub_resource type="PlaneMesh" id="Canopy"]
+material = SubResource("Shade")
+size = Vector2(1, 1)
+
+[sub_resource type="QuadMesh" id="Print"]
+size = Vector2(1, 1)
+
+[sub_resource type="MultiMesh" id="Plants"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[sub_resource type="MultiMesh" id="Stones"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Print")
+
+[node name="Garden" type="Node3D"]
+script = ExtResource("1_garden")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -55, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 0.9
+shadow_enabled = true
+shadow_opacity = 0.78
+directional_shadow_mode = 0
+directional_shadow_max_distance = 36.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("GardenLight")
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Canopy")
+
+[node name="Plants" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Plants")
+material_override = SubResource("Foliage")
+script = ExtResource("7_prints")
+
+[node name="Abbey" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Stones")
+material_override = SubResource("Ruins")
+script = ExtResource("7_prints")

@@ -25,6 +25,7 @@ func test_health_shows_at_full_too() -> void:
 	assert_true(hud.is_visible_in_tree())
 	assert_eq(_text("HealthNumber"), "100")
 	assert_eq(hud.fraction, 1.0)
+	assert_false(hud._health.get_rect().intersects(hud._health_number.get_rect()), "the whole fill stays clear")
 
 
 func test_the_health_number_is_rounded_up_so_a_living_character_never_reads_0() -> void:

@@ -1,51 +1,62 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_idle.png" id="1_ar4lx"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk0.png" id="2_41l65"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk1.png" id="3_fnxgu"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk2.png" id="4_e0cof"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk3.png" id="5_ye33s"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk4.png" id="6_syvov"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk5.png" id="7_08n3r"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk6.png" id="8_i76rw"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_toon-characters/Zombie/PNG/Poses/character_zombie_walk7.png" id="9_jqj67"]
+[ext_resource type="Texture2D" uid="uid://bc37bkti8wjqc" path="res://standin_art/briar/characters/hare.png" id="1_print"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("1_print")
+region = Rect2(135, 31, 379, 557)
+margin = Rect2(216, 13, 341, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk"]
+atlas = ExtResource("1_print")
+region = Rect2(654, 91, 554, 496)
+margin = Rect2(143, 74, 166, 74)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_low"]
+atlas = ExtResource("1_print")
+region = Rect2(133, 783, 419, 411)
+margin = Rect2(205, 159, 301, 159)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hit"]
+atlas = ExtResource("1_print")
+region = Rect2(676, 652, 472, 543)
+margin = Rect2(47, 27, 248, 27)
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_ar4lx")
+"texture": SubResource("AtlasTexture_idle")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_low")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"idle",
-"speed": 5.0
+"speed": 0.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_41l65")
+"texture": SubResource("AtlasTexture_walk")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_fnxgu")
+"texture": SubResource("AtlasTexture_idle")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_e0cof")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_ye33s")
-}, {
-"duration": 1.0,
-"texture": ExtResource("6_syvov")
-}, {
-"duration": 1.0,
-"texture": ExtResource("7_08n3r")
-}, {
-"duration": 1.0,
-"texture": ExtResource("8_i76rw")
-}, {
-"duration": 1.0,
-"texture": ExtResource("9_jqj67")
+"texture": SubResource("AtlasTexture_low")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"walk",
-"speed": 12.0
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hit")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 0.0
 }]

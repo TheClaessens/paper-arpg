@@ -19,11 +19,23 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
+[node name="Stamp" parent="." instance=ExtResource("4_sticker")]
+self_modulate = Color(1, 1, 1, 0.88)
+offset_right = 168.0
+offset_bottom = 106.0
+corner_radius = 6
+face = &"paper"
+perforated = true
+tilt = -2.0
+
 [node name="Minimap" parent="." instance=ExtResource("2_view")]
 clip_contents = true
 layout_mode = 0
-offset_right = 274.0
-offset_bottom = 172.0
+offset_right = 194.0
+offset_bottom = 128.0
+arrow_length = 17.0
+dot_width = 11.0
+mark_line = 2.0
 
 [node name="Overlay" parent="." instance=ExtResource("2_view")]
 visible = false
@@ -34,11 +46,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 units_a_metre = 16.0
-wobble = 5.0
+wobble = 1.5
 arrow_length = 30.0
 all_explored = true
 strength = 0.5
-clear_zone = Rect2(-50, -108, 100, 128)
+clear_zone = Rect2(-65, -120, 130, 144)
 dot_width = 21.0
 mark_line = 4.0
 
@@ -64,7 +76,8 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"indigo"
-corner_radius = 16
+corner_radius = 8
+perforated = true
 hatched = true
 tilt = 3.0
 

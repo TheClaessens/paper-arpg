@@ -52,7 +52,7 @@ const DIAMOND_SPARK_REACH := 55.0 / 108.0
 ## stay upright.
 @export var tilt := 0.0
 
-## An empty slot drawn over a dark tile: its faint stripes and line are white, not Ink.
+## An empty slot drawn over a dark tile: its faint stripes and line are ivory.
 @export var on_dark := false:
 	set(value):
 		on_dark = value
@@ -80,6 +80,7 @@ func _ready() -> void:
 	_icon.self_modulate = get_theme_color(&"text", &"Sticker")
 	_shadow.self_modulate = get_theme_color(&"ink", &"Sticker")
 	_sticker.diamond = diamond
+	_sticker.perforated = diamond
 	_sticker.tilt = tilt
 	if diamond:
 		_count.theme_type_variation = &"SkillSlotCountMain"

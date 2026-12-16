@@ -10,7 +10,7 @@ signal changed(key: StringName, value: Variant)
 const DEFINITIONS: Dictionary[StringName, Dictionary] = {
 	&"pixelated": {
 		type = TYPE_BOOL,
-		default = true,
+		default = false,
 		description = "Render the world at low resolution with crisp, blocky upscaling.",
 	},
 	# shortcut: testing aid that lifts the Dungeon lock on Skill changes and is on by default,

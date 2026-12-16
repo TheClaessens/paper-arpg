@@ -35,7 +35,7 @@ func before_each() -> void:
 	near_socket.is_socket = true
 	bolt = autofree(Skill.new())
 	bolt.title = "Bolt"
-	bolt.tree = [arc, socket, beam, coil, near_socket] as Array[TreeNode]
+	bolt.tree = SkillTree.new([arc, socket, beam, coil, near_socket])
 	spell_support = Modifier.new()
 	spell_support.title = "Spell support"
 	spell_support.filter = [SkillTag.SPELL] as Array[StringName]

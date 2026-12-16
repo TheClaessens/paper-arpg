@@ -3,11 +3,10 @@ extends Control
 ## One map of a Dungeon (see GLOSSARY.md), drawn from its layout around the player's Character,
 ## who is always at its centre. The Minimap is one; the Map overlay is another, with its own scale
 ## and the Explored cells instead of the cells within reach. Both are drawn alike: the floor is one joined
-## Indigo piece, Hatched, with the room the Character is in lighter; the walls are the Cut edge
-## outside an Ink line along the floor's sides that meet a wall cell, with a thin Ink rim outside the
-## Cut edge so it reads over a light world too; the Character is a white arrow along its Facing and
-## the Enemies within Map reach are Red dots, each with an Ink line, shown only on floor drawn at
-## full strength. All of it follows the camera, so up on the map is up on the screen.
+## blue piece, Hatched, with the room the Character is in lighter. The walls are Ink lines on
+## ivory paper, or with a Cut edge and a thin Ink rim over play. The Character is an ivory arrow
+## along its Facing. The Enemies within Map reach are Red dots, each with an Ink line, shown only
+## on floor drawn at full strength. All of it follows the camera, so up on the map is up on the screen.
 ## The floor and the walls are drawn by children behind this control, each a CanvasGroup (drawn
 ## whole, so overlapping lines don't add up) with a shader that wobbles it in pencil and, on the
 ## Minimap, fades it out into the Fog of war by distance from the Character, sparing the room the
@@ -20,7 +19,7 @@ const SQUASH := 0.6
 const CLEAR_FADE := 8.0
 
 ## Viewport units a metre of ground.
-@export var units_a_metre := 8.8
+@export var units_a_metre := 6.4
 ## Draw the cells whose centre is within this many metres of the Character, in a straight line.
 @export var reach := 12.0
 ## Where the floor fades out into the Fog of war, from and to, as fractions of reach.
@@ -31,7 +30,7 @@ const CLEAR_FADE := 8.0
 ## the room's walls stay whole, and a corridor leaving it fades out over a metre.
 @export var room_fade := Vector2(1.0, 2.0)
 ## How far the pencil's wobble moves the floor's and walls' edges, in viewport units.
-@export var wobble := 4.0
+@export var wobble := 1.2
 ## The arrow's length, in viewport units.
 @export var arrow_length := 20.0
 
@@ -146,8 +145,8 @@ func _pencil(child: CanvasGroup, fade: Vector2, hatched: bool) -> void:
 		material.set_shader_parameter(&"origin", Vector2(_origin.x, _origin.z))
 
 
-# The floor: one joined Indigo piece, the current room's cells drawn after the rest in the lighter
-# Indigo. The shader Hatches it.
+# The floor: one joined piece, the current room's cells drawn after the rest in lighter blue.
+# The shader Hatches it.
 func _draw_floor() -> void:
 	if not _ready_to_draw():
 		return
@@ -159,16 +158,13 @@ func _draw_floor() -> void:
 						_at(cell.x + 1, cell.y), _at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]), colour)
 
 
-# The walls, behind the floor: each side of a floor cell that meets a wall cell, as an Ink rim, then a
-# white line as wide as the Ink line and the Cut edge on both sides, then an Ink line as wide as the
-# Ink line on both. The floor covers their inner halves, so outside it shows the Ink line, the Cut
-# edge, then the rim, half an Ink line wide, which keeps the white edge from vanishing into a light
-# world on the Minimap.
+# Walls are the sides of each floor cell that meet a wall cell. They draw behind the floor,
+# which covers the inner half of each line.
 func _draw_walls() -> void:
 	if not _ready_to_draw():
 		return
 	var ink_line := 2.0 * get_theme_constant(&"ink_line", &"Sticker")
-	var edge_line := ink_line + 2.0 * get_theme_constant(&"cut_edge", &"Sticker")
+	var edge_line := ink_line + get_theme_constant(&"cut_edge", &"Sticker")
 	var rim_line := edge_line + ink_line / 2.0
 	var walls: Array[PackedVector2Array] = []
 	for cell in _frame_cells:
@@ -179,8 +175,9 @@ func _draw_walls() -> void:
 				var a := cell + Vector2i(maxi(side.x, 0), maxi(side.y, 0)) # the side's first corner
 				var along := Vector2i(absi(side.y), absi(side.x))
 				walls.append(PackedVector2Array([_at(a.x, a.y), _at(a.x + along.x, a.y + along.y)]))
-	_draw_lines(walls, rim_line, get_theme_color(&"ink", &"Sticker"))
-	_draw_lines(walls, edge_line, get_theme_color(&"cut_edge", &"Sticker"))
+	if all_explored: # The overlay needs a light rim against play. The Minimap already sits on ivory.
+		_draw_lines(walls, rim_line, get_theme_color(&"ink", &"Sticker"))
+		_draw_lines(walls, edge_line, get_theme_color(&"cut_edge", &"Sticker"))
 	_draw_lines(walls, ink_line, get_theme_color(&"ink", &"Sticker"))
 
 
@@ -240,10 +237,10 @@ static func draw_dot(on: CanvasItem, at: Vector2, width: float, line: float, ink
 	on.draw_circle(at, width / 2.0 - line, red)
 
 
-## The player's white arrowhead at `at`, pointing along `forward` (right if none), with an Ink
-## `line` outside the white: on a map.
+## The player's arrowhead at `at`, pointing along `forward` (right if none), with an Ink
+## `line` outside its fill.
 static func draw_arrow(on: CanvasItem, at: Vector2, forward: Vector2, length: float, line: float,
-		ink: Color, white: Color) -> void:
+		ink: Color, fill: Color) -> void:
 	var ahead := forward.normalized() if forward != Vector2.ZERO else Vector2.RIGHT
 	var side := ahead.orthogonal()
 	var half := length / 2.0
@@ -251,7 +248,7 @@ static func draw_arrow(on: CanvasItem, at: Vector2, forward: Vector2, length: fl
 			-ahead * half * 0.4, -ahead * half - side * half * 0.8])
 	var edge := Geometry2D.offset_polygon(shape, line, Geometry2D.JOIN_MITER)[0]
 	on.draw_colored_polygon(_moved(edge, at), ink)
-	on.draw_colored_polygon(_moved(shape, at), white)
+	on.draw_colored_polygon(_moved(shape, at), fill)
 
 
 static func _moved(points: PackedVector2Array, by: Vector2) -> PackedVector2Array:

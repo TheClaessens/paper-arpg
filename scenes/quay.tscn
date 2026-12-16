@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://h5fxn5jpj73p"]
+
+[ext_resource type="PackedScene" uid="uid://c3op1oagg6q8g" path="res://rendering/coast/quay.tscn" id="6_quay"]
+[ext_resource type="Script" uid="uid://ct2sipfy10c5a" path="res://scenes/dungeon.gd" id="1_dungeon"]
+[ext_resource type="PackedScene" uid="uid://cech10ir0g2pw" path="res://characters/enemy/zombie.tscn" id="3_zombie"]
+[ext_resource type="PackedScene" uid="uid://bn5ljlvr8wud1" path="res://scenes/dungeon_ground.tscn" id="2_ground"]
+[ext_resource type="PackedScene" uid="uid://cnvkckjyf032a" path="res://scenes/dungeon_exit.tscn" id="5_exit"]
+[ext_resource type="Script" uid="uid://db276stks3jb0" path="res://scenes/dungeon_tuning.gd" id="4_tuning"]
+
+[sub_resource type="Resource" id="Resource_tuning"]
+script = ExtResource("4_tuning")
+
+[node name="Dungeon" type="Node3D"]
+script = ExtResource("1_dungeon")
+enemy_kind = ExtResource("3_zombie")
+tuning = SubResource("Resource_tuning")
+exit_room_only = true
+
+[node name="Quay" parent="." node_paths=PackedStringArray("tiles") instance=ExtResource("6_quay")]
+tiles = NodePath("../NavigationRegion3D/Tiles")
+
+[node name="NavigationRegion3D" parent="." instance=ExtResource("2_ground")]
+
+[node name="Entrance" type="Marker3D" parent="."]
+
+[node name="Exit" parent="." instance=ExtResource("5_exit")]
+
+[node name="Packs" type="Node3D" parent="."]

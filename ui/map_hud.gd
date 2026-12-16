@@ -10,9 +10,8 @@ extends Control
 ## The Map overlay is drawn over play, under the HUD's buttons, and the game keeps running (Q12).
 ## While it shows, the Minimap doesn't and the Map button is latched: its face turns Well.
 
-## How far the Minimap's box runs under the Map button, on touch: the frame's map fades out 16
-## short of the button, and the box's faded end tucks under it.
-const UNDER_BUTTON := 36.0
+## How far the Minimap's faded end tucks under the Map button on touch.
+const UNDER_BUTTON := 12.0
 
 ## How far from the Character cells become Explored, and the Minimap draws, in metres.
 @export var reach := 12.0
@@ -29,6 +28,7 @@ var _layout: DungeonLayout
 var _device := InputDevice.Device.TOUCH
 var _cell := Vector2i.MAX # the cell the Character was last in; MAX before the first check
 
+@onready var _stamp: Sticker = $Stamp
 @onready var _minimap: MapView = $Minimap
 @onready var _overlay: MapView = $Overlay
 @onready var _button: Button = $MapButton
@@ -96,6 +96,7 @@ func _toggle_map() -> void:
 func _show_map(on: bool) -> void:
 	_overlay.visible = on
 	_minimap.visible = not on
+	_stamp.visible = not on
 	_button_sticker.face = &"well" if on else &"indigo"
 
 
@@ -133,5 +134,6 @@ func _place() -> void:
 	_button.position = Vector2(inside.end.x - _button.size.x, inside.position.y)
 	var right := _button.position.x + UNDER_BUTTON if _device == InputDevice.Device.TOUCH else inside.end.x
 	_minimap.position = Vector2(right - _minimap.size.x, inside.position.y)
+	_stamp.position = _minimap.position + (_minimap.size - _stamp.size) / 2.0
 	_hint.position = _minimap.get_rect().end - _hint.size
 

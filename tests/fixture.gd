@@ -52,9 +52,9 @@ static func socket(skill: Skill) -> TreeNode:
 	added.title = "Test socket"
 	added.is_socket = true
 	added.connections = [Connection.new()]
-	var grown := skill.tree.duplicate()
+	var grown := skill.tree_nodes().duplicate()
 	grown.append(added)
-	skill.tree = grown
+	skill.tree = SkillTree.new(grown) # a tree of its own: the file stays as it is
 	skill.points += 1
 	assert(skill.invest(added))
 	return added
@@ -62,7 +62,7 @@ static func socket(skill: Skill) -> TreeNode:
 
 ## `skill`'s Node titled `title`, the first if several are, or null.
 static func node_titled(skill: Skill, title: String) -> TreeNode:
-	for node in skill.tree:
+	for node in skill.tree_nodes():
 		if node.title == title:
 			return node
 	return null

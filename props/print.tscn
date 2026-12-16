@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ct8nb8fs070ap"]
+
+[ext_resource type="Texture2D" uid="uid://cxldulhm7ora4" path="res://standin_art/briar/garden/props.png" id="1_sheet"]
+
+[node name="Print" type="Sprite3D"]
+position = Vector3(0.1, 0, 0.1)
+rotation_degrees = Vector3(-35, 45, 0)
+centered = false
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_sheet")
+region_enabled = true

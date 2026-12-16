@@ -10,7 +10,6 @@ theme_type_variation = &"Plate"
 layout_mode = 2
 face = &"cut_edge"
 corner_radius = 8
-hatched = true
 edged = false
 tilt = -2.0
 

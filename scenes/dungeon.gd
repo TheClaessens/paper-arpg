@@ -20,6 +20,8 @@ const CORNER_HALF_WALL := 5
 @export var enemy_kind: PackedScene
 ## The numbers its layout is laid out by (rule 12).
 @export var tuning: DungeonTuning
+## For a one-room study, keep the Exit room and its approach from this Seed.
+@export var exit_room_only := false
 
 ## What it is built from: its floor and wall cells, for the maps to read. Set in _ready.
 var layout: DungeonLayout
@@ -35,6 +37,8 @@ func _ready() -> void:
 	layout = DungeonLayout.new(tuning)
 	if not layout.lay_out(seed):
 		return # an empty Dungeon after the layout's error: nothing to build from
+	if exit_room_only:
+		layout.keep_exit_room()
 	_set_tiles()
 	_entrance.position = _metres(layout.entrance)
 	# The Exit area masks only the `player` layer, so whatever enters it is the player's Character.

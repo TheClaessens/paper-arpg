@@ -1,9 +1,38 @@
 # Stand-in art
 
-AI-drawn stand-ins, and the project's one exception to the README's rule against AI-generated art.
-They are here so the Skill page shows something readable until real art replaces them. To replace
-one, draw a white shape on a transparent ground, save it over the file here, and delete this
-folder when the last is gone.
+Temporary art for the prototype. Replace each sheet or icon together with the resources that refer to it.
+
+## Briar Post
+
+The fox experiment lives in `briar/`. The three character sheets and the six garden textures are original
+PNG outputs from built-in imagegen. The effects are hand-authored SVGs. No sound assets changed.
+
+- [Character prompts and alignment](../.scratch/briar-post/characters.md) cover the fox and hares.
+  In `characters/standee/frames/`, the atlas regions cut out the poses and the margins place the paws.
+  The pause portrait uses its own tighter crop of the idle drawing.
+- [Garden prompts](../.scratch/briar-post/garden.md) cover the scenery, props and surface textures.
+  `rendering/garden/garden.gd` holds the sheet rectangles for flowers, windows and the arch.
+  The shared postbox crop lives in [SceneryPrints](../rendering/scenery_prints.gd).
+  Each sandbox prop scene selects a region of `props.png`.
+- `briar/effects/` contains the Skill icons, flaming letter, Drop and paper scrap.
+  The remaining marks are drawn in shaders.
+
+See the [original studies](../.scratch/briar-post/studies.md) for the visual references behind the prompts.
+The [art guide](../docs/art/ART_DIRECTION.md) shows how the finished prints look in Godot.
+
+## Fishing village
+
+The [five prints in coast](coast/) are temporary built-in ImageGen outputs for the one-room study.
+[Prompts and sources](../.scratch/fishing-village/prints.md) pair the two surface textures with
+three transparent sheets. Replace the textures in the [quay scene](../rendering/coast/quay.tscn)
+and update the [crops](../rendering/coast/quay.gd) together. The game reuses the garden postbox,
+Characters, effects and controls.
+
+The [folded quay comparison](../.scratch/folded-quay/spec.md) maps the same sheets onto
+four OBJ meshes in `coast/`. The [model source](../tools/art/quay_models.cjs) records
+the folds and texture coordinates. Follow the [guide](../docs/art/folded-card.md)
+when editing or replacing them. The boats and lighthouse remain on the source
+sheets and are unused in both versions.
 
 ## Skill tree icons
 
