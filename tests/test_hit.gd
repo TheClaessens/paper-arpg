@@ -6,7 +6,6 @@ extends GutTest
 const Fixture := preload("res://tests/fixture.gd")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
-const HurtboxScene := preload("res://characters/hurtbox/hurtbox.tscn")
 
 
 func after_each() -> void:
@@ -40,7 +39,6 @@ func test_a_hit_on_the_player_neither_freezes_nor_shakes_the_world() -> void:
 	camera.make_current()
 	assert_eq(get_viewport().get_camera_3d(), camera, "the camera a shake would move")
 	var player: Player = PlayerScene.instantiate()
-	player.add_child(HurtboxScene.instantiate()) # player.tscn has none yet: the first Enemy Skill will bring one
 	add_child_autofree(player)
 	player.set_physics_process(false) # nothing drives the Player here, so it doesn't read input against the camera
 	var landed := Hit.new(_snapshot(10.0, 0.0, 0.0), null, true).land({player.hurtbox: Vector3.RIGHT})

@@ -3,13 +3,19 @@ extends Character
 ## A Character of the Enemies' Faction (see GLOSSARY.md). Stands still until its Aggro notices
 ## the player, then chases them for good with its Chase, which walks it along the navmesh and stops
 ## it within reach. While the player is dead it stands still.
-## Staggered, it slides with the knockback and doesn't chase until the Stagger ends. At 0
-## Health it dies: it sinks through the floor where it stood and is gone.
+## With the player within its Skill's Range and the Skill off Cooldown, it starts a Wind-up (its
+## WindUp node): it stands still facing the Aim, the Skill shows on the ground what it will reach,
+## and the Skill activates along that Aim when the Wind-up runs out. Without a WindUp it activates
+## the Skill at once. Its Skill is the first under its Skills node.
+## Staggered, it slides with the knockback and doesn't chase until the Stagger ends; a Stagger ends
+## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
+## sinks through the floor where it stood and is gone.
 
 var _target: Node3D
 
 @onready var _movement: Movement = $Movement
 @onready var _chase: Chase = $Chase
+@onready var _wind_up: WindUp = get_node_or_null(^"WindUp") # null: activates its Skill at once
 
 
 func _ready() -> void:
@@ -23,10 +29,25 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _slide(delta):
+		_end_wind_up()
 		_chase.lose_path() # knocked off its path
+		return
+	if _wind_up and _wind_up.is_active():
+		_stand(_wind_up.aim)
+		if _wind_up.advance(delta):
+			skills[0].try_activate(_wind_up.aim, activation_modifiers())
 		return
 	# A dead player keeps the Enemy's Aggro, but it stops chasing until the Level restarts.
 	var target_alive := _target != null and not (_target is Character and (_target as Character).health.is_dead())
+	if target_alive and _can_start_skill():
+		var aim := _flat(_target.global_position - global_position)
+		if _wind_up:
+			_wind_up.start(aim)
+			skills[0].show_wind_up(aim, _wind_up.seconds, activation_modifiers())
+		else:
+			skills[0].try_activate(aim, activation_modifiers())
+		_stand(aim)
+		return
 	var direction := _chase.direction(global_position, _target.global_position if target_alive else Vector3.INF)
 	var next_velocity := _movement.next_velocity(velocity, direction, delta)
 	# Avoidance may bend the velocity around other Enemies and hands the result back through
@@ -35,6 +56,38 @@ func _physics_process(delta: float) -> void:
 		_chase.velocity = next_velocity
 	else:
 		_on_velocity_computed(next_velocity)
+
+
+# Whether it can start its Skill on its target: it has one, its Cooldown has run out, and the
+# target's centre is within the Skill's Range of its own on the ground.
+func _can_start_skill() -> bool:
+	var own := skills
+	if own.is_empty() or not own[0].is_ready():
+		return false
+	# shortcut: the Range as written, not the Snapshot's; change when an Enemy's Modifiers can change Range
+	return _flat(_target.global_position - global_position).length() <= own[0].range
+
+
+# The part of `vector` along the ground.
+static func _flat(vector: Vector3) -> Vector3:
+	return Vector3(vector.x, 0.0, vector.z)
+
+
+# Stands still on idle, facing `aim`, as it does through a Wind-up and on the frame it starts its Skill.
+func _stand(aim: Vector3) -> void:
+	velocity = Vector3.ZERO
+	# Avoidance answers every frame with the last velocity it was given: give it this one, so the
+	# other Enemies steer around one standing, and _on_velocity_computed() leaves the answer be.
+	_chase.velocity = Vector3.ZERO
+	_standee.play(&"idle")
+	_standee.face(aim)
+
+
+# Ends a Wind-up, if one is running, with nothing activated and nothing left on the ground.
+func _end_wind_up() -> void:
+	if _wind_up and _wind_up.is_active():
+		_wind_up.cancel()
+		skills[0].hide_wind_up()
 
 
 ## Staggered, it slides with the knockback and doesn't chase: it skips the navigation agent.
@@ -52,6 +105,8 @@ func _slide(delta: float) -> bool:
 
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	if _wind_up and _wind_up.is_active():
+		return # it stands through a Wind-up, however avoidance would push it
 	velocity = safe_velocity
 	# Standing still skips move_and_slide: it would push the Enemy out of every Enemy pressing
 	# into it, and a pack arriving behind would shove the first ones onto the player.
@@ -66,10 +121,11 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 		_standee.face(velocity)
 
 
-## At 0 Health it dies as every Character does (see Character._die()), and other Enemies no
-## longer steer around it. Gone once the sink ends.
+## At 0 Health it dies as every Character does (see Character._die()), any Wind-up ends with nothing
+## activated, and other Enemies no longer steer around it. Gone once the sink ends.
 func _die() -> void:
 	super()
+	_end_wind_up()
 	_chase.avoidance_enabled = false
 
 

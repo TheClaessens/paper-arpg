@@ -4,7 +4,9 @@ Status: ready-for-agent
 
 Enemies hurt the player. The zombie gets the **Attack** and activates it when the player is within its **Range**, after a **Wind-up** (a new glossary term) that the player can read on the ground and step out of. Until now nothing in a **Dungeon** could lower the player's **Health**: the zombie's `Skills` node is empty, and `.scratch/combat/spec.md` left "Enemies hurting the player" out.
 
-Everything a **Hit** on the player needs is already built: **Factions** decide what a Skill hits, `Character._on_hit_taken()` takes the Damage, the player's **Standee** flashes and rocks without freezing the world (`.scratch/hit/spec.md`), the HUD shows the Health, and the game restarts the **Level** when the player dies (`scenes/game.gd`). This step adds only who activates the zombie's Skill, and when.
+Most of what a **Hit** on the player needs is already built: **Factions** decide what a Skill hits, `Character._on_hit_taken()` takes the Damage, the player's **Standee** flashes and rocks without freezing the world (`.scratch/hit/spec.md`), the HUD shows the Health, and the game restarts the **Level** when the player dies (`scenes/game.gd`). One piece was missing: the player had no **Hurtbox**, so nothing could reach them. This step adds it to `characters/player/player.tscn`, an instance of `characters/hurtbox/hurtbox.tscn` with the same capsule as the player's body, as `.scratch/factions-health/spec.md` planned ("the player's Hurtbox is added in the same step that first lets an Enemy deal Damage"). Beyond that it adds only who activates the zombie's Skill, and when.
+
+(Corrected after the build, 2026-12-16: the first version of this spec said everything was already built and missed the Hurtbox. The build added it.)
 
 ## Rules (settled with the developer, 2026-12-16)
 

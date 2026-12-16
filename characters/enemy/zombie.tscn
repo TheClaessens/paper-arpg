@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dkn8b6xmtlav2" path="res://characters/enemy/enemy.tscn" id="1_base"]
 [ext_resource type="SpriteFrames" path="res://characters/standee/frames/zombie.tres" id="3_frames"]
 [ext_resource type="Script" uid="uid://db81flkprq1lo" path="res://characters/stagger/stagger.gd" id="9_stagger"]
+[ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="10_attack"]
+[ext_resource type="Script" uid="uid://mg6vf5741rqa" path="res://characters/wind_up/wind_up.gd" id="11_wind_up"]
 
 [node name="Zombie" unique_id=1938276001 instance=ExtResource("1_base")]
 
@@ -22,3 +24,14 @@ script = ExtResource("9_stagger")
 
 [node name="Health" parent="." index="7" unique_id=1938276008]
 max_health = 50.0
+
+[node name="Attack" parent="Skills" instance=ExtResource("10_attack")]
+cooldown = 1.5
+range = 1.4
+sweep = 90.0
+damage = 10.0
+knockback = 0.0
+stagger = 0.0
+
+[node name="WindUp" type="Node" parent="."]
+script = ExtResource("11_wind_up")

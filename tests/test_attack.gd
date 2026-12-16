@@ -109,3 +109,38 @@ func test_one_swing_lands_one_hit_dealt_by_the_player() -> void:
 	assert_eq(landed.size(), 2, "both zombies took a Hit")
 	assert_same(landed[0], landed[1], "the same one")
 	assert_same(landed[0].dealer, attack.character, "dealt by the player")
+
+
+# An Enemy's Wind-up shows the wedge the swing will cover, along the Aim at the Snapshot's Range and
+# Sweep, fading in; hide_wind_up() takes it away at once.
+
+func _wedge(attack: Attack) -> MeshInstance3D:
+	return attack.get_node(^"Swing")
+
+
+func _wedge_alpha(attack: Attack) -> float:
+	return (_wedge(attack).material_override as ShaderMaterial).get_shader_parameter("alpha")
+
+
+func test_show_wind_up_places_the_wedge_along_the_aim_at_the_snapshots_range() -> void:
+	var attack := _players_attack()
+	var longer := NumberChange.new()
+	longer.number = Skill.RANGE
+	longer.amount = 1.0
+	var modifier := Modifier.new()
+	modifier.number_changes = [longer]
+	attack.show_wind_up(Vector3(0.0, 0.0, 2.0), 0.2, [modifier])
+	var reach := -_wedge(attack).basis.z # the wedge points along -Z, scaled to the Range
+	assert_almost_eq(reach, Vector3(0.0, 0.0, attack.range + 1.0), Vector3.ONE * 0.001, "along the Aim, at the Snapshot's Range")
+	await wait_physics_frames(6)
+	assert_between(_wedge_alpha(attack), 0.01, Attack.SWING_ALPHA, "fading in")
+
+
+func test_hide_wind_up_takes_the_wedge_away() -> void:
+	var attack := _players_attack()
+	attack.show_wind_up(Vector3.RIGHT, 0.2, [])
+	await wait_physics_frames(6)
+	attack.hide_wind_up()
+	assert_eq(_wedge_alpha(attack), 0.0, "gone at once")
+	await wait_physics_frames(6)
+	assert_eq(_wedge_alpha(attack), 0.0, "and the fade in doesn't bring it back")
