@@ -39,7 +39,7 @@ func test_every_node_but_a_socket_has_an_icon_of_its_own_in_its_skill() -> void:
 		skills_found += 1
 		var titles: Array[String] = []
 		var icons: Array[Texture2D] = []
-		for node in skill.tree:
+		for node in skill.tree_nodes():
 			if not node.is_socket:
 				titles.append(node.title)
 				icons.append(node.icon)

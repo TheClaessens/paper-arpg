@@ -86,6 +86,6 @@ func test_inside_a_dungeon_skill_experience_is_earned_and_the_points_wait() -> v
 	for kill in 5:
 		_kill(2.0 + kill)
 	assert_eq([fireball.skill_level, fireball.points], [2, 1])
-	assert_eq(player.build.invest(fireball, fireball.tree[0]).refusal, Build.LOCKED)
+	assert_eq(player.build.invest(fireball, fireball.tree_nodes()[0]).refusal, Build.LOCKED)
 	player.build.can_customise = true
-	assert_eq(player.build.invest(fireball, fireball.tree[0]).refusal, "", "spent once outside")
+	assert_eq(player.build.invest(fireball, fireball.tree_nodes()[0]).refusal, "", "spent once outside")

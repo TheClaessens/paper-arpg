@@ -164,7 +164,7 @@ func _build_tree() -> void:
 	_buttons.clear()
 	_root = _add_button()
 	_root.show_root(_skill)
-	for node in _skill.tree:
+	for node in _skill.tree_nodes():
 		var button := _add_button()
 		button.show_node(_skill, node)
 		_buttons[node] = button
@@ -314,7 +314,7 @@ func _add_wells() -> void:
 	var changed: Array[StringName] = []
 	var changers: Array[Modifier] = _skill.socketed.values()
 	changers.append_array(player.build.collection.filter(func(support: Modifier) -> bool: return _skill.fits(support).is_empty()))
-	for node in _skill.tree:
+	for node in _skill.tree_nodes():
 		changers.append_array(node.modifiers + node.synergies)
 	for changer in changers:
 		for change in changer.number_changes if changer else []:
@@ -514,7 +514,7 @@ func _draw_lines() -> void:
 	_lines.draw_set_transform(-_lines.position)
 	var paper := get_theme_color(&"cut_edge", &"Sticker")
 	var ink := get_theme_color(&"tile", &"Sticker")
-	for node in _skill.tree:
+	for node in _skill.tree_nodes():
 		for connection in node.connections:
 			var line := _curve(_spot(connection.from), node.position)
 			var path := line.get_baked_points()
