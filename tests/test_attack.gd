@@ -130,8 +130,8 @@ func test_show_wind_up_places_the_wedge_along_the_aim_at_the_snapshots_range() -
 	var modifier := Modifier.new()
 	modifier.number_changes = [longer]
 	attack.show_wind_up(Vector3(0.0, 0.0, 2.0), 0.2, [modifier])
-	var reach := -_wedge(attack).basis.z # the wedge points along -Z, scaled to the Range
-	assert_almost_eq(reach, Vector3(0.0, 0.0, attack.range + 1.0), Vector3.ONE * 0.001, "along the Aim, at the Snapshot's Range")
+	var swing_range := -_wedge(attack).basis.z # the wedge points along -Z, scaled to the Range
+	assert_almost_eq(swing_range, Vector3(0.0, 0.0, attack.range + 1.0), Vector3.ONE * 0.001, "along the Aim, at the Snapshot's Range")
 	await wait_physics_frames(6)
 	assert_between(_wedge_alpha(attack), 0.01, Attack.SWING_ALPHA, "fading in")
 

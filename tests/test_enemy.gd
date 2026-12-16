@@ -88,7 +88,9 @@ func test_when_the_wind_up_runs_out_the_attack_hits_the_player() -> void:
 func test_a_player_who_left_the_wedge_keeps_their_health() -> void:
 	var player := Fixture.player(self)
 	var zombie: Enemy = await _winding_up(player)
-	player.global_position = Vector3(-1.0, 0.0, 0.0) # out of Range, behind where it was
+	# To the zombie's side: still within its Range and past POINT_BLANK, but 90° off the Aim, outside
+	# the 90° Sweep. A swing aimed at the player now would hit them.
+	player.global_position = Vector3(1.2, 0.0, 1.0)
 	await wait_seconds(0.6, "past the Wind-up")
 	assert_false(_attack(zombie).is_ready(), "it swung along the Aim fixed at the start")
 	assert_eq(player.health.current, player.health.max_health, "and missed")
@@ -100,9 +102,12 @@ func test_a_staggering_hit_ends_the_wind_up() -> void:
 	await wait_physics_frames(10) # the wedge has faded in some way
 	assert_gt(_wedge_alpha(zombie), 0.0, "the wedge shows")
 	(player.get_node(^"Skills/Attack") as Attack).try_activate(Vector3.RIGHT, []) # Stagger 0.05 s
-	await wait_seconds(0.3, "past the hitstop and the Stagger")
+	await wait_seconds(0.2, "past the hitstop and the Stagger")
 	assert_false(_wind_up(zombie).is_active(), "ended")
 	assert_eq(_wedge_alpha(zombie), 0.0, "the wedge is gone")
+	# The knockback leaves it out of Range, so it doesn't start over while the test waits.
+	assert_gt(zombie.global_position.length(), _attack(zombie).range, "knocked out of Range")
+	await wait_seconds(1.0, "twice the whole Wind-up, far past what it had left")
 	assert_true(_attack(zombie).is_ready(), "nothing activated: no Cooldown")
 	assert_eq(player.health.current, player.health.max_health, "no Damage")
 
@@ -126,3 +131,38 @@ func test_a_zombie_killed_during_the_wind_up_deals_nothing() -> void:
 	assert_false(_wind_up(zombie).is_active(), "ended")
 	await wait_seconds(0.6, "past the Wind-up")
 	assert_eq(player.health.current, player.health.max_health)
+
+
+# A Wind-up of no length, or no WindUp at all: the Skill activates at once.
+
+func test_a_wind_up_of_0_seconds_activates_at_once() -> void:
+	var player := Fixture.player(self)
+	var zombie := Fixture.zombie_at(self, Vector3(1.2, 0.0, 0.0))
+	_wind_up(zombie).seconds = 0.0
+	await wait_physics_frames(3) # the frames a 0.5 s Wind-up takes to start (see _winding_up())
+	assert_false(_wind_up(zombie).is_active(), "no Wind-up")
+	assert_eq(player.health.current, player.health.max_health - _attack(zombie).damage, "it landed")
+	assert_false(_attack(zombie).is_ready(), "the Attack is on Cooldown")
+
+
+func test_a_zombie_without_a_wind_up_activates_at_once() -> void:
+	var player := Fixture.player(self)
+	var zombie: Enemy = Fixture.ZombieScene.instantiate()
+	zombie.get_node(^"WindUp").free() # before it is ready, so it never finds one
+	add_child_autofree(zombie)
+	zombie.global_position = Vector3(1.2, 0.0, 0.0)
+	await wait_physics_frames(3)
+	assert_eq(player.health.current, player.health.max_health - _attack(zombie).damage, "it landed")
+	assert_false(_attack(zombie).is_ready(), "the Attack is on Cooldown")
+
+
+# An Aim needs a direction on the ground.
+
+func test_a_player_right_on_the_zombie_starts_no_wind_up() -> void:
+	Fixture.player(self)
+	var zombie := Fixture.zombie_at(self, Vector3.ZERO)
+	await wait_physics_frames(10)
+	assert_false(_wind_up(zombie).is_active())
+	assert_true(_attack(zombie).is_ready(), "nothing activated")
+	assert_push_error_count(0, "no refused Aim")
+	assert_engine_error_count(0, "no wedge looking at nothing")

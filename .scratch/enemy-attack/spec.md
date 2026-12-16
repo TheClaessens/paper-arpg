@@ -19,6 +19,11 @@ Most of what a **Hit** on the player needs is already built: **Factions** decide
 7. **Dying ends the Wind-up** the same way.
 8. **The player dying does not end it.** The Wind-up runs out and the swing hits nothing: a dead **Hurtbox** is on no layer. No code for this case.
 
+Two edge rules added after code review (2026-12-16), both following from the rules above:
+
+9. **A Wind-up of no length activates at once.** A `WindUp` whose `seconds` is 0 or less behaves as no `WindUp` at all, so setting it to 0 in the editor is a way to try the zombie without one. As first built, it made the zombie stand with the wedge lit and never attack.
+10. **An activation that is refused leaves nothing on the ground.** If the Skill doesn't activate when the Wind-up runs out (a Health cost it can't pay), the wedge disappears. And a Wind-up never starts on a target standing exactly on the Enemy, where there is no direction to aim along.
+
 A consequence of rule 6 to check in play: the player's Attack staggers (0.05 s) and has a Cooldown of 0.4 s, shorter than the Wind-up, so a player who keeps swinging at one zombie keeps it from ever attacking. The rest of its **Pack** still does.
 
 ## What to build

@@ -6,12 +6,14 @@ extends Character
 ## With the player within its Skill's Range and the Skill off Cooldown, it starts a Wind-up (its
 ## WindUp node): it stands still facing the Aim, the Skill shows on the ground what it will reach,
 ## and the Skill activates along that Aim when the Wind-up runs out. Without a WindUp it activates
-## the Skill at once. Its Skill is the first under its Skills node.
+## the Skill at once, as it does with a Wind-up of no length. Its Skill is the first under its
+## Skills node.
 ## Staggered, it slides with the knockback and doesn't chase until the Stagger ends; a Stagger ends
 ## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
 ## sinks through the floor where it stood and is gone.
 
 var _target: Node3D
+var _skill: Skill # its Skill, the first under its Skills node, or null when it has none
 
 @onready var _movement: Movement = $Movement
 @onready var _chase: Chase = $Chase
@@ -21,6 +23,8 @@ var _target: Node3D
 func _ready() -> void:
 	super()
 	assert(hurtbox, "An Enemy needs a Hurtbox")
+	var own := skills
+	_skill = own[0] if not own.is_empty() else null
 	sunk.connect(queue_free)
 	($Aggro as Aggro).aggroed.connect(func(target: Node3D) -> void: _target = target)
 	_chase.velocity_computed.connect(_on_velocity_computed)
@@ -34,18 +38,18 @@ func _physics_process(delta: float) -> void:
 		return
 	if _wind_up and _wind_up.is_active():
 		_stand(_wind_up.aim)
-		if _wind_up.advance(delta):
-			skills[0].try_activate(_wind_up.aim, activation_modifiers())
+		if _wind_up.advance(delta) and not _skill.try_activate(_wind_up.aim, activation_modifiers()):
+			_skill.hide_wind_up() # refused: nothing swings, so nothing stays on the ground
 		return
 	# A dead player keeps the Enemy's Aggro, but it stops chasing until the Level restarts.
 	var target_alive := _target != null and not (_target is Character and (_target as Character).health.is_dead())
 	if target_alive and _can_start_skill():
 		var aim := _flat(_target.global_position - global_position)
-		if _wind_up:
+		if _wind_up and _wind_up.seconds > 0.0:
 			_wind_up.start(aim)
-			skills[0].show_wind_up(aim, _wind_up.seconds, activation_modifiers())
-		else:
-			skills[0].try_activate(aim, activation_modifiers())
+			_skill.show_wind_up(aim, _wind_up.seconds, activation_modifiers())
+		else: # a Wind-up of no length: at once
+			_skill.try_activate(aim, activation_modifiers())
 		_stand(aim)
 		return
 	var direction := _chase.direction(global_position, _target.global_position if target_alive else Vector3.INF)
@@ -59,13 +63,14 @@ func _physics_process(delta: float) -> void:
 
 
 # Whether it can start its Skill on its target: it has one, its Cooldown has run out, and the
-# target's centre is within the Skill's Range of its own on the ground.
+# target's centre is within the Skill's Range of its own on the ground, but not on it: an Aim needs
+# a direction.
 func _can_start_skill() -> bool:
-	var own := skills
-	if own.is_empty() or not own[0].is_ready():
+	if _skill == null or not _skill.is_ready():
 		return false
+	var to_target := _flat(_target.global_position - global_position)
 	# shortcut: the Range as written, not the Snapshot's; change when an Enemy's Modifiers can change Range
-	return _flat(_target.global_position - global_position).length() <= own[0].range
+	return not to_target.is_zero_approx() and to_target.length() <= _skill.range
 
 
 # The part of `vector` along the ground.
@@ -87,7 +92,7 @@ func _stand(aim: Vector3) -> void:
 func _end_wind_up() -> void:
 	if _wind_up and _wind_up.is_active():
 		_wind_up.cancel()
-		skills[0].hide_wind_up()
+		_skill.hide_wind_up()
 
 
 ## Staggered, it slides with the knockback and doesn't chase: it skips the navigation agent.
