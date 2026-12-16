@@ -509,7 +509,7 @@ func _draw_tape() -> void:
 
 
 ## Print each Connection on a strip of paper. A solid Skill colour joins Nodes that hold points,
-## a dashed route leads on to each Node that can still be reached.
+## a dashed route marks every other Connection.
 func _draw_lines() -> void:
 	_lines.draw_set_transform(-_lines.position)
 	var paper := get_theme_color(&"cut_edge", &"Sticker")

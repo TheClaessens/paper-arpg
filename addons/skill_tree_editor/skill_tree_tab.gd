@@ -40,7 +40,8 @@ var undo_redo: EditorUndoRedoManager
 
 var _tree: SkillTree
 var _user_names := PackedStringArray() # the Skills whose `tree` is this file
-var _changed := false # since the tree file was last saved
+var _changed: Dictionary[SkillTree, bool] = {}
+var _drawn: Dictionary[StringName, TreeNode] = {}
 var _keep_boxes := false # the next history change is a points field's own, already shown
 var _listed: Array[String] = [] # the picker's tree files, by item id
 var _numbers: Array[LineNumber] = []
@@ -89,11 +90,15 @@ func _frame() -> void:
 		_graph.scroll_offset = (corner - Vector2(40.0, 40.0)) * _graph.zoom
 
 
-## Writes the tree file if it changed, as the editor saves.
+## Undo can change a tree after the tab has opened a different one.
 func save() -> void:
-	if _tree and _changed and _tree.resource_path:
-		ResourceSaver.save(_tree)
-	_changed = false
+	for tree: SkillTree in _changed.keys():
+		if tree.resource_path and ResourceSaver.save(tree) == OK:
+			_changed.erase(tree)
+
+
+func _mark_changed(tree: SkillTree) -> void:
+	_changed[tree] = true
 
 
 # Any change, undo or redo, the tab's own or the Inspector's, may change the open tree. Telling
@@ -102,7 +107,7 @@ func save() -> void:
 func _on_history_changed() -> void:
 	if _tree == null:
 		return
-	_changed = true
+	_mark_changed(_tree)
 	if _keep_boxes:
 		_keep_boxes = false
 	else:
@@ -121,6 +126,7 @@ func _rebuild() -> void:
 			_graph.remove_child(child)
 			child.queue_free()
 	_numbers.clear()
+	_drawn.clear()
 	if _tree == null:
 		return
 	_add_box(null)
@@ -144,6 +150,7 @@ func _rebuild() -> void:
 func _add_box(node: TreeNode) -> void:
 	var box := GraphNode.new()
 	box.name = _name_of(node)
+	_drawn[box.name] = node
 	box.custom_minimum_size = BOX
 	box.position_offset = (node.position if node else Vector2.ZERO) * SPREAD - BOX / 2.0
 	var row := HBoxContainer.new()
@@ -306,6 +313,8 @@ func _commit(action: String, changes: Array[PropertyChange], redo_now := true) -
 	if not redo_now:
 		for change in changes:
 			change.object.set(change.property, change.value)
+	undo_redo.add_do_method(self, &"_mark_changed", _tree)
+	undo_redo.add_undo_method(self, &"_mark_changed", _tree)
 	undo_redo.commit_action(redo_now)
 
 
@@ -407,4 +416,4 @@ func _name_of(node: TreeNode) -> StringName:
 
 
 func _node_of(name: StringName) -> TreeNode:
-	return null if name == SKILL else _tree.nodes[int(name.trim_prefix("Node")) - 1]
+	return _drawn.get(name) as TreeNode

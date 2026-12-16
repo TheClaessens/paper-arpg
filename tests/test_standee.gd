@@ -119,6 +119,8 @@ func test_tapping_fireball_skips_the_gather_and_uses_the_release_region_of_the_s
 	var player := Fixture.player(self)
 	var fox: Standee = player.get_node("Standee")
 	player.skill_bar.press(1)
+	fox._process(0.0)
+	assert_ne(fox._shown_texture, fox.frames.get_frame_texture(&"gather", 0))
 	player.skill_bar.advance()
 	fox._process(0.0)
 	var pose := fox.frames.get_frame_texture(&"release", 0) as AtlasTexture
