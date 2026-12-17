@@ -1,6 +1,6 @@
 # Enemy attack
 
-Status: ready-for-agent
+Status: done (merged with PR #112 on 2026-12-17)
 
 Enemies hurt the player. The zombie gets the **Attack** and activates it when the player is within its **Range**, after a **Wind-up** (a new glossary term) that the player can read on the ground and step out of. Until now nothing in a **Dungeon** could lower the player's **Health**: the zombie's `Skills` node is empty, and `.scratch/combat/spec.md` left "Enemies hurting the player" out.
 
