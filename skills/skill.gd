@@ -319,6 +319,18 @@ func _activate(_snapshot: Snapshot, _aim: Vector3) -> void:
 	pass
 
 
+## Shows on the ground, building up over `seconds`, what an activation along `aim` with `modifiers`
+## would reach: an Enemy's Wind-up (see WindUp). Nothing for a Skill that doesn't show one. Kept out
+## of _activate(), which is the moment of activation itself.
+func show_wind_up(_aim: Vector3, _seconds: float, _modifiers: Array[Modifier]) -> void:
+	pass
+
+
+## Takes away at once what show_wind_up() showed: the Wind-up ended with nothing activated.
+func hide_wind_up() -> void:
+	pass
+
+
 ## The Skill's colour in the world, as its Skill slot shows it: the Theme's SkillColour named after
 ## its scene, or white for a Skill without one. For what a Skill draws in the world in its colour.
 func colour() -> Color:

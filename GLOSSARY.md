@@ -336,6 +336,10 @@ _Avoid_: Juice, game feel, impact effects
 The short time after a Hit when a Character slides with the knockback and doesn't walk. Another Hit restarts it, but a Hit whose Stagger is 0 doesn't stagger at all. The player, for now, isn't staggered.
 _Avoid_: Stun, hitstun, flinch
 
+**Wind-up**:
+The time between an Enemy starting a Skill and activating it. The Enemy stands still, the Skill's Aim is fixed when the Wind-up starts, and the ground shows what the Skill will reach, so the player can step out of it. A Stagger ends the Wind-up with nothing activated. The player's Skills have none.
+_Avoid_: Telegraph, cast time, charge, anticipation, tell
+
 **Health**:
 How much more Damage a Character can take before it dies. Damage and Health costs lower it, and healing raises it up to its maximum. At 0 a Character dies, once: an Enemy is then gone, and the player is restored when their Level restarts.
 _Avoid_: HP, hit points, life
