@@ -1,6 +1,6 @@
 # Fox Gear · MVP 1
 
-Status: needs-triage
+Status: ready-for-agent
 
 **Start condition.** Wait for Conversations with a Villager to merge into
 `master` before starting any MVP 1 implementation. Bring that merge into
@@ -94,6 +94,17 @@ when the artwork enters the project. This grants no production art approval.
   scale. Only Headwear appears in the head crop. Leave the Villager alone.
   Use the merged Portrait and Line behaviour. Do not build a second
   Conversation system.
+
+### Settled with the developer before coding
+
+- **Portrait canvas.** Each assembled Portrait is 512 × 512, the 487 × 512
+  head centred on it, so the ConversationView keeps its layout and the head
+  its size. The hat sits on the head exactly as on the approved 720 × 560
+  frame; both hats fall inside the head's own area.
+- **Pause crop.** One fixed crop of the Idle print that fits all 12
+  Appearances. Nothing is cut, and the fox keeps its size on the card
+  whatever it wears.
+- **Words.** Appearance and Join join the glossary.
 
 ## Responsibilities and cost
 

@@ -26,6 +26,14 @@ Gear worn above the face. The fox can go bareheaded. Its postal cap is removable
 **Back**:
 Where Gear replaces the fox's tail. The cape and satchel stay with the fox.
 
+**Appearance**:
+What the fox wears for the play session: its Headwear, casting paw and Back, each Gear or the natural part, and how its Joins are shown, Distinct or Exaggerated. Every view of the fox shows the same Appearance.
+_Avoid_: Outfit, loadout, skin
+
+**Join**:
+Where a piece of Gear meets the fox. A Join shows torn paper fibres and a close shadow, with handmade repairs when Exaggerated. A bare head and the natural paw and tail have no Join.
+_Avoid_: Seam, socket, attachment point
+
 **Sticker**:
 A piece of UI drawn as a die-cut sticker. A printed face, an ink line and a paper Cut edge surround text or an icon. In Briar Post the pieces look like stamps, seals and labels. Text and icons stay steady.
 _Avoid_: Card, panel (alone), badge, chip
