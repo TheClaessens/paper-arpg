@@ -7,9 +7,9 @@ extends Node
 ##
 ## It prints the poses of the fox's Standee, its Portraits and the pause menu's crop, and every view
 ## shows the same textures: `frames`, `portrait` and `pause_crop`. A change prints them all again,
-## once, in SubViewports, and a few frames later writes the new pixels into the same textures, all
-## in one frame, so each view shows them without being told: no pose restarts, no Line advances,
-## no menu closes.
+## once, in SubViewports, and the next frame copies the new pixels into the same textures on the
+## GPU, all in one frame, so each view shows them without being told: no pose restarts, no Line
+## advances, no menu closes.
 
 ## The textures hold the Appearance last chosen.
 signal printed
@@ -43,7 +43,7 @@ static var _dice := _new_dice()
 static var _frames: SpriteFrames
 static var _portrait: Portrait
 static var _pause_crop: AtlasTexture
-static var _textures: Array[ImageTexture] = [] # the poses in the body's order, then the six Expressions
+static var _textures: Array[DrawableTexture2D] = [] # the poses in the body's order, then the Expressions
 var _printing := false # a print is under way
 var _again := false # the Appearance changed during it
 
@@ -179,8 +179,10 @@ func _make_textures() -> void:
 	_pause_crop.region = Rect2(body.pause_crop.position * body.resolution, body.pause_crop.size * body.resolution)
 
 
-static func _blank(size: Vector2i) -> ImageTexture:
-	return ImageTexture.create_from_image(Image.create_empty(size.x, size.y, true, Image.FORMAT_RGBA8))
+static func _blank(size: Vector2i) -> DrawableTexture2D:
+	var texture := DrawableTexture2D.new()
+	texture.setup(size.x, size.y, DrawableTexture2D.DRAWABLE_FORMAT_RGBA8, Color.TRANSPARENT, true)
+	return texture
 
 
 ## Prints every texture again for the Appearance as it is, once the one under way, if any, is done:
@@ -204,68 +206,30 @@ func _print() -> void:
 		for expression: Portrait.ExpressionId in Portrait.ExpressionId.values():
 			views.append(_view(GearPrint.portrait(body, expression, headwear, _exaggerated), body.portrait_size))
 		await RenderingServer.frame_post_draw
-		var images := await _read(views)
 		for index in views.size():
-			# A headless run draws nothing; out of the tree, the views may not have drawn.
-			if images[index] and is_inside_tree():
-				images[index].generate_mipmaps()
-				_textures[index].update(images[index])
+			# Out of the tree, the views may not have drawn. All on the GPU: nothing is read back.
+			if is_inside_tree():
+				_textures[index].blit_rect(Rect2i(Vector2i.ZERO, views[index].size), views[index].get_texture(),
+						Color.WHITE, 0, STRAIGHT_ALPHA)
+				_textures[index].generate_mipmaps()
 			views[index].queue_free()
 	_printing = false
 	printed.emit()
 
 
-## A SubViewport that draws `drawing` once: drawn in a viewport of its own, whose colours come out
-## premultiplied by their alpha, and copied as plain colours with alpha (straight_alpha.gdshader).
+## A SubViewport that draws `drawing` once. Its colours come out premultiplied by their alpha;
+## the copy into a texture turns them into plain colours with alpha (straight_alpha.gdshader).
 func _view(drawing: Node2D, size: Vector2i) -> SubViewport:
-	var drawn := _viewport(size)
-	# The art is drawn at a fifth of its size or less: read it from its mipmaps, as the Standee does.
-	drawn.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	drawn.add_child(drawing)
-	var view := _viewport(size)
-	view.add_child(drawn) # drawn first
-	var copy := Sprite2D.new()
-	copy.centered = false
-	copy.texture = drawn.get_texture()
-	copy.material = STRAIGHT_ALPHA
-	view.add_child(copy)
-	add_child(view)
-	return view
-
-
-static func _viewport(size: Vector2i) -> SubViewport:
 	var view := SubViewport.new()
 	view.size = size
 	view.transparent_bg = true
 	view.disable_3d = true
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# The art is drawn at a fifth of its size or less: read it from its mipmaps, as the Standee does.
+	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	view.add_child(drawing)
+	add_child(view)
 	return view
-
-
-## The pixels each of `views` drew this frame, read back a few frames later without holding up a
-## frame, as reading them at once would. Null for each in a run that draws nothing (headless).
-func _read(views: Array[SubViewport]) -> Array[Image]:
-	var images: Array[Image] = []
-	images.resize(views.size())
-	if DisplayServer.get_name() == "headless":
-		return images
-	var device := RenderingServer.get_rendering_device()
-	if device == null: # the Compatibility renderer: read them now, holding up this frame
-		for index in views.size():
-			images[index] = views[index].get_texture().get_image()
-			images[index].convert(Image.FORMAT_RGBA8)
-		return images
-	var waiting: Array[int] = [views.size()]
-	for index in views.size():
-		var size := views[index].size
-		var texture := RenderingServer.texture_get_rd_texture(views[index].get_texture().get_rid())
-		assert(device.texture_get_format(texture).format == RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM)
-		device.texture_get_data_async(texture, 0, func(data: PackedByteArray) -> void:
-			images[index] = Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, data)
-			waiting[0] -= 1)
-	while waiting[0] > 0: # waits without the tree, which the Appearance may leave meanwhile
-		await RenderingServer.frame_post_draw
-	return images
 
 
 func _cmd_gear(args: PackedStringArray) -> String:

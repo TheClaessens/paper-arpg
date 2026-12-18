@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnk6vx10e6xw4"
-path="res://.godot/imported/idle.png-f8d62665b4fbfa5d5e23ab9b0468a9fb.ctex"
+path.bptc="res://.godot/imported/idle.png-f8d62665b4fbfa5d5e23ab9b0468a9fb.bptc.ctex"
+path.astc="res://.godot/imported/idle.png-f8d62665b4fbfa5d5e23ab9b0468a9fb.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/fox_gear/poses/idle.png"
-dest_files=["res://.godot/imported/idle.png-f8d62665b4fbfa5d5e23ab9b0468a9fb.ctex"]
+dest_files=["res://.godot/imported/idle.png-f8d62665b4fbfa5d5e23ab9b0468a9fb.bptc.ctex", "res://.godot/imported/idle.png-f8d62665b4fbfa5d5e23ab9b0468a9fb.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

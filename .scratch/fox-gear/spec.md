@@ -171,6 +171,27 @@ MacBook Pro, Apple M5 Pro, 64 GB, macOS, 3024×1986 Retina, game window
 - The Standee contract is unchanged: it still takes a SpriteFrames, now
   whole prints instead of atlas regions.
 
+## Measured after the GPU copy (2026-12-18)
+
+Same machine and tools, plus the renderer's video memory
+(`Performance.RENDER_VIDEO_MEM_USED`) in the game scene.
+
+- Each print's SubViewport is copied into a `DrawableTexture2D` on the GPU
+  (straight_alpha.gdshader as a blit), which makes its own mipmaps there.
+  Nothing is read back, mipmapped on the CPU or uploaded. The prints are
+  pixel for pixel the same as the readback's.
+- The pose, Gear and paper PNGs are imported VRAM compressed (BPTC on
+  desktop, ASTC on phones; high quality). The Portraits stay lossless: they
+  are drawn at full size. At gameplay size and at full print size the
+  compressed prints look the same as the lossless ones.
+- Video memory: unmodified fox 267 MB; Gear with the readback 402 MB; now
+  305 MB. The readback's staging buffers took 50 MB and the source art went
+  from 72 MB to 31 MB.
+- A change shows 1 frame after its command (2 once): about 10 ms median,
+  25 ms at worst. The worst frame during changes is 18 ms; steady play is
+  unchanged at 8.3 ms.
+- Not checked on a phone: ASTC there may look slightly different from BPTC.
+
 ## The third hat
 
 The surprise hat lives in `tests/gear_fixture/`, outside the catalogue. The

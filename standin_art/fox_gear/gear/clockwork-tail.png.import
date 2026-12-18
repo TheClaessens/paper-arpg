@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0748fg07kaf0"
-path="res://.godot/imported/clockwork-tail.png-ef6e05e7efbd63747f48350b8f621640.ctex"
+path.bptc="res://.godot/imported/clockwork-tail.png-ef6e05e7efbd63747f48350b8f621640.bptc.ctex"
+path.astc="res://.godot/imported/clockwork-tail.png-ef6e05e7efbd63747f48350b8f621640.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/fox_gear/gear/clockwork-tail.png"
-dest_files=["res://.godot/imported/clockwork-tail.png-ef6e05e7efbd63747f48350b8f621640.ctex"]
+dest_files=["res://.godot/imported/clockwork-tail.png-ef6e05e7efbd63747f48350b8f621640.bptc.ctex", "res://.godot/imported/clockwork-tail.png-ef6e05e7efbd63747f48350b8f621640.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
