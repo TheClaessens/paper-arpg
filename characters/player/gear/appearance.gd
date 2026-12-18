@@ -38,10 +38,12 @@ static var _exaggerated := true
 # `gear random`'s own numbers, so gameplay's random sequence never moves.
 static var _dice := _new_dice()
 
-var _frames: SpriteFrames
-var _portrait: Portrait
-var _pause_crop: AtlasTexture
-var _textures: Array[ImageTexture] = [] # the poses in the body's order, then the six Expressions
+# The prints, kept by the script too: a new player scene shows the last one from its first frame,
+# while it prints its own, instead of a blank fox.
+static var _frames: SpriteFrames
+static var _portrait: Portrait
+static var _pause_crop: AtlasTexture
+static var _textures: Array[ImageTexture] = [] # the poses in the body's order, then the six Expressions
 var _printing := false # a print is under way
 var _again := false # the Appearance changed during it
 
@@ -67,6 +69,9 @@ var pause_crop: AtlasTexture:
 
 func _enter_tree() -> void:
 	Console.register(&"gear", _cmd_gear, _usage())
+	# A print stops when the Appearance leaves the tree: back in it, print what it wears now.
+	if is_node_ready():
+		_print()
 
 
 func _ready() -> void:
@@ -149,7 +154,7 @@ static func _new_dice() -> RandomNumberGenerator:
 	return dice
 
 
-## Blank textures of the right sizes, made once and then only drawn into.
+## Blank textures of the right sizes, made once a session and then only drawn into.
 func _make_textures() -> void:
 	if _frames:
 		return
@@ -201,7 +206,8 @@ func _print() -> void:
 		await RenderingServer.frame_post_draw
 		var images := await _read(views)
 		for index in views.size():
-			if images[index]: # a headless run draws nothing
+			# A headless run draws nothing; out of the tree, the views may not have drawn.
+			if images[index] and is_inside_tree():
 				images[index].generate_mipmaps()
 				_textures[index].update(images[index])
 			views[index].queue_free()
@@ -241,8 +247,13 @@ static func _viewport(size: Vector2i) -> SubViewport:
 func _read(views: Array[SubViewport]) -> Array[Image]:
 	var images: Array[Image] = []
 	images.resize(views.size())
+	if DisplayServer.get_name() == "headless":
+		return images
 	var device := RenderingServer.get_rendering_device()
-	if device == null:
+	if device == null: # the Compatibility renderer: read them now, holding up this frame
+		for index in views.size():
+			images[index] = views[index].get_texture().get_image()
+			images[index].convert(Image.FORMAT_RGBA8)
 		return images
 	var waiting: Array[int] = [views.size()]
 	for index in views.size():
@@ -252,8 +263,8 @@ func _read(views: Array[SubViewport]) -> Array[Image]:
 		device.texture_get_data_async(texture, 0, func(data: PackedByteArray) -> void:
 			images[index] = Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, data)
 			waiting[0] -= 1)
-	while waiting[0] > 0:
-		await get_tree().process_frame
+	while waiting[0] > 0: # waits without the tree, which the Appearance may leave meanwhile
+		await RenderingServer.frame_post_draw
 	return images
 
 

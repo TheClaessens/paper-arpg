@@ -260,8 +260,10 @@ func test_the_appearance_lasts_for_the_session() -> void:
 	Console.execute("gear hat airmail")
 	Console.execute("gear back clockwork")
 	Console.execute("gear style distinct")
+	var frames := looks.frames
 	player.free()
 	var next := Fixture.player(self)
+	assert_same(next.appearance.frames, frames, "the new scene shows the last prints, not a blank fox")
 	assert_eq(Console.execute("gear"), "gear: hat airmail, paw none, back clockwork, style distinct")
 	assert_eq(next.appearance.worn(HAT).word, &"airmail")
 	Appearance.forget_session()
