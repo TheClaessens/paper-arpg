@@ -11,8 +11,9 @@ extends SceneTree
 ## It also saves the fully equipped fox's twelve prints at full size, user://gear/<style>_full_<n>.png:
 ## the poses in alphabetical order (gather, hit, idle, release, swing, walk), then the Expressions.
 ## A piece's path adds that GearPiece to the fox's GearBody first (the third hat's test).
-## measure: prints texture memory before and after, the first print's time, the time of each of
-## 40 changes and the worst frame meanwhile.
+## measure: prints memory at launch and after each of five rounds of eight changes, each change's
+## time until it shows, the worst frame meanwhile, and frames without changes. On a fox without Gear
+## (master), only its memory.
 ## Keep project class names out of this file (see screenshot.gd).
 
 const CLEAR_ALPHA := 45
@@ -29,6 +30,11 @@ func _initialize() -> void:
 	_console.call("execute", "talk")
 	var player: Node = current_scene.get("player")
 	_looks = player.get("appearance")
+	if _looks == null: # a fox without Gear, as on master: its memory only
+		await _frames(60)
+		print("unmodified fox: %s" % _memory())
+		quit()
+		return
 	if args.size() > 1:
 		var body := (_looks.get("body") as Resource).duplicate()
 		var pieces: Array = (body.get("pieces") as Array).duplicate()
@@ -88,8 +94,7 @@ func _measure() -> void:
 	var looks := ["gear hat airmail", "gear paw zombie", "gear back clockwork", "gear style toggle",
 			"gear hat none", "gear reset", "gear style toggle", "gear random"]
 	await _frames(30)
-	var base := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
-	print("texture memory at launch, printed: %.1f MB" % (base / 1048576.0))
+	print("launch, printed: %s" % _memory())
 	var times: Array[float] = []
 	var worst := 0.0
 	for round in 5:
@@ -97,28 +102,64 @@ func _measure() -> void:
 			var started := Time.get_ticks_usec()
 			var last := started
 			var frames := 0
-			_console.call("execute", command)
 			var done := [false]
 			var mark := func() -> void: done[0] = true
 			_looks.connect("printed", mark, CONNECT_ONE_SHOT)
-			while not done[0]:
+			_console.call("execute", command)
+			while not done[0] and frames < 30: # a command that changes nothing prints nothing
 				await process_frame
 				var now := Time.get_ticks_usec()
 				worst = maxf(worst, (now - last) / 1000.0)
 				last = now
 				frames += 1
+			if not done[0]:
+				_looks.disconnect("printed", mark)
+				continue
 			times.append((Time.get_ticks_usec() - started) / 1000.0)
 			if round == 0:
 				print("  %s: %.1f ms over %d frames" % [command, times[-1], frames])
-		await _frames(5)
-		print("round %d: texture memory %.1f MB" % [round, Performance.get_monitor(
-				Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+		await _frames(10)
+		print("after round %d: %s" % [round, _memory()])
 	times.sort()
-	print("changes: %d, median %.1f ms, slowest %.1f ms, worst frame during changes %.1f ms" % [
+	print("changes: %d, median %.1f ms, slowest %.1f ms until shown; worst frame meanwhile %.1f ms" % [
 			times.size(), times[times.size() / 2], times[-1], worst])
+	# A burst of changes in one frame ends on the last: its Idle print matches one printed calmly.
+	for command: String in ["gear hat none", "gear paw zombie", "gear style toggle", "gear hat postal",
+			"gear back clockwork", "gear hat airmail", "gear paw none", "gear paw zombie"]:
+		_console.call("execute", command)
+	while _looks.get("_printing"):
+		await process_frame
+	var burst := _texture(2).get_image().get_data() # idle
+	var after_burst: String = _console.call("execute", "gear")
+	await _run("gear reset")
+	await _run("gear hat airmail")
+	await _run("gear paw zombie")
+	await _run("gear back clockwork")
+	print("a burst of 8 changes ends on the last (%s): %s" % [after_burst,
+			_texture(2).get_image().get_data() == burst])
 	var still := Time.get_ticks_usec()
-	await _frames(60)
-	print("frame without changes: %.1f ms" % ((Time.get_ticks_usec() - still) / 60000.0))
+	var steady := 0.0
+	for frame in 120:
+		var before := Time.get_ticks_usec()
+		await process_frame
+		steady = maxf(steady, (Time.get_ticks_usec() - before) / 1000.0)
+	print("without changes: mean frame %.1f ms, worst %.1f ms" % [(Time.get_ticks_usec() - still) / 120000.0, steady])
+
+
+# The process's memory footprint (macOS `footprint`, which counts GPU memory on Apple silicon),
+# with the live objects, resources and nodes, which grow if prints pile up.
+func _memory() -> String:
+	var output := []
+	OS.execute("footprint", [str(OS.get_process_id())], output)
+	var footprint := "?"
+	for line: String in str(output[0]).split("\n"):
+		if "Footprint:" in line:
+			footprint = line.get_slice("Footprint:", 1).strip_edges()
+			break
+	return "footprint %s, objects %d, resources %d, nodes %d" % [footprint,
+			Performance.get_monitor(Performance.OBJECT_COUNT),
+			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT)]
 
 
 func _wear(looks: Dictionary) -> void:

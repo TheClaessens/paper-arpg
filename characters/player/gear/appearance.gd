@@ -7,12 +7,14 @@ extends Node
 ##
 ## It prints the poses of the fox's Standee, its Portraits and the pause menu's crop, and every view
 ## shows the same textures: `frames`, `portrait` and `pause_crop`. A change prints them all again,
-## once, in a SubViewport, and writes the new pixels into the same textures, so each view shows
-## them the next frame without being told: no pose restarts, no Line advances, no menu closes.
+## once, in SubViewports, and a few frames later writes the new pixels into the same textures, all
+## in one frame, so each view shows them without being told: no pose restarts, no Line advances,
+## no menu closes.
 
 ## The textures hold the Appearance last chosen.
 signal printed
 
+const STRAIGHT_ALPHA := preload("res://characters/player/gear/straight_alpha.tres")
 const AREAS: Dictionary[StringName, GearPiece.Area] = {
 	&"hat": GearPiece.Area.HEADWEAR,
 	&"paw": GearPiece.Area.CASTING_PAW,
@@ -197,27 +199,62 @@ func _print() -> void:
 		for expression: Portrait.ExpressionId in Portrait.ExpressionId.values():
 			views.append(_view(GearPrint.portrait(body, expression, headwear, _exaggerated), body.portrait_size))
 		await RenderingServer.frame_post_draw
+		var images := await _read(views)
 		for index in views.size():
-			var image := views[index].get_texture().get_image()
-			if image and not image.is_empty(): # a headless run draws nothing
-				image.generate_mipmaps()
-				_textures[index].update(image)
+			if images[index]: # a headless run draws nothing
+				images[index].generate_mipmaps()
+				_textures[index].update(images[index])
 			views[index].queue_free()
 	_printing = false
 	printed.emit()
 
 
+## A SubViewport that draws `drawing` once: drawn in a viewport of its own, whose colours come out
+## premultiplied by their alpha, and copied as plain colours with alpha (straight_alpha.gdshader).
 func _view(drawing: Node2D, size: Vector2i) -> SubViewport:
+	var drawn := _viewport(size)
+	# The art is drawn at a fifth of its size or less: read it from its mipmaps, as the Standee does.
+	drawn.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	drawn.add_child(drawing)
+	var view := _viewport(size)
+	view.add_child(drawn) # drawn first
+	var copy := Sprite2D.new()
+	copy.centered = false
+	copy.texture = drawn.get_texture()
+	copy.material = STRAIGHT_ALPHA
+	view.add_child(copy)
+	add_child(view)
+	return view
+
+
+static func _viewport(size: Vector2i) -> SubViewport:
 	var view := SubViewport.new()
 	view.size = size
 	view.transparent_bg = true
 	view.disable_3d = true
-	# The art is drawn at a fifth of its size or less: read it from its mipmaps, as the Standee does.
-	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	view.add_child(drawing)
-	add_child(view)
 	return view
+
+
+## The pixels each of `views` drew this frame, read back a few frames later without holding up a
+## frame, as reading them at once would. Null for each in a run that draws nothing (headless).
+func _read(views: Array[SubViewport]) -> Array[Image]:
+	var images: Array[Image] = []
+	images.resize(views.size())
+	var device := RenderingServer.get_rendering_device()
+	if device == null:
+		return images
+	var waiting: Array[int] = [views.size()]
+	for index in views.size():
+		var size := views[index].size
+		var texture := RenderingServer.texture_get_rd_texture(views[index].get_texture().get_rid())
+		assert(device.texture_get_format(texture).format == RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM)
+		device.texture_get_data_async(texture, 0, func(data: PackedByteArray) -> void:
+			images[index] = Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, data)
+			waiting[0] -= 1)
+	while waiting[0] > 0:
+		await get_tree().process_frame
+	return images
 
 
 func _cmd_gear(args: PackedStringArray) -> String:

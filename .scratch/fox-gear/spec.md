@@ -147,6 +147,39 @@ Standee contract before implementing it if the measurements require one.
 - Show the developer the matched comparison and measurements. Leave the
   visual choice open for their review.
 
+## Measured on the first build
+
+MacBook Pro, Apple M5 Pro, 64 GB, macOS, 3024×1986 Retina, game window
+1728×972, Mobile renderer. Tools: `tools/gear_prints.gd -- measure` and
+`tools/gear_play.gd`.
+
+- Memory (process footprint): unmodified fox 673 MB; Gear at launch
+  848–854 MB. After five rounds of every command, 876–949 MB, moving up and
+  down without growth. Objects (3103), resources (380) and nodes (559) stay
+  the same each round, so no textures accumulate.
+- The 12 printed textures take 26.4 MB (the Briar sheets they replace took
+  16 MB). The Gear source art is 61.5 MB uncompressed.
+- A change shows 4 frames after its command (7 once): about 41 ms median,
+  66–83 ms at worst, the first included. Building the prints takes 1–2 ms;
+  the rest is waiting for the GPU readback, which runs without stalling a
+  frame. The worst frame during changes is 23–24 ms; steady play averages
+  8.2 ms with a worst of 9.2 ms.
+- Eight changes in one frame end on the last choice.
+- No handheld was available: phone sizes were only simulated through the
+  window size.
+- The Standee contract is unchanged: it still takes a SpriteFrames, now
+  whole prints instead of atlas regions.
+
+## The third hat
+
+The surprise hat lives in `tests/gear_fixture/`, outside the catalogue. The
+artist supplied one cut-out PNG and one GearPiece resource (its word, pivot,
+placement, scale and join scraps). Nothing else changed: no pose drawing,
+command branch or print code. It shows in all six poses and six Expressions
+under both treatments, and `gear` lists it with the others. No new
+illustration was available, so the fixture reuses the archived emblem postal
+cap from the source studies; it tests the pipeline, not a new silhouette.
+
 ## Later
 
 No scrapbook interaction, loot, inventory, rarity, statistics, crafting,
