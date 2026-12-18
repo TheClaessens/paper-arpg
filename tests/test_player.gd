@@ -302,7 +302,7 @@ func test_socket_prints_the_tag_a_support_lacks() -> void:
 
 func test_socket_refuses_what_it_cant_do() -> void:
 	var usage := "Usage: socket <skill> <node> <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost|after-kill|empty>"
-	assert_eq(Console.execute("socket fireball 2"), usage)
+	assert_eq(Console.execute("socket fireball 2"), "Usage: socket <skill> <node> <modifier|empty>", "too few words: the Console answers")
 	assert_eq(Console.execute("socket fireball 2 bounce"), usage)
 	assert_string_starts_with(Console.execute("socket hammer 2 pierce"), "Unknown Skill 'hammer'")
 	assert_eq(Console.execute("socket fireball 1 pierce"), "Fireball's Sockets are Nodes 2, 11, 17")

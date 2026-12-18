@@ -133,7 +133,7 @@ func test_level_refuses_a_path_with_no_level() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
 	var level := game.world.get_child(1)
-	assert_eq(Console.execute("level"), "Usage: level <res:// path>")
+	assert_eq(Console.execute("level"), "Usage: level <path>")
 	assert_eq(Console.execute("level res://scenes/nowhere.tscn"), "No Level at res://scenes/nowhere.tscn")
 	assert_eq(Console.execute("level res://ui/pause_menu.tscn"), "No Level at res://ui/pause_menu.tscn")
 	assert_true(level.is_inside_tree(), "still in the same Level")
@@ -170,9 +170,9 @@ func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
 	var game := _start_game()
 	await wait_physics_frames(1)
 	var level := game.world.get_child(1)
-	assert_eq(Console.execute("dungeon forty"), "Usage: dungeon [seed]")
-	assert_eq(Console.execute("dungeon 1 2"), "Usage: dungeon [seed]")
-	assert_eq(Console.execute("dungeon -3"), "Usage: dungeon [seed]", "a Seed is 0 or more")
+	assert_eq(Console.execute("dungeon forty"), "Usage: dungeon [<seed>]")
+	assert_eq(Console.execute("dungeon 1 2"), "Usage: dungeon [<seed>]")
+	assert_eq(Console.execute("dungeon -3"), "Usage: dungeon [<seed>]", "a Seed is 0 or more")
 	assert_true(level.is_inside_tree(), "still in the same Level")
 
 

@@ -129,8 +129,8 @@ var _run_once_console_closes := false # it ended under the open Console: unpause
 
 # Registered while in the tree, as the Player's commands are.
 func _enter_tree() -> void:
-	Console.register(&"listener", _cmd_listener,
-			"listener none|dim|sink|pop: how the Portrait of the one not speaking looks in a Conversation.")
+	Console.register(&"listener", _cmd_listener, &"Conversation", "none|dim|sink|pop",
+			"How the listener's Portrait looks in a Conversation.")
 
 
 func _ready() -> void:

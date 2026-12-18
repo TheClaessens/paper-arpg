@@ -73,13 +73,16 @@ var _reached: Villager # the Villager within reach, showing its hint, or null
 func _enter_tree() -> void:
 	# Before the Standee is ready, as it sizes its card from its frames.
 	($Standee as Standee).frames = ($Appearance as Appearance).frames
-	Console.register(&"tp", _cmd_tp, "tp <x> <z>: move the player to a spot on the ground.")
-	Console.register(&"bar", _cmd_bar, "bar <1-5> <skill|empty>: put a Skill in a Skill slot (1 is the main slot), or empty it.")
-	Console.register(&"activate", _cmd_activate, "activate <1-5> [<x> <z>]: press a Skill slot, auto-aimed or aimed at an offset on the ground.")
-	Console.register(&"damage", _cmd_damage, "damage <amount>: take Damage off the player's Health.")
-	Console.register(&"heal", _cmd_heal, "heal <amount>: heal the player's Health.")
-	Console.register(&"immortal", _cmd_immortal, "immortal: toggle keeping the player's Health at 1 or above.")
-	Console.register(&"modifier", _cmd_modifier, "modifier [<name> on|off]: switch a proof Modifier on the player, or list them, its Timed Modifiers, each Skill's Sockets, and why each applies to each Skill.")
+	Console.register(&"tp", _cmd_tp, &"World", "<x> <z>", "Move the player to a spot on the ground.")
+	Console.register(&"bar", _cmd_bar, &"Player", "<1-5> <skill|empty>", "Put a Skill in a slot (1 is the main slot).")
+	Console.register(&"activate", _cmd_activate, &"Player", "<1-5> [<x> <z>]", "Press a Skill slot, auto-aimed or at an offset.")
+	Console.register(&"damage", _cmd_damage, &"Player", "<amount>", "Take Damage off the player's Health.")
+	Console.register(&"heal", _cmd_heal, &"Player", "<amount>", "Heal the player's Health.")
+	Console.register_toggle(&"immortal", _cmd_immortal, &"Player", "Keep the player's Health at 1 or above.", _is_immortal)
+	# Lists them, its Timed Modifiers, each Skill's Sockets, and why each applies to each Skill.
+	Console.register(&"modifier", _cmd_modifier, &"Player", "[<modifier> on|off]", "Switch a proof Modifier, or list them.")
+	Console.register_values(&"skill", _skill_names)
+	Console.register_values(&"modifier", _proof_modifier_names)
 
 
 func _ready() -> void:
@@ -360,6 +363,22 @@ func _change_health(args: PackedStringArray, command: String, change: Callable) 
 		return "Usage: %s <amount>" % command
 	change.call(args[0].to_float())
 	return "Health %d" % roundi(health.current)
+
+
+func _is_immortal() -> bool:
+	return health.immortal
+
+
+## The player's Skills' names, as the Console's commands take them.
+func _skill_names() -> PackedStringArray:
+	var names := PackedStringArray()
+	for skill in skills:
+		names.append(skill.name)
+	return names
+
+
+func _proof_modifier_names() -> PackedStringArray:
+	return PackedStringArray(PROOF_MODIFIERS.keys())
 
 
 func _cmd_immortal(args: PackedStringArray) -> String:

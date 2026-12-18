@@ -51,7 +51,8 @@ var _was_paused := false # the tree was paused last frame
 
 
 func _enter_tree() -> void:
-	Console.register(&"touch", _cmd_touch, "touch <1-5> [<dx> <dy>]: a finger lands on a Skill slot, moves by the offset and lifts (a tap without one).")
+	# A finger lands on the slot, moves by the offset and lifts (a tap without one).
+	Console.register(&"touch", _cmd_touch, &"Touch", "<1-5> [<dx> <dy>]", "A finger taps or drags a Skill slot.")
 
 
 func _ready() -> void:

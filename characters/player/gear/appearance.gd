@@ -68,7 +68,9 @@ var pause_crop: AtlasTexture:
 
 
 func _enter_tree() -> void:
-	Console.register(&"gear", _cmd_gear, _usage())
+	Console.register(&"gear", _cmd_gear, &"Player", "[hat|paw|back|style|reset|random] [<piece|distinct|exaggerated|toggle>]",
+			"Show or change what the fox wears.")
+	Console.register_values(&"piece", _piece_words)
 	# A print stops when the Appearance leaves the tree: back in it, print what it wears now.
 	if is_node_ready():
 		_print()
@@ -256,6 +258,17 @@ func _report() -> String:
 	return "gear: hat %s, paw %s, back %s, style %s" % [words[GearPiece.Area.HEADWEAR],
 			words[GearPiece.Area.CASTING_PAW], words[GearPiece.Area.BACK],
 			"exaggerated" if _exaggerated else "distinct"]
+
+
+## Every word `gear <area>` takes, in any area: the Console offers them after the area.
+func _piece_words() -> PackedStringArray:
+	var words := PackedStringArray()
+	for command: StringName in AREAS:
+		for piece in body.pieces_for(AREAS[command]):
+			if piece.word != &"" and not words.has(piece.word):
+				words.append(piece.word)
+	words.append("none")
+	return words
 
 
 func _usage() -> String:
