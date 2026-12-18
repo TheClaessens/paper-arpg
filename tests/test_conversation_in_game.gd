@@ -91,15 +91,18 @@ func test_out_of_reach_the_main_slot_activates_the_attack() -> void:
 # Edge case 5: the player turns toward the Villager, the Villager toward the player, at once though
 # the game is paused, and the player's Facing stays there.
 func test_the_two_standees_face_each_other() -> void:
+	# Left of the bunny on the ground, so they face right and left: the bunny as placed faces right, so
+	# it has to turn.
 	var bunny := await _beside_the_bunny()
-	Console.execute("tp 3 -2") # right of the bunny on the ground, so they face left and right
-	await wait_physics_frames(1)
-	game.player.face_toward(Vector3(9.0, 0.0, -2.0)) # turned away from it first
+	var placed := _flip_of(bunny)
+	assert_false(placed, "control: the bunny as placed faces right, away from the player")
+	game.player.face_toward(Vector3(-9.0, 0.0, -2.0)) # turned away from it first
 	var away := _flip_of(game.player)
 	Console.execute("activate 1")
 	assert_true(_view().visible, "control: talking")
-	assert_almost_eq(game.player.facing, Vector3.LEFT, Vector3.ONE * 0.001, "Facing the bunny")
+	assert_almost_eq(game.player.facing, Vector3.RIGHT, Vector3.ONE * 0.001, "Facing the bunny")
 	assert_ne(_flip_of(game.player), away, "the player's Standee turned")
+	assert_ne(_flip_of(bunny), placed, "the bunny's Standee turned")
 	assert_ne(_flip_of(bunny), _flip_of(game.player), "the two face opposite ways: toward each other")
 
 
