@@ -36,6 +36,14 @@ func _fit_window() -> void:
 		scale = canvas / pixels
 
 
+## Where `point` in the world shows on the window's canvas, as `camera` sees it: from the camera to
+## its viewport, through this view's scaling, onto the window. For a look drawn sharp on the window
+## that follows a spot in the world: a Drop's, a Villager's hint.
+static func on_window(camera: Camera3D, point: Vector3) -> Vector2:
+	var on_screen := camera.get_viewport().get_screen_transform() * camera.unproject_position(point)
+	return camera.get_tree().root.get_screen_transform().affine_inverse() * on_screen
+
+
 func _on_setting_changed(key: StringName, _value: Variant) -> void:
 	if key == &"pixelated":
 		_apply()

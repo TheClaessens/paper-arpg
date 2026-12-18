@@ -30,6 +30,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Fixture.free_thrown(self)
+	get_tree().paused = false
 
 
 ## `seconds` pass: the player's Skills cool down (as each does in its own physics step), then
@@ -372,3 +373,58 @@ func test_a_slot_whose_skill_has_points_left_shows_them_off_its_face_and_clear_o
 	fireball.points = 0
 	hud._process(0.0)
 	assert_false((hud.get_node("Points1") as Control).visible, "none left")
+
+
+# Edge case 3: within reach of a Villager, a thumb landing on the main slot starts the Conversation
+# as it lands, whatever the slot's Aim mode, and that thumb is spent: its drag, its lift and the
+# end of the pause do nothing, even once the player is out of reach with it still down.
+
+## The player within reach of the bunny; returns the asks for a Conversation, counted.
+func _within_reach() -> Array[int]:
+	Fixture.bunny_at(self, Vector3(1.0, 0.0, 0.0))
+	player.update_reach()
+	var asked: Array[int] = []
+	player.skill_bar.talk_requested.connect(func() -> void: asked.append(0))
+	return asked
+
+
+func test_a_thumb_landing_on_the_main_slot_within_reach_talks_and_is_spent() -> void:
+	var asked := _within_reach()
+	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: Steer, it goes off as the thumb lands
+	main.touch_started.emit(main.centre())
+	assert_eq(asked.size(), 1, "the landing asks for the Conversation")
+	main.touch_moved.emit(main.centre() + Vector2(-60.0, 0.0)) # would steer a held Attack
+	assert_false(_aim_marker_shows(), "the drag shows no aim")
+	get_tree().paused = true # the Conversation pauses the game
+	await wait_process_frames(1)
+	player.global_position = Vector3(-3.0, 0.0, 0.0)
+	player.update_reach() # out of reach, the thumb still down
+	get_tree().paused = false
+	await wait_process_frames(1) # the HUD sees play resume: a held thumb would hold its slot again
+	_elapse(0.016)
+	_elapse(1.0)
+	main.touch_ended.emit(main.centre() + Vector2(-60.0, 0.0))
+	_elapse(0.016)
+	assert_eq(aims, [] as Array[Vector3], "no swing: not as it landed, nor held, nor on the lift")
+	assert_eq(asked.size(), 1, "and no second Conversation")
+
+
+func test_a_thumb_on_a_main_slot_that_waits_for_the_lift_talks_as_it_lands() -> void:
+	player.skill_bar.set_skill(0, player.get_node("Skills/Fireball") as Skill) # Line: waits for the lift
+	var asked := _within_reach()
+	var main: SkillSlotButton = hud.get_node("Slot0")
+	main.touch_started.emit(main.centre())
+	assert_eq(asked.size(), 1, "at the landing, not the lift")
+	main.touch_moved.emit(main.centre() + Vector2(-120.0, 0.0))
+	assert_false(_aim_marker_shows(), "the drag aims nothing")
+	main.touch_ended.emit(main.centre() + Vector2(-120.0, 0.0))
+	_elapse(0.016)
+	assert_eq(aims, [] as Array[Vector3], "the lift throws nothing")
+	assert_eq(asked.size(), 1)
+
+
+func test_within_reach_a_thumb_on_slot_2_still_activates_it() -> void:
+	var asked := _within_reach()
+	_touch(Vector2.ZERO, [] as Array[Vector2]) # Slot 2's Fireball, tapped
+	assert_eq(aims, [SkillBar.NO_AIM] as Array[Vector3], "thrown, auto-aimed")
+	assert_eq(asked.size(), 0)
