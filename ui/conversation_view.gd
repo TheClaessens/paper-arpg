@@ -82,10 +82,11 @@ const MARK_BOB_TIME := 1.0
 @export_group("Name tab")
 ## Its bottom edge above the stage's bottom, as a share of the stage's height: on the ribbon's top edge.
 @export var name_bottom := 0.38
-## Beside the fox its left edge, beside the Villager its right edge, as shares of the stage's width
-## from the stage's left edge.
-@export var player_name_left := 0.294
-@export var villager_name_right := 0.71
+## How far it reaches in over the speaker's Portrait (beside the fox from its right edge, beside the
+## Villager from its left edge), as a share of the stage's height, so it keeps by the head however wide
+## the window is.
+@export var player_name_overlap := 0.047
+@export var villager_name_overlap := 0.139
 
 @export_group("Line")
 ## The rect the Line is centred in: its left and right edges as shares of the stage's width from the
@@ -358,14 +359,15 @@ func _layout() -> void:
 		_restyle(false)
 
 
-## Puts the name tab, fitted to its name, on the ribbon's top edge beside the speaker.
+## Puts the name tab, fitted to its name, on the ribbon's top edge beside the speaker's Portrait, as laid
+## out (its rest, unstyled).
 func _place_name_tab() -> void:
 	var stage := SafeArea.of(get_viewport())
 	_name_tab.reset_size()
 	var y := stage.end.y - name_bottom * stage.size.y - _name_tab.size.y
-	var x := stage.position.x + player_name_left * stage.size.x
+	var x := _rests[0].x + _faces[0].size.x - player_name_overlap * stage.size.y
 	if _speaker_index() == 1:
-		x = stage.position.x + villager_name_right * stage.size.x - _name_tab.size.x
+		x = _rests[1].x + villager_name_overlap * stage.size.y - _name_tab.size.x
 	_name_tab.position = Vector2(x, y)
 
 

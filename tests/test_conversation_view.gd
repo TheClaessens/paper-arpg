@@ -207,12 +207,15 @@ func test_each_line_sets_both_portraits_and_the_name_tab_beside_its_speaker() ->
 	assert_eq(left.texture, fox.smirk, "the fox smirks")
 	assert_eq(right.texture, bunny.neutral, "the Villager is neutral")
 	assert_eq(name.text, "Fox")
-	assert_lt(tab.get_rect().get_center().x, view.size.x / 2.0, "beside the fox, on the left")
+	# By the Portrait's side towards the middle, wherever the window's width puts that.
+	assert_gt(tab.get_rect().position.x, left.get_rect().get_center().x, "beside the fox, by its right side")
+	assert_lt(tab.get_rect().position.x, left.get_rect().end.x, "reaching in over the fox's Portrait")
 	_push(_key(KEY_ENTER)) # an empty Line is whole at once: on to Line 2
 	assert_eq(left.texture, fox.worried, "the fox's Expression changes though it doesn't speak")
 	assert_eq(right.texture, bunny.laughing)
 	assert_eq(name.text, "Bunny")
-	assert_gt(tab.get_rect().get_center().x, view.size.x / 2.0, "beside the Villager, on the right")
+	assert_lt(tab.get_rect().end.x, right.get_rect().get_center().x, "beside the Villager, by its left side")
+	assert_gt(tab.get_rect().end.x, right.get_rect().position.x, "reaching in over the Villager's Portrait")
 
 
 # Edge case 11.
