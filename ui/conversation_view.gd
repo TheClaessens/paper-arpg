@@ -17,9 +17,10 @@ extends Control
 ## and the press that ends it never reaches the Controls (edge case 2). A touch or click that landed
 ## before it showed is left to whoever follows it. Losing the window's focus lets go of every touch
 ## and click it took, as a Skill slot's button lets go of its finger. It leaves the Console's keys
-## alone, and takes nothing while the Console is open. The Console pauses the game too and restores
-## the pause it found as it closes, so no Conversation starts while it is open, and one that ends
-## meanwhile (a Level change) lets the game run once it has closed.
+## alone, and a touch or click on the Console's button, and takes nothing while the Console is open.
+## The Console pauses the game too and restores the pause it found as it closes, so no Conversation
+## starts while it is open, and one that ends meanwhile (a Level change) lets the game run once it
+## has closed.
 ## Each Line sets both Portraits' Expressions. How the one not speaking looks is the `listener` console
 ## command's: as it is (none, the start), dimmed, sunk and shrunk, or the speaker popping up.
 ## It is laid out on the approved sketch's 16:9 stage, here the safe area (SafeArea.of()): places
@@ -222,18 +223,22 @@ func _follows(event: InputEvent) -> bool:
 
 ## Whether it takes `event`, so that nothing behind it sees it: a touch or mouse button going down
 ## (kept, so its drag and lift are taken too), and any press, echo or release of the main slot's
-## binding, `ui_accept`, `ui_cancel` or `pause`. Not the Console's keys.
+## binding, `ui_accept`, `ui_cancel` or `pause`. Not the Console's keys, nor a touch or click landing
+## on the Console's button (DevConsole.covers()), so the Console still opens.
 func _takes(event: InputEvent) -> bool:
 	var touch := event as InputEventScreenTouch
 	if touch:
-		if touch.pressed:
-			_touches[touch.index] = true
-		return touch.pressed # the lift of a touch from before is its follower's
+		# The lift of a touch from before is its follower's.
+		if not touch.pressed or Console.covers(touch.position):
+			return false
+		_touches[touch.index] = true
+		return true
 	var click := event as InputEventMouseButton
 	if click:
-		if click.pressed:
-			_clicks[click.button_index] = true
-		return click.pressed
+		if not click.pressed or Console.covers(click.position):
+			return false
+		_clicks[click.button_index] = true
+		return true
 	for action: StringName in [Controls.SLOT_ACTIONS[0], &"ui_accept", &"ui_cancel", &"pause"]:
 		if event.is_action(action):
 			return true

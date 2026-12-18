@@ -40,6 +40,7 @@ func before_each() -> void:
 func after_each() -> void:
 	if Console.is_open(): # a test opened it, or failed with it open
 		Console._toggle_panel()
+	Console.offset = Vector2.ZERO # a test moved its layer
 	get_tree().paused = false
 
 
@@ -110,6 +111,13 @@ func _click(pressed := true, emulated := false) -> InputEventMouseButton:
 	if emulated: # the click Godot makes up from a touch
 		click.device = InputEvent.DEVICE_ID_EMULATION
 	return click
+
+
+## `event`, a touch or a click, lifted where it landed.
+func _lifted(event: InputEvent) -> InputEvent:
+	var lift := event.duplicate() as InputEvent
+	lift.set(&"pressed", false)
+	return lift
 
 
 func _label() -> Label:
@@ -348,6 +356,28 @@ func test_the_console_still_opens() -> void:
 	_start(_conversation())
 	_push(_key(KEY_QUOTELEFT))
 	assert_true(Console.is_open(), "the back-quote key reached the Console")
+
+
+# Rule 6 on touch: a tap on the Console's button, the touch and the click Godot makes up from it, is
+# the Console's, not a press of the Conversation.
+func test_a_tap_on_the_consoles_button_opens_the_console_and_presses_nothing() -> void:
+	_start(_conversation())
+	# Moved off the top centre, where GUT's own window covers it; moving its layer, not the button,
+	# also checks that the Console reads the tap in the viewport's coordinates, not its layer's.
+	Console.offset = Vector2(-200.0, 500.0)
+	var button := Console.get_node("%Button") as Control
+	var spot := button.get_global_transform_with_canvas() * (button.size / 2.0)
+	var touch := _touch(0)
+	touch.position = spot
+	var click := _click(true, true)
+	click.position = spot
+	_push(touch)
+	_push(click)
+	_push(_lifted(click))
+	_push(_lifted(touch))
+	assert_true(Console.is_open(), "the tap reached the Console's button")
+	assert_false(_shows_whole(), "and didn't show the whole Line")
+	assert_eq(_shown_text(), LONG, "nor the next")
 
 
 # Edge case 9 and the Console's contract: it has paused the game and restores the pause it found.
