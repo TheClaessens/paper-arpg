@@ -65,12 +65,12 @@ func _words(appearance: Dictionary) -> String:
 	return "%s %s %s" % [appearance[HAT], appearance[PAW], appearance[BACK]]
 
 
-func test_the_fox_launches_in_the_postal_cap_with_its_natural_paw_and_tail_distinct() -> void:
+func test_the_fox_launches_in_the_postal_cap_with_its_natural_paw_and_tail_exaggerated() -> void:
 	assert_eq(looks.worn(HAT).word, &"postal")
 	assert_eq(looks.worn(PAW).word, &"")
 	assert_eq(looks.worn(BACK).word, &"")
-	assert_false(looks.is_exaggerated())
-	assert_eq(Console.execute("gear"), "gear: hat postal, paw none, back none, style distinct")
+	assert_true(looks.is_exaggerated())
+	assert_eq(Console.execute("gear"), "gear: hat postal, paw none, back none, style exaggerated")
 
 
 func test_the_catalogue_holds_twelve_different_appearances() -> void:
@@ -150,31 +150,31 @@ func test_every_portrait_shows_its_bare_head_and_only_the_headwear() -> void:
 
 
 func test_each_command_wears_its_choice_and_reports_the_appearance() -> void:
-	assert_eq(Console.execute("gear hat airmail"), "gear: hat airmail, paw none, back none, style distinct")
-	assert_eq(Console.execute("gear paw zombie"), "gear: hat airmail, paw zombie, back none, style distinct")
-	assert_eq(Console.execute("gear back clockwork"), "gear: hat airmail, paw zombie, back clockwork, style distinct")
-	assert_eq(Console.execute("gear hat none"), "gear: hat none, paw zombie, back clockwork, style distinct")
+	assert_eq(Console.execute("gear hat airmail"), "gear: hat airmail, paw none, back none, style exaggerated")
+	assert_eq(Console.execute("gear paw zombie"), "gear: hat airmail, paw zombie, back none, style exaggerated")
+	assert_eq(Console.execute("gear back clockwork"), "gear: hat airmail, paw zombie, back clockwork, style exaggerated")
+	assert_eq(Console.execute("gear hat none"), "gear: hat none, paw zombie, back clockwork, style exaggerated")
 	assert_null(looks.worn(HAT), "a bare head")
-	assert_eq(Console.execute("gear paw none"), "gear: hat none, paw none, back clockwork, style distinct")
+	assert_eq(Console.execute("gear paw none"), "gear: hat none, paw none, back clockwork, style exaggerated")
 	assert_eq(looks.worn(PAW), FOX.piece(PAW, &"none"), "removing the paw restores the fox's own")
-	assert_eq(Console.execute("gear back none"), "gear: hat none, paw none, back none, style distinct")
+	assert_eq(Console.execute("gear back none"), "gear: hat none, paw none, back none, style exaggerated")
 	assert_eq(looks.worn(BACK), FOX.piece(BACK, &"none"), "removing the Back restores the fox's tail")
 
 
 func test_the_style_is_set_directly_or_toggled_and_kept_apart_from_the_gear() -> void:
-	assert_eq(Console.execute("gear style exaggerated"), "gear: hat postal, paw none, back none, style exaggerated")
-	assert_eq(Console.execute("gear style exaggerated"), "gear: hat postal, paw none, back none, style exaggerated")
-	assert_eq(Console.execute("gear style toggle"), "gear: hat postal, paw none, back none, style distinct")
-	assert_eq(Console.execute("gear style toggle"), "gear: hat postal, paw none, back none, style exaggerated")
 	assert_eq(Console.execute("gear style distinct"), "gear: hat postal, paw none, back none, style distinct")
+	assert_eq(Console.execute("gear style distinct"), "gear: hat postal, paw none, back none, style distinct")
+	assert_eq(Console.execute("gear style toggle"), "gear: hat postal, paw none, back none, style exaggerated")
+	assert_eq(Console.execute("gear style toggle"), "gear: hat postal, paw none, back none, style distinct")
+	assert_eq(Console.execute("gear style exaggerated"), "gear: hat postal, paw none, back none, style exaggerated")
 
 
 func test_reset_restores_the_launch_appearance_and_keeps_the_style() -> void:
 	Console.execute("gear hat none")
 	Console.execute("gear paw zombie")
 	Console.execute("gear back clockwork")
-	Console.execute("gear style exaggerated")
-	assert_eq(Console.execute("gear reset"), "gear: hat postal, paw none, back none, style exaggerated")
+	Console.execute("gear style distinct")
+	assert_eq(Console.execute("gear reset"), "gear: hat postal, paw none, back none, style distinct")
 
 
 func test_invalid_input_gives_the_usage_and_changes_nothing() -> void:
@@ -192,20 +192,20 @@ func test_invalid_input_gives_the_usage_and_changes_nothing() -> void:
 func test_a_repeated_choice_changes_nothing() -> void:
 	var frames := looks.frames
 	var portrait := looks.portrait
-	for command: String in ["gear hat postal", "gear paw none", "gear back none", "gear style distinct", "gear reset"]:
-		assert_eq(Console.execute(command), "gear: hat postal, paw none, back none, style distinct", command)
+	for command: String in ["gear hat postal", "gear paw none", "gear back none", "gear style exaggerated", "gear reset"]:
+		assert_eq(Console.execute(command), "gear: hat postal, paw none, back none, style exaggerated", command)
 	assert_same(looks.frames, frames)
 	assert_same(looks.portrait, portrait)
 
 
 func test_random_picks_one_of_the_twelve_and_keeps_the_style() -> void:
-	Console.execute("gear style exaggerated")
+	Console.execute("gear style distinct")
 	var seen: Array[String] = []
 	for each in 60:
 		var picked := Console.execute("gear random")
 		var known := false
 		for appearance in looks.catalogue():
-			known = known or picked == "gear: hat %s, paw %s, back %s, style exaggerated" % [
+			known = known or picked == "gear: hat %s, paw %s, back %s, style distinct" % [
 					appearance[HAT], appearance[PAW], appearance[BACK]]
 		assert_true(known, picked)
 		if not picked in seen:
@@ -259,13 +259,13 @@ func test_the_prints_are_the_size_of_the_bodys_reach_and_portrait() -> void:
 func test_the_appearance_lasts_for_the_session() -> void:
 	Console.execute("gear hat airmail")
 	Console.execute("gear back clockwork")
-	Console.execute("gear style exaggerated")
+	Console.execute("gear style distinct")
 	player.free()
 	var next := Fixture.player(self)
-	assert_eq(Console.execute("gear"), "gear: hat airmail, paw none, back clockwork, style exaggerated")
+	assert_eq(Console.execute("gear"), "gear: hat airmail, paw none, back clockwork, style distinct")
 	assert_eq(next.appearance.worn(HAT).word, &"airmail")
 	Appearance.forget_session()
-	assert_eq(Console.execute("gear"), "gear: hat postal, paw none, back none, style distinct")
+	assert_eq(Console.execute("gear"), "gear: hat postal, paw none, back none, style exaggerated")
 
 
 ## The surprise hat: a new illustration and its GearPiece, added to the fox's pieces. No pose, command
@@ -276,7 +276,7 @@ func test_a_third_hat_needs_only_its_illustration_and_configuration() -> void:
 	body.pieces.append(EMBLEM)
 	looks.body = body
 	assert_eq(looks.catalogue().size(), 16, "four Headwear choices")
-	assert_eq(Console.execute("gear hat emblem"), "gear: hat emblem, paw none, back none, style distinct")
+	assert_eq(Console.execute("gear hat emblem"), "gear: hat emblem, paw none, back none, style exaggerated")
 	for exaggerated: bool in [false, true]:
 		for index in body.poses.size():
 			var counts := _drawn(autofree(GearPrint.pose(body, index, EMBLEM, body.piece(PAW, &"zombie"),

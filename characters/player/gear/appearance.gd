@@ -24,7 +24,7 @@ const AREAS: Dictionary[StringName, GearPiece.Area] = {
 ## The artwork the fox's Gear fits.
 @export var body: GearBody
 ## The Appearance at launch and after `gear reset`: a piece's word for each area, `none` for the
-## natural part or a bare head. Joins start Distinct.
+## natural part or a bare head. Joins start Exaggerated, the treatment the developer chose.
 @export var launch: Dictionary[GearPiece.Area, StringName] = {
 	GearPiece.Area.HEADWEAR: &"postal",
 	GearPiece.Area.CASTING_PAW: &"none",
@@ -34,7 +34,7 @@ const AREAS: Dictionary[StringName, GearPiece.Area] = {
 # The session's choices, kept by the script so a new player scene keeps them. An area left out
 # wears its launch piece.
 static var _chosen: Dictionary[GearPiece.Area, StringName] = {}
-static var _exaggerated := false
+static var _exaggerated := true
 # `gear random`'s own numbers, so gameplay's random sequence never moves.
 static var _dice := _new_dice()
 
@@ -125,7 +125,7 @@ func catalogue() -> Array[Dictionary]:
 ## Forgets the session's choices and treatment, as relaunching does. For tests.
 static func forget_session() -> void:
 	_chosen.clear()
-	_exaggerated = false
+	_exaggerated = true
 
 
 func _words() -> Dictionary[GearPiece.Area, StringName]:

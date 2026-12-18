@@ -58,11 +58,11 @@ func test_a_change_in_the_pause_menu_keeps_it_open_on_the_fox() -> void:
 func test_the_appearance_outlasts_level_changes_and_the_restart_after_a_defeat() -> void:
 	Console.execute("gear hat none")
 	Console.execute("gear paw zombie")
-	Console.execute("gear style exaggerated")
+	Console.execute("gear style distinct")
 	var frames := game.player.appearance.frames
 	for command: String in ["dungeon 7", "talk", "level res://scenes/sandbox.tscn"]:
 		Console.execute(command)
-		assert_eq(Console.execute("gear"), "gear: hat none, paw zombie, back none, style exaggerated", command)
+		assert_eq(Console.execute("gear"), "gear: hat none, paw zombie, back none, style distinct", command)
 	game._restart_level()
-	assert_eq(Console.execute("gear"), "gear: hat none, paw zombie, back none, style exaggerated", "the restart")
+	assert_eq(Console.execute("gear"), "gear: hat none, paw zombie, back none, style distinct", "the restart")
 	assert_same((game.player.get_node("Standee") as Standee).frames, frames)

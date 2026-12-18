@@ -32,7 +32,7 @@ the game restores the launch appearance. No save file.
 
 ## Compare the joins in-engine
 
-Start with **Distinct**. Equip the Airmail hat, zombie hare paw and clockwork
+Start with **Distinct** (`gear style distinct`). Equip the Airmail hat, zombie hare paw and clockwork
 tail. Hold Aim on Fireball, open the Console and run `gear style toggle`.
 Look at the wrist, the brim and the root of the tail. Toggle back. Repeat
 with the pause menu open and on a Conversation Line with a raised eyebrow.
@@ -49,8 +49,9 @@ head and natural parts have no repair marks. Keep repairs local to the join
 and clear of the eyes, brow, mouth, casting effect and satchel grip. The
 outer Cut edge still follows the assembled silhouette in both treatments.
 Use the same Gear art for both. Reuse repair details wherever possible.
-Keep the treatment for the session, independently of the appearance. Neither
-treatment is selected for production yet.
+Keep the treatment for the session, independently of the appearance. After
+comparing both in Godot, the developer chose **Exaggerated** (2026-12-18):
+the fox launches with it, and `gear style` keeps Distinct for comparison.
 
 ## Console contract
 
