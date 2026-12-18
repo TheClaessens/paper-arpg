@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GearPiece" format=3 uid="uid://b632b3ti3ylgc"]
+
+[ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/fox-paw.png" id="texture"]
+
+[resource]
+script = ExtResource("piece")
+area = 1
+texture = ExtResource("texture")
+pivot = Vector2(91, 270)
+scale = Vector2(0.267, 0.305)
+pose_places = PackedVector3Array(0, 0, 22, 0, 0, -7, 0, 0, 1, 0, 0, 17, 0, 0, 10, 0, 0, -4)
+fireball_offset = Vector2(89, -94)

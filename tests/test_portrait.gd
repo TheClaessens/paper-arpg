@@ -3,6 +3,7 @@ extends GutTest
 ## all six.
 
 const FOX := preload("res://characters/player/fox_portrait.tres")
+const FOX_BARE := preload("res://characters/player/gear/fox_bare_portrait.tres")
 const BUNNY := preload("res://characters/villager/bunny_portrait.tres")
 
 
@@ -22,11 +23,12 @@ func test_each_expression_has_its_own_texture() -> void:
 
 
 func test_the_shipped_portraits_have_a_texture_for_every_expression() -> void:
-	for portrait: Portrait in [FOX, BUNNY]:
+	for portrait: Portrait in [FOX, FOX_BARE, BUNNY]:
 		for expression: Portrait.ExpressionId in Portrait.ExpressionId.values():
 			assert_not_null(portrait.texture_for(expression), "%s %s" % [portrait.resource_path, Portrait.ExpressionId.keys()[expression]])
 
 
-func test_the_player_shows_the_fox() -> void:
+func test_the_player_shows_the_fox_as_its_appearance_prints_it() -> void:
 	var player: Player = autofree(preload("res://characters/player/player.tscn").instantiate())
-	assert_eq(player.portrait, FOX)
+	assert_same(player.portrait, (player.get_node("Appearance") as Appearance).portrait)
+	assert_eq(player.portrait.name, "FOX")
