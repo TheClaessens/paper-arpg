@@ -115,7 +115,7 @@ func test_a_drag_turns_the_print_without_changing_facing_and_cancel_restores_the
 	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"walk", 0))
 
 
-func test_tapping_fireball_skips_the_gather_and_uses_the_release_region_of_the_sheet() -> void:
+func test_tapping_fireball_skips_the_gather_and_shows_the_whole_release_print() -> void:
 	var player := Fixture.player(self)
 	var fox: Standee = player.get_node("Standee")
 	player.skill_bar.press(1)
@@ -123,16 +123,30 @@ func test_tapping_fireball_skips_the_gather_and_uses_the_release_region_of_the_s
 	assert_ne(fox._shown_texture, fox.frames.get_frame_texture(&"gather", 0))
 	player.skill_bar.advance()
 	fox._process(0.0)
-	var pose := fox.frames.get_frame_texture(&"release", 0) as AtlasTexture
+	var pose := fox.frames.get_frame_texture(&"release", 0)
 	assert_eq(fox._shown_texture, pose)
-	assert_eq(fox._material.get_shader_parameter("tex"), pose.atlas)
-	var crop := pose.region
-	var region := Vector4(crop.position.x, crop.position.y, crop.size.x, crop.size.y)
-	assert_eq(fox._material.get_shader_parameter("region_px"), region)
-	assert_eq(fox._material.get_shader_parameter("margin_px"), pose.margin.position)
+	assert_eq(fox._material.get_shader_parameter("tex"), pose, "the Appearance's print, whole")
+	assert_eq(fox._material.get_shader_parameter("region_px"), Vector4(0.0, 0.0, pose.get_width(), pose.get_height()))
+	assert_eq(fox._material.get_shader_parameter("margin_px"), Vector2.ZERO)
 	assert_eq(fox._sprite.material_override, fox._backing.material_override)
 	fox._process(Standee.RELEASE_TIME)
 	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"idle", 0))
+
+
+## A pose cut from a sheet reads only its region, and a print with more pixels than Idle's fills the
+## same piece of card: the Briar Post fox's sheet, whose Swing is half again Idle's size.
+func test_an_atlas_pose_reads_its_region_and_a_larger_print_fills_the_same_card() -> void:
+	standee.frames = preload("res://characters/standee/frames/adventurer.tres")
+	standee.release(&"swing")
+	standee._process(0.0)
+	var pose := standee.frames.get_frame_texture(&"swing", 0) as AtlasTexture
+	assert_eq(standee._shown_texture, pose)
+	assert_eq(standee._material.get_shader_parameter("tex"), pose.atlas)
+	var crop := pose.region
+	assert_eq(standee._material.get_shader_parameter("region_px"), Vector4(crop.position.x, crop.position.y,
+			crop.size.x, crop.size.y))
+	assert_eq(standee._material.get_shader_parameter("margin_px"), pose.margin.position)
+	assert_eq(standee._material.get_shader_parameter("print_scale"), Vector2(1.5, 1.5))
 
 
 func test_the_attack_swings_the_satchel_and_a_hit_interrupts_it() -> void:
@@ -142,7 +156,7 @@ func test_the_attack_swings_the_satchel_and_a_hit_interrupts_it() -> void:
 	player.skill_bar.advance()
 	fox._process(0.0)
 	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"swing", 0))
-	assert_eq(fox._material.get_shader_parameter("print_scale"), Vector2(1.5, 1.5))
+	assert_eq(fox._material.get_shader_parameter("print_scale"), Vector2.ONE, "every print of the fox is one size")
 	fox.recoil(0.3)
 	fox._process(0.01)
 	assert_eq(fox._shown_texture, fox.frames.get_frame_texture(&"hit", 0))

@@ -9,12 +9,30 @@ A rigid illustration printed on cardboard and set upright in a slotted foot. The
 _Avoid_: Card, sprite, billboard, paper doll
 
 **Character**:
-Anything that moves through the world as a Standee and has a Faction: the player's hero and the Enemies. It has its Skills, and the Modifiers that change them.
+Anything that moves through the world as a Standee and has a Faction: the player's hero and the Enemies. It has its Skills, and the Modifiers that change them. A Villager is not one.
 _Avoid_: Actor, entity, unit
 
 **Cut edge**:
 The light paper left around a printed Standee or outside the ink line of a Sticker.
 _Avoid_: Outline, stroke, border (alone)
+
+**Gear**:
+The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. Gear changes only the illustration in the first experiment.
+_Avoid_: Weapon (the item used for the Attack)
+
+**Headwear**:
+Gear worn above the face. The fox can go bareheaded. Its postal cap is removable.
+
+**Back**:
+Where Gear replaces the fox's tail. The cape and satchel stay with the fox.
+
+**Appearance**:
+What the fox wears for the play session: its Headwear, casting paw and Back, each Gear or the natural part, and how its Joins are shown, Distinct or Exaggerated. Every view of the fox shows the same Appearance.
+_Avoid_: Outfit, loadout, skin
+
+**Join**:
+Where a piece of Gear meets the fox. A Join shows torn paper fibres and a close shadow, with handmade repairs when Exaggerated. A bare head and the natural paw and tail have no Join.
+_Avoid_: Seam, socket, attachment point
 
 **Sticker**:
 A piece of UI drawn as a die-cut sticker. A printed face, an ink line and a paper Cut edge surround text or an icon. In Briar Post the pieces look like stamps, seals and labels. Text and icons stay steady.
@@ -35,6 +53,26 @@ _Avoid_: Monster, mob, creep
 **Enemy kind**:
 A sort of Enemy, such as the zombie: how it looks, how fast it walks, how much Health it has, its Skills and how it behaves. Every Enemy of a kind starts out the same.
 _Avoid_: Enemy type, monster type, archetype, variant
+
+**Villager**:
+A Standee the player can talk to, such as the bunny. It has no Faction, so it is not a Character: it has no Health, Hurtbox or Skills, and nothing hits it. Pressing the main slot within reach of it starts its Conversation.
+_Avoid_: NPC, friendly, neutral, townsfolk
+
+**Conversation**:
+One talk between the player and a Villager, from its first Line to its last, shown on a paper ribbon along the bottom of the screen with the fox's Portrait on the left and the Villager's on the right. The game stops while it shows. It is the same every time, a straight list of Lines with no choices.
+_Avoid_: Dialog, dialogue, chat, cutscene
+
+**Line**:
+What one speaker says in one ribbon of a Conversation, with the Expression each Portrait shows meanwhile. It types out letter by letter; a press shows it whole, the next press the next Line.
+_Avoid_: Message, text box, page
+
+**Portrait**:
+The cut-out head of the fox or of a Villager, beside the ribbon of a Conversation, in one of its Expressions.
+_Avoid_: Avatar, bust, face (alone), headshot
+
+**Expression**:
+One of a Portrait's six faces: neutral, smirk, angry, surprised, worried or laughing.
+_Avoid_: Emotion, mood, emote
 
 **Faction**:
 The side a Character fights on: the player's or the Enemies'. Characters of different Factions are hostile, so their Skills hit each other.

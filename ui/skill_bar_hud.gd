@@ -14,6 +14,9 @@ extends Control
 ## slot and lifting there cancels it. A thumb taken away without lifting (the app losing focus, or
 ## the system cancelling the touch) ends its hold and its aim, and activates nothing. So does a
 ## change of the slot's Skill under the thumb.
+## Within reach of a Villager, a thumb landing on the main slot starts its Conversation instead,
+## whatever the slot's Aim mode, and that thumb is spent: it holds, aims and steers nothing, and
+## its lift does nothing, before or after the Conversation.
 ## Sizes are in viewport units: on an iPhone 17 Pro, 1 pt is about 1.6 of them.
 
 @export var player: Player
@@ -119,6 +122,10 @@ func _cmd_touch(args: PackedStringArray) -> String:
 func _on_touch_started(at: Vector2, slot: int) -> void:
 	_landed[slot] = at
 	_thumb[slot] = at
+	if player.skill_bar.talks(slot):
+		# Never held nor aimed, so its drag, its lift and the end of the pause do nothing.
+		player.skill_bar.press(slot)
+		return
 	var skill := player.skill_bar.skill_in(slot)
 	if skill == null:
 		return

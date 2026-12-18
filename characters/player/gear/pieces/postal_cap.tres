@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="GearPiece" format=3 uid="uid://dgucuhuaoxrpp"]
+
+[ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/postal-cap.png" id="texture"]
+[ext_resource type="Script" path="res://characters/player/gear/join_paper.gd" id="paper"]
+
+[sub_resource type="Resource" id="paper_0"]
+script = ExtResource("paper")
+centre = Vector2(-75, -3)
+size = Vector2(77, 28)
+angle = -9
+under = true
+
+[sub_resource type="Resource" id="paper_1"]
+script = ExtResource("paper")
+centre = Vector2(15, 4)
+size = Vector2(135, 31)
+angle = 6
+under = true
+
+[sub_resource type="Resource" id="paper_2"]
+script = ExtResource("paper")
+kind = 1
+centre = Vector2(-75, -3)
+size = Vector2(74, 14)
+angle = -9
+exaggerated_height = 22
+
+[sub_resource type="Resource" id="paper_3"]
+script = ExtResource("paper")
+kind = 1
+centre = Vector2(14, 4)
+size = Vector2(131, 14)
+angle = 6
+exaggerated_height = 22
+
+[sub_resource type="Resource" id="paper_4"]
+script = ExtResource("paper")
+kind = 2
+centre = Vector2(-92, -10)
+size = Vector2(83, 47)
+angle = 63
+opacity = 0.89
+shadow = 3
+
+[resource]
+script = ExtResource("piece")
+word = &"postal"
+texture = ExtResource("texture")
+pivot = Vector2(507, 490)
+place = Vector3(0, 0, -3)
+scale = Vector2(0.32, 0.32)
+join = Vector4(0, 0, -3, 0)
+join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1"), SubResource("paper_2"), SubResource("paper_3"), SubResource("paper_4")])

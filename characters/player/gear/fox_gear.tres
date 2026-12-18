@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="GearBody" format=3 uid="uid://d34p3w0i64qj5"]
+
+[ext_resource type="Script" path="res://characters/player/gear/gear_body.gd" id="body"]
+[ext_resource type="Script" path="res://characters/player/gear/gear_pose.gd" id="pose"]
+[ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
+[ext_resource type="Resource" path="res://characters/player/gear/fox_bare_portrait.tres" id="portrait"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/fireball.png" id="fireball"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/fox_paw.tres" id="fox_paw"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/zombie_hare_paw.tres" id="zombie_hare_paw"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/fox_tail.tres" id="fox_tail"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/clockwork_tail.tres" id="clockwork_tail"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/postal_cap.tres" id="postal_cap"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/airmail_hat.tres" id="airmail_hat"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/idle.png" id="idle_print"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/walk.png" id="walk_print"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/gather.png" id="gather_print"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/release.png" id="release_print"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/swing.png" id="swing_print"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/hit.png" id="hit_print"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("pose")
+animation = &"idle"
+texture = ExtResource("idle_print")
+foot = Vector2(464, 879)
+scale = 1
+crown = Vector3(535, 245, 0)
+wrist = Vector3(659, 592, 40)
+
+[sub_resource type="Resource" id="walk"]
+script = ExtResource("pose")
+animation = &"walk"
+texture = ExtResource("walk_print")
+foot = Vector2(399, 877)
+scale = 0.99
+crown = Vector3(589, 251, 1)
+wrist = Vector3(719, 484, -30)
+
+[sub_resource type="Resource" id="gather"]
+script = ExtResource("pose")
+animation = &"gather"
+texture = ExtResource("gather_print")
+foot = Vector2(559, 1158)
+scale = 0.65
+crown = Vector3(884, 386, 5)
+wrist = Vector3(123, 561, 1)
+wrist_reflected = true
+fireball = true
+back_mask = PackedVector2Array(-900, -900, 200, -900, 12, -256, -225, -51, -260, 30, -900, 30)
+
+[sub_resource type="Resource" id="release"]
+script = ExtResource("pose")
+animation = &"release"
+texture = ExtResource("release_print")
+foot = Vector2(403, 866)
+scale = 1.015
+crown = Vector3(619, 258, 1)
+wrist = Vector3(890, 424, -10)
+back_mask = PackedVector2Array(-900, -900, 200, -900, 17, -266, -236, -44, -275, 40, -900, 40)
+
+[sub_resource type="Resource" id="swing"]
+script = ExtResource("pose")
+animation = &"swing"
+texture = ExtResource("swing_print")
+foot = Vector2(423, 882)
+scale = 1.01
+crown = Vector3(554, 259, 1)
+wrist = Vector3(828, 410, -11)
+back_mask = PackedVector2Array(-900, -900, 200, -900, 24, -314, -233, -59, -251, 40, -900, 40)
+
+[sub_resource type="Resource" id="hit"]
+script = ExtResource("pose")
+animation = &"hit"
+texture = ExtResource("hit_print")
+foot = Vector2(374, 882)
+scale = 0.97
+crown = Vector3(402, 226, -14)
+wrist = Vector3(677, 373, -26)
+
+[resource]
+script = ExtResource("body")
+poses = Array[ExtResource("pose")]([SubResource("idle"), SubResource("walk"), SubResource("gather"), SubResource("release"), SubResource("swing"), SubResource("hit")])
+pieces = Array[ExtResource("piece")]([ExtResource("fox_paw"), ExtResource("zombie_hare_paw"), ExtResource("fox_tail"), ExtResource("clockwork_tail"), ExtResource("postal_cap"), ExtResource("airmail_hat")])
+print_reach = Vector2(765, 934)
+resolution = 0.65
+wrist_mask = PackedVector2Array(7, -28, 2.8438, -21, -0.125, -14, -1.9063, -7, -2.5, 0, -1.9063, 7, -0.125, 14, 2.8438, 21, 7, 28, 7, 550, 600, 550, 600, -550, 7, -550)
+fireball = ExtResource("fireball")
+fireball_pivot = Vector2(69, 66)
+fireball_scale = 1.84
+portrait = ExtResource("portrait")
+portrait_size = Vector2i(512, 512)
+head_offset = Vector2(12, 0)
+portrait_crown = Vector3(274, 172, -2)
+portrait_scale = 0.826
+pause_crop = Rect2(158, 110, 992, 824)

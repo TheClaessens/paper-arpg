@@ -9,14 +9,17 @@
 [ext_resource type="Script" uid="uid://cdbiriweush5" path="res://scenes/game.gd" id="22_game"]
 [ext_resource type="Script" path="res://ui/input_device.gd" id="23_input_device"]
 [ext_resource type="PackedScene" uid="uid://cadoqdcc8aq6v" path="res://ui/status_hud.tscn" id="24_status_hud"]
+[ext_resource type="PackedScene" uid="uid://q4b1pqomt7jg" path="res://ui/conversation_view.tscn" id="25_conversation_view"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud", "skill_bar_hud", "input_device")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "conversation_view", "input_device")]
 script = ExtResource("22_game")
 world = NodePath("PixelatedView/SubViewport/World")
 player = NodePath("PixelatedView/SubViewport/World/Player")
 pause_menu = NodePath("HUD/PauseMenu")
 map_hud = NodePath("HUD/MapHud")
 skill_bar_hud = NodePath("HUD/SkillBarHud")
+status_hud = NodePath("HUD/StatusHud")
+conversation_view = NodePath("HUD/ConversationView")
 input_device = NodePath("HUD/InputDevice")
 
 [node name="PixelatedView" type="SubViewportContainer" parent="." unique_id=1689867640]
@@ -59,6 +62,8 @@ hud = NodePath("../SkillBarHud")
 
 [node name="SkillBarHud" parent="HUD" unique_id=1041981244 node_paths=PackedStringArray("player") instance=ExtResource("17_skill_bar_hud")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
+
+[node name="ConversationView" parent="HUD" instance=ExtResource("25_conversation_view")]
 
 [node name="InputDevice" type="Node" parent="HUD"]
 process_mode = 3

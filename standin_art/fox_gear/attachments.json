@@ -1,0 +1,214 @@
+{
+  "canvas": {
+    "size": [1480, 1010],
+    "foot": [715, 934]
+  },
+  "portrait": {
+    "size": [720, 560],
+    "offset": [117, 24],
+    "crown": [274, 172, -2],
+    "scale": 0.826
+  },
+  "poses": [
+    {
+      "name": "Idle",
+      "file": "poses/idle.png",
+      "size": [780, 967],
+      "foot": [464, 879],
+      "scale": 1,
+      "crown": [535, 245, 0],
+      "wrist": [659, 592, 40, 22, 23],
+      "tails": [
+        [-120, -262, -5],
+        [-135, -224, -16]
+      ],
+      "clockworkJoin": [-164, -239, 106, 130],
+      "tailMask": null
+    },
+    {
+      "name": "Walk",
+      "file": "poses/walk.png",
+      "size": [840, 967],
+      "foot": [399, 877],
+      "scale": 0.99,
+      "crown": [589, 251, 1],
+      "wrist": [719, 484, -30, -7, 7],
+      "tails": [
+        [-83, -244, 1],
+        [-94, -221, -9]
+      ],
+      "clockworkJoin": [-109, -218, 115, 116],
+      "tailMask": null
+    },
+    {
+      "name": "Gather",
+      "file": "poses/gather.png",
+      "size": [1170, 1260],
+      "foot": [559, 1158],
+      "scale": 0.65,
+      "crown": [884, 386, 5],
+      "wrist": [123, 561, 1, 1, -19],
+      "tails": [
+        [-58, -210, -10, 0.65, 0.49],
+        [-104, -145, -18, 0.551, 0.437]
+      ],
+      "clockworkJoin": [-190, -111, 139, 145],
+      "tailMask": "M-900 -900H200L12 -256 -225 -51 -260 30H-900Z"
+    },
+    {
+      "name": "Release",
+      "file": "poses/release.png",
+      "size": [986, 960],
+      "foot": [403, 866],
+      "scale": 1.015,
+      "crown": [619, 258, 1],
+      "wrist": [890, 424, -10, 17, 9],
+      "tails": [
+        [-70, -242, 3],
+        [-85, -193, -14]
+      ],
+      "clockworkJoin": [-161, -155, 140, 145],
+      "tailMask": "M-900 -900H200L17 -266 -236 -44 -275 40H-900Z"
+    },
+    {
+      "name": "Swing",
+      "file": "poses/swing.png",
+      "size": [1050, 963],
+      "foot": [423, 882],
+      "scale": 1.01,
+      "crown": [554, 259, 1],
+      "wrist": [828, 410, -11, 10, 6],
+      "tails": [
+        [-101, -244, 1],
+        [-93, -248, -3]
+      ],
+      "clockworkJoin": [-143, -204, 133, 164],
+      "tailMask": "M-900 -900H200L24 -314 -233 -59 -251 40H-900Z"
+    },
+    {
+      "name": "Hit",
+      "file": "poses/hit.png",
+      "size": [790, 963],
+      "foot": [374, 882],
+      "scale": 0.97,
+      "crown": [402, 226, -14],
+      "wrist": [677, 373, -26, -4, 3],
+      "tails": [
+        [-12, -235, -3],
+        [-24, -203, -22]
+      ],
+      "clockworkJoin": [-65, -182, 105, 145],
+      "tailMask": null
+    }
+  ],
+  "expressions": [
+    {
+      "name": "Neutral",
+      "file": "portraits/neutral.png",
+      "size": [487, 512]
+    },
+    {
+      "name": "Smirk",
+      "file": "portraits/smirk.png",
+      "size": [487, 512]
+    },
+    {
+      "name": "Angry",
+      "file": "portraits/angry.png",
+      "size": [487, 512]
+    },
+    {
+      "name": "Surprised",
+      "file": "portraits/surprised.png",
+      "size": [487, 512]
+    },
+    {
+      "name": "Worried",
+      "file": "portraits/worried.png",
+      "size": [487, 512]
+    },
+    {
+      "name": "Laughing",
+      "file": "portraits/laughing.png",
+      "size": [487, 512]
+    }
+  ],
+  "hats": [
+    {
+      "file": "gear/postal-cap.png",
+      "size": [1020, 566],
+      "pivot": [507, 490],
+      "angle": -3,
+      "scale": 0.32
+    },
+    {
+      "file": "gear/airmail-hat.png",
+      "size": [1160, 646],
+      "pivot": [581, 574],
+      "angle": 0,
+      "scale": 0.31
+    }
+  ],
+  "paws": [
+    {
+      "file": "gear/fox-paw.png",
+      "size": [660, 440],
+      "pivot": [91, 270],
+      "scale": [0.267, 0.305]
+    },
+    {
+      "file": "gear/zombie-hare-paw.png",
+      "size": [970, 652],
+      "pivot": [99, 416],
+      "scale": [0.277, 0.305]
+    }
+  ],
+  "wristMask": "M7 -28 Q-12 0 7 28 L7 550 H600 V-550 H7 Z",
+  "tails": [
+    {
+      "file": "gear/fox-tail.png",
+      "size": [900, 740],
+      "pivot": [750, 388],
+      "scale": 0.664
+    },
+    {
+      "file": "gear/clockwork-tail.png",
+      "size": [820, 810],
+      "pivot": [744, 588],
+      "scale": 0.625,
+      "frontMask": "M430 116H805V380H655L637 464L493 450L502 354L425 327Z"
+    }
+  ],
+  "fireball": {
+    "file": "fireball.png",
+    "size": [128, 112],
+    "pivot": [69, 66],
+    "scale": 1.84,
+    "offsets": [
+      [89, -94],
+      [136, -108]
+    ]
+  },
+  "paper": [
+    {
+      "file": "paper/fibres.png",
+      "size": [1266, 202]
+    },
+    {
+      "file": "paper/layers.png",
+      "size": [1266, 372]
+    },
+    {
+      "file": "paper/tape.png",
+      "size": [602, 262]
+    },
+    {
+      "file": "paper/glue.png",
+      "size": [674, 232]
+    },
+    {
+      "file": "paper/staple.png",
+      "size": [1172, 165]
+    }
+  ]
+}

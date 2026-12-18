@@ -20,6 +20,26 @@ PNG outputs from built-in imagegen. The effects are hand-authored SVGs. No sound
 See the [original studies](../.scratch/briar-post/studies.md) for the visual references behind the prompts.
 The [art guide](../docs/art/ART_DIRECTION.md) shows how the finished prints look in Godot.
 
+## Fox Gear · MVP 1
+
+[Temporary modular fox](fox_gear/README.md) for the approved art experiment.
+The 24 transparent exports comprise six poses, six Portraits, six pieces, five
+paper details and one separate Fireball. The active Briar Post fox is unchanged.
+The [source archive](../docs/art/references/fox-gear/README.md) records the
+ImageGen studies, prompts, cuts and reuse. [Attachment data](fox_gear/attachments.json)
+and the [offline viewer builder](../tools/art/fox_gear/pack.cjs) share the same exports.
+
+## Conversation
+
+The [Conversation spec](../.scratch/dialog/spec.md) uses two stand-ins from the developer.
+
+- `briar/portraits/` holds the fox and bunny Portraits, one PNG per Expression, named
+  `<animal>_<expression>.png`. They come from the developer's two sheets of six heads.
+  Each head keeps the sheet's own cut-out alpha along its Cut edge, unchanged, and nothing is keyed.
+  Each head sits whole on a transparent 512x512 canvas. Each head is shifted by whole pixels, with
+  no scaling, so the six Expressions of one head line up with its neutral one.
+- `briar/ribbon.png` is the developer's folded paper strip, cropped to the strip and warmed toward cream as in the sketch.
+
 ## Fishing village
 
 The [five prints in coast](coast/) are temporary built-in ImageGen outputs for the one-room study.

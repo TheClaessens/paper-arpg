@@ -7,9 +7,13 @@ extends Character
 ## else auto-aimed (see _aim_for()).
 ## At 0 Health it dies as every Character does (see Character._die()), and its Controls, Skills
 ## and Skill bar stop, but it stays: restoring its Health ends its death (see _restore()).
+## Each physics frame it looks for a Villager within reach (see update_reach()): that one shows its
+## hint, and the main slot talks to it instead of activating its Skill (`talk_requested`).
 
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
+## The main slot was pressed within reach of `villager`: the game scene starts its Conversation.
+signal talk_requested(villager: Villager)
 
 ## How near the mouse cursor's spot a hostile Hurtbox must be to be highlighted.
 const HOVER_REACH := 1.0
@@ -31,6 +35,10 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 	"after-kill": preload("res://skills/modifiers/placeholder_after_kill.tres"),
 }
 
+## The fox's Portrait, beside the ribbon on the left during a Conversation: its Appearance's.
+var portrait: Portrait:
+	get:
+		return ($Appearance as Appearance).portrait
 
 ## The player's Facing (see GLOSSARY.md): a unit direction on the ground. It follows the right
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
@@ -42,6 +50,7 @@ var skill_bar: SkillBar:
 		return $SkillBar
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
+var _reached: Villager # the Villager within reach, showing its hint, or null
 
 @onready var _controls: Controls = $Controls
 @onready var _movement: Movement = $Movement
@@ -56,10 +65,14 @@ var _face_aim_left := 0.0 # time left facing the last activation's aim
 @onready var drops: Drops = $Drops
 ## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
 @onready var build: Build = $Build
+## What the fox wears, which its Standee, its Portrait and the pause menu show.
+@onready var appearance: Appearance = $Appearance
 
 
 # Registered while in the tree, so a reloaded scene's new Player takes the command over.
 func _enter_tree() -> void:
+	# Before the Standee is ready, as it sizes its card from its frames.
+	($Standee as Standee).frames = ($Appearance as Appearance).frames
 	Console.register(&"tp", _cmd_tp, &"World", "<x> <z>", "Move the player to a spot on the ground.")
 	Console.register(&"bar", _cmd_bar, &"Player", "<1-5> <skill|empty>", "Put a Skill in a slot (1 is the main slot).")
 	Console.register(&"activate", _cmd_activate, &"Player", "<1-5> [<x> <z>]", "Press a Skill slot, auto-aimed or at an offset.")
@@ -76,6 +89,7 @@ func _ready() -> void:
 	super()
 	facing = _controls.ground_axes()[0] # screen right
 	skill_bar.activation_requested.connect(_on_activation_requested)
+	skill_bar.talk_requested.connect(_on_talk_requested)
 	_controls.slot_pressed.connect(skill_bar.press)
 	_controls.slot_pressed.connect(skill_bar.set_held.bind(true))
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
@@ -109,6 +123,46 @@ func _physics_process(delta: float) -> void:
 	_facing_arrow.basis = Basis.looking_at(facing)
 	_standee.face(facing)
 	_standee.play(&"idle" if velocity.is_zero_approx() else &"walk")
+	update_reach()
+
+
+## Finds the Villager it can talk to from where it stands (Villager.nearest()). When that changes,
+## the one it left hides its hint and the one it reached shows it, and the Skill bar learns whether
+## the main slot talks. A dead player reaches none.
+func update_reach() -> void:
+	var villagers: Array[Villager] = []
+	if not health.is_dead():
+		villagers.assign(get_tree().get_nodes_in_group(Villager.GROUP))
+	var reached := Villager.nearest(villagers, global_position)
+	var left := _reached if _still_here(_reached) else null # one gone with its Level has nothing to hide
+	if reached != left:
+		if left:
+			left.show_hint(false)
+		if reached:
+			reached.show_hint(true)
+	_reached = reached
+	skill_bar.main_slot_talks = reached != null
+
+
+## The main slot was pressed while it talks: asks for the Conversation of the Villager within reach,
+## unless that Villager left the tree since (a Level change before this physics frame looked again).
+func _on_talk_requested() -> void:
+	if _still_here(_reached):
+		talk_requested.emit(_reached)
+
+
+## Whether `villager` is one still in the game: not null, not freed, not taken out with its Level.
+## A Variant: a freed Villager can't be passed as any Object, as the engine checks its class.
+static func _still_here(villager: Variant) -> bool:
+	return is_instance_valid(villager) and (villager as Node).is_inside_tree()
+
+
+## Turns to face `spot` on the ground at once, its Standee too: at a Conversation's start, toward
+## the Villager. Its Facing stays there, so play doesn't turn it back until it moves or aims.
+func face_toward(spot: Vector3) -> void:
+	facing = facing_toward(global_position, spot, facing)
+	_facing_arrow.basis = Basis.looking_at(facing)
+	_standee.face(facing)
 
 
 ## Activates the Skill in `slot`, aimed at `given_aim` or, with NO_AIM, by the player.
@@ -135,6 +189,7 @@ func _die() -> void:
 	_stop(true)
 	_hover_ring.hide()
 	hide_aim()
+	update_reach() # its _physics_process no longer runs, so it lets go of the Villager now
 
 
 ## Restored as every Character is: its Controls, Skills and Skill bar start again, and it shows

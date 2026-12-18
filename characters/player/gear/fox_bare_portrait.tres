@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Portrait" format=3 uid="uid://b1mwgmvfxnsue"]
+
+[ext_resource type="Script" path="res://characters/villager/portrait.gd" id="portrait"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/portraits/neutral.png" id="neutral"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/portraits/smirk.png" id="smirk"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/portraits/angry.png" id="angry"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/portraits/surprised.png" id="surprised"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/portraits/worried.png" id="worried"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/portraits/laughing.png" id="laughing"]
+
+[resource]
+script = ExtResource("portrait")
+name = "FOX"
+neutral = ExtResource("neutral")
+smirk = ExtResource("smirk")
+angry = ExtResource("angry")
+surprised = ExtResource("surprised")
+worried = ExtResource("worried")
+laughing = ExtResource("laughing")

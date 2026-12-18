@@ -60,6 +60,7 @@ var _device := InputDevice.Device.TOUCH
 @onready var _pips: Control = %Pips
 @onready var _skill_bar: SkillBarView = %SkillBarView
 @onready var _page: SkillPage = %SkillPage
+@onready var _portrait: TextureRect = %Portrait
 
 
 func _ready() -> void:
@@ -193,9 +194,10 @@ func _show_for_device() -> void:
 	_hints.visible = _view == View.MENU and controller
 
 
-# The Character card: the Level badge, the Character level, the Experience with its pips (as the
-# HUD's Experience bar fills them).
+# The Character card: the fox as its Appearance shows it, the Level badge, the Character level, the
+# Experience with its pips (as the HUD's Experience bar fills them).
 func _show_character() -> void:
+	_portrait.texture = player.appearance.pause_crop
 	var level := player.character_level
 	_level_number.text = str(level.current)
 	_character_level.text = "Character level %d" % level.current
