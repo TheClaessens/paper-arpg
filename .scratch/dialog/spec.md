@@ -1,6 +1,6 @@
 # Conversations with a Villager
 
-Status: needs-triage (edge cases below wait on the developer)
+Status: ready-for-agent
 
 The player walks up to a **Villager**, presses the main slot, and a **Conversation** plays: a paper ribbon along the bottom of the screen, the fox's **Portrait** on the left, the Villager's on the right, one **Line** at a time, each Portrait showing an **Expression**. A console command `talk` changes to a small Level with one Villager, the bunny, so the feature can be tried without a Dungeon. Settled with the developer on 2026-12-18, with the sketch "Conversation Ribbon Sketch" (the ribbon, Portraits, name tab and text laid out as in the developer's mockup).
 
@@ -50,9 +50,9 @@ This sits outside the README's numbered steps and is shipped like one: its own b
 - **`scenes/villager_garden.tscn`**: one small garden room built like `scenes/sandbox.tscn` (Garden, Entrance, navmesh), with no Enemies and the bunny a few metres in front of the Entrance.
 - **`talk`** is registered by `Game` beside `level` and `dungeon`: `talk` changes to that Level and answers like `level` does. `level res://scenes/villager_garden.tscn` works too.
 
-## Edge cases (proposed; the developer settles them before the build)
+## Edge cases (settled with the developer, 2026-12-18: "Accept all six")
 
-1. **Enemies nearby.** Talking is allowed even with an aggroed Enemy close by: the game pauses, so it is safe. Proposed: allowed.
+1. **Enemies nearby.** Talking is allowed even with an aggroed Enemy close by: the game pauses, so it is safe.
 2. **The press that ends a Conversation** is spent on ending it. A main slot still held afterwards does not swing, and does not start the Conversation again until it is let go and pressed anew.
 3. **Touch drag.** On touch the Attack goes off as the thumb lands (Steer). Within reach, the landing starts the Conversation and the drag does nothing.
 4. **During a Skill.** A press within reach while a Skill is still going (a Cooldown, a swing in flight) starts the Conversation anyway, and the Skill finishes after it.
