@@ -31,6 +31,8 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 	"after-kill": preload("res://skills/modifiers/placeholder_after_kill.tres"),
 }
 
+## The fox's Portrait, beside the ribbon on the left during a Conversation.
+@export var portrait: Portrait
 
 ## The player's Facing (see GLOSSARY.md): a unit direction on the ground. It follows the right
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
