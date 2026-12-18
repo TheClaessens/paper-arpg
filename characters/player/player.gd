@@ -143,8 +143,9 @@ func _on_talk_requested() -> void:
 
 
 ## Whether `villager` is one still in the game: not null, not freed, not taken out with its Level.
-static func _still_here(villager: Villager) -> bool:
-	return is_instance_valid(villager) and villager.is_inside_tree()
+## A Variant: a freed Villager can't be passed as any Object, as the engine checks its class.
+static func _still_here(villager: Variant) -> bool:
+	return is_instance_valid(villager) and (villager as Node).is_inside_tree()
 
 
 ## Turns to face `spot` on the ground at once, its Standee too: at a Conversation's start, toward

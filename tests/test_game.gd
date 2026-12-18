@@ -10,6 +10,7 @@ extends GutTest
 const Fixture := preload("res://tests/fixture.gd")
 const SANDBOX := "res://scenes/sandbox.tscn"
 const DUNGEON := "res://scenes/dungeon.tscn"
+const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
 ## What every test seeds the game's source of random Seeds with, so the Dungeons they reach are
 ## the same on every run.
 const SEEDS := 1
@@ -173,6 +174,21 @@ func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
 	assert_eq(Console.execute("dungeon 1 2"), "Usage: dungeon [seed]")
 	assert_eq(Console.execute("dungeon -3"), "Usage: dungeon [seed]", "a Seed is 0 or more")
 	assert_true(level.is_inside_tree(), "still in the same Level")
+
+
+# The Conversation spec's test Level: `talk` changes to it and answers as `level` does.
+func test_talk_changes_to_the_villager_garden() -> void:
+	var game := _start_game()
+	await wait_physics_frames(1)
+	assert_eq(Console.execute("talk"), "Level " + VILLAGER_GARDEN)
+	var level := game.world.get_child(1)
+	assert_eq(level.scene_file_path, VILLAGER_GARDEN)
+	assert_eq(level.find_children("*", "Villager", true, false).size(), 1, "the bunny")
+	assert_eq(level.find_children("*", "Enemy", true, false).size(), 0, "no Enemies")
+	assert_false(_seed_line(game).visible, "no Seed")
+	assert_eq(Console.execute("talk now"), "Usage: talk")
+	Console.execute("level " + SANDBOX)
+	assert_eq(Console.execute("level " + VILLAGER_GARDEN), "Level " + VILLAGER_GARDEN, "`level` reaches it too")
 
 
 # Rule 22: a Dungeon reached by `level` gets a random Seed.
