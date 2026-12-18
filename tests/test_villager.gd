@@ -3,7 +3,6 @@ extends GutTest
 ## player can talk to (Villager.nearest()), and the hint over its head.
 
 const Fixture := preload("res://tests/fixture.gd")
-const BunnyScene := preload("res://characters/villager/bunny.tscn")
 const ZOMBIE_FRAMES := preload("res://characters/standee/frames/zombie.tres")
 # Physics layer bits, as named in project.godot.
 const WORLD := 1
@@ -14,15 +13,9 @@ func after_each() -> void:
 	get_tree().paused = false
 
 
-func _bunny_at(spot: Vector3) -> Villager:
-	var bunny: Villager = add_child_autofree(BunnyScene.instantiate())
-	bunny.global_position = spot
-	return bunny
-
-
 ## A bunny at `spot` whose Conversation has `lines` Lines (-1: no Conversation), reaching `reach`.
 func _villager(spot: Vector3, lines := 1, reach := 1.6) -> Villager:
-	var villager := _bunny_at(spot)
+	var villager := Fixture.bunny_at(self, spot)
 	villager.talk_reach = reach
 	villager.conversation = null
 	if lines >= 0:
@@ -33,7 +26,7 @@ func _villager(spot: Vector3, lines := 1, reach := 1.6) -> Villager:
 
 
 func test_the_bunny_is_a_standee_with_the_hares_print_and_no_character() -> void:
-	var bunny := _bunny_at(Vector3.ZERO)
+	var bunny := Fixture.bunny_at(self, Vector3.ZERO)
 	var node: Node = bunny
 	assert_false(node is Character, "not a Character")
 	var standee := bunny.get_node("Standee") as Standee
@@ -47,7 +40,7 @@ func test_the_bunny_is_a_standee_with_the_hares_print_and_no_character() -> void
 
 # Edge case 13: Characters walk around it and a ball stops on it, as on a pot.
 func test_the_bunny_stands_on_the_world_layer_like_a_pot() -> void:
-	var bunny := _bunny_at(Vector3.ZERO)
+	var bunny := Fixture.bunny_at(self, Vector3.ZERO)
 	assert_eq(bunny.collision_layer, WORLD)
 	assert_true(bunny is StaticBody3D, "a body that doesn't move")
 
@@ -57,7 +50,7 @@ func test_the_bunny_stands_on_the_world_layer_like_a_pot() -> void:
 func test_the_players_attack_aimed_at_the_bunny_hits_nothing() -> void:
 	var player := Fixture.player(self)
 	var attack: Attack = player.get_node("Skills/Attack")
-	_bunny_at(Vector3(1.0, 0.0, 0.0))
+	Fixture.bunny_at(self, Vector3(1.0, 0.0, 0.0))
 	await wait_physics_frames(2) # the physics world learns where it stands
 	var world := player.get_world_3d()
 	assert_eq(Hurtbox.around(world, Vector3(1.0, 0.0, 0.0), 0.5, 0xFFFFFFFF).size(), 0, "no Hurtbox there")
@@ -99,7 +92,7 @@ func test_a_villager_with_nothing_to_say_cant_be_talked_to() -> void:
 
 
 func test_the_hint_shows_while_reached_and_hides_while_the_game_is_paused() -> void:
-	var bunny := _bunny_at(Vector3.ZERO)
+	var bunny := Fixture.bunny_at(self, Vector3.ZERO)
 	var hint := bunny.get_node("Hint") as CanvasLayer
 	assert_false(hint.visible, "hidden at the start")
 	bunny.show_hint(true)
@@ -116,7 +109,7 @@ func test_the_hint_shows_while_reached_and_hides_while_the_game_is_paused() -> v
 
 
 func test_the_hint_says_talk_and_on_a_controller_shows_the_main_slots_button() -> void:
-	var bunny := _bunny_at(Vector3.ZERO)
+	var bunny := Fixture.bunny_at(self, Vector3.ZERO)
 	assert_eq((bunny.get_node("Hint/Plate/Margin/Row/Word") as Label).text, "Talk")
 	var button := bunny.get_node("%Button") as Control
 	var letter := bunny.get_node("%Letter") as Label
@@ -135,7 +128,7 @@ func test_the_hint_floats_centred_over_the_villagers_head() -> void:
 	camera.rotation_degrees.x = -60.0
 	add_child_autofree(camera)
 	camera.make_current()
-	var bunny := _bunny_at(Vector3(1.0, 0.0, -1.0))
+	var bunny := Fixture.bunny_at(self, Vector3(1.0, 0.0, -1.0))
 	bunny.show_hint(true)
 	var plate := bunny.get_node("Hint/Plate") as Control
 	var head := PixelatedView.on_window(camera, bunny.global_position + Vector3.UP * bunny.hint_height)

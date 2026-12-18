@@ -1,10 +1,11 @@
 extends RefCounted
-## What test files set up alike: a player, a stand-in Skill, a zombie, a wall, a Socket on a Skill, a
-## Node by its title.
+## What test files set up alike: a player, a stand-in Skill, a zombie, the bunny, a wall, a Socket on a
+## Skill, a Node by its title.
 ## Preload it: `const Fixture := preload("res://tests/fixture.gd")`.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+const BunnyScene := preload("res://characters/villager/bunny.tscn")
 ## Fireball's old Skill tree, kept for the tests of the tree rules while the real one is redesigned.
 const FireballTestTree := preload("res://tests/fireball_test_tree.tres")
 
@@ -33,6 +34,13 @@ static func zombie_at(test: GutTest, spot: Vector3, standing := false) -> Enemy:
 	if standing:
 		zombie.set_physics_process(false)
 	return zombie
+
+
+## The bunny, a Villager with its Conversation, added to `test` at `spot`, freed after the test.
+static func bunny_at(test: GutTest, spot: Vector3) -> Villager:
+	var bunny: Villager = test.add_child_autofree(BunnyScene.instantiate())
+	bunny.global_position = spot
+	return bunny
 
 
 ## A box wall of `size` centred at `spot`, added to `test`, on the `world` layer as walls are.
