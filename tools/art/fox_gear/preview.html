@@ -1,0 +1,828 @@
+<!doctype html><meta charset="utf-8" /><title>Briar Post • Fox Gear</title
+><meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    --paper: #f8efd9;
+    --ink: #172a49;
+    --accent: #a3381d;
+    --rule: #cabb9d;
+    --wash: #fff9eb;
+    --soft: #766449;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px Georgia;
+    margin: 0;
+  }
+  body.dark {
+    --paper: #182439;
+    --ink: #fff5da;
+    --accent: #ffb277;
+    --rule: #50617b;
+    --wash: #21314e;
+    --soft: #d9cdb9;
+  }
+  main {
+    width: min(96%, 1390px);
+    margin: auto;
+    padding: 17px 0 30px;
+  }
+  body:before {
+    content: '';
+    display: block;
+    height: 6px;
+    background: repeating-linear-gradient(
+      120deg,
+      #bd472f 0 21px,
+      #f9efd6 21px 31px,
+      #305b99 31px 52px,
+      #f9efd6 52px 62px
+    );
+  }
+  header,
+  nav,
+  section,
+  .row,
+  .group,
+  aside,
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  header,
+  section,
+  nav,
+  footer {
+    justify-content: space-between;
+  }
+  header {
+    padding: 0 0 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+  small,
+  b,
+  button,
+  select {
+    font: 650 12px/1.35 system-ui;
+    letter-spacing: 0.025em;
+  }
+  small,
+  b {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+  h1 {
+    font-size: clamp(31px, 3vw, 46px);
+    margin: 1px 0 0;
+    letter-spacing: -0.04em;
+  }
+  button,
+  select {
+    background: transparent;
+    color: inherit;
+    padding: 8px 11px;
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  select {
+    background: var(--paper);
+  }
+  button:hover,
+  select:hover {
+    border-color: var(--ink);
+  }
+  button[aria-pressed='true'] {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  header button {
+    border-radius: 24px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .group {
+    gap: 4px;
+  }
+  .group b {
+    margin-right: 4px;
+  }
+  nav,
+  section {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section {
+    gap: 12px;
+  }
+  aside {
+    padding: 10px 0 0;
+    color: var(--soft);
+    font-size: 14px;
+    justify-content: space-between;
+  }
+  article {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col)), 1fr));
+    gap: 0 10px;
+    margin-top: 8px;
+  }
+  article.twelve {
+    grid-template-columns: repeat(4, minmax(var(--col), 1fr));
+  }
+  figure {
+    margin: 0;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+    min-width: 0;
+  }
+  figure[tabindex] {
+    cursor: zoom-in;
+  }
+  figure[tabindex]:hover {
+    background: var(--wash);
+  }
+  canvas {
+    display: block;
+    margin: auto;
+  }
+  figure canvas {
+    border-radius: 4px;
+  }
+  figcaption {
+    font-size: 17px;
+    margin-top: 6px;
+  }
+  figcaption b {
+    margin-right: 8px;
+  }
+  figcaption span {
+    font: 500 12px system-ui;
+    color: var(--soft);
+    margin-left: 7px;
+  }
+  footer {
+    padding-top: 12px;
+    font: 12px/1.6 system-ui;
+    color: var(--soft);
+  }
+  #gear {
+    justify-content: flex-start;
+    gap: 22px;
+  }
+  #grid.single {
+    display: block;
+  }
+  #grid.single figure {
+    border: 0;
+  }
+  .inspect {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 8px 0;
+  }
+  .inspect figure {
+    background: var(--wash);
+    padding: 11px;
+    border-radius: 6px;
+  }
+  .inspect canvas {
+    max-width: 100%;
+    height: auto;
+  }
+  .inspect big {
+    font-style: italic;
+    font-size: 20px;
+    margin-top: 5px;
+    display: block;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 1300px) {
+    article.twelve {
+      grid-template-columns: repeat(2, minmax(var(--col), 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    main {
+      width: 96%;
+    }
+    header button,
+    button,
+    select {
+      padding: 7px 8px;
+    }
+    article.twelve {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col)), 1fr));
+    }
+    section,
+    nav {
+      justify-content: flex-start;
+    }
+    figcaption span {
+      display: block;
+    }
+    #gear {
+      gap: 8px;
+    }
+    article {
+      overflow-x: auto;
+    }
+  }
+  @media (min-width: 1070px) {
+    body.compact article.twelve {
+      grid-template-columns: repeat(4, minmax(var(--col), 1fr));
+    }
+  }
+  @media (min-width: 1000px) {
+    article.six {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 701px) and (max-width: 999px) {
+    article.six {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+<main>
+  <header>
+    <div>
+      <small>Briar Post &nbsp; / &nbsp; Art review &nbsp; • &nbsp; E</small>
+      <h1>The assembled fox</h1>
+    </div>
+    <div class="group" id="views"></div>
+  </header>
+  <nav>
+    <div class="group" id="styles"></div>
+    <div class="group" id="sizes"></div>
+    <div class="group">
+      <select id="paper" aria-label="Background">
+        <option>Ivory paper</option>
+        <option>Dark paper</option>
+        <option>Courtyard</option></select
+      ><button id="flip">Face left</button><button id="edge">Cut edge</button>
+    </div>
+  </nav>
+  <section id="posebar">
+    <div class="group" id="plist"></div>
+    <div class="group">
+      <button id="flame">Fireball</button><button id="previous" aria-label="Previous">←</button
+      ><button id="next" aria-label="Next">→</button>
+    </div>
+  </section>
+  <section id="gear">
+    <div class="group" id="hats"></div>
+    <div class="group" id="paws"></div>
+    <div class="group" id="tails"></div>
+  </section>
+  <aside><span id="note">Loading the artwork…</span><small id="status"></small></aside>
+  <article id="grid"></article>
+  <footer>
+    <span id="help"></span
+    ><span>Studio composite · Cut edge simulated · No Godot backing, foot or world shadow</span>
+  </footer>
+</main>
+<script>
+  const { art, files } = ARTWORK_DATA
+  const { poses, expressions, hats } = art,
+    imgs = {},
+    $ = (s) => document.querySelector(s),
+    q = location.search
+  const image = (asset) => imgs[asset.file]
+  let paw = true,
+    tail = 1,
+    hat = 1,
+    portrait = false,
+    mirror = false,
+    fire = true,
+    edge = true
+  let view = 0,
+    style = 0,
+    size = 0,
+    pose = 0,
+    bg = 0,
+    back = 0,
+    expression = -1
+  const views = ['All 12', 'Six poses', 'Portraits', 'Inspect'],
+    treat = ['Distinct', 'Exaggerated'],
+    scales = ['Gameplay', 'Handheld', 'Half size'],
+    labels = ['1728 × 972', '1280 × 800', '864 × 486'],
+    heights = [972, 800, 486]
+  const headnames = ['Postal cap', 'Airmail hat', 'Bare head'],
+    headvalues = [0, 1, -1],
+    pawNames = ['Fox', 'Hare'],
+    tailNames = ['Fox', 'Clockwork']
+  function group(id, title, items, sel, choose) {
+    let g = $('#' + id)
+    g.replaceChildren()
+    if (title) {
+      let b = document.createElement('b')
+      b.textContent = title
+      g.append(b)
+    }
+    items.forEach((v, n) => {
+      let b = document.createElement('button')
+      b.textContent = v
+      b.setAttribute('aria-pressed', sel === n)
+      b.onclick = () => {
+        choose(n)
+        render()
+      }
+      g.append(b)
+    })
+  }
+  function toggle(id, value, fn) {
+    let a = $('#' + id)
+    a.setAttribute('aria-pressed', value)
+    a.onclick = () => {
+      fn()
+      render()
+    }
+  }
+  function draw(cv, i, style, portrait) {
+    const c = cv.getContext('2d'),
+      [x, y, angle, fa, ha] = poses[i].wrist,
+      { scale, foot } = poses[i],
+      gather = poses[i].name === 'Gather'
+    const type = Number(paw)
+
+    const frame = portrait ? art.portrait : art.canvas
+    const [w, h] = frame.size
+    cv.width = w
+    cv.height = h
+    if (mirror) {
+      c.translate(w, 0)
+      c.scale(-1, 1)
+    }
+    const [hx, hy, hr] = portrait ? art.portrait.crown : poses[i].crown
+    const big = style === 1,
+      root = poses[i].clockworkJoin
+    function material(n, x, y, width, height, a = 0, opacity = 1, shadow = 0) {
+      c.save()
+      c.translate(x, y)
+      c.rotate((a * Math.PI) / 180)
+      c.globalAlpha = opacity
+      if (shadow) {
+        c.shadowColor = '#351503c9'
+        c.shadowBlur = shadow
+        c.shadowOffsetY = shadow * 0.8
+      }
+      c.drawImage(image(art.paper[n]), -width / 2, -height / 2, width, height)
+      c.restore()
+    }
+    function rip(x, y, len, deg, thick) {
+      if (big) material(1, x, y, len, thick * 1.75, deg, 1, 6)
+      material(0, x, y, len, big ? thick * 1.18 : thick * 1.05, deg, 1, big ? 0 : 3)
+    }
+    function headwear() {
+      if (hat < 0) return
+      const p = hats[hat]
+      c.save()
+      c.rotate(((hr + p.angle) * Math.PI) / 180)
+      if (portrait) c.scale(frame.scale, frame.scale)
+      // The brim covers the back half of the join.
+      if (hat) rip(-16, -1, 208, -1, 32)
+      else {
+        rip(-75, -3, 77, -9, 28)
+        rip(15, 4, 135, 6, 31)
+      }
+      c.save()
+      c.scale(p.scale, p.scale)
+      c.drawImage(image(p), -p.pivot[0], -p.pivot[1])
+      c.restore()
+      // Expose fibres and repairs above the brim.
+      if (hat) material(0, -16, 0, 210, big ? 31 : 16, -1, 0.94)
+      else {
+        material(0, -75, -3, 74, big ? 22 : 14, -9)
+        material(0, 14, 4, 131, big ? 22 : 14, 6)
+      }
+      if (big) material(2, -92, -10, 83, 47, 63, 0.89, 3)
+      c.restore()
+    }
+    if (portrait) {
+      c.translate(...frame.offset)
+      c.drawImage(image(expressions[i]), 0, 0)
+      c.translate(hx, hy)
+      headwear()
+      return
+    }
+    let ax = (hx - foot[0]) * scale,
+      ay = (hy - foot[1]) * scale
+    c.translate(...frame.foot)
+    // Only the winding key crosses the cape. Both passes use the same leg mask.
+    function drawTail(front) {
+      const part = art.tails[tail]
+      if (front && !part.frontMask) return
+      const [u, v, r, sx, sy] = poses[i].tails[tail]
+      c.save()
+      if (poses[i].tailMask) c.clip(new Path2D(poses[i].tailMask))
+      c.translate(u, v)
+      c.rotate((r * Math.PI) / 180)
+      c.scale(sx ?? part.scale, sy ?? part.scale)
+      c.translate(-part.pivot[0], -part.pivot[1])
+      if (front) c.clip(new Path2D(part.frontMask))
+      c.drawImage(image(part), 0, 0)
+      c.restore()
+    }
+    drawTail(false)
+    c.save()
+    c.scale(scale, scale)
+    c.drawImage(image(poses[i]), -foot[0], -foot[1])
+    c.restore()
+    drawTail(true)
+    if (tail) {
+      let [tx, ty, ang, len] = root
+      c.save()
+      c.translate(tx, ty)
+      c.rotate((ang * Math.PI) / 180)
+      rip(0, 0, len, 0, 31)
+      if (big) {
+        material(3, 3, 14, len * 0.87, 39, 3, 0.94, 2)
+        material(4, -18, -2, 65, 25, 72, 1, 2)
+      }
+      c.restore()
+    }
+    c.save()
+    c.translate(ax, ay)
+    headwear()
+    c.restore()
+    c.translate((x - foot[0]) * scale, (y - foot[1]) * scale)
+    // Gather winds back. Its paw and flame share the reflected wrist frame.
+    if (gather) c.scale(-1, 1)
+    if (gather && fire) {
+      const flame = art.fireball
+      c.save()
+      c.translate(...flame.offsets[type])
+      c.scale(flame.scale, flame.scale)
+      c.drawImage(image(flame), -flame.pivot[0], -flame.pivot[1])
+      c.restore()
+    }
+    const casting = art.paws[type]
+    c.rotate((angle * Math.PI) / 180)
+    c.save()
+    c.clip(new Path2D(art.wristMask))
+    c.rotate(((type ? ha : fa) * Math.PI) / 180)
+    c.scale(casting.scale[0], (gather && type ? -1 : 1) * casting.scale[1])
+    c.drawImage(image(casting), -casting.pivot[0], -casting.pivot[1])
+    c.restore()
+    if (paw) {
+      rip(3, 0, 67, 88, 27)
+      if (big) material(4, 4, 0, 66, 26, -23, 1, 2)
+    }
+  }
+
+  const newCanvas = () => document.createElement('canvas')
+  function gear(n) {
+    hat = headvalues[Math.floor(n / 4)]
+    paw = !!(n % 2)
+    tail = (n >> 1) % 2
+  }
+  function combination() {
+    return headvalues.indexOf(hat) * 4 + 2 * tail + Number(paw)
+  }
+  function scene(i, sty = style, port = portrait) {
+    const cv = newCanvas()
+    draw(cv, i, sty, port)
+    return cv
+  }
+  // Approximate the projected Idle print at the three reference viewport heights.
+  function dims(level) {
+    let k = heights[level] / 972,
+      sy = (146 / 814) * k,
+      sx = (sy * 0.989) / 0.879
+    return [Math.round(art.canvas.size[0] * sx), Math.round(art.canvas.size[1] * sy)]
+  }
+  function printAt(src, level, port = false) {
+    const cv = newCanvas(),
+      [w, h] = port ? [308, 240] : dims(level),
+      c = cv.getContext('2d')
+    cv.width = w
+    cv.height = h
+    c.imageSmoothingQuality = 'high'
+    if (bg === 2 && !port) c.drawImage(imgs.courtyard, 467, 472, 298, 181, 0, 0, w, h)
+    const layer = newCanvas()
+    layer.width = w
+    layer.height = h
+    let l = layer.getContext('2d')
+    l.imageSmoothingQuality = 'high'
+    l.drawImage(src, 0, 0, w, h)
+    if (edge && !port) {
+      const ring = newCanvas()
+      ring.width = w
+      ring.height = h
+      let r = ring.getContext('2d')
+      for (let n = 0; n < 8; n++) {
+        const a = (n * Math.PI) / 4
+        r.drawImage(
+          layer,
+          ((4.33 * heights[level]) / 972) * Math.cos(a),
+          ((3.85 * heights[level]) / 972) * Math.sin(a),
+        )
+      }
+      r.globalCompositeOperation = 'source-in'
+      r.fillStyle = '#ffedcd'
+      r.fillRect(0, 0, w, h)
+      c.save()
+      c.shadowColor = '#4926119e'
+      c.shadowBlur = 1
+      c.drawImage(ring, 0, 0)
+      c.restore()
+    }
+    c.drawImage(layer, 0, 0)
+    return cv
+  }
+  function show(v) {
+    expression = -1
+    if (v === 3 && view !== 3) back = view
+    view = v
+  }
+  function go(d) {
+    if (expression >= 0) expression = (expression + d + 6) % 6
+    else pose = (pose + d + 6) % 6
+    render()
+  }
+  function tile(parent, cv, caption, click) {
+    const fig = document.createElement('figure')
+    fig.append(cv)
+    const cap = document.createElement('figcaption')
+    cap.innerHTML = caption
+    fig.append(cap)
+    if (click) {
+      fig.tabIndex = 0
+      fig.setAttribute('role', 'button')
+      fig.onclick = click
+      fig.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          click()
+        }
+      }
+    }
+    parent.append(fig)
+  }
+  function render() {
+    portrait = view === 2
+    document.body.classList.toggle('dark', bg === 1)
+    document.body.classList.toggle('compact', size > 0 && !portrait)
+    $('#paper').selectedIndex = bg
+    group('views', '', views, view, (n) => show(n))
+    group('styles', 'Joins', treat, style, (n) => (style = n))
+    group('sizes', 'Scale', scales, size, (n) => (size = n))
+    $('#sizes').hidden = portrait || view === 3
+    $('#posebar').hidden = view === 1 || portrait
+    $('#gear').hidden = !view
+    $('#paws').hidden = $('#tails').hidden = portrait
+    $('#edge').hidden = portrait
+    group(
+      'plist',
+      'Pose',
+      poses.map((p) => p.name),
+      pose,
+      (n) => (pose = n),
+    )
+    group('hats', 'Headwear', headnames, headvalues.indexOf(hat), (n) => (hat = headvalues[n]))
+    group('paws', 'Paw', pawNames, +paw, (n) => (paw = !!n))
+    group('tails', 'Tail', tailNames, tail, (n) => (tail = n))
+    toggle('flip', mirror, () => (mirror = !mirror))
+    toggle('edge', edge, () => (edge = !edge))
+    toggle('flame', fire, () => (fire = !fire))
+    $('#flame').hidden = pose !== 2
+    const grid = $('#grid')
+    grid.replaceChildren()
+    grid.className = ['twelve', 'six', 'six', 'single'][view]
+    grid.style.setProperty('--col', (portrait ? 308 : dims(size)[0]) + 'px')
+    $('#status').textContent =
+      treat[style] +
+      '  /  ' +
+      (portrait
+        ? 'Portraits'
+        : view === 3
+          ? 'Scale comparison'
+          : labels[size] + '   ·   Idle ≈ ' + Math.round((146 * heights[size]) / 972) + ' px')
+    $('#note').textContent = [
+      'Select a fox to inspect all three sizes. ',
+      'Select a pose to inspect its joins and sizes.',
+      'Only Headwear appears in a Portrait. Your paw and tail selections are saved.',
+      'The same assembled print at three resolutions. Press Esc to return.',
+    ][view]
+    $('#help').textContent =
+      'T switches treatment · F flips · ← → change pose · simulated sizes use browser pixels'
+    const orig = combination()
+    if (portrait && expression >= 0) {
+      grid.className = 'inspect'
+      $('#note').textContent = 'Select either Portrait to return to the six Expressions.'
+      for (let st = 0; st <= 1; st++) {
+        let cv = scene(expression, st)
+        cv.style.width = '565px'
+        tile(grid, cv, '<b>' + treat[st] + '</b>' + expressions[expression].name, () => {
+          expression = -1
+          render()
+        })
+      }
+    } else if (view !== 3) {
+      for (let n = 0; n < (!view ? 12 : 6); n++) {
+        if (!view) gear(n)
+        const i = view ? n : pose,
+          cv = printAt(scene(i), size, portrait)
+        let label = !view
+          ? headnames[Math.floor(n / 4)] +
+            '<span>' +
+            pawNames[+paw] +
+            ' paw · ' +
+            tailNames[tail] +
+            ' tail</span>'
+          : (portrait ? expressions : poses)[i].name
+        tile(grid, cv, '<b>' + String(n + 1).padStart(2, '0') + '</b>' + label, () => {
+          if (!view) gear(n)
+          else if (view === 1) pose = n
+          else {
+            expression = n
+            render()
+            return
+          }
+          show(3)
+          render()
+        })
+      }
+      gear(orig)
+    } else {
+      let src = scene(pose)
+      const rows = [document.createElement('div'), document.createElement('div')]
+      for (let r of rows) {
+        r.className = 'inspect'
+        grid.append(r)
+      }
+      for (let lev = 0; lev < 3; lev++)
+        tile(rows[0], printAt(src, lev), '<b>' + scales[lev] + '</b>' + labels[lev])
+      for (let sty = 0; sty <= 1; sty++) {
+        let c = scene(pose, sty)
+        c.style.width = '565px'
+        tile(rows[1], c, '<b>' + treat[sty] + '</b> Enlarged')
+      }
+    }
+  }
+  async function init() {
+    await Promise.all(
+      Object.entries(files).map(
+        ([n, file]) =>
+          new Promise((yes, no) => {
+            const a = (imgs[n] = new Image())
+            a.onload = yes
+            a.onerror = no
+            a.src = file
+          }),
+      ),
+    )
+    $('#previous').onclick = () => go(-1)
+    $('#next').onclick = () => go(1)
+    $('#paper').onchange = (e) => {
+      bg = e.target.selectedIndex
+      render()
+    }
+    document.onkeydown = (e) => {
+      if (e.target.tagName === 'SELECT') return
+      let k = e.key.toLowerCase()
+      if (k === 'escape' && expression >= 0) expression = -1
+      else if (k === 'escape' && view === 3) view = back
+      else if (k === 't') style = 1 - style
+      else if (k === 'f') mirror = !mirror
+      else if (k === 'arrowleft' || k === 'arrowright') {
+        if (expression >= 0) {
+          go(k === 'arrowleft' ? -1 : 1)
+          return
+        }
+        if (view === 1 || view === 2) return
+        pose = (pose + (k === 'arrowleft' ? 5 : 1)) % 6
+      } else return
+      render()
+    }
+    // Shortcuts for the saved review views, e.g. ?hand or ?inspect.
+    if (q === '?hand') {
+      size = 1
+      style = 1
+      bg = 2
+      pose = 2
+    }
+    if (q === '?inspect') {
+      view = 3
+      pose = 2
+    }
+    if (q === '?portrait') {
+      view = 2
+      style = 1
+    }
+    if (q === '?six') {
+      view = 1
+      bg = 1
+      style = 1
+    }
+    if (q === '?mini') {
+      size = 2
+      pose = 3
+      mirror = true
+    }
+    render()
+  }
+  init()
+    .then(() => {
+      if (location.hash === '#verify') verify()
+    })
+    .catch((e) => {
+      $('#note').textContent = 'Preview failed. ' + e
+    })
+  // Open the generated file with #verify to exercise controls and check the outer pixels.
+  function verify() {
+    const click = (id, n) => $('#' + id).children[n].click()
+    const count = () => document.querySelectorAll('canvas').length
+    function check(x, title) {
+      if (!x) throw Error(title)
+    }
+    check(count() === 12, 'catalogue')
+    for (const asset of [
+      ...poses,
+      ...expressions,
+      ...hats,
+      ...art.paws,
+      ...art.tails,
+      ...art.paper,
+      art.fireball,
+    ]) {
+      const img = image(asset)
+      check(img.naturalWidth === asset.size[0] && img.naturalHeight === asset.size[1], asset.file)
+    }
+    click('sizes', 2)
+    click('styles', 2)
+    click('plist', 3)
+    check(size === 1 && style === 1 && pose === 2, 'selectors')
+    $('#grid').children[7].click()
+    check(view === 3 && count() === 5 && tail && paw && hat === 1, 'inspect')
+    click('views', 1)
+    check(count() === 6, 'six')
+    click('views', 2)
+    check(count() === 6, 'portraits')
+    $('#grid').children[1].click()
+    check(expression === 1 && count() === 2, 'expression')
+    document.onkeydown({ key: 'Escape', target: document.body })
+    check(count() === 6, 'escape')
+    click('views', 0)
+    $('#flip').click()
+    check(mirror && count() === 12, 'flip')
+    bg = 0
+    edge = true
+    portrait = false
+    let clipped = [],
+      renders = 0,
+      faces = 0
+    function edges(a, name) {
+      let w = a.width,
+        h = a.height,
+        c = a.getContext('2d')
+      for (let rect of [
+        [0, 0, w, 1],
+        [0, h - 1, w, 1],
+        [0, 0, 1, h],
+        [w - 1, 0, 1, h],
+      ]) {
+        if (c.getImageData(...rect).data.some((v, j) => j % 4 === 3 && v > 45)) clipped.push(name)
+      }
+    }
+    for (mirror of [true, false])
+      for (style of [0, 1]) {
+        for (let p = 0; p < 6; p++) {
+          for (let n = 0; n < 12; n++) {
+            gear(n)
+            let src = scene(p)
+            edges(src, [mirror, style, n, p, 'full'])
+            for (let k = 0; k < 3; k++) {
+              const a = printAt(src, k)
+              edges(a, [mirror, style, n, p, k])
+              renders++
+            }
+          }
+          for (hat of headvalues) {
+            edges(scene(p, style, true), 'face')
+            faces++
+          }
+        }
+      }
+    document.body.textContent = JSON.stringify({
+      renders,
+      faces,
+      clips: clipped.length,
+      first: clipped.slice(0, 5),
+    })
+  }
+</script>

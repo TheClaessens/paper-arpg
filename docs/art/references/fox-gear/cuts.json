@@ -1,0 +1,146 @@
+[
+  {
+    "file": "poses/idle.png",
+    "source": "source/stride.png",
+    "crop": [60, 0, 700, 887],
+    "pad": 40
+  },
+  {
+    "file": "poses/walk.png",
+    "source": "source/stride.png",
+    "crop": [811, 0, 760, 887],
+    "pad": 40
+  },
+  {
+    "file": "poses/gather.png",
+    "source": "source/gather.png",
+    "crop": [35, 0, 1090, 1180],
+    "pad": 40
+  },
+  {
+    "file": "poses/release.png",
+    "source": "source/casting.png",
+    "crop": [835, 0, 906, 880],
+    "pad": 40
+  },
+  {
+    "file": "poses/swing.png",
+    "source": "source/action.png",
+    "crop": [52, 0, 970, 883],
+    "pad": 40
+  },
+  {
+    "file": "poses/hit.png",
+    "source": "source/action.png",
+    "crop": [1022, 0, 710, 883],
+    "pad": 40
+  },
+  {
+    "file": "portraits/neutral.png",
+    "source": "source/heads.png",
+    "crop": [65, 0, 475, 500],
+    "pad": 6
+  },
+  {
+    "file": "portraits/smirk.png",
+    "source": "source/heads.png",
+    "crop": [540, 0, 475, 500],
+    "pad": 6
+  },
+  {
+    "file": "portraits/angry.png",
+    "source": "source/heads.png",
+    "crop": [1015, 0, 475, 500],
+    "pad": 6
+  },
+  {
+    "file": "portraits/surprised.png",
+    "source": "source/heads.png",
+    "crop": [65, 501, 475, 500],
+    "pad": 6
+  },
+  {
+    "file": "portraits/worried.png",
+    "source": "source/heads.png",
+    "crop": [540, 501, 475, 500],
+    "pad": 6
+  },
+  {
+    "file": "portraits/laughing.png",
+    "source": "source/heads.png",
+    "crop": [1015, 501, 475, 500],
+    "pad": 6
+  },
+  {
+    "file": "gear/fox-paw.png",
+    "source": "source/paws.png",
+    "crop": [128, 72, 660, 440],
+    "pad": 0
+  },
+  {
+    "file": "gear/zombie-hare-paw.png",
+    "source": "source/paws.png",
+    "crop": [128, 544, 970, 652],
+    "pad": 0
+  },
+  {
+    "file": "gear/fox-tail.png",
+    "source": "source/tails.png",
+    "crop": [0, 110, 900, 740],
+    "pad": 0
+  },
+  {
+    "file": "gear/clockwork-tail.png",
+    "source": "source/tails.png",
+    "crop": [950, 36, 820, 810],
+    "pad": 0
+  },
+  {
+    "file": "gear/postal-cap.png",
+    "source": "source/hats.png",
+    "crop": [110, 20, 1020, 566],
+    "pad": 0
+  },
+  {
+    "file": "gear/airmail-hat.png",
+    "source": "source/hats.png",
+    "crop": [44, 600, 1160, 646],
+    "pad": 0
+  },
+  {
+    "file": "paper/fibres.png",
+    "source": "source/materials.png",
+    "crop": [0, 100, 1254, 190],
+    "pad": 6
+  },
+  {
+    "file": "paper/layers.png",
+    "source": "source/materials.png",
+    "crop": [0, 330, 1254, 360],
+    "pad": 6
+  },
+  {
+    "file": "paper/tape.png",
+    "source": "source/materials.png",
+    "crop": [0, 710, 590, 250],
+    "pad": 6
+  },
+  {
+    "file": "paper/glue.png",
+    "source": "source/materials.png",
+    "crop": [592, 710, 662, 220],
+    "pad": 6
+  },
+  {
+    "file": "paper/staple.png",
+    "source": "source/materials.png",
+    "crop": [45, 1000, 1160, 153],
+    "pad": 6
+  },
+  {
+    "file": "fireball.png",
+    "source": "standin_art/briar/characters/fox.png",
+    "crop": [100, 816, 128, 112],
+    "mask": "M119 904 Q108 876 132 860 Q143 839 179 839 L190 853 L190 847 Q212 857 215 881 L210 895 Q198 896 192 909 Q188 917 174 917 L160 913 L147 908 L132 908Z"
+  }
+]
