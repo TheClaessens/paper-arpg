@@ -5,6 +5,8 @@ extends RefCounted
 
 const PlayerScene := preload("res://characters/player/player.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
+## Fireball's old Skill tree, kept for the tests of the tree rules while the real one is redesigned.
+const FireballTestTree := preload("res://tests/fireball_test_tree.tres")
 
 
 ## The player's Character, added to `test` and freed after the test. Its physics is switched off
@@ -12,6 +14,7 @@ const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 static func player(test: GutTest) -> Player:
 	var added: Player = test.add_child_autofree(PlayerScene.instantiate())
 	added.set_physics_process(false)
+	(added.get_node("Skills/Fireball") as Skill).tree = FireballTestTree
 	return added
 
 
