@@ -77,6 +77,7 @@ func test_the_testing_aid_setting_lets_skills_change_inside_a_dungeon() -> void:
 	await wait_physics_frames(1)
 	var player := game.player
 	var fireball: Skill = player.get_node("Skills/Fireball")
+	fireball.tree = Fixture.FireballTestTree
 	assert_false(player.build.can_customise, "locked with the Setting off")
 	Settings.set_value(&"customise_in_dungeon", true)
 	assert_true(player.build.can_customise, "lifted at once")
@@ -251,6 +252,7 @@ func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 	Console.execute("level " + SANDBOX)
 	var old_level := game.world.get_child(1)
 	var fireball: Skill = game.player.get_node("Skills/Fireball")
+	fireball.tree = Fixture.FireballTestTree
 	game.player.skill_experience.earn(fireball, 6) # Skill level 2, one point, 1 toward 3
 	Console.execute("grant fireball 1")
 	Console.execute("invest fireball 1")
