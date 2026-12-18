@@ -45,12 +45,13 @@ var player: Player
 
 # Registered while in the tree, so a reloaded scene's new Build takes the command over.
 func _enter_tree() -> void:
-	Console.register(&"support", _cmd_support, "support <name>: add a copy of a proof Modifier to the player's collection of Supports (debug: Drops add them in play).")
-	Console.register(&"socket", _cmd_socket, "socket <skill> <node> <name|empty>: put a Support from the collection in a Skill's Socket, numbered as `tree` lists it, or empty it.")
-	Console.register(&"tree", _cmd_tree, "tree <skill>: list a Skill's Nodes, numbered, with their Ranks, and its Skill level and points left.")
-	Console.register(&"invest", _cmd_invest, "invest <skill> <node>: put one of a Skill's points in its Node, numbered as `tree` lists it.")
-	Console.register(&"takeback", _cmd_takeback, "takeback <skill> <node>: take one point back from a Skill's Node, clearing the Nodes no longer open.")
-	Console.register(&"grant", _cmd_grant, "grant <skill> <n>: grant a Skill points for its tree (debug: Skill levels give them in play).")
+	# Nodes are numbered as `tree` lists them. In play, Drops add Supports and Skill levels give points.
+	Console.register(&"support", _cmd_support, &"Build", "<modifier>", "Add a proof Modifier to the Collection.")
+	Console.register(&"socket", _cmd_socket, &"Build", "<skill> <node> <modifier|empty>", "Fill or empty a Skill's Socket.")
+	Console.register(&"tree", _cmd_tree, &"Build", "<skill>", "List a Skill's Nodes, numbered, with their Ranks.")
+	Console.register(&"invest", _cmd_invest, &"Build", "<skill> <node>", "Put one point in a Skill's Node.")
+	Console.register(&"takeback", _cmd_takeback, &"Build", "<skill> <node>", "Take one point back from a Skill's Node.")
+	Console.register(&"grant", _cmd_grant, &"Build", "<skill> <n>", "Grant a Skill points for its tree.")
 
 
 ## Puts one more copy of `support` in the Collection: a Drop picked up, or the `support` command.

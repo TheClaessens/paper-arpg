@@ -34,8 +34,8 @@ var _restart: SceneTreeTimer # the restart the player's death set going, or null
 
 # Registered while in the tree, as the Player's commands are.
 func _enter_tree() -> void:
-	Console.register(&"level", _cmd_level, "level <res:// path>: change to the Level at that path.")
-	Console.register(&"dungeon", _cmd_dungeon, "dungeon [seed]: change to a new Dungeon with that Seed, or a random one.")
+	Console.register(&"level", _cmd_level, &"World", "<path>", "Change to the Level at a res:// path.")
+	Console.register(&"dungeon", _cmd_dungeon, &"World", "[<seed>]", "Change to a new Dungeon, random Seed if none.")
 
 
 func _ready() -> void:
@@ -94,7 +94,7 @@ func _on_setting_changed(key: StringName, _value: Variant) -> void:
 
 func _cmd_level(args: PackedStringArray) -> String:
 	if args.size() != 1:
-		return "Usage: level <res:// path>"
+		return "Usage: level <path>"
 	var path := args[0]
 	if not ResourceLoader.exists(path, "PackedScene"):
 		return "No Level at %s" % path
@@ -108,7 +108,7 @@ func _cmd_level(args: PackedStringArray) -> String:
 
 func _cmd_dungeon(args: PackedStringArray) -> String:
 	if args.size() > 1 or args.size() == 1 and not (args[0].is_valid_int() and args[0].to_int() >= 0):
-		return "Usage: dungeon [seed]"
+		return "Usage: dungeon [<seed>]"
 	change_level(_new_dungeon(), args[0].to_int() if args.size() == 1 else NO_SEED)
 	return _changed_to()
 

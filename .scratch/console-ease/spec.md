@@ -30,8 +30,7 @@ The developer finds the Console hard to read and hard to use. It shows the game'
    - The Console uses the grammar for three things: the hint row, the values it suggests, and its check for missing arguments.
 6. **Values.** `Console.register_values(&"skill", callback)` names where the values of `<skill>` come from. The callback returns a `PackedStringArray`. It is dropped with its node, as commands are.
    - The Console registers `setting`.
-   - The player's Build registers `skill`, its Skills' names.
-   - The Player registers `modifier`, the proof Modifiers.
+   - The Player registers `skill`, its Skills' names (it owns `skill_named()`), and `modifier`, the proof Modifiers.
    - The usages that today say `<name>` for a proof Modifier say `<modifier>`: `modifier`, `support`, `socket`.
    - Literal words and number ranges need no callback.
    - `<node>` has no values. `tree <skill>` lists the numbers. A values callback gets no arguments, so it can't depend on the words typed before.

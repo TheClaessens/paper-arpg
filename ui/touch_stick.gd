@@ -31,7 +31,7 @@ static func followed_origin(origin: Vector2, thumb: Vector2, stick_radius: float
 
 
 func _enter_tree() -> void:
-	Console.register(&"touchstick", _cmd_touchstick, "touchstick follow on|off: let the stick's origin follow the thumb.")
+	Console.register(&"touchstick", _cmd_touchstick, &"Touch", "follow on|off", "Let the stick's origin follow the thumb.")
 
 
 func _cmd_touchstick(args: PackedStringArray) -> String:

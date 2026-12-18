@@ -1,37 +1,99 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://autoloads/console/console.gd" id="1"]
+[ext_resource type="Theme" path="res://autoloads/console/console_theme.tres" id="2"]
+
+[sub_resource type="Gradient" id="dot_gradient"]
+offsets = PackedFloat32Array(0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot"]
+gradient = SubResource("dot_gradient")
+width = 10
+height = 10
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Console" type="CanvasLayer"]
 process_mode = 3
 layer = 100
 script = ExtResource("1")
+dot = SubResource("dot")
 
 [node name="Panel" type="PanelContainer" parent="."]
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 280.0
+offset_bottom = 380.0
 grow_horizontal = 2
+theme = ExtResource("2")
 
-[node name="Lines" type="VBoxContainer" parent="Panel"]
+[node name="Columns" type="HBoxContainer" parent="Panel"]
 layout_mode = 2
 
-[node name="Input" type="LineEdit" parent="Panel/Lines"]
+[node name="List" type="ScrollContainer" parent="Panel/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Groups" type="VBoxContainer" parent="Panel/Columns/List"]
 unique_name_in_owner = true
 layout_mode = 2
-placeholder_text = "Type 'help' for a list of commands"
-keep_editing_on_text_submit = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
 
-[node name="Output" type="RichTextLabel" parent="Panel/Lines"]
+[node name="Divider" type="VSeparator" parent="Panel/Columns"]
+layout_mode = 2
+
+[node name="Side" type="VBoxContainer" parent="Panel/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Pins" type="HFlowContainer" parent="Panel/Columns/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Output" type="RichTextLabel" parent="Panel/Columns/Side"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+focus_mode = 0
+bbcode_enabled = true
 scroll_following = true
 selection_enabled = true
+
+[node name="Hint" type="HFlowContainer" parent="Panel/Columns/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Line" type="HBoxContainer" parent="Panel/Columns/Side"]
+layout_mode = 2
+
+[node name="Prompt" type="Label" parent="Panel/Columns/Side/Line"]
+layout_mode = 2
+theme_type_variation = &"PromptLabel"
+text = "›"
+
+[node name="Input" type="LineEdit" parent="Panel/Columns/Side/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "help"
+keep_editing_on_text_submit = true
+
+[node name="Run" type="Button" parent="Panel/Columns/Side/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"RunButton"
+text = "Run"
 
 [node name="Button" type="Button" parent="."]
 unique_name_in_owner = true
 offset_right = 40.0
 offset_bottom = 40.0
 focus_mode = 0
+theme = ExtResource("2")
+theme_type_variation = &"ConsoleButton"
 text = ">_"

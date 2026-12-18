@@ -23,7 +23,7 @@ static var rings_visible := false
 # Every Aggro registers the same static callback: the first registers the command and the rest
 # do nothing. A static callback has no node to leave with, so the command outlives every Aggro.
 func _enter_tree() -> void:
-	Console.register(&"aggro", Aggro._toggle_rings, "Toggle drawing every Enemy's Aggro radius.")
+	Console.register_toggle(&"aggro", Aggro._toggle_rings, &"Draw", "Draw every Enemy's Aggro radius.", Aggro._rings_shown)
 
 
 func _ready() -> void:
@@ -41,6 +41,11 @@ static func _toggle_rings(_args: PackedStringArray) -> String:
 	rings_visible = not rings_visible
 	(Engine.get_main_loop() as SceneTree).set_group(RING_GROUP, &"visible", rings_visible)
 	return "aggro %s" % ("on" if rings_visible else "off")
+
+
+# Whether the rings show, for the Console's pinned button.
+static func _rings_shown() -> bool:
+	return rings_visible
 
 
 func _on_body_entered(body: Node3D) -> void:
