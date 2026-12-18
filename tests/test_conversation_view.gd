@@ -316,6 +316,22 @@ func test_the_lift_of_a_touch_it_took_is_its_own_even_after_it_closes() -> void:
 	assert_eq(unhandled, [] as Array[InputEvent], "its drag and lift go nowhere")
 
 
+# A release lost with the window's focus must not leave it waiting: it would take the next release of
+# that button or finger from whoever follows it, and the Attack would never hear its slot let go.
+func test_losing_focus_lets_go_of_the_touches_and_clicks_it_took() -> void:
+	_start(_conversation())
+	_push(_touch(1))
+	_push(_click())
+	view.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT) # their releases never come
+	view.close()
+	unhandled.clear()
+	_push(_touch(1)) # the next touch and click, after it closed: the Controls' to follow
+	_push(_click())
+	_push(_touch(1, false))
+	_push(_click(false))
+	assert_eq(unhandled.size(), 4, "their releases go past it too")
+
+
 # The thumb that started the Conversation landed before it showed: its follower, a Skill slot's button,
 # still hears it lift, or it would hold that finger forever.
 func test_a_touch_that_landed_before_it_showed_is_left_to_its_follower() -> void:

@@ -15,10 +15,11 @@ extends Control
 ## those and of `pause`, and every touch and mouse button that lands, with its drag and lift: the pause
 ## menu can't open (Start does nothing), the Pause button gets no tap, no Skill slot takes a thumb,
 ## and the press that ends it never reaches the Controls (edge case 2). A touch or click that landed
-## before it showed is left to whoever follows it. It leaves the Console's keys alone, and takes
-## nothing while the Console is open. The Console pauses the game too and restores the pause it found
-## as it closes, so no Conversation starts while it is open, and one that ends meanwhile (a Level
-## change) lets the game run once it has closed.
+## before it showed is left to whoever follows it. Losing the window's focus lets go of every touch
+## and click it took, as a Skill slot's button lets go of its finger. It leaves the Console's keys
+## alone, and takes nothing while the Console is open. The Console pauses the game too and restores
+## the pause it found as it closes, so no Conversation starts while it is open, and one that ends
+## meanwhile (a Level change) lets the game run once it has closed.
 ## Each Line sets both Portraits' Expressions. How the one not speaking looks is the `listener` console
 ## command's: as it is (none, the start), dimmed, sunk and shrunk, or the speaker popping up.
 ## It is laid out on the approved sketch's 16:9 stage, here the safe area (SafeArea.of()): places
@@ -171,6 +172,14 @@ func close() -> void:
 	ended.emit()
 
 
+# Lets go of the touches and mouse buttons it took: their releases may never come, and a release it
+# kept waiting for would be taken from whoever is pressed next (the Attack would never hear it).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_touches.clear()
+		_clicks.clear()
+
+
 func _process(_delta: float) -> void:
 	if _run_once_console_closes and not Console.is_open():
 		_run_once_console_closes = false
@@ -197,7 +206,7 @@ func _input(event: InputEvent) -> void:
 
 
 ## Whether `event` is the drag or the lift of a touch it took, or the release of a mouse button it took:
-## those are its own, even once the Conversation has closed.
+## those are its own, even once the Conversation has closed, until the window loses focus.
 func _follows(event: InputEvent) -> bool:
 	var drag := event as InputEventScreenDrag
 	if drag:
