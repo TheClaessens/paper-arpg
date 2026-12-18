@@ -1,6 +1,6 @@
 # A Console that is easy to read and to use
 
-Status: needs-triage
+Status: ready-for-agent
 
 The developer finds the Console hard to read and hard to use. It shows the game's large font in a 280 px box, so about seven wrapped lines fit. `help` writes each name twice and wraps mid-sentence. You type at the top and read at the bottom. Commands, answers and errors share one colour. All 28 commands have to be typed from memory, and on the iPhone every word goes through the on-screen keyboard. The design was settled on the canvas [Console redesign](https://claude.ai/artifact/4F9YdifEeoA2GjFRmYHeff) on 2026-12-18: its first artboard is the clickable prototype and its third shows the iPhone with the keyboard up. The work sits between README steps and is shipped like one.
 
@@ -34,6 +34,7 @@ The developer finds the Console hard to read and hard to use. It shows the game'
    - The Player registers `modifier`, the proof Modifiers.
    - The usages that today say `<name>` for a proof Modifier say `<modifier>`: `modifier`, `support`, `socket`.
    - Literal words and number ranges need no callback.
+   - `<node>` has no values. `tree <skill>` lists the numbers. A values callback gets no arguments, so it can't depend on the words typed before.
 7. **Tapping a command in the list.**
    - A command with an empty usage runs at once.
    - Any other command fills the field with its name and a space, and focuses the field.
@@ -45,20 +46,23 @@ The developer finds the Console hard to read and hard to use. It shows the game'
 9. **Keys in the field.**
    - Enter or Run runs the line.
    - Tab completes the command's name, or the argument being typed, to the first match, and adds a space. The Tab never moves focus.
-   - ↑ and ↓ walk the commands run since launch. ↓ past the last empties the field.
+   - ↑ and ↓ walk the lines run since launch. Lines that failed are kept too, so a typo can be fixed. A line run twice in a row is kept once. ↓ past the last line empties the field.
    - The `` ` `` key still toggles the Console and never reaches the field.
 10. **Running a line.**
     - The output first gets `› ` and the line, dimmed.
     - An unknown name answers, in orange, `Unknown command 'x'.` and up to three commands ranked by `String.similarity()` above 0.3: `Did you mean 'tree' or 'tp'?`.
     - Fewer words than the usage requires answers `Usage: tree <skill>` in orange, and the command doesn't run.
     - Otherwise the command's reply is shown in the text colour. A command keeps its own checks: the Console only counts words.
+    - The output keeps its last 500 lines. Older ones drop off, so a long playtest doesn't slow the label down.
 11. **Tables.** `help` and `settings` answer in aligned columns, using the RichTextLabel's `[table]`.
     - `help`: every command's name in amber, its usage in blue, then its help.
     - `settings`: each setting's name in amber, its value in blue, then its description.
 12. **`clear`.** A new Console command that empties the output.
-13. **Pinned row.** A row of buttons above the output. Each one runs a toggle command, so the output names the command it ran:
-    - `collisions`, `nav`, `aggro` and `immortal`;
-    - one button per bool setting, which runs `set <setting> <the opposite value>`.
+13. **Pinned row.** A row of buttons above the output. Each button has a dot, green (`#6BD69B`) when on and grey (`#4A505C`) when off. A tap runs the button's command, so the output names what ran, and then the dot is redrawn.
+    - **Toggles.** `Console.register_toggle(command, callback, group, help, state)` registers a command that takes no arguments, and pins it. Its usage is empty. `state` is a Callable that returns whether the toggle is on. It is dropped with its owner, as commands are. The toggles are `collisions` and `nav` (the Console), `aggro` (Aggro, whose state is static, as its callback is), and `immortal` (the Player).
+    - **Bool settings.** Each one gets a button whose dot shows its value and that runs `set <setting> <the opposite value>`.
+    - **Order.** Toggles come first, in group order and then by name, followed by settings in `DEFINITIONS` order.
+    - **Redraw.** Every dot is redrawn whenever the Console opens and after every line it runs, because a typed command may flip a toggle too.
 14. **Focus and the iPhone keyboard.**
     - Opening the Console with the `` ` `` key focuses the field, as today.
     - Opening it with the `>_` button or both sticks doesn't. A tap then runs a command or fills the field without raising the keyboard until the field is focused.
@@ -74,13 +78,16 @@ The developer finds the Console hard to read and hard to use. It shows the game'
     - An unknown name suggests close names.
     - Completion of a name and of an argument.
     - The values offered for `<x>`, `<x|a>`, `<1-5>` and `a|b`.
+    - A toggle's state follows its command, and a toggle goes with its node.
+    - The output keeps 500 lines.
+    - The history keeps a repeated line once.
     - A values callback goes when its node leaves the tree.
     - `clear` empties the output.
     - History walks back and forth.
 
     The existing register tests are updated to the new call shape.
 17. **Docs.** In `docs/agents/godot-conventions.md`:
-    - The Console paragraph gets the new `register()` shape, the groups and `register_values()`.
+    - The Console paragraph gets the new `register()` shape, the groups, `register_values()` and `register_toggle()`.
     - The ConversationView paragraph is unchanged.
 
     `GLOSSARY.md` doesn't change, because the Console isn't a domain term (as decided in `console-commands`).
@@ -92,6 +99,7 @@ The developer finds the Console hard to read and hard to use. It shows the game'
 - **Usage and help are separate.** Today's help strings start with the usage, which `help` then shows twice. Rewriting every call once is clearer than parsing those strings.
 - **The Console checks only that enough words were given.** Types and values stay each command's own check, as today.
 - **Opening by key focuses the field, by tap it doesn't.** This needs no knowledge of the Device in use (a HUD node), and it keeps the keyboard down on the iPhone until a typed word is needed.
+- **A toggle's state comes from a callback, not from its reply.** Reading 'on' or 'off' from the reply would leave the dot unknown until the first tap, and it would break when a reply's words change. Settled with the developer on 2026-12-18, along with three more choices: no Node values, a 500-line output cap, and a history that keeps a repeated line once.
 - **A dark, monospace look of its own.** The Console is a developer tool, so it doesn't use the game's paper look.
 
 ## Branches
