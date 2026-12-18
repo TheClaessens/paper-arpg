@@ -1,6 +1,11 @@
 # Fox Gear · MVP 1
 
-Status: ready-for-agent
+Status: needs-triage
+
+**Start condition.** Wait for Conversations with a Villager to merge into
+`master` before starting any MVP 1 implementation. Bring that merge into
+the Gear branch and verify the fox's six Expressions in a Conversation.
+Then mark this spec `ready-for-agent`.
 
 Prove in Godot that a single illustrated scrap can travel with the fox through a
 Dungeon, the pause menu and a Conversation. Compare two ways of showing the
@@ -87,9 +92,8 @@ when the artwork enters the project. This grants no production art approval.
   (neutral, smirk, angry, surprised, worried and laughing). One Headwear
   placement serves all six. Reuse the Standee's hat illustration at Portrait
   scale. Only Headwear appears in the head crop. Leave the Villager alone.
-  The Conversation work is separate and absent from the starting revision
-  `9768474`. Integrate against its merged Portrait and Line behaviour before
-  declaring MVP 1 complete. Do not build a second Conversation system.
+  Use the merged Portrait and Line behaviour. Do not build a second
+  Conversation system.
 
 ## Responsibilities and cost
 
