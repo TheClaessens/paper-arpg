@@ -16,6 +16,16 @@ _Avoid_: Actor, entity, unit
 The light paper left around a printed Standee or outside the ink line of a Sticker.
 _Avoid_: Outline, stroke, border (alone)
 
+**Gear**:
+The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. Gear changes only the illustration in the first experiment.
+_Avoid_: Weapon (the item used for the Attack)
+
+**Headwear**:
+Gear worn above the face. The fox can go bareheaded. Its postal cap is removable.
+
+**Back**:
+Where Gear replaces the fox's tail. The cape and satchel stay with the fox.
+
 **Sticker**:
 A piece of UI drawn as a die-cut sticker. A printed face, an ink line and a paper Cut edge surround text or an icon. In Briar Post the pieces look like stamps, seals and labels. Text and icons stay steady.
 _Avoid_: Card, panel (alone), badge, chip
