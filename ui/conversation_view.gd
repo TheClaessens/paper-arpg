@@ -284,12 +284,24 @@ func _show_line(index: int) -> void:
 
 ## Types the Line on: as many letters as letters_per_second has typed since it began. Over the laid-out
 ## Line (visible characters after shaping, set in the scene), so the rows never change as it types.
+## It is whole once the last letter of its rows that show is typed: a Line cut after two rows doesn't
+## type its hidden rows on (edge case 12).
 func _type() -> void:
 	var typed := floori((_now() - _typed_since) * letters_per_second)
-	if typed >= _line.get_total_character_count():
+	if typed >= _letters_that_show():
 		_show_whole()
 	else:
 		_line.visible_characters = typed
+
+
+## How many letters of the Line it takes to reach its last letter that shows, in its first two rows:
+## the Label gives bounds only to the letters of the rows that show, whatever is typed so far. Letters
+## that "…" covers at the end of the second row still count, as the Label gives them bounds too.
+func _letters_that_show() -> int:
+	for i in range(_line.get_total_character_count() - 1, -1, -1):
+		if _line.get_character_bounds(i).size != Vector2.ZERO:
+			return i + 1
+	return 0
 
 
 func _show_whole() -> void:

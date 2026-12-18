@@ -242,9 +242,14 @@ func test_an_empty_line_is_whole_at_once() -> void:
 
 
 # Edge case 12: at most two rows, cut with "…", and typing doesn't move words between rows: the rows
-# are laid out from the whole Line, not from the letters typed so far.
-func test_a_long_line_shows_two_rows_that_never_change_as_it_types() -> void:
-	_start(_conversation())
+# are laid out from the whole Line, not from the letters typed so far. Once the second row is typed
+# the Line is whole (rule 9): the mark shows, and a press shows the next Line, though the letters of
+# the hidden rows were never typed.
+func test_a_long_line_shows_two_rows_that_never_change_and_is_whole_once_they_are_typed() -> void:
+	var conversation := _conversation()
+	conversation.lines[1].text = "Line 2"
+	view.letters_per_second = 100.0
+	_start(conversation)
 	var label := _label()
 	assert_gt(label.get_line_count(), 2, "control: the Line needs more than two rows")
 	assert_eq(label.get_visible_line_count(), 2, "two show")
@@ -252,6 +257,13 @@ func test_a_long_line_shows_two_rows_that_never_change_as_it_types() -> void:
 	var rows := label.get_line_count()
 	label.visible_characters = 12
 	assert_eq(label.get_line_count(), rows, "a few letters in, the rows are the whole Line's")
+	assert_eq(label.get_character_bounds(60).size, Vector2.ZERO, "control: letter 60 is past the two rows")
+	# Real time, as above: 60 letters at least, well short of the whole Line's 161 (1.6 s).
+	OS.delay_msec(600)
+	await wait_process_frames(1)
+	assert_true(_shows_whole(), "whole, with the mark, once the second row is typed")
+	_push(_key(KEY_ENTER))
+	assert_eq(_shown_text(), "Line 2", "so a press shows the next Line")
 
 
 # Rule 10: one tap is one press, though Godot also makes up a click from it.
