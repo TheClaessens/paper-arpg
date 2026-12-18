@@ -14,11 +14,6 @@
 [ext_resource type="PackedScene" path="res://ui/skill_bar_view.tscn" id="14_view"]
 [ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="20_points"]
 
-[ext_resource type="Texture2D" path="res://standin_art/briar/characters/fox.png" id="21_fox"]
-
-[sub_resource type="AtlasTexture" id="portrait"]
-atlas = ExtResource("21_fox")
-region = Rect2(72, 53, 438, 530)
 
 [node name="PauseMenu" type="Control" unique_id=1454124470]
 process_mode = 3
@@ -255,10 +250,10 @@ theme_type_variation = &"CardCaption"
 text = "Character level 1"
 
 [node name="Portrait" type="TextureRect" parent="Menu/Content/Card/Margin/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-texture = SubResource("portrait")
 expand_mode = 1
 stretch_mode = 5
 

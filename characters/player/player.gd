@@ -35,8 +35,10 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 	"after-kill": preload("res://skills/modifiers/placeholder_after_kill.tres"),
 }
 
-## The fox's Portrait, beside the ribbon on the left during a Conversation.
-@export var portrait: Portrait
+## The fox's Portrait, beside the ribbon on the left during a Conversation: its Appearance's.
+var portrait: Portrait:
+	get:
+		return ($Appearance as Appearance).portrait
 
 ## The player's Facing (see GLOSSARY.md): a unit direction on the ground. It follows the right
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
@@ -63,10 +65,14 @@ var _reached: Villager # the Villager within reach, showing its hint, or null
 @onready var drops: Drops = $Drops
 ## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
 @onready var build: Build = $Build
+## What the fox wears, which its Standee, its Portrait and the pause menu show.
+@onready var appearance: Appearance = $Appearance
 
 
 # Registered while in the tree, so a reloaded scene's new Player takes the command over.
 func _enter_tree() -> void:
+	# Before the Standee is ready, as it sizes its card from its frames.
+	($Standee as Standee).frames = ($Appearance as Appearance).frames
 	Console.register(&"tp", _cmd_tp, "tp <x> <z>: move the player to a spot on the ground.")
 	Console.register(&"bar", _cmd_bar, "bar <1-5> <skill|empty>: put a Skill in a Skill slot (1 is the main slot), or empty it.")
 	Console.register(&"activate", _cmd_activate, "activate <1-5> [<x> <z>]: press a Skill slot, auto-aimed or aimed at an offset on the ground.")

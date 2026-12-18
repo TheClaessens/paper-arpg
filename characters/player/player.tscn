@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://qjyokai73hl8" path="res://characters/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://characters/player/skill_experience.gd" id="22_skill_experience"]
 [ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="2_standee"]
-[ext_resource type="SpriteFrames" path="res://characters/standee/frames/adventurer.tres" id="3_frames"]
 [ext_resource type="Script" uid="uid://bc551mjhw7rop" path="res://characters/movement.gd" id="4_movement"]
 [ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="5_attack"]
 [ext_resource type="Script" uid="uid://y4k7t2l0tssu" path="res://skills/skill_bar.gd" id="6_slot"]
@@ -15,7 +14,8 @@
 [ext_resource type="PackedScene" path="res://characters/hurtbox/hurtbox.tscn" id="23_hurtbox"]
 [ext_resource type="Script" uid="uid://sa1ny3fwfiv2" path="res://characters/player/drops.gd" id="15_drops"]
 [ext_resource type="Script" uid="uid://hdp1fvm6q8cf" path="res://characters/player/build.gd" id="21_build"]
-[ext_resource type="Resource" uid="uid://cm6a6be3unsan" path="res://characters/player/fox_portrait.tres" id="24_portrait"]
+[ext_resource type="Script" path="res://characters/player/gear/appearance.gd" id="25_appearance"]
+[ext_resource type="Resource" path="res://characters/player/gear/fox_gear.tres" id="26_fox_gear"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -53,7 +53,6 @@ collision_mask = 5
 motion_mode = 1
 safe_margin = 0.02
 script = ExtResource("1_player")
-portrait = ExtResource("24_portrait")
 faction = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=656968989]
@@ -61,7 +60,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("CapsuleShape3D_body")
 
 [node name="Standee" parent="." unique_id=656968990 instance=ExtResource("2_standee")]
-frames = ExtResource("3_frames")
 pixel_size = 0.00193
 foot_scale = 0.91
 
@@ -84,6 +82,10 @@ script = ExtResource("15_drops")
 
 [node name="Build" type="Node" parent="."]
 script = ExtResource("21_build")
+
+[node name="Appearance" type="Node" parent="."]
+script = ExtResource("25_appearance")
+body = ExtResource("26_fox_gear")
 
 [node name="Controls" type="Node" parent="." unique_id=906689964]
 script = ExtResource("11_controls")

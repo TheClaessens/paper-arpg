@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bei6rntkipsl3"]
+
+[ext_resource type="Shader" path="res://characters/player/gear/straight_alpha.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
