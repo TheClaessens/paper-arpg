@@ -224,3 +224,77 @@ func test_a_held_skill_that_cant_be_paid_for_asks_for_nothing_until_it_can() -> 
 	costly.character.health.heal(0.5)
 	_elapse(0.016)
 	assert_eq(requests, [2] as Array[int], "asked for once it can be paid")
+
+
+# Rule 5 and edge case 4: within reach of a Villager the main slot talks instead of activating its
+# Skill, even on Cooldown and even empty. Slots 2 to 5 work as always.
+
+## Counts the bar's asks for a Conversation.
+func _talks() -> Array[int]:
+	var asked: Array[int] = []
+	bar.talk_requested.connect(func() -> void: asked.append(0))
+	bar.main_slot_talks = true
+	return asked
+
+
+func test_a_press_of_the_main_slot_that_talks_asks_for_a_conversation_and_activates_nothing() -> void:
+	var asked := _talks()
+	bar.press(0)
+	_elapse(0.016)
+	assert_eq(asked.size(), 1, "one Conversation asked for")
+	assert_eq(activated, [] as Array[Skill], "no swing")
+	bar.press(1)
+	_elapse(0.016)
+	assert_eq(activated, [fire] as Array[Skill], "slot 2 works as always")
+	assert_eq(asked.size(), 1, "and asks for no Conversation")
+
+
+func test_the_main_slot_talks_even_on_cooldown_or_empty() -> void:
+	bar.press(0)
+	_elapse(0.016)
+	assert_eq(activated, [sword] as Array[Skill], "on Cooldown now")
+	var asked := _talks()
+	bar.press(0)
+	assert_eq(asked.size(), 1, "on Cooldown")
+	bar.set_skill(0, null)
+	bar.press(0)
+	assert_eq(asked.size(), 2, "empty")
+
+
+func test_out_of_reach_the_main_slot_activates_again() -> void:
+	var asked := _talks()
+	bar.main_slot_talks = false
+	bar.press(0)
+	_elapse(0.016)
+	assert_eq(activated, [sword] as Array[Skill])
+	assert_eq(asked.size(), 0)
+
+
+func test_a_dead_players_main_slot_doesnt_talk() -> void:
+	var asked := _talks()
+	bar.process_mode = Node.PROCESS_MODE_DISABLED # as the player's death sets it
+	bar.press(0)
+	assert_eq(asked.size(), 0)
+
+
+# Edge case 2: the Controls hold a slot right after pressing it, and that hold would come after the
+# Conversation's pause let go of every hold, so the Attack would swing once it ends. A slot that
+# talks takes no new hold.
+func test_the_main_slot_takes_no_new_hold_while_it_talks() -> void:
+	sword.aim_mode = preload("res://skills/aim_modes/steer.tres") # repeats while held
+	_talks()
+	bar.press(0)
+	bar.set_held(0, true)
+	bar.main_slot_talks = false # the Conversation is over and the player walked away, still holding
+	_elapse(0.016)
+	_elapse(1.0)
+	assert_eq(activated, [] as Array[Skill], "no hold, so no swing")
+
+
+func test_a_hold_from_before_the_main_slot_talked_still_steers() -> void:
+	sword.aim_mode = preload("res://skills/aim_modes/steer.tres")
+	bar.set_held(0, true)
+	_talks()
+	bar.set_held(0, true, Vector3.LEFT)
+	_elapse(0.016)
+	assert_eq(aims, [Vector3.LEFT] as Array[Vector3], "steered while held")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Portrait" format=3 uid="uid://c6t3uujobtj3m"]
+
+[ext_resource type="Script" uid="uid://dp25tobogbik" path="res://characters/villager/portrait.gd" id="1_portrait"]
+[ext_resource type="Texture2D" uid="uid://pagr3a0hknpi" path="res://standin_art/briar/portraits/bunny_neutral.png" id="2_neutral"]
+[ext_resource type="Texture2D" uid="uid://dine7ow8ri7ii" path="res://standin_art/briar/portraits/bunny_smirk.png" id="3_smirk"]
+[ext_resource type="Texture2D" uid="uid://dd67dnv7mng6n" path="res://standin_art/briar/portraits/bunny_angry.png" id="4_angry"]
+[ext_resource type="Texture2D" uid="uid://dyr5yssp6lwlj" path="res://standin_art/briar/portraits/bunny_surprised.png" id="5_surprised"]
+[ext_resource type="Texture2D" uid="uid://devw4vlr7eq6o" path="res://standin_art/briar/portraits/bunny_worried.png" id="6_worried"]
+[ext_resource type="Texture2D" uid="uid://dgpxovumlxbsl" path="res://standin_art/briar/portraits/bunny_laughing.png" id="7_laughing"]
+
+[resource]
+script = ExtResource("1_portrait")
+neutral = ExtResource("2_neutral")
+smirk = ExtResource("3_smirk")
+angry = ExtResource("4_angry")
+surprised = ExtResource("5_surprised")
+worried = ExtResource("6_worried")
+laughing = ExtResource("7_laughing")

@@ -9,7 +9,7 @@ A rigid illustration printed on cardboard and set upright in a slotted foot. The
 _Avoid_: Card, sprite, billboard, paper doll
 
 **Character**:
-Anything that moves through the world as a Standee and has a Faction: the player's hero and the Enemies. It has its Skills, and the Modifiers that change them.
+Anything that moves through the world as a Standee and has a Faction: the player's hero and the Enemies. It has its Skills, and the Modifiers that change them. A Villager is not one.
 _Avoid_: Actor, entity, unit
 
 **Cut edge**:
@@ -35,6 +35,26 @@ _Avoid_: Monster, mob, creep
 **Enemy kind**:
 A sort of Enemy, such as the zombie: how it looks, how fast it walks, how much Health it has, its Skills and how it behaves. Every Enemy of a kind starts out the same.
 _Avoid_: Enemy type, monster type, archetype, variant
+
+**Villager**:
+A Standee the player can talk to, such as the bunny. It has no Faction, so it is not a Character: it has no Health, Hurtbox or Skills, and nothing hits it. Pressing the main slot within reach of it starts its Conversation.
+_Avoid_: NPC, friendly, neutral, townsfolk
+
+**Conversation**:
+One talk between the player and a Villager, from its first Line to its last, shown on a paper ribbon along the bottom of the screen with the fox's Portrait on the left and the Villager's on the right. The game stops while it shows. It is the same every time, a straight list of Lines with no choices.
+_Avoid_: Dialog, dialogue, chat, cutscene
+
+**Line**:
+What one speaker says in one ribbon of a Conversation, with the Expression each Portrait shows meanwhile. It types out letter by letter; a press shows it whole, the next press the next Line.
+_Avoid_: Message, text box, page
+
+**Portrait**:
+The cut-out head of the fox or of a Villager, beside the ribbon of a Conversation, in one of its Expressions.
+_Avoid_: Avatar, bust, face (alone), headshot
+
+**Expression**:
+One of a Portrait's six faces: neutral, smirk, angry, surprised, worried or laughing.
+_Avoid_: Emotion, mood, emote
 
 **Faction**:
 The side a Character fights on: the player's or the Enemies'. Characters of different Factions are hostile, so their Skills hit each other.

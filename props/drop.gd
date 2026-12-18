@@ -65,14 +65,13 @@ func _follow() -> void:
 	_place.position = _spot()
 
 
-## Where the Drop's origin shows on the window: from the world's camera to its viewport, through
-## the pixelated view's scaling, onto the window's canvas. Where the look already is, without a camera.
+## Where the Drop's origin shows on the window (PixelatedView.on_window()). Where the look already is,
+## without a camera.
 func _spot() -> Vector2:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return _place.position
-	var on_screen := get_viewport().get_screen_transform() * camera.unproject_position(global_position)
-	return get_tree().root.get_screen_transform().affine_inverse() * on_screen
+	return PixelatedView.on_window(camera, global_position)
 
 
 ## Whether this Drop's title shows, by shown_titles() over every Drop in the tree. Each Drop works

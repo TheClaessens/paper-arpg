@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://br60d46q0ej4s"]
+
+[ext_resource type="Script" uid="uid://cernddcjyoa2o" path="res://characters/villager/villager.gd" id="1_villager"]
+[ext_resource type="Resource" uid="uid://c6t3uujobtj3m" path="res://characters/villager/bunny_portrait.tres" id="2_portrait"]
+[ext_resource type="Resource" uid="uid://b7wumf61iiey8" path="res://characters/villager/bunny_conversation.tres" id="3_conversation"]
+[ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="4_standee"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/zombie.tres" id="5_frames"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="6_sticker"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.25
+height = 1.0
+
+[node name="Bunny" type="StaticBody3D"]
+script = ExtResource("1_villager")
+portrait = ExtResource("2_portrait")
+conversation = ExtResource("3_conversation")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Standee" parent="." instance=ExtResource("4_standee")]
+frames = ExtResource("5_frames")
+pixel_size = 0.00141
+foot_colour = Color(0.359, 0.119, 0.23, 1)
+foot_scale = 0.8
+wobble_angle = 6.0
+wobble_speed = 10.0
+
+[node name="Hint" type="CanvasLayer" parent="."]
+layer = 0
+visible = false
+
+[node name="Plate" type="PanelContainer" parent="Hint"]
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Hint/Plate" instance=ExtResource("6_sticker")]
+layout_mode = 2
+face = &"paper"
+corner_radius = 10
+tilt = -2.0
+
+[node name="Margin" type="MarginContainer" parent="Hint/Plate"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Row" type="HBoxContainer" parent="Hint/Plate/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Button" type="PanelContainer" parent="Hint/Plate/Margin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"ControllerHintA"
+
+[node name="Letter" type="Label" parent="Hint/Plate/Margin/Row/Button"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ControllerHintLetter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Word" type="Label" parent="Hint/Plate/Margin/Row"]
+layout_mode = 2
+theme_type_variation = &"ControllerHintWord"
+text = "Talk"
+vertical_alignment = 1

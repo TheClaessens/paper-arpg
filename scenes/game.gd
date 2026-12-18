@@ -3,8 +3,14 @@ extends Node
 ## The game scene: the pixelated view with World and the player's Character in it, and the HUD.
 ## It changes Levels (see GLOSSARY.md), starting in a Dungeon: see change_level(). When the player
 ## dies, it restarts the Level they died in.
+## When the player's Character asks to talk to a Villager, it starts that Villager's Conversation on
+## the ConversationView and turns the two Standees toward each other; while the Conversation shows,
+## the Skill bar, the Health and Experience and the maps hide. It hands each Villager (the `villagers`
+## group) the device in use, for its hint, as it hands it to the HUD.
 
 const DUNGEON := preload("res://scenes/dungeon.tscn")
+## The small Level with one Villager, the bunny, that the `talk` console command changes to.
+const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
 ## The Seed of a Level that has none. Handed to change_level(): a random Seed, for a Dungeon.
 const NO_SEED := -1
 
@@ -18,6 +24,9 @@ const NO_SEED := -1
 @export var pause_menu: PauseMenu
 @export var map_hud: MapHud
 @export var skill_bar_hud: SkillBarHud
+@export var status_hud: StatusHud
+## Where a Conversation shows.
+@export var conversation_view: ConversationView
 ## The device in use, which the game hands to the screens that follow it.
 @export var input_device: InputDevice
 ## How long after the player's Standee has sunk the Level restarts, in seconds.
@@ -30,12 +39,14 @@ var seeds := RandomNumberGenerator.new()
 var _level: Node3D # the Level the game is in
 var _seed := NO_SEED # its Seed
 var _restart: SceneTreeTimer # the restart the player's death set going, or null
+var _hidden_hud: Array[Control] = [] # the HUD pieces a Conversation hid, to show again as it ends
 
 
 # Registered while in the tree, as the Player's commands are.
 func _enter_tree() -> void:
 	Console.register(&"level", _cmd_level, "level <res:// path>: change to the Level at that path.")
 	Console.register(&"dungeon", _cmd_dungeon, "dungeon [seed]: change to a new Dungeon with that Seed, or a random one.")
+	Console.register(&"talk", _cmd_talk, "talk: change to the villager garden, a small Level with the bunny to talk to.")
 
 
 func _ready() -> void:
@@ -45,7 +56,11 @@ func _ready() -> void:
 	input_device.changed.connect(pause_menu.show_device)
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
+	input_device.changed.connect(_show_device_to_villagers)
 	pause_menu.map_chosen.connect(map_hud.show_map)
+	player.talk_requested.connect(_talk_to)
+	conversation_view.started.connect(_hide_hud)
+	conversation_view.ended.connect(_show_hud)
 	change_level(opening_level.instantiate() as Node3D, opening_seed)
 
 
@@ -53,6 +68,9 @@ func _ready() -> void:
 ## from `seed`, or from a random Seed with NO_SEED; any other Level has none. The player's Skills,
 ## Skill bar and Cooldowns carry over unchanged.
 func change_level(level: Node3D, seed := NO_SEED) -> void:
+	# Only the Console can change Levels during a Conversation, which ends with the Level it was in.
+	# First, so the HUD it shows again is then set for the new Level.
+	conversation_view.close()
 	# The one place that tells a Dungeon from other Levels.
 	var dungeon := level as Dungeon
 	_seed = NO_SEED
@@ -71,6 +89,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 			child.queue_free()
 	world.add_child(level) # last, after the player's Character, so the player takes their physics step first
 	_level = level
+	_show_device_to_villagers(input_device.device)
 	_update_can_customise()
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
@@ -111,6 +130,44 @@ func _cmd_dungeon(args: PackedStringArray) -> String:
 		return "Usage: dungeon [seed]"
 	change_level(_new_dungeon(), args[0].to_int() if args.size() == 1 else NO_SEED)
 	return _changed_to()
+
+
+## Hands `device`, the device in use, to every Villager in the tree, for its hint: the Level's, as the
+## old Level has left the tree. It finds them by their group, as the player's Character does
+## (Player.update_reach()).
+func _show_device_to_villagers(device: InputDevice.Device) -> void:
+	for villager: Villager in get_tree().get_nodes_in_group(Villager.GROUP):
+		villager.show_device(device)
+
+
+## Starts `villager`'s Conversation, the fox on the left, and turns the player's Standee and the
+## Villager's toward each other (edge case 5). Nothing while it can't start (the Console is open).
+func _talk_to(villager: Villager) -> void:
+	if not conversation_view.start(villager.conversation, player.portrait, villager.portrait):
+		return
+	player.face_toward(villager.global_position)
+	villager.face_toward(player.global_position)
+
+
+## Hides the Skill bar, the Health and Experience and the maps while a Conversation shows. Hiding the
+## map HUD keeps the Map overlay as it was (edge case 6). The Pause button stays, inert (edge case 7).
+func _hide_hud() -> void:
+	for piece: Control in [skill_bar_hud, status_hud, map_hud]:
+		if piece.visible: # the map HUD shows nothing outside a Dungeon, and stays so
+			piece.hide()
+			_hidden_hud.append(piece)
+
+
+func _show_hud() -> void:
+	for piece in _hidden_hud:
+		piece.show()
+	_hidden_hud.clear()
+
+
+func _cmd_talk(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		return "Usage: talk"
+	return _cmd_level([VILLAGER_GARDEN])
 
 
 ## Restarts the Level once restart_delay has passed. A timer of the game's, so a pause or a

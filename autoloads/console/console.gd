@@ -96,6 +96,16 @@ func is_open() -> bool:
 	return _enabled and _panel.visible
 
 
+## Whether the on-screen button covers `spot`, a point in the viewport's coordinates (as `_input`
+## gets an event's position): a touch or click there is the Console's, so whoever takes every touch,
+## as a Conversation does, leaves that one alone and the Console still opens.
+func covers(spot: Vector2) -> bool:
+	if not _enabled or not _button.is_visible_in_tree():
+		return false
+	var local := _button.get_global_transform_with_canvas().affine_inverse() * spot
+	return Rect2(Vector2.ZERO, _button.size).has_point(local)
+
+
 func _input(event: InputEvent) -> void:
 	if _is_toggle(event):
 		get_viewport().set_input_as_handled() # keeps the ` out of the text field
