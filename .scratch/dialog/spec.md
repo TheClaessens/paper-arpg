@@ -40,8 +40,8 @@ This sits outside the README's numbered steps and is shipped like one: its own b
 
 ## Art
 
-- The fox and bunny Portraits come from the developer's two sheets of six (row by row: neutral, smirk, angry, surprised, worried, laughing). The sheets are JPEGs on white: the build cuts each head out to a transparent PNG along its Cut edge, twelve files in `standin_art/briar/portraits/`.
-- The ribbon is the developer's folded paper strip, in `standin_art/briar/ribbon.png`, warmed toward cream as in the sketch.
+- The fox and bunny Portraits come from the developer's two sheets of six (row by row: neutral, smirk, angry, surprised, worried, laughing). The sheets are already cut out along the Cut edge, with their own transparency: the build takes each head whole, as it is, onto a transparent 512x512 PNG, twelve files in `standin_art/briar/portraits/`. On the sheets the six heads of one animal don't sit alike in their cells, and the lower row's ear tips reach into the row above, so each head is moved by whole pixels, without scaling, until it lies over that animal's neutral head. An Expression then changes the face and the head stays put.
+- The ribbon is the developer's folded paper strip, in `standin_art/briar/ribbon.png`, cropped to the strip and warmed toward cream with the sketch's filter (sepia 0.35, saturate 1.3, brightness 0.98), which gives a pale warm white. The warmth is in the file: game code adds no tint.
 - `standin_art/README.md` lists both as stand-ins, like the Briar Post sheets.
 - The text uses the theme's fonts for now. A bold serif like the mockup's waits for a later theme pass.
 
@@ -58,6 +58,19 @@ This sits outside the README's numbered steps and is shipped like one: its own b
 4. **During a Skill.** A press within reach while a Skill is still going (a Cooldown, a swing in flight) starts the Conversation anyway, and the Skill finishes after it.
 5. **Facing.** When a Conversation starts, the player's Standee turns toward the Villager and the Villager's toward the player.
 6. **Map overlay.** If it was on, it comes back on after the Conversation.
+
+## More edge cases (settled with the developer, 2026-12-18: all eight accepted as proposed)
+
+7. **The Pause button.** It stays on screen during a Conversation, as does the "START Pause" hint, and does nothing. Escape and B close the Conversation; Start does nothing.
+8. **A Level change during a Conversation.** Only the Console can do it (`level`, `dungeon`, `talk`). The Conversation ends with it, the HUD comes back, and the game runs once the Console closes.
+9. **The Console open.** A main slot pressed while the Console is open (`activate 1` within reach) starts no Conversation, as the pause menu doesn't open then.
+10. **Nothing to say.** A Villager with no Conversation, or one with no Lines, can't be talked to: it shows no hint, and the main slot activates as always.
+11. **No name.** A Portrait with an empty name shows no name tab while its speaker speaks. The bunny ships without a name.
+12. **A long Line.** A Line that needs more than two rows is cut off after the second with "…".
+13. **The body.** A Villager stands on the world layer, like a pot or a barrel: Characters walk around it, and a Fireball's ball stops on it as on a pot, with no Hit.
+14. **The ribbon's cream** is in the file (see Art).
+
+Two more choices stand: the hint is drawn sharp on the window, as a Drop's title is, not pixelated with the world; and `listener dim` darkens the Portrait that isn't speaking, without the sketch's greyscale.
 
 ## Tests (GUT, `tests/`)
 
