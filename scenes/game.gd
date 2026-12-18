@@ -5,8 +5,8 @@ extends Node
 ## dies, it restarts the Level they died in.
 ## When the player's Character asks to talk to a Villager, it starts that Villager's Conversation on
 ## the ConversationView and turns the two Standees toward each other; while the Conversation shows,
-## the Skill bar, the Health and Experience and the maps hide. It hands each Villager of the Level
-## the device in use, for its hint, as it hands it to the HUD.
+## the Skill bar, the Health and Experience and the maps hide. It hands each Villager (the `villagers`
+## group) the device in use, for its hint, as it hands it to the HUD.
 
 const DUNGEON := preload("res://scenes/dungeon.tscn")
 ## The small Level with one Villager, the bunny, that the `talk` console command changes to.
@@ -132,9 +132,11 @@ func _cmd_dungeon(args: PackedStringArray) -> String:
 	return _changed_to()
 
 
-## Hands `device`, the device in use, to every Villager of the Level, for its hint.
+## Hands `device`, the device in use, to every Villager in the tree, for its hint: the Level's, as the
+## old Level has left the tree. It finds them by their group, as the player's Character does
+## (Player.update_reach()).
 func _show_device_to_villagers(device: InputDevice.Device) -> void:
-	for villager: Villager in _level.find_children("*", "Villager", true, false):
+	for villager: Villager in get_tree().get_nodes_in_group(Villager.GROUP):
 		villager.show_device(device)
 
 
