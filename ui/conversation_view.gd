@@ -18,9 +18,9 @@ extends Control
 ## before it showed is left to whoever follows it. Losing the window's focus lets go of every touch
 ## and click it took, as a Skill slot's button lets go of its finger. It leaves the Console's keys
 ## alone, and a touch or click on the Console's button, and takes nothing while the Console is open.
-## The Console pauses the game too and restores the pause it found as it closes, so no Conversation
-## starts while it is open, and one that ends meanwhile (a Level change) lets the game run once it
-## has closed.
+## No Conversation starts while the Console is open: start() refuses (edge case 9). The Console pauses
+## the game too and restores the pause it found as it closes, so one that ends while it is open (a
+## Level change) lets the game run only once it has closed.
 ## Each Line sets both Portraits' Expressions. How the one not speaking looks is the `listener` console
 ## command's: as it is (none, the start), dimmed, sunk and shrunk, or the speaker popping up.
 ## It is laid out on the approved sketch's 16:9 stage, here the safe area (SafeArea.of()): places
