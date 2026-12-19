@@ -28,8 +28,7 @@ func after_each() -> void:
 
 
 func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var players := game.find_children("*", "Player", true, false)
 	assert_eq(players.size(), 1, "one player's Character in the running game")
 	var player: Player = players[0]
@@ -48,8 +47,7 @@ func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
 func test_the_games_random_seeds_come_from_its_own_source() -> void:
 	var expected := RandomNumberGenerator.new()
 	expected.seed = SEEDS
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	assert_eq((game.world.get_child(1) as Dungeon).seed, expected.randi_range(0, 999_999), "the first")
 	Console.execute("dungeon")
 	assert_eq((game.world.get_child(1) as Dungeon).seed, expected.randi_range(0, 999_999), "the next")
@@ -57,8 +55,7 @@ func test_the_games_random_seeds_come_from_its_own_source() -> void:
 
 # Rule 23: a random Seed runs from 0 to 999 999.
 func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
 	var dungeon := game.world.get_child(1) as Dungeon
 	assert_not_null(dungeon, "a Dungeon")
@@ -74,8 +71,7 @@ func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> vo
 # The testing-aid Setting lifts the Dungeon lock live, and only for the Dungeon: with it off again
 # the lock is back. Slots on the Skill bar were never locked.
 func test_the_testing_aid_setting_lets_skills_change_inside_a_dungeon() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var player := game.player
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	fireball.tree = Fixture.FireballTestTree
@@ -99,8 +95,7 @@ func test_the_testing_aid_setting_lets_skills_change_inside_a_dungeon() -> void:
 # the tree at once, the player's ball in flight freed, the new Level last in World, the player on
 # its Entrance, still and at full Health, and the pause menu handed no Seed.
 func test_level_changes_to_a_new_sandbox_with_every_step_of_changing_levels_done() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var world := game.world
 	var player := game.player
 	var old_level := world.get_child(1)
@@ -130,8 +125,7 @@ func test_level_changes_to_a_new_sandbox_with_every_step_of_changing_levels_done
 
 
 func test_level_refuses_a_path_with_no_level() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var level := game.world.get_child(1)
 	assert_eq(Console.execute("level"), "Usage: level <path>")
 	assert_eq(Console.execute("level res://scenes/nowhere.tscn"), "No Level at res://scenes/nowhere.tscn")
@@ -140,8 +134,7 @@ func test_level_refuses_a_path_with_no_level() -> void:
 
 
 func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	game.player.health.damage(30.0)
 	assert_eq(Console.execute("dungeon 42"), "Level %s, Seed 42" % DUNGEON)
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
@@ -155,8 +148,7 @@ func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:
 
 # Settled edge case D: with no Seed, a new random one, even while in a Dungeon.
 func test_dungeon_with_no_seed_changes_to_a_dungeon_with_a_random_one() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var old_level := game.world.get_child(1)
 	var answer := Console.execute("dungeon")
 	var dungeon := game.world.get_child(1) as Dungeon
@@ -167,8 +159,7 @@ func test_dungeon_with_no_seed_changes_to_a_dungeon_with_a_random_one() -> void:
 
 
 func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var level := game.world.get_child(1)
 	assert_eq(Console.execute("dungeon forty"), "Usage: dungeon [<seed>]")
 	assert_eq(Console.execute("dungeon 1 2"), "Usage: dungeon [<seed>]")
@@ -178,8 +169,7 @@ func test_dungeon_refuses_a_seed_that_isnt_a_whole_number() -> void:
 
 # The Conversation spec's test Level: `talk` changes to it and answers as `level` does.
 func test_talk_changes_to_the_villager_garden() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	assert_eq(Console.execute("talk"), "Level " + VILLAGER_GARDEN)
 	var level := game.world.get_child(1)
 	assert_eq(level.scene_file_path, VILLAGER_GARDEN)
@@ -193,8 +183,7 @@ func test_talk_changes_to_the_villager_garden() -> void:
 
 # Rule 22: a Dungeon reached by `level` gets a random Seed.
 func test_level_gives_a_dungeon_a_random_seed() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	Console.execute("level " + SANDBOX)
 	var answer := Console.execute("level " + DUNGEON)
 	var dungeon := game.world.get_child(1) as Dungeon
@@ -209,8 +198,7 @@ func test_level_gives_a_dungeon_a_random_seed() -> void:
 
 # Rule 21: at the end of the physics step that noticed it, not while the physics engine reports it.
 func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	Console.execute("dungeon 42")
 	var old_dungeon := game.world.get_child(1) as Dungeon
 	old_dungeon.exit_reached.emit()
@@ -231,8 +219,7 @@ func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
 # Level restarts, a Dungeon from its own Seed, with the player restored on its Entrance. The test
 # waits for the sink, then for two timers of half the game's, started after it.
 func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	Console.execute("dungeon 42")
 	var old_dungeon := game.world.get_child(1)
 	var player := game.player
@@ -263,8 +250,7 @@ func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
 # Rule 28: any other Level restarts from its scene file. A death keeps each Skill's Skill level,
 # Skill Experience, points and Ranks (.scratch/skill-tree-nodes/spec.md, edge case 9).
 func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	Console.execute("level " + SANDBOX)
 	var old_level := game.world.get_child(1)
 	var fireball: Skill = game.player.get_node("Skills/Fireball")
@@ -286,8 +272,7 @@ func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 # Rule 20.5: changing Levels restores the player's Health, even from 0, and a restart the death
 # had set going doesn't follow.
 func test_changing_levels_restores_a_dead_player() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	game.restart_delay = 0.1
 	Console.execute("damage 100")
 	Console.execute("level " + SANDBOX)
@@ -302,8 +287,7 @@ func test_changing_levels_restores_a_dead_player() -> void:
 # called off, so a second death waits for its own sink and restart_delay. The delay here is shorter
 # than the sink, so a first restart left going would fire during the second sink.
 func test_a_second_death_waits_for_its_own_sink_and_delay() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	Console.execute("level " + SANDBOX)
 	var player := game.player
 	game.restart_delay = Standee.SINK_TIME / 2.0
@@ -322,8 +306,7 @@ func test_a_second_death_waits_for_its_own_sink_and_delay() -> void:
 
 # The map HUD gets the player and the camera from the game scene, and the Level from change_level().
 func test_the_map_hud_follows_the_level() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var map: MapHud = game.get_node("HUD/MapHud")
 	assert_eq(game.map_hud, map, "the game scene's map HUD")
 	assert_eq(map.player, game.player, "the map HUD's player")
@@ -341,8 +324,7 @@ func test_the_map_hud_follows_the_level() -> void:
 # Q12: the Map button and `toggle_map` turn the Map overlay on and off while play goes on, and the
 # pause menu's Map tile resumes the game with it on.
 func test_the_map_overlay_turns_on_and_off_in_play_and_from_the_pause_menu() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var overlay: Control = game.get_node("HUD/MapHud/Overlay")
 	var toggles: Array[Callable] = [
 		(game.get_node("HUD/MapHud/%Touch") as TouchScreenButton).pressed.emit,
@@ -368,10 +350,8 @@ func _action(action: StringName) -> InputEventAction:
 	return press
 
 
-
 func test_the_skill_slots_badges_follow_the_device_in_use() -> void:
-	var game := _start_game()
-	await wait_physics_frames(1)
+	var game := await _start_game()
 	var badge := game.get_node("HUD/SkillBarHud/Badge0") as Control
 	assert_false(badge.visible, "touch at the start")
 	game.input_device.changed.emit(InputDevice.Device.CONTROLLER)
@@ -380,11 +360,13 @@ func test_the_skill_slots_badges_follow_the_device_in_use() -> void:
 	assert_false(badge.visible, "and touch again")
 
 
+## The main scene, seeded with SEEDS, added and through its first physics step.
 func _start_game() -> Game:
 	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
 	var game: Game = main_scene.instantiate()
 	game.seeds.seed = SEEDS
 	add_child_autofree(game)
+	await wait_physics_frames(1)
 	return game
 
 

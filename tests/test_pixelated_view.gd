@@ -13,8 +13,8 @@ func after_each() -> void:
 	Settings.set_value(&"pixelated", false) # leave the global setting at its default
 
 
-func _shrink_at(height: float, pixel_height: int = 240) -> int:
-	view.pixel_height = pixel_height
+func _shrink_at(height: float) -> int:
+	view.pixel_height = 240
 	view.size = Vector2(1280.0, height)
 	return view.stretch_shrink
 

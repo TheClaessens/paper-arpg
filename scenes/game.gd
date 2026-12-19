@@ -75,7 +75,8 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	var dungeon := level as Dungeon
 	_seed = NO_SEED
 	if dungeon:
-		_seed = seed if seed != NO_SEED else _random_seed()
+		# A random Seed runs from 0 to 999 999, so it's short to read and type.
+		_seed = seed if seed != NO_SEED else seeds.randi_range(0, 999_999)
 		dungeon.seed = _seed
 		# Deferred to the end of the physics step that noticed it: the physics engine is still
 		# reporting, and a Level's colliders can't leave the tree then.
@@ -128,7 +129,7 @@ func _cmd_level(args: PackedStringArray) -> String:
 func _cmd_dungeon(args: PackedStringArray) -> String:
 	if args.size() > 1 or args.size() == 1 and not (args[0].is_valid_int() and args[0].to_int() >= 0):
 		return "Usage: dungeon [<seed>]"
-	change_level(_new_dungeon(), args[0].to_int() if args.size() == 1 else NO_SEED)
+	change_level(DUNGEON.instantiate() as Node3D, args[0].to_int() if args.size() == 1 else NO_SEED)
 	return _changed_to()
 
 
@@ -191,16 +192,7 @@ func _restart_level() -> void:
 
 
 func _to_new_dungeon() -> void:
-	change_level(_new_dungeon())
-
-
-func _new_dungeon() -> Node3D:
-	return DUNGEON.instantiate() as Node3D
-
-
-## A random Seed runs from 0 to 999 999, so it's short to read and type.
-func _random_seed() -> int:
-	return seeds.randi_range(0, 999_999)
+	change_level(DUNGEON.instantiate() as Node3D)
 
 
 ## The console's answer after a change: the Level, and its Seed if it has one.

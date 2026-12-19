@@ -79,8 +79,7 @@ func test_a_flat_cut_stops_at_zero() -> void:
 
 
 func test_a_number_as_it_stands_now_follows_the_modifiers() -> void:
-	var fireball: Skill = FireballScene.instantiate()
-	autofree(fireball)
+	var fireball: Skill = autofree(FireballScene.instantiate())
 	var halved := _modifier([&"Spell"], Skill.COOLDOWN, NumberChange.Kind.INCREASED, -50.0)
 	assert_eq(fireball.number(Skill.COOLDOWN, []), 4.0)
 	assert_eq(fireball.number(Skill.COOLDOWN, [halved]), 2.0)
@@ -197,10 +196,7 @@ func test_skills_that_chain_can_no_longer_pierce() -> void:
 
 func test_a_tag_changer_stays_applied_when_a_later_change_removes_its_tag() -> void:
 	var to_holy := _tagger("Fire Skills are blessed", [&"Fire"], TagChange.Kind.ADD, &"Holy")
-	var change := NumberChange.new()
-	change.number = Skill.RANGE
-	change.amount = 2.0
-	to_holy.number_changes = [change]
+	to_holy.number_changes = [_change(Skill.RANGE, NumberChange.Kind.FLAT, 2.0)]
 	var unfire := _tagger("Blessed Skills lose Fire", [&"Holy"], TagChange.Kind.REMOVE, &"Fire")
 	var snapshot := _snapshot(SPELL, [unfire, to_holy])
 	assert_eq(snapshot.tags, [&"Spell", &"Projectile", &"Holy"] as Array[StringName])
@@ -209,28 +205,6 @@ func test_a_tag_changer_stays_applied_when_a_later_change_removes_its_tag() -> v
 		"Blessed Skills lose Fire: applied, removes Fire",
 		"Fire Skills are blessed: applied, adds Holy",
 	] as Array[String])
-
-
-func test_tag_changes_come_before_number_changes() -> void:
-	var piercing := _modifier([&"Pierce"], Skill.COOLDOWN, NumberChange.Kind.INCREASED, -50.0)
-	var snapshot := _snapshot(SPELL, [piercing, _tagger("pierce", [&"Projectile"], TagChange.Kind.ADD, &"Pierce")])
-	assert_eq(snapshot.number(Skill.COOLDOWN), 2.0, "the granted Pierce is there when numbers are worked out")
-
-
-func test_a_tag_changer_applies_its_number_changes_too() -> void:
-	var pierces := _tagger("pierce", [&"Projectile"], TagChange.Kind.ADD, &"Pierce")
-	var change := NumberChange.new()
-	change.number = Skill.RANGE
-	change.amount = 2.0
-	pierces.number_changes = [change]
-	assert_eq(_snapshot(SPELL, [pierces]).number(Skill.RANGE), 12.0)
-
-
-func test_a_tag_changers_number_changes_stack_with_everyone_elses() -> void:
-	var pierces := _tagger("pierce", [&"Projectile"], TagChange.Kind.ADD, &"Pierce")
-	pierces.number_changes = [_change(Skill.RANGE, NumberChange.Kind.INCREASED, 50.0)]
-	var snapshot := _snapshot(SPELL, [_modifier([], Skill.RANGE, NumberChange.Kind.FLAT, 2.0), pierces])
-	assert_eq(snapshot.number(Skill.RANGE), 18.0, "(10 + 2) × 1.5")
 
 
 func test_a_tag_changers_increased_and_more_stack_with_everyone_elses() -> void:

@@ -109,8 +109,6 @@ func register(command: StringName, callback: Callable, group: StringName, usage:
 	if not _enabled:
 		return
 	assert(group in GROUPS, "Console group unknown: %s" % group)
-	if group not in GROUPS:
-		return
 	if _commands.has(command):
 		assert(_commands[command].callback == callback, "Console command registered twice: %s" % command)
 		return

@@ -150,7 +150,7 @@ func test_on_a_controller_the_start_hint_stands_in_the_pause_buttons_place() -> 
 	menu.show_device(InputDevice.Device.CONTROLLER)
 	assert_null(_button("Pause"))
 	assert_true(hint.visible)
-	assert_eq(hint.position, _pause_button().position)
+	assert_eq(hint.position, (menu.get_node("%Pause") as Control).position)
 	assert_eq((hint.get_node("Badge") as ButtonBadge).action, &"pause")
 	menu.open()
 	assert_false(hint.visible, "only in play")
@@ -158,10 +158,6 @@ func test_on_a_controller_the_start_hint_stands_in_the_pause_buttons_place() -> 
 	menu.show_device(InputDevice.Device.TOUCH)
 	assert_false(hint.visible)
 	assert_not_null(_button("Pause"))
-
-
-func _pause_button() -> Button:
-	return menu.get_node("%Pause")
 
 
 # Focus shows only after a controller or key press, never after a tap or a click
@@ -266,12 +262,7 @@ func test_the_map_tile_resumes_the_game_and_asks_for_the_map_overlay() -> void:
 	_button("MapTile").pressed.emit()
 	assert_signal_emitted(menu, "map_chosen")
 	assert_false(get_tree().paused, "play again")
-	assert_true(_shows("Pause"), "the Pause button is back")
-
-
-# Whether a visible button of that node name shows.
-func _shows(name: String) -> bool:
-	return _button(name) != null
+	assert_not_null(_button("Pause"), "the Pause button is back")
 
 
 func test_the_menu_hides_the_game_behind_an_opaque_ground() -> void:

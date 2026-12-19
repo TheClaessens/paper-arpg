@@ -18,13 +18,11 @@ func needed(skill: Skill) -> int:
 	return skill.skill_level * per_skill_level
 
 
-## Gives one kill's Skill Experience to each of `slotted`, once for a Skill listed twice.
+## Gives one kill's Skill Experience to each of `slotted`, which lists a Skill once however many
+## slots hold it (Player.slotted_skills()).
 func earn_kill(slotted: Array[Skill]) -> void:
-	var earned: Array[Skill] = []
 	for skill in slotted:
-		if skill not in earned:
-			earned.append(skill)
-			earn(skill, per_kill)
+		earn(skill, per_kill)
 
 
 ## Gives `skill` `amount` Skill Experience, raising its Skill level and giving it a point each time

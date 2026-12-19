@@ -165,16 +165,18 @@ func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
 	_open()
 	var marked: Array[String] = []
 	for tile in _tiles():
-		if tile.in_slot:
+		if _in_slot(tile):
 			marked.append(tile.name)
-			assert_true((tile.get_node("InSlot") as Control).visible, "with the badge")
 			assert_eq((tile.get_node("Sticker") as Sticker).face, &"cut_edge", "ivory")
-		else:
-			assert_false((tile.get_node("InSlot") as Control).visible)
 	assert_eq(marked, ["Attack"] as Array[String])
 	_tile("Fireball").pressed.emit()
-	assert_true(_tile("Fireball").in_slot, "the mark moves with a pick")
-	assert_false(_tile("Attack").in_slot)
+	assert_true(_in_slot(_tile("Fireball")), "the mark moves with a pick")
+	assert_false(_in_slot(_tile("Attack")))
+
+
+# A tile is marked in slot by its "IN SLOT" badge.
+func _in_slot(tile: SkillTile) -> bool:
+	return (tile.get_node("InSlot") as Control).visible
 
 
 # Q35: the page button.
@@ -373,11 +375,7 @@ func test_the_d_pad_moves_down_and_up_between_the_rows() -> void:
 ## Gives the player Skill 10 to Skill 16 and opens the view, the drawer scrolling at once.
 func _open_with_sixteen_skills() -> void:
 	for n in range(10, 17):
-		var skill := Skill.new()
-		skill.title = "Skill %d" % n
-		skill.cooldown = 1.0
-		skill.aim_mode = AimMode.new()
-		player.add_skill(skill)
+		Fixture.stand_in(player, "Skill %d" % n)
 	view.scroll_seconds = 0.0
 	_open()
 	await wait_process_frames(2) # the grid lays its tiles out, and the drawer scrolls to its row

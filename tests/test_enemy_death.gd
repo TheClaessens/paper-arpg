@@ -3,7 +3,6 @@ extends GutTest
 ## and sinks where it stood before it is freed. A Hit on it after that misses.
 
 const Fixture := preload("res://tests/fixture.gd")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 
 var attack: Attack
 var zombie: Enemy
@@ -12,7 +11,7 @@ var zombie: Enemy
 func before_each() -> void:
 	var player := Fixture.player(self)
 	attack = player.get_node("Skills/Attack")
-	zombie = ZombieScene.instantiate()
+	zombie = Fixture.ZombieScene.instantiate()
 	add_child_autoqfree(zombie)
 	zombie.global_position = Vector3(1.0, 0.0, 0.0)
 	await wait_physics_frames(2) # the physics world learns where it stands

@@ -6,7 +6,6 @@ extends GutTest
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 
 
@@ -112,9 +111,7 @@ func test_a_bursts_kill_gives_but_doesnt_burst() -> void:
 	var dealer: Character = autofree(Character.new())
 	var timed := _timed()
 	var applied: Array[Modifier] = [_carrying([_trigger(Trigger.When.KILL, true, timed)])]
-	var killed: Enemy = add_child_autofree(ZombieScene.instantiate())
-	killed.set_physics_process(false)
-	killed.global_position = Vector3(1.0, 0.0, 0.0)
+	var killed := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0), true)
 	killed.health.damage(killed.health.max_health - 5.0)
 	await wait_physics_frames(2) # the physics world learns where it stands
 	var beside: Node3D = add_child_autofree(Node3D.new())

@@ -220,12 +220,11 @@ func _layout() -> void:
 	var centre := SafeArea.within_margin(self).end - reach
 	_buttons[0].place(centre, main_size, main_face_size)
 	_place_badge(0, centre + Vector2(0.0, main_size / 2.0)) # centred under the diamond
-	for i in fan.size():
-		_buttons[i + 1].place(centre + fan[i], small_size)
-		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
 	# The Points badges' lower right corners on the faces' upper left edges, so they stay off the faces.
 	_points_at[0] = centre - Vector2.ONE * main_face_size / 2.0 * sqrt(0.5)
 	for i in fan.size():
+		_buttons[i + 1].place(centre + fan[i], small_size)
+		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
 		_points_at[i + 1] = centre + fan[i] - Vector2.ONE * small_size / 2.0 * sqrt(0.5)
 	for slot in SkillBar.SLOTS:
 		_points_badges[slot].place_on(_points_at[slot], true)

@@ -3,11 +3,6 @@ extends GutTest
 ## HUD hides and comes back, the two Standees face each other, the press that ends it is spent, and a
 ## Level change from the Console ends it.
 
-const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
-## Where the bunny stands in the villager garden, and a spot 1 m from it, within its reach.
-const BUNNY_AT := Vector3(2.0, 0.0, -2.0)
-const NEAR_BUNNY := "tp 1 -2"
-
 var game: Game
 var activated: Array[int] = [] # main slot activations: the Attack swinging
 
@@ -32,7 +27,7 @@ func after_each() -> void:
 ## the player's Character finds it within reach. Returns the bunny.
 func _beside_the_bunny() -> Villager:
 	Console.execute("talk")
-	Console.execute(NEAR_BUNNY)
+	Console.execute("tp 1 -2") # the bunny stands at (2, -2)
 	await wait_physics_frames(1)
 	var found := game.world.get_child(1).find_children("*", "Villager", true, false)
 	return found[0] as Villager
@@ -119,8 +114,7 @@ func test_the_press_that_ends_it_neither_swings_nor_talks_again() -> void:
 	_push(_pad_a(false))
 	_push(_pad_a()) # on the whole last Line: ends it
 	assert_false(_view().visible, "ended")
-	await wait_physics_frames(2)
-	await wait_physics_frames(30) # held: a hold would repeat the Attack
+	await wait_physics_frames(32) # held: a hold would repeat the Attack
 	assert_false(_view().visible, "not started again")
 	assert_eq(activated, [] as Array[int], "no swing")
 	_push(_pad_a(false))

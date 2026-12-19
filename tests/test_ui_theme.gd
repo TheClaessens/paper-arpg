@@ -39,15 +39,12 @@ func test_the_fonts_are_bowlby_one_lilita_one_and_fredoka() -> void:
 
 
 func test_screen_titles_carry_an_ink_outline_and_an_ivory_cut_edge() -> void:
-	for path: String in ["res://ui/theme/screen_title.tres", "res://ui/theme/screen_title_56.tres"]:
-		_assert_title_edges(load(path) as LabelSettings)
-
-
-func _assert_title_edges(title: LabelSettings) -> void:
 	var theme := ThemeDB.get_project_theme()
-	assert_eq(title.outline_color, theme.get_color(&"ink", &"Sticker"))
-	assert_eq(title.stacked_outline_count, 1)
-	assert_eq(title.get_stacked_outline_color(0), theme.get_color(&"cut_edge", &"Sticker"))
+	for path: String in ["res://ui/theme/screen_title.tres", "res://ui/theme/screen_title_56.tres"]:
+		var title := load(path) as LabelSettings
+		assert_eq(title.outline_color, theme.get_color(&"ink", &"Sticker"), path)
+		assert_eq(title.stacked_outline_count, 1, path)
+		assert_eq(title.get_stacked_outline_color(0), theme.get_color(&"cut_edge", &"Sticker"), path)
 
 
 func test_a_button_badge_reads_its_button_from_the_input_map() -> void:

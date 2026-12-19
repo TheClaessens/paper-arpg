@@ -5,7 +5,6 @@ extends GutTest
 ## files in skills/aim_modes/ say what the spec's table says (.scratch/aim-modes/spec.md, rule 3).
 
 const Fixture := preload("res://tests/fixture.gd")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 
 
 ## A Skill that only records the aims it was activated with, and picks out `target`.
@@ -36,9 +35,7 @@ func before_each() -> void:
 
 func test_a_skill_activated_around_the_player_ignores_the_aim() -> void:
 	skill.aim_mode = preload("res://skills/aim_modes/around.tres")
-	var zombie: Node3D = ZombieScene.instantiate() # where auto-aim would point instead
-	add_child_autofree(zombie)
-	zombie.global_position = player.facing.rotated(Vector3.UP, deg_to_rad(30.0))
+	Fixture.zombie_at(self, player.facing.rotated(Vector3.UP, deg_to_rad(30.0))) # where auto-aim would point instead
 	await wait_physics_frames(2) # the zombie's body joins the physics world
 	player.skill_bar.press(1)
 	player.skill_bar.advance()

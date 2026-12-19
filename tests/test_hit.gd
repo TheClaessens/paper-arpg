@@ -4,8 +4,6 @@ extends GutTest
 ## A Hit never changes, and a dealer that is freed reads as none.
 
 const Fixture := preload("res://tests/fixture.gd")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
-const PlayerScene := preload("res://characters/player/player.tscn")
 
 
 func after_each() -> void:
@@ -38,9 +36,7 @@ func test_a_hit_on_the_player_neither_freezes_nor_shakes_the_world() -> void:
 	add_child_autofree(camera)
 	camera.make_current()
 	assert_eq(get_viewport().get_camera_3d(), camera, "the camera a shake would move")
-	var player: Player = PlayerScene.instantiate()
-	add_child_autofree(player)
-	player.set_physics_process(false) # nothing drives the Player here, so it doesn't read input against the camera
+	var player := Fixture.player(self)
 	var landed := Hit.new(_snapshot(10.0, 0.0, 0.0), null, true).land({player.hurtbox: Vector3.RIGHT})
 	assert_true(landed)
 	assert_eq(player.health.current, 90.0, "it took the Damage")
@@ -51,8 +47,7 @@ func test_a_hit_on_the_player_neither_freezes_nor_shakes_the_world() -> void:
 
 
 func test_the_killing_hit_on_an_enemy_still_freezes_the_world() -> void:
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autoqfree(zombie)
+	var zombie := Fixture.zombie_at(self, Vector3.ZERO)
 	zombie.health.damage(zombie.health.max_health - 10.0)
 	watch_signals(zombie.health)
 	Hit.new(_snapshot(10.0, 0.0, 0.0), null, true).land({zombie.hurtbox: Vector3.RIGHT})

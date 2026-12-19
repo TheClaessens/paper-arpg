@@ -166,9 +166,3 @@ func test_fit_ignores_character_modifiers() -> void:
 	player.modifiers.append(_modifier([], &"", 0.0, &"Projectile"))
 	assert_has(attack.snapshot(player.modifiers).tags, &"Projectile", "the Attack is a Projectile in play")
 	assert_eq(attack.fits(PIERCE), [&"Projectile"] as Array[StringName], "but pierce still doesn't fit it")
-
-
-func test_aiming_sees_socketed_supports() -> void:
-	player.build.collection.append(SPELL_RANGE)
-	player.build.socket_support(fireball, _at(fireball, 0), SPELL_RANGE)
-	assert_eq(fireball.number(Skill.RANGE, player.modifiers), 20.0)

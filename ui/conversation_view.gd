@@ -271,7 +271,7 @@ func _show_line(index: int) -> void:
 	var line := _conversation.lines[index]
 	_faces[0].texture = _portraits[0].texture_for(line.player_expression)
 	_faces[1].texture = _portraits[1].texture_for(line.villager_expression)
-	_name.text = _speaker().name
+	_name.text = _portraits[_speaker_index()].name
 	_name_tab.visible = _name.text != "" # edge case 11
 	_place_name_tab()
 	_line.text = line.text
@@ -308,11 +308,6 @@ func _show_whole() -> void:
 	_line.visible_characters = -1
 	_whole = true
 	_mark.show()
-
-
-## The Portrait of the Line's speaker.
-func _speaker() -> Portrait:
-	return _portraits[_speaker_index()]
 
 
 ## 0 when the fox says the Line, 1 when the Villager does: the index into _portraits and _faces.

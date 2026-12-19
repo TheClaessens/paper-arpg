@@ -2,7 +2,7 @@ class_name Movement
 extends Node
 ## Turns where a Character wants to go into how fast it moves (see GLOSSARY.md).
 ## The Character asks for its next velocity each physics frame and moves itself with it.
-## The player feeds it input; enemies will feed it their AI.
+## The player feeds it input; an Enemy feeds it its Chase's direction.
 
 ## Top speed, in world units per second.
 @export var speed := 4.0

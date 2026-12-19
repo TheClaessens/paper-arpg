@@ -5,7 +5,6 @@ extends GutTest
 
 const AttackScene := preload("res://skills/attack/attack.tscn")
 const Fixture := preload("res://tests/fixture.gd")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 
 
 func after_each() -> void:
@@ -42,10 +41,7 @@ func test_a_swing_that_hits_two_enemies_freezes_the_world() -> void:
 	var attack := _players_attack()
 	var zombies: Array[Enemy] = []
 	for z: float in [-0.4, 0.4]:
-		var zombie: Enemy = ZombieScene.instantiate()
-		add_child_autofree(zombie)
-		zombie.global_position = Vector3(1.0, 0.0, z)
-		zombies.append(zombie)
+		zombies.append(Fixture.zombie_at(self, Vector3(1.0, 0.0, z)))
 	await wait_physics_frames(2) # the physics world learns where they stand
 	attack.try_activate(Vector3.RIGHT, [])
 	assert_eq(Engine.time_scale, 0.0, "frozen")
@@ -58,9 +54,7 @@ func test_a_swing_that_hits_two_enemies_freezes_the_world() -> void:
 
 func test_a_swing_hits_a_zombie_and_not_the_players_faction_in_the_same_spot() -> void:
 	var attack := _players_attack()
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(1.0, 0.0, 0.3)
+	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.3))
 	var friend: Hurtbox = preload("res://characters/hurtbox/hurtbox.tscn").instantiate()
 	friend.collision_layer = Faction.layer(Faction.Id.PLAYER)
 	add_child_autofree(friend)
@@ -75,15 +69,14 @@ func test_a_swing_hits_a_zombie_and_not_the_players_faction_in_the_same_spot() -
 
 
 func test_an_enemys_swing_hits_the_players_faction_not_the_enemies() -> void:
-	var swinger: Enemy = add_child_autofree(ZombieScene.instantiate())
+	var swinger := Fixture.zombie_at(self, Vector3.ZERO)
 	var attack: Attack = AttackScene.instantiate()
 	swinger.add_skill(attack)
 	var player_side: Hurtbox = preload("res://characters/hurtbox/hurtbox.tscn").instantiate()
 	player_side.collision_layer = Faction.layer(Faction.Id.PLAYER)
 	add_child_autofree(player_side)
 	player_side.global_position = Vector3(1.0, 0.0, 0.3)
-	var other: Enemy = add_child_autofree(ZombieScene.instantiate())
-	other.global_position = Vector3(1.0, 0.0, -0.3)
+	var other := Fixture.zombie_at(self, Vector3(1.0, 0.0, -0.3))
 	await wait_physics_frames(2) # the physics world learns where they stand
 	watch_signals(player_side)
 	watch_signals(other.hurtbox)
@@ -100,9 +93,7 @@ func test_one_swing_lands_one_hit_dealt_by_the_player() -> void:
 	var attack := _players_attack()
 	var landed: Array[Hit] = []
 	for z: float in [-0.4, 0.4]:
-		var zombie: Enemy = ZombieScene.instantiate()
-		add_child_autofree(zombie)
-		zombie.global_position = Vector3(1.0, 0.0, z)
+		var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, z))
 		zombie.hurtbox.hit_taken.connect(func(hit: Hit, _direction: Vector3) -> void: landed.append(hit))
 	await wait_physics_frames(2) # the physics world learns where they stand
 	attack.try_activate(Vector3.RIGHT, [])
