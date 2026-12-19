@@ -219,7 +219,7 @@ func aim_from_drag(skill: Skill, drag: Vector2, full_drag: float) -> Vector3:
 func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
 	if health.is_dead():
 		return
-	_aim_marker.show_aim(skill, aim, _range_of(skill), skill.spot_radius(activation_modifiers()), cancelling)
+	_aim_marker.show_aim(skill, aim, _range_of(skill), cancelling)
 	# The line and the gathered pose show the drag. The gold arrow still shows the actual Facing.
 	var gathering := skill is Throw and not cancelling and not aim.is_zero_approx()
 	_standee.gather(aim if gathering else Vector3.ZERO)
@@ -333,7 +333,7 @@ func skill_named(name: String) -> Skill:
 
 ## What a Console command says when the player has no Skill named `name`.
 func unknown_skill(name: String) -> String:
-	return "Unknown Skill '%s'. The player has: %s" % [name, ", ".join(skills.map(func(skill: Skill) -> String: return skill.name))]
+	return "Unknown Skill '%s'. The player has: %s" % [name, ", ".join(_skill_names())]
 
 
 func _cmd_activate(args: PackedStringArray) -> String:

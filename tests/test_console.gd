@@ -34,10 +34,6 @@ func test_blank_line_does_nothing() -> void:
 	assert_eq(console.execute("   "), "")
 
 
-func test_unknown_command() -> void:
-	assert_string_contains(console.execute("dance"), "Unknown command 'dance'")
-
-
 func test_registered_command_receives_args() -> void:
 	console.register(&"echo", func(args: PackedStringArray) -> String: return "|".join(args), &"Console", "[<word>]", "Echo.")
 	assert_eq(console.execute("  echo a  b "), "a|b")

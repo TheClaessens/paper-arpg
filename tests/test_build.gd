@@ -59,7 +59,7 @@ func _state() -> Array:
 	return [bolt.points, bolt.ranks.duplicate(), bolt.socketed.duplicate(), build.collection.duplicate()]
 
 
-## Grants Bolt `count` points and invests one in each of `nodes`, in order, asserting each is done.
+## Grants Bolt a point for each of `nodes` and invests one in each, in order, asserting each is done.
 func _invest(nodes: Array[TreeNode]) -> void:
 	bolt.points += nodes.size()
 	for node in nodes:
@@ -162,8 +162,7 @@ func test_socketing_says_what_the_socket_held_and_leaves_its_point_and_the_path_
 	_invest([arc, socket, beam])
 	build.collection.append_array([plain_support, spell_support])
 	assert_eq(build.socket_support(bolt, socket, plain_support).out, [] as Array[Modifier], "it was empty")
-	var answer := build.socket_support(bolt, socket, spell_support)
-	assert_eq(answer.out, [plain_support] as Array[Modifier], "swapped")
+	assert_eq(build.socket_support(bolt, socket, spell_support).out, [plain_support] as Array[Modifier], "swapped")
 	assert_eq(build.unsocket_support(bolt, socket).out, [spell_support] as Array[Modifier], "removed")
 	assert_eq(build.unsocket_support(bolt, socket).out, [] as Array[Modifier], "an empty Socket gives nothing")
 	assert_eq([bolt.rank(socket), bolt.rank(beam)], [1, 1], "the Socket's point and Beam past it stay")

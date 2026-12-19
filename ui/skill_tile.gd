@@ -19,8 +19,6 @@ const POINTS_TARGET := Vector2(64.0, 64.0)
 
 ## The Skill it shows; null for the Empty tile.
 var skill: Skill
-## Whether it shows what is in the chosen slot.
-var in_slot := false
 
 @onready var _sticker: Sticker = $Sticker
 @onready var _disc: SkillSlotButton = $Disc
@@ -41,7 +39,6 @@ func _ready() -> void:
 ## Shows `shown`, or the Empty tile for null; `is_in_slot` makes it ivory with "IN SLOT".
 func show_skill(shown: Skill, is_in_slot: bool) -> void:
 	skill = shown
-	in_slot = is_in_slot
 	_disc.show_skill(shown)
 	_disc.on_dark = not is_in_slot
 	_title.text = shown.title if shown else "Empty"

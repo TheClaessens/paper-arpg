@@ -30,12 +30,12 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	($Look/Place/Title/Row/Text as Label).text = support.title
-	_follow()
+	_place.position = _spot()
 	body_entered.connect(_on_body_entered)
 
 
 func _process(_delta: float) -> void:
-	_follow()
+	_place.position = _spot()
 	_title.visible = _shows_title()
 
 
@@ -58,11 +58,6 @@ static func shown_titles(titles: Array[Rect2], tokens: Array[Rect2]) -> Array[bo
 				covers = true
 		shown.append(not covers)
 	return shown
-
-
-## Puts the look where the Drop's origin shows on the window.
-func _follow() -> void:
-	_place.position = _spot()
 
 
 ## Where the Drop's origin shows on the window (PixelatedView.on_window()). Where the look already is,

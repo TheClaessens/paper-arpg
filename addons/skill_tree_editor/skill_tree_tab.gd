@@ -86,8 +86,7 @@ func _frame() -> void:
 	var corner := Vector2.INF
 	for box in _boxes():
 		corner = corner.min(box.position_offset)
-	if corner != Vector2.INF:
-		_graph.scroll_offset = (corner - Vector2(40.0, 40.0)) * _graph.zoom
+	_graph.scroll_offset = (corner - Vector2(40.0, 40.0)) * _graph.zoom
 
 
 ## Undo can change a tree after the tab has opened a different one.

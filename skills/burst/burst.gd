@@ -33,7 +33,7 @@ static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip:
 	ring.scale = Vector3.ONE * radius # the plane is 2×2, so its rim is the radius
 	var material: ShaderMaterial = ring.material_override
 	var fade := ring.create_tween()
-	fade.tween_method(func(alpha: float) -> void: material.set_shader_parameter("alpha", alpha), 0.55, 0.0, Attack.SWING_FADE)
+	fade.tween_method(func(alpha: float) -> void: material.set_shader_parameter("alpha", alpha), Attack.SWING_ALPHA, 0.0, Attack.SWING_FADE)
 	fade.tween_callback(ring.queue_free)
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	for hurtbox in Hurtbox.in_sight(beside.get_world_3d(), point, radius, hit.mask):

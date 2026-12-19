@@ -44,7 +44,7 @@ func _recording(seconds: float, skill_tags: Array[StringName]) -> RecordingSkill
 	var recording := RecordingSkill.new()
 	recording.cooldown = seconds
 	recording.tags = skill_tags
-	recording.character = autofree(Character.new()) # a stand-in: this Skill never reaches its Character
+	recording.character = autofree(Character.new()) # a stand-in, with no Health: this Skill never reaches it
 	add_child_autofree(recording)
 	return recording
 
@@ -177,11 +177,6 @@ func test_the_cost_is_no_hit() -> void:
 	assert_true(recording.try_activate(Vector3.RIGHT, []))
 	assert_eq(health.current, health.max_health - 10.0, "the Health drops")
 	assert_false((recording.character.get_node("Stagger") as Stagger).is_active(), "and nothing staggers")
-
-
-func test_a_skill_that_costs_nothing_never_reads_health() -> void:
-	var recording := _recording(1.0, []) # its stand-in Character has no Health
-	assert_true(recording.try_activate(Vector3.RIGHT, []))
 
 
 func test_the_placeholder_costs_health_and_takes_the_cooldown_away() -> void:

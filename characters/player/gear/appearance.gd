@@ -85,10 +85,6 @@ func worn(area: GearPiece.Area) -> GearPiece:
 	return body.piece(area, _word_for(area))
 
 
-func is_exaggerated() -> bool:
-	return _exaggerated
-
-
 ## Wears what `word` names in `area` (`none`: the natural part or a bare head). False if nothing
 ## fits that word there. Choosing what is worn changes nothing.
 func wear(area: GearPiece.Area, word: StringName) -> bool:

@@ -8,7 +8,8 @@ const HudScene := preload("res://ui/skill_bar_hud.tscn")
 
 var hud: SkillBarHud
 var player: Player
-var button: SkillSlotButton
+var main: SkillSlotButton # Slot0's: the Attack, which repeats while held
+var button: SkillSlotButton # Slot1's: Fireball
 var aims: Array[Vector3] = []
 
 
@@ -23,6 +24,7 @@ func before_each() -> void:
 	hud = HudScene.instantiate()
 	hud.player = player
 	add_child_autofree(hud)
+	main = hud.get_node("Slot0")
 	button = hud.get_node("Slot1")
 	aims = []
 	player.skill_bar.activation_requested.connect(func(_slot: int, aim: Vector3) -> void: aims.append(aim))
@@ -80,7 +82,6 @@ func test_the_touch_command_taps_or_drags_a_slot() -> void:
 
 
 func test_a_second_finger_on_another_slot_leaves_a_hold_alone() -> void:
-	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: repeats while held
 	main.touch_started.emit(main.centre())
 	button.touch_started.emit(button.centre()) # a second finger lands on the Fireball
 	main.touch_moved.emit(main.centre() + Vector2(2.0, 0.0)) # the first only wobbles
@@ -89,12 +90,11 @@ func test_a_second_finger_on_another_slot_leaves_a_hold_alone() -> void:
 	assert_eq(aims, [SkillBar.NO_AIM, SkillBar.NO_AIM] as Array[Vector3], "still auto-aimed, not steered")
 
 
-func _push_touch(at: Vector2, pressed: bool, canceled := false) -> void:
+func _push_touch(at: Vector2, pressed: bool) -> void:
 	var event := InputEventScreenTouch.new()
 	event.index = 0
 	event.position = at
 	event.pressed = pressed
-	event.canceled = canceled
 	get_viewport().push_input(event, true)
 
 
@@ -120,7 +120,6 @@ func test_a_touch_the_system_cancels_mid_aim_activates_nothing() -> void:
 
 
 func test_losing_focus_lets_go_of_a_held_thumb() -> void:
-	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: repeats while held
 	_push_touch(main.centre(), true)
 	_elapse(0.016)
 	assert_eq(aims.size(), 1, "control: the press activated it")
@@ -130,7 +129,6 @@ func test_losing_focus_lets_go_of_a_held_thumb() -> void:
 
 
 func test_a_thumb_held_through_a_pause_repeats_once_play_resumes() -> void:
-	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: repeats while held
 	main.touch_started.emit(main.centre())
 	_elapse(0.016)
 	assert_eq(aims.size(), 1, "control: the press activated it")
@@ -178,7 +176,6 @@ func test_a_slot_emptied_under_an_aim_activates_nothing() -> void:
 
 
 func test_a_skill_changed_under_a_held_thumb_ends_the_hold() -> void:
-	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: repeats while held
 	main.touch_started.emit(main.centre())
 	_elapse(0.016)
 	assert_eq(aims.size(), 1, "control: the press activated it")
@@ -193,7 +190,6 @@ func test_each_lift_ends_its_own_hold() -> void:
 	player.skill_bar.set_skill(2, player.skill_bar.skill_in(0)) # the Attack also in slot 2
 	var slots: Array[int] = []
 	player.skill_bar.activation_requested.connect(func(slot: int, _aim: Vector3) -> void: slots.append(slot))
-	var main: SkillSlotButton = hud.get_node("Slot0")
 	var also: SkillSlotButton = hud.get_node("Slot2")
 	main.touch_started.emit(main.centre())
 	also.touch_started.emit(also.centre()) # a second thumb holds the Attack's other slot
@@ -238,8 +234,7 @@ func test_a_drag_off_the_slot_and_back_to_where_it_began_cancels() -> void:
 # A thumb that lands while a Skill cools down is passed on, as a held key is.
 
 func test_a_thumb_held_through_the_cooldown_repeats_when_it_ends() -> void:
-	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: 0.4 s Cooldown, repeats while held
-	main.touch_started.emit(main.centre())
+	main.touch_started.emit(main.centre()) # the Attack: a 0.4 s Cooldown
 	main.touch_ended.emit(main.centre())
 	_elapse(0.016)
 	assert_eq(aims.size(), 1, "control: the first tap activated it")
@@ -284,10 +279,9 @@ func test_a_skill_that_waits_for_the_lift_and_cant_be_paid_for_starts_no_aim() -
 
 
 func test_the_diamond_reaches_past_its_touch_area() -> void:
-	var diamond := hud.get_node("Slot0") as SkillSlotButton
 	# A 108 square with 24 corners, turned 45°: its corners' arcs reach 30·√2 + 24 = 66.4 out; then
 	# the 2 Ink line, the 5 Cut edge and half the 4 wobble, and the 10 base below.
-	var reach := diamond.drawn_reach(108.0)
+	var reach := main.drawn_reach(108.0)
 	assert_almost_eq(reach.x, 75.43, 0.01, "right of its centre")
 	assert_almost_eq(reach.y, 85.43, 0.01, "below it, base included")
 	assert_gt(reach.y, hud.main_size / 2.0, "past the round touch area")
@@ -390,8 +384,7 @@ func _within_reach() -> Array[int]:
 
 func test_a_thumb_landing_on_the_main_slot_within_reach_talks_and_is_spent() -> void:
 	var asked := _within_reach()
-	var main: SkillSlotButton = hud.get_node("Slot0") # the Attack: Steer, it goes off as the thumb lands
-	main.touch_started.emit(main.centre())
+	main.touch_started.emit(main.centre()) # the Attack: Steer, it goes off as the thumb lands
 	assert_eq(asked.size(), 1, "the landing asks for the Conversation")
 	main.touch_moved.emit(main.centre() + Vector2(-60.0, 0.0)) # would steer a held Attack
 	assert_false(_aim_marker_shows(), "the drag shows no aim")
@@ -412,7 +405,6 @@ func test_a_thumb_landing_on_the_main_slot_within_reach_talks_and_is_spent() -> 
 func test_a_thumb_on_a_main_slot_that_waits_for_the_lift_talks_as_it_lands() -> void:
 	player.skill_bar.set_skill(0, player.get_node("Skills/Fireball") as Skill) # Line: waits for the lift
 	var asked := _within_reach()
-	var main: SkillSlotButton = hud.get_node("Slot0")
 	main.touch_started.emit(main.centre())
 	assert_eq(asked.size(), 1, "at the landing, not the lift")
 	main.touch_moved.emit(main.centre() + Vector2(-120.0, 0.0))

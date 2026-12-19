@@ -121,9 +121,8 @@ func show_skill(skill: Skill) -> void:
 	_build_tree()
 	_close_panel()
 	var last: TreeNode = _last.get(skill)
-	var focused := _button_of(last)
 	_tree.position = Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(last) if last else _opening()
-	focused.grab_focus(_by_pointer)
+	(_buttons[last] if last else _root).grab_focus(_by_pointer)
 	_refresh()
 	_show_labels() # the tree may stand where it stood, so it sent no move
 
@@ -483,10 +482,6 @@ func _area() -> Rect2:
 	for node in _buttons:
 		area = area.merge(_buttons[node].get_rect())
 	return area
-
-
-func _button_of(node: TreeNode) -> SkillNodeButton:
-	return _buttons[node] if node else _root
 
 
 ## Where `node`'s centre stands in the tree: its position, or the origin for the Skill (null).

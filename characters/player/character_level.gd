@@ -1,8 +1,8 @@
 class_name CharacterLevel
 extends Node
 ## The player's Character level (see GLOSSARY.md) and the Experience earned toward the next one.
-## Each kill of the player's earns Experience (see earn_kill()); the Player turns each Character
-## level gained into a point. The numbers are placeholders (.scratch/skill-earning/spec.md).
+## Each kill of the player's earns Experience (see earn_kill()); a Character level gives no point.
+## The numbers are placeholders (.scratch/skill-earning/spec.md).
 
 ## The Character level or the Experience changed.
 signal changed
@@ -23,19 +23,16 @@ func needed() -> int:
 	return current * experience_per_level
 
 
-## Earns one kill's Experience (see earn()). How many Character levels it raised.
-func earn_kill() -> int:
-	return earn(experience_per_kill)
+## Earns one kill's Experience (see earn()).
+func earn_kill() -> void:
+	earn(experience_per_kill)
 
 
 ## Earns `amount` Experience, raising the Character level each time it reaches what the level
-## needs; what is past it counts toward the next. How many Character levels it raised.
-func earn(amount: int) -> int:
+## needs; what is past it counts toward the next.
+func earn(amount: int) -> void:
 	experience += amount
-	var raised := 0
 	while experience >= needed():
 		experience -= needed()
 		current += 1
-		raised += 1
 	changed.emit()
-	return raised

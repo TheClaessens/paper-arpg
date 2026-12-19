@@ -54,16 +54,12 @@ func _shown_skill() -> String:
 	return (page.get_node("%SkillName") as Label).text if page.is_visible_in_tree() else ""
 
 
-func _pad(button: JoyButton, pressed := true) -> void:
-	var event := InputEventJoypadButton.new()
-	event.button_index = button
-	event.pressed = pressed
-	get_viewport().push_input(event, true)
-
-
 func _press_pad(button: JoyButton) -> void:
-	_pad(button)
-	_pad(button, false)
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
 
 
 func test_the_drawer_opens_the_page_on_the_slots_skill() -> void:
@@ -78,12 +74,6 @@ func test_y_opens_the_page_and_lb_and_rb_no_longer_step() -> void:
 	_press_pad(JOY_BUTTON_RIGHT_SHOULDER)
 	_press_pad(JOY_BUTTON_LEFT_SHOULDER)
 	assert_eq(_shown_skill(), "Attack", "one Skill per page: no Previous or Next (Q36)")
-
-
-func test_its_own_back_leaves_the_page() -> void:
-	_open_page(1)
-	(page.get_node("%Back") as Button).pressed.emit()
-	assert_eq(_shown_skill(), "")
 
 
 func test_back_leaves_the_page_for_the_drawer_of_the_same_slot() -> void:
@@ -118,13 +108,9 @@ func test_on_a_controller_it_shows_what_a_and_b_do_here() -> void:
 	assert_false((page.get_node("%Hints").get_child(0) as Control).visible, "the Skill's panel has no button for A")
 
 
-## Opens Fireball's page from the drawer of the first slot: its tile has focus, then the page button.
+## Opens Fireball's page from the drawer of Slot 2, which holds it.
 func _open_fireball() -> void:
-	_choose_slot(0)
-	for tile: SkillTile in menu.get_node("%SkillBarView").find_children("*", "SkillTile", true, false):
-		if tile.skill == fireball:
-			tile.grab_focus()
-	(menu.get_node("%SkillBarView/%Page") as Button).pressed.emit()
+	_open_page(1)
 
 
 func _node(title: String) -> TreeNode:

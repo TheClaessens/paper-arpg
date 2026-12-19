@@ -91,32 +91,28 @@ func _process(_delta: float) -> void:
 ## Where a ground offset from the Character lands on the map, from its centre: along the camera's
 ## flattened right and back axes (as Controls.ground_axes() reads them), the back axis squashed.
 func to_map(offset: Vector3) -> Vector2:
-	var axes := _axes if not _axes.is_empty() else ground_axes() # this frame's, while drawing
+	var axes := _axes if not _axes.is_empty() else Controls.axes_of(camera) # this frame's, while drawing
 	return Vector2(offset.dot(axes[0]), offset.dot(axes[1]) * SQUASH) * units_a_metre
-
-
-## The camera's right and back axes flattened onto the ground, as Controls.ground_axes() reads them.
-func ground_axes() -> Array[Vector3]:
-	return Controls.axes_of(camera)
 
 
 func _draw() -> void:
 	if not _ready_to_draw():
 		return
 	_origin = Vector3(player.global_position.x, 0.0, player.global_position.z)
-	_axes = ground_axes()
+	_axes = Controls.axes_of(camera)
 	_frame_cells = _cells()
 	_pencil(_floor, floor_fade, true)
 	_pencil(_walls, wall_fade, false)
 	_floor_lines.queue_redraw()
 	_wall_lines.queue_redraw()
 	var ink := get_theme_color(&"ink", &"Sticker")
+	# An Enemy's Red dot, dot_width across, its outer mark_line Ink.
 	for enemy in enemies_shown():
 		var at := (size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
 				Vector2.ONE * dot_inset, size - Vector2.ONE * dot_inset)
-		draw_dot(self, at, dot_width, mark_line, ink, get_theme_color(&"red", &"Sticker"))
-	draw_arrow(self, size / 2.0, to_map(player.facing), arrow_length, mark_line, ink,
-			get_theme_color(&"cut_edge", &"Sticker"))
+		draw_circle(at, dot_width / 2.0, ink)
+		draw_circle(at, dot_width / 2.0 - mark_line, get_theme_color(&"red", &"Sticker"))
+	_draw_arrow(to_map(player.facing), ink)
 
 
 # Gives a child's shader where the map is on the Dungeon, for the wobble and the Hatching, and, on
@@ -231,31 +227,18 @@ func floor_strength(point: Vector2) -> float:
 			1.0 - smoothstep(room_fade.x, room_fade.y, outside.length()))
 
 
-## An Enemy's Red dot, `width` across, its outer `line` Ink: on a map.
-static func draw_dot(on: CanvasItem, at: Vector2, width: float, line: float, ink: Color, red: Color) -> void:
-	on.draw_circle(at, width / 2.0, ink)
-	on.draw_circle(at, width / 2.0 - line, red)
-
-
-## The player's arrowhead at `at`, pointing along `forward` (right if none), with an Ink
-## `line` outside its fill.
-static func draw_arrow(on: CanvasItem, at: Vector2, forward: Vector2, length: float, line: float,
-		ink: Color, fill: Color) -> void:
+# The player's ivory arrowhead at the map's centre, pointing along `forward` (right if none), with
+# an Ink mark_line outside it.
+func _draw_arrow(forward: Vector2, ink: Color) -> void:
 	var ahead := forward.normalized() if forward != Vector2.ZERO else Vector2.RIGHT
 	var side := ahead.orthogonal()
-	var half := length / 2.0
+	var half := arrow_length / 2.0
 	var shape := PackedVector2Array([ahead * half, -ahead * half + side * half * 0.8,
 			-ahead * half * 0.4, -ahead * half - side * half * 0.8])
-	var edge := Geometry2D.offset_polygon(shape, line, Geometry2D.JOIN_MITER)[0]
-	on.draw_colored_polygon(_moved(edge, at), ink)
-	on.draw_colored_polygon(_moved(shape, at), fill)
-
-
-static func _moved(points: PackedVector2Array, by: Vector2) -> PackedVector2Array:
-	var moved := PackedVector2Array()
-	for point in points:
-		moved.append(point + by)
-	return moved
+	draw_set_transform(size / 2.0)
+	draw_colored_polygon(Geometry2D.offset_polygon(shape, mark_line, Geometry2D.JOIN_MITER)[0], ink)
+	draw_colored_polygon(shape, get_theme_color(&"cut_edge", &"Sticker"))
+	draw_set_transform(Vector2.ZERO)
 
 
 # A ground point of the layout, on the map.

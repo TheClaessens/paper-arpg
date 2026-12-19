@@ -12,8 +12,7 @@ extends SceneTree
 ## the poses in alphabetical order (gather, hit, idle, release, swing, walk), then the Expressions.
 ## A piece's path adds that GearPiece to the fox's GearBody first (the third hat's test).
 ## measure: prints memory at launch and after each of five rounds of eight changes, each change's
-## time until it shows, the worst frame meanwhile, and frames without changes. On a fox without Gear
-## (master), only its memory.
+## time until it shows, the worst frame meanwhile, and frames without changes.
 ## Keep project class names out of this file (see screenshot.gd).
 
 const CLEAR_ALPHA := 45
@@ -30,11 +29,6 @@ func _initialize() -> void:
 	_console.call("execute", "talk")
 	var player: Node = current_scene.get("player")
 	_looks = player.get("appearance")
-	if _looks == null: # a fox without Gear, as on master: its memory only
-		await _frames(60)
-		print("unmodified fox: %s" % _memory())
-		quit()
-		return
 	if args.size() > 1:
 		var body := (_looks.get("body") as Resource).duplicate()
 		var pieces: Array = (body.get("pieces") as Array).duplicate()

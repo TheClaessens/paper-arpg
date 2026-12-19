@@ -42,7 +42,8 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	var facing := aim.normalized()
 	var swing_range := snapshot.number(RANGE)
 	var swing_sweep := snapshot.number(SWEEP)
-	_show_swing(facing, swing_range, swing_sweep)
+	_place_swing(facing, swing_range, swing_sweep)
+	_fade_swing(SWING_ALPHA, 0.0, SWING_FADE)
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	for hurtbox in Hurtbox.around(get_world_3d(), global_position, swing_range, hostile_mask()):
 		var offset := hurtbox.global_position - global_position
@@ -64,11 +65,6 @@ func hide_wind_up() -> void:
 	if _fade:
 		_fade.kill()
 	_set_swing_alpha(0.0)
-
-
-func _show_swing(facing: Vector3, swing_range: float, swing_sweep: float) -> void:
-	_place_swing(facing, swing_range, swing_sweep)
-	_fade_swing(SWING_ALPHA, 0.0, SWING_FADE)
 
 
 func _place_swing(facing: Vector3, swing_range: float, swing_sweep: float) -> void:

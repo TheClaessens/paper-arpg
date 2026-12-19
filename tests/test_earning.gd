@@ -6,7 +6,6 @@ extends GutTest
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const DropScene := preload("res://props/drop.tscn")
 
 var player: Player
@@ -39,19 +38,19 @@ func _drops() -> Array[Node]:
 func test_experience_raises_the_character_level_at_what_it_needs() -> void:
 	var level := CharacterLevel.new()
 	for kill in 4:
-		assert_eq(level.earn_kill(), 0)
+		level.earn_kill()
 	assert_eq([level.current, level.experience], [1, 4], "Character level 1 needs 5")
-	assert_eq(level.earn_kill(), 1, "the 5th kill raises it")
-	assert_eq([level.current, level.experience, level.needed()], [2, 0, 10], "Character level 2 needs 10")
+	level.earn_kill()
+	assert_eq([level.current, level.experience, level.needed()], [2, 0, 10], "the 5th kill raises it, and Character level 2 needs 10")
 	level.free()
 
 
 func test_experience_past_the_need_counts_toward_the_next_character_level() -> void:
 	var level := CharacterLevel.new()
-	assert_eq(level.earn(7), 1)
+	level.earn(7)
 	assert_eq([level.current, level.experience], [2, 2])
-	assert_eq(level.earn(45), 3, "one large gain raises several: 47 is 10, 15 and 20, with 2 past them")
-	assert_eq([level.current, level.experience], [5, 2])
+	level.earn(45)
+	assert_eq([level.current, level.experience], [5, 2], "one large gain raises several: 47 is 10, 15 and 20, with 2 past them")
 	level.free()
 
 
@@ -128,7 +127,7 @@ func test_a_drop_whose_level_is_freed_first_is_never_made() -> void:
 	player.drops.chance = 1.0
 	var level: Node3D = Node3D.new()
 	add_child(level)
-	var zombie: Enemy = ZombieScene.instantiate()
+	var zombie: Enemy = Fixture.ZombieScene.instantiate()
 	level.add_child(zombie)
 	zombie.set_physics_process(false)
 	_kill(zombie, player)

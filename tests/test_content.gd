@@ -244,16 +244,11 @@ func _tree_problems(nodes: Array[TreeNode]) -> Array[String]:
 			var synergy := node.synergies[point] if point < node.synergies.size() else null
 			if own == null and synergy == null:
 				problems.append("%s's point %d adds nothing" % [place, point + 1])
-	var reached := _reachable(nodes)
+	var reached := SkillTree.new(nodes).led_to(null) # the Nodes a path of Connections reaches from the Skill
 	for index in nodes.size():
 		if nodes[index] and nodes[index] not in reached:
 			problems.append("Node %d can never be reached from the Skill" % (index + 1))
 	return problems
-
-
-## The Nodes of `nodes` that a path of Connections reaches from the Skill itself.
-func _reachable(nodes: Array[TreeNode]) -> Array[TreeNode]:
-	return SkillTree.new(nodes).led_to(null)
 
 
 ## Every Modifier and Synergy the points of `nodes` add.

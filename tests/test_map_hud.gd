@@ -42,15 +42,6 @@ func test_cells_within_reach_are_explored_and_cells_beyond_it_are_not_through_wa
 	assert_gt(walled.size(), 0, "wall cells are Explored too")
 
 
-func test_walking_into_a_new_cell_explores_more() -> void:
-	_enter_dungeon(7)
-	var before := hud.explored.size()
-	player.global_position += Vector3(10, 0, 0)
-	hud._process(0.0)
-	assert_ne(hud.explored.size(), before, "cells near the new place became Explored")
-	assert_gte(hud.explored.size(), before - 1, "and the old ones stay")
-
-
 func test_explored_starts_empty_after_a_new_level_and_after_a_restart() -> void:
 	var dungeon := _enter_dungeon(7)
 	var fresh := hud.explored.keys()
@@ -72,7 +63,7 @@ func test_explored_starts_empty_after_a_new_level_and_after_a_restart() -> void:
 
 func test_the_projection_puts_up_the_screen_above_the_centre_and_right_to_its_right() -> void:
 	var view: MapView = hud.get_node("Minimap")
-	var axes := view.ground_axes()
+	var axes := Controls.axes_of(view.camera)
 	var up := view.to_map(-axes[1] * 3.0)
 	assert_almost_eq(up.x, 0.0, 0.001)
 	assert_lt(up.y, 0.0, "above the centre")

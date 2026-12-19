@@ -3,7 +3,6 @@ extends GutTest
 ## tree, and the Villager within its reach.
 
 const Fixture := preload("res://tests/fixture.gd")
-const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 
 var player: Player
 
@@ -59,12 +58,17 @@ func test_facing_follows_the_stick_and_stays_when_let_go() -> void:
 	assert_almost_eq(player.facing, Vector3(0.0, 0.0, -1.0), Vector3.ONE * 0.001, "let go: Facing stays")
 
 
-func test_the_cursor_leads_facing_while_the_keys_walk() -> void:
+func _tilted_camera() -> Camera3D:
 	var camera := Camera3D.new() # tilted down like the game's: up the screen is -Z on the ground
 	camera.position = Vector3(0.0, 10.0, 6.0)
 	camera.rotation_degrees.x = -60.0
 	add_child_autofree(camera)
 	camera.make_current()
+	return camera
+
+
+func test_the_cursor_leads_facing_while_the_keys_walk() -> void:
+	var camera := _tilted_camera()
 	player.set_physics_process(true)
 	var motion := InputEventMouseMotion.new()
 	motion.position = camera.unproject_position(Vector3(3.0, 0.0, 0.0)) # cursor right of the player
@@ -73,15 +77,6 @@ func test_the_cursor_leads_facing_while_the_keys_walk() -> void:
 	await wait_physics_frames(2)
 	Input.action_release(&"move_up")
 	assert_almost_eq(player.facing, Vector3(1.0, 0.0, 0.0), Vector3.ONE * 0.05)
-
-
-func _tilted_camera() -> Camera3D:
-	var camera := Camera3D.new() # tilted down like the game's: up the screen is -Z on the ground
-	camera.position = Vector3(0.0, 10.0, 6.0)
-	camera.rotation_degrees.x = -60.0
-	add_child_autofree(camera)
-	camera.make_current()
-	return camera
 
 
 func test_the_right_stick_aims_apart_from_walking() -> void:
@@ -93,6 +88,7 @@ func test_the_right_stick_aims_apart_from_walking() -> void:
 	Input.action_release(&"move_up")
 	Input.action_release(&"aim_right")
 	assert_almost_eq(player.facing, Vector3(1.0, 0.0, 0.0), Vector3.ONE * 0.05, "aims right while walking up")
+
 
 func test_its_skills_are_the_skill_nodes_it_holds() -> void:
 	var titles: Array[String] = []
@@ -195,7 +191,7 @@ func test_the_controls_press_hold_and_let_go_of_a_slot() -> void:
 
 
 func test_a_requested_skill_is_activated_with_the_players_modifiers() -> void:
-	var fireball := _fireball()
+	var fireball := Fixture.skill_titled(player, "Fireball")
 	player.skill_bar.set_skill(1, fireball)
 	Console.execute("modifier spell-cooldown on")
 	player.skill_bar.press(1, Vector3.RIGHT)
@@ -204,13 +200,6 @@ func test_a_requested_skill_is_activated_with_the_players_modifiers() -> void:
 
 
 # The `modifier` command switches the proof Modifiers on the player, for trying them in game.
-
-func _fireball() -> Skill:
-	for skill in player.skills:
-		if skill.title == "Fireball":
-			return skill
-	return null
-
 
 func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 	assert_eq(Console.execute("modifier"), "\n".join([
@@ -244,16 +233,17 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 
 
 func test_modifier_switches_a_proof_modifier_on_and_off() -> void:
+	var fireball := Fixture.skill_titled(player, "Fireball")
 	assert_eq(Console.execute("modifier spell-cooldown on"), "modifier spell-cooldown on")
-	assert_eq(_fireball().snapshot(player.modifiers).number(Skill.COOLDOWN), 2.0)
+	assert_eq(fireball.snapshot(player.modifiers).number(Skill.COOLDOWN), 2.0)
 	Console.execute("modifier spell-cooldown on")
 	assert_eq(player.modifiers.size(), 1, "switching on twice adds it once")
 	assert_eq(Console.execute("modifier spell-cooldown off"), "modifier spell-cooldown off")
-	assert_eq(_fireball().snapshot(player.modifiers).number(Skill.COOLDOWN), 4.0)
+	assert_eq(fireball.snapshot(player.modifiers).number(Skill.COOLDOWN), 4.0)
 	assert_eq(Console.execute("modifier pierce on"), "modifier pierce on")
-	assert_has(_fireball().snapshot(player.modifiers).tags, &"Pierce")
+	assert_has(fireball.snapshot(player.modifiers).tags, &"Pierce")
 	Console.execute("modifier pierce off")
-	assert_does_not_have(_fireball().snapshot(player.modifiers).tags, &"Pierce")
+	assert_does_not_have(fireball.snapshot(player.modifiers).tags, &"Pierce")
 
 
 func test_modifier_needs_a_known_name_and_on_or_off() -> void:
@@ -390,9 +380,7 @@ func test_auto_aim_ignores_height() -> void:
 func test_auto_aim_at_a_body_in_range_goes_as_far_as_the_range() -> void:
 	var attack: Skill = player.get_node("Skills/Attack") # Range 1.6, which a 32-bit length can't hold exactly
 	player.facing = Vector3.RIGHT
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(1.5, 0.0, 0.7) # 25° off Facing, centre 1.66 away, body inside the Range
+	Fixture.zombie_at(self, Vector3(1.5, 0.0, 0.7)) # 25° off Facing, centre 1.66 away, body inside the Range
 	await wait_physics_frames(2)
 	var aim := player._aim_for(attack)
 	assert_almost_eq(aim, Vector3(1.5, 0.0, 0.7).normalized() * 1.6, Vector3.ONE * 0.001, "at the Enemy, not along Facing")

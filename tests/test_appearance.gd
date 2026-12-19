@@ -69,7 +69,6 @@ func test_the_fox_launches_in_the_postal_cap_with_its_natural_paw_and_tail_exagg
 	assert_eq(looks.worn(HAT).word, &"postal")
 	assert_eq(looks.worn(PAW).word, &"")
 	assert_eq(looks.worn(BACK).word, &"")
-	assert_true(looks.is_exaggerated())
 	assert_eq(Console.execute("gear"), "gear: hat postal, paw none, back none, style exaggerated")
 
 
@@ -134,11 +133,10 @@ func test_every_portrait_shows_its_bare_head_and_only_the_headwear() -> void:
 				var counts := _drawn(autofree(GearPrint.portrait(FOX, expression, hat, exaggerated)) as Node2D)
 				assert_eq(counts.get(BARE.texture_for(expression), 0), 1, name + ": the head")
 				var drawn := 1 + _paper_textures(counts)
+				var worn: Array[GearPiece] = []
 				if hat:
 					assert_eq(counts.get(hat.texture, 0), 1, name + ": the hat")
 					drawn += 1
-				var worn: Array[GearPiece] = []
-				if hat:
 					worn.append(hat)
 				assert_eq(_paper_textures(counts), _paper_drawn(worn, exaggerated), name + ": the Join paper")
 				var total := 0

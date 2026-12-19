@@ -43,12 +43,7 @@ func test_flies_along_its_direction_then_disappears_after_its_range() -> void:
 
 func test_a_ball_in_flight_keeps_its_throws_snapshot() -> void:
 	var fireball := _players_fireball()
-	var farther := Modifier.new()
-	var change := NumberChange.new()
-	change.number = Skill.RANGE
-	change.amount = 5.0
-	farther.number_changes = [change]
-	var modifiers: Array[Modifier] = [farther]
+	var modifiers: Array[Modifier] = [_more(Skill.RANGE, 5.0)]
 	fireball.try_activate(Vector3.RIGHT, modifiers)
 	var ball: Projectile = _balls()[0]
 	modifiers.clear() # the Character loses the Modifier while the ball flies
@@ -226,9 +221,7 @@ func test_it_flies_through_a_hurtbox_of_its_throwers_faction() -> void:
 
 func test_a_fireball_lowers_a_zombies_health_by_its_damage() -> void:
 	var fireball := _players_fireball()
-	var zombie: Enemy = ZombieScene.instantiate()
-	add_child_autofree(zombie)
-	zombie.global_position = Vector3(2.0, 0.0, 0.0)
+	var zombie := Fixture.zombie_at(self, Vector3(2.0, 0.0, 0.0))
 	await wait_physics_frames(2)
 	fireball.try_activate(Vector3.RIGHT, [])
 	await wait_physics_frames(30)

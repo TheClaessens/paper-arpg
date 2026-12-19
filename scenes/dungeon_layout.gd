@@ -275,9 +275,8 @@ func _place_stairs() -> void:
 ## camera looks from the south-east, so stairs climbing toward either wall show it their steps.
 func _far_side() -> Vector2i:
 	var room := rooms[main_path_length - 1]
-	var corridor := corridors[main_path_length - 2]
-	var mouth := Vector2(corridor.position) + Vector2(corridor.size) / 2.0
-	var middle := Vector2(room.position) + Vector2(room.size) / 2.0
+	var mouth := _centre(corridors[main_path_length - 2])
+	var middle := _centre(room)
 	var north := Vector2(middle.x, room.position.y)
 	var west := Vector2(room.position.x, middle.y)
 	return Vector2i.LEFT if mouth.distance_to(west) > mouth.distance_to(north) else Vector2i.UP

@@ -4,6 +4,7 @@ extends GutTest
 ## titles show when Drops lie close (Q44).
 
 const DropScene := preload("res://props/drop.tscn")
+const Fixture := preload("res://tests/fixture.gd")
 
 
 func test_the_look_is_on_the_window_where_the_pixelated_view_shows_the_drop() -> void:
@@ -72,19 +73,9 @@ func test_a_drop_behind_a_wall_fades_and_one_in_the_open_does_not() -> void:
 	var world := view.get_child(0) as SubViewport
 	var behind := _drop(world, Vector3(0.0, 0.0, 0.0))
 	var open := _drop(world, Vector3(3.0, 0.0, 0.0))
-	var wall := StaticBody3D.new() # on the world's layer, on the camera's line of sight to `behind`
-	var box := CollisionShape3D.new()
-	box.shape = BoxShape3D.new()
-	wall.add_child(box)
-	wall.position = Vector3(0.0, 1.7, 1.0)
-	world.add_child(wall)
-	var floor := StaticBody3D.new() # the ground both lie on, its top at y 0: it hides neither
-	var slab := CollisionShape3D.new()
-	slab.shape = BoxShape3D.new()
-	(slab.shape as BoxShape3D).size = Vector3(10.0, 1.0, 10.0)
-	floor.add_child(slab)
-	floor.position = Vector3(0.0, -0.5, 0.0)
-	world.add_child(floor)
+	# The view's world is the window's, so the fixture's walls stand in it.
+	Fixture.wall_at(self, Vector3(0.0, 1.7, 1.0)) # on the camera's line of sight to `behind`
+	Fixture.wall_at(self, Vector3(0.0, -0.5, 0.0), Vector3(10.0, 1.0, 10.0)) # the ground both lie on, its top at y 0: it hides neither
 	await wait_physics_frames(3)
 	assert_almost_eq((behind.get_node("Look/Place") as Control).modulate.a, Drop.FADED, 0.001)
 	assert_eq((open.get_node("Look/Place") as Control).modulate.a, 1.0)

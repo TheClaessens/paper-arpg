@@ -12,9 +12,7 @@ var zombie: Enemy
 func before_each() -> void:
 	player = Fixture.player(self)
 	attack = player.get_node("Skills/Attack")
-	zombie = preload("res://characters/enemy/zombie.tscn").instantiate()
-	add_child_autoqfree(zombie)
-	zombie.global_position = Vector3(1.0, 0.0, 0.0)
+	zombie = Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0))
 	await wait_physics_frames(2) # the physics world learns where it stands
 
 
