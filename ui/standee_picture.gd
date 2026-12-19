@@ -42,13 +42,23 @@ func refresh() -> void:
 		_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
-## Draws the View every frame for `seconds`, while something in it moves.
+## Draws the View every frame for `seconds`, while something in it moves; after, once more if the
+## picture shows, else not until it shows again.
 func play(seconds: float) -> void:
 	_plays += 1
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	await get_tree().create_timer(seconds).timeout
+	await create_tween().tween_interval(seconds).finished
 	_plays -= 1
-	refresh()
+	if _plays == 0:
+		_view.render_target_update_mode = (SubViewport.UPDATE_ONCE if is_visible_in_tree()
+				else SubViewport.UPDATE_DISABLED)
+
+
+## Paper scraps burst from `point` in the courtyard. Seen only while the picture plays.
+func burst(point: Vector3) -> void:
+	var scraps := $View/Scraps as CPUParticles3D
+	scraps.global_position = point
+	scraps.restart()
 
 
 ## Where a point of the courtyard shows on the picture, in the picture's own coordinates.

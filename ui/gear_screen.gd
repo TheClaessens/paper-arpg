@@ -74,14 +74,17 @@ func _ready() -> void:
 	_layout()
 
 
-## Dresses the picture's Standee in `appearance`. Before it is ready (see StandeePicture.show_fox()).
+## Dresses the picture's Standee in `appearance`, and keeps the screen up with changes made
+## elsewhere (the Console's `gear`). Before it is ready (see StandeePicture.show_fox()).
 func show_fox(appearance: Appearance) -> void:
 	($Fox as StandeePicture).show_fox(appearance)
+	appearance.printed.connect(_follow_appearance)
 
 
 ## Opens on the area last shown, its first tile selected. With `hidden` (opened by a tap or a
 ## click), focus doesn't show until a controller or key press.
 func open(hidden: bool) -> void:
+	_dragging = false
 	_show_area(hidden)
 
 
@@ -123,24 +126,39 @@ func _art(piece: GearPiece) -> Texture2D:
 	return piece.texture if piece else player.appearance.body.portrait.neutral
 
 
-# Focus moved here, by a press or by a tap: that selects, unless a finger is dragging the grid.
-func _choose(tile: GearTile) -> void:
-	if _dragging:
+# A worn piece changed while the screen shows, not by it: the area afresh. The count follows any
+# change. After the screen's own Equip the first tile is already the worn piece, so its
+# Confirmation stamp stays.
+func _follow_appearance() -> void:
+	if not is_visible_in_tree():
 		return
-	if tile.get_index() < _tiles.columns:
-		_tray.scroll_vertical = 0 # the top row: the tray's inset above it too, not just the row
-	if tile != _selected:
+	(%Count as Label).text = "%d / %d" % [player.appearance.spare_count(), Appearance.SPARE_ROOM]
+	if (_tiles.get_child(0) as GearTile).piece != player.appearance.worn(area):
+		_show_area(not _selected.has_focus(true))
+
+
+# Focus moved here by a press: that selects. Not while a finger is down: it may yet drag the
+# grid, which gives focus back; a tap selects as it lets go (_press_tile()).
+func _choose(tile: GearTile) -> void:
+	if not _dragging and _focus_before_press == null and tile != _selected:
 		_stamped = false
 		_select(tile)
 
 
-# A tap only selects (focus_entered did); A acts, its focus showing.
+# A tap that didn't drag selects; A, its focus showing, acts.
 func _press_tile(tile: GearTile) -> void:
-	if tile.has_focus(true) and not _dragging:
+	if _dragging:
+		return
+	if tile != _selected:
+		_stamped = false
+		_select(tile)
+	if tile.has_focus(true):
 		_act()
 
 
 func _select(tile: GearTile) -> void:
+	if tile.get_index() < _tiles.columns:
+		_tray.scroll_vertical = 0 # the top row: the tray's inset above it too, not just the row
 	_selected = tile
 	for each: GearTile in _tiles.get_children():
 		each.select(each == tile)
@@ -204,9 +222,7 @@ func _act() -> void:
 func _celebrate() -> void:
 	var standee := _fox.standee
 	standee.release(&"idle")
-	var scraps := $Fox/View/Scraps as CPUParticles3D
-	scraps.global_position = standee.print_point(_middle(area))
-	scraps.restart()
+	_fox.burst(standee.print_point(_middle(area)))
 	_fox.play(EQUIP_SECONDS)
 
 
@@ -217,6 +233,8 @@ func _middle(of: GearPiece.Area) -> Vector2:
 
 
 func _step(by: int) -> void:
+	if Console.is_open(): # LB and RB would take focus from its field
+		return
 	area = posmod(area + by, HEADINGS.size()) as GearPiece.Area
 	_show_area(not _selected.has_focus(true))
 

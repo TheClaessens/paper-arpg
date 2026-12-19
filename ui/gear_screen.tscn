@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dyy0p2x6gtbd5" path="res://ui/gear_screen.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://tw5dvntr3y0e" path="res://ui/menu_ground.gd" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://x67ryl3u33rm" path="res://ui/standee_picture.tscn" id="3_picture"]
-[ext_resource type="PackedScene" uid="uid://dhsfhy2wdbji4" path="res://skills/impact.tscn" id="4_scraps"]
 [ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="5_back"]
 [ext_resource type="LabelSettings" uid="uid://brg2rxk2ict6t" path="res://ui/theme/screen_title_56.tres" id="6_title"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="7_sticker"]
@@ -57,15 +56,6 @@ offset_top = 97.0
 offset_right = 368.0
 offset_bottom = 648.0
 mouse_filter = 0
-
-[node name="Scraps" parent="Fox/View" instance=ExtResource("4_scraps")]
-amount = 16
-lifetime = 0.45
-initial_velocity_min = 1.6
-initial_velocity_max = 2.6
-gravity = Vector3(0, -3, 0)
-scale_amount_min = 0.22
-scale_amount_max = 0.34
 
 [node name="Back" parent="." instance=ExtResource("5_back")]
 layout_mode = 0
@@ -481,11 +471,12 @@ hints = Dictionary[String, String]({
 })
 
 [node name="Camera" parent="Fox/View/Courtyard" index="2"]
-transform = Transform3D(0.70710677, -0.4055798, 0.579228, 0, 0.81915206, 0.57357645, -0.70710677, -0.4055798, 0.579228, 15.688, 9.672, 13.872)
-size = 1.55
+transform = Transform3D(0.70710677, -0.4055798, 0.579228, 0, 0.81915206, 0.57357645, -0.70710677, -0.4055798, 0.579228, 15.712, 9.572, 13.947)
+keep_aspect = 0
+size = 1.42
 
 [node name="Daisies" parent="Fox/View/Courtyard" index="3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.535, 0.3, 5.313)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.676, 0.3, 5.596)
 
 [node name="Poppies" parent="Fox/View/Courtyard" index="4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.172, 0.3, 4.394)
