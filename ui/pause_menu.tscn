@@ -12,8 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://dmgd1ie45fple" path="res://ui/skill_bar_view.tscn" id="14_view"]
 [ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="15_back"]
 [ext_resource type="Script" uid="uid://c645jjuqgfypo" path="res://ui/character_card.gd" id="16_card"]
-[ext_resource type="PackedScene" uid="uid://ctfddr6lop8g4" path="res://ui/courtyard.tscn" id="17_courtyard"]
-[ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="18_standee"]
+[ext_resource type="PackedScene" uid="uid://x67ryl3u33rm" path="res://ui/standee_picture.tscn" id="17_picture"]
+[ext_resource type="PackedScene" uid="uid://clp8mt40vqyti" path="res://ui/gear_screen.tscn" id="18_gear"]
 [ext_resource type="PackedScene" uid="uid://dj8jftvu2n28b" path="res://ui/postal_tag.tscn" id="19_tag"]
 [ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="20_points"]
 [ext_resource type="Texture2D" uid="uid://cxldulhm7ora4" path="res://standin_art/briar/garden/props.png" id="21_props"]
@@ -25,9 +25,6 @@
 atlas = ExtResource("21_props")
 region = Rect2(512, 0, 512, 512)
 
-[sub_resource type="ViewportTexture" id="Picture"]
-resource_local_to_scene = true
-viewport_path = NodePath("Menu/Card/Picture/Courtyard3D")
 
 [node name="PauseMenu" type="Control"]
 process_mode = 3
@@ -120,7 +117,7 @@ offset_bottom = 648.0
 mouse_filter = 2
 script = ExtResource("16_card")
 
-[node name="Picture" type="TextureRect" parent="Menu/Card"]
+[node name="Picture" parent="Menu/Card" instance=ExtResource("17_picture")]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -128,29 +125,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -472.0
 offset_top = 95.0
+offset_right = 0.0
 offset_bottom = -126.0
 grow_horizontal = 0
 grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("Picture")
-expand_mode = 1
-
-[node name="Courtyard3D" type="SubViewport" parent="Menu/Card/Picture"]
-unique_name_in_owner = true
-own_world_3d = true
-handle_input_locally = false
-msaa_3d = 2
-size = Vector2i(472, 427)
-render_target_update_mode = 0
-
-[node name="Courtyard" parent="Menu/Card/Picture/Courtyard3D" instance=ExtResource("17_courtyard")]
-
-[node name="Standee" parent="Menu/Card/Picture/Courtyard3D" instance=ExtResource("18_standee")]
-unique_name_in_owner = true
-process_mode = 2
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 4.5)
-pixel_size = 0.00193
-foot_scale = 0.91
 
 [node name="Title" type="Label" parent="Menu/Card"]
 layout_mode = 1
@@ -516,43 +494,8 @@ hints = Dictionary[String, String]({
 "B": "Resume"
 })
 
-[node name="GearView" type="Control" parent="."]
+[node name="GearScreen" parent="." instance=ExtResource("18_gear")]
 unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Ground" type="Control" parent="GearView"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("9_ground")
-header_height = 64.0
-
-[node name="Content" type="Control" parent="GearView"]
-layout_mode = 0
-offset_right = 1104.0
-offset_bottom = 600.0
-mouse_filter = 2
-
-[node name="GearBack" parent="GearView/Content" instance=ExtResource("15_back")]
-unique_name_in_owner = true
-layout_mode = 0
-
-[node name="Title" type="Label" parent="GearView/Content"]
-layout_mode = 0
-offset_left = 92.0
-offset_top = -4.0
-text = "Gear"
-label_settings = ExtResource("5_title")
-uppercase = true
 
 [node name="MorePage" type="Control" parent="."]
 unique_name_in_owner = true

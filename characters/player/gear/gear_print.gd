@@ -65,6 +65,24 @@ static func pose(body: GearBody, index: int, headwear: GearPiece, paw: GearPiece
 	return canvas
 
 
+## Where `area` shows on pose `index` of `body` wearing `piece` there (null: a bare head), in the
+## print's pixels from the foot as pose() lays them out: the middle of the piece's illustration, or
+## the crown of a bare head.
+static func middle(body: GearBody, index: int, area: GearPiece.Area, piece: GearPiece) -> Vector2:
+	var art := body.poses[index]
+	var anchor := Transform2D.IDENTITY # the Back's: the foot
+	if area == GearPiece.Area.HEADWEAR:
+		anchor = Transform2D(deg_to_rad(art.crown.z), (Vector2(art.crown.x, art.crown.y) - art.foot) * art.scale)
+	elif area == GearPiece.Area.CASTING_PAW:
+		anchor = Transform2D(0.0, (Vector2(art.wrist.x, art.wrist.y) - art.foot) * art.scale)
+		if art.wrist_reflected:
+			anchor = anchor.scaled_local(Vector2(-1.0, 1.0))
+		anchor = anchor.rotated_local(deg_to_rad(art.wrist.z))
+	if piece == null:
+		return anchor.origin
+	return anchor * piece.placement(index) * (piece.texture.get_size() / 2.0)
+
+
 ## Expression `expression` of `body`'s Portrait wearing `headwear` (null: a bare head).
 static func portrait(body: GearBody, expression: Portrait.ExpressionId, headwear: GearPiece,
 		exaggerated: bool) -> Node2D:

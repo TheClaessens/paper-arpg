@@ -45,7 +45,7 @@ func test_a_change_during_a_conversation_keeps_its_line_its_expressions_and_the_
 
 func test_a_change_in_the_pause_menu_keeps_it_open_on_the_fox() -> void:
 	game.pause_menu.open()
-	var card := game.pause_menu.get_node("%Standee") as Standee
+	var card := (game.pause_menu.get_node("%Card/Picture") as StandeePicture).standee
 	assert_same(card.frames, game.player.appearance.frames, "the card's Standee wears the fox's own prints")
 	Console.execute("gear back clockwork")
 	Console.execute("gear style toggle")

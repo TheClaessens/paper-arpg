@@ -309,8 +309,9 @@ func test_the_gear_tag_counts_the_spares_out_of_thirty() -> void:
 
 
 func test_a_change_of_gear_while_the_menu_shows_updates_the_count_and_the_card() -> void:
-	var standee := menu.get_node("%Standee") as Standee
-	var view := menu.get_node("%Courtyard3D") as SubViewport
+	var picture := menu.get_node("%Card/Picture") as StandeePicture
+	var standee := picture.standee
+	var view := picture.get_node("View") as SubViewport
 	assert_same(standee.frames, player.appearance.frames, "the card's Standee wears the fox's own prints")
 	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_DISABLED, "not drawn while the menu is shut")
 	menu.open()
@@ -330,10 +331,10 @@ func test_gear_opens_the_gear_screen_and_back_returns_to_the_same_appearance() -
 	var before := Console.execute("gear")
 	menu.open()
 	_button("GearTag").pressed.emit()
-	assert_true((menu.get_node("%GearView") as Control).visible, "the Gear screen")
+	assert_true((menu.get_node("%GearScreen") as Control).visible, "the Gear screen")
 	assert_false((menu.get_node("%Menu") as Control).visible)
-	assert_eq(_focused(), _button("GearBack"), "Back has focus: nothing else is there yet")
-	_button("GearBack").pressed.emit()
+	assert_eq(_focused(), menu.get_node("%GearScreen/%Tiles").get_child(0), "on the worn piece")
+	(menu.get_node("%GearScreen/Back") as Button).pressed.emit()
 	assert_true((menu.get_node("%Menu") as Control).visible, "back on the pause menu")
 	assert_eq(Console.execute("gear"), before, "wearing the same")
 	assert_eq((menu.get_node("%GearCount") as Label).text, "3 / 30")

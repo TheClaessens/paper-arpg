@@ -9,12 +9,13 @@ extends Control
 ## right three Postal tags, Gear, Skill bar and More, and below them Resume, which lets the game run
 ## again. The tags and Resume are one column for focus, and focus starts on Resume (Q10). On a
 ## controller its Controller hints show: A "Select", B "Resume".
-## The Gear tag opens the Gear screen, for now only its title and Back; the More tag the More page,
-## which shows the Level's Seed (see show_seed()); the Skill bar tag, which carries the Points
-## badge of the slotted Skills, the Skill bar view (see SkillBarView), which changes what is in each
-## slot, and whose page button opens the Skill page (see SkillPage). Back, Esc, Start and the
-## controller's B step out one level: the page's list for a Socket, the page (back to the Skill bar
-## view), then the view, the Gear screen or the More page, then the menu.
+## The Gear tag opens the Gear screen (see GearScreen), which changes what the fox wears; the More
+## tag the More page, which shows the Level's Seed (see show_seed()); the Skill bar tag, which
+## carries the Points badge of the slotted Skills, the Skill bar view (see SkillBarView), which
+## changes what is in each slot, and whose page button opens the Skill page (see SkillPage).
+## Back, Esc, Start and the controller's B step out one level: the page's list for a Socket, the
+## page (back to the Skill bar view), then the view, the Gear screen or the More page, then the
+## menu.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
@@ -23,8 +24,6 @@ enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE, GEAR, MORE }
 ## How far right of the safe area's margin the Character card reaches: where the binding runs.
 const CARD_WIDTH := 448.0
 ## How long after the one above it each Postal tag settles as the menu opens.
-## The most the card's picture is drawn above base size (see _layout()).
-const PICTURE_SCALE := 1.7
 const SETTLE_STEP := 0.08
 
 @export var player: Player
@@ -40,13 +39,12 @@ var _device := InputDevice.Device.TOUCH
 @onready var _menu: Control = %Menu
 @onready var _card: Control = %Card
 @onready var _board: Control = %Board
-@onready var _view_3d: SubViewport = %Courtyard3D
 @onready var _resume: Button = %Resume
 @onready var _tags: Array[PostalTag] = [%GearTag as PostalTag, %SkillBarTag as PostalTag, %MoreTag as PostalTag]
 @onready var _gear_count: Label = %GearCount
 @onready var _skill_bar_points: PointsBadge = %SkillBarPoints
 @onready var _hints: Control = %Hints
-@onready var _gear: Control = %GearView
+@onready var _gear: GearScreen = %GearScreen
 @onready var _more: Control = %MorePage
 @onready var _seed: Control = %Seed
 @onready var _seed_number: Label = %SeedNumber
@@ -57,10 +55,10 @@ var _device := InputDevice.Device.TOUCH
 @onready var _page: SkillPage = %SkillPage
 
 
-# Before the card's Standee is ready, as it sizes its card from its frames: it wears the fox's own
-# prints, which a change of Appearance draws into, so it never needs them handed again.
+# Before the Standees are ready, as they size their cards from the fox's prints.
 func _enter_tree() -> void:
-	(%Standee as Standee).frames = player.appearance.frames
+	(%Card/Picture as StandeePicture).show_fox(player.appearance)
+	(%GearScreen as GearScreen).show_fox(player.appearance)
 
 
 func _ready() -> void:
@@ -69,7 +67,8 @@ func _ready() -> void:
 	(%GearTag as Button).pressed.connect(_show.bind(View.GEAR))
 	(%SkillBarTag as Button).pressed.connect(_show.bind(View.SKILL_BAR))
 	(%MoreTag as Button).pressed.connect(_show.bind(View.MORE))
-	(%GearBack as Button).pressed.connect(back)
+	_gear.player = player
+	_gear.back_pressed.connect(back)
 	(%MoreBack as Button).pressed.connect(back)
 	player.appearance.printed.connect(_show_appearance)
 	_skill_bar.player = player
@@ -106,6 +105,7 @@ func show_device(device: InputDevice.Device) -> void:
 	_device = device
 	_show_for_device()
 	_skill_bar.show_device(device)
+	_gear.show_device(device)
 	_page.show_device(device)
 
 
@@ -170,7 +170,7 @@ func _show(view: View) -> void:
 			for index in _tags.size():
 				_tags[index].settle(index * SETTLE_STEP)
 	elif view == View.GEAR:
-		(%GearBack as Button).grab_focus(_by_pointer)
+		_gear.open(_by_pointer)
 	elif view == View.MORE:
 		(%MoreBack as Button).grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR and from == View.SKILL_PAGE:
@@ -199,12 +199,10 @@ func _show_character() -> void:
 		(_pips.get_child(pip) as Control).theme_type_variation = &"ExperiencePipFull" if pip < full else &"ExperiencePip"
 
 
-# What follows the fox's Appearance while the menu shows: the Gear tag's count of Spares, and the
-# card's picture, drawn once now and again after each change, never while the menu is shut.
+# The Gear tag's count of Spares, kept up with the fox's Appearance (the card's picture keeps up by
+# itself).
 func _show_appearance() -> void:
 	_gear_count.text = "%d / %d" % [player.appearance.spare_count(), Appearance.SPARE_ROOM]
-	if _view == View.MENU:
-		_view_3d.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 # The Skill bar tag's Points badge counts the points left of every slotted Skill, once for a Skill
@@ -234,15 +232,8 @@ func _layout() -> void:
 	_card.size = Vector2(binding, inside.end.y + get_theme_constant(&"safe_margin", &"Sticker"))
 	_board.position = Vector2(binding, inside.position.y)
 	_board.size = Vector2(inside.end.x - binding, inside.size.y)
-	for content: Control in [$GearView/Content, $MorePage/Content]:
-		content.position = inside.position
-		content.size = inside.size
-	# The picture is drawn at the screen's resolution, not at base size and scaled up: sharp on a
-	# phone. shortcut: no more than PICTURE_SCALE, as the card's Standee fades out once drawn larger
-	# than its print; lift the cap when the Standee holds up magnified.
-	var picture := $Menu/Card/Picture as Control
-	var scale_up := minf(get_viewport().get_final_transform().get_scale().y, PICTURE_SCALE)
-	_view_3d.size = Vector2i((picture.size * scale_up).round())
+	var more := $MorePage/Content as Control
+	more.position = inside.position
+	more.size = inside.size
 	_pause.position = inside.position
 	_start_hint.position = inside.position
-	_show_appearance() # the card's picture again, at its new size
