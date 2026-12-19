@@ -77,7 +77,7 @@ func show_level(level: Node3D) -> void:
 		_process(0.0)
 
 
-## Shows the Map overlay: the pause menu's Map tile, which resumes the game, asks for it.
+## Shows the Map overlay.
 func show_map() -> void:
 	_show_map(true)
 

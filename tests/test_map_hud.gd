@@ -1,8 +1,8 @@
 extends GutTest
 ## The map HUD (.scratch/minimap/spec.md): what becomes Explored, when it starts empty, the
 ## projection both maps share, where the Minimap, the Map button and its hint show by the device in
-## use, and the Map overlay over play (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). The pause
-## menu's Map tile is the game scene's (test_game.gd).
+## use, and the Map overlay over play (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). The Map
+## button and `toggle_map` in the game scene are test_game.gd's.
 
 const Fixture := preload("res://tests/fixture.gd")
 const HudScene := preload("res://ui/map_hud.tscn")
@@ -211,7 +211,7 @@ func test_toggle_map_and_the_map_button_switch_the_overlay_only_in_a_dungeon() -
 	assert_true(stamp.visible)
 	assert_eq(face.face, &"indigo")
 	hud.show_map()
-	assert_true(overlay.visible, "the pause menu's Map tile turns it on")
+	assert_true(overlay.visible, "show_map turns it on")
 	hud.show_map()
 	assert_true(overlay.visible, "and never off")
 

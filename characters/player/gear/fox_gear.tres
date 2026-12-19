@@ -92,4 +92,3 @@ portrait_size = Vector2i(512, 512)
 head_offset = Vector2(12, 0)
 portrait_crown = Vector3(274, 172, -2)
 portrait_scale = 0.826
-pause_crop = Rect2(158, 110, 992, 824)

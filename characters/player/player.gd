@@ -65,8 +65,11 @@ var _reached: Villager # the Villager within reach, showing its hint, or null
 @onready var drops: Drops = $Drops
 ## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
 @onready var build: Build = $Build
-## What the fox wears, which its Standee, its Portrait and the pause menu show.
-@onready var appearance: Appearance = $Appearance
+## What the fox wears, which its Standee, its Portrait and the pause menu's Standee show. Found when
+## asked, not when ready, so the pause menu's Standee can wear it before the Player is ready.
+var appearance: Appearance:
+	get:
+		return $Appearance as Appearance
 
 
 # Registered while in the tree, so a reloaded scene's new Player takes the command over.

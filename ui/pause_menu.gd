@@ -3,36 +3,27 @@ extends Control
 ## Pausing, and changing the Skill bar (see GLOSSARY.md). The Pause button (top left, inside the
 ## safe-area margin), Esc or Start pauses the game and shows the pause menu; while a controller is
 ## the device in use, a "START Pause" hint stands in the Pause button's place.
-## The pause menu is a Menu screen that hides the game (Q11): "PAUSED", the Level's Seed, the
-## Character card and three tiles. Resume lets the game run again; focus starts on it (Q10). The
-## Skill bar tile, showing the player's slotted Skills, opens the Skill bar view. The Map tile
-## resumes the game with the Map overlay on (see MapHud, Q12); outside a Dungeon it is faded and
-## skipped by focus (Q9). On a controller its Controller hints show: A "Select", B "Resume".
-## The Skill bar view (see SkillBarView) changes what is in each slot, and its page button opens the
-## Skill page (see SkillPage), a Menu screen too. Back, Esc, Start and the controller's B step out
-## one level: the page's list for a Socket, the page (back to the Skill bar view), then the view,
-## then the menu. The menu shows the Level's Seed, which the game scene hands it (see
-## show_seed()), and the Character card: the player's Character level and Experience, read each
-## time it opens.
+## The pause menu is a Menu screen that hides the game (Q11), as approved in
+## .scratch/fox-gear-mvp2/spec.md: on the left the Character card, the fox's own Standee in its
+## current Appearance standing in the courtyard, with the Level badge and the Experience; on the
+## right three Postal tags, Gear, Skill bar and More, and below them Resume, which lets the game run
+## again. The tags and Resume are one column for focus, and focus starts on Resume (Q10). On a
+## controller its Controller hints show: A "Select", B "Resume".
+## The Gear tag opens the Gear screen, for now only its title and Back; the More tag the More page,
+## which shows the Level's Seed (see show_seed()); the Skill bar tag, which carries the Points
+## badge of the slotted Skills, the Skill bar view (see SkillBarView), which changes what is in each
+## slot, and whose page button opens the Skill page (see SkillPage). Back, Esc, Start and the
+## controller's B step out one level: the page's list for a Socket, the page (back to the Skill bar
+## view), then the view, the Gear screen or the More page, then the menu.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
-## The Map tile was chosen: the game runs again, and the map HUD shows the Map overlay.
-signal map_chosen
+enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE, GEAR, MORE }
 
-enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE }
-
-## How faded the Map tile is outside a Dungeon (a tint, not a colour).
-const FADED := Color(1, 1, 1, 0.4)
-## The Skill bar tile's slots from left to right: the main slot in the middle, Slot 2 and Slot 3
-## beside it, Slot 4 and Slot 5 outside them. An empty slot doesn't show.
-const TILE_ORDER: Array[int] = [3, 1, 0, 2, 4]
-## Across the Skill bar tile: a small slot, the main slot's diamond and its touch area (corner to
-## corner), and the space between slots.
-const TILE_SLOT := 44.0
-const TILE_DIAMOND := 62.0
-const TILE_DIAMOND_AREA := 88.0
-const TILE_SLOT_GAP := 2.0
+## How far right of the safe area's margin the Character card reaches: where the binding runs.
+const CARD_WIDTH := 448.0
+## How long after the one above it each Postal tag settles as the menu opens.
+const SETTLE_STEP := 0.08
 
 @export var player: Player
 ## The HUD's Skill bar, kept under the Menu screens' ground.
@@ -45,29 +36,40 @@ var _device := InputDevice.Device.TOUCH
 @onready var _pause: Button = %Pause
 @onready var _start_hint: Control = %StartHint
 @onready var _menu: Control = %Menu
-@onready var _content: Control = %Content
+@onready var _card: Control = %Card
+@onready var _board: Control = %Board
+@onready var _view_3d: SubViewport = %View
 @onready var _resume: Button = %Resume
-@onready var _skill_bar_tile: Button = %SkillBarTile
-@onready var _map_tile: Button = %MapTile
-@onready var _slots: Control = %Slots
+@onready var _tags: Array[PostalTag] = [%GearTag as PostalTag, %SkillBarTag as PostalTag, %MoreTag as PostalTag]
+@onready var _gear_count: Label = %GearCount
 @onready var _skill_bar_points: PointsBadge = %SkillBarPoints
 @onready var _hints: Control = %Hints
+@onready var _gear: Control = %GearView
+@onready var _more: Control = %MorePage
 @onready var _seed: Control = %Seed
 @onready var _seed_number: Label = %SeedNumber
 @onready var _level_number: Label = %LevelNumber
-@onready var _character_level: Label = %CharacterLevel
 @onready var _experience: Label = %ExperienceCount
 @onready var _pips: Control = %Pips
 @onready var _skill_bar: SkillBarView = %SkillBarView
 @onready var _page: SkillPage = %SkillPage
-@onready var _portrait: TextureRect = %Portrait
+
+
+# Before the card's Standee is ready, as it sizes its card from its frames: it wears the fox's own
+# prints, which a change of Appearance draws into, so it never needs them handed again.
+func _enter_tree() -> void:
+	(%Standee as Standee).frames = player.appearance.frames
 
 
 func _ready() -> void:
 	_pause.pressed.connect(open)
-	_skill_bar_tile.pressed.connect(_show.bind(View.SKILL_BAR))
 	_resume.pressed.connect(close)
-	_map_tile.pressed.connect(_open_map)
+	(%GearTag as Button).pressed.connect(_show.bind(View.GEAR))
+	(%SkillBarTag as Button).pressed.connect(_show.bind(View.SKILL_BAR))
+	(%MoreTag as Button).pressed.connect(_show.bind(View.MORE))
+	(%GearBack as Button).pressed.connect(back)
+	(%MoreBack as Button).pressed.connect(back)
+	player.appearance.printed.connect(_show_appearance)
 	_skill_bar.player = player
 	_skill_bar.back_pressed.connect(back)
 	_skill_bar.page_chosen.connect(_open_page)
@@ -105,44 +107,24 @@ func show_device(device: InputDevice.Device) -> void:
 	_page.show_device(device)
 
 
-## Shows `seed` at the menu's top right: the Seed of the Level the game is in. Only a Dungeon has a
-## Seed, so the Map tile turns the Map overlay on from here on.
+## Shows `seed` on the More page: the Seed of the Level the game is in.
 func show_seed(seed: int) -> void:
 	_seed_number.text = str(seed)
 	_seed.show()
-	_set_map_tile(true)
 
 
-## Hides the Seed, for a Level that has no Seed: one that isn't a Dungeon, so it has no Map overlay
-## either.
+## Hides the Seed, for a Level that has no Seed: one that isn't a Dungeon.
 func hide_seed() -> void:
 	_seed.hide()
-	_set_map_tile(false)
-
-
-# Faded and skipped by focus where there is no Map overlay, so the tiles never move (Q9).
-func _set_map_tile(on: bool) -> void:
-	_map_tile.disabled = not on
-	_map_tile.focus_mode = FOCUS_ALL if on else FOCUS_NONE
-	_map_tile.modulate = Color.WHITE if on else FADED
-
-
-# The Map tile: the game runs again with the Map overlay on. Not while the Console is open, as
-# close() isn't.
-func _open_map() -> void:
-	if Console.is_open():
-		return
-	close()
-	map_chosen.emit()
 
 
 ## Steps out one level: the Skill page's list for a Socket, the page (back to the Skill bar view),
-## then the view, then the pause menu (Q31).
+## then the view, the Gear screen or the More page, then the pause menu (Q31).
 func back() -> void:
 	if _view == View.SKILL_PAGE:
 		if not _page.back():
 			_show(View.SKILL_BAR)
-	elif _view == View.SKILL_BAR:
+	elif _view in [View.SKILL_BAR, View.GEAR, View.MORE]:
 		_show(View.MENU)
 	elif _view == View.MENU:
 		close()
@@ -171,14 +153,24 @@ func _show(view: View) -> void:
 	var from := _view
 	_view = view
 	_menu.visible = view == View.MENU
+	_gear.visible = view == View.GEAR
+	_more.visible = view == View.MORE
 	_skill_bar.visible = view == View.SKILL_BAR
 	_page.visible = view == View.SKILL_PAGE
 	_show_for_device()
 	hud.z_index = 0 if view == View.PLAY else -1 # under every Menu screen's ground
 	if view == View.MENU:
 		_show_character()
-		_show_slots()
+		_show_appearance()
+		_show_points()
 		_resume.grab_focus(_by_pointer)
+		if from == View.PLAY:
+			for index in _tags.size():
+				_tags[index].settle(index * SETTLE_STEP)
+	elif view == View.GEAR:
+		(%GearBack as Button).grab_focus(_by_pointer)
+	elif view == View.MORE:
+		(%MoreBack as Button).grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR and from == View.SKILL_PAGE:
 		_skill_bar.come_back(_by_pointer)
 	elif view == View.SKILL_BAR:
@@ -194,23 +186,28 @@ func _show_for_device() -> void:
 	_hints.visible = _view == View.MENU and controller
 
 
-# The Character card: the fox as its Appearance shows it, the Level badge, the Character level, the
-# Experience with its pips (as the HUD's Experience bar fills them).
+# The Character card's Level badge and Experience with its pips (as the HUD's Experience bar fills
+# them).
 func _show_character() -> void:
-	_portrait.texture = player.appearance.pause_crop
 	var level := player.character_level
 	_level_number.text = str(level.current)
-	_character_level.text = "Character level %d" % level.current
 	_experience.text = "%d / %d" % [level.experience, level.needed()]
 	var full := StatusHud.full_pips(level)
 	for pip in _pips.get_child_count():
 		(_pips.get_child(pip) as Control).theme_type_variation = &"ExperiencePipFull" if pip < full else &"ExperiencePip"
 
 
-# The Skill bar tile's slots: each slot that holds a Skill, in TILE_ORDER, in a row centred on the
-# Slots node, which stands at the tile's middle. Its Points badge counts the points left of every
-# slotted Skill, once for a Skill in several slots (edge case 7 of .scratch/skill-tree-nodes/spec.md).
-func _show_slots() -> void:
+# What follows the fox's Appearance while the menu shows: the Gear tag's count of Spares, and the
+# card's picture, drawn once now and again after each change, never while the menu is shut.
+func _show_appearance() -> void:
+	_gear_count.text = "%d / %d" % [player.appearance.spare_count(), Appearance.SPARE_ROOM]
+	if _view == View.MENU:
+		_view_3d.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+# The Skill bar tag's Points badge counts the points left of every slotted Skill, once for a Skill
+# in several slots (edge case 7 of .scratch/skill-tree-nodes/spec.md).
+func _show_points() -> void:
 	var counted: Array[Skill] = []
 	var points := 0
 	for slot in SkillBar.SLOTS:
@@ -219,26 +216,6 @@ func _show_slots() -> void:
 			counted.append(skill)
 			points += skill.points
 	_skill_bar_points.show_points(points)
-	var shown: Array[SkillSlotButton] = []
-	var row := -TILE_SLOT_GAP # the row's width: every slot shown, with a gap between each two
-	for slot in TILE_ORDER:
-		var button := _slots.get_child(slot) as SkillSlotButton
-		var skill := player.skill_bar.skill_in(slot)
-		button.visible = skill != null
-		button.show_skill(skill)
-		if skill:
-			shown.append(button)
-			row += _across(button) + TILE_SLOT_GAP
-	var x := -row / 2.0
-	for button in shown:
-		var across := _across(button)
-		button.place(Vector2(x + across / 2.0, _slots.size.y / 2.0), across, TILE_DIAMOND if button.diamond else across)
-		x += across + TILE_SLOT_GAP
-
-
-# How much of the Skill bar tile's row a slot takes.
-func _across(button: SkillSlotButton) -> float:
-	return TILE_DIAMOND_AREA if button.diamond else TILE_SLOT
 
 
 ## Opens `skill`'s Skill page, from the Skill bar view.
@@ -247,9 +224,17 @@ func _open_page(skill: Skill) -> void:
 	_page.show_skill(skill)
 
 
+# The card runs from the screen's left edge to the binding and down to the safe area's bottom
+# margin; the Postal tags and Resume fill the safe area right of the binding.
 func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
-	_content.position = inside.position
-	_content.size = inside.size
+	var binding := inside.position.x + CARD_WIDTH
+	_card.size = Vector2(binding, inside.end.y + get_theme_constant(&"safe_margin", &"Sticker"))
+	_board.position = Vector2(binding, inside.position.y)
+	_board.size = Vector2(inside.end.x - binding, inside.size.y)
+	for content: Control in [$GearView/Content, $MorePage/Content]:
+		content.position = inside.position
+		content.size = inside.size
 	_pause.position = inside.position
 	_start_hint.position = inside.position
+	_show_appearance() # the card's picture again, at its new size
