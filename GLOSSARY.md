@@ -20,6 +20,9 @@ _Avoid_: Outline, stroke, border (alone)
 The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. Gear changes only the illustration in the first experiment.
 _Avoid_: Weapon (the item used for the Attack)
 
+**Gear screen**:
+The Menu screen opened by the Gear tag on Pause. It shows the fox's Appearance, the pieces for the chosen area with the current one first, and the selected piece's details. All three areas share one limit on Gear.
+
 **Headwear**:
 Gear worn above the face. The fox can go bareheaded. Its postal cap is removable.
 
@@ -199,7 +202,7 @@ How far the player's Character has grown, from 1 up, with no highest. Enough Exp
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
-The plate on the pause menu that shows the player's Character: its Level badge, its Character level in full, and the Experience toward the next one with five pips.
+The part of the pause menu that shows the player's Standee in its current Appearance, its Level badge and the Experience toward the next Character level with five pips.
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
@@ -299,7 +302,7 @@ A square Sticker for a game control such as Pause, Map or Back. Its shape distin
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
-A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Skill bar view and the Skill page.
+A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the Skill bar view and the Skill page.
 _Avoid_: Overlay, popup, panel, modal
 
 **Controller hint**:
@@ -411,7 +414,7 @@ The small map of the **Dungeon** at the HUD's top right, drawn as the **Map over
 _Avoid_: Radar, mini-map, map (alone)
 
 **Map overlay**:
-The large map of the **Dungeon**, drawn over play while the game keeps running, centred on the player's **Character**, showing every **Explored** cell and the **Enemies** within **Map reach**. It is see-through, and draws nothing in a clear zone around the Character, so the fight shows under it. The Map button, Tab or the controller's Back button turns it on and off, the Map button latched while it shows; the pause menu's Map tile resumes the game with it on. While it shows, the **Minimap** doesn't.
+The large map of the **Dungeon**, drawn over play while the game keeps running, centred on the player's **Character**, showing every **Explored** cell and the **Enemies** within **Map reach**. It is see-through, and draws nothing in a clear zone around the Character, so the fight shows under it. The Map button, Tab or the controller's Back button turns it on and off, the Map button latched while it shows. While it shows, the **Minimap** doesn't.
 _Avoid_: Map (alone), Map screen, big map, full map, world map
 
 **Map reach**:
