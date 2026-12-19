@@ -77,11 +77,6 @@ func show_level(level: Node3D) -> void:
 		_process(0.0)
 
 
-## Shows the Map overlay.
-func show_map() -> void:
-	_show_map(true)
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_map") and _layout:
 		get_viewport().set_input_as_handled()

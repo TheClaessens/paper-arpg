@@ -26,9 +26,9 @@ func _draw() -> void:
 
 
 ## An impression on the paper, rings and the three wavy lines of a cancelled stamp, drawn on `on`
-## at `scale` of the Menus' size. Shared with the Gear Postal tag.
-static func postmark(on: CanvasItem, centre: Vector2, colour: Color, scale := 1.0) -> void:
-	on.draw_set_transform(centre, -0.22, Vector2.ONE * scale)
+## at `size_share` of the Menus' size. Shared with the Gear Postal tag.
+static func postmark(on: CanvasItem, centre: Vector2, colour: Color, size_share := 1.0) -> void:
+	on.draw_set_transform(centre, -0.22, Vector2.ONE * size_share)
 	for radius: float in [86.0, 76.0, 52.0]:
 		on.draw_circle(Vector2.ZERO, radius, colour, false, 3.0, true)
 	for y: int in [-16, 0, 16]:

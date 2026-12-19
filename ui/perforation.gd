@@ -1,4 +1,3 @@
-class_name Perforation
 extends Control
 ## A dashed line across the middle of its rect, as torn paper is perforated: on the pause menu, it
 ## sets Resume apart from the Postal tags above it.

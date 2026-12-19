@@ -210,10 +210,6 @@ func test_toggle_map_and_the_map_button_switch_the_overlay_only_in_a_dungeon() -
 	assert_true(minimap.visible)
 	assert_true(stamp.visible)
 	assert_eq(face.face, &"indigo")
-	hud.show_map()
-	assert_true(overlay.visible, "show_map turns it on")
-	hud.show_map()
-	assert_true(overlay.visible, "and never off")
 
 
 # Q12: drawn over play, under the HUD's buttons, see-through; it takes no input and doesn't pause.
@@ -361,7 +357,7 @@ func test_the_overlay_draws_every_explored_cell_alike_outside_its_clear_zone_and
 	var dungeon := _enter_dungeon(7)
 	var map: MapView = hud.get_node("Overlay")
 	map.clear_zone = Rect2()
-	hud.show_map()
+	_press_toggle_map()
 	await wait_process_frames(2)
 	for group: String in ["Floor", "Walls"]:
 		var material := (map.get_node(group) as CanvasItem).material as ShaderMaterial

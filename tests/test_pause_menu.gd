@@ -255,10 +255,9 @@ func test_the_menu_hides_the_game_behind_an_opaque_ground() -> void:
 	assert_eq(ThemeDB.get_project_theme().get_color(&"ground", &"Sticker").a, 1.0, "opaque (Q11)")
 
 
-func test_resume_carries_kenneys_play_icon() -> void:
+func test_resume_carries_the_designs_small_triangle() -> void:
 	var icon := menu.get_node("%Resume/Row/Icon") as TextureRect
-	assert_string_contains(icon.texture.resource_path, "kenney_mobile-controls", "Q46")
-	assert_eq(icon.texture.resource_path.get_file(), "icon_play.png")
+	assert_eq(icon.texture.resource_path, "res://ui/icon_resume.svg", ".scratch/fox-gear-mvp2/screenshots")
 
 
 func test_on_a_controller_the_menu_shows_select_and_resume_hints() -> void:
@@ -311,7 +310,7 @@ func test_the_gear_tag_counts_the_spares_out_of_thirty() -> void:
 
 func test_a_change_of_gear_while_the_menu_shows_updates_the_count_and_the_card() -> void:
 	var standee := menu.get_node("%Standee") as Standee
-	var view := menu.get_node("%View") as SubViewport
+	var view := menu.get_node("%Courtyard3D") as SubViewport
 	assert_same(standee.frames, player.appearance.frames, "the card's Standee wears the fox's own prints")
 	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_DISABLED, "not drawn while the menu is shut")
 	menu.open()
@@ -371,3 +370,16 @@ func test_the_tags_and_resume_are_one_column_for_focus_from_resume_up() -> void:
 	for name: String in ["SkillBarTag", "MoreTag", "Resume"]:
 		_press(&"ui_down")
 		assert_eq(_focused(), _button(name), name)
+
+
+func test_a_pressed_tag_sinks_onto_its_base_and_rises_again() -> void:
+	menu.open()
+	var tag := _button("MoreTag")
+	var sticker := tag.get_node("Sticker") as Sticker
+	var at := sticker.position.y
+	var base := sticker.base
+	tag.button_down.emit()
+	assert_eq(sticker.position.y, at + PostalTag.PRESS)
+	assert_eq(sticker.base, base - int(PostalTag.PRESS), "its foot stays")
+	tag.button_up.emit()
+	assert_eq([sticker.position.y, sticker.base], [at, base])

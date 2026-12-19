@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="6_sticker"]
 [ext_resource type="PackedScene" uid="uid://be5qhuy5m4u6v" path="res://ui/button_badge.tscn" id="8_badge"]
 [ext_resource type="Script" uid="uid://tw5dvntr3y0e" path="res://ui/menu_ground.gd" id="9_ground"]
-[ext_resource type="Texture2D" uid="uid://b3h5xgo7akdhd" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_play.png" id="10_play"]
+[ext_resource type="Texture2D" uid="uid://yxwkh3bvgxjn" path="res://ui/icon_resume.svg" id="10_play"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="13_hints"]
 [ext_resource type="PackedScene" uid="uid://dmgd1ie45fple" path="res://ui/skill_bar_view.tscn" id="14_view"]
 [ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="15_back"]
@@ -24,6 +24,10 @@
 [sub_resource type="AtlasTexture" id="chest"]
 atlas = ExtResource("21_props")
 region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="ViewportTexture" id="Picture"]
+resource_local_to_scene = true
+viewport_path = NodePath("Menu/Card/Picture/Courtyard3D")
 
 [node name="PauseMenu" type="Control"]
 process_mode = 3
@@ -116,7 +120,7 @@ offset_bottom = 648.0
 mouse_filter = 2
 script = ExtResource("16_card")
 
-[node name="Picture" type="SubViewportContainer" parent="Menu/Card"]
+[node name="Picture" type="TextureRect" parent="Menu/Card"]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -128,9 +132,10 @@ offset_bottom = -126.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-stretch = true
+texture = SubResource("Picture")
+expand_mode = 1
 
-[node name="View" type="SubViewport" parent="Menu/Card/Picture"]
+[node name="Courtyard3D" type="SubViewport" parent="Menu/Card/Picture"]
 unique_name_in_owner = true
 own_world_3d = true
 handle_input_locally = false
@@ -138,12 +143,12 @@ msaa_3d = 2
 size = Vector2i(472, 427)
 render_target_update_mode = 0
 
-[node name="Courtyard" parent="Menu/Card/Picture/View" instance=ExtResource("17_courtyard")]
+[node name="Courtyard" parent="Menu/Card/Picture/Courtyard3D" instance=ExtResource("17_courtyard")]
 
-[node name="Standee" parent="Menu/Card/Picture/View" instance=ExtResource("18_standee")]
+[node name="Standee" parent="Menu/Card/Picture/Courtyard3D" instance=ExtResource("18_standee")]
 unique_name_in_owner = true
 process_mode = 2
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 4.5)
 pixel_size = 0.00193
 foot_scale = 0.91
 
@@ -471,13 +476,18 @@ mouse_filter = 2
 alignment = 1
 
 [node name="Icon" type="TextureRect" parent="Menu/Board/Tags/Resume/Row"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(32, 36)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("10_play")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Gap" type="Control" parent="Menu/Board/Tags/Resume/Row"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Word" type="Label" parent="Menu/Board/Tags/Resume/Row"]
 layout_mode = 2

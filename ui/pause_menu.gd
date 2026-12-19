@@ -23,6 +23,8 @@ enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE, GEAR, MORE }
 ## How far right of the safe area's margin the Character card reaches: where the binding runs.
 const CARD_WIDTH := 448.0
 ## How long after the one above it each Postal tag settles as the menu opens.
+## The most the card's picture is drawn above base size (see _layout()).
+const PICTURE_SCALE := 1.7
 const SETTLE_STEP := 0.08
 
 @export var player: Player
@@ -38,7 +40,7 @@ var _device := InputDevice.Device.TOUCH
 @onready var _menu: Control = %Menu
 @onready var _card: Control = %Card
 @onready var _board: Control = %Board
-@onready var _view_3d: SubViewport = %View
+@onready var _view_3d: SubViewport = %Courtyard3D
 @onready var _resume: Button = %Resume
 @onready var _tags: Array[PostalTag] = [%GearTag as PostalTag, %SkillBarTag as PostalTag, %MoreTag as PostalTag]
 @onready var _gear_count: Label = %GearCount
@@ -235,6 +237,12 @@ func _layout() -> void:
 	for content: Control in [$GearView/Content, $MorePage/Content]:
 		content.position = inside.position
 		content.size = inside.size
+	# The picture is drawn at the screen's resolution, not at base size and scaled up: sharp on a
+	# phone. shortcut: no more than PICTURE_SCALE, as the card's Standee fades out once drawn larger
+	# than its print; lift the cap when the Standee holds up magnified.
+	var picture := $Menu/Card/Picture as Control
+	var scale_up := minf(get_viewport().get_final_transform().get_scale().y, PICTURE_SCALE)
+	_view_3d.size = Vector2i((picture.size * scale_up).round())
 	_pause.position = inside.position
 	_start_hint.position = inside.position
 	_show_appearance() # the card's picture again, at its new size
