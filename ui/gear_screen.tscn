@@ -41,6 +41,7 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="Paper" type="Control" parent="."]
+show_behind_parent = true
 layout_mode = 0
 offset_left = 718.0
 offset_right = 1152.0
@@ -89,12 +90,45 @@ offset_top = 24.0
 offset_right = 710.0
 offset_bottom = 96.0
 
-[node name="Previous" parent="AreaBar" instance=ExtResource("5_back")]
+[node name="Previous" type="Button" parent="AreaBar"]
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 focus_mode = 0
-tooltip_text = ""
+theme_type_variation = &"MenuTile"
 shortcut = SubResource("previous")
 shortcut_in_tooltip = false
+
+[node name="Sticker" parent="AreaBar/Previous" instance=ExtResource("7_sticker")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -27.0
+offset_top = -27.0
+offset_right = 27.0
+offset_bottom = 27.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"blue"
+corner_radius = 12
+base = 4
+hatched = true
+rim = 2
+
+[node name="Chevron" type="Label" parent="AreaBar/Previous"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GearChevron"
+text = "‹"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Heading" type="Label" parent="AreaBar"]
 unique_name_in_owner = true
@@ -105,12 +139,45 @@ text = "Headwear"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Next" parent="AreaBar" instance=ExtResource("5_back")]
+[node name="Next" type="Button" parent="AreaBar"]
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 focus_mode = 0
-tooltip_text = ""
+theme_type_variation = &"MenuTile"
 shortcut = SubResource("next")
 shortcut_in_tooltip = false
+
+[node name="Sticker" parent="AreaBar/Next" instance=ExtResource("7_sticker")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -27.0
+offset_top = -27.0
+offset_right = 27.0
+offset_bottom = 27.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"blue"
+corner_radius = 12
+base = 4
+hatched = true
+rim = 2
+
+[node name="Chevron" type="Label" parent="AreaBar/Next"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GearChevron"
+text = "›"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Tray" type="ScrollContainer" parent="."]
 unique_name_in_owner = true
@@ -163,6 +230,7 @@ offset_bottom = 624.0
 
 [node name="Head" type="HBoxContainer" parent="Details"]
 layout_mode = 2
+theme_type_variation = &"GearHead"
 
 [node name="Stamp" type="Control" parent="Details/Head"]
 custom_minimum_size = Vector2(100, 108)
@@ -202,7 +270,7 @@ stretch_mode = 5
 [node name="Names" type="VBoxContainer" parent="Details/Head"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 0
 
 [node name="Name" type="Label" parent="Details/Head/Names"]
 unique_name_in_owner = true
@@ -255,7 +323,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"GearEquipped"
 text = "Equipped"
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="Rule" type="Control" parent="Details"]
 custom_minimum_size = Vector2(0, 24)
@@ -412,12 +480,15 @@ hints = Dictionary[String, String]({
 "RB": "Area"
 })
 
-[node name="Arrow" parent="AreaBar/Next" index="0"]
-flip_h = false
-
 [node name="Camera" parent="Fox/View/Courtyard" index="2"]
-size = 1.9
+transform = Transform3D(0.70710677, -0.4055798, 0.579228, 0, 0.81915206, 0.57357645, -0.70710677, -0.4055798, 0.579228, 15.688, 9.672, 13.872)
+size = 1.55
 
-[editable path="AreaBar/Next"]
+[node name="Daisies" parent="Fox/View/Courtyard" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.535, 0.3, 5.313)
+
+[node name="Poppies" parent="Fox/View/Courtyard" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.172, 0.3, 4.394)
+
 [editable path="Fox"]
 [editable path="Fox/View/Courtyard"]

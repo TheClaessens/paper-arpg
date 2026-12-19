@@ -125,7 +125,11 @@ func _art(piece: GearPiece) -> Texture2D:
 
 # Focus moved here, by a press or by a tap: that selects, unless a finger is dragging the grid.
 func _choose(tile: GearTile) -> void:
-	if not _dragging and tile != _selected:
+	if _dragging:
+		return
+	if tile.get_index() < _tiles.columns:
+		_tray.scroll_vertical = 0 # the top row: the tray's inset above it too, not just the row
+	if tile != _selected:
 		_stamped = false
 		_select(tile)
 
@@ -248,8 +252,9 @@ func _input(event: InputEvent) -> void:
 		_focus_before_press = get_viewport().gui_get_focus_owner() if event.is_pressed() else null
 
 
-# The navy header and grid column under the fox, with an airmail stripe under the header and over
-# the count, and the paper the tiles lie on.
+# The navy header and grid column under the fox, with an airmail stripe under the header, along
+# the top of the details' paper (drawn behind this) and over the count, and the paper the tiles lie
+# on.
 func _draw() -> void:
 	var details := ($Paper as Control).position.x
 	var tray := _tray.get_rect()
@@ -257,6 +262,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, details, size.y), get_theme_color(&"ink", &"Sticker"))
 	draw_rect(tray, get_theme_color(&"ground", &"Sticker"))
 	MenuGround.airmail(self, Rect2(0, header, details, 10.0))
+	MenuGround.airmail(self, Rect2(details, 0, size.x - details, 10.0))
 	MenuGround.airmail(self, Rect2(tray.position.x - 8.0, tray.end.y, tray.size.x + 16.0, 10.0))
 
 
@@ -277,8 +283,9 @@ func _layout() -> void:
 	($Back as Control).position = inside.position
 	($Title as Control).position = inside.position + Vector2(92, -4)
 	var bar := $AreaBar as Control
-	bar.position = Vector2(grid + 8.0, inside.position.y)
-	bar.size = Vector2(GRID_WIDTH - 16.0, 72.0)
+	# The arrows' hit areas reach a little past the column, so the heading has room between them.
+	bar.position = Vector2(grid - 4.0, inside.position.y)
+	bar.size = Vector2(GRID_WIDTH + 8.0, 72.0)
 	_tray.position = Vector2(grid + 8.0, header + 10.0)
 	_tray.size = Vector2(GRID_WIDTH - 16.0, footer - header - 20.0)
 	var count := $Footer as Control

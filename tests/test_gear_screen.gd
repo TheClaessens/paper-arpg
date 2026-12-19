@@ -112,7 +112,7 @@ func test_selecting_only_browses() -> void:
 	assert_false(_shown("Remove"))
 	assert_eq(Console.execute("gear"), before, "the fox is unchanged")
 	assert_eq((_tiles()[1].get_node("Sticker") as Sticker).face, &"yellow", "gold marks the selection")
-	assert_eq((_tiles()[0].get_node("Sticker") as Sticker).face, &"pip")
+	assert_eq((_tiles()[0].get_node("Sticker") as Sticker).face, &"green_light", "mint for the worn piece")
 
 
 # Equip, then Remove, in each area: the first tile and its check follow what the fox wears, the
@@ -263,7 +263,7 @@ func test_the_grid_scrolls_to_keep_the_focused_tile_in_view_with_many_spares() -
 	assert_true(in_view.encloses(_tiles()[-1].get_global_rect()), "the focused tile in view")
 	_tiles()[0].grab_focus(false)
 	await wait_process_frames(3)
-	assert_lt(tray.scroll_vertical, 100, "back up")
+	assert_eq(tray.scroll_vertical, 0, "back to the top, the tray's inset too")
 	assert_true(in_view.encloses(_tiles()[0].get_global_rect()), "the first tile in view")
 
 
