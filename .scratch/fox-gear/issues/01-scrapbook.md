@@ -1,6 +1,14 @@
 # MVP 2 — Rip and glue pieces onto the fox
 
-Status: needs-triage
+Status: needs-info
+
+## Design decision
+
+The [approved Pause and Gear designs](../../fox-gear-mvp2/spec.md) supersede
+the scrapbook exploration below. Use the checked first tile and Equip or
+Remove. The rules for a full inventory are still under discussion.
+
+## Original exploration
 
 Revisit after MVP 1 proves that the fox's appearance can change in gameplay,
 the pause menu and Conversations. Keep the console controls in MVP 1.
