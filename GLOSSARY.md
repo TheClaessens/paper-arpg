@@ -21,7 +21,10 @@ The interchangeable pieces of paper a playable Character wears. The fox can wear
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. The three areas share one count of Spares, shown over 30; the 30 is provisional, and no limit is enforced yet.
+The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. The three areas share one count of Spares, shown over 30; the 30 is provisional, and no limit is enforced yet. After Equip, its Confirmation stamp holds the result.
+
+**Confirmation stamp**:
+The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
 
 **Spare**:
 A piece of Gear the fox owns but isn't wearing. For now the fox owns every piece from the start. The fox's natural paw and tail and its bare head are never Spares and never count.

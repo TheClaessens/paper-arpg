@@ -71,9 +71,8 @@ The developer accepted these before any code was written.
 2. **The details without statistics.** Each piece has a name and a one-line
    description, and no statistic rows. Under the name, the worn piece reads
    "Equipped" and a Spare reads "Replaces" and the worn piece's name. Gear
-   stays cosmetic. The names and descriptions below are a proposal, **to
-   approve before the Gear screen is built**; they stay out of the code until
-   then.
+   stays cosmetic. The names and descriptions below are in use as
+   proposed, **pending the developer's word**.
 
    | Piece | Area | Name | Description |
    | --- | --- | --- | --- |
@@ -109,7 +108,8 @@ Also settled:
   choices when it is full: removing a worn piece, replacing a natural part,
   finding several pieces together, and leaving the Level with Gear still on
   the ground. Finding Gear at all.
-- The proposed names and descriptions above.
+- The names and descriptions above, in use as proposed until the developer
+  confirms or changes them.
 - The sample recolours, trims, numbers and badge values of the study test
   readability only. They establish no changes to Skills or Health, order of
   Spares, rarity, economy or storage. The existing Drop and Collection rules
