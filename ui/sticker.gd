@@ -85,6 +85,17 @@ extends Control
 	set(value):
 		slant = value
 		queue_redraw()
+## How far in, in units, the left end comes to a point, its two left corners cut off: a Postal tag.
+@export var point := 0.0:
+	set(value):
+		point = value
+		queue_redraw()
+## How wide an Ink line runs outside the Cut edge, in units: on stationery, where the ivory edge
+## alone would vanish.
+@export var rim := 0:
+	set(value):
+		rim = value
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -96,8 +107,8 @@ func _draw() -> void:
 	var dark := StringName(face + "_dark")
 	# Named as the shader's instance uniforms; some go in pairs (see ui/theme/pencil.gdshader).
 	var values := {
-		&"face_size": size, &"plate_sizes": Vector2(corner_radius, base), &"hatched": hatched,
-		&"line_widths": Vector2(ink_line, cut_edge),
+		&"face_size": size, &"plate_sizes": Vector3(corner_radius, base, point),
+		&"hatched": hatched, &"line_widths": Vector3(ink_line, cut_edge, rim),
 		&"band_heights": Vector2(get_theme_constant(&"light_band", &"Sticker"), get_theme_constant(&"dark_band", &"Sticker")),
 		&"face_colour": colour, &"ink": get_theme_color(line, &"Sticker"),
 		&"cut_edge_colour": get_theme_color(&"cut_edge", &"Sticker"),
@@ -123,7 +134,7 @@ func _draw() -> void:
 	# are its own corners, so the shader reads each pixel's place in the Sticker in units.
 	# A diamond's corners reach past the rect: half its side times (√2 - 1).
 	var turned := size.x * (sqrt(2.0) - 1.0) / 2.0 if diamond else 0.0
-	var area := Rect2(Vector2.ZERO, size).grow_side(SIDE_BOTTOM, base).grow(ink_line + cut_edge + wobble + turned)
+	var area := Rect2(Vector2.ZERO, size).grow_side(SIDE_BOTTOM, base).grow(ink_line + cut_edge + rim + wobble + turned)
 	var corners := PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end,
 			Vector2(area.position.x, area.end.y)])
 	draw_set_transform_matrix(drawn_at())

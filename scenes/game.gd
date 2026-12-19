@@ -57,7 +57,6 @@ func _ready() -> void:
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
 	input_device.changed.connect(_show_device_to_villagers)
-	pause_menu.map_chosen.connect(map_hud.show_map)
 	player.talk_requested.connect(_talk_to)
 	conversation_view.started.connect(_hide_hud)
 	conversation_view.ended.connect(_show_hud)

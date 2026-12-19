@@ -1,11 +1,11 @@
 class_name SkillBarView
 extends Control
-## The Skill bar view (see GLOSSARY.md): a Menu screen, opened from the pause menu's Skill bar tile,
-## with Back, "SKILL BAR", the five Skill slots in a row on the tray, and under it the Skill drawer,
-## always open for the chosen slot (Q31): its tiles in rows of five with two rows in view, scrolling
-## a row at a time to follow focus (.scratch/skill-drawer-room/spec.md), and the page button at the
-## top right of the screen. The chosen slot sits in a Well with an ivory tag and an ivory pointer
-## joins it to the drawer. It opens with the main slot chosen.
+## The Skill bar view (see GLOSSARY.md): a Menu screen, opened from the pause menu's Skill bar
+## Postal tag, with Back, "SKILL BAR", the five Skill slots in a row on the tray, and under it the
+## Skill drawer, always open for the chosen slot (Q31): its tiles in rows of five with two rows in
+## view, scrolling a row at a time to follow focus (.scratch/skill-drawer-room/spec.md), and the page
+## button at the top right of the screen. The chosen slot sits in a Well with an ivory tag and an
+## ivory pointer joins it to the drawer. It opens with the main slot chosen.
 ## Choosing a slot (a tap, or A) moves the drawer to it, and focus to the tile of what is in it: its
 ## Skill's tile, or the Empty tile for an empty slot. Choosing a tile puts that Skill in the slot,
 ## or empties it, and the drawer stays open. Each Skill's tile shows its Skill level (Q33); the tile

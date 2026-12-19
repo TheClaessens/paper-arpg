@@ -36,11 +36,6 @@ extends Resource
 @export var portrait_crown := Vector3.ZERO
 @export var portrait_scale := 1.0
 
-@export_group("Pause")
-## The part of the Idle print the pause menu shows, in print pixels from its top left. It fits
-## every Appearance, so the fox keeps its size on the card.
-@export var pause_crop := Rect2()
-
 
 ## The size of a pose's print, in print pixels.
 func print_size() -> Vector2:

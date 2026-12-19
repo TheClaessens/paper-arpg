@@ -3,8 +3,8 @@ extends Control
 ## One Skill slot's button on the Skill bar HUD (see GLOSSARY.md). It shows the slot's Skill, or
 ## an empty slot. In play it follows the finger that lands on it, like the Touch stick
 ## does, and reports where it goes and where it lifts, or that the finger was lost without lifting;
-## it takes a second finger while the thumb holds the stick. The pause menu's Skill bar tile and the
-## Skill bar view show it too, only to draw a slot: while the game is paused it takes no finger.
+## it takes a second finger while the thumb holds the stick. The Skill bar view shows it too, only
+## to draw a slot: while the game is paused it takes no finger.
 ## It is drawn as a Sticker in its Skill colour, a disc or, for the main slot, a diamond, in one of
 ## the states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready; On cooldown, striped dark with
 ## the seconds left and a wedge in the Skill colour; Just came off cooldown, lit for a moment with
@@ -213,8 +213,8 @@ func _restyle(states: Array[StringName]) -> void:
 
 
 # _input, so the button claims its finger before the Touch stick or the world sees it.
-# A new finger only counts in play, on a button that shows (the pause menu's Skill bar tile holds
-# hidden ones); one already held is followed to the end.
+# A new finger only counts in play, on a button that shows (the Skill bar view holds hidden ones);
+# one already held is followed to the end.
 func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch:

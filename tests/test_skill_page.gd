@@ -46,7 +46,7 @@ func _open_page(slot: int) -> void:
 ## Opens the Skill bar view with its drawer on `slot`.
 func _choose_slot(slot: int) -> void:
 	menu.open()
-	(menu.get_node("%SkillBarTile") as Button).pressed.emit()
+	(menu.get_node("%SkillBarTag") as Button).pressed.emit()
 	(menu.get_node("%%SkillBarView/%%Content/Tray/Cell%d" % slot) as Button).pressed.emit()
 
 

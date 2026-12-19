@@ -35,7 +35,7 @@ If a centred pivot is needed, pad 50 px on the left before flipping. Keep the
 foot fixed when mapping the art into the existing Standee.
 
 Use the 720 × 560 Portrait frame with the head at (117, 24). Only the hat and
-its join carry over. The pause crop should come from the assembled fox.
+its join carry over. The pause menu shows the assembled fox as its Standee.
 Leave the Cut edge, backing, foot, world shadow and motion to Godot.
 
 ## Review and verification
