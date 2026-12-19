@@ -32,6 +32,8 @@ shadow = 3
 [resource]
 script = ExtResource("piece")
 word = &"airmail"
+title = "Airmail hat"
+description = "A soft flying hat in airmail stripes, for letters that cannot wait."
 texture = ExtResource("texture")
 pivot = Vector2(581, 574)
 place = Vector3(0, 0, 0)

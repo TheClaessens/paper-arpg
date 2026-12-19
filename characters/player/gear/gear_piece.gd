@@ -14,6 +14,9 @@ enum Area { HEADWEAR, CASTING_PAW, BACK }
 @export var area := Area.HEADWEAR
 ## The word `gear` takes for it, such as `airmail`. Empty for a natural part: `none` restores that.
 @export var word: StringName
+## Its name and one line about it, as the Gear screen shows them.
+@export var title := ""
+@export_multiline var description := ""
 @export var texture: Texture2D
 ## The point of the illustration, in its own pixels, that lands on its place.
 @export var pivot := Vector2.ZERO
