@@ -35,7 +35,6 @@ var _target: Hurtbox # the Enemy it is on, or null
 var _rising := 0.0 # how long it has been coming up
 
 @onready var _skill := skills[0]
-@onready var _movement: Movement = $Movement
 @onready var _chase: Chase = $Chase
 @onready var _wind_up: WindUp = get_node_or_null(^"WindUp") # null: attacks at once
 @onready var _falling_leaf: CPUParticles3D = $FallingLeaf

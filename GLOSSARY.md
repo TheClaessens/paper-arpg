@@ -17,7 +17,7 @@ A kind of playable Character, with Skills and a resource of its own. The Carrotm
 _Avoid_: Hero type, job, archetype
 
 **Carrotmancer**:
-The first Class: it fights with carrots. Its Skills are Carrot Throw, Burrow and Sprout, and its resource is the Super carrot.
+The first Class: it fights with carrots. Its Skills are Carrot Throw, Burrow, Sprout and Carrot Patch, and its resource is the Super carrot.
 
 **Super carrot**:
 The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, and each says itself what that changes. Only Nodes that generate them give the player any, when a carrot is picked up. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
@@ -26,6 +26,10 @@ _Avoid_: Mana, energy, combo point
 **Left-behind carrot**:
 A carrot on the ground behind the Enemy a thrown one hit, the first if it hit several, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little and, with the Node for it, gives a Super carrot. With Burrow's Node for it, popping up at one sets it off instead: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
 _Avoid_: Pickup, dropped carrot, health orb
+
+**Patch**:
+The round bed of carrots Carrot Patch puts on the ground. While it lies there, every hostile Character on it is Slowed, more so if a Super carrot was spent on it. A Character has one at a time.
+_Avoid_: Garden, field, zone, trap
 
 **Cut edge**:
 The light paper left around a printed Standee or outside the ink line of a Sticker.
@@ -414,6 +418,10 @@ _Avoid_: Juice, game feel, impact effects
 **Stagger**:
 The short time after a Hit when a Character slides with the knockback and doesn't walk. Another Hit restarts it, but a Hit whose Stagger is 0 doesn't stagger at all. The player, for now, isn't staggered.
 _Avoid_: Stun, hitstun, flinch
+
+**Slowed**:
+The state of a Character that walks at a part of its speed, such as on a Patch. Of several slows only the strongest counts. It doesn't change how fast its Skills are.
+_Avoid_: Chilled, crippled, snared
 
 **Wind-up**:
 The time between an Enemy starting a Skill and activating it. The Enemy stands still, the Skill's Aim is fixed when the Wind-up starts, and the ground shows what the Skill will reach, so the player can step out of it. A Stagger ends the Wind-up with nothing activated. The bigger Ally has one too, a leap that lands its Skill, and shows nothing on the ground. The player's Skills have none.

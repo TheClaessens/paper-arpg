@@ -53,7 +53,6 @@ var _face_aim_left := 0.0 # time left facing the last activation's aim
 var _reached: Villager # the Villager within reach, showing its hint, or null
 
 @onready var _controls: Controls = $Controls
-@onready var _movement: Movement = $Movement
 @onready var _facing_arrow: Node3D = $FacingArrow
 @onready var _aim_marker: AimMarker = $AimMarker
 @onready var _hover_ring: Node3D = $HoverRing

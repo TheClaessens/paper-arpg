@@ -164,3 +164,20 @@ func test_a_player_right_on_the_zombie_starts_no_wind_up() -> void:
 	assert_true(_attack(zombie).is_ready(), "nothing activated")
 	assert_push_error_count(0, "no refused Aim")
 	assert_engine_error_count(0, "no wedge looking at nothing")
+
+
+func test_slowed_it_walks_slower_and_with_all_its_speed_gone_it_stands() -> void:
+	add_child_autofree(preload("res://scenes/sandbox.tscn").instantiate()) # a navmesh to chase on
+	Fixture.player(self)
+	var zombie := Fixture.zombie_at(self, Vector3(5.0, 0.0, 0.0))
+	var walked: Array[float] = []
+	for share: float in [0.0, 0.5, 1.0]:
+		zombie.global_position = Vector3(5.0, 0.0, 0.0)
+		zombie.slow(self, share)
+		await wait_physics_frames(10) # up to speed
+		var from := zombie.global_position
+		await wait_physics_frames(30)
+		walked.append(from.distance_to(zombie.global_position))
+	assert_gt(walked[0], 1.0)
+	assert_almost_eq(walked[1], walked[0] / 2.0, 0.1)
+	assert_almost_eq(walked[2], 0.0, 0.01)

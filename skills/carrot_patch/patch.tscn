@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skills/carrot_patch/patch.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/bed.png" id="2_bed"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/tuft.png" id="3_tuft"]
+
+[node name="Patch" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Look" type="Node3D" parent="."]
+editor_description = "Made for a radius of 1, which the Patch scales to its own."
+
+[node name="Bed" type="Sprite3D" parent="Look"]
+editor_description = "Flat on the ground. Its print's bed is 983 pixels across, 2 units here."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+cast_shadow = 0
+pixel_size = 0.002035
+axis = 1
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("2_bed")
+
+[node name="Tuft1" type="Sprite3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.558, 0.01, 0.270)
+cast_shadow = 0
+offset = Vector2(0, 240)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("3_tuft")
+
+[node name="Tuft2" type="Sprite3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.098, 0.01, 0.541)
+cast_shadow = 0
+offset = Vector2(0, 240)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("3_tuft")
+
+[node name="Tuft3" type="Sprite3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.641, 0.01, 0.158)
+cast_shadow = 0
+offset = Vector2(0, 240)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("3_tuft")
+
+[node name="Tuft4" type="Sprite3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.327, 0.01, -0.378)
+cast_shadow = 0
+offset = Vector2(0, 240)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("3_tuft")
+
+[node name="Tuft5" type="Sprite3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.319, 0.01, -0.601)
+cast_shadow = 0
+offset = Vector2(0, 240)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("3_tuft")

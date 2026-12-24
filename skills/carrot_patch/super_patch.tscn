@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://skills/carrot_patch/patch.tscn" id="1_patch"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/bed_super.png" id="2_bed"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/tuft_super.png" id="3_tuft"]
+
+[node name="SuperPatch" instance=ExtResource("1_patch")]
+
+[node name="Bed" parent="Look" index="0"]
+texture = ExtResource("2_bed")
+
+[node name="Tuft1" parent="Look" index="1"]
+texture = ExtResource("3_tuft")
+
+[node name="Tuft2" parent="Look" index="2"]
+texture = ExtResource("3_tuft")
+
+[node name="Tuft3" parent="Look" index="3"]
+texture = ExtResource("3_tuft")
+
+[node name="Tuft4" parent="Look" index="4"]
+texture = ExtResource("3_tuft")
+
+[node name="Tuft5" parent="Look" index="5"]
+texture = ExtResource("3_tuft")

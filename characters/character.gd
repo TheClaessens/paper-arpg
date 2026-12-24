@@ -57,6 +57,7 @@ var skills: Array[Skill]:
 ## Its Super carrots, or null: only the player's Character holds any.
 @onready var super_carrots: SuperCarrots = get_node_or_null(^"SuperCarrots")
 @onready var _stagger: Stagger = get_node_or_null(^"Stagger") # null: never staggered
+@onready var _movement: Movement = get_node_or_null(^"Movement") # null: it doesn't walk
 @onready var _standee: Standee = $Standee
 @onready var _body_layer := collision_layer # the body's collision layers while alive: the scene's
 
@@ -108,6 +109,13 @@ func wear_off(delta: float) -> void:
 		timed[modifier] -= delta
 		if timed[modifier] <= 0.0:
 			timed.erase(modifier)
+
+
+## Takes `share` of its walking speed away until `source` says another share or lets go with 0: it is Slowed
+## (see GLOSSARY.md). Of several sources only the largest share counts.
+func slow(source: Object, share: float) -> void:
+	if _movement:
+		_movement.slow(source, share)
 
 
 ## Takes it underground: off every collision layer, so nothing can hit, aim at, notice or bump into it.

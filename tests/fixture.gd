@@ -104,8 +104,7 @@ static func skill_titled(player: Player, title: String) -> Skill:
 
 
 ## A Skill of nothing but `title`, `tags` and a 1 s Cooldown, given to `player`: one more Skill for a
-## test that needs it, since the player has only the Attack, Fireball, Carrot Throw, Burrow and
-## Sprout.
+## test that needs it, since the player has only the Attack, Fireball and the Carrotmancer's four.
 static func stand_in(player: Player, title: String, tags: Array[StringName] = []) -> Skill:
 	var skill := Skill.new()
 	skill.title = title

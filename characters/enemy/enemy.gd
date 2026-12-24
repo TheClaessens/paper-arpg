@@ -33,7 +33,6 @@ var _lost_left := 0.0 # above 0 while it has lost its target; it runs once the t
 var _look := Vector3.ZERO # the way it looks around: toward where it lost its target, then the other way
 var _look_left := 0.0 # time left before it turns
 
-@onready var _movement: Movement = $Movement
 @onready var _chase: Chase = $Chase
 @onready var _wind_up: WindUp = get_node_or_null(^"WindUp") # null: activates its Skill at once
 @onready var _lost_mark: Node3D = $LostMark
@@ -47,7 +46,6 @@ func _ready() -> void:
 	sunk.connect(queue_free)
 	($Aggro as Aggro).aggroed.connect(_on_aggroed)
 	_chase.velocity_computed.connect(_on_velocity_computed)
-	_chase.max_speed = _movement.speed # avoidance never speeds an Enemy past its own top speed
 
 
 func _on_aggroed(target: Node3D) -> void:
@@ -82,6 +80,7 @@ func _physics_process(delta: float) -> void:
 			_skill.try_activate(aim, activation_modifiers())
 		_stand(aim)
 		return
+	_chase.max_speed = _movement.top_speed() # avoidance never speeds an Enemy past its own top speed
 	var direction := _chase.direction(global_position, _target.global_position if target_alive else Vector3.INF)
 	var next_velocity := _movement.next_velocity(velocity, direction, delta)
 	# Avoidance may bend the velocity around other Enemies and hands the result back through
