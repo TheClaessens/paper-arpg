@@ -5,7 +5,8 @@ extends Node3D
 ## (`giant`) lands in the middle and hits everyone in the area. The first to land leave the carrots that stay.
 ## With Carrot Rain's Nodes for it, it follows the nearest Enemy under a storm cloud, and each carrot breaks
 ## the ground where it lands: a Patch of its own. It lies beside its Character and is gone once the last
-## has landed; a Level change frees it sooner. With the Gear for it (Skill.COMES_BACK) it then falls once more.
+## has landed; a Level change frees it sooner. With the Gear for it (Skill.COMES_BACK) it then falls once
+## more.
 
 ## Turning each carrot's place by this much from the one before spreads them evenly over the area.
 const GOLDEN_ANGLE := 2.39996
