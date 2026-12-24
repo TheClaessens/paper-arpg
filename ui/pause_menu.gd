@@ -9,15 +9,21 @@ extends Control
 ## right three Postal tags, Gear, Skill bar and More, and below them Resume, which lets the game run
 ## again. The tags and Resume are one column for focus, and focus starts on Resume (Q10). On a
 ## controller its Controller hints show: A "Select", B "Resume".
-## The Gear tag opens the Gear screen (see GearScreen), which changes what the fox wears; the More
-## tag the More page, which shows the Level's Seed (see show_seed()); the Skill bar tag, which
-## carries the Points badge of the slotted Skills, the Skill bar view (see SkillBarView), which
-## changes what is in each slot, and whose page button opens the Skill page (see SkillPage).
+## The Gear tag opens the Gear screen (see GearScreen), which changes what the fox wears; the More tag
+## the More page, which shows the Level's Seed (see show_seed()) and a button that leaves the Level; the
+## Skill bar tag, which carries the Points badge of the slotted Skills, the Skill bar view (see
+## SkillBarView), which changes what is in each slot, and whose page button opens the Skill page (see
+## SkillPage).
 ## Back, Esc, Start and the controller's B step out one level: an open Socket, the page's list for one, the
 ## page (back to the Skill bar view), then the view, the Gear screen or the More page, then the
 ## menu.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
+
+## It closed: the game runs again.
+signal closed
+## The leave button was pressed: the game runs again, and the game scene leads out of the Level.
+signal leave_chosen
 
 enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE, GEAR, MORE }
 
@@ -43,6 +49,8 @@ var _device := InputDevice.Device.TOUCH
 @onready var _tags: Array[PostalTag] = [%GearTag as PostalTag, %SkillBarTag as PostalTag, %MoreTag as PostalTag]
 @onready var _gear_count: Label = %GearCount
 @onready var _skill_bar_points: PointsBadge = %SkillBarPoints
+@onready var _leave: Button = %Leave
+@onready var _leave_word: Label = %LeaveWord
 @onready var _hints: Control = %Hints
 @onready var _gear: GearScreen = %GearScreen
 @onready var _more: Control = %MorePage
@@ -71,6 +79,7 @@ func _ready() -> void:
 	_gear.back_pressed.connect(back)
 	(%MoreBack as Button).pressed.connect(back)
 	player.appearance.printed.connect(_show_appearance)
+	_leave.pressed.connect(_on_leave)
 	_skill_bar.player = player
 	_skill_bar.back_pressed.connect(back)
 	_skill_bar.page_chosen.connect(_open_page)
@@ -97,6 +106,7 @@ func close() -> void:
 		return
 	get_tree().paused = false
 	_show(View.PLAY)
+	closed.emit()
 
 
 ## Shows the Pause button while touch is the device in use, or the "START Pause" hint on a
@@ -118,6 +128,18 @@ func show_seed(seed: int) -> void:
 ## Hides the Seed, for a Level that has no Seed: one that isn't a Dungeon.
 func hide_seed() -> void:
 	_seed.hide()
+
+
+## What the leave button reads: where it leads. The game scene says so with each Level.
+func show_leave(words: String) -> void:
+	_leave_word.text = words
+
+
+func _on_leave() -> void:
+	if Console.is_open():
+		return
+	close()
+	leave_chosen.emit()
 
 
 ## Steps out one level: the Skill page's list for a Socket, the page (back to the Skill bar view),

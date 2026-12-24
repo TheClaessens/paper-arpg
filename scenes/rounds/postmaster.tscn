@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bhoy7sc8ya0se"]
+
+[ext_resource type="PackedScene" uid="uid://br60d46q0ej4s" path="res://characters/villager/bunny.tscn" id="1_bunny"]
+[ext_resource type="Resource" path="res://scenes/rounds/depot_conversation.tres" id="2_conversation"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/postmaster.tres" id="3_frames"]
+
+[node name="Postmaster" instance=ExtResource("1_bunny")]
+conversation = ExtResource("2_conversation")
+
+[node name="Standee" parent="." index="1"]
+frames = ExtResource("3_frames")
+pixel_size = 0.00125

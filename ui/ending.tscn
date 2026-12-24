@@ -43,13 +43,51 @@ delivered"
 label_settings = ExtResource("heading")
 uppercase = true
 
-[node name="ToTitle" type="Button" parent="Inside"]
+[node name="GoOn" type="Button" parent="Inside"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 380.0
 offset_bottom = 410.0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="Inside/GoOn" instance=ExtResource("sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_right = 0.0
+offset_bottom = 0.0
+face = &"red"
+corner_radius = 12
+perforated = true
+base = 8
+hatched = true
+tilt = -0.5
+
+[node name="Word" type="Label" parent="Inside/GoOn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MenuTileLabel"
+text = "Go to the depot"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ToTitle" type="Button" parent="Inside"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 442.0
+offset_right = 280.0
+offset_bottom = 514.0
 theme_type_variation = &"MenuTile"
 
 [node name="Sticker" parent="Inside/ToTitle" instance=ExtResource("sticker")]
@@ -62,7 +100,7 @@ grow_horizontal = 2
 grow_vertical = 2
 offset_right = 0.0
 offset_bottom = 0.0
-face = &"red"
+face = &"indigo"
 corner_radius = 12
 perforated = true
 base = 8

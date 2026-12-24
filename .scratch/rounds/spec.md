@@ -1,0 +1,88 @@
+# Rounds: Dungeons after the first act
+
+Status: ready-for-agent. The developer asked for Dungeons to go into with the same Character once the end boss is beaten,
+and left every choice below to us. Each has its reason, so it can be overturned. Codex reviewed the first draft; where a
+rule follows from that, its reason says so.
+
+A postman's work is never done: the gardens past the Sorting room have had no post for years. From the **Depot** the
+player goes out on a **Round**: three Dungeons in a row at one **Depth**, with a Guardian at the end. Finish it and the
+next Depth opens.
+
+## The rules
+
+### The Depot
+
+1. The Depot is a small Level with no Enemies: a Postbox, the postmaster bunny and two stairs. It comes after the ending of the act.
+   *Why a place: walking up a stair is the game's own way of going somewhere, and the Postbox already makes a safe
+   spot.*
+2. One of the stairs goes to the next Depth, one past the deepest finished. The other goes two Depths above that,
+   never above Depth 1, and isn't there until Depth 1 is finished. Beside each stands its Depth, its Seal and what the
+   Seal does.
+   *Why only two: "harder" and "easier" is the whole choice, and needs no menu. Why two Depths easier: a lucky Seal can
+   carry a player deeper than they can hold, and one Depth easier would not free them (Codex).*
+3. Points, Supports and Gear are changed here, as at any Postbox, and not inside a Round, as in any Dungeon.
+
+### A Round
+
+4. A Round is three Dungeons, each smaller than the test Dungeon: 3 to 5 rooms on the main path and 1 to 2 beside it. The
+   stairs of the first two lead on to the next.
+   *Why three small ones: about 6 to 8 minutes in all, a length for a phone.*
+5. Every Exit is closed by a ribbon until the Registered Enemy in its room is dead.
+   *Why: otherwise burrowing past everything to the last room is the best way to play (Codex).*
+6. In the third Dungeon that Enemy is the Guardian: never staggered, with a longer Wind-up, twice the Health of a Registered
+   one, and its Health on the Boss bar. At Depth 5 and every fifth after it, it is the Undelivered.
+   *Why never staggered: a bigger Enemy that can be kept staggered only takes longer to die (Codex). Why the old Boss: the
+   player knows the fight, and sees how much stronger they are now.*
+7. The Guardian leaves the Round's reward. Its stairs lead up to the Depot, and leaving by them finishes the Depth. The
+   Depot then says how long the Round took and what it earned.
+8. Health is full again in each Dungeon, as in every Level.
+9. Death ends the Round and leads back to the Depot. The player keeps all they earned and picked up. Only the Round is
+   lost. Dying on the way out counts as dying.
+   *Why so mild: the lost time is enough, and nobody should fear trying one Depth deeper.*
+10. The pause menu has a way back to the Depot inside a Round, which ends it as death does.
+11. Skills, points and Gear can't be changed inside a Round, whatever the testing-aid Setting says.
+
+### Depth
+
+12. Each Depth past the first adds 20% of the kind's Health and 6% of its Damage, the Damage up to 60% in all.
+    *Why added and not multiplied: multiplied, Depth 10 has six times the Health, and fights only get longer (Codex). Why
+    Damage slower: the player's Health hardly grows.*
+13. A kill earns as much Experience as at Depth 1 times the Depth.
+14. Enemy kinds join by Depth, each with a weight. Each Pack draws its kinds by the Dungeon's Seed.
+15. A Registered Enemy is bigger, with red wax at its feet, three times the Health and half as much Damage again. It
+    leaves better Drops. Besides the one that keeps the Exit, one stands in a side room of each Dungeon, and one more every
+    three Depths, as long as there are Packs to hold them.
+    *Why in a side room: a reason to go there (Codex).*
+16. Drops roll with the Depth as their level.
+
+### Seals
+
+17. From Depth 2 on, each Round carries one Seal, shown as each Dungeon begins:
+
+| Seal | What it does |
+|---|---|
+| Express | Enemies walk 25% faster |
+| Fragile | Enemies have 25% less Health and deal 30% more Damage |
+| Bulk post | Packs hold 2 Enemies more, each with 20% less Health |
+| Registered | Two more Registered Enemies in each Dungeon |
+
+    *Why no Seal that only adds Health: it asks for nothing new, only for time (Codex).*
+18. A Depth keeps its Seal until a Round is finished.
+    *Why: else walking out and in again until an easy one comes is the best way to play (Codex).*
+
+### Saving
+
+19. One save, written by itself at every Level change, and when a Postbox is left or the game is closed or sent to the background.
+20. It holds the Character level and Experience, the points left, the Skills with their points and Supports, the Skill
+    bar, the Collection, Gear, the act's Level, the deepest Depth finished and how many Rounds were.
+21. The title screen shows Continue when there is a Save. It leads to the start of the act's Level, or to the Depot once
+    the act is finished. Start begins a new game, and asks once before it replaces a save.
+22. A Round isn't saved: closing the game inside one leads back to the Depot.
+    *Why: saving inside a Round would need every Enemy's state.*
+23. A Node that no longer exists gives its points back, and anything else a newer version doesn't know is left out. A save
+    that can't be read is set aside under another name, never deleted.
+
+## Order of building
+
+1. Saving. 2. The Depot and Rounds with Depth. 3. Registered Enemies, the Guardian and Seals. 4. Balance over Depths 1
+to 10, with all five Skills.
