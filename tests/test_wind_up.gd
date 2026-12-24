@@ -40,3 +40,13 @@ func test_a_frozen_frame_changes_nothing() -> void:
 		assert_false(wind_up.advance(0.0))
 	assert_true(wind_up.is_active(), "its clock is held")
 	assert_true(wind_up.advance(0.5), "the whole Wind-up is still to go")
+
+
+func test_progress_runs_from_0_to_1() -> void:
+	wind_up.seconds = 0.5
+	wind_up.start(Vector3.RIGHT)
+	assert_eq(wind_up.progress(), 0.0)
+	wind_up.advance(0.25)
+	assert_almost_eq(wind_up.progress(), 0.5, 0.001)
+	wind_up.advance(0.5)
+	assert_eq(wind_up.progress(), 1.0)

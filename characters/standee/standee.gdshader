@@ -4,6 +4,10 @@ shader_type spatial;
 render_mode cull_disabled, unshaded, alpha_to_coverage;
 
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
+// Which parts of the print come off as it wears, laid out as `tex`: hidden where it is above 0 and up
+// to `wear`. Its steps must not blend into each other.
+uniform sampler2D wear_map : filter_nearest, repeat_disable, hint_default_black;
+uniform float wear = 0.0;
 uniform vec2 frame_px;
 uniform vec2 print_scale = vec2(1.0);
 uniform vec2 margin_px;
@@ -21,6 +25,10 @@ vec4 ink_at(vec2 p) {
 	// Keep the eyes, paws and tiny envelope emblem legible at play size.
 	vec4 ink = texture(tex, (p + region_px.xy) / vec2(textureSize(tex, 0)), -0.85);
 	if (any(lessThan(p, vec2(0.0))) || any(greaterThan(p, region_px.zw))) {
+		return vec4(0.0);
+	}
+	float part = texture(wear_map, (p + region_px.xy) / vec2(textureSize(tex, 0))).r;
+	if (part > 0.05 && part < wear + 0.05) {
 		return vec4(0.0);
 	}
 	return ink;

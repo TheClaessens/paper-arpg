@@ -303,7 +303,7 @@ func _aim_for(skill: Skill) -> Vector3:
 				return offset
 	if not _controls.aim_direction().is_zero_approx() or SkillTag.MOVEMENT in skill.tags:
 		return facing * reach
-	return _auto_aim(reach)
+	return skill.auto_aimed(_auto_aim(reach))
 
 
 ## Where Auto-aim points, as an offset on the ground from the Character: the nearest of

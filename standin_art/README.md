@@ -50,6 +50,12 @@ lies flat on the ground (`hole.png`), one clod of the dirt it throws up (`scrap.
 (`icon.svg`). `popping_carrot.svg` and `plough.svg` are its Nodes' icons. They are set on the scenes in
 `skills/burrow/` and on its Skill tree's file.
 
+`sprout/` holds the stand-ins for Sprout's two Allies, drawn by Codex: the poses of the small one
+(`sprout.png`) and the big one (`big_sprout.png`), cut out in `characters/standee/frames/`, and the Skill's
+icon (`icon.svg`). `leaves.png` and `big_leaves.png` say which part of each print is which leaf, for the
+Standee's wear map: five greys, the darkest falls first. New poses need a new map laid out as their sheet.
+The [prompts](../.scratch/sprout/art.md) are kept.
+
 ## Conversation
 
 The [Conversation spec](../.scratch/dialog/spec.md) uses two stand-ins from the developer.
