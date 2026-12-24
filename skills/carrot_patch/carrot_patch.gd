@@ -62,6 +62,7 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	_planted = (super_patch if super_carrot in snapshot.applied else patch).instantiate()
 	_planted.snapshot = snapshot
 	_planted.mask = hostile_mask()
+	_planted.grew_back.connect(func(again: Patch) -> void: _planted = again)
 	if snapshot.triggers(Trigger.When.POP_UP):
 		_planted.ripe_hit = _hit(snapshot, false, carrot_feedback)
 	if snapshot.number(NETTLE_DAMAGE) > 0.0:

@@ -86,9 +86,9 @@ Each is a pull request of its own.
 
 18. Each Level of the act has one red Postbox, a few steps from its Entrance. The one that stands beside every other
     Exit as scenery isn't there in the act, so a red postbox always works.
-19. Within 1.2 of it, a hint says "Skills" and the main slot opens the Skill bar view instead of activating its Skill. The
-    game stops, as for any menu. Back, Esc, Start or B there lets it run again.
-20. In the act, points are spent and taken back, and Supports changed, only within reach of a Postbox. Elsewhere everything
+19. Within 1.2 of it, a hint says "Gear & Skills" and the main slot opens the pause menu instead of activating its Skill
+    (`.scratch/gear-and-loot/spec.md`, rule 21). The game stops, as for any menu. Back, Esc, Start or B there lets it run again.
+20. In the act, points are spent and taken back, and Supports, Gear and Stamps changed, only within reach of a Postbox. Elsewhere everything
     can be looked at, and a refused change says why, as inside a Dungeon. Which Skill sits in which slot can change
     anywhere, also as inside a Dungeon.
 21. It is a safe spot: from anywhere within its reach, no Enemy that hasn't noticed the player does. An Enemy that has

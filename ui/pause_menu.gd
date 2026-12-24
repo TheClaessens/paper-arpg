@@ -13,7 +13,7 @@ extends Control
 ## tag the More page, which shows the Level's Seed (see show_seed()); the Skill bar tag, which
 ## carries the Points badge of the slotted Skills, the Skill bar view (see SkillBarView), which
 ## changes what is in each slot, and whose page button opens the Skill page (see SkillPage).
-## Back, Esc, Start and the controller's B step out one level: the page's list for a Socket, the
+## Back, Esc, Start and the controller's B step out one level: an open Socket, the page's list for one, the
 ## page (back to the Skill bar view), then the view, the Gear screen or the More page, then the
 ## menu.
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
@@ -126,6 +126,8 @@ func back() -> void:
 	if _view == View.SKILL_PAGE:
 		if not _page.back():
 			_show(View.SKILL_BAR)
+	elif _view == View.GEAR and _gear.back():
+		pass # it closed a Socket
 	elif _view in [View.SKILL_BAR, View.GEAR, View.MORE]:
 		_show(View.MENU)
 	else:

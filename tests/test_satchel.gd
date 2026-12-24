@@ -210,3 +210,11 @@ func test_with_the_basket_a_picked_up_carrot_flies_at_the_nearest_enemy() -> voi
 	assert_eq(thrown.size(), 1)
 	assert_almost_eq((thrown[0] as Projectile).global_position.x, 0.0, 0.01, "toward it")
 	Fixture.free_thrown(self)
+
+
+func test_the_loot_command_gives_what_it_names() -> void:
+	assert_eq(Console.execute("loot gear zombie"), "Gained Zombie hare paw")
+	assert_eq(Console.execute("loot stamp thorn_2"), "Gained Thorn stamp")
+	assert_true(satchel.owns(_piece(&"zombie")))
+	assert_eq(satchel.stamps.size(), 1)
+	assert_string_starts_with(Console.execute("loot gear nonsense"), "Usage")

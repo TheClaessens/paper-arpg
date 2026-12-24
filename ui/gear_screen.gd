@@ -9,14 +9,18 @@ extends Control
 ##   natural part too), then the area's Spares. Gold marks the selected tile. The count of Spares
 ##   over 30 stays below;
 ## - right, the selected piece: its art in a stamp, its name, "Equipped" or what it replaces, its
-##   line, which scrolls when long, and its action: Equip for a Spare, Remove for worn Gear, none
-##   for the bare head or a natural part.
+##   power, what the worn piece does instead and its line, which scroll when long, its Sockets, and its
+##   action: Equip for a Spare, Remove for worn Gear, none for the bare head or a natural part.
+## Pressing a Socket (X for the first empty one) opens it: the grid then shows Stamps, first what the
+## Socket holds, then the loose ones, and the arrows go from Socket to Socket. The action sticks a Stamp
+## in or takes it out, and three loose ones alike can be pressed (Y). Back returns to the pieces.
+## A red dot marks what is new. Away from a Postbox there is no action, but why not.
 ## Selecting only browses. Equip puts the piece on: the Standee rocks, paper scraps fly from the
 ## part, the grid goes back to its top with the new piece checked, and the Confirmation stamp
 ## holds the result until another tile is selected. Remove puts the bare head or the natural part
-## back. Opening the screen or changing area selects the first tile.
+## back. Opening the screen or changing area selects the first tile, or on opening a new piece.
 ## Focus stays in the grid, and moving it selects. A acts on the selected tile; Back, Esc, Start
-## and B return to the pause menu, which hears those.
+## and B go to the pause menu, which hears those and asks back() first.
 
 ## Back was pressed.
 signal back_pressed
@@ -26,6 +30,11 @@ const TileScene := preload("res://ui/gear_tile.tscn")
 const HEADINGS: Array[String] = ["Headwear", "Casting paw", "Back"]
 ## The bare head is no GearPiece, so the screen keeps its name and line.
 const BARE_HEAD := "Bare head"
+const EMPTY_SOCKET := "Empty Socket"
+const EMPTY_SOCKET_LINE := "A stamp in here helps every Skill, as long as you wear this."
+const NO_STAMPS_LINE := "A stamp in here helps every Skill, as long as you wear this. Enemies and chests leave stamps."
+## The side of a Socket under the piece, in HUD units.
+const SOCKET_SIDE := 76.0
 const BARE_HEAD_LINE := "Nothing but ears, and the wind between them."
 ## The grid's column, as wide as three tiles need; the fox's column takes this share of the rest.
 const GRID_WIDTH := 350.0
@@ -45,6 +54,8 @@ var player: Player
 var area := GearPiece.Area.HEADWEAR
 
 var _selected: GearTile
+var _open: GearPiece # the piece whose Socket is open: the grid shows Stamps; null: it shows pieces
+var _socket := 0 # which Socket of that piece
 var _was: GearPiece # what the fox wore before the last Equip, while the Confirmation stamp shows
 var _stamped := false # the Confirmation stamp shows
 var _dragging := false # a finger drags the grid
@@ -62,6 +73,7 @@ func _ready() -> void:
 	($AreaBar/Next as Button).pressed.connect(_step.bind(1))
 	(%Equip as Button).pressed.connect(_act)
 	(%Remove as Button).pressed.connect(_act)
+	(%Press as Button).pressed.connect(_press_three)
 	_fox.gui_input.connect(_tap_fox)
 	var track := _tray.get_v_scroll_bar()
 	track.theme_type_variation = &"DrawerTrack"
@@ -85,7 +97,23 @@ func show_fox(appearance: Appearance) -> void:
 ## click), focus doesn't show until a controller or key press.
 func open(hidden: bool) -> void:
 	_dragging = false
+	for item in player.satchel.unseen:
+		if item is GearPiece:
+			area = (item as GearPiece).area
 	_show_area(hidden)
+	for tile: GearTile in _tiles.get_children():
+		if tile.piece and tile.piece in player.satchel.unseen:
+			tile.grab_focus(hidden)
+			_select(tile)
+			break
+
+
+## Closes the open Socket. False if there is none: then the screen itself closes.
+func back() -> bool:
+	if _open == null:
+		return false
+	_show_area(not _selected.has_focus(true), _open)
+	return true
 
 
 ## Shows the Controller hints while a controller is the device in use. Handed by the pause menu.
@@ -93,32 +121,87 @@ func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
 
 
-# The area's tiles afresh, the worn piece first, then its Spares in the body's order; the first
-# selected, the grid at its top.
-func _show_area(hidden: bool) -> void:
+# The area's tiles afresh, the worn piece first, then its Spares in the body's order; `chosen` or else the
+# first selected, the grid at its top.
+func _show_area(hidden: bool, chosen: GearPiece = null) -> void:
+	_open = null
 	(%Heading as Label).text = HEADINGS[area]
-	_show_count()
-	for old in _tiles.get_children():
-		_tiles.remove_child(old)
-		old.queue_free()
+	_clear()
+	_show_arrows()
 	var worn := player.appearance.worn(area)
 	_add_tile(worn, true)
 	for piece in player.appearance.body.pieces_for(area):
 		if not piece.is_natural() and piece != worn and player.satchel.owns(piece):
 			_add_tile(piece, false)
+	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.piece == chosen, hidden)
+
+
+# The Stamps for Socket `socket` of `piece`: first what it holds, then each kind of loose one, higher
+# grades first. `chosen`, or else the first, selected.
+func _open_socket(piece: GearPiece, socket: int, hidden: bool, chosen: Stamp = null) -> void:
+	_open = piece
+	_socket = socket
+	var held := player.satchel.sockets(piece)
+	(%Heading as Label).text = "Socket %d" % (socket + 1) if held.size() > 1 else "Socket"
+	_clear()
+	_show_arrows()
+	_new_tile().show_stamp(held[socket], 1, true)
+	for kind in Stamp.KINDS:
+		for grade in range(Stamp.HIGHEST_GRADE, 0, -1):
+			var stamp := Stamp.named(kind, grade)
+			var copies := player.satchel.stamps.count(stamp)
+			if copies > 0:
+				var tile := _new_tile()
+				tile.show_stamp(stamp, copies)
+				tile.mark(stamp in player.satchel.unseen)
+	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.stamp == chosen, hidden)
+
+
+func _clear() -> void:
+	_show_count()
+	for old in _tiles.get_children():
+		_tiles.remove_child(old)
+		old.queue_free()
+
+
+# Selects the first tile that `fits`, or else the first one.
+func _start_on(fits: Callable, hidden: bool) -> void:
 	_stamped = false
 	_tray.scroll_vertical = 0
 	var first := _tiles.get_child(0) as GearTile
+	for tile: GearTile in _tiles.get_children():
+		if fits.call(tile):
+			first = tile
+			break
 	_select(first)
 	first.grab_focus(hidden)
 
 
-func _add_tile(piece: GearPiece, worn: bool) -> void:
+func _new_tile() -> GearTile:
 	var tile: GearTile = TileScene.instantiate()
 	_tiles.add_child(tile)
-	tile.show_piece(piece, _art(piece), worn)
 	tile.focus_entered.connect(_choose.bind(tile))
 	tile.pressed.connect(_press_tile.bind(tile))
+	return tile
+
+
+func _add_tile(piece: GearPiece, worn: bool) -> void:
+	var tile := _new_tile()
+	tile.show_piece(piece, _art(piece), worn)
+	tile.mark(piece != null and piece in player.satchel.unseen)
+
+
+# The arrows go to the next area, with a dot when something new is there, or to the next Socket.
+func _show_arrows() -> void:
+	for by: int in [-1, 1]:
+		var arrow := $AreaBar/Previous if by < 0 else $AreaBar/Next as Button
+		var there := posmod(area + by, HEADINGS.size())
+		(arrow.get_node(^"New") as Control).visible = _open == null and player.satchel.unseen.any(
+				func(item: Resource) -> bool: return item is GearPiece and (item as GearPiece).area == there)
+		var leads := _open == null or player.satchel.sockets(_open).size() > 1
+		arrow.disabled = not leads
+		arrow.modulate.a = 1.0 if leads else 0.0
+	_hints.set_word("RB", "Area" if _open == null else "Socket" if player.satchel.sockets(_open).size() > 1 else "")
 
 
 # A piece's illustration; the bare head's is the fox's own head, from its Portrait.
@@ -139,7 +222,7 @@ func _follow_appearance() -> void:
 	if not is_visible_in_tree():
 		return
 	_show_count()
-	if (_tiles.get_child(0) as GearTile).piece != player.appearance.worn(area):
+	if _open == null and (_tiles.get_child(0) as GearTile).piece != player.appearance.worn(area):
 		_show_area(not _selected.has_focus(true))
 
 
@@ -168,6 +251,11 @@ func _select(tile: GearTile) -> void:
 	_selected = tile
 	for each: GearTile in _tiles.get_children():
 		each.select(each == tile)
+	tile.mark(false)
+	if tile.piece:
+		player.satchel.see(tile.piece)
+	if tile.stamp:
+		player.satchel.see(tile.stamp)
 	_show_details()
 
 
@@ -175,53 +263,179 @@ func _worn() -> bool:
 	return _selected.get_index() == 0
 
 
-# The selected piece's stamp, name, subtitle, line and action, and the A hint's word.
+# The selected piece's or Stamp's art, name, subtitle, lines and action, and the hints' words.
 func _show_details() -> void:
+	if _open:
+		_show_stamp()
+	else:
+		_show_piece()
+	(%About as ScrollContainer).scroll_vertical = 0
+	var free := player.build.can_customise
+	var acts := _can_act()
+	(%Equip as Control).visible = acts and not _worn()
+	(%Remove as Control).visible = acts and _worn()
+	(%Stamp as Control).visible = _stamped
+	(%Action as Control).visible = free
+	(%Locked as Label).text = player.build.why_locked
+	(%Locked as Control).visible = not free
+	var does := "" if not acts else ("Take out" if _worn() else "Stick in") if _open else "Remove" if _worn() else "Equip"
+	(%Equip.get_node(^"Word") as Label).text = "Stick in" if _open else "Equip"
+	(%Remove.get_node(^"Word") as Label).text = "Take out" if _open else "Remove"
+	(%Stamp.get_node(^"Word") as Label).text = "Stuck in" if _open else "Equipped"
+	_hints.set_word("A", does)
+
+
+func _show_piece() -> void:
 	var piece := _selected.piece
 	var worn := player.appearance.worn(area)
 	(%Art as TextureRect).texture = _art(piece)
 	(%Name as Label).text = _title(piece)
-	var words := %Words as Label
+	(%Stars as GradeStars).grade = 0
 	(%Tick as Control).visible = _worn() and not _stamped
 	if _stamped:
-		words.text = "Was %s" % _title(_was)
+		_say("Was %s" % _title(_was), true)
 	elif _worn():
-		words.text = "Equipped"
+		_say("Equipped", true)
 	else:
-		words.text = "Replaces %s" % _title(worn)
-	words.theme_type_variation = &"GearEquipped" if _worn() else &"GearReplaces"
-	(%Description as Label).text = piece.description if piece else BARE_HEAD_LINE
-	(%Description.get_parent() as ScrollContainer).scroll_vertical = 0
-	var removable := _worn() and piece != null and piece.word != &""
-	(%Equip as Control).visible = not _worn()
-	(%Remove as Control).visible = removable and not _stamped
-	(%Stamp as Control).visible = _stamped
-	_hints.set_word("A", "Equip" if not _worn() else "Remove" if removable and not _stamped else "")
+		_say("Replaces %s" % _title(worn), false)
+	var other := worn.power_line if worn and not _worn() else ""
+	_describe(piece.power_line if piece else "", "Instead of: %s" % other if other else "",
+			piece.description if piece else BARE_HEAD_LINE)
+	(%Press as Control).hide()
+	_hints.set_word("Y", "")
+	_show_sockets(piece)
+
+
+func _show_stamp() -> void:
+	var stamp := _selected.stamp
+	var loose := player.satchel.stamps.count(stamp)
+	(%Art as TextureRect).texture = stamp.texture if stamp else GearTile.EMPTY
+	(%Name as Label).text = stamp.title if stamp else EMPTY_SOCKET
+	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
+	(%Tick as Control).visible = false
+	_say("In %s" % _open.title if _worn() else "%d loose" % loose, _worn())
+	var hint := EMPTY_SOCKET_LINE if player.satchel.stamps else NO_STAMPS_LINE
+	_describe(stamp.line if stamp else "", "", "" if stamp else hint)
+	var presses := stamp != null and not _worn() and player.build.can_customise and player.satchel.can_press(stamp)
+	(%Press as Control).visible = presses
+	if presses:
+		(%Press.get_node(^"Word") as Label).text = "Press %d into 1 better" % Satchel.PRESSED
+	_hints.set_word("Y", "Press %d" % Satchel.PRESSED if presses else "")
+	(%Sockets as Control).hide()
+	_hints.set_word("X", "")
+
+
+func _say(words: String, worn: bool) -> void:
+	(%Words as Label).text = words
+	(%Words as Label).theme_type_variation = &"GearEquipped" if worn else &"GearReplaces"
+
+
+# The lines under the rule, each hidden when there is nothing to say.
+func _describe(power: String, instead: String, line: String) -> void:
+	for each: Array in [[%Power, power], [%Instead, instead], [%Description, line]]:
+		(each[0] as Label).text = each[1]
+		(each[0] as Label).visible = not (each[1] as String).is_empty()
+
+
+# `piece`'s Sockets under it. The first empty one has a dot while there is a loose Stamp for it.
+func _show_sockets(piece: GearPiece) -> void:
+	for old in %Sockets.get_children():
+		%Sockets.remove_child(old)
+		old.queue_free()
+	var held := player.satchel.sockets(piece)
+	var first_empty := held.find(null)
+	for index in held.size():
+		var socket: GearTile = TileScene.instantiate()
+		socket.custom_minimum_size = Vector2.ONE * SOCKET_SIDE
+		socket.focus_mode = Control.FOCUS_NONE
+		%Sockets.add_child(socket)
+		socket.show_stamp(held[index])
+		socket.mark(index == first_empty and player.satchel.stamps and player.build.can_customise)
+		socket.pressed.connect(_press_socket.bind(index))
+		if index == maxi(first_empty, 0):
+			socket.shortcut = _socket_shortcut()
+			socket.shortcut_in_tooltip = false
+	(%Sockets as Control).visible = not held.is_empty()
+	_hints.set_word("X", "Stamps" if held else "")
+
+
+static func _socket_shortcut() -> Shortcut:
+	var x := InputEventJoypadButton.new()
+	x.button_index = JOY_BUTTON_X
+	var shortcut := Shortcut.new()
+	shortcut.events = [x]
+	return shortcut
+
+
+# Opens it on its best loose Stamp when it is empty, else on what it holds.
+func _press_socket(index: int) -> void:
+	if Console.is_open():
+		return
+	var piece := _selected.piece
+	var empty := player.satchel.sockets(piece)[index] == null
+	_open_socket(piece, index, not _selected.has_focus(true))
+	if empty and _tiles.get_child_count() > 1:
+		(_tiles.get_child(1) as GearTile).grab_focus(not _selected.has_focus(true))
+		_select(_tiles.get_child(1) as GearTile)
+
+
+# Whether the selected tile has an action now: not away from a Postbox, for a natural part, a bare head
+# or an empty Socket, or while the Confirmation stamp holds the last result.
+func _can_act() -> bool:
+	if _stamped or not player.build.can_customise:
+		return false
+	return _selected.stamp != null if _open else _selected.piece != null and not _selected.piece.is_natural()
 
 
 func _title(piece: GearPiece) -> String:
 	return piece.title if piece else BARE_HEAD
 
 
-# Equip for a Spare, Remove for worn Gear; nothing for a natural part, a bare head, or while the
-# Confirmation stamp holds the last Equip.
+# Equip for a Spare, Remove for worn Gear, or stick a Stamp in and take it out.
 func _act() -> void:
-	var piece := _selected.piece
-	if _stamped or piece == null or piece.word == &"":
+	if not _can_act():
 		return
 	var hidden := not _selected.has_focus(true)
+	if _open:
+		_act_on_stamp(_selected.stamp, hidden)
+		return
 	if _worn():
 		if player.satchel.take_off(area).is_empty():
 			_show_area(hidden)
 		return
 	var was := player.appearance.worn(area)
-	if not player.satchel.wear(piece).is_empty():
+	if not player.satchel.wear(_selected.piece).is_empty():
 		return
 	_show_area(hidden)
 	_was = was
+	_confirm()
+	_celebrate()
+
+
+func _act_on_stamp(stamp: Stamp, hidden: bool) -> void:
+	if _worn():
+		if player.satchel.take_out(_open, _socket).is_empty():
+			_open_socket(_open, _socket, hidden)
+	elif player.satchel.stick(_open, stamp, _socket).is_empty():
+		_open_socket(_open, _socket, hidden)
+		_confirm()
+		if player.satchel.is_worn(_open):
+			_celebrate()
+
+
+# The Confirmation stamp over the action, until another tile is selected.
+func _confirm() -> void:
 	_stamped = true
 	_show_details()
-	_celebrate()
+
+
+# Three of the selected Stamp become one of the next grade, which is then selected.
+func _press_three() -> void:
+	if Console.is_open() or _open == null or _selected.stamp == null:
+		return
+	var better := _selected.stamp.next()
+	if player.satchel.press(_selected.stamp).is_empty():
+		_open_socket(_open, _socket, not _selected.has_focus(true), better)
 
 
 # The Standee rocks forward as it does on a release, its print unchanged, and paper scraps burst
@@ -241,6 +455,9 @@ func _middle(of: GearPiece.Area) -> Vector2:
 
 func _step(by: int) -> void:
 	if Console.is_open(): # LB and RB would take focus from its field
+		return
+	if _open:
+		_open_socket(_open, posmod(_socket + by, player.satchel.sockets(_open).size()), not _selected.has_focus(true))
 		return
 	area = posmod(area + by, HEADINGS.size()) as GearPiece.Area
 	_show_area(not _selected.has_focus(true))

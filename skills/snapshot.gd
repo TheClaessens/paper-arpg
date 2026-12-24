@@ -100,11 +100,12 @@ func comes_back() -> bool:
 	return numbers.get(Skill.COMES_BACK, 0.0) >= 1.0
 
 
-## The Snapshot of what comes back of this activation: the same at half the Damage, which doesn't come
-## back again and leaves nothing behind.
-func echo() -> Snapshot:
+## The Snapshot of what comes back of this activation: the same, but it doesn't come back again, and its
+## Damage and each number in `weaker` are half of what they were.
+func echo(weaker: Array[StringName] = []) -> Snapshot:
 	var halved := numbers.duplicate()
-	halved[Skill.DAMAGE] = number(Skill.DAMAGE) * ECHO_STRENGTH
+	for name: StringName in [Skill.DAMAGE] + weaker:
+		halved[name] = number(name) * ECHO_STRENGTH
 	halved[Skill.COMES_BACK] = 0.0
 	return Snapshot.new(tags.duplicate(), halved, why.duplicate(), applied.duplicate())
 
