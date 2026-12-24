@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://0ikcoai0o2jv"]
+
+[ext_resource type="PackedScene" uid="uid://boo2xfe37pn0q" path="res://scenes/game.tscn" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/first_act/garden_gate.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_throw.tscn" id="3_carrot_throw"]
+
+[node name="FirstAct" type="Node"]
+
+[node name="Game" parent="." instance=ExtResource("1_game")]
+opening_level = ExtResource("2_level")
+starting_skills = Array[PackedScene]([ExtResource("3_carrot_throw")])

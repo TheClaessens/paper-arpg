@@ -8,8 +8,8 @@ var activated: Array[int] = [] # main slot activations: the Attack swinging
 
 
 func before_each() -> void:
-	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
-	game = main_scene.instantiate()
+	var game_scene: PackedScene = load("res://scenes/game.tscn")
+	game = game_scene.instantiate()
 	game.seeds.seed = 1
 	add_child_autofree(game)
 	activated.clear()

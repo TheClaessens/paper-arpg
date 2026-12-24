@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://bc6nd3m6xnti3"]
+
+[ext_resource type="PackedScene" uid="uid://dkn8b6xmtlav2" path="res://characters/enemy/enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/undelivered.tres" id="2_frames"]
+[ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="3_attack"]
+[ext_resource type="Script" uid="uid://mg6vf5741rqa" path="res://characters/wind_up/wind_up.gd" id="4_wind_up"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.5
+height = 2.0
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
+radius = 0.7
+height = 2.0
+
+[node name="Undelivered" unique_id=1938276001 instance=ExtResource("1_base")]
+title = "The Undelivered"
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
+editor_description = "Slimmer than its Hurtbox, so the small Sprout gets near enough to headbutt it."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Standee" parent="." index="1" unique_id=1938276003]
+frames = ExtResource("2_frames")
+pixel_size = 0.0032
+foot_colour = Color(0.639, 0.157, 0.188, 1)
+foot_scale = 2.2
+wobble_angle = 5.0
+wobble_speed = 7.0
+
+[node name="Movement" parent="." index="2" unique_id=1938276004]
+speed = 2.4
+
+[node name="Aggro" parent="." index="4" unique_id=1938276006]
+radius = 12.0
+
+[node name="CollisionShape3D" parent="Hurtbox" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_hurtbox")
+
+[node name="Health" parent="." index="6" unique_id=1938276008]
+max_health = 400.0
+
+[node name="HealthBar" parent="." index="7" unique_id=1938276009]
+editor_description = "The Boss bar shows its Health, so no camera sees this one."
+layers = 0
+
+[node name="LostMark" parent="." index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+
+[node name="FloatingNumbers" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+
+[node name="Slam" parent="Skills" instance=ExtResource("3_attack")]
+title = "Slam"
+cooldown = 2.4
+range = 2.6
+sweep = 360.0
+damage = 25.0
+knockback = 0.0
+stagger = 0.0
+
+[node name="WindUp" type="Node" parent="."]
+script = ExtResource("4_wind_up")
+seconds = 0.9
+
+[editable path="Hurtbox"]

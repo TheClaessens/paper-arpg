@@ -1,10 +1,10 @@
 extends GutTest
-## The main scene, run as the game runs it. Its HUD elements reach the player's Character through
+## The game scene, run as the game runs it. Its HUD elements reach the player's Character through
 ## exports that the game scene sets by node path (the Skill bar HUD's and the pause menu's player,
 ## and the pause menu's Skill bar HUD), and so does the game scene's own script. A path that leads
 ## nowhere loads as null without an error: instancing the scene leaves the export null, which the
 ## assertions catch, and running it catches the errors its nodes log as they get ready. GUT fails a
-## test on any engine error or warning too, so these also fail if the main scene logs one as it gets
+## test on any engine error or warning too, so these also fail if the game scene logs one as it gets
 ## ready or in its first physics step. Then changing Levels, step by step.
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -361,10 +361,10 @@ func test_the_skill_slots_badges_follow_the_device_in_use() -> void:
 	assert_false(badge.visible, "and touch again")
 
 
-## The main scene, seeded with SEEDS, added and through its first physics step.
+## The game scene, seeded with SEEDS, added and through its first physics step.
 func _start_game() -> Game:
-	var main_scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene") as String)
-	var game: Game = main_scene.instantiate()
+	var game_scene: PackedScene = load("res://scenes/game.tscn")
+	var game: Game = game_scene.instantiate()
 	game.seeds.seed = SEEDS
 	add_child_autofree(game)
 	await wait_physics_frames(1)
