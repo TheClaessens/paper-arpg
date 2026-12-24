@@ -4,6 +4,9 @@ extends Area3D
 ## so the player's Character walking over it learns the Skill and the Parcel is gone. The game scene takes
 ## away one whose Skill the player already has as the Level starts (Game.change_level()).
 
+## It is gone: the player took it now, or already has its Skill.
+signal taken
+
 ## Every Parcel in the tree is in this group, set in its scene.
 const GROUP := &"parcels"
 
@@ -26,4 +29,10 @@ func _on_body_entered(body: Node3D) -> void:
 	if player == null or is_queued_for_deletion():
 		return
 	player.learn(skill)
+	take_away()
+
+
+## Takes it out of its Level, its Skill in the player's hands.
+func take_away() -> void:
+	taken.emit()
 	queue_free()

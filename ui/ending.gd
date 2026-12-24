@@ -10,7 +10,7 @@ const TITLE_SCREEN := "res://ui/title_screen.tscn"
 
 func _ready() -> void:
 	_to_title.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCREEN))
-	_to_title.grab_focus(true)
+	_to_title.grab_focus(Input.get_connected_joypads().is_empty()) # the outline shows for a controller only
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 

@@ -46,7 +46,8 @@ Each is a pull request of its own.
 4. The act is four Levels, each its own scene, in a fixed order. A Level names the next one.
 5. The player starts the act with Carrot Throw in the main slot and nothing else, neither on the Skill bar nor in the
    Skill drawer.
-6. A Level's Exit is closed by a ribbon until every Enemy in it is dead. Then the ribbon tears and the Exit leads to
+6. A Level's Exit is closed by a ribbon until every Enemy in it is dead and its Parcel is taken, so no Skill is
+   left behind. Then the ribbon tears and the Exit leads to
    the next Level.
 7. The last Level's Exit leads to the ending, which leads back to the title.
 8. Kills leave no Drops in the act: every Support there is today is a placeholder. They earn Experience as always.

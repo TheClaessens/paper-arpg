@@ -7,6 +7,9 @@ extends Control
 const ACT := "res://scenes/first_act/first_act.tscn"
 const DUNGEON := "res://scenes/game.tscn"
 
+# Whether the last press was a tap or a click: focus then stays hidden until a key or a button is pressed.
+var _by_pointer := Input.get_connected_joypads().is_empty()
+
 @onready var _title_page: Control = %TitlePage
 @onready var _class_page: Control = %ClassPage
 @onready var _start: Button = %Start
@@ -31,14 +34,22 @@ func _ready() -> void:
 func show_title() -> void:
 	_class_page.hide()
 	_title_page.show()
-	_start.grab_focus(true)
+	_start.grab_focus(_by_pointer)
 
 
 ## Shows the Class screen.
 func show_classes() -> void:
 	_title_page.hide()
 	_class_page.show()
-	_set_out.grab_focus(true)
+	_set_out.grab_focus(_by_pointer)
+
+
+# Stick motion doesn't count, as in the pause menu: it drifts.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		_by_pointer = true
+	elif event is InputEventKey or event is InputEventJoypadButton:
+		_by_pointer = false
 
 
 func _unhandled_input(event: InputEvent) -> void:

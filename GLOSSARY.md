@@ -153,7 +153,7 @@ The place in a **Dungeon** or a **Level** of an **Act** the player is trying to 
 _Avoid_: Goal, end, portal, finish
 
 **Ribbon**:
-The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead, and the Exit is open. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
+The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead and its Parcel is taken, and the Exit is open. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
 _Avoid_: Gate, door, barrier, lock
 
 **Pack**:

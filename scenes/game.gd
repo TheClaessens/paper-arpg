@@ -111,7 +111,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	camera.size = act_level.view_height if act_level else VIEW_HEIGHT
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
-			parcel.queue_free()
+			parcel.take_away()
 	_update_can_customise()
 	player.come_up() # a burrow ends with the Level it was in
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position

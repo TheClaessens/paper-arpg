@@ -5,6 +5,7 @@ extends GutTest
 const FIRST_ACT := preload("res://scenes/first_act/first_act.tscn")
 const CARROT_THROW := preload("res://skills/carrot_throw/carrot_throw.tscn")
 const BURROW := preload("res://skills/burrow/burrow.tscn")
+const SPROUT := preload("res://skills/sprout/sprout.tscn")
 const LEVELS: Array[String] = [
 	"res://scenes/first_act/garden_gate.tscn",
 	"res://scenes/first_act/fallen_arch.tscn",
@@ -38,7 +39,7 @@ func test_the_levels_lead_to_each_other_and_end_with_the_boss() -> void:
 		scene = level.next
 
 
-# A player can walk from the Entrance to every Enemy, the Parcel and the Exit.
+# The Entrance, every Enemy, the Parcel and the Exit are joined by one navmesh.
 func test_every_level_can_be_walked_from_its_entrance() -> void:
 	for path in LEVELS:
 		var level: ActLevel = (load(path) as PackedScene).instantiate()
@@ -73,6 +74,28 @@ func test_the_exit_opens_with_the_last_enemy_dead_and_leads_on() -> void:
 	assert_eq(_level(game).scene_file_path, LEVELS[1], "on to the next, though the player stood there already")
 	assert_eq(game.player.build.points, 2, "points carry over")
 	assert_eq(game.player.global_position, (_level(game).get_node("Entrance") as Node3D).global_position)
+
+
+# Rule 6: a Skill can't be left behind.
+func test_the_exit_waits_for_the_parcel() -> void:
+	var game := await _start_act()
+	Console.execute("level " + LEVELS[1])
+	var level := _level(game)
+	await _kill_all(level)
+	assert_false(level.is_open(), "its Parcel still lies there")
+	(level.get_node("Parcel") as Parcel).take_away()
+	assert_true(level.is_open())
+
+
+# Its body would keep an Ally with a short Range off.
+func test_a_small_sprout_can_hit_the_boss() -> void:
+	var game := await _start_act()
+	Console.execute("level " + LEVELS[3])
+	var boss := _level(game).boss
+	game.player.learn(SPROUT)
+	game.player.skill_bar.skill_in(1).try_activate(Vector3.FORWARD, [])
+	await wait_seconds(4.0)
+	assert_lt(boss.health.current, boss.health.max_health)
 
 
 # Rules 10 and 12.

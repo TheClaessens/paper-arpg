@@ -28,3 +28,18 @@ func test_start_leads_to_the_class_screen_and_cancel_back() -> void:
 	cancel.pressed = true
 	get_viewport().push_input(cancel)
 	assert_true(title.visible, "back on the title")
+
+
+# As the pause menu does: the outline shows after a button, and stays hidden after a tap.
+func test_focus_shows_after_a_button_and_hides_after_a_tap() -> void:
+	var screen: TitleScreen = TITLE_SCREEN.instantiate()
+	add_child_autofree(screen)
+	var set_out: Button = screen.get_node("%SetOut")
+	screen._input(InputEventJoypadButton.new())
+	screen.show_classes()
+	assert_true(set_out.has_focus(true))
+	screen.show_title()
+	screen._input(InputEventScreenTouch.new())
+	screen.show_classes()
+	assert_false(set_out.has_focus(true))
+	assert_true(set_out.has_focus())
