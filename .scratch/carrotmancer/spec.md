@@ -71,11 +71,13 @@ in play.
 **The carrot left behind**
 
 1. Only a thrown carrot that hit an Enemy leaves one. A miss leaves none.
-2. It lies 0.8 units back along the flight from the last Enemy hit, so it is beside the Enemy and on
-   ground the throw crossed, never in a wall.
+2. It lies 1 unit behind the last Enemy hit, on along the flight (settled by the developer, who first
+   had it in front: an Enemy right in front of the player then healed for free). A wall or a prop in
+   the way stops it, so it is never in one or past one.
 3. A killing Hit leaves one too. With Projectile count above 1, each thrown carrot that hit leaves
    its own. With Pierce or Chain, a thrown carrot leaves one, when it ends.
-4. The player picks it up by walking over it, inside a Dungeon too. Enemies ignore it.
+4. The player picks it up by walking over it, inside a Dungeon too, and at full Health too, where the
+   heal does nothing. Enemies ignore it. A few of its leaves flutter up as it goes, a subtle effect.
 5. It lies for 10 s and fades over the last 2. A Level change removes it.
 6. A2 counts as the player has it at the pickup. Points can't change inside a Dungeon anyway.
 
@@ -107,6 +109,9 @@ reviewed yet. If one is missing when its step is built, Fireball's flaming lette
 Each picture is set on its scene or resource, never in a script, so the real art
 replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Theme's `SkillColour`.
 
+**Open: the art needs work.** The developer played steps 1 and 2 with these stand-ins and calls them good
+enough for now. Which pictures and what to change is still to be said.
+
 ## How it fits the code
 
 - **A2, B1 and the Cooldown of A1** are ordinary Modifiers on Nodes, except for what a pickup does.
@@ -128,12 +133,12 @@ replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Them
 
 ## Glossary
 
-- Built with their step: **Left-behind carrot**, **Projectile size** and the change to **Trigger**.
+- Built with its step: **Projectile size**.
 - **Class**: a kind of playable Character, with its own Skills and its own resource.
 - **Carrotmancer**: the first class. It fights with carrots.
 - **Super carrot**: the Carrotmancer's resource, held as charges. A Skill that uses it spends one when
   it activates, and says itself what that changes. Only Nodes that generate them give the player any.
-- **Left-behind carrot**: a carrot on the ground where a thrown one hit. Walking over it picks it up.
+- **Left-behind carrot**: a carrot on the ground behind the Enemy a thrown one hit. Walking over it picks it up.
 - **Projectile size**: how big a Skill's projectile is, in look and in touch.
 - **Trigger** gains "leave something in the world".
 

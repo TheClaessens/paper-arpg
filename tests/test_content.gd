@@ -116,13 +116,16 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 		_trigger(Trigger.When.KILL, false, Modifier.new()),
 		_trigger(Trigger.When.END, false, null),
 		_trigger(Trigger.When.ACTIVATION, true, null),
+		_trigger(Trigger.When.KILL, false, null),
 		null,
 	]
+	bad_triggers.triggers[3].leaves = PackedScene.new()
 	var trigger_problems := _modifier_problems(bad_triggers, [])
-	assert_eq(trigger_problems.size(), 4, str(trigger_problems))
+	assert_eq(trigger_problems.size(), 5, str(trigger_problems))
 	_assert_says(trigger_problems, "gives a Timed Modifier that lasts 0.0 s")
 	_assert_says(trigger_problems, "has a Trigger that does nothing")
 	_assert_says(trigger_problems, "bursts at an activation")
+	_assert_says(trigger_problems, "leaves something, but not at its projectile's end")
 	_assert_says(trigger_problems, "has an empty Trigger")
 	# A Spell filter halving Cooldown, adding Melee and replacing Fire with Pierce.
 	var fine := Modifier.new()
@@ -262,7 +265,8 @@ func _node_modifiers(nodes: Array[TreeNode]) -> Array[Modifier]:
 
 
 ## Each problem with `modifier`, where `numbers` holds every number some Skill has (rules 1, 4),
-## and each Trigger that is empty, does nothing, bursts at an activation (which has no Hit) or gives
+## and each Trigger that is empty, does nothing, bursts at an activation (which has no Hit),
+## leaves something anywhere but at its projectile's end, or gives
 ## a Timed Modifier that doesn't last above 0 s.
 func _modifier_problems(modifier: Modifier, numbers: Array[StringName]) -> Array[String]:
 	var problems: Array[String] = []
@@ -292,11 +296,13 @@ func _modifier_problems(modifier: Modifier, numbers: Array[StringName]) -> Array
 	for trigger in modifier.triggers:
 		if trigger == null:
 			problems.append("has an empty Trigger")
-		elif not trigger.burst and trigger.give == null:
+		elif not trigger.burst and trigger.give == null and trigger.leaves == null:
 			problems.append("has a Trigger that does nothing")
 		else:
 			if trigger.burst and trigger.when == Trigger.When.ACTIVATION:
 				problems.append("has a Trigger that bursts at an activation, which has no Hit to burst")
+			if trigger.leaves and trigger.when != Trigger.When.END:
+				problems.append("has a Trigger that leaves something, but not at its projectile's end")
 			if trigger.give and trigger.give.lasts <= 0.0:
 				problems.append("has a Trigger that gives a Timed Modifier that lasts %s s, it needs above 0" % trigger.give.lasts)
 	return problems

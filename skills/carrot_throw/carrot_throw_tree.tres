@@ -6,6 +6,9 @@
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/sharper_carrots.svg" id="i_damage"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/leftover_carrot.svg" id="i_left_behind"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
 
 [sub_resource type="Resource" id="damage_20_change"]
 script = ExtResource("t_number_change")
@@ -30,6 +33,34 @@ highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("damage_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("damage_20"), SubResource("damage_20"), SubResource("damage_20")])
 
+[sub_resource type="Resource" id="cooldown_50_change"]
+script = ExtResource("t_number_change")
+number = &"Cooldown"
+kind = 1
+amount = 50.0
+
+[sub_resource type="Resource" id="leave_carrot"]
+script = ExtResource("t_trigger")
+when = 2
+leaves = ExtResource("s_left_behind")
+
+[sub_resource type="Resource" id="left_behind_1"]
+script = ExtResource("t_modifier")
+title = "Carrot Throw has 50% increased Cooldown, but a carrot gets left behind near the Enemy. Picking it up heals 5"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("cooldown_50_change")])
+triggers = Array[ExtResource("t_trigger")]([SubResource("leave_carrot")])
+
+[sub_resource type="Resource" id="left_behind_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="left_behind"]
+script = ExtResource("t_node")
+title = "Leftover carrot"
+icon = ExtResource("i_left_behind")
+position = Vector2(220, -100)
+connections = Array[ExtResource("t_connection")]([SubResource("left_behind_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("left_behind_1")])
+
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([SubResource("damage")])
+nodes = Array[ExtResource("t_node")]([SubResource("damage"), SubResource("left_behind")])

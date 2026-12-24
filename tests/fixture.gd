@@ -21,11 +21,14 @@ static func player(test: GutTest) -> Player:
 	return added
 
 
-## Frees every ball (Projectile) left in `test`. A ball lives beside its Character, not under it,
-## so freeing the Character doesn't free it: free it, or it flies on into the next test.
+## Frees every ball (Projectile) left in `test`, and every carrot one left behind. They live beside
+## their Character, not under it, so freeing the Character doesn't free them: free them, or they go on
+## into the next test.
 static func free_thrown(test: GutTest) -> void:
 	for ball in test.find_children("*", "Projectile", false, false):
 		ball.free()
+	for carrot in test.find_children("*", "LeftBehindCarrot", false, false):
+		carrot.free()
 
 
 ## A zombie added to `test` at `spot`, freed after the test. `standing` switches its physics off,
