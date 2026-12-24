@@ -196,14 +196,15 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 
 
 # No changes to Skills in a Level of an Act away from its Postbox, nor on a Round, nor inside any other
-# Dungeon unless the testing-aid Setting lifts that one. The Depot is as an Act's Level.
+# Dungeon unless the testing-aid Setting lifts that one. The Depot is as an Act's Level, and on a Round the Depot's
+# Postbox is the next one.
 func _update_can_customise() -> void:
-	if _level is ActLevel or _level is Depot:
+	if _level is ActLevel or _level is Depot or _round:
 		player.build.why_locked = Build.NOT_AT_POSTBOX
 		player.build.can_customise = player.reached() is Postbox
 	else:
 		player.build.why_locked = Build.LOCKED
-		player.build.can_customise = not _level is Dungeon or _round == null and Settings.get_value(&"customise_in_dungeon")
+		player.build.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
 
 
 func _on_setting_changed(key: StringName, _value: Variant) -> void:

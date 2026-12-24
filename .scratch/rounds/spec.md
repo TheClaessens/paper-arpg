@@ -45,7 +45,7 @@ next Depth opens.
 
 ### Depth
 
-12. Each Depth past the first adds 20% of the kind's Health and 6% of its Damage, the Damage up to 60% in all.
+12. Each Depth past the first adds 20% of the kind's Health and 8% of its Damage, the Damage up to twice as much in all.
     *Why added and not multiplied: multiplied, Depth 10 has six times the Health, and fights only get longer (Codex). Why
     Damage slower: the player's Health hardly grows.*
 13. A kill earns as much Experience as at Depth 1 times the Depth.
@@ -85,6 +85,20 @@ next Depth opens.
     *Why: saving inside a Round would need every Enemy's state.*
 23. A Node that no longer exists gives its points back, and anything else a newer version doesn't know is left out. A save
     that can't be read is set aside under another name, never deleted.
+
+## What the balance was tried with
+
+A scripted player that walks, keeps its distance and throws, but dodges no Wind-up, played whole Rounds with each Skill on
+its own and with all five, two Seeds each, at Depths 1, 3, 6 and 10, with points and Gear as a player would have by then
+(10, 16, 24 and 36 points). A Round took 2 to 6 minutes, with Burrow alone up to 11.
+
+- Depth 1: nobody died. Depth 3: most died once. Depths 6 and 10: nought to three times, no more at 10 than at 6. So the
+  Damage was raised from 6% to 8% a Depth.
+- Sprout is the safest Skill and finishes among the fastest. Carrot Throw loses the most Health deeper down, and Burrow
+  is the slowest. None of them is stuck.
+- Without Gear, Carrot Throw alone can't get past a lid hare unless it lets itself be attacked first, which is that
+  Enemy's lesson.
+- All five together are clearly stronger than any one, as they should be.
 
 ## Order of building
 

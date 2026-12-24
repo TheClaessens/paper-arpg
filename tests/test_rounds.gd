@@ -34,8 +34,8 @@ func _registered(dungeon: RoundDungeon) -> Array[Enemy]:
 func test_each_depth_adds_health_and_less_damage() -> void:
 	assert_eq(Round.new(1, Round.Seal.NONE).health_factor(), 1.0)
 	assert_almost_eq(Round.new(6, Round.Seal.NONE).health_factor(), 2.0, 0.001)
-	assert_almost_eq(Round.new(6, Round.Seal.NONE).damage_factor(), 1.3, 0.001)
-	assert_almost_eq(Round.new(100, Round.Seal.NONE).damage_factor(), 1.6, 0.001, "never more")
+	assert_almost_eq(Round.new(6, Round.Seal.NONE).damage_factor(), 1.4, 0.001)
+	assert_almost_eq(Round.new(100, Round.Seal.NONE).damage_factor(), 2.0, 0.001, "never more")
 
 
 # Rules 17 and 18.
