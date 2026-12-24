@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="1_sticker"]
 [ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="2_slot"]
-[ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="3_points"]
 
 [node name="SkillBarViewSlot" type="Button"]
 offset_right = 200.0
@@ -82,8 +81,3 @@ text = "Empty"
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
-
-[node name="Points" parent="." instance=ExtResource("3_points")]
-visible = false
-layout_mode = 0
-words = false

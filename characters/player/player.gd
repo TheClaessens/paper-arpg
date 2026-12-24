@@ -60,8 +60,6 @@ var _reached: Villager # the Villager within reach, showing its hint, or null
 @onready var _super_carrot_row: SuperCarrotRow = $SuperCarrotRow
 ## Its Character level and Experience.
 @onready var character_level: CharacterLevel = $CharacterLevel
-## How its slotted Skills earn Skill Experience and Skill levels.
-@onready var skill_experience: SkillExperience = $SkillExperience
 ## Which Drops its kills leave.
 @onready var drops: Drops = $Drops
 ## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
@@ -98,15 +96,15 @@ func _ready() -> void:
 	killed.connect(_on_killed)
 	build.player = self
 	build.points_changed.connect(_show_super_carrots)
+	character_level.gained.connect(func() -> void: build.points += 1) # the only source of points in play
 	super_carrots.changed.connect(_show_super_carrots)
 	_show_super_carrots()
 
 
-## Its Hit killed `victim`: it earns the kill's Experience, each slotted Skill earns the kill's Skill
-## Experience, and it rolls for a Drop where `victim` stands. A Character level gives no points.
+## Its Hit killed `victim`: it earns the kill's Experience, and it rolls for a Drop where `victim`
+## stands. Each Character level gained gives a point.
 func _on_killed(victim: Character) -> void:
 	character_level.earn_kill()
-	skill_experience.earn_kill(slotted_skills())
 	drops.leave(victim)
 
 

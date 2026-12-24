@@ -1,21 +1,22 @@
 class_name Build
 extends Node
-## The player's Build (see GLOSSARY.md): the part that isn't a Skill's own, the Collection of
-## Supports and whether changes are allowed now, and the four changes to the player's Skills' trees
-## and Sockets. Each Skill keeps its own part and its own rules (Skill.invest(), Skill.take_back(),
-## Skill.socket()); the Build is the one thing that changes them for the player. Each change answers
-## the same way (see Answer), and each refusal is worded here once. It registers the Console
-## commands over them. The Player hands itself to it (see player) when ready; it finds nothing by
-## itself.
+## The player's Build (see GLOSSARY.md): the part that isn't a Skill's own, the Collection of Supports and
+## whether changes are allowed now, and the four changes to the player's Skills' trees and Sockets. It
+## keeps the points left too, one pool for every Skill (see points). Each Skill keeps its own part and its
+## own rules (Skill.invest(), Skill.take_back(), Skill.socket()); the Build is the one thing that changes
+## them for the player. Each change answers the same way (see Answer), and each refusal is worded here
+## once. It registers the Console commands over them. The Player hands itself to it (see player) when
+## ready; it finds nothing by itself.
 
 ## The points in a Skill's Nodes changed: invest() or take_back() was done.
 signal points_changed
+## The points left changed: one was given, invested or taken back.
+signal points_left_changed
 
 ## Why a change to a Skill is refused inside a Dungeon, before every other reason.
 const LOCKED := "Changes wait until you are outside a Dungeon"
-## Why investing is refused without a point to spend, with the Skill's title. The Console names its
-## `grant` command after it.
-const _NO_POINTS := "No points left for %s: each Skill level gives one"
+## Why investing is refused without a point to spend. The Console names its `grant` command after it.
+const _NO_POINTS := "No points left: each Character level gives one"
 ## Why socketing is refused without a copy, with the Support's title. The Console names its
 ## `support` command after it.
 const _NO_COPY := "No copy of %s in the Collection"
@@ -38,6 +39,13 @@ class Answer:
 ## The player's Collection of Supports (see GLOSSARY.md): one entry per copy that sits in no
 ## Socket. A copy is here or in one Socket, never both, and never lost (see socket_support()).
 var collection: Array[Modifier] = []
+## The player's points left to invest, one pool for the Skill trees of all their Skills
+## (.scratch/shared-points/spec.md): each Character level gained gives one (see Player), and each point
+## taken back returns here.
+var points := 0:
+	set(value):
+		points = value
+		points_left_changed.emit()
 ## Whether the player's Skills' trees and Sockets can change: false while the Level is a Dungeon,
 ## which the game scene says (see Game.change_level()).
 var can_customise := true
@@ -48,13 +56,13 @@ var player: Player
 
 # Registered while in the tree, so a reloaded scene's new Build takes the command over.
 func _enter_tree() -> void:
-	# Nodes are numbered as `tree` lists them. In play, Drops add Supports and Skill levels give points.
+	# Nodes are numbered as `tree` lists them. In play, Drops add Supports and Character levels give points.
 	Console.register(&"support", _cmd_support, &"Build", "<modifier>", "Add a proof Modifier to the Collection.")
 	Console.register(&"socket", _cmd_socket, &"Build", "<skill> <node> <modifier|empty>", "Fill or empty a Skill's Socket.")
 	Console.register(&"tree", _cmd_tree, &"Build", "<skill>", "List a Skill's Nodes, numbered, with their Ranks.")
 	Console.register(&"invest", _cmd_invest, &"Build", "<skill> <node>", "Put one point in a Skill's Node.")
 	Console.register(&"takeback", _cmd_takeback, &"Build", "<skill> <node>", "Take one point back from a Skill's Node.")
-	Console.register(&"grant", _cmd_grant, &"Build", "<skill> <n>", "Grant a Skill points for its tree.")
+	Console.register(&"grant", _cmd_grant, &"Build", "<n>", "Grant points for any Skill's tree.")
 
 
 ## Puts one more copy of `support` in the Collection: a Drop picked up, or the `support` command.
@@ -119,7 +127,7 @@ func unsocket_support(skill: Skill, node: TreeNode) -> Answer:
 	return answer
 
 
-## Puts one of `skill`'s points in its Node `node` (see Skill.invest()), on any of the player's
+## Puts one of the points left in `skill`'s Node `node` (see Skill.invest()), on any of the player's
 ## Skills, slotted or not. Refused while can_customise is false, then for a reason of its own (see
 ## why_not_invested()). It takes nothing out.
 func invest(skill: Skill, node: TreeNode) -> Answer:
@@ -127,6 +135,7 @@ func invest(skill: Skill, node: TreeNode) -> Answer:
 	if not why.is_empty():
 		return Answer.new(why)
 	skill.invest(node)
+	points -= 1
 	points_changed.emit()
 	return Answer.new()
 
@@ -140,14 +149,27 @@ func why_not_invested(skill: Skill, node: TreeNode) -> String:
 	if skill.rank(node) >= node.highest_rank:
 		return "%s is at its highest Rank, %d" % [node.title, node.highest_rank]
 	if not skill.is_open(node):
-		var connection := node.connections[0] # none is met, so none comes from the Skill itself
-		return "Needs %d point%s in %s" % [connection.points, "" if connection.points == 1 else "s", connection.from.title]
-	if skill.points < 1:
-		return _NO_POINTS % skill.title
+		return "Needs " + " or ".join(_ways_into(node))
+	if points < 1:
+		return _NO_POINTS
 	return ""
 
 
-## Takes one point back from `skill`'s Node `node` (see Skill.take_back()). What it took out: the
+## What would open `node`, one entry per Connection into it: any one is enough. The number of points is
+## left out where it is the one before's: "1 point in Nimble paws", "Heavy carrots". None of them is met,
+## so none comes from the Skill itself.
+func _ways_into(node: TreeNode) -> PackedStringArray:
+	var ways: PackedStringArray = []
+	var before := 0
+	for connection in node.connections:
+		var points_in := "" if connection.points == before else "%d point%s in " % [connection.points, "" if connection.points == 1 else "s"]
+		ways.append(points_in + connection.from.title)
+		before = connection.points
+	return ways
+
+
+## Takes one point back from `skill`'s Node `node` (see Skill.take_back()). It returns to the points
+## left, with those of each Node it cleared. What it took out: the
 ## Nodes no longer open, cleared of their points, and the Supports of Sockets that lost their point
 ## or that no longer fit, back in the Collection. Refused while can_customise is false, then for a
 ## Node that holds no points.
@@ -157,7 +179,9 @@ func take_back(skill: Skill, node: TreeNode) -> Answer:
 	if skill.rank(node) < 1:
 		return Answer.new("%s holds no points" % node.title)
 	var answer := Answer.new()
+	var held := skill.points_held()
 	answer.out = skill.take_back(node, answer.cleared)
+	points += held - skill.points_held()
 	collection.append_array(answer.out)
 	points_changed.emit()
 	return answer
@@ -198,7 +222,7 @@ func _cmd_tree(args: PackedStringArray) -> String:
 	var skill := player.skill_named(args[0])
 	if skill == null:
 		return player.unknown_skill(args[0])
-	var lines: Array[String] = ["%s: Skill level %d, %d points left" % [skill.title, skill.skill_level, skill.points]]
+	var lines: Array[String] = ["%s: %d/%d. Points left: %d" % [skill.title, skill.points_held(), skill.most_points(), points]]
 	var nodes := skill.tree_nodes()
 	for index in nodes.size():
 		var node := nodes[index]
@@ -219,11 +243,11 @@ func _cmd_invest(args: PackedStringArray) -> String:
 	if node == null:
 		return _how_many_nodes(skill)
 	var answer := invest(skill, node)
-	if answer.refusal == _NO_POINTS % skill.title:
-		return "%s. Grant some with `grant %s <n>`" % [answer.refusal, args[0]]
+	if answer.refusal == _NO_POINTS:
+		return "%s. Grant some with `grant <n>`" % answer.refusal
 	if not answer.refusal.is_empty():
 		return answer.refusal
-	return "%s: %d/%d. Points left: %d" % [node.title, skill.rank(node), node.highest_rank, skill.points]
+	return "%s: %d/%d. Points left: %d" % [node.title, skill.rank(node), node.highest_rank, points]
 
 
 func _cmd_takeback(args: PackedStringArray) -> String:
@@ -238,17 +262,14 @@ func _cmd_takeback(args: PackedStringArray) -> String:
 	var answer := take_back(skill, node)
 	if not answer.refusal.is_empty():
 		return answer.refusal
-	return _and_took_out("%s: %d/%d. Points left: %d" % [node.title, skill.rank(node), node.highest_rank, skill.points], answer)
+	return _and_took_out("%s: %d/%d. Points left: %d" % [node.title, skill.rank(node), node.highest_rank, points], answer)
 
 
 func _cmd_grant(args: PackedStringArray) -> String:
-	if args.size() != 2 or not args[1].is_valid_int() or args[1].to_int() < 1:
-		return "Usage: grant <skill> <n>"
-	var skill := player.skill_named(args[0])
-	if skill == null:
-		return player.unknown_skill(args[0])
-	skill.points += args[1].to_int()
-	return "%s: points left %d" % [skill.title, skill.points]
+	if args.size() != 1 or not args[0].is_valid_int() or args[0].to_int() < 1:
+		return "Usage: grant <n>"
+	points += args[0].to_int()
+	return "Points left: %d" % points
 
 
 ## `skill`'s Node numbered `number` from 1, as `tree` lists them, or null for one it doesn't have.

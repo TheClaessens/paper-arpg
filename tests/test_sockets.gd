@@ -133,7 +133,6 @@ func test_a_socket_takes_a_support_only_with_its_point_in() -> void:
 	var plain := TreeNode.new()
 	plain.connections = [Connection.new()]
 	skill.tree = SkillTree.new([socket, plain])
-	skill.points = 2
 	assert_eq(skill.socket(socket, any), any, "refused: the Support is left over")
 	skill.invest(plain)
 	assert_eq(skill.socket(plain, any), any, "refused: not a Socket")

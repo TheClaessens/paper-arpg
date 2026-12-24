@@ -54,14 +54,14 @@ static func _node(title: String, from: TreeNode, points: int) -> TreeNode:
 	return node
 
 
-## Bolt's points, Ranks and Sockets and the Build's Collection: to check a refused change changed nothing.
+## The points left, Bolt's Ranks and Sockets, and the Collection: to check a refused change changed nothing.
 func _state() -> Array:
-	return [bolt.points, bolt.ranks.duplicate(), bolt.socketed.duplicate(), build.collection.duplicate()]
+	return [build.points, bolt.ranks.duplicate(), bolt.socketed.duplicate(), build.collection.duplicate()]
 
 
-## Grants Bolt a point for each of `nodes` and invests one in each, in order, asserting each is done.
+## Grants a point for each of `nodes` and invests one in each, in order, asserting each is done.
 func _invest(nodes: Array[TreeNode]) -> void:
-	bolt.points += nodes.size()
+	build.points += nodes.size()
 	for node in nodes:
 		assert_eq(build.invest(bolt, node).refusal, "", node.title)
 
@@ -99,17 +99,24 @@ func test_a_node_not_open_names_the_connection_before_no_points() -> void:
 	assert_eq(_state(), before, "nothing changed")
 
 
+func test_a_node_with_several_ways_in_names_each() -> void:
+	coil.connections.append(_node("", near_socket, 2).connections[0])
+	assert_eq(build.invest(bolt, coil).refusal, "Needs 2 points in Arc or Near socket")
+	coil.connections[1].points = 1
+	assert_eq(build.invest(bolt, coil).refusal, "Needs 2 points in Arc or 1 point in Near socket")
+
+
 func test_investing_without_a_point_says_so_and_changes_nothing() -> void:
 	var before := _state()
-	assert_eq(build.invest(bolt, arc).refusal, "No points left for Bolt: each Skill level gives one")
+	assert_eq(build.invest(bolt, arc).refusal, "No points left: each Character level gives one")
 	assert_eq(_state(), before)
 
 
 func test_investing_spends_a_point_and_takes_nothing_out() -> void:
-	bolt.points = 2
+	build.points = 2
 	var answer := build.invest(bolt, arc)
 	assert_eq([answer.refusal, answer.cleared, answer.out], ["", [] as Array[TreeNode], [] as Array[Modifier]])
-	assert_eq([bolt.points, bolt.rank(arc)], [1, 1])
+	assert_eq([build.points, bolt.rank(arc)], [1, 1])
 
 
 # Taking back.
@@ -131,8 +138,20 @@ func test_taking_back_says_what_it_cleared_and_what_went_back() -> void:
 	assert_eq(answer.cleared, [socket, beam] as Array[TreeNode], "all the way down")
 	assert_eq(answer.out, [plain_support, spell_support] as Array[Modifier], "a Socket's that lost its point, and one that no longer fits")
 	assert_eq(Build.took_out(answer), "Cleared Socket, Beam. Back in the collection: Plain support, Spell support")
-	assert_eq([bolt.points, bolt.rank(near_socket)], [6 - 1, 1], "every point back but the near Socket's, which keeps its own")
+	assert_eq([build.points, bolt.rank(near_socket)], [6 - 1, 1], "every point back but the near Socket's, which keeps its own")
 	assert_eq(build.collection, [plain_support, spell_support] as Array[Modifier])
+
+
+func test_a_point_taken_back_from_one_skill_can_go_into_another() -> void:
+	var other: Skill = autofree(Skill.new())
+	var spark := _node("Spark", null, 1)
+	other.tree = SkillTree.new([spark])
+	_invest([arc])
+	assert_eq(build.points, 0)
+	assert_ne(build.invest(other, spark).refusal, "", "the one point sits in Bolt")
+	build.take_back(bolt, arc)
+	assert_eq(build.invest(other, spark).refusal, "")
+	assert_eq([build.points, bolt.points_held(), other.points_held()], [0, 0, 1])
 
 
 # Socketing.

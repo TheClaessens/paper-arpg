@@ -148,7 +148,6 @@ func _take_back_button() -> Button:
 
 func _invest(title: String, times := 1) -> void:
 	for time in times:
-		fireball.points += 1
 		assert_true(fireball.invest(_node(title)), "invests in %s" % title)
 
 
@@ -171,18 +170,17 @@ func test_nodes_that_hold_points_are_in_the_skill_colour() -> void:
 
 
 func test_the_header_shows_level_experience_and_points() -> void:
-	fireball.skill_level = 7
-	fireball.skill_experience = 12
-	fireball.points = 2
+	player.character_level.earn(18) # 5 and 10, with 3 of 15 past them
 	_open_fireball()
 	assert_eq(_text("%SkillName"), "Fireball")
-	assert_eq(_text("%SkillLevel"), "Skill level 7 / 20")
-	assert_eq(_text("%Experience"), "12 / 35")
-	assert_eq(_text("%Points"), "2")
+	assert_eq(_text("%CharacterLevel"), "Character level 3")
+	assert_eq(_text("%Experience"), "3 / 15")
+	assert_almost_eq((page.get_node("%Fill") as Control).offset_right, (page.get_node("%Bar") as Control).size.x / 5.0, 0.01)
+	assert_eq(_text("%Points"), "2", "one per Character level gained")
 
 
 func test_pressing_a_node_opens_its_panel_and_changes_nothing() -> void:
-	fireball.points = 1
+	player.build.points = 1
 	_open_fireball()
 	_button("Longer reach").pressed.emit()
 	assert_true(_panel_open())
@@ -192,7 +190,7 @@ func test_pressing_a_node_opens_its_panel_and_changes_nothing() -> void:
 	assert_string_contains(_text("%Numbers"), "Range")
 	assert_string_contains(_text("%Numbers"), "→")
 	assert_eq(fireball.rank(_node("Longer reach")), 0, "changes nothing in the Build")
-	assert_eq(fireball.points, 1)
+	assert_eq(player.build.points, 1)
 
 
 func test_a_pressed_node_glides_to_the_left() -> void:
@@ -206,7 +204,7 @@ func test_a_pressed_node_glides_to_the_left() -> void:
 
 
 func test_invest_and_take_back_each_show_while_they_apply() -> void:
-	fireball.points = 1
+	player.build.points = 1
 	_open_fireball()
 	_button("Piercing flame").pressed.emit()
 	assert_true(_invest_button().visible)
@@ -220,20 +218,20 @@ func test_invest_and_take_back_each_show_while_they_apply() -> void:
 	assert_true(_take_back_button().visible)
 	_take_back_button().pressed.emit()
 	assert_eq(fireball.rank(_node("Piercing flame")), 0)
-	assert_eq(fireball.points, 1)
+	assert_eq(player.build.points, 1)
 
 
 func test_a_node_at_2_of_3_with_points_left_can_take_one_back() -> void:
 	_invest("Longer reach")
 	_invest("Quick ember", 2)
-	fireball.points = 2 # points left, so Invest still applies
+	player.build.points = 2 # points left, so Invest still applies
 	_open_fireball()
 	_button("Quick ember").pressed.emit()
 	assert_true(_invest_button().visible)
 	assert_true(_take_back_button().visible)
 	_take_back_button().pressed.emit()
 	assert_eq(fireball.rank(_node("Quick ember")), 1)
-	assert_eq(fireball.points, 3, "the point is back")
+	assert_eq(player.build.points, 3, "the point is back")
 
 
 func test_without_points_its_button_is_faded_and_says_why() -> void:
@@ -241,11 +239,11 @@ func test_without_points_its_button_is_faded_and_says_why() -> void:
 	_button("Piercing flame").pressed.emit()
 	assert_eq(_invest_button().modulate, SkillPage.DIM)
 	_invest_button().pressed.emit()
-	assert_eq(_readout(), "No points left for Fireball: each Skill level gives one")
+	assert_eq(_readout(), "No points left: each Character level gives one")
 
 
 func test_a_node_not_open_names_its_connection() -> void:
-	fireball.points = 3
+	player.build.points = 3
 	_open_fireball()
 	_button("Lance of fire").pressed.emit()
 	assert_true((page.get_node("%Needs") as Control).visible, "on its own plate")
@@ -257,9 +255,11 @@ func test_a_node_not_open_names_its_connection() -> void:
 
 
 func test_the_skill_itself_shows_its_numbers_and_has_no_button() -> void:
+	_invest("Longer reach")
 	_open_fireball()
 	_button("").pressed.emit()
 	assert_eq(_text("%Title"), "Fireball")
+	assert_eq(_text("%Rank/Margin/Text"), "1 / %d POINTS" % fireball.most_points())
 	var wells: Dictionary[String, String] = {}
 	for well in page.get_node("%Stats").get_children():
 		wells[(well.get_node("Margin/Words/Name") as Label).text] = (well.get_node("Margin/Words/Number") as Label).text
@@ -285,7 +285,7 @@ func test_a_socket_picks_its_support_inside_its_panel() -> void:
 	assert_eq(socket_button.node, socket)
 	socket_button.pressed.emit()
 	assert_false((page.get_node("%Picker") as Control).visible, "no picker before its point")
-	fireball.points += 1
+	player.build.points += 1
 	_invest_button().pressed.emit()
 	assert_false(_invest_button().visible, "a Socket with its point in keeps one button")
 	assert_true(_take_back_button().visible)
@@ -378,6 +378,18 @@ func test_it_opens_with_the_skill_and_its_highest_first_node_in_view() -> void:
 	assert_true(map.encloses(_button("Longer reach").get_global_rect()), "the highest Node it leads to")
 
 
+func test_a_tree_that_fits_the_map_opens_whole_with_its_labels() -> void:
+	_open_fireball()
+	var map: Control = page.get_node("%Map")
+	map.offset_bottom = 450.0 - (map.size.y - map.offset_bottom) # as with an iPhone's inset at the bottom
+	assert_eq(map.size.y, 450.0)
+	page.show_skill(player.get_node("Skills/CarrotThrow") as Skill)
+	for title: String in ["Nimble paws", "Fast carrots"]: # its highest and its lowest
+		var node := _button(title)
+		assert_true(map.get_global_rect().encloses(node.get_global_rect()), title)
+		assert_true(map.get_global_rect().encloses((node.get_node("Title") as Label).get_global_rect()), "%s, its label" % title)
+
+
 func test_on_a_controller_back_closes_the_panel_then_leaves_the_page() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()
@@ -390,7 +402,7 @@ func test_on_a_controller_back_closes_the_panel_then_leaves_the_page() -> void:
 
 
 func test_inside_a_dungeon_the_lock_shows_before_and_a_press_is_refused() -> void:
-	fireball.points = 1
+	player.build.points = 1
 	player.build.can_customise = false
 	_open_fireball()
 	assert_true((page.get_node("%Locked") as Control).visible, "the lock shows before pressing")
@@ -425,7 +437,7 @@ func test_focus_starts_on_the_skill_then_on_the_node_last_inspected() -> void:
 func test_a_opens_the_panel_on_invest_which_reaches_take_back_and_b_returns_to_the_node() -> void:
 	_invest("Longer reach")
 	_invest("Quick ember", 2)
-	fireball.points = 2 # points left, so Invest still applies
+	player.build.points = 2 # points left, so Invest still applies
 	_open_fireball()
 	_button("Quick ember").grab_focus()
 	_press_pad(JOY_BUTTON_A)
@@ -455,19 +467,6 @@ func test_a_direction_moves_focus_to_the_nearest_node_that_way_in_view() -> void
 	assert_eq(focused.node, _node("Meteor"))
 	var map := (page.get_node("%Map") as Control).get_global_rect()
 	assert_true(map.has_point(focused.get_global_rect().get_center()), "scrolled into view")
-
-
-func test_a_skill_tile_shows_its_points_left() -> void:
-	fireball.points = 2
-	_choose_slot(0)
-	var badges: Array[String] = []
-	for tile: SkillTile in menu.get_node("%SkillBarView").find_children("*", "SkillTile", true, false):
-		if tile.skill == fireball:
-			assert_true((tile.get_node("Points") as Control).visible)
-			badges.append((tile.get_node("Points/Margin/Text") as Label).text)
-		elif tile.skill:
-			assert_false((tile.get_node("Points") as Control).visible, tile.skill.title)
-	assert_eq(badges, ["2 POINTS"] as Array[String])
 
 
 func test_a_drag_that_starts_on_a_node_moves_the_tree_and_presses_nothing() -> void:

@@ -17,6 +17,9 @@ extends Resource
 @export_range(1, 20, 1, "or_greater") var highest_rank := 1
 ## Whether it is a Socket: with its point in, it holds one Support or is empty (see Skill.socket()).
 @export var is_socket := false
+## Whether it is a Travel node (see GLOSSARY.md): the Skill page draws it smaller, with what a point adds
+## in place of its title. The rules over it are any other Node's.
+@export var is_travel := false
 ## The Connections into it: it is open when any one of them is met. At least one.
 @export var connections: Array[Connection] = []
 ## The Modifier each point adds to its own Skill, in point order: entry n - 1 is point n's. Null, or

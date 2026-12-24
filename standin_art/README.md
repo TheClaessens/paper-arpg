@@ -37,7 +37,8 @@ its Nodes' icons (`skills/sharper_carrots.svg`, `skills/skewer.svg`, `skills/lef
 (`effects/left_behind_carrot.png`), with the leaves picking it up shows (`effects/leaf.svg`). For Super
 carrots: the thrown one (`effects/super_carrot.png`), the four frames of it breaking where it hits
 (`effects/super_hit.png`), the row over the fox (`hud/super_carrot_full.png`, `hud/super_carrot_empty.png`)
-and their Node's icon (`skills/super_carrot_pickup.svg`). For the carrot Burrow sets off: its four frames
+and their Node's icon (`skills/super_carrot_pickup.svg`). The Travel nodes of Carrot Throw and Burrow share four
+icons, one per number they change (`skills/travel_*.svg`). For the carrot Burrow sets off: its four frames
 (`effects/carrot_burst.png`) and the juice on the ground, seen from straight above, whose rim is the Burst
 radius (`effects/carrot_burst_ground.png`). Both throw the four pieces of `effects/carrot_bits.png`. Each is
 set on its scene or on the Skill tree's file, so new art replaces it there. The PNGs are prints from Codex's

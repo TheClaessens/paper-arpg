@@ -82,11 +82,11 @@ offset_bottom = 96.0
 mouse_filter = 2
 theme_type_variation = &"HudHintRow"
 
-[node name="SkillLevel" type="Label" parent="Content/Level"]
+[node name="CharacterLevel" type="Label" parent="Content/Level"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudHintWord"
-text = "Skill level 1 / 20"
+text = "Character level 1"
 uppercase = true
 
 [node name="Bar" type="Control" parent="Content/Level"]

@@ -109,7 +109,7 @@ A Character walking along the navmesh to a target picked by something else, stan
 _Avoid_: Pathfinding, pursuit
 
 **Level**:
-One place the player plays through, with its own ground, walls, props, light and Enemies. The player's Character, the camera and the HUD are not part of a Level: they carry over from one Level to the next. A Skill's or Character's level is always said in full, Skill level or Character level; Level alone is a place.
+One place the player plays through, with its own ground, walls, props, light and Enemies. The player's Character, the camera and the HUD are not part of a Level: they carry over from one Level to the next. A Character's level is always said in full, Character level; Level alone is a place.
 _Avoid_: Map, stage, zone, scene
 
 **Dungeon**:
@@ -197,31 +197,31 @@ The Supports the player owns that sit in no Socket, one entry per copy. Socketin
 _Avoid_: Inventory, stash, bag
 
 **Build**:
-What the player has made of their Character's Skills: the Rank of each Node of each Skill tree and the Supports in its Sockets, with the Collection. The Skill levels, the Character level, the Experience and what sits in each Skill slot are not part of it.
+What the player has made of their Character's Skills: the Rank of each Node of each Skill tree and the Supports in its Sockets, with the Collection. The Character level, the Experience and what sits in each Skill slot are not part of it.
 _Avoid_: Loadout, spec, progression, setup
 
 **Skill tree**:
-The Nodes of one Skill and the Connections between them, written for that Skill and starting at the Skill itself. It holds more Ranks than the Skill ever has points, so the player never takes all of it. Paths through it do not exclude each other. It is kept in a file of its own, set on its Skill, and drawn in the editor's Skill tree tab.
+The Nodes of one Skill and the Connections between them, written for that Skill and starting at the Skill itself. Every Skill tree takes its points from the same pool, the player's, so a point in one is a point less for the others. Paths through it do not exclude each other. It is kept in a file of its own, set on its Skill, and drawn in the editor's Skill tree tab.
 _Avoid_: Talent tree, passive tree, Fork
 
 **Node**:
 A place in a Skill tree that takes points, from none up to its own highest Rank. Each point adds to its effect: a Modifier for its own Skill, a Synergy, or both, written for that point. It is **open**, and can take a point, when one Connection into it is met. A Socket is a Node too.
 _Avoid_: Talent, perk, upgrade, Branch
 
+**Travel node**:
+A small Node between the big ones of a Skill tree, or on the way to the first. Each point gives a minor bonus to one number of its Skill, such as 5% reduced Cooldown, and one point opens the way on. Two can stand side by side as a choice of way: either opens the next Node. The Skill page draws it smaller, with its bonus under it in place of its title.
+_Avoid_: Minor node, filler, passive, stat node
+
 **Rank**:
-How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to its Skill.
-_Avoid_: Level (that is a place, or a Skill level), tier, stack
+How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to the player's points left, for any Skill.
+_Avoid_: Level (that is a place), Skill level, tier, stack
 
 **Connection**:
 The line from a Skill, or from one of its Nodes, to a Node, with the number of points the Node it comes from must hold: one unless written otherwise. One from the Skill itself is always met.
 _Avoid_: Link, edge, path, requirement
 
-**Skill level**:
-How far one of the player's Skills has grown, from 1 up to the highest Skill level. Enough Skill Experience raises it by one, and each Skill level gained gives one point for that Skill's tree alone. It never goes down.
-_Avoid_: Level (alone: that is a place), rank, mastery
-
 **Character level**:
-How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one.
+How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one, and each Character level gained gives the player one point, to invest in the Skill tree of any of their Skills. Nothing else gives points.
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
@@ -231,10 +231,6 @@ _Avoid_: Character panel, stats card, profile
 **Experience**:
 What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
 _Avoid_: XP, exp, souls
-
-**Skill Experience**:
-What a Skill earns toward its next Skill level. Each Character the player's Hits kill gives the same amount to every Skill that sits in a Skill slot, whichever Skill made the kill; a Skill in several slots earns once.
-_Avoid_: Skill XP, mastery, proficiency
 
 **Experience bar**:
 The bar under the player's Health in the HUD that shows the Experience gained toward the next Character level.
@@ -301,15 +297,14 @@ The Skill tiles under the slots in the Skill bar view, in rows of five with two 
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and its Skill level, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is ivory and marked "IN SLOT". A tile whose Skill has points left carries the Points badge; tapping or clicking the badge opens that Skill's page instead.
-_Avoid_: Skill card, Skill icon, cell
+One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and how many points it holds out of what its Skill tree takes in all, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is ivory and marked "IN SLOT"._Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:
 The one colour a Skill owns, such as blue for the Attack. The colour appears on its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the Nodes that hold points and the Connections between them.
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player invests its points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Skill level, the Skill Experience and the points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
@@ -341,7 +336,7 @@ The small badge on a Skill slot that names the controller button which activates
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small gold badge with how many points a Skill has left to invest: "2 POINTS" on its Skill tile, the number alone on each Skill slot that holds it, in play and in the Skill bar view, and on the pause menu's Skill bar tile the points left of every slotted Skill together. No toast, sound or pause comes with it.
+The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar tile. No toast, sound or pause comes with it.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:

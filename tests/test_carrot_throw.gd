@@ -34,7 +34,6 @@ func test_a_thrown_carrot_lands_its_damage_on_the_first_enemy() -> void:
 
 func test_each_point_in_its_damage_node_increases_damage_by_the_same_share() -> void:
 	var node := carrot_throw.tree_nodes()[0]
-	carrot_throw.points = node.highest_rank
 	for point in node.highest_rank:
 		assert_true(carrot_throw.invest(node))
 		var share := 1.0 + 0.2 * (point + 1)
@@ -57,7 +56,6 @@ func test_aiming_it_turns_the_print_without_the_gathered_pose() -> void:
 
 ## Puts the point in the Node that leaves a carrot behind.
 func _take_left_behind() -> void:
-	carrot_throw.points = 1
 	assert_true(carrot_throw.invest(Fixture.node_titled(carrot_throw, "Leftover carrot")))
 
 
@@ -139,10 +137,9 @@ func test_a_carrot_that_pierces_or_chains_leaves_one_behind_the_first_enemy() ->
 
 
 func test_with_skewer_a_carrot_ordinary_or_super_hits_two_enemies_with_its_full_damage() -> void:
-	carrot_throw.points = 2
 	assert_false(carrot_throw.invest(Fixture.node_titled(carrot_throw, "Skewer")), "it comes after Sharper carrots")
 	assert_true(carrot_throw.invest(Fixture.node_titled(carrot_throw, "Sharper carrots")))
-	assert_true(carrot_throw.invest(Fixture.node_titled(carrot_throw, "Skewer")))
+	assert_true(Fixture.take(carrot_throw, "Skewer"))
 	var damage := carrot_throw.number(Skill.DAMAGE, [])
 	for times: float in [1.0, 2.0]:
 		var zombies: Array[Enemy] = []
@@ -192,10 +189,10 @@ func test_an_enemy_doesnt_pick_it_up_and_it_is_gone_after_a_while() -> void:
 	assert_freed(carrot, "its time is up")
 
 
-## Puts the points in both Nodes up to the one that gives Super carrots.
+## Puts the points in the Nodes up to the one that gives Super carrots.
 func _take_super_carrots() -> void:
-	carrot_throw.points = 2
-	for title: String in ["Leftover carrot", "Super carrots"]:
+	player.build.points = 3
+	for title: String in ["Leftover carrot", "Nimble paws", "Super carrots"]:
 		assert_eq(player.build.invest(carrot_throw, Fixture.node_titled(carrot_throw, title)).refusal, "")
 
 

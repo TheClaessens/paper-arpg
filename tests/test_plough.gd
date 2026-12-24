@@ -17,7 +17,6 @@ func before_each() -> void:
 	_floor = await Floor.add(self, [Rect2(-10, -10, 20, 20)])
 	player = Fixture.player(self)
 	burrow = player.get_node("Skills/Burrow")
-	burrow.points = 2
 
 
 func after_each() -> void:
@@ -29,7 +28,7 @@ func after_each() -> void:
 
 
 func _take(title: String) -> void:
-	assert_true(burrow.invest(Fixture.node_titled(burrow, title)))
+	assert_true(Fixture.take(burrow, title))
 
 
 ## A standing Enemy at `x`, `z` with plenty of Health.

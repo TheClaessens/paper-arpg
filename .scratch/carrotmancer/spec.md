@@ -46,8 +46,10 @@ Carrot Throw ┤
 | B1 | 3 | 20% increased Damage |
 | B2 | 1 | +1 Pierce |
 
-The glossary says a tree holds more Ranks than its Skill ever has points (19 today). This one holds
-6, so a player can take all of it until more Nodes are written.
+This tree holds 6 Ranks. Since 2026-12-24 its points come from one pool for every Skill
+(`.scratch/shared-points/spec.md`), so what it costs is what the other trees go without.
+
+Small Travel nodes now sit between these: [Travel nodes](travel-nodes.md) has the whole tree.
 
 ## Carrot Throw
 

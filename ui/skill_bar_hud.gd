@@ -3,9 +3,7 @@ extends Control
 ## The Skill bar on screen (see GLOSSARY.md): the main slot in the bottom right and the four
 ## small slots fanned around it, inside the safe-area margin. It follows the player's Skill bar,
 ## which the Skill bar view changes. Each slot shows its Skill's state (SkillSlotButton). While a
-## controller is the device in use, each slot carries its Button badge. A slot whose Skill has
-## points left carries the Points badge at its upper left, clear of its Cooldown wedge and of its
-## Button badge (edge case 7 of .scratch/skill-tree-nodes/spec.md).
+## controller is the device in use, each slot carries its Button badge.
 ##
 ## On touch, tapping a slot activates it (auto-aimed). Holding a Skill that repeats while held
 ## (the Attack) keeps activating it, even when the thumb lands during its Cooldown, and dragging
@@ -38,9 +36,6 @@ extends Control
 
 var _buttons: Array[SkillSlotButton] = []
 var _badges: Array[ButtonBadge] = [] # per slot, its Button badge; its action is the slot's
-var _points_badges: Array[PointsBadge] = [] # per slot, its Points badge
-var _points_shown: Array[int] = [] # per slot, the points its badge shows; 0 while hidden
-var _points_at: Array[Vector2] = [] # per slot, where its Points badge's lower right corner sits
 var _aiming_slot := SkillBar.NONE # the slot whose Skill is being dragged
 var _aimed := false # the drag has left the deadzone, so lifting is no longer a tap
 var _left_slot := false # the thumb has been off the slot, so coming back onto it cancels
@@ -59,8 +54,6 @@ func _ready() -> void:
 	_landed.resize(SkillBar.SLOTS)
 	_thumb.resize(SkillBar.SLOTS)
 	_holding.resize(SkillBar.SLOTS)
-	_points_shown.resize(SkillBar.SLOTS)
-	_points_at.resize(SkillBar.SLOTS)
 	for slot in SkillBar.SLOTS:
 		var button := get_node("Slot%d" % slot) as SkillSlotButton
 		button.touch_started.connect(_on_touch_started.bind(slot))
@@ -70,7 +63,6 @@ func _ready() -> void:
 		button.show_skill(player.skill_bar.skill_in(slot))
 		_buttons.append(button)
 		_badges.append(get_node("Badge%d" % slot) as ButtonBadge)
-		_points_badges.append(get_node("Points%d" % slot) as PointsBadge)
 	player.skill_bar.changed.connect(_on_slot_changed)
 	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].show_held())
 	get_viewport().size_changed.connect(_layout)
@@ -91,7 +83,6 @@ func _process(_delta: float) -> void:
 		_buttons[slot].button_held = Input.is_action_pressed(_badges[slot].action)
 		var skill := player.skill_bar.skill_in(slot)
 		_buttons[slot].ringed = skill != null and skill.uses_super_carrot()
-		_show_points(slot)
 
 
 ## Shows each slot's Button badge while a controller is the device in use, none on touch (the
@@ -222,24 +213,9 @@ func _layout() -> void:
 	var centre := SafeArea.within_margin(self).end - reach
 	_buttons[0].place(centre, main_size, main_face_size)
 	_place_badge(0, centre + Vector2(0.0, main_size / 2.0)) # centred under the diamond
-	# The Points badges' lower right corners on the faces' upper left edges, so they stay off the faces.
-	_points_at[0] = centre - Vector2.ONE * main_face_size / 2.0 * sqrt(0.5)
 	for i in fan.size():
 		_buttons[i + 1].place(centre + fan[i], small_size)
 		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
-		_points_at[i + 1] = centre + fan[i] - Vector2.ONE * small_size / 2.0 * sqrt(0.5)
-	for slot in SkillBar.SLOTS:
-		_points_badges[slot].place_on(_points_at[slot], true)
-
-
-# Points change with no signal (a kill, the Skill page), so each frame checks them.
-func _show_points(slot: int) -> void:
-	var skill := player.skill_bar.skill_in(slot)
-	var count := skill.points if skill else 0
-	if count != _points_shown[slot]:
-		_points_shown[slot] = count
-		_points_badges[slot].show_points(count)
-		_points_badges[slot].place_on(_points_at[slot], true)
 
 
 func _place_badge(slot: int, at: Vector2) -> void:

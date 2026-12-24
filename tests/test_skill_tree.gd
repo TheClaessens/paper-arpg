@@ -25,9 +25,8 @@ func _node(title: String) -> TreeNode:
 	return Fixture.node_titled(fireball, title)
 
 
-## Grants Fireball a point for each of `titles` and invests it there, in order, asserting each.
+## Invests a point in each of `titles`, in order, asserting each.
 func _invest(titles: Array[String]) -> void:
-	fireball.points += titles.size()
 	for title in titles:
 		assert_true(fireball.invest(_node(title)), "invest in %s" % title)
 
@@ -49,9 +48,8 @@ func test_a_node_takes_points_up_to_its_highest_rank_each_adding_its_own_amount(
 		_invest(["Longer reach"])
 		steps.append(range.call())
 	assert_eq(steps, [11.0, 12.0, 13.0, 14.0, 16.0] as Array[float], "the fifth point adds 2, not 1")
-	fireball.points = 1
 	assert_false(fireball.invest(_node("Longer reach")), "no sixth point")
-	assert_eq(fireball.points, 1, "and none spent")
+	assert_eq(fireball.points_held(), 5)
 
 
 func test_a_connection_asks_its_points_of_the_node_it_comes_from() -> void:
@@ -72,7 +70,6 @@ func test_an_empty_socket_counts_as_invested_for_the_connections_out_of_it() -> 
 	_invest(["Wider flare", "Wider flare"])
 	var socket: TreeNode = fireball.tree_nodes()[16] # the Socket after 2 points in Wider flare
 	assert_true(socket.is_socket)
-	fireball.points += 1
 	assert_true(fireball.invest(socket))
 	assert_false(socket in fireball.socketed, "it holds nothing")
 	_invest(["Ash trail"])
@@ -81,7 +78,6 @@ func test_an_empty_socket_counts_as_invested_for_the_connections_out_of_it() -> 
 func test_a_socket_holds_a_support_that_changes_its_skill_wherever_it_sits() -> void:
 	_invest(["Wider flare", "Wider flare"])
 	var socket: TreeNode = fireball.tree_nodes()[16]
-	fireball.points += 1
 	fireball.invest(socket)
 	assert_null(fireball.socket(socket, PIERCE))
 	assert_eq(fireball.number(Projectile.PIERCE, []), 1.0)
@@ -109,7 +105,7 @@ func test_taking_back_removes_one_point_and_clears_what_is_cut_off_all_the_way_d
 	assert_eq(cleared, [fireball.tree_nodes()[1], _node("Split flame"), _node("Far blaze")] as Array[TreeNode])
 	assert_eq(fireball.rank(_node("Longer reach")), 1, "one point per take back (edge case 8)")
 	assert_eq(fireball.rank(_node("Quick ember")), 1, "still open: it needs 1")
-	assert_eq(fireball.points, 4, "every point cleared came back")
+	assert_eq(fireball.points_held(), 2, "every point cleared came out")
 
 
 func test_taking_back_a_sockets_point_sends_its_support_back() -> void:

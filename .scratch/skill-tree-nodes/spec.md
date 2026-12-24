@@ -2,6 +2,8 @@
 
 Status: **ready-for-agent**. The rules below are settled by the developer (13 December 2026), and the edge cases at the end are settled too.
 
+> **Replaced on 2026-12-24** by `.scratch/shared-points/spec.md`: each Character level gives 1 point, in one pool for every Skill. Rules 10 to 13 below, and what rules 14, 15 and 20 and edge cases 7 and 10 say of a Skill's own points, no longer hold.
+
 This replaces Forks and Branches with a **Skill tree** of **Nodes** per Skill, makes Sockets part of that tree, gives each Skill its own points, and rebuilds the Skill page around the tree. It supersedes `.scratch/skill-tree-inspection/spec.md` and takes in the first two directions in `.scratch/skill-system/issues/` (Sockets on paths, Connection thresholds).
 
 ## Design references

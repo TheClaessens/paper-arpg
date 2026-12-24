@@ -338,37 +338,6 @@ func test_a_slot_s_button_held_down_shows_it_held() -> void:
 	assert_false(button.button_held)
 
 
-# Points badges (edge case 7 of .scratch/skill-tree-nodes/spec.md).
-
-func test_a_slot_whose_skill_has_points_left_shows_them_off_its_face_and_clear_of_its_button_badge() -> void:
-	var fireball := player.skill_bar.skill_in(1)
-	fireball.points = 2
-	player.skill_bar.skill_in(0).points = 1 # the Attack, in the main slot's diamond
-	hud.show_device(InputDevice.Device.CONTROLLER)
-	hud._process(0.0)
-	for slot: int in [0, 1]:
-		var slot_button := hud.get_node("Slot%d" % slot) as SkillSlotButton
-		var pill := hud.get_node("Points%d" % slot) as Control
-		assert_true(pill.visible)
-		var face := (slot_button.get_node("Face") as Control).size.x
-		var rim := slot_button.centre() - Vector2.ONE * face / 2.0 * sqrt(0.5)
-		var rect := pill.get_global_rect()
-		# Up and left of the face's upper left edge, so off the face and its Cooldown wedge.
-		assert_almost_eq(rect.end, rim, Vector2.ONE * 0.01, "slot %d" % slot)
-		assert_true(SafeArea.within_margin(hud).encloses(rect), "inside the safe area's margin")
-		for other in SkillBar.SLOTS: # clear of every Button badge and every other slot's touch area
-			assert_false(rect.intersects(_badge(other).get_global_rect()), "slot %d's badge by Badge%d" % [slot, other])
-			var other_button := hud.get_node("Slot%d" % other) as SkillSlotButton
-			var nearest := other_button.centre().clamp(rect.position, rect.end)
-			if other != slot:
-				assert_false(other_button.covers(nearest), "slot %d's badge on slot %d" % [slot, other])
-	assert_eq((hud.get_node("Points1/Margin/Text") as Label).text, "2")
-	assert_false((hud.get_node("Points2") as Control).visible, "an empty slot")
-	fireball.points = 0
-	hud._process(0.0)
-	assert_false((hud.get_node("Points1") as Control).visible, "none left")
-
-
 # Edge case 3: within reach of a Villager, a thumb landing on the main slot starts the Conversation
 # as it lands, whatever the slot's Aim mode, and that thumb is spent: its drag, its lift and the
 # end of the pause do nothing, even once the player is out of reach with it still down.

@@ -71,7 +71,6 @@ static func socket(skill: Skill) -> TreeNode:
 	var grown := skill.tree_nodes().duplicate()
 	grown.append(added)
 	skill.tree = SkillTree.new(grown) # a tree of its own: the file stays as it is
-	skill.points += 1
 	assert(skill.invest(added))
 	return added
 
@@ -82,6 +81,18 @@ static func node_titled(skill: Skill, title: String) -> TreeNode:
 		if node.title == title:
 			return node
 	return null
+
+
+## Puts a point in `skill`'s Node titled `title`, and before that one in each Node on the way there that
+## holds none, by the first Connection into each: the Travel nodes. Whether it did.
+static func take(skill: Skill, title: String) -> bool:
+	return _take_node(skill, node_titled(skill, title))
+
+
+static func _take_node(skill: Skill, node: TreeNode) -> bool:
+	if not skill.is_open(node) and not _take_node(skill, node.connections[0].from):
+		return false
+	return skill.invest(node)
 
 
 ## The one of `player`'s Skills whose title is `title`, or null.
