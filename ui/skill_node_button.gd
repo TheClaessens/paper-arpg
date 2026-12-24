@@ -18,11 +18,12 @@ const NODE_SIZE := 88.0
 ## How wide a Travel node is: still a thumb's size.
 const TRAVEL_SIZE := 64.0
 const ROOT_SIZE := 120.0
-## On a Travel node the icon is kept this much less far from the edges than the scene sets, then moved up, and its Rank
-## down, so the Rank doesn't cover the smaller icon.
+## A Travel node keeps its icon this much nearer its edges than the scene sets, and moves the icon up,
+## the Rank down and the badge right, so that neither covers the smaller icon.
 const TRAVEL_ICON_GROWS := 8.0
 const TRAVEL_ICON_UP := 6.0
 const TRAVEL_RANK_DOWN := 10.0
+const TRAVEL_BADGE_RIGHT := 12.0
 ## A Socket's corners.
 const SOCKET_CORNER := 16
 ## How far outside the piece the inspected ring runs, and how wide its ivory is inside its Ink.
@@ -104,7 +105,7 @@ func show_labels(shown: bool) -> void:
 	_holds.visible = shown
 
 
-## Places the icon and the Rank for a Travel node, once: a button shows the same Node all its life.
+## Places the icon, the Rank and the badge for a Travel node, once: a button shows the same Node all its life.
 func _make_small() -> void:
 	_is_small = true
 	_icon.offset_left -= TRAVEL_ICON_GROWS
@@ -113,6 +114,8 @@ func _make_small() -> void:
 	_icon.offset_bottom += TRAVEL_ICON_GROWS - TRAVEL_ICON_UP
 	_rank.offset_top += TRAVEL_RANK_DOWN
 	_rank.offset_bottom += TRAVEL_RANK_DOWN
+	_badge.offset_left += TRAVEL_BADGE_RIGHT
+	_badge.offset_right += TRAVEL_BADGE_RIGHT
 
 
 func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) -> void:
