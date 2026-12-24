@@ -332,6 +332,12 @@ func number(name: StringName, modifiers: Array[Modifier]) -> float:
 	return snapshot(modifiers).number(name)
 
 
+## The Skill's numbers as the Skill page shows them: as they stand with its Nodes and Supports, and
+## `more`. A Skill with more than one Hit shows the numbers of each under a name of its own.
+func shown_numbers(more: Array[Modifier] = []) -> Dictionary[StringName, float]:
+	return snapshot(more).numbers
+
+
 ## What the Skill does when activated, as `snapshot` says, aimed at `aim`: an offset on the
 ## ground from the Character, with a direction. Its direction is where the Skill goes; for a Skill
 ## whose Aim mode holds a spot, its length is how far. What the Skill does happens in this call, at

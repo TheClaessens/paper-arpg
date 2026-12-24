@@ -92,21 +92,35 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	character.came_up.connect(_stop, CONNECT_ONE_SHOT)
 	_leave(hole, _from)
 	_ridge_end = _from
-	_path_hit = _hit(_made_for(true), false, path_feedback) if snapshot.number(PATH_WIDTH) > 0.0 else null
+	_path_hit = _hit(_part_of(_made, true), false, path_feedback) if snapshot.number(PATH_WIDTH) > 0.0 else null
 	_passed.clear()
 	_passed_to = _from
 	DugEarth.face_camera(_head)
 	_start(Phase.DIG)
 
 
-## This activation's Snapshot as one of its two Hits reads it: the one on whoever it tunnels past if
-## `on_path`, else the carrot's. Each leaves out the Modifiers of its Nodes that are only for the other, or
-## with both Nodes each Hit would deal the Damage of both. Any other Modifier is for both.
-func _made_for(on_path: bool) -> Snapshot:
-	var own := held_effects(false)
-	var entries: Array[Modifier] = _made.applied.filter(func(modifier: Modifier) -> bool:
-		return modifier not in own or not (_is_for_carrots(modifier) if on_path else _is_for_path(modifier)))
+## `made` as one of its two Hits reads it: the one on whoever it tunnels past if `on_path`, else the
+## carrot's. Each leaves out the Modifiers of its Nodes that are only for the other, or with both Nodes
+## each Hit would deal the Damage of both. Any other Modifier is for both.
+func _part_of(made: Snapshot, on_path: bool) -> Snapshot:
+	var entries: Array[Modifier] = made.applied.filter(func(modifier: Modifier) -> bool:
+		var for_the_other := _is_for_carrots(modifier) if on_path else _is_for_path(modifier)
+		return not (for_the_other and tree_nodes().any(func(node: TreeNode) -> bool: return modifier in node.modifiers)))
 	return Snapshot.of(tags, numbers(), entries)
+
+
+## The numbers of each of its Hits that its Nodes give it, named "Path Damage" and "Burst Damage", in place
+## of the plain ones.
+func shown_numbers(more: Array[Modifier] = []) -> Dictionary[StringName, float]:
+	var made := snapshot(more)
+	var shown := made.numbers.duplicate()
+	for number_name: StringName in [DAMAGE, KNOCKBACK, STAGGER]:
+		shown.erase(number_name)
+		if made.number(PATH_WIDTH) > 0.0:
+			shown[StringName("Path %s" % number_name)] = _part_of(made, true).number(number_name)
+		if made.triggers(Trigger.When.CARROT_SET_OFF):
+			shown[StringName("Burst %s" % number_name)] = _part_of(made, false).number(number_name)
+	return shown
 
 
 static func _is_for_carrots(modifier: Modifier) -> bool:
@@ -184,7 +198,9 @@ func _hit_past(at: Vector3) -> void:
 	for hurtbox in Hurtbox.along(get_world_3d(), _passed_to, at, _path_hit.snapshot.number(PATH_WIDTH), _path_hit.mask):
 		var body := hurtbox.global_position
 		var nearest := Geometry3D.get_closest_point_to_segment(Vector3(body.x, _from.y, body.z), _passed_to, at)
-		if hurtbox in _passed or not Hurtbox.sees(get_world_3d(), nearest, body):
+		# A ray from inside a wall doesn't meet that wall, so there it sees nobody.
+		var in_a_wall := LandingSpot.in_obstacle(get_world_3d().direct_space_state, nearest)
+		if hurtbox in _passed or in_a_wall or not Hurtbox.sees(get_world_3d(), nearest, body):
 			continue
 		_passed.append(hurtbox)
 		pushes[hurtbox] = right if (body - _from).dot(right) >= 0.0 else -right
@@ -202,7 +218,7 @@ func _pop_up(elapsed: float) -> void:
 	if not _made.triggers(Trigger.When.CARROT_SET_OFF).is_empty():
 		var carrot := _carrot_near(_to)
 		if carrot:
-			carrot.go_off(_hit(_made_for(false), true, carrot_feedback))
+			carrot.go_off(_hit(_part_of(_made, false), true, carrot_feedback))
 
 
 ## Its Character is up, however that came about.

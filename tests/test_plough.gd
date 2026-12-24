@@ -154,3 +154,23 @@ func test_the_aim_marker_shows_the_strip_only_with_the_node() -> void:
 	assert_almost_eq(strip.scale.z, 6.0, 0.05, "the path and its Path width past both ends")
 	player.show_aim(player.get_node("Skills/CarrotThrow") as Skill, Vector3(4.0, 0.0, 0.0), false)
 	assert_false(strip.visible)
+
+
+func test_a_wall_it_tunnels_under_protects_whoever_stands_against_it() -> void:
+	_take("Plough")
+	Fixture.wall_at(self, Vector3(3.0, 0.5, 0.0), Vector3(3.0, 1.0, 0.4))
+	var against := _enemy(3.0, 0.7)
+	await _dig(Vector3(6.0, 0.0, 0.0))
+	assert_gt(player.global_position.x, 5.0)
+	assert_eq(_lost(against), 0.0)
+
+
+func test_with_both_nodes_the_skill_page_names_the_numbers_of_each_hit() -> void:
+	_take("Popping carrot")
+	var plough := Fixture.node_titled(burrow, "Plough")
+	assert_eq(burrow.shown_numbers([plough.modifiers[0]])[&"Burst Damage"], 30.0, "before it is taken")
+	_take("Plough")
+	var shown := burrow.shown_numbers()
+	assert_eq(shown[&"Path Damage"], 15.0)
+	assert_eq(shown[&"Burst Damage"], 30.0)
+	assert_false(Skill.DAMAGE in shown)
