@@ -58,6 +58,11 @@ func _init(hit_snapshot: Snapshot, hit_dealer: Character, hit_freezes: bool, hit
 	_feedback = hit_feedback if hit_feedback else HitFeedback.shared()
 
 
+## The Hit of what comes back of this one's activation (see Snapshot.echo()).
+func echo() -> Hit:
+	return Hit.new(_snapshot.echo(), dealer, false, _mask, _feedback)
+
+
 ## Lands it on each Hurtbox in `pushes`, pushing each along its direction (a unit vector on the
 ## ground), and says whether it landed on any: a Hurtbox off every layer (its Character has died)
 ## misses. If it landed on an Enemy, the impact plays once, however many it landed on: the screen

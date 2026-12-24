@@ -14,6 +14,8 @@ extends Area3D
 ## `world` layer and for Hurtboxes on its Hit's hostile layers (Hit.mask). It lives in the world
 ## beside that Character (see Skill._add_to_world()) and needs neither the Skill nor the Character
 ## once thrown, so it flies on and lands its Hit after they are gone.
+## With the Gear for it (Skill.COMES_BACK) it doesn't end there: it turns and flies back to that Character,
+## over walls and through every Hurtbox on the way, for half the Damage, and is gone once it is home.
 
 ## The name of how fast the ball flies among the Skill's numbers (see GLOSSARY.md, Projectile speed).
 const PROJECTILE_SPEED := &"Projectile speed"
@@ -35,6 +37,11 @@ const FLIGHT_HEIGHT := 0.5
 ## How far behind the first Hurtbox its Hit landed on it leaves what its end Triggers leave, unless a
 ## wall or a prop is nearer. A placeholder.
 const LEFT_BEHIND := 1.0
+## How long it hangs still before it flies back, how near its Character it is home, and how long it looks
+## for one that runs away, in seconds and world units.
+const TURNS_FOR := 0.12
+const HOME := 0.5
+const GIVES_UP_AFTER := 4.0
 
 ## The Hit it carries and lands: its throw's Snapshot and the Character that threw it. Set by
 ## launch(); it never changes after.
@@ -50,6 +57,7 @@ var _flight := 0.0 # how far its centre flies before it ends
 var _flown := 0.0
 var _reach := 0.0 # its radius for Hurtboxes: its scene's times its Projectile size
 var _leaves_at := Vector3.ZERO # on the ground, behind the first Hurtbox its Hit landed on
+var _coming_back := 0.0 # above 0: it is on its way back, for this long
 var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on, even once freed
 
 @onready var _shape: SphereShape3D = ($CollisionShape3D as CollisionShape3D).shape
@@ -86,6 +94,9 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 ## flies: a wall or a prop stops it where it first touches one, and it lands on the Hurtboxes it
 ## touches before that point, nearest first. It ends at the wall after those landings.
 func _physics_process(delta: float) -> void:
+	if _coming_back > 0.0:
+		_fly_back(delta)
+		return
 	if _flown >= _flight: # at its end, which the last physics step has looked at
 		_end()
 		return
@@ -110,10 +121,10 @@ func _physics_process(delta: float) -> void:
 	global_position += motion
 	_flown += step
 	for hurtbox in touched:
-		if is_queued_for_deletion(): # it ended at an earlier one: nothing else counts
+		if is_queued_for_deletion() or _coming_back > 0.0: # it ended at an earlier one: nothing else counts
 			return
 		_land_on(hurtbox)
-	if wall_at >= 0.0:
+	if wall_at >= 0.0 and _coming_back == 0.0:
 		_end()
 
 
@@ -193,12 +204,44 @@ func _behind(hurtbox: Hurtbox) -> Vector3:
 ## Ends it where it is, firing its Hit's end Triggers first, on the ground under it. Once: a ball
 ## already ending (at a Hurtbox, then at the wall behind it in the same step) does nothing more.
 func _end() -> void:
-	if is_queued_for_deletion():
+	if is_queued_for_deletion() or _coming_back > 0.0:
 		return
 	Trigger.fire(Trigger.When.END, hit, self, global_position - Vector3.UP * FLIGHT_HEIGHT, _direction, _hurtboxes_hit)
 	if not _hurtboxes_hit.is_empty(): # a miss leaves nothing
 		Trigger.leave_all(hit.snapshot.triggers(Trigger.When.END), self, _leaves_at)
-	queue_free()
+	if hit.snapshot.comes_back() and hit.dealer and hit.snapshot.number(PROJECTILE_SPEED) > 0.0:
+		_hit = hit.echo()
+		_hurtboxes_hit.clear()
+		_coming_back = 0.0001
+	else:
+		queue_free()
+
+
+## One physics step of its way back: toward its Character, landing on every Hurtbox it passes, once each.
+func _fly_back(delta: float) -> void:
+	_coming_back += delta
+	var home := hit.dealer
+	if home == null or home.health.is_dead() or _coming_back > GIVES_UP_AFTER:
+		queue_free()
+		return
+	if _coming_back < TURNS_FOR:
+		return
+	var way := (home.global_position - global_position) * Vector3(1.0, 0.0, 1.0)
+	if way.length() <= HOME:
+		queue_free()
+		return
+	_direction = way.normalized()
+	global_basis = Basis.looking_at(_direction)
+	var motion := way.limit_length(hit.snapshot.number(PROJECTILE_SPEED) * delta)
+	var exclude: Array[RID] = []
+	for hurtbox in _hurtboxes_hit:
+		if is_instance_valid(hurtbox):
+			exclude.append(hurtbox.get_rid())
+	for found in _touched_along(motion, hit.mask, true, exclude):
+		var hurtbox := found.collider as Hurtbox
+		if hurtbox and hit.land({hurtbox: _direction}):
+			_hurtboxes_hit.append(hurtbox)
+	global_position += motion
 
 
 ## The Hurtbox to chain to from `landed_on`: of those on its layers with any part within its Range
