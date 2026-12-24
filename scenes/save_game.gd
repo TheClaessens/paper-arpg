@@ -154,7 +154,8 @@ static func _skill_of(player: Player, scene_path: Variant) -> Skill:
 	return null
 
 
-# The resource at `file`, or null for one the game doesn't have. Only the game's own files: a Save is only text.
+# The resource at `file`, or null for one the game doesn't have. Only the game's own files: a Save is only
+# text.
 static func _load(file: Variant) -> Resource:
 	if not file is String or not (file as String).begins_with("res://") or not ResourceLoader.exists(file as String):
 		return null

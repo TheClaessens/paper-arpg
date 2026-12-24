@@ -4,18 +4,17 @@ extends Control
 ## safe-area margin), Esc or Start pauses the game and shows the pause menu; while a controller is
 ## the device in use, a "START Pause" hint stands in the Pause button's place.
 ## The pause menu is a Menu screen that hides the game (Q11): "PAUSED", the Level's Seed, the
-## Character card, three tiles and a button that leaves the Level. Resume lets the game run again; focus starts on it (Q10). The
-## Skill bar tile, showing the player's slotted Skills, opens the Skill bar view. The Map tile
-## resumes the game with the Map overlay on (see MapHud, Q12); outside a Dungeon it is faded and
-## skipped by focus (Q9). On a controller its Controller hints show: A "Select", B "Resume".
-## The Skill bar view (see SkillBarView) changes what is in each slot, and its page button opens the
-## Skill page (see SkillPage), a Menu screen too. Back, Esc, Start and the controller's B step out
-## one level: the page's list for a Socket, the page (back to the Skill bar view), then the view,
-## then the menu. The menu shows the Level's Seed, which the game scene hands it (see
-## show_seed()), and the Character card: the player's Character level and Experience, read each
-## time it opens.
-## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
-## item it focuses keeps its focus hidden until the next press.
+## Character card, three tiles and a button that leaves the Level. Resume lets the game run again; focus
+## starts on it (Q10). The Skill bar tile, showing the player's slotted Skills, opens the Skill bar view.
+## The Map tile resumes the game with the Map overlay on (see MapHud, Q12); outside a Dungeon it is faded
+## and skipped by focus (Q9). On a controller its Controller hints show: A "Select", B "Resume". The Skill
+## bar view (see SkillBarView) changes what is in each slot, and its page button opens the Skill page (see
+## SkillPage), a Menu screen too. Back, Esc, Start and the controller's B step out one level: the page's
+## list for a Socket, the page (back to the Skill bar view), then the view, then the menu. The menu shows
+## the Level's Seed, which the game scene hands it (see show_seed()), and the Character card: the player's
+## Character level and Experience, read each time it opens. Focus shows only after a controller or key
+## press: when a tap or a click opens a screen, the item it focuses keeps its focus hidden until the next
+## press.
 
 ## The Map tile was chosen: the game runs again, and the map HUD shows the Map overlay.
 signal map_chosen

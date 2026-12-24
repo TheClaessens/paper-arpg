@@ -117,7 +117,8 @@ func save() -> void:
 		push_error("The Save couldn't be written: %s" % error_string(error))
 
 
-## Where the Save goes on: the Depot after the Act, or its Level of the Act, or the first one when the game no longer has it.
+## Where the Save goes on: the Depot after the Act, or its Level of the Act, or the first one when the game
+## no longer has it.
 func _level_to_go_on_in() -> PackedScene:
 	var path := DEPOT if progress.act_finished else progress.level
 	if path.begins_with("res://") and ResourceLoader.exists(path, "PackedScene"):
