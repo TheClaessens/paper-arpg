@@ -94,6 +94,7 @@ its own and with all five, two Seeds each, at Depths 1, 3, 6 and 10, with points
 
 - Depth 1: nobody died. Depth 3: most died once. Depths 6 and 10: nought to three times, no more at 10 than at 6. So the
   Damage was raised from 6% to 8% a Depth.
+  Played again with 8%, Depth 10 costs nought to four deaths, Carrot Throw alone the most.
 - Sprout is the safest Skill and finishes among the fastest. Carrot Throw loses the most Health deeper down, and Burrow
   is the slowest. None of them is stuck.
 - Without Gear, Carrot Throw alone can't get past a lid hare unless it lets itself be attacked first, which is that
