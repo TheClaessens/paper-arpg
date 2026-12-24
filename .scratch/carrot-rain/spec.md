@@ -37,15 +37,13 @@ The developer can change any of these.
 - **Each carrot is a Hit of its own**, so one Enemy can take several. Only the last freezes the world.
 - **Where they land** is spread evenly over the zone, with some chance in it, so no part of it is left out.
 - **The rain goes on** when the player's Character dies. A Level change ends it.
-- **Skill tags**: Spell and Damaging. It has no Skill tree yet.
+- **Skill tags**: Spell and Damaging. Its Skill tree is one of [the five trees](../five-trees/spec.md).
 - It starts in **no Skill slot**, as all five are taken. The player puts it in one in the Skill drawer.
 
 ## How a Node switches Super carrots on
 
-No such Node is built: Carrot Rain has no Skill tree yet. To add one, give a point of the Node a Modifier with
-`switches_on_super_carrot` on. What the Super carrot does stays on the Skill (`super_carrot` in
-`carrot_rain.tscn`), so the Node repeats no numbers. Any Skill can work this way: turn on
-`needs_node_for_super_carrot` in its scene.
+Give a point of the Node a Modifier with `switches_on_super_carrot` on. What the Super carrot does stays on the Skill
+(`super_carrot` in `carrot_rain.tscn`), so the Node repeats no numbers. Every Skill works this way.
 
 ## How it fits the code
 

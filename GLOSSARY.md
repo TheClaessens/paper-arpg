@@ -20,15 +20,15 @@ _Avoid_: Hero type, job, archetype
 The first Class: it fights with carrots. Its Skills are Carrot Throw, Burrow, Sprout, Carrot Patch and Carrot Rain, and its resource is the Super carrot.
 
 **Super carrot**:
-The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, Carrot Rain only once a Node of its own switches that on, and each says itself what that changes. Only Nodes that generate them give the player any, when a carrot is picked up. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
+The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: a Skill spends one when it activates, once a Node of its own switches that on, and says itself what that changes. Picking up a carrot gives one as soon as any of the player's Skills can spend it, and none before. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
 _Avoid_: Mana, energy, combo point
 
 **Left-behind carrot**:
-A carrot on the ground behind the Enemy a thrown one hit, the first if it hit several, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little and, with the Node for it, gives a Super carrot. With Burrow's Node for it, popping up at one sets it off instead: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
+A carrot that waits on the ground, once a Node leaves it there: behind the Enemy a thrown one hit (the first, if it hit several), grown on a Patch, or one of Carrot Rain's that stayed. The player's Character picks it up by walking over it, which heals a little and gives a Super carrot if one of its Skills can spend it. With Burrow's Node for it, popping up near one sets it off instead: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
 _Avoid_: Pickup, dropped carrot, health orb
 
 **Patch**:
-The round bed of carrots Carrot Patch puts on the ground. While it lies there, every hostile Character on it is Slowed, more so if a Super carrot was spent on it. A Character has one at a time.
+The round bed of carrots Carrot Patch puts on the ground. While it lies there, every hostile Character on it is Slowed, more so if a Super carrot was spent on it. With Nodes for it, carrots grow on it, and it holds each of them in place for a moment as they step on it. A Character has one at a time.
 _Avoid_: Garden, field, zone, trap
 
 **Cut edge**:
@@ -76,8 +76,12 @@ _Avoid_: Minion, summon, pet, companion
 How long an Ally lives when nothing hits it. It loses all of its Health over that time, so its Health bar is also the time it has left.
 _Avoid_: Duration, timer
 
+**Draw radius**:
+How near an Ally an Enemy that has noticed someone goes for the Ally first, even with the player's Character nearer. 0 without Sprout's Node for it.
+_Avoid_: Taunt, threat, aggro radius
+
 **Sprout**:
-The Carrotmancer's Skill that grows an Ally out of the ground, one at a time. One that spends a Super carrot grows a bigger one, which slams everyone around it.
+The Carrotmancer's Skill that grows an Ally out of the ground, one at a time. One that spends a Super carrot grows a bigger one, which slams everyone around it. With a Node for it, it throws carrots instead.
 _Avoid_: Conjure, summon
 
 **Enemy**:
@@ -225,7 +229,7 @@ A place in a Skill tree that takes points, from none up to its own highest Rank.
 _Avoid_: Talent, perk, upgrade, Branch
 
 **Travel node**:
-A small Node between the big ones of a Skill tree, or on the way to the first. Each point gives a minor bonus to one number of its Skill, such as 5% reduced Cooldown, and one point opens the way on. Two can stand side by side as a choice of way: either opens the next Node. The Skill page draws it smaller, with its bonus under it in place of its title.
+A small Node between the big ones of a Skill tree, never on the way to the first: a tree opens with a choice between two big ones. Each point gives a minor bonus to one number of its Skill, such as 5% reduced Cooldown, and one point opens the way on. Two can stand side by side as a choice of way: either opens the next Node. The Skill page draws it smaller, with its bonus under it in place of its title.
 _Avoid_: Minor node, filler, passive, stat node
 
 **Rank**:
@@ -392,11 +396,11 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a paper ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, or at a Left-behind carrot Burrow sets off; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst. A Left-behind carrot that another one's Burst reaches does burst, a moment later.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a paper ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, or where Burrow pops up and at each Left-behind carrot that sets off; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst. A Left-behind carrot that another one's Burst reaches does burst, a moment later.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, the player's Character picks up a Left-behind carrot, or Burrow sets one off. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground behind the last Character it hit, such as a Left-behind carrot. At a pickup it only gives Super carrots, and at a carrot set off it only bursts. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts, but for a Left-behind carrot. An activation Trigger doesn't burst.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or its Character pops up out of the ground (Burrow's), there and at each Left-behind carrot that sets off. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground behind the last Character it hit, such as a Left-behind carrot. Leaving something can be left to chance. Where its Character pops up it only bursts. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts, but for a Left-behind carrot. An activation Trigger doesn't burst.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:
