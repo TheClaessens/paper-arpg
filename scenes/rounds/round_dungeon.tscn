@@ -8,6 +8,16 @@
 [ext_resource type="PackedScene" path="res://characters/enemy/undelivered.tscn" id="6_undelivered"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="7_ribbon"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="8_torn"]
+[ext_resource type="PackedScene" path="res://characters/enemy/scrap.tscn" id="e_scrap"]
+[ext_resource type="PackedScene" path="res://characters/enemy/roller.tscn" id="e_roller"]
+[ext_resource type="PackedScene" path="res://characters/enemy/lid_hare.tscn" id="e_lid_hare"]
+[ext_resource type="PackedScene" path="res://characters/enemy/plane_thrower.tscn" id="e_plane_thrower"]
+[ext_resource type="PackedScene" path="res://characters/enemy/big_hare.tscn" id="e_big_hare"]
+[ext_resource type="PackedScene" path="res://characters/enemy/digger.tscn" id="e_digger"]
+[ext_resource type="PackedScene" path="res://characters/enemy/popper.tscn" id="e_popper"]
+[ext_resource type="PackedScene" path="res://characters/enemy/bell_hare.tscn" id="e_bell_hare"]
+[ext_resource type="PackedScene" path="res://characters/enemy/hedge_warden.tscn" id="e_hedge_warden"]
+[ext_resource type="PackedScene" path="res://characters/enemy/heron.tscn" id="e_heron"]
 
 [sub_resource type="Resource" id="Resource_tuning"]
 script = ExtResource("4_tuning")
@@ -19,10 +29,98 @@ enemies_per_pack = Vector2i(3, 5)
 [sub_resource type="Resource" id="Resource_zombie"]
 script = ExtResource("3_kind")
 enemy = ExtResource("5_zombie")
+weight = 3
+from_depth = 1
+together = 1
+most_in_room = 0
+can_be_registered = true
+
+[sub_resource type="Resource" id="Resource_scrap"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_scrap")
+weight = 1.5
+from_depth = 1
+together = 2
+most_in_room = 0
+can_be_registered = false
+
+[sub_resource type="Resource" id="Resource_roller"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_roller")
+weight = 1.2
+from_depth = 1
+together = 1
+most_in_room = 3
+can_be_registered = true
+
+[sub_resource type="Resource" id="Resource_lid_hare"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_lid_hare")
+weight = 1.2
+from_depth = 1
+together = 1
+most_in_room = 0
+can_be_registered = true
+
+[sub_resource type="Resource" id="Resource_plane_thrower"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_plane_thrower")
+weight = 1.2
+from_depth = 2
+together = 1
+most_in_room = 2
+can_be_registered = true
+
+[sub_resource type="Resource" id="Resource_big_hare"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_big_hare")
+weight = 1
+from_depth = 2
+together = 1
+most_in_room = 2
+can_be_registered = true
+
+[sub_resource type="Resource" id="Resource_digger"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_digger")
+weight = 1.2
+from_depth = 3
+together = 1
+most_in_room = 0
+can_be_registered = true
+
+[sub_resource type="Resource" id="Resource_popper"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_popper")
+weight = 1
+from_depth = 3
+together = 1
+most_in_room = 3
+can_be_registered = false
+
+[sub_resource type="Resource" id="Resource_bell_hare"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_bell_hare")
+weight = 0.6
+from_depth = 4
+together = 1
+most_in_room = 1
+can_be_registered = false
+
+[sub_resource type="Resource" id="Resource_hedge_warden"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_hedge_warden")
+from_depth = 3
+
+[sub_resource type="Resource" id="Resource_heron"]
+script = ExtResource("3_kind")
+enemy = ExtResource("e_heron")
+from_depth = 3
 
 [node name="RoundDungeon" instance=ExtResource("1_dungeon")]
 script = ExtResource("2_script")
-kinds = Array[ExtResource("3_kind")]([SubResource("Resource_zombie")])
+kinds = Array[ExtResource("3_kind")]([SubResource("Resource_zombie"), SubResource("Resource_scrap"), SubResource("Resource_roller"), SubResource("Resource_lid_hare"), SubResource("Resource_plane_thrower"), SubResource("Resource_big_hare"), SubResource("Resource_digger"), SubResource("Resource_popper"), SubResource("Resource_bell_hare")])
+guardians = Array[ExtResource("3_kind")]([SubResource("Resource_hedge_warden"), SubResource("Resource_heron")])
 boss_kind = ExtResource("6_undelivered")
 torn_ribbon = ExtResource("8_torn")
 tuning = SubResource("Resource_tuning")

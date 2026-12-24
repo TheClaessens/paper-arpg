@@ -8,5 +8,9 @@ extends Resource
 @export_range(0.0, 10.0, 0.1, "or_greater") var weight := 1.0
 ## The first Depth it turns up at.
 @export_range(1, 50, 1, "or_greater") var from_depth := 1
-## Whether it can be the Registered Enemy that keeps an Exit, and so the Guardian.
-@export var keeps_exits := true
+## How many stand together where another kind has one: more for a kind that is only dangerous in numbers.
+@export_range(1, 6) var together := 1
+## The most there may be in one room, or 0 for any number.
+@export_range(0, 6) var most_in_room := 0
+## Whether it can be a Registered Enemy, and so keep an Exit.
+@export var can_be_registered := true

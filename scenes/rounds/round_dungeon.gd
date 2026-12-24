@@ -12,6 +12,8 @@ const REGISTERED_SIZE := 1.25
 const GUARDIAN_HEALTH := 2.0
 const GUARDIAN_WIND_UP := 1.3
 const GUARDIAN_SIZE := 1.25
+## How far apart Enemies stand that stand together, in metres.
+const TOGETHER := 0.45
 ## How much of the Guardian's Dungeon the camera shows from top to bottom, in world units.
 const GUARDIAN_VIEW := 7.5
 ## The Exit room's sides in the Guardian's Dungeon, in cells.
@@ -21,6 +23,8 @@ const WAX := preload("res://scenes/rounds/wax.tscn")
 
 ## The Enemy kinds its Packs are drawn from.
 @export var kinds: Array[RoundKind] = []
+## The Guardians of the deeper Rounds, in place of a Registered Enemy.
+@export var guardians: Array[RoundKind] = []
 ## The Guardian of every fifth Depth.
 @export var boss_kind: PackedScene
 ## The ribbon's print once torn.
@@ -69,17 +73,39 @@ func _open_exit() -> void:
 func _place_packs() -> void:
 	var exit_room := layout.main_path_length - 1
 	var registered := _registered_packs(exit_room)
+	var alone := _lone_guardian()
+	if alone:
+		_place(alone, layout.middle_of(exit_room), true)
+	var in_room: Dictionary[RoundKind, int] = {}
+	var room := -1
 	for pack in layout.packs:
-		var keeps := pack.room == exit_room and keeper == null
-		if keeps and round.is_last() and round.has_boss():
-			_place(boss_kind, layout.middle_of(exit_room), true)
+		if alone and pack.room == exit_room:
 			continue
-		if pack.room == exit_room and round.is_last() and round.has_boss():
-			continue # the Boss stands alone
+		if pack.room != room: # a room's Packs come one after the other
+			room = pack.room
+			in_room.clear()
+		var keeps := room == exit_room and keeper == null
 		for i in pack.spots.size():
 			var first := i == 0
-			var kind := _kind(first and keeps)
-			_place(kind, pack.spots[i], first and keeps, first and (keeps or pack in registered))
+			var is_registered := first and (keeps or pack in registered)
+			var kind := _kind(is_registered, in_room)
+			in_room[kind] = in_room.get(kind, 0) + 1
+			_place(kind.enemy, pack.spots[i], first and keeps, is_registered)
+			for other in range(1, kind.together if not is_registered else 1):
+				var beside := pack.spots[i] + Vector2.from_angle(other * TAU / kind.together) * TOGETHER
+				var inside := Rect2(layout.rooms[room]).grow(-tuning.pack_inset)
+				_place(kind.enemy, beside.clamp(inside.position, inside.end), false)
+
+
+# The Guardian that stands alone in the last Exit room: the Boss, or one of `guardians`. Null for a Depth or
+# a Dungeon without one, whose keeper is a Registered Enemy with a Pack around it.
+func _lone_guardian() -> PackedScene:
+	if not round.is_last():
+		return null
+	if round.has_boss():
+		return boss_kind
+	var here := guardians.filter(func(kind: RoundKind) -> bool: return kind.from_depth <= round.depth)
+	return _drawn(here).enemy if not here.is_empty() else null
 
 
 # The Packs that hold a Registered Enemy: one in a side room first, then any but the Exit room's.
@@ -100,17 +126,24 @@ func _registered_packs(exit_room: int) -> Array[DungeonLayout.Pack]:
 	return chosen
 
 
-# One Enemy kind of this Depth, by weight.
-func _kind(to_keep_exit: bool) -> PackedScene:
-	var here := kinds.filter(func(kind: RoundKind) -> bool:
-		return kind.from_depth <= round.depth and (kind.keeps_exits or not to_keep_exit))
-	var weights := PackedFloat32Array(here.map(func(kind: RoundKind) -> float: return kind.weight))
-	return (here[_draw.rand_weighted(weights)] as RoundKind).enemy
+# One Enemy kind of this Depth, given how many of each are `in_room` already.
+func _kind(to_register: bool, in_room: Dictionary[RoundKind, int]) -> RoundKind:
+	return _drawn(kinds.filter(func(kind: RoundKind) -> bool:
+		return kind.from_depth <= round.depth and (kind.can_be_registered or not to_register) \
+				and (kind.most_in_room == 0 or in_room.get(kind, 0) < kind.most_in_room)))
+
+
+# One of `from`, by weight.
+func _drawn(from: Array[RoundKind]) -> RoundKind:
+	var weights := PackedFloat32Array(from.map(func(kind: RoundKind) -> float: return kind.weight))
+	return from[_draw.rand_weighted(weights)]
 
 
 func _place(kind: PackedScene, spot: Vector2, keeps: bool, registered := false) -> void:
 	var enemy := kind.instantiate() as Enemy
 	enemy.make_tougher(round.health_factor(), round.damage_factor(), round.speed_factor())
+	if keeps and not registered:
+		enemy.make_tougher(GUARDIAN_HEALTH, 1.0)
 	if registered:
 		_register(enemy, keeps and round.is_last())
 	if keeps:

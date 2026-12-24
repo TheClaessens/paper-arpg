@@ -20,6 +20,12 @@ func _round_dungeon(depth: int, number: int, seal := Round.Seal.NONE, seed := 1)
 	return add_child_autofree(dungeon)
 
 
+# The Health of `enemy`'s kind.
+func _usual_health(enemy: Enemy) -> float:
+	var usual: Enemy = autofree((load(enemy.scene_file_path) as PackedScene).instantiate())
+	return (usual.get_node("Health") as Health).max_health
+
+
 func _registered(dungeon: RoundDungeon) -> Array[Enemy]:
 	return dungeon.enemies().filter(func(enemy: Enemy) -> bool: return enemy.has_node("Wax"))
 
@@ -71,13 +77,12 @@ func test_the_exit_opens_once_its_keeper_is_gone() -> void:
 # Rules 6 and 15.
 func test_registered_enemies_are_tougher_and_the_guardian_more() -> void:
 	var first := _round_dungeon(1, 1)
-	var usual := first.enemies().filter(func(enemy: Enemy) -> bool: return not enemy.has_node("Wax"))[0] as Enemy
-	assert_almost_eq(first.keeper.health.max_health, usual.health.max_health * 3.0, 0.01)
+	assert_almost_eq(first.keeper.health.max_health, _usual_health(first.keeper) * 3.0, 0.01)
 	assert_eq(_registered(first).size(), 2, "the keeper and one more")
 	first.free()
 	var last := _round_dungeon(1, 3)
 	var guardian := last.guardian()
-	assert_almost_eq(guardian.health.max_health, 300.0, 0.01)
+	assert_almost_eq(guardian.health.max_health, _usual_health(guardian) * 6.0, 0.01)
 	assert_false(guardian.has_node("Stagger"), "never staggered")
 	assert_eq(guardian.title, "The Guardian")
 
@@ -85,11 +90,38 @@ func test_registered_enemies_are_tougher_and_the_guardian_more() -> void:
 func test_every_fifth_depth_has_the_boss_alone_in_the_last_room() -> void:
 	var dungeon := _round_dungeon(5, 3)
 	assert_eq(dungeon.guardian().title, "The Undelivered")
-	assert_almost_eq(dungeon.guardian().health.max_health, 400.0 * 1.8, 0.01)
+	assert_almost_eq(dungeon.guardian().health.max_health, _usual_health(dungeon.guardian()) * 1.8 * 2.0, 0.01)
 	var room := dungeon.layout.rooms[dungeon.layout.main_path_length - 1]
 	var inside := dungeon.enemies().filter(func(enemy: Enemy) -> bool:
 		return room.has_point(Vector2i(floori(enemy.position.x), floori(enemy.position.z))))
 	assert_eq(inside.size(), 1)
+
+
+func test_the_other_deeper_rounds_have_a_lone_guardian() -> void:
+	for seed in 6:
+		var dungeon := _round_dungeon(4, 3, Round.Seal.NONE, seed)
+		assert_true(dungeon.guardian().title in ["The Hedge Warden", "The Heron"])
+		assert_false(dungeon.guardian().has_node("Wax"))
+		dungeon.free()
+
+
+# Rule 14: each kind from its Depth on, and no more in a room than it allows.
+func test_enemy_kinds_join_by_depth() -> void:
+	for seed in 20:
+		var dungeon := _round_dungeon(1 + seed % 5, 1, Round.Seal.BULK, seed)
+		for kind in dungeon.kinds:
+			var rooms := {}
+			for enemy in dungeon.enemies():
+				if enemy.scene_file_path != kind.enemy.resource_path:
+					continue
+				assert_lte(kind.from_depth, dungeon.round.depth, enemy.name)
+				var cell := Vector2i(floori(enemy.position.x), floori(enemy.position.z))
+				var room := dungeon.layout.areas_at(cell)[0]
+				rooms[room] = rooms.get(room, 0) + 1
+			if kind.most_in_room > 0:
+				for room: Rect2i in rooms:
+					assert_lte(rooms[room] as int, kind.most_in_room, "%s, Seed %d" % [kind.enemy.resource_path, seed])
+		dungeon.free()
 
 
 func test_the_seals_do_what_they_say() -> void:
