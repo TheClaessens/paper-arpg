@@ -18,6 +18,9 @@ const LOOK_PAST := 1.5
 const ON_FLOOR := 0.01
 ## How high above the ground the line runs: below the top of the lowest prop, a table 0.31 high.
 const HEIGHT := 0.25
+## How far off the navmesh the line may start and still be moved onto it, in world units: a body that
+## touches a wall stands a little nearer it than the navmesh goes.
+const TOUCHING := 0.1
 ## The `enemy` physics layer: Enemies' bodies.
 const ENEMIES := 1 << 2
 
@@ -28,9 +31,15 @@ const ENEMIES := 1 << 2
 ## on the floor just past it, unless there is none within LOOK_PAST, or another obstacle comes
 ## first. An end off the floor beside an obstacle lands on the nearer floor, past it or before it;
 ## an end in the void, on the floor's edge. Floor is the navmesh, which keeps a body's width from
-## every wall. Last, the spot backs along the line, onto floor only, until it is clear of Enemies.
+## every wall; a line from a `from` that touches a wall is first moved off it, so it can run along the
+## wall. Last, the spot backs along the line, onto floor only, until it is clear of Enemies.
 static func find(from: Vector3, to: Vector3, world: World3D) -> Vector3:
 	var space := world.direct_space_state
+	if on_floor(world, from, TOUCHING):
+		var nearest := NavigationServer3D.map_get_closest_point(world.navigation_map, from)
+		var off_the_wall := Vector3(nearest.x - from.x, 0.0, nearest.z - from.z)
+		from += off_the_wall
+		to += off_the_wall
 	var direction := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
 	var end := Vector3(to.x, from.y, to.z)
 	var blocked := func(spot: Vector3) -> bool: return in_obstacle(space, spot)

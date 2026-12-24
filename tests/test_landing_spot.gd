@@ -108,6 +108,14 @@ func test_an_end_in_the_void_past_a_wall_lands_on_the_floor_before_the_wall() ->
 	assert_almost_eq(await _find(), Vector3(4.0 - GAP, 0, 0), Vector3.ONE * NEAR)
 
 
+func test_a_line_along_a_wall_the_character_touches_goes_its_whole_length() -> void:
+	await _floors([_strip(-1, 10, 2.0)])
+	var from := Vector3(0, 0, 2.03) # a body's radius from the wall, which the navmesh ends 0.3 from
+	await wait_physics_frames(2)
+	var spot := LandingSpot.find(from, from + TO, get_tree().root.world_3d)
+	assert_almost_eq(spot, Vector3(6.0, 0, 2.0), Vector3.ONE * NEAR)
+
+
 func test_an_end_in_the_void_lands_where_the_floor_ends() -> void:
 	await _floors([_strip(-1, 3.0)])
 	assert_almost_eq(await _find(), Vector3(3.0, 0, 0), Vector3.ONE * NEAR)

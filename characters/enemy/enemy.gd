@@ -80,7 +80,8 @@ func _physics_process(delta: float) -> void:
 
 # Loses its target while that is underground, and finds it again FIND_TIME after it is up.
 func _lose_or_find_target(delta: float) -> void:
-	if _target is Character and (_target as Character).is_underground:
+	# A target freed since reads as null, but `is` on it is an error.
+	if _target != null and _target is Character and (_target as Character).is_underground:
 		if _lost_left <= 0.0:
 			_look = _flat(_target.global_position - global_position)
 			_look_left = LOOK_TIME

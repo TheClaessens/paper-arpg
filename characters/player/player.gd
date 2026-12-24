@@ -157,6 +157,7 @@ func _physics_process(delta: float) -> void:
 	_facing_arrow.basis = Basis.looking_at(facing)
 	_standee.face(facing)
 	_standee.play(&"idle" if velocity.is_zero_approx() else &"walk")
+	_aim_marker.refresh()
 	update_reach()
 
 
@@ -208,6 +209,7 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	if not skill.try_activate(aim, made_with):
 		return
 	facing = aim.normalized() # turn to what it was aimed at, for a moment
+	_standee.face(facing) # now: underground, the next physics frames don't
 	_face_aim_left = FACE_AIM_TIME
 	# A movement Skill shows its own animation instead. The tags are the activation's Snapshot's, after
 	# Modifiers: the same Modifiers make the same Snapshot, but for the Super carrot it has just spent.

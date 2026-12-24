@@ -86,6 +86,45 @@ func test_it_goes_under_a_wall_and_the_marker_shows_where_it_pops_up() -> void:
 	assert_almost_eq(player.global_position, shown, Vector3.ONE * 0.01)
 
 
+func test_the_marker_follows_the_spot_while_the_player_walks_and_the_thumb_holds_still() -> void:
+	Fixture.wall_at(self, Vector3(3.0, 0.5, 0.0), Vector3(1.0, 1.0, 6.0))
+	await wait_physics_frames(2)
+	player.show_aim(burrow, Vector3(1.5, 0.0, 0.0), false)
+	player.set_physics_process(true)
+	player.global_position = Vector3(1.4, 0.0, 0.0) # as if it walked there: the aim is in the wall now
+	await wait_physics_frames(2)
+	var shown := (player.get_node("AimMarker/Spot") as Node3D).position
+	assert_almost_eq(shown, burrow.spot_for(Vector3(1.5, 0.0, 0.0), 6.0), Vector3.ONE * 0.01)
+	assert_lt(shown.x, 1.4, "before the wall")
+
+
+func test_it_dives_turned_the_way_it_goes() -> void:
+	var camera: Camera3D = add_child_autofree(Camera3D.new()) # it looks along -z, so +x is to its right
+	camera.make_current()
+	player.face_toward(Vector3.RIGHT)
+	assert_gt(player.standee._facing, 0.0)
+	player.skill_bar.press(2, Vector3(-4.0, 0.0, 0.0))
+	await wait_physics_frames(2)
+	assert_true(player.is_underground)
+	assert_lt(player.standee._facing, 0.0)
+
+
+func test_over_the_void_the_character_does_not_show() -> void:
+	var far: NavigationRegion3D = await Floor.add(self, [Rect2(13.0, -10, 10, 20)])
+	player.global_position = Vector3(9.0, 0.0, 0.0)
+	_dig(Vector3(5.0, 0.0, 0.0))
+	var hidden_over: Array[bool] = []
+	while player.is_underground:
+		await wait_physics_frames(1)
+		if player.global_position.x > 10.5 and player.global_position.x < 12.5:
+			hidden_over.append(not player.standee.visible)
+	assert_gt(hidden_over.size(), 0)
+	assert_does_not_have(hidden_over, false)
+	assert_true(player.standee.visible)
+	assert_almost_eq(player.global_position.x, 14.0, 0.01)
+	await Floor.remove(self, far)
+
+
 func test_nothing_hits_it_underground() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3(0.8, 0.0, 0.0), true)
 	var swing: Skill = zombie.skills[0]

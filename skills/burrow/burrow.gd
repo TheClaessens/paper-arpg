@@ -93,6 +93,7 @@ func _start(phase: Phase, elapsed := 0.0) -> void:
 ## It has reached the Landing spot, and starts to come out there.
 func _pop_up(elapsed: float) -> void:
 	character.global_position = _to
+	character.standee.show()
 	_head.hide()
 	_leave(hole, _to)
 	_start(Phase.POP, elapsed)
@@ -101,6 +102,7 @@ func _pop_up(elapsed: float) -> void:
 ## Its Character is up, however that came about.
 func _stop() -> void:
 	_phase = Phase.NONE
+	character.standee.show()
 	_head.hide()
 
 
@@ -128,7 +130,8 @@ func _show_tunnelling() -> void:
 	var at := character.global_position
 	var breaks_ground := LandingSpot.on_open_ground(character.get_world_3d(), at)
 	_head.visible = breaks_ground
-	character.standee.pose(-tunnel_depth if breaks_ground else -DEEP, 0.0)
+	character.standee.visible = breaks_ground # over the void there is no ground to hide it
+	character.standee.pose(-tunnel_depth, 0.0)
 	var way := (_to - _from).normalized()
 	while _ridge_end.distance_to(at) >= ridge_step: # several in one frame: it is fast
 		_ridge_end += way * ridge_step
