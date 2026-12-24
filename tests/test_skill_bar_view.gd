@@ -29,7 +29,7 @@ func before_each() -> void:
 	layer.add_child(hud)
 	view = menu.get_node("%SkillBarView")
 	# Stand-ins fill the drawer to ten tiles, two full rows, with Carrot Throw in Slot 2.
-	for n in range(7, 10):
+	for n in range(8, 10):
 		Fixture.stand_in(player, "Skill %d" % n)
 	player.skill_bar.set_skill(1, _skill("Carrot Throw"))
 
@@ -163,8 +163,8 @@ func test_the_empty_tile_comes_first_then_each_skill_with_the_points_it_holds() 
 	expected.append("Fireball/1 / %d points" % fireball.most_points())
 	for title: String in ["Carrot Throw", "Burrow"]:
 		expected.append("%s/0 / %d points" % [title, _skill(title).most_points()])
-	expected.append_array(["Sprout/", "Carrot Patch/"])
-	for n in range(7, 10):
+	expected.append_array(["Sprout/", "Carrot Patch/", "Carrot Rain/"])
+	for n in range(8, 10):
 		expected.append("Skill %d/" % n)
 	assert_eq(read, expected)
 
@@ -369,7 +369,7 @@ func test_the_d_pad_moves_down_and_up_between_the_rows() -> void:
 	await wait_process_frames(1) # the grid lays its tiles out
 	_pad(&"ui_right") # Attack to Fireball
 	_pad(&"ui_down")
-	assert_eq(_focused(), _tile("Skill 7"), "down to the tile under it")
+	assert_eq(_focused(), _tile("Carrot Rain"), "down to the tile under it")
 	_pad(&"ui_left")
 	assert_eq(_focused(), _tile("Carrot Patch"), "left along the second row")
 	_pad(&"ui_up")
@@ -515,7 +515,7 @@ func test_a_drag_that_starts_on_a_tile_leaves_focus_where_it_was() -> void:
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
-	press.position = _tile("Skill 7").get_global_rect().get_center()
+	press.position = _tile("Carrot Rain").get_global_rect().get_center()
 	get_viewport().push_input(press, true) # the finger lands on Skill 7, which Godot focuses
 	(view.get_node("%Scroll") as ScrollContainer).scroll_started.emit() # and moves past the dead zone
 	assert_eq(_focused(), _tile("Attack"))
@@ -569,7 +569,7 @@ func test_the_mouse_wheel_scrolls_one_row_per_notch() -> void:
 		var wheel := InputEventMouseButton.new()
 		wheel.button_index = button
 		wheel.pressed = true
-		wheel.position = _tile("Skill 7").get_global_rect().get_center()
+		wheel.position = _tile("Carrot Rain").get_global_rect().get_center()
 		get_viewport().push_input(wheel, true)
 		await wait_process_frames(1)
 	assert_eq(_in_view(), _rows_in_view(1), "down two rows, up one")

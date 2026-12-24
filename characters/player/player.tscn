@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://characters/player/super_carrots.gd" id="28_super_carrots"]
 [ext_resource type="PackedScene" path="res://characters/player/super_carrot_row.tscn" id="29_super_carrot_row"]
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/carrot_patch.tscn" id="31_carrot_patch"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/carrot_rain.tscn" id="32_carrot_rain"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -124,6 +125,8 @@ mesh = SubResource("arrow_inset")
 [node name="Sprout" parent="Skills" instance=ExtResource("31_sprout")]
 
 [node name="CarrotPatch" parent="Skills" instance=ExtResource("31_carrot_patch")]
+
+[node name="CarrotRain" parent="Skills" instance=ExtResource("32_carrot_rain")]
 
 [node name="SkillBar" type="Node" parent="." unique_id=807985351 node_paths=PackedStringArray("main_skill", "small_skills")]
 script = ExtResource("6_slot")

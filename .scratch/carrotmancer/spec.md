@@ -21,7 +21,9 @@ class resource, the Super carrot. Code facts were checked against `master` at `c
    carrots is what gives them.
 8. The class's Skills use Super carrots by default, and there is no on/off switch. A Node of a Skill can stop
    that Skill from using them, in exchange for another benefit. Every Skill that uses them keeps room for such a
-   Node, Carrot Patch and Carrot Rain too; none is built yet.
+   Node, Carrot Patch and Carrot Rain too; none is built yet. *Replaced on 24 December 2026*: no Skill uses
+   Super carrots by default, and a Node of each Skill switches its use of them on. Carrot Rain works that way
+   ([how](../carrot-rain/spec.md)); the other Skills follow with the rework of their Skill trees.
 9. A player who invests in no Node that generates Super carrots never touches them. The class has no
    other source.
 10. Without A2, picking up a carrot gives a small heal.
