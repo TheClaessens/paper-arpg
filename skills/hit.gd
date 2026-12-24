@@ -18,7 +18,13 @@ var dealer: Character:
 		return _dealer.get_ref() as Character
 	set(_value):
 		assert(false, "A Hit never changes")
-## Whether its impact freezes the world. A projectile's doesn't.
+## How it shows when it lands: the game's one shared set, unless its Skill gave it its own.
+var feedback: HitFeedback:
+	get:
+		return _feedback
+	set(_value):
+		assert(false, "A Hit never changes")
+## Whether its impact freezes the world. A projectile's doesn't, unless it spent a Super carrot.
 var freezes: bool:
 	get:
 		return _freezes
@@ -38,16 +44,18 @@ var _snapshot: Snapshot
 var _dealer: WeakRef
 var _freezes: bool
 var _mask: int
+var _feedback: HitFeedback
 
 
 ## A Hit made as `hit_snapshot`, dealt by `hit_dealer` (or null for none), whose impact freezes
-## the world if `hit_freezes`, and whose Bursts land on the layers of `hit_mask`. Skills make theirs
-## with Skill._hit().
-func _init(hit_snapshot: Snapshot, hit_dealer: Character, hit_freezes: bool, hit_mask := 0) -> void:
+## the world if `hit_freezes`, whose Bursts land on the layers of `hit_mask`, and which shows as
+## `hit_feedback` (null: the shared set). Skills make theirs with Skill._hit().
+func _init(hit_snapshot: Snapshot, hit_dealer: Character, hit_freezes: bool, hit_mask := 0, hit_feedback: HitFeedback = null) -> void:
 	_snapshot = hit_snapshot
 	_dealer = weakref(hit_dealer) # an empty WeakRef for null
 	_freezes = hit_freezes
 	_mask = hit_mask
+	_feedback = hit_feedback if hit_feedback else HitFeedback.shared()
 
 
 ## Lands it on each Hurtbox in `pushes`, pushing each along its direction (a unit vector on the
@@ -66,5 +74,5 @@ func land(pushes: Dictionary[Hurtbox, Vector3]) -> bool:
 			if on_enemy:
 				impact_viewport = hurtbox.get_viewport()
 	if impact_viewport:
-		HitFeedback.shared().play_impact(impact_viewport, freezes)
+		feedback.play_impact(impact_viewport, freezes)
 	return landed

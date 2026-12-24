@@ -397,7 +397,7 @@ What one activation of a Skill does to each Hurtbox it reaches. It carries the a
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 
 **Hit feedback**:
-How the game shows the moment a Hit lands. The Standee rocks on its foot. When the Hit deals Damage the print also flashes and sheds paper scraps. For an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill otherwise, and no game system changes it. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
+How the game shows the moment a Hit lands. The Standee rocks on its foot. When the Hit deals Damage the print also flashes and sheds paper scraps. For an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill, except that the Hit of an activation that spent a Super carrot can show heavier: Carrot Throw's freezes the world a little longer, though it is a projectile's, shakes the screen more and bursts in golden paper. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
 _Avoid_: Juice, game feel, impact effects
 
 **Stagger**:

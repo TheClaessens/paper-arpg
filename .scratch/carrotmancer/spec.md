@@ -92,6 +92,10 @@ in play.
 10. A Super carrot gives the throw 100% more Damage and 100% more Projectile size. The size is real:
     the carrot touches Characters from farther, not only looks bigger. For walls and props it stays
     ordinary, or a throw along a wall would end on it at once.
+    Its Hit is heavier too, as the developer asked for more "oomph": 200% more Knockback and Stagger
+    (0.6 over 0.15 s), and its own Hit feedback, with a freeze of 0.1 s, twice the shake and a golden
+    paper burst. A Hit that a Pierce, a Chain or a Burst adds to the same activation shows the same.
+    All placeholders.
 11. A Super carrot that hits leaves an ordinary carrot behind.
 12. They are kept from Level to Level and lost at death.
 13. They show over the fox only while the player's Nodes can generate them, or some are held: a row of

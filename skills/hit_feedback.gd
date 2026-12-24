@@ -1,13 +1,13 @@
 class_name HitFeedback
 extends Resource
 ## Hit feedback (see GLOSSARY.md): how the game shows the moment a Hit lands. Game-wide, not
-## per Skill: no game system changes it, and melee and ranged Hits felt the same in the tuning
-## study the values started from (see .scratch/combat/spec.md). One shared set,
-## `hit_feedback.tres`, serves everything: shared() returns it. Tune it in the editor. How hard a
-## Hit pushes (knockback, Stagger) belongs to the Skill. The Character hit flashes and rocks
-## (see Character._on_hit_taken()). Hit.land() plays the impact, hitstop and screen shake,
-## and only for a Hit that landed on an Enemy. A projectile's Hit shakes the screen but doesn't
-## freeze the world.
+## per Skill: melee and ranged Hits felt the same in the tuning study the values started from (see
+## .scratch/combat/spec.md). One shared set, `hit_feedback.tres`, serves every Hit but one that spent a
+## Super carrot, which can have a heavier set of its own (see Skill.super_feedback): shared() returns it.
+## Tune both in the editor. How hard a Hit pushes (knockback, Stagger) belongs to the Skill. The
+## Character hit flashes and rocks (see Character._on_hit_taken()). Hit.land() plays the impact, hitstop
+## and screen shake, and only for a Hit that landed on an Enemy. A projectile's Hit shakes the screen but
+## doesn't freeze the world, unless it has a set of its own.
 
 ## The whole game freezes this long.
 @export var hitstop := 0.06
@@ -19,6 +19,9 @@ extends Resource
 @export var shake := 0.12
 ## How long the screen shakes.
 @export var shake_time := 0.15
+## What else it shows at the Character hit: a scene whose root is a Node3D, which plays and frees itself
+## (see SuperImpact); or null.
+@export var effect: PackedScene
 
 static var _shared: HitFeedback
 
