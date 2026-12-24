@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cqksiq4qdq11s"]
+
+[ext_resource type="Script" path="res://skills/carrot_patch/patch.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/crater.png" id="2_print"]
+
+[node name="Crater" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Look" type="Node3D" parent="."]
+editor_description = "Made for a radius of 1, which the Patch scales to its own."
+
+[node name="Ground" type="Sprite3D" parent="Look"]
+editor_description = "Flat on the ground. Its print is 980 pixels across, 2 units here."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+cast_shadow = 0
+pixel_size = 0.00204
+axis = 1
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("2_print")

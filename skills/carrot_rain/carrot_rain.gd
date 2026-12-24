@@ -4,6 +4,7 @@ extends Skill
 ## Carrot Rain: carrots fall out of the sky on a spot, each a Hit of its own on whoever is near where it
 ## lands. With a Super carrot, once a Node lets it use them, more of them fall over a wider area. With its
 ## other Nodes some of them stay to be picked up, or they fall as giant ones that each hit the whole area.
+## Deeper in its tree, the Rain follows the nearest Enemy, and each carrot leaves a Crater that slows.
 ## The Rain falls on by itself, reading this activation's Snapshot.
 
 ## The names of its own numbers, as Modifiers and Snapshots know them.
@@ -12,6 +13,9 @@ const CARROTS := &"Carrots"
 const HIT_RADIUS := &"Hit radius"
 const CARROTS_IN_ONE := &"Carrots in one"
 const CARROTS_THAT_STAY := &"Carrots that stay"
+const FOLLOW_SPEED := &"Follow speed"
+const CRATER_DURATION := &"Crater duration"
+const CRATER_SLOW := &"Crater Slow"
 
 ## How far from the spot carrots land, in world units.
 @export var rain_radius := 1.5
@@ -23,6 +27,13 @@ const CARROTS_THAT_STAY := &"Carrots that stay"
 @export var carrots_in_one := 1.0
 ## How many left-behind carrots it leaves: 0, as none stay without the Node for it.
 @export var carrots_that_stay := 0.0
+## How fast the Rain follows the nearest Enemy, in world units a second: 0, as it stays without the Node
+## for it.
+@export var follow_speed := 0.0
+## How long the ground stays broken where a carrot lands, in seconds, and how much of their walking speed it
+## takes from the Enemies on it, in percent: 0, as it leaves no Crater without the Node for it.
+@export var crater_duration := 0.0
+@export var crater_slow := 0.0
 ## The Rain it lets fall.
 @export var rain: PackedScene
 ## The one of an activation that spent a Super carrot.
@@ -36,7 +47,8 @@ const CARROTS_THAT_STAY := &"Carrots that stay"
 func numbers() -> Dictionary[StringName, float]:
 	var all := super()
 	all.merge({RAIN_RADIUS: rain_radius, CARROTS: carrots, HIT_RADIUS: hit_radius,
-			CARROTS_IN_ONE: carrots_in_one, CARROTS_THAT_STAY: carrots_that_stay})
+			CARROTS_IN_ONE: carrots_in_one, CARROTS_THAT_STAY: carrots_that_stay,
+			FOLLOW_SPEED: follow_speed, CRATER_DURATION: crater_duration, CRATER_SLOW: crater_slow})
 	return all
 
 

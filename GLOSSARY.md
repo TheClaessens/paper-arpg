@@ -24,11 +24,11 @@ The Carrotmancer's resource, held as charges. It belongs to the Class, not to on
 _Avoid_: Mana, energy, combo point
 
 **Left-behind carrot**:
-A carrot that waits on the ground, once a Node leaves it there: behind the Enemy a thrown one hit (the first, if it hit several), grown on a Patch, or one of Carrot Rain's that stayed. The player's Character picks it up by walking over it, which heals a little and gives a Super carrot if one of its Skills can spend it. With Burrow's Node for it, popping up near one sets it off instead: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
+A carrot that waits on the ground, once a Node leaves it there: behind the Enemy a thrown one hit (the first, if it hit several), grown on a Patch, or one of Carrot Rain's that stayed. The player's Character picks it up by walking over it, which heals a little and gives a Super carrot if one of its Skills can spend it. Burrow can harvest those it tunnels under, with a Node for it. With Burrow's Node for it, popping up near one sets it off instead, as a Patch's end does with its Node: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
 _Avoid_: Pickup, dropped carrot, health orb
 
 **Patch**:
-The round bed of carrots Carrot Patch puts on the ground. While it lies there, every hostile Character on it is Slowed, more so if a Super carrot was spent on it. With Nodes for it, carrots grow on it, and it holds each of them in place for a moment as they step on it. A Character has one at a time.
+The round bed of carrots Carrot Patch puts on the ground. While it lies there, every hostile Character on it is Slowed, more so if a Super carrot was spent on it. With Nodes for it, carrots grow on it, it holds each of them in place for a moment as they step on it, nettles on it sting them, and its carrots burst as it ends. A Character has one at a time. The ground a carrot of Carrot Rain breaks, with the Node for it, is a small one that only slows: a Crater.
 _Avoid_: Garden, field, zone, trap
 
 **Cut edge**:
@@ -81,7 +81,7 @@ How near an Ally an Enemy that has noticed someone goes for the Ally first, even
 _Avoid_: Taunt, threat, aggro radius
 
 **Sprout**:
-The Carrotmancer's Skill that grows an Ally out of the ground, one at a time. One that spends a Super carrot grows a bigger one, which slams everyone around it. With a Node for it, it throws carrots instead.
+The Carrotmancer's Skill that grows an Ally out of the ground, one at a time, or two with a Node for it. One that spends a Super carrot grows a bigger one, which slams everyone around it. With Nodes for it, it throws carrots instead, or bursts as it dies.
 _Avoid_: Conjure, summon
 
 **Enemy**:
@@ -424,7 +424,7 @@ One Hit landed at once on every hostile Hurtbox within a Burst radius of a point
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, or its Character pops up out of the ground (Burrow's), there and at each Left-behind carrot that sets off. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground behind the last Character it hit, such as a Left-behind carrot. Leaving something can be left to chance. Where its Character pops up it only bursts. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts, but for a Left-behind carrot. An activation Trigger doesn't burst.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, its Character pops up out of the ground (Burrow's), or a Left-behind carrot is set off. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground behind the last Character it hit, such as a Left-behind carrot. Leaving something can be left to chance. At those last two it only bursts. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts, but for a Left-behind carrot. An activation Trigger doesn't burst.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:

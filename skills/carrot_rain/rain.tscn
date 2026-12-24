@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/splash.tscn" id="3_splash"]
 [ext_resource type="AudioStream" path="res://sounds/land.tres" id="land_sound"]
 [ext_resource type="PackedScene" uid="uid://df7u2sfy5r0x0" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="4_stays"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/storm_cloud.tscn" id="5_cloud"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/crater.tscn" id="6_crater"]
 
 [node name="Rain" type="Node3D"]
 script = ExtResource("1_script")
@@ -12,3 +14,5 @@ carrot = ExtResource("2_carrot")
 splash = ExtResource("3_splash")
 land_sound = ExtResource("land_sound")
 stays = ExtResource("4_stays")
+cloud = ExtResource("5_cloud")
+crater = ExtResource("6_crater")
