@@ -5,11 +5,14 @@ extends Character
 ## navmesh and stops it within reach: whichever of the two is nearer, or the Ally while it is within that
 ## Ally's Draw radius. While the player is dead it
 ## stands still.
-## With the player within its Skill's Range and the Skill off Cooldown, it starts a Wind-up (its
-## WindUp node): it stands still facing the Aim, the Skill shows on the ground what it will reach,
+## With the player within a Skill's Range and the Skill off Cooldown, it starts a Wind-up (its
+## WindUp node): it stands still facing the Aim, the ground shows what the Skill will reach,
 ## and the Skill activates along that Aim when the Wind-up runs out. Without a WindUp it activates
-## the Skill at once, as it does with a Wind-up of no length. Its Skill is the first under its
-## Skills node.
+## the Skill at once, as it does with a Wind-up of no length. Of several Skills it uses the first under
+## its Skills node that it can use now. A SkillUse under a Skill says more: when, how long the Wind-up is,
+## what the ground shows, and the Recovery after it, in which it stands helpless.
+## A Skill can go on after its activation, moving the Enemy (see Skill.go_on()): it does nothing else then.
+## It holds its Guard, if it has one, toward the player, except in a Wind-up, a Recovery or a Stagger.
 ## With the player underground and no Ally to go for, it has lost them: it stands and looks around with a
 ## "?" over its head (its LostMark), until shortly after they are up.
 ## Staggered, it slides with the knockback and doesn't chase until the Stagger ends; a Stagger ends
@@ -23,13 +26,20 @@ const FIND_TIME := 0.35
 const SWITCH_DISTANCE := 0.5
 ## How long it looks one way before it turns to look the other, in seconds.
 const LOOK_TIME := 0.22
+## How far its Standee rocks when its Guard stops a Hit, in radians.
+const BLOCK_RECOIL := 0.12
 
 ## Its name, for a Boss: what its Boss bar says. Empty for any other Enemy.
 @export var title := ""
 
 var _target: Node3D
 var _aggroed := false
-var _skill: Skill # its Skill, the first under its Skills node, or null when it has none
+var _own: Array[Skill] = [] # its Skills, in the order it prefers them
+var _uses: Dictionary[Skill, SkillUse] = {} # of those that have one
+var _skill: Skill # the one it winds up or used last, or null
+var _going_on := false # _skill is still moving it
+var _recovery_left := 0.0
+var _mark: GroundMark # what the ground shows in a Wind-up, or null without a SkillUse
 
 var _hidden: Character # who went underground while it chased them, and
 var _hidden_left := 0.0 # how long until it can find them again, which runs once they are up
@@ -40,15 +50,23 @@ var _look_left := 0.0 # time left before it turns
 @onready var _chase: Chase = $Chase
 @onready var _wind_up: WindUp = get_node_or_null(^"WindUp") # null: activates its Skill at once
 @onready var _lost_mark: Node3D = $LostMark
-# How it stands through a Wind-up: an Enemy kind's Standee may have a print for it.
-@onready var _wind_up_pose := &"wind_up" if _standee.frames.has_animation(&"wind_up") else &"idle"
+@onready var _guard: Guard = get_node_or_null(^"Guard") # null: every Hit lands
 
 
 func _ready() -> void:
 	super()
 	assert(hurtbox, "An Enemy needs a Hurtbox")
-	var own := skills
-	_skill = own[0] if not own.is_empty() else null
+	_own = skills
+	for skill in _own:
+		var use := SkillUse.of(skill)
+		if use:
+			_uses[skill] = use
+	if not _uses.is_empty():
+		_mark = GroundMark.new()
+		add_child(_mark)
+	if _guard:
+		hurtbox.guard = _guard
+		_guard.blocked.connect(_standee.recoil.bind(BLOCK_RECOIL))
 	sunk.connect(queue_free)
 	($Aggro as Aggro).aggroed.connect(_on_aggroed)
 	_chase.velocity_computed.connect(_on_velocity_computed)
@@ -71,6 +89,11 @@ func make_tougher(health_factor: float, damage_factor: float, speed_factor := 1.
 	modifiers = modifiers + ([modifier] as Array[Modifier]) # a new list: the scene's may be shared
 
 
+## Whom it is after now, or null.
+func quarry() -> Character:
+	return _target as Character if is_instance_valid(_target) else null
+
+
 func _on_aggroed(target: Node3D) -> void:
 	_target = target
 	_aggroed = true
@@ -79,32 +102,32 @@ func _on_aggroed(target: Node3D) -> void:
 func _physics_process(delta: float) -> void:
 	if _aggroed:
 		_choose_target(delta)
+	_hold_guard(delta)
+	if _going_on:
+		_go_on(delta)
+		return
 	_lose_or_find_target(delta)
+	_recovery_left = maxf(0.0, _recovery_left - delta)
 	if _slide(delta):
 		_end_wind_up()
 		_chase.lose_path() # knocked off its path
 		return
 	if _wind_up and _wind_up.is_active():
-		_stand(_wind_up.aim, _wind_up_pose)
+		_stand(_wind_up.aim, _wind_up_pose())
 		if _wind_up.advance(delta):
-			if _skill.try_activate(_wind_up.aim, activation_modifiers()):
-				_strike()
-			else:
-				_skill.hide_wind_up() # refused: nothing swings, so nothing stays on the ground
+			_activate(_wind_up.aim)
+		return
+	if _recovery_left > 0.0:
+		_stand(_guard.held if _guard else Vector3.ZERO, _pose_or_idle(_uses[_skill].recovery_pose))
 		return
 	if _lost_left > 0.0:
 		_look_around(delta)
 		return
 	# A dead player keeps the Enemy's Aggro, but it stops chasing until the Level restarts.
 	var target_alive := _target != null and not (_target is Character and (_target as Character).health.is_dead())
-	if target_alive and _can_start_skill():
-		var aim := _flat(_target.global_position - global_position)
-		if _wind_up and _wind_up.seconds > 0.0:
-			_wind_up.start(aim)
-			_skill.show_wind_up(aim, _wind_up.seconds, activation_modifiers())
-		else: # a Wind-up of no length: at once
-			_skill.try_activate(aim, activation_modifiers())
-		_stand(aim)
+	var next := _skill_to_start() if target_alive else null
+	if next:
+		_start(next, _flat(_target.global_position - global_position))
 		return
 	_chase.max_speed = _movement.top_speed() # avoidance never speeds an Enemy past its own top speed
 	var direction := _chase.direction(global_position, _target.global_position if target_alive else Vector3.INF)
@@ -176,15 +199,100 @@ func _look_around(delta: float) -> void:
 	_stand(_look)
 
 
-# Whether it can start its Skill on its target: it has one, its Cooldown has run out, and the
-# target's centre is within the Skill's Range of its own on the ground, but not on it: an Aim needs
-# a direction.
-func _can_start_skill() -> bool:
-	if _skill == null or not _skill.is_ready():
-		return false
+# The first of its Skills it can start on its target, or null: its Cooldown has run out, the target's
+# centre is within its Range of the Enemy's own on the ground, but not on it (an Aim needs a direction),
+# and its SkillUse, if it has one, allows it.
+func _skill_to_start() -> Skill:
 	var to_target := _flat(_target.global_position - global_position)
-	# shortcut: the Range as written, not the Snapshot's; change when an Enemy's Modifiers can change Range
-	return not to_target.is_zero_approx() and to_target.length() <= _skill.range
+	if to_target.is_zero_approx():
+		return null
+	for skill in _own:
+		# shortcut: the Range as written, not the Snapshot's; change when an Enemy's Modifiers can change Range
+		if not skill.is_ready() or to_target.length() > skill.range:
+			continue
+		if skill not in _uses or _uses[skill].allows(self, to_target):
+			return skill
+	return null
+
+
+# Starts the Wind-up of `skill` along `aim`, or activates it at once with one of no length.
+func _start(skill: Skill, aim: Vector3) -> void:
+	_skill = skill
+	var use: SkillUse = _uses.get(skill)
+	var seconds := _wind_up.seconds if _wind_up else 0.0
+	if use and use.wind_up >= 0.0:
+		seconds = use.wind_up
+	if _wind_up == null or seconds <= 0.0:
+		_stand(aim)
+		_activate(aim)
+		return
+	_wind_up.start(aim, seconds)
+	_stand(aim, _wind_up_pose())
+	skill.show_wind_up(aim, seconds, activation_modifiers())
+	if use == null:
+		return
+	Sounds.play(use.wind_up_sound)
+	if use.takes_turns:
+		add_to_group(SkillUse.TURN)
+	match use.shows:
+		SkillUse.Shows.LANE:
+			_mark.show_lane(aim, GroundMark.free_length(get_world_3d(), global_position, aim, skill.range), use.width, seconds)
+		SkillUse.Shows.SPOT:
+			_mark.show_circle(aim.limit_length(skill.range), use.width, seconds)
+		SkillUse.Shows.AROUND:
+			_mark.show_circle(Vector3.ZERO, use.width, seconds)
+
+
+# Activates its Skill along `aim`. One that goes on moves it from the next physics frame.
+func _activate(aim: Vector3) -> void:
+	_clear_mark()
+	if not _skill.try_activate(aim, activation_modifiers()):
+		_skill.hide_wind_up() # refused: nothing swings, so nothing stays on the ground
+		return
+	if health.is_dead(): # the Skill was its end
+		return
+	_going_on = _skill in _uses
+	if not _going_on or _uses[_skill].running_pose == &"strike": # else it shows that one at once
+		_strike()
+
+
+# Lets its Skill go on for `delta` seconds. Once that is done, its Recovery starts.
+func _go_on(delta: float) -> void:
+	_chase.velocity = Vector3.ZERO
+	velocity = Vector3.ZERO
+	if _skill.go_on(delta):
+		_standee.play(_pose_or_idle(_uses[_skill].running_pose))
+		return
+	_going_on = false
+	_recovery_left = _uses[_skill].recovery
+	_chase.lose_path()
+	if _recovery_left <= 0.0:
+		_standee.play(&"idle")
+
+
+func _clear_mark() -> void:
+	if is_in_group(SkillUse.TURN):
+		remove_from_group(SkillUse.TURN)
+	if _mark:
+		_mark.hide()
+
+
+# Holds its Guard toward its target, and lets it drop while it winds up, recovers or slides.
+func _hold_guard(delta: float) -> void:
+	if _guard == null:
+		return
+	if _target:
+		_guard.turn(_target.global_position - global_position, delta)
+	var busy := _recovery_left > 0.0 or (_wind_up and _wind_up.is_active()) or (_stagger and _stagger.is_active())
+	_guard.is_up = _going_on if _guard.only_while_running else not (_going_on or busy)
+
+
+func _pose_or_idle(pose: StringName) -> StringName:
+	return pose if _standee.frames.has_animation(pose) else &"idle"
+
+
+func _wind_up_pose() -> StringName:
+	return _pose_or_idle(_uses[_skill].wind_up_pose if _skill in _uses else &"wind_up")
 
 
 # The part of `vector` along the ground.
@@ -206,7 +314,8 @@ func _stand(aim: Vector3, pose := &"idle") -> void:
 	# other Enemies steer around one standing, and _on_velocity_computed() leaves the answer be.
 	_chase.velocity = Vector3.ZERO
 	_standee.play(pose)
-	_standee.face(aim)
+	if not aim.is_zero_approx():
+		_standee.face(aim)
 
 
 # Ends a Wind-up, if one is running, with nothing activated and nothing left on the ground.
@@ -214,6 +323,7 @@ func _end_wind_up() -> void:
 	if _wind_up and _wind_up.is_active():
 		_wind_up.cancel()
 		_skill.hide_wind_up()
+		_clear_mark()
 
 
 ## Staggered, it slides with the knockback and doesn't chase: it skips the navigation agent.
@@ -231,7 +341,7 @@ func _slide(delta: float) -> bool:
 
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
-	if _lost_left > 0.0 or (_wind_up and _wind_up.is_active()):
+	if _lost_left > 0.0 or _going_on or _recovery_left > 0.0 or (_wind_up and _wind_up.is_active()):
 		return # it stands through a Wind-up, and while it looks around, however avoidance would push it
 	velocity = safe_velocity
 	# Standing still skips move_and_slide: it would push the Enemy out of every Enemy pressing
@@ -254,6 +364,10 @@ func _die() -> void:
 	_lost_left = 0.0
 	_lost_mark.hide()
 	_end_wind_up()
+	_recovery_left = 0.0
+	if _going_on:
+		_going_on = false
+		_skill.cut_short()
 	_chase.avoidance_enabled = false
 
 

@@ -143,12 +143,14 @@ func recoil(strength: float) -> void:
 
 ## Holds the card `height` above the ground, below it for less than 0, turned `turn` radians about its
 ## middle, head first the way it faces, until end_pose(). For a movement Skill, which calls it as it
-## goes; the ground hides what is below it. The Blob shadow hides meanwhile.
-func pose(height: float, turn: float) -> void:
+## goes; the ground hides what is below it. The Blob shadow hides meanwhile, or for a `rolling` one the
+## foot, which would go round with it.
+func pose(height: float, turn: float, rolling := false) -> void:
 	_posed = true
 	_pose_height = height
 	_pose_turn = turn
-	_blob_shadow.hide()
+	_blob_shadow.visible = rolling
+	_foot.visible = not rolling
 
 
 ## Lets go of what pose() held: the card stands on the ground again.
@@ -157,6 +159,7 @@ func end_pose() -> void:
 	_pose_height = 0.0
 	_pose_turn = 0.0
 	_blob_shadow.show()
+	_foot.show()
 
 
 ## Tips the piece over and sinks it through the floor while its Blob shadow shrinks and fades.
