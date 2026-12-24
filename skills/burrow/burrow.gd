@@ -10,6 +10,8 @@ extends Skill
 ## LeftBehindCarrot.burst_at()), and an aim near one snaps to it. With its other Node, it hits every
 ## Hurtbox within its Path width as it tunnels past, and pushes each to its own side of the path. Whatever
 ## brings its Character up early, such as death or a Level change, ends it there.
+## Deeper in its tree, a Node lets it harvest the left-behind carrots it tunnels under, one leaves the first
+## hole open for an Enemy to fall in (see Trapdoor), and one lets it burrow once more before its Cooldown.
 
 ## What it is doing now.
 enum Phase { NONE, DIG, TUNNEL, POP }
@@ -34,9 +36,20 @@ const NEAR_CARROT := 1.5
 
 ## The name of the Path width (see GLOSSARY.md) among the Skill's numbers.
 const PATH_WIDTH := &"Path width"
+## The names of its Nodes' other numbers, each 0 without its Node: how far from its path it harvests
+## carrots, how long the first hole stays open and holds an Enemy, and how long it can burrow once more.
+const HARVEST_WIDTH := &"Harvest width"
+const TRAPDOOR_DURATION := &"Trapdoor duration"
+const TRAPDOOR_HOLD := &"Trapdoor hold"
+const SECOND_TUNNEL := &"Second tunnel"
 
 ## Its Path width, in world units: 0, as nobody is hit without the Node for it.
 @export var path_width_number := 0.0
+## Its Harvest width, in world units, and its three times, in seconds: 0 without the Nodes for them.
+@export var harvest_width := 0.0
+@export var trapdoor_duration := 0.0
+@export var trapdoor_hold := 0.0
+@export var second_tunnel := 0.0
 ## How long it takes to dig in, in seconds.
 @export var dig_time := 0.2
 ## How long it tunnels when it goes its whole Range, in seconds.
@@ -49,6 +62,8 @@ const PATH_WIDTH := &"Path width"
 @export var ridge_step := 0.26
 ## The hole at each end.
 @export var hole: PackedScene
+## The first hole when it stays open: a scene whose root is a Trapdoor.
+@export var trapdoor: PackedScene
 ## One mound of the ridge.
 @export var mound: PackedScene
 ## How the Hit of popping up, and of each carrot that sets off, shows.
@@ -68,13 +83,17 @@ var _path_hit: Hit # on whoever it tunnels past, or null when nobody is hit
 var _passed: Array[Hurtbox] = [] # that Hit has landed on these
 var _passed_to: Vector3 # it has looked for Hurtboxes this far along its path
 var _ridge_end: Vector3 # where the last mound of the ridge was left
+var _harvest_hit: Hit # what the carrots it tunnels under burst with, or null when it collects them
+var _once_more_left := 0.0 # how long it can still burrow once more, in seconds
+var _put_off := 0.0 # the Cooldown that starts once it did or can no more, in seconds; 0 when it has started
 
 @onready var _head: Node3D = $Head # the mound that goes along with it
 
 
 func numbers() -> Dictionary[StringName, float]:
 	var all := super()
-	all[PATH_WIDTH] = path_width_number
+	all.merge({PATH_WIDTH: path_width_number, HARVEST_WIDTH: harvest_width, TRAPDOOR_DURATION: trapdoor_duration,
+			TRAPDOOR_HOLD: trapdoor_hold, SECOND_TUNNEL: second_tunnel})
 	return all
 
 
@@ -91,8 +110,11 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	_tunnels_for = tunnel_time * _from.distance_to(_to) / reach if reach > 0.0 else 0.0
 	character.go_underground()
 	character.came_up.connect(_stop, CONNECT_ONE_SHOT)
-	_leave(hole, _from)
+	_leave_first_hole()
 	_ridge_end = _from
+	_put_off = snapshot.number(COOLDOWN) if snapshot.number(SECOND_TUNNEL) > 0.0 and _once_more_left <= 0.0 else 0.0
+	_once_more_left = 0.0
+	_harvest_hit = _hit(_part_of(_made, false), false, carrot_feedback) if _made.triggers(Trigger.When.POP_UP) else null
 	_path_hit = _hit(_part_of(_made, true), false, path_feedback) if snapshot.number(PATH_WIDTH) > 0.0 else null
 	_passed.clear()
 	_passed_to = _from
@@ -171,12 +193,17 @@ func _carrot_near(spot: Vector3) -> LeftBehindCarrot:
 
 func _physics_process(delta: float) -> void:
 	if _phase == Phase.NONE:
+		_wait_for_once_more(delta)
 		return
 	_elapsed += delta
 	if _phase == Phase.DIG and _elapsed >= dig_time:
 		_start(Phase.TUNNEL, _elapsed - dig_time)
-	if _phase == Phase.TUNNEL and _path_hit:
-		_hit_past(_from.lerp(_to, minf(1.0, _elapsed / _tunnels_for)) if _tunnels_for > 0.0 else _to)
+	if _phase == Phase.TUNNEL:
+		var at := _from.lerp(_to, minf(1.0, _elapsed / _tunnels_for)) if _tunnels_for > 0.0 else _to
+		_harvest(at)
+		if _path_hit:
+			_hit_past(at)
+		_passed_to = at
 	if _phase == Phase.TUNNEL and _elapsed >= _tunnels_for:
 		_pop_up(_elapsed - _tunnels_for)
 	if _phase == Phase.POP and _elapsed >= pop_time:
@@ -205,8 +232,23 @@ func _hit_past(at: Vector3) -> void:
 			continue
 		_passed.append(hurtbox)
 		pushes[hurtbox] = right if (body - _from).dot(right) >= 0.0 else -right
-	_passed_to = at
 	_path_hit.land(pushes)
+
+
+## Takes every left-behind carrot within its Harvest width of the stretch from where it last looked to `at`:
+## it picks them up, or sets them off when popping up bursts.
+func _harvest(at: Vector3) -> void:
+	var width := _made.number(HARVEST_WIDTH)
+	if width <= 0.0:
+		return
+	for carrot: LeftBehindCarrot in get_tree().get_nodes_in_group(LeftBehindCarrot.GROUP):
+		var nearest := Geometry3D.get_closest_point_to_segment(carrot.global_position, _passed_to, at)
+		if carrot.used_up or carrot.global_position.distance_to(nearest) > width:
+			continue
+		if _harvest_hit:
+			carrot.go_off(_harvest_hit, 0.0)
+		elif character is Player:
+			carrot.collect(character as Player)
 
 
 ## It has reached the Landing spot, and starts to come out there.
@@ -225,6 +267,18 @@ func _stop() -> void:
 	_phase = Phase.NONE
 	character.standee.show()
 	_head.hide()
+	if _put_off > 0.0 and not character.health.is_dead():
+		_once_more_left = _made.number(SECOND_TUNNEL)
+		cool_down(cooldown_left)
+
+
+## Counts down how long it can still burrow once more. When it no longer can, the Cooldown starts after all.
+func _wait_for_once_more(delta: float) -> void:
+	if _once_more_left <= 0.0:
+		return
+	_once_more_left -= delta
+	if _once_more_left <= 0.0:
+		start_cooldown(_put_off)
 
 
 ## Puts the Character and its Standee where this phase has them by now.
@@ -259,6 +313,19 @@ func _show_tunnelling() -> void:
 		if minf(_ridge_end.distance_to(_from), _ridge_end.distance_to(_to)) >= RIM \
 				and LandingSpot.on_open_ground(character.get_world_3d(), _ridge_end):
 			_leave(mound, _ridge_end)
+
+
+## Leaves the hole it digs in at, open as a Trapdoor with the Node for it.
+func _leave_first_hole() -> void:
+	if _made.number(TRAPDOOR_DURATION) <= 0.0:
+		_leave(hole, _from)
+		return
+	var trap: Trapdoor = trapdoor.instantiate()
+	trap.open_for = _made.number(TRAPDOOR_DURATION)
+	trap.holds_for = _made.number(TRAPDOOR_HOLD)
+	trap.mask = hostile_mask()
+	trap.position = _from # before it enters the tree: it looks for an Enemy where it is
+	_add_to_world(trap)
 
 
 ## Leaves one `earth`, a hole or a mound, in the world at `at`.

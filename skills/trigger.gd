@@ -11,7 +11,7 @@ enum When {
 	ACTIVATION, ## A Skill activated, after it did what it does (see Skill.try_activate()).
 	KILL, ## Its Hit killed a Character, where that Character stood.
 	END, ## Its projectile ended, on the ground under it.
-	POP_UP, ## Burrow's Character popped up, there and at each carrot that sets off (see LeftBehindCarrot.burst_at()).
+	POP_UP, ## Burrow's Character popped up, or a left-behind carrot was set off (see LeftBehindCarrot.burst_at()).
 }
 
 ## When it fires.

@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://skills/sprout/sprout_tree.tres" id="10_tree"]
 [ext_resource type="PackedScene" path="res://skills/sprout/sling.tscn" id="11_sling"]
 [ext_resource type="PackedScene" path="res://skills/sprout/super_sling.tscn" id="12_super_sling"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="13_burst"]
 
 [sub_resource type="Resource" id="super_damage"]
 script = ExtResource("8_number_change")
@@ -51,6 +52,7 @@ super_ally = ExtResource("5_big")
 sling = ExtResource("11_sling")
 super_sling = ExtResource("12_super_sling")
 hole = ExtResource("6_hole")
+burst_look = ExtResource("13_burst")
 tags = Array[StringName]([&"Spell"])
 title = "Sprout"
 icon = ExtResource("3_icon")

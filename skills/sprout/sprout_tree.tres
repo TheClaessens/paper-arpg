@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" path="res://standin_art/sprout/slinger.svg" id="i_slinger"]
 [ext_resource type="Texture2D" path="res://standin_art/sprout/bodyguard.svg" id="i_bodyguard"]
 [ext_resource type="Texture2D" path="res://standin_art/sprout/big_sprout.svg" id="i_big_sprout"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_cooldown.svg" id="i_travel_cooldown"]
+[ext_resource type="Texture2D" path="res://standin_art/sprout/twins.svg" id="i_twins"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_health.svg" id="i_travel_health"]
+[ext_resource type="Texture2D" path="res://standin_art/sprout/last_crunch.svg" id="i_last_crunch"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
 
 [sub_resource type="Resource" id="slinger_change1"]
@@ -98,6 +102,112 @@ position = Vector2(390, 0)
 connections = Array[ExtResource("t_connection")]([SubResource("big_sprout_in1"), SubResource("big_sprout_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("big_sprout_1")])
 
+[sub_resource type="Resource" id="green_paws_change1"]
+script = ExtResource("t_number_change")
+number = &"Cooldown"
+kind = 1
+amount = -5.0
+
+[sub_resource type="Resource" id="green_paws_1"]
+script = ExtResource("t_modifier")
+title = "5% reduced Cooldown"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("green_paws_change1")])
+
+[sub_resource type="Resource" id="green_paws_in1"]
+script = ExtResource("t_connection")
+from = SubResource("slinger")
+
+[sub_resource type="Resource" id="green_paws"]
+script = ExtResource("t_node")
+title = "Green paws"
+icon = ExtResource("i_travel_cooldown")
+position = Vector2(560, -112)
+highest_rank = 2
+is_travel = true
+connections = Array[ExtResource("t_connection")]([SubResource("green_paws_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("green_paws_1"), SubResource("green_paws_1")])
+
+[sub_resource type="Resource" id="twins_change1"]
+script = ExtResource("t_number_change")
+number = &"Sprouts"
+amount = 1.0
+
+[sub_resource type="Resource" id="twins_change2"]
+script = ExtResource("t_number_change")
+number = &"Ally Health"
+kind = 2
+amount = -30.0
+
+[sub_resource type="Resource" id="twins_change3"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+kind = 2
+amount = -30.0
+
+[sub_resource type="Resource" id="twins_1"]
+script = ExtResource("t_modifier")
+title = "Grows 2 Sprouts at once, each with 30% less Health and Damage"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("twins_change1"), SubResource("twins_change2"), SubResource("twins_change3")])
+
+[sub_resource type="Resource" id="twins_in1"]
+script = ExtResource("t_connection")
+from = SubResource("green_paws")
+
+[sub_resource type="Resource" id="twins"]
+script = ExtResource("t_node")
+title = "Twins"
+icon = ExtResource("i_twins")
+position = Vector2(760, -112)
+connections = Array[ExtResource("t_connection")]([SubResource("twins_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("twins_1")])
+
+[sub_resource type="Resource" id="thick_skin_change1"]
+script = ExtResource("t_number_change")
+number = &"Ally Health"
+kind = 1
+amount = 8.0
+
+[sub_resource type="Resource" id="thick_skin_1"]
+script = ExtResource("t_modifier")
+title = "8% increased Ally Health"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("thick_skin_change1")])
+
+[sub_resource type="Resource" id="thick_skin_in1"]
+script = ExtResource("t_connection")
+from = SubResource("bodyguard")
+
+[sub_resource type="Resource" id="thick_skin"]
+script = ExtResource("t_node")
+title = "Thick skin"
+icon = ExtResource("i_travel_health")
+position = Vector2(560, 112)
+highest_rank = 2
+is_travel = true
+connections = Array[ExtResource("t_connection")]([SubResource("thick_skin_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("thick_skin_1"), SubResource("thick_skin_1")])
+
+[sub_resource type="Resource" id="last_crunch_change1"]
+script = ExtResource("t_number_change")
+number = &"Last crunch Damage"
+amount = 40.0
+
+[sub_resource type="Resource" id="last_crunch_1"]
+script = ExtResource("t_modifier")
+title = "Your Sprout bursts as it dies, for 40 Damage"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("last_crunch_change1")])
+
+[sub_resource type="Resource" id="last_crunch_in1"]
+script = ExtResource("t_connection")
+from = SubResource("thick_skin")
+
+[sub_resource type="Resource" id="last_crunch"]
+script = ExtResource("t_node")
+title = "Last crunch"
+icon = ExtResource("i_last_crunch")
+position = Vector2(760, 112)
+connections = Array[ExtResource("t_connection")]([SubResource("last_crunch_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("last_crunch_1")])
+
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([SubResource("slinger"), SubResource("bodyguard"), SubResource("big_sprout")])
+nodes = Array[ExtResource("t_node")]([SubResource("slinger"), SubResource("bodyguard"), SubResource("big_sprout"), SubResource("green_paws"), SubResource("twins"), SubResource("thick_skin"), SubResource("last_crunch")])

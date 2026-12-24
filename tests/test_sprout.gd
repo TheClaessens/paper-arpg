@@ -36,8 +36,9 @@ func _allies() -> Array[Node]:
 func _grow(aim := Vector3(2.0, 0.0, 0.0)) -> Ally:
 	sprout.cool_down(100.0)
 	assert_true(sprout.try_activate(aim, player.activation_modifiers()))
-	(sprout._grown.get_node("Chase") as Chase).path_height_offset = 0.0 # this floor lies at 0, a baked one at 0.2
-	return sprout._grown
+	for ally in sprout._grown:
+		(ally.get_node("Chase") as Chase).path_height_offset = 0.0 # this floor lies at 0, a baked one at 0.2
+	return sprout._grown[0]
 
 
 func test_it_comes_up_where_it_is_aimed_and_nothing_hits_it_until_then() -> void:
@@ -296,3 +297,29 @@ func test_an_ally_reaches_no_exit_and_picks_nothing_up() -> void:
 	var ally := _grow()
 	await wait_physics_frames(UP)
 	assert_eq(ally.collision_layer & player.collision_layer, 0, "on no layer those look on")
+
+
+func test_twins_grow_side_by_side_each_a_little_weaker() -> void:
+	assert_true(Fixture.take(sprout, "Twins"))
+	_grow()
+	var twins := _allies()
+	assert_eq(twins.size(), 2)
+	for twin: Ally in twins:
+		assert_almost_eq(twin.health.max_health, 84.0, 0.01)
+	assert_almost_eq((twins[0] as Ally).global_position.distance_to((twins[1] as Ally).global_position), 1.4, 0.01)
+	_grow()
+	assert_eq(_allies().filter(func(ally: Ally) -> bool: return not ally.health.is_dead()).size(), 2, "the next two end them")
+
+
+func test_last_crunch_bursts_as_it_dies() -> void:
+	assert_true(Fixture.take(sprout, "Last crunch"))
+	var ally := _grow()
+	await wait_physics_frames(UP)
+	var zombie := Fixture.zombie_at(self, ally.global_position + Vector3(1.2, 0.0, 0.0), true)
+	await wait_physics_frames(2)
+	ally.set_physics_process(false) # it attacks no more
+	var before := zombie.health.current
+	ally.wither()
+	assert_eq(zombie.health.current, before - 40.0)
+	for smash in find_children("*", "CarrotSmash", false, false):
+		smash.free()

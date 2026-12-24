@@ -3,9 +3,10 @@ extends Area3D
 ## A left-behind carrot (see GLOSSARY.md): what a thrown carrot leaves behind the Enemy it hit, what
 ## grows on a Patch and what stays of a Rain, each with its Skill's Node for it. Its scene's mask sees
 ## only the player's body, so the player's Character walking over it picks it up (see
-## Player.pick_up_carrot()): a few of its leaves flutter up, and it is gone. Burrow, with its Node for it,
-## sets it off instead (see go_off()): it bursts, and so does every other one its Burst reaches. Otherwise
-## it lies `lasts` seconds. It lies beside the player's Character, so a Level change frees it.
+## Player.pick_up_carrot()): a few of its leaves flutter up, and it is gone. Burrow and a Patch, each with
+## its Node for it, set it off instead (see go_off()): it bursts, and so does every other one its Burst
+## reaches. Otherwise it lies `lasts` seconds. It lies beside the player's Character, so a Level change
+## frees it.
 
 ## The group every one in the world is in.
 const GROUP := &"left_behind_carrots"
@@ -44,12 +45,17 @@ func _on_body_entered(body: Node3D) -> void:
 	var player := body as Player
 	if player == null or used_up or is_queued_for_deletion():
 		return
+	collect(player)
+
+
+## `player` picks it up, wherever they are.
+func collect(player: Player) -> void:
 	player.pick_up_carrot(heals) # at full Health it is used up all the same
 	_use_up()
 	_vanish()
 
 
-## Sets it off for `hit`, Burrow's, `after` seconds from now: it is used up at once, so nobody picks it
+## Sets it off for `hit`, `after` seconds from now: it is used up at once, so nobody picks it
 ## up any more. Then it bursts (see burst_at()), heals the Hit's dealer as a pickup does and gives no
 ## Super carrot.
 func go_off(hit: Hit, after: float) -> void:

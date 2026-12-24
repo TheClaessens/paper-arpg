@@ -5,9 +5,14 @@
 [ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/garden.svg" id="i_garden"]
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/grabbing_roots.svg" id="i_grabbing_roots"]
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/golden_bed.svg" id="i_golden_bed"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_duration.svg" id="i_travel_duration"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/ripe.svg" id="i_ripe"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_size.svg" id="i_travel_size"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/nettles.svg" id="i_nettles"]
 
 [sub_resource type="Resource" id="garden_change1"]
 script = ExtResource("t_number_change")
@@ -72,6 +77,116 @@ position = Vector2(390, 0)
 connections = Array[ExtResource("t_connection")]([SubResource("golden_bed_in1"), SubResource("golden_bed_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("golden_bed_1")])
 
+[sub_resource type="Resource" id="deep_soil_change1"]
+script = ExtResource("t_number_change")
+number = &"Patch duration"
+kind = 1
+amount = 10.0
+
+[sub_resource type="Resource" id="deep_soil_1"]
+script = ExtResource("t_modifier")
+title = "10% increased Patch duration"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("deep_soil_change1")])
+
+[sub_resource type="Resource" id="deep_soil_in1"]
+script = ExtResource("t_connection")
+from = SubResource("garden")
+
+[sub_resource type="Resource" id="deep_soil"]
+script = ExtResource("t_node")
+title = "Deep soil"
+icon = ExtResource("i_travel_duration")
+position = Vector2(560, -112)
+highest_rank = 2
+is_travel = true
+connections = Array[ExtResource("t_connection")]([SubResource("deep_soil_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("deep_soil_1"), SubResource("deep_soil_1")])
+
+[sub_resource type="Resource" id="ripe_change1"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+amount = 20.0
+
+[sub_resource type="Resource" id="ripe_change2"]
+script = ExtResource("t_number_change")
+number = &"Knockback"
+amount = 0.5
+
+[sub_resource type="Resource" id="ripe_change3"]
+script = ExtResource("t_number_change")
+number = &"Stagger"
+amount = 0.2
+
+[sub_resource type="Resource" id="ripe_trigger1"]
+script = ExtResource("t_trigger")
+when = 3
+burst = true
+
+[sub_resource type="Resource" id="ripe_1"]
+script = ExtResource("t_modifier")
+title = "Each carrot still on the bed as it ends bursts for 20 Damage, and still heals you"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("ripe_change1"), SubResource("ripe_change2"), SubResource("ripe_change3")])
+triggers = Array[ExtResource("t_trigger")]([SubResource("ripe_trigger1")])
+
+[sub_resource type="Resource" id="ripe_in1"]
+script = ExtResource("t_connection")
+from = SubResource("deep_soil")
+
+[sub_resource type="Resource" id="ripe"]
+script = ExtResource("t_node")
+title = "Ripe"
+icon = ExtResource("i_ripe")
+position = Vector2(760, -112)
+connections = Array[ExtResource("t_connection")]([SubResource("ripe_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("ripe_1")])
+
+[sub_resource type="Resource" id="wide_bed_change1"]
+script = ExtResource("t_number_change")
+number = &"Patch radius"
+kind = 1
+amount = 8.0
+
+[sub_resource type="Resource" id="wide_bed_1"]
+script = ExtResource("t_modifier")
+title = "8% increased Patch radius"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("wide_bed_change1")])
+
+[sub_resource type="Resource" id="wide_bed_in1"]
+script = ExtResource("t_connection")
+from = SubResource("roots")
+
+[sub_resource type="Resource" id="wide_bed"]
+script = ExtResource("t_node")
+title = "Wide bed"
+icon = ExtResource("i_travel_size")
+position = Vector2(560, 112)
+highest_rank = 2
+is_travel = true
+connections = Array[ExtResource("t_connection")]([SubResource("wide_bed_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("wide_bed_1"), SubResource("wide_bed_1")])
+
+[sub_resource type="Resource" id="nettles_change1"]
+script = ExtResource("t_number_change")
+number = &"Nettle Damage"
+amount = 8.0
+
+[sub_resource type="Resource" id="nettles_1"]
+script = ExtResource("t_modifier")
+title = "Nettles on the bed sting each Enemy on it for 8 Damage a second"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("nettles_change1")])
+
+[sub_resource type="Resource" id="nettles_in1"]
+script = ExtResource("t_connection")
+from = SubResource("wide_bed")
+
+[sub_resource type="Resource" id="nettles"]
+script = ExtResource("t_node")
+title = "Nettles"
+icon = ExtResource("i_nettles")
+position = Vector2(760, 112)
+connections = Array[ExtResource("t_connection")]([SubResource("nettles_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("nettles_1")])
+
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([SubResource("garden"), SubResource("roots"), SubResource("golden_bed")])
+nodes = Array[ExtResource("t_node")]([SubResource("garden"), SubResource("roots"), SubResource("golden_bed"), SubResource("deep_soil"), SubResource("ripe"), SubResource("wide_bed"), SubResource("nettles")])

@@ -183,3 +183,32 @@ func test_an_enemy_pushed_off_while_held_is_not_held_for_the_rest_later() -> voi
 	zombie.global_position = HERE
 	await wait_physics_frames(3)
 	assert_almost_eq(_speed_share(zombie), 0.5, 0.001)
+
+
+func test_ripe_carrots_burst_one_by_one_as_the_bed_ends_and_a_picked_one_does_not() -> void:
+	assert_true(Fixture.take(skill, "Ripe"))
+	await _plant()
+	await wait_seconds(4.2)
+	var carrots := find_children("*", "LeftBehindCarrot", false, false)
+	assert_eq(carrots.size(), 3)
+	(carrots[0] as LeftBehindCarrot).collect(player)
+	player.health.damage(50.0)
+	var zombie := Fixture.zombie_at(self, HERE, true)
+	await wait_physics_frames(2)
+	_lying()[0].end()
+	await wait_seconds(0.6)
+	assert_eq(zombie.health.current, zombie.health.max_health - 40.0)
+	assert_eq(player.health.current, player.health.max_health - 40.0, "each heals")
+	for smash in find_children("*", "CarrotSmash", false, false):
+		smash.free()
+
+
+func test_nettles_sting_who_is_on_the_bed_every_second_and_push_nobody() -> void:
+	assert_true(Fixture.take(skill, "Nettles"))
+	var on := Fixture.zombie_at(self, HERE, true)
+	var off := Fixture.zombie_at(self, HERE + Vector3(0.0, 0.0, 4.0), true)
+	await _plant()
+	await wait_seconds(1.7)
+	assert_eq(on.health.current, on.health.max_health - 16.0)
+	assert_eq(off.health.current, off.health.max_health)
+	assert_almost_eq(on.global_position, HERE, Vector3.ONE * 0.01)

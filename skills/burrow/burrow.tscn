@@ -10,10 +10,12 @@
 [ext_resource type="Resource" path="res://skills/burrow/carrot_hit_feedback.tres" id="8_carrot_feedback"]
 [ext_resource type="Resource" path="res://skills/burrow/path_hit_feedback.tres" id="9_path_feedback"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="10_burst"]
+[ext_resource type="PackedScene" path="res://skills/burrow/trapdoor.tscn" id="11_trapdoor"]
 
 [node name="Burrow" type="Node3D"]
 script = ExtResource("1_burrow")
 hole = ExtResource("4_hole")
+trapdoor = ExtResource("11_trapdoor")
 mound = ExtResource("5_mound")
 carrot_feedback = ExtResource("8_carrot_feedback")
 path_feedback = ExtResource("9_path_feedback")

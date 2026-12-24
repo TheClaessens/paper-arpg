@@ -1,0 +1,96 @@
+[gd_scene format=3 uid="uid://cr72rry6xaih3"]
+
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/nettles.png" id="1_print"]
+
+[node name="Nettles" type="Node3D"]
+editor_description = "Made for a Patch of radius 1, between its tufts."
+
+[node name="Nettle1" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.01, -0.2)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle2" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.01, 0.12)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle3" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.01, 0.72)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle4" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.01, 0.75)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle5" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.01, 0.2)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle6" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.01, -0.25)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle7" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.01, -0.4)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle8" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.01, -0.8)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
+
+[node name="Nettle9" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.01, -0.55)
+cast_shadow = 0
+offset = Vector2(0, 246)
+pixel_size = 0.0006
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")

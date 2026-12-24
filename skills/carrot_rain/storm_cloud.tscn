@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cgrn62iaymt73"]
+
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/storm_cloud.png" id="1_print"]
+
+[node name="StormCloud" type="Node3D"]
+
+[node name="Look" type="Sprite3D" parent="."]
+editor_description = "Over the middle of the Rain. Its carrots start to fall behind it."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+cast_shadow = 0
+offset = Vector2(0, 0)
+pixel_size = 0.002
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")
