@@ -17,10 +17,10 @@ A kind of playable Character, with Skills and a resource of its own. The Carrotm
 _Avoid_: Hero type, job, archetype
 
 **Carrotmancer**:
-The first Class: it fights with carrots. Its Skills are Carrot Throw, Burrow, Sprout and Carrot Patch, and its resource is the Super carrot.
+The first Class: it fights with carrots. Its Skills are Carrot Throw, Burrow, Sprout, Carrot Patch and Carrot Rain, and its resource is the Super carrot.
 
 **Super carrot**:
-The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, and each says itself what that changes. Only Nodes that generate them give the player any, when a carrot is picked up. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
+The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, Carrot Rain only once a Node of its own switches that on, and each says itself what that changes. Only Nodes that generate them give the player any, when a carrot is picked up. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
 _Avoid_: Mana, energy, combo point
 
 **Left-behind carrot**:

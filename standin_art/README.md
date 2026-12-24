@@ -61,6 +61,11 @@ The [prompts](../.scratch/sprout/art.md) are kept.
 stands on it (`tuft.png`), both golden for a Super carrot (`bed_super.png`, `tuft_super.png`) and the Skill's icon
 (`icon.svg`), which Claude drew. They are set on the scenes in `skills/carrot_patch/`.
 
+`carrot_rain/` holds the stand-ins for Carrot Rain, drawn by Codex, with their
+[prompts](../.scratch/carrot-rain/prompts.md): a carrot as it falls (`fall.png`), golden for a Super carrot
+(`fall_super.png`), and the three frames of the earth it throws up (`land.png`). Claude drew the Skill's icon
+(`icon.svg`). They are set on the scenes in `skills/carrot_rain/`.
+
 ## Conversation
 
 The [Conversation spec](../.scratch/dialog/spec.md) uses two stand-ins from the developer.

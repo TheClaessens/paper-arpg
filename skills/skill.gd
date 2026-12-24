@@ -59,6 +59,9 @@ const SHORTEST_COOLDOWN := 0.1
 ## What a Super carrot changes on this Skill (see GLOSSARY.md), or null for a Skill that uses none.
 ## While its Character holds one, this joins the next activation, which spends it.
 @export var super_carrot: Modifier
+## Whether it leaves Super carrots alone until one of its Nodes switches that on (see
+## Modifier.switches_on_super_carrot). Off, it spends them from the start.
+@export var needs_node_for_super_carrot := false
 ## How the Hit of an activation that spent a Super carrot shows, or null for as any other Hit.
 @export var super_feedback: HitFeedback
 ## Its Skill tree (see GLOSSARY.md), a file of its own. None unless its scene sets one, so a Skill
@@ -179,9 +182,13 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 	return true
 
 
-## Whether its next activation spends a Super carrot: it uses them, and its Character holds one.
+## Whether its next activation spends a Super carrot: it uses them, with a Node for it where it needs one,
+## and its Character holds one.
 func uses_super_carrot() -> bool:
-	return super_carrot != null and character != null and character.super_carrots != null and character.super_carrots.held > 0
+	if super_carrot == null or character == null or character.super_carrots == null or character.super_carrots.held == 0:
+		return false
+	return not needs_node_for_super_carrot or held_effects(false).any(
+			func(effect: Modifier) -> bool: return effect.switches_on_super_carrot)
 
 
 ## The Snapshot an activation with `modifiers` would make now: snapshot()'s, with what a Super carrot

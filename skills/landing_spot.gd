@@ -110,6 +110,14 @@ static func on_open_ground(world: World3D, spot: Vector3) -> bool:
 	return on_floor(world, spot, CLEARANCE * 1.5) and not in_obstacle(world.direct_space_state, spot)
 
 
+## `spot` if there is open ground there, or else the floor nearest to it, at `spot`'s height.
+static func nearest_open_ground(world: World3D, spot: Vector3) -> Vector3:
+	if on_open_ground(world, spot):
+		return spot
+	var nearest := NavigationServer3D.map_get_closest_point(world.navigation_map, spot)
+	return Vector3(nearest.x, spot.y, nearest.z)
+
+
 ## Whether `spot` is on floor the Character could walk on: no farther than `within` from the navmesh,
 ## seen from above. The one rule for floor, tests included.
 static func on_floor(world: World3D, spot: Vector3, within := ON_FLOOR) -> bool:

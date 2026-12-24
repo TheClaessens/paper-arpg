@@ -37,12 +37,7 @@ func spot_radius() -> float:
 ## The aim, no farther than `reach`, or the floor nearest to it when that is in a wall or off the floor.
 func spot_for(aim: Vector3, reach: float) -> Vector3:
 	var from := character.global_position
-	var spot := super(aim, reach)
-	var world := character.get_world_3d()
-	if LandingSpot.on_open_ground(world, from + spot):
-		return spot
-	var nearest := NavigationServer3D.map_get_closest_point(world.navigation_map, from + spot)
-	return Vector3(nearest.x - from.x, 0.0, nearest.z - from.z)
+	return LandingSpot.nearest_open_ground(character.get_world_3d(), from + super(aim, reach)) - from
 
 
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
