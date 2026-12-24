@@ -37,8 +37,8 @@ font = ExtResource("5_font")
 font_size = 64
 
 [node name="Seal" type="Label3D" parent="Sign"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
-pixel_size = 0.0045
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.16, 0)
+pixel_size = 0.0056
 no_depth_test = true
 modulate = Color(1, 0.95686275, 0.83529412, 1)
 outline_modulate = Color(0.0863, 0.1843, 0.3412, 1)
