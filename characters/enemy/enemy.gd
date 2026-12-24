@@ -1,27 +1,34 @@
 class_name Enemy
 extends Character
 ## A Character of the Enemies' Faction (see GLOSSARY.md). Stands still until its Aggro notices
-## the player, then chases them for good with its Chase, which walks it along the navmesh and stops
-## it within reach. While the player is dead it stands still.
+## the player's Character or its Ally, then chases for good with its Chase, which walks it along the
+## navmesh and stops it within reach: whichever of the two is nearer. While the player is dead it
+## stands still.
 ## With the player within its Skill's Range and the Skill off Cooldown, it starts a Wind-up (its
 ## WindUp node): it stands still facing the Aim, the Skill shows on the ground what it will reach,
 ## and the Skill activates along that Aim when the Wind-up runs out. Without a WindUp it activates
 ## the Skill at once, as it does with a Wind-up of no length. Its Skill is the first under its
 ## Skills node.
-## With the player underground it has lost them: it stands and looks around with a "?" over its head
-## (its LostMark), until shortly after they are up.
+## With the player underground and no Ally to go for, it has lost them: it stands and looks around with a
+## "?" over its head (its LostMark), until shortly after they are up.
 ## Staggered, it slides with the knockback and doesn't chase until the Stagger ends; a Stagger ends
 ## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
 ## sinks through the floor where it stood and is gone.
 
 ## How long after the player is up again it finds them, in seconds.
 const FIND_TIME := 0.35
+## How much nearer another target must be before it leaves the one it chases, in world units: two at
+## much the same distance don't turn it back and forth.
+const SWITCH_DISTANCE := 0.5
 ## How long it looks one way before it turns to look the other, in seconds.
 const LOOK_TIME := 0.22
 
 var _target: Node3D
+var _aggroed := false
 var _skill: Skill # its Skill, the first under its Skills node, or null when it has none
 
+var _hidden: Character # who went underground while it chased them, and
+var _hidden_left := 0.0 # how long until it can find them again, which runs once they are up
 var _lost_left := 0.0 # above 0 while it has lost its target; it runs once the target is up
 var _look := Vector3.ZERO # the way it looks around: toward where it lost its target, then the other way
 var _look_left := 0.0 # time left before it turns
@@ -38,12 +45,19 @@ func _ready() -> void:
 	var own := skills
 	_skill = own[0] if not own.is_empty() else null
 	sunk.connect(queue_free)
-	($Aggro as Aggro).aggroed.connect(func(target: Node3D) -> void: _target = target)
+	($Aggro as Aggro).aggroed.connect(_on_aggroed)
 	_chase.velocity_computed.connect(_on_velocity_computed)
 	_chase.max_speed = _movement.speed # avoidance never speeds an Enemy past its own top speed
 
 
+func _on_aggroed(target: Node3D) -> void:
+	_target = target
+	_aggroed = true
+
+
 func _physics_process(delta: float) -> void:
+	if _aggroed:
+		_choose_target(delta)
 	_lose_or_find_target(delta)
 	if _slide(delta):
 		_end_wind_up()
@@ -76,6 +90,39 @@ func _physics_process(delta: float) -> void:
 		_chase.velocity = next_velocity
 	else:
 		_on_velocity_computed(next_velocity)
+
+
+# Goes for the nearest living Character of the player's Faction above the ground: the player's, or its
+# Ally. With none there, it keeps the target it has, or loses one that is underground. One it chased that
+# is up again it leaves alone for FIND_TIME, whomever it went for meanwhile.
+func _choose_target(delta: float) -> void:
+	# A target freed since reads as null, but `is` on it is an error.
+	if _target != null and _target is Character and (_target as Character).is_underground:
+		_hidden = _target
+	if is_instance_valid(_hidden) and _hidden.is_underground:
+		_hidden_left = FIND_TIME
+	else:
+		_hidden_left = maxf(0.0, _hidden_left - delta)
+	var best := INF
+	var nearest: Character = null
+	var hidden: Character = null
+	for node in get_tree().get_nodes_in_group(Faction.group(Faction.Id.PLAYER)):
+		var other := node as Character
+		if other.health.is_dead():
+			continue
+		if other.is_underground or (other == _hidden and other != _target and _hidden_left > 0.0):
+			hidden = other
+			continue
+		var away := _flat(other.global_position - global_position).length()
+		if other == _target:
+			away -= SWITCH_DISTANCE
+		if away < best:
+			best = away
+			nearest = other
+	if nearest:
+		_target = nearest
+	elif _target == null: # its Ally is gone, and the player is underground
+		_target = hidden
 
 
 # Loses its target while that is underground, and finds it again FIND_TIME after it is up.

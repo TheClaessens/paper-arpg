@@ -12,6 +12,8 @@ const PADDING_PX := 16.0
 ## How long the Standee rocks back on a Hit, and forward on a Skill activation.
 const RECOIL_TIME := 0.18
 const RELEASE_TIME := 0.23
+## How many parts a wear map can tell apart.
+const WEAR_STEPS := 5
 ## How long sink() takes.
 const SINK_TIME := 0.45
 
@@ -24,10 +26,19 @@ const SINK_TIME := 0.45
 ## The paper on the foot. The disc, its slot and the contact shadow scale together.
 @export var foot_colour := Color("244983")
 @export var foot_scale := 1.0
+## Which parts of the print come off as it wears, laid out as its sheet is: black stays, and of WEAR_STEPS
+## even steps of grey the darkest comes off first. Or null.
+@export var wear_map: Texture2D
 ## While this animation plays, the card rocks side to side like a cut-out being walked along.
 @export var wobble_animation: StringName = &"walk"
 @export_range(0.0, 20.0, 0.5, "suffix:°") var wobble_angle := 4.5
 @export var wobble_speed := 14.0
+
+## How many of the parts in `wear_map` have come off.
+var wear := 0:
+	set(value):
+		wear = value
+		_material.set_shader_parameter("wear", float(wear) / WEAR_STEPS)
 
 var _animation: StringName = &"idle"
 var _frame := 0
@@ -75,6 +86,7 @@ func _ready() -> void:
 	_card_height = quad.size.y + _sprite.position.y
 	_material.set_shader_parameter("pad_px", PADDING_PX)
 	_material.set_shader_parameter("frame_px", frame_size)
+	_material.set_shader_parameter("wear_map", wear_map) # null: all black
 	# Members of a Pack hold their ears differently without using any of the Level's random numbers.
 	_variation = roundi((global_position.x + global_position.z) * 2.0)
 	_show_frame()

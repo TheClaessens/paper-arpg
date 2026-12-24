@@ -1,10 +1,10 @@
 class_name Aggro
 extends Area3D
-## An Enemy's Aggro (see GLOSSARY.md). Notices the player within the Aggro radius, once.
-## The sphere masks only the `player` physics layer, so the physics engine does the looking:
-## anything it reports is the player.
+## An Enemy's Aggro (see GLOSSARY.md). Notices the player's Character, or its Ally, within
+## the Aggro radius, once. The sphere masks only the `player` and `ally` physics layers, so the physics
+## engine does the looking: anything it reports is one of them.
 
-## The player came within `radius`. Aggro never ends, so this fires once.
+## The player's Character or its Ally came within `radius`. Aggro never ends, so this fires once.
 signal aggroed(target: Node3D)
 
 ## The group every Aggro's ring is in, so the `aggro` command reaches them all at once.

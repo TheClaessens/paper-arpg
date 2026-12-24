@@ -9,7 +9,7 @@ A rigid illustration printed on cardboard and set upright in a slotted foot. The
 _Avoid_: Card, sprite, billboard, paper doll
 
 **Character**:
-Anything that moves through the world as a Standee and has a Faction: the player's hero and the Enemies. It has its Skills, and the Modifiers that change them. A Villager is not one.
+Anything that moves through the world as a Standee and has a Faction: the player's hero, an Ally and the Enemies. It has its Skills, and the Modifiers that change them. A Villager is not one.
 _Avoid_: Actor, entity, unit
 
 **Class**:
@@ -17,7 +17,7 @@ A kind of playable Character, with Skills and a resource of its own. The Carrotm
 _Avoid_: Hero type, job, archetype
 
 **Carrotmancer**:
-The first Class: it fights with carrots. Its Skills are Carrot Throw and Burrow, and its resource is the Super carrot.
+The first Class: it fights with carrots. Its Skills are Carrot Throw, Burrow and Sprout, and its resource is the Super carrot.
 
 **Super carrot**:
 The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, and each says itself what that changes. Only Nodes that generate them give the player any, when a carrot is picked up. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
@@ -64,6 +64,18 @@ _Avoid_: Shading (alone), shadow, texture
 The soft dark ellipse on the ground beneath a Standee that grounds it in the world.
 _Avoid_: Drop shadow, shadow decal
 
+**Ally**:
+A Character of the player's Faction that fights along with the player's Character by itself for a while, such as the living carrot Sprout grows. It goes for the nearest Enemy in sight and stays on that one until it is dead, or walks with the Character when there is none. Its Health runs out over its Lifetime. Its kills count as the player's.
+_Avoid_: Minion, summon, pet, companion
+
+**Lifetime**:
+How long an Ally lives when nothing hits it. It loses all of its Health over that time, so its Health bar is also the time it has left.
+_Avoid_: Duration, timer
+
+**Sprout**:
+The Carrotmancer's Skill that grows an Ally out of the ground, one at a time. One that spends a Super carrot grows a bigger one, which slams everyone around it. Picking up a Left-behind carrot gives the Ally longer to live.
+_Avoid_: Conjure, summon
+
 **Enemy**:
 A Character of the Enemies' Faction, hostile to the player. Every Enemy is of an Enemy kind, such as the zombie. Later Enemies also come in rarities.
 _Avoid_: Monster, mob, creep
@@ -97,15 +109,15 @@ The side a Character fights on: the player's or the Enemies'. Characters of diff
 _Avoid_: Team, allegiance, alignment, side
 
 **Aggro**:
-The state of an Enemy that has noticed the player and chases them. Once an Enemy is aggroed, it stays aggroed.
+The state of an Enemy that has noticed the player's Character or its Ally and chases them. It goes for whichever of the two is nearer. Once an Enemy is aggroed, it stays aggroed.
 _Avoid_: Alert, agitated, hostile
 
 **Aggro radius**:
-The distance from an Enemy within which the player draws its Aggro.
+The distance from an Enemy within which the player's Character or its Ally draws its Aggro.
 _Avoid_: Detection range, sight radius
 
 **Chase**:
-A Character walking along the navmesh to a target picked by something else, standing once within reach and walking again once the target moves out of it. An aggroed Enemy chases the player.
+A Character walking along the navmesh to a target picked by something else, standing once within reach and walking again once the target moves out of it. An aggroed Enemy chases the player's Character or its Ally, and an Ally chases an Enemy or its Character.
 _Avoid_: Pathfinding, pursuit
 
 **Level**:
@@ -169,7 +181,7 @@ Where a movement Skill puts its Character: at the spot it is aimed at, within it
 _Avoid_: Destination, target point, landing (alone)
 
 **Underground**:
-The state of a Character that Burrow has taken into the ground, from digging in until it has popped up. Nothing can hit it or notice it, and it neither walks nor activates a Skill. An Enemy that chased it stops and looks around until shortly after it is up.
+The state of a Character that a Skill has taken into the ground, as Burrow does, from digging in until it has popped up. Nothing can hit it or notice it, and it neither walks nor activates a Skill. An Enemy that chased it goes for its Ally, or with none stops and looks around until shortly after it is up. An Ally is Underground as it grows.
 _Avoid_: Burrowed, hidden, invisible, invulnerable, stealth
 
 **Damaging**:
@@ -404,7 +416,7 @@ The short time after a Hit when a Character slides with the knockback and doesn'
 _Avoid_: Stun, hitstun, flinch
 
 **Wind-up**:
-The time between an Enemy starting a Skill and activating it. The Enemy stands still, the Skill's Aim is fixed when the Wind-up starts, and the ground shows what the Skill will reach, so the player can step out of it. A Stagger ends the Wind-up with nothing activated. The player's Skills have none.
+The time between an Enemy starting a Skill and activating it. The Enemy stands still, the Skill's Aim is fixed when the Wind-up starts, and the ground shows what the Skill will reach, so the player can step out of it. A Stagger ends the Wind-up with nothing activated. The bigger Ally has one too, a leap that lands its Skill, and shows nothing on the ground. The player's Skills have none.
 _Avoid_: Telegraph, cast time, charge, anticipation, tell
 
 **Health**:
@@ -412,7 +424,7 @@ How much more Damage a Character can take before it dies. Damage and Health cost
 _Avoid_: HP, hit points, life
 
 **Health bar**:
-The small strip over an Enemy's Standee that shows its Health. It shows only while Health is below its maximum. The player's Character has none: the HUD shows the player's Health.
+The small strip over an Enemy's or an Ally's Standee that shows its Health, red for an Enemy and green for an Ally. It shows only while Health is below its maximum. The player's Character has none: the HUD shows the player's Health.
 _Avoid_: Life bar, HP bar
 
 **Hurtbox**:

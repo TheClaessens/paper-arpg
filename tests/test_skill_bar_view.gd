@@ -29,7 +29,7 @@ func before_each() -> void:
 	layer.add_child(hud)
 	view = menu.get_node("%SkillBarView")
 	# Stand-ins fill the drawer to ten tiles, two full rows, with Carrot Throw in Slot 2.
-	for n in range(5, 10):
+	for n in range(6, 10):
 		Fixture.stand_in(player, "Skill %d" % n)
 	player.skill_bar.set_skill(1, _skill("Carrot Throw"))
 
@@ -163,7 +163,8 @@ func test_the_empty_tile_comes_first_then_each_skill_with_the_points_it_holds() 
 	expected.append("Fireball/1 / %d points" % fireball.most_points())
 	for title: String in ["Carrot Throw", "Burrow"]:
 		expected.append("%s/0 / %d points" % [title, _skill(title).most_points()])
-	for n in range(5, 10):
+	expected.append("Sprout/")
+	for n in range(6, 10):
 		expected.append("Skill %d/" % n)
 	assert_eq(read, expected)
 
@@ -456,7 +457,7 @@ func test_up_on_the_top_row_in_view_moves_to_the_row_above() -> void:
 	_pad(&"ui_up") # Skill 10, row 2: the top row in view
 	assert_eq(_focused(), _tile("Skill 10"))
 	_pad(&"ui_up")
-	assert_eq(_focused(), _tile("Skill 5"), "the row above, not the slots")
+	assert_eq(_focused(), _tile("Sprout"), "the row above, not the slots")
 	await wait_process_frames(1)
 	assert_eq(_in_view(), _rows_in_view(1))
 
@@ -468,7 +469,7 @@ func test_choosing_a_slot_opens_the_drawer_at_the_tile_in_it() -> void:
 	await wait_process_frames(1)
 	assert_eq(_focused(), _tile("Skill 15"))
 	assert_eq(_in_view(), _rows_in_view(2), "its row in view, as low as the last two rows allow")
-	_cell(3).pressed.emit() # empty
+	_cell(4).pressed.emit() # empty
 	await wait_process_frames(1)
 	assert_eq(_focused(), _tile("Empty"))
 	assert_eq(_in_view(), _rows_in_view(0), "an empty slot opens at the top")

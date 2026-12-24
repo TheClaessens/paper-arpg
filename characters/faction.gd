@@ -10,11 +10,20 @@ const _LAYERS: Dictionary[Id, int] = {
 	Id.PLAYER: 1 << 3, # layer 4, `player_hurtbox`
 	Id.ENEMIES: 1 << 4, # layer 5, `enemy_hurtbox`
 }
+const _GROUPS: Dictionary[Id, StringName] = {
+	Id.PLAYER: &"players_faction",
+	Id.ENEMIES: &"enemies_faction",
+}
 
 
 ## The collision layer bit of the Hurtboxes of `faction`.
 static func layer(faction: Id) -> int:
 	return _LAYERS[faction]
+
+
+## The group every Character of `faction` is in.
+static func group(faction: Id) -> StringName:
+	return _GROUPS[faction]
 
 
 ## The layers of every Faction hostile to `faction`: every other Faction's.

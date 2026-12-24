@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://skills/fireball/fireball.tscn" id="7_fireball"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_throw.tscn" id="27_carrot_throw"]
 [ext_resource type="PackedScene" path="res://skills/burrow/burrow.tscn" id="30_burrow"]
+[ext_resource type="PackedScene" path="res://skills/sprout/sprout.tscn" id="31_sprout"]
 [ext_resource type="PackedScene" path="res://characters/player/aim_marker.tscn" id="8_aim_marker"]
 [ext_resource type="Script" uid="uid://3ho826ejxaw4" path="res://characters/player/controls.gd" id="11_controls"]
 [ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="12_health"]
@@ -119,10 +120,12 @@ mesh = SubResource("arrow_inset")
 
 [node name="Burrow" parent="Skills" instance=ExtResource("30_burrow")]
 
+[node name="Sprout" parent="Skills" instance=ExtResource("31_sprout")]
+
 [node name="SkillBar" type="Node" parent="." unique_id=807985351 node_paths=PackedStringArray("main_skill", "small_skills")]
 script = ExtResource("6_slot")
 main_skill = NodePath("../Skills/Attack")
-small_skills = [NodePath("../Skills/CarrotThrow"), NodePath("../Skills/Burrow")]
+small_skills = [NodePath("../Skills/CarrotThrow"), NodePath("../Skills/Burrow"), NodePath("../Skills/Sprout")]
 
 [node name="AimMarker" parent="." unique_id=359261295 instance=ExtResource("8_aim_marker")]
 
