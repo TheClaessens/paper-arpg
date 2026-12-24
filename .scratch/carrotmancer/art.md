@@ -127,3 +127,19 @@ Matte cut paper, fine tactile fibres like the fox, flat areas of two or three so
 
 Generated with the built-in imagegen tool using a transparent background. The selected artwork was cropped and resized to [256 × 256 px](super_carrot_full.png) with straight alpha.
 ````
+
+## The Super carrot's burst
+
+````text
+# Super impact
+
+Draw a single square transparent PNG game sprite for a paper-craft action RPG. Just the instantaneous impact flash, isolated, straight-on. This will appear for 0.2 seconds at 190 pixels wide. Use the supplied golden projectile and fox art as style cues only.
+
+One big, punchy comic-book starburst with exactly TEN individually shaped triangular points radiating all around its centre. Irregular rhythm of long spears and shorter broad points, slightly different angles, deep open V-cuts between them. Balanced, almost square overall. Keep a strong, wide, solid heart. A loose hand-cut silhouette, crisp and dynamic.
+
+Only three large flat painted shapes, nested like three starbursts on the same piece of paper. The entire outside starburst is a rich golden orange #f59a1b. Inside, a smaller sunny golden yellow #ffc21c burst reaches well into those same rays, leaving a substantial orange band. The innermost shape is an emphatic solid cream-white #fff8dc flash, roughly half the overall width, with a few broad spikes. Hard clean colour boundaries with NO outlines between colours. Very fine subtle wrinkled paper fibres showing through matte opaque gouache, even across each colour. Match the golden projectile's printed paper texture.
+
+Around the outside silhouette ONLY, one continuous hand-inked dark chocolate brown #3a1f14 line with a little natural variation in weight, about 5 px at 512. Beyond the ink leave a solid warm cream #fff5dc cut-paper rim about 9 px at 512, hugging every point and valley, slightly softened scissor tips. Centre the whole cutout on a square canvas, filling 94% of the width and height including the rim, clear transparent margin all around. All tips intact.
+
+Real transparent background, straight alpha. Opaque artwork to the cut edge, crisp antialiasing and absolutely nothing outside it. No halo, shadow, gradient, glow, bevel, highlights, shading, sparks, sparkles, particles, smoke, speed lines or detached pieces. No lettering, symbols, carrot, leaves, characters, scenery or other objects.
+````

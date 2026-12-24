@@ -5,11 +5,12 @@ extends Skill
 ## script with its own ball scene. It throws a ball straight where it is aimed, carrying the
 ## activation's Hit; with a Projectile count above 1, several, fanned around the Aim, all carrying
 ## that one Hit. A ball lands the Hit itself on each hostile Hurtbox it touches, with the same Hit
-## feedback as any other Skill except the hitstop: a projectile's Hit doesn't freeze the world. It
+## feedback as any other Skill except the hitstop: a projectile's Hit doesn't freeze the world, unless
+## it spent a Super carrot (see Skill.super_feedback). It
 ## lives in the world beside the Character, so it flies on after the Skill and the Character are
 ## gone.
 
-## Whether the throw's Hit freezes the world: a projectile's doesn't.
+## Whether the throw's ordinary Hit freezes the world: a projectile's doesn't.
 const FREEZES := false
 ## The angle between neighbouring balls of one activation, in degrees, unless that many would pass a
 ## full circle (see GLOSSARY.md, Projectile count). A placeholder; not a number Modifiers change.

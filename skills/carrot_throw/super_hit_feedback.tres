@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HitFeedback" format=3 uid="uid://ouib3felycpc"]
+
+[ext_resource type="Script" path="res://skills/hit_feedback.gd" id="1_feedback"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/super_impact.tscn" id="2_impact"]
+
+[resource]
+script = ExtResource("1_feedback")
+hitstop = 0.1
+flash = 0.14
+recoil = 0.6
+shake = 0.26
+shake_time = 0.28
+effect = ExtResource("2_impact")

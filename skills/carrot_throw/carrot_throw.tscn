@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/super_carrot.tscn" id="6_super_carrot"]
 [ext_resource type="Script" path="res://skills/modifier.gd" id="7_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="8_number_change"]
+[ext_resource type="Resource" path="res://skills/carrot_throw/super_hit_feedback.tres" id="9_super_feedback"]
 
 [sub_resource type="Resource" id="super_damage"]
 script = ExtResource("8_number_change")
@@ -21,10 +22,22 @@ number = &"Projectile size"
 kind = 2
 amount = 100.0
 
+[sub_resource type="Resource" id="super_knockback"]
+script = ExtResource("8_number_change")
+number = &"Knockback"
+kind = 2
+amount = 200.0
+
+[sub_resource type="Resource" id="super_stagger"]
+script = ExtResource("8_number_change")
+number = &"Stagger"
+kind = 2
+amount = 200.0
+
 [sub_resource type="Resource" id="super_carrot"]
 script = ExtResource("7_modifier")
-title = "A Super carrot: 100% more Damage and 100% more Projectile size"
-number_changes = Array[ExtResource("8_number_change")]([SubResource("super_damage"), SubResource("super_size")])
+title = "A Super carrot: 100% more Damage and Projectile size, 200% more Knockback and Stagger"
+number_changes = Array[ExtResource("8_number_change")]([SubResource("super_damage"), SubResource("super_size"), SubResource("super_knockback"), SubResource("super_stagger")])
 
 [node name="CarrotThrow" type="Node3D"]
 script = ExtResource("1_throw")
@@ -40,4 +53,5 @@ damage = 15.0
 knockback = 0.2
 stagger = 0.05
 super_carrot = SubResource("super_carrot")
+super_feedback = ExtResource("9_super_feedback")
 tree = ExtResource("5_tree")

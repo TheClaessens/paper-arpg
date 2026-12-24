@@ -59,6 +59,8 @@ const SHORTEST_COOLDOWN := 0.1
 ## What a Super carrot changes on this Skill (see GLOSSARY.md), or null for a Skill that uses none.
 ## While its Character holds one, this joins the next activation, which spends it.
 @export var super_carrot: Modifier
+## How the Hit of an activation that spent a Super carrot shows, or null for as any other Hit.
+@export var super_feedback: HitFeedback
 ## Its Skill tree (see GLOSSARY.md), a file of its own. None unless its scene sets one, so a Skill
 ## only an Enemy has takes no points and no Supports.
 @export var tree: SkillTree
@@ -379,10 +381,11 @@ func hostile_mask() -> int:
 ## This activation's Hit: made as `snapshot` and dealt by the Skill's Character. A Skill that hits
 ## makes one per activation and lands that one on every Hurtbox it reaches (see Hit.land()), at
 ## once or, for a ball, as it flies. `freezes`: whether its impact freezes the world; a
-## projectile's doesn't. It carries hostile_mask(), for a Burst after the Skill is gone. For the
-## Skills themselves.
+## projectile's doesn't. One that spent a Super carrot shows as `super_feedback`, which always freezes
+## it. It carries hostile_mask(), for a Burst after the Skill is gone. For the Skills themselves.
 func _hit(snapshot: Snapshot, freezes := true) -> Hit:
-	return Hit.new(snapshot, character, freezes, hostile_mask())
+	var feedback := super_feedback if super_carrot in snapshot.applied else null
+	return Hit.new(snapshot, character, freezes or feedback != null, hostile_mask(), feedback)
 
 
 ## Puts `node` in the world beside the Skill's Character, where it lives on by itself and outlives

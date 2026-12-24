@@ -184,7 +184,11 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 			dealer.killed.emit(self)
 	if _stagger:
 		_stagger.start(direction * snapshot.number(Skill.KNOCKBACK), snapshot.number(Skill.STAGGER))
-	var feedback := HitFeedback.shared()
+	var feedback := hit.feedback
 	if snapshot.number(Skill.DAMAGE) > 0.0: # a Hit with no Damage only pushes: no flash of a wound
 		_standee.flash(feedback.flash)
 	_standee.recoil(feedback.recoil)
+	if feedback.effect:
+		var effect: Node3D = feedback.effect.instantiate()
+		add_sibling(effect) # in the world: it plays on after this Character is gone
+		effect.global_position = global_position + Vector3.UP * Hurtbox.BODY_HEIGHT
