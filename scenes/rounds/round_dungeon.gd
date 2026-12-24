@@ -20,7 +20,7 @@ const GUARDIAN_DROPS_FROM := 3
 ## How far apart Enemies stand that stand together, in metres.
 const TOGETHER := 0.45
 ## How much of the Guardian's Dungeon the camera shows from top to bottom, in world units.
-const GUARDIAN_VIEW := 7.5
+const GUARDIAN_VIEW := 8.5
 ## The Exit room's sides in the Guardian's Dungeon, in cells.
 const GUARDIAN_ROOM := Vector2i(9, 11)
 ## The red wax at a Registered Enemy's feet.

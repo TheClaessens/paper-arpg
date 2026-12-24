@@ -36,13 +36,13 @@ mouse_filter = 2
 [node name="Heading" type="Label" parent="Plate/Margin/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CardName"
+theme_type_variation = &"PaperHeading"
 text = "Depth 1"
 horizontal_alignment = 1
 
 [node name="Line" type="Label" parent="Plate/Margin/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CardCaption"
+theme_type_variation = &"PaperLine"
 text = "Express"
 horizontal_alignment = 1
