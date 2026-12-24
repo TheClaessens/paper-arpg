@@ -110,6 +110,10 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
 19. A **chest** opens as the player walks into it, and what is in it jumps out. It asks its own table. In an Act it stays
     open when the Level restarts. *Why: dying would otherwise fill the Satchel.*
 
+Rolled 200 times over, an act of 108 ordinary kills, six elites or chests, two mini-bosses and the end Boss gives 22
+Stamps on average (16 at the least), 18 of them of the first grade, and 6 of the 11 pieces (4 at the least). After three
+Rounds of three Dungeons it is 63 Stamps, 2 of them of the third grade, and nearly every piece.
+
 ### Changing Gear
 
 20. In a Level of an Act, Gear and Stamps change at a red Postbox, as points do. In a Dungeon nowhere. Elsewhere
