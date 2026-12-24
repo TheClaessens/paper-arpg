@@ -226,7 +226,8 @@ func _skill_problems(skill: Skill, of_player := false) -> Array[String]:
 ## Each problem with the Nodes of a tree (.scratch/skill-tree-nodes/spec.md, rules 2 to 4 and 7): no Node
 ## is empty; each has a Connection in, from the Skill or a Node of the tree, asking no more points
 ## than that Node takes, and can be reached from the Skill; a Socket takes one point and adds
-## nothing; any other Node's every point adds a Modifier, a Synergy or both.
+## nothing; any other Node's every point adds a Modifier, a Synergy or both; a Travel node's first point
+## adds a Modifier, whose title the Skill page shows.
 func _tree_problems(nodes: Array[TreeNode]) -> Array[String]:
 	var problems: Array[String] = []
 	for index in nodes.size():
@@ -244,6 +245,8 @@ func _tree_problems(nodes: Array[TreeNode]) -> Array[String]:
 				problems.append("%s's Connection comes from a Node outside the tree" % place)
 			elif connection.from and connection.points > connection.from.highest_rank:
 				problems.append("%s's Connection needs %d points in a Node whose highest Rank is %d" % [place, connection.points, connection.from.highest_rank])
+		if node.is_travel and (node.is_socket or node.modifiers.is_empty() or node.modifiers[0] == null):
+			problems.append("%s is a Travel node without a bonus of its own to show" % place)
 		if node.is_socket:
 			if node.highest_rank != 1:
 				problems.append("%s is a Socket with a highest Rank of %d, it needs 1" % [place, node.highest_rank])
