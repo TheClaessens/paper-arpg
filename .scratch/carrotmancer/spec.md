@@ -1,7 +1,6 @@
 # The Carrotmancer
 
-Status: ready-for-agent. Steps 1 and 2 are merged, step 3 is being built. The developer has seen the main defaults and objected
-to none, but hasn't confirmed them: everything under "Proposed defaults" holds until they change it.
+Status: ready-for-agent. Steps 1 to 3 are merged. The developer has seen the main defaults and objected to none, but hasn't confirmed them: everything under "Proposed defaults" holds until they change it.
 
 The game's first class, its first Skill, Carrot Throw, with a Skill tree of three Nodes, and its
 class resource, the Super carrot. Code facts were checked against `master` at `c42c26e`.
@@ -107,15 +106,13 @@ in play.
 
 ## Stand-in art
 
-The developer is having carrot stand-ins made with Codex, in `standin_art/carrotmancer/`: the thrown,
-Super and left-behind carrots, impacts, the HUD's Super carrot and the icons. They are not committed or
-reviewed yet. If one is missing when its step is built, Fireball's flaming letter
-(`standin_art/briar/effects/flaming_letter.svg`), tinted orange, stands in.
+The stand-ins are made with Codex, in `standin_art/carrotmancer/`; its [README](../../standin_art/README.md)
+lists those in use.
 Each picture is set on its scene or resource, never in a script, so the real art
 replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Theme's `SkillColour`.
 
-**Open: the art needs work.** The developer played steps 1 and 2 with these stand-ins and calls them good
-enough for now. Which pictures and what to change is still to be said.
+The first carrots were flat drawings and looked out of place. The developer picked new ones, drawn as the
+fox is: flat paint, paper fibre and a brown ink line. [The prompts](art.md) say what was tried.
 
 ## How it fits the code
 

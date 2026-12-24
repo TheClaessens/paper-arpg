@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dq5svx5ejsjfr"
-path="res://.godot/imported/drop.svg-984e0c8191069d2cd0ba2a897ab3a39a.ctex"
+uid="uid://m6vt81jf5hbu"
+path="res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://standin_art/carrotmancer/effects/drop.svg"
-dest_files=["res://.godot/imported/drop.svg-984e0c8191069d2cd0ba2a897ab3a39a.ctex"]
+source_file="res://standin_art/carrotmancer/hud/super_carrot_empty.png"
+dest_files=["res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=0
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

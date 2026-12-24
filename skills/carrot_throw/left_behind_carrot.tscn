@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://df7u2sfy5r0x0"]
 
 [ext_resource type="Script" path="res://skills/carrot_throw/left_behind_carrot.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/drop.svg" id="2_print"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/left_behind_carrot.png" id="2_print"]
 [ext_resource type="Texture2D" uid="uid://db2fc2t3g0yge" path="res://standin_art/carrotmancer/effects/leaf.svg" id="3_leaf"]
 
 [sub_resource type="SphereShape3D" id="reach"]
@@ -37,8 +37,8 @@ shape = SubResource("reach")
 editor_description = "The offset stands the print's bottom edge on the ground."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 cast_shadow = 0
-offset = Vector2(0, 72)
-pixel_size = 0.0035
+offset = Vector2(0, 144)
+pixel_size = 0.00175
 billboard = 1
 texture_filter = 3
 texture = ExtResource("2_print")
