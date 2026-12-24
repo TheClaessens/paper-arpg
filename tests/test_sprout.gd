@@ -82,7 +82,7 @@ func test_it_lives_ten_seconds_and_is_then_gone() -> void:
 	assert_eq(_allies().size(), 0, "and a second after that it is gone")
 
 
-func test_its_leaves_fall_one_by_one_and_a_picked_up_carrot_brings_them_back() -> void:
+func test_its_leaves_fall_one_by_one_and_a_picked_up_carrot_changes_nothing() -> void:
 	var ally := _grow()
 	await wait_physics_frames(UP)
 	ally.set_physics_process(false)
@@ -92,12 +92,9 @@ func test_its_leaves_fall_one_by_one_and_a_picked_up_carrot_brings_them_back() -
 		ally.health.damage(ally.health.max_health * 0.2)
 		seen.append(ally.standee.wear)
 	assert_eq(seen, [1, 2, 3, 4] as Array[int])
+	var left := ally.health.current
 	player.pick_up_carrot(5.0)
-	assert_almost_eq(ally.health.current / ally.health.max_health, 0.5, 0.01, "3 of its 10 s more")
-	assert_eq(ally.standee.wear, 2)
-	player.pick_up_carrot(5.0)
-	player.pick_up_carrot(5.0)
-	assert_eq(ally.health.current, ally.health.max_health, "never more than a whole life")
+	assert_eq(ally.health.current, left)
 
 
 func test_growing_another_ends_the_one_there_is() -> void:

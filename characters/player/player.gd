@@ -109,12 +109,10 @@ func _on_killed(victim: Character) -> void:
 
 
 ## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains the
-## Super carrots its Nodes give for it. Its Skills are told: Sprout's Ally lives longer for it.
+## Super carrots its Nodes give for it.
 func pick_up_carrot(heals: float) -> void:
 	health.heal(heals)
 	super_carrots.gain(super_carrots_per_pickup())
-	for skill in skills:
-		skill.carrot_picked_up()
 
 
 ## How many Super carrots picking up a carrot gives: what the Nodes of all its Skills say, slotted or

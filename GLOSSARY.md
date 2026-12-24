@@ -73,7 +73,7 @@ How long an Ally lives when nothing hits it. It loses all of its Health over tha
 _Avoid_: Duration, timer
 
 **Sprout**:
-The Carrotmancer's Skill that grows an Ally out of the ground, one at a time. One that spends a Super carrot grows a bigger one, which slams everyone around it. Picking up a Left-behind carrot gives the Ally longer to live.
+The Carrotmancer's Skill that grows an Ally out of the ground, one at a time. One that spends a Super carrot grows a bigger one, which slams everyone around it.
 _Avoid_: Conjure, summon
 
 **Enemy**:

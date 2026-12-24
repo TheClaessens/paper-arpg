@@ -82,11 +82,6 @@ func _physics_process(delta: float) -> void:
 	_walk(delta)
 
 
-## Gives it `seconds` more to live, never more than a whole life.
-func feed(seconds: float) -> void:
-	health.heal(health.max_health * seconds / lasts)
-
-
 ## Ends it here and now.
 func wither() -> void:
 	health.damage(health.current)

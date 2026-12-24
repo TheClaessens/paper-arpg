@@ -387,11 +387,6 @@ func auto_aimed(aim: Vector3) -> Vector3:
 	return aim
 
 
-## The player's Character, whose Skill this is, picked up a carrot. Nothing for most Skills.
-func carrot_picked_up() -> void:
-	pass
-
-
 ## What an activation aimed at `aim` would pick out, to ring it while aiming; null for most Skills.
 func target_for(_aim: Vector3) -> Node3D:
 	return null

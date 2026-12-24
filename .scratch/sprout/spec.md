@@ -15,8 +15,10 @@ few seconds. With a Super carrot it is a bigger one.
 5. Changes of behaviour, such as from headbutting to throwing, belong in Nodes, not in the base Skill.
 6. Its look is the Squire, both sizes as first drawn: a bottle cap for a helmet, a blue scarf, a twine belt and dark
    paws; the big one golden, with a brown forehead plate, a cape and leaves on its shoulders.
+7. Picking up a carrot does nothing for the Ally: it only does what it does for every Skill, the small heal and a
+   Super carrot with the Node. (The prototype gave the Ally 3 s more.)
 
-## The prototype's settings, played by the developer with no objection
+## The prototype's settings, played by the developer with no other objection
 
 | | Small | Big, with a Super carrot |
 |---|---|---|
@@ -30,7 +32,6 @@ few seconds. With a Super carrot it is a bigger one.
 - **Its Lifetime** is 10 s, shown as one bar with its Health: it loses a tenth of its Health a second, and a Hit takes
   more away. Its five leaves fall off one by one as it goes.
 - **One at a time.** Casting again replaces the one that is there. The Cooldown is 12 s.
-- **Picking up a Left-behind carrot** while it lives gives it 3 s more, never past a full life.
 - **Enemies go for whoever is closest**, the Character or the Ally. While the Character is Underground, they go for
   the Ally.
 - **A tap** grows it 1.6 toward the nearest Enemy. **A drag** picks the spot, up to 5 away.
@@ -62,15 +63,14 @@ The developer can change any of these.
 - **The big one leaps** for 0.4 s before its slam lands, and walks nowhere meanwhile.
 - **Bodies**: the Character and the Ally walk through each other. Enemies don't walk through it.
 - **It uses nothing in the Level**: it doesn't set off the Exit and picks up no carrot and no Drop.
-- **Popping carrot's Burst** does nothing to it, and a carrot Burrow sets off isn't picked up, so it gives it no time.
+- **Popping carrot's Burst** does nothing to it.
 - **It starts in Slot 4**, and has no Skill tree yet.
 - **Skill tag**: Spell.
 
 ## How it looks
 
 It shoots up out of a hole as Burrow's Character does. It has a print for standing, walking, its attack and being hit,
-and the big one for its leap. Its Health bar is green. As a leaf falls it goes from the print too, and comes back
-with a carrot. It dies as every Character does. The [prompts and the sheets](art.md) are kept.
+and the big one for its leap. Its Health bar is green. As a leaf falls it goes from the print too. It dies as every Character does. The [prompts and the sheets](art.md) are kept.
 
 ## How it fits the code
 
@@ -80,7 +80,7 @@ with a carrot. It dies as every Character does. The [prompts and the sheets](art
 - `skills/sprout/sprout.gd` grows it and hands it the numbers of the cast (`Ally.be_with()`).
 - `Enemy` picks its target from the group of the player's Faction, once its Aggro has noticed anyone.
 - The Ally hands on its `killed` signal as its Character's, which is what Experience and Drops listen to.
-- `Skill.carrot_picked_up()` and `Skill.auto_aimed()` do nothing for most Skills.
+- `Skill.auto_aimed()` changes nothing for most Skills.
 - `Standee.wear` takes parts off a print, by a wear map laid out as its sheet.
 
 ## Node ideas, not part of the base Skill
