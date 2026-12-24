@@ -78,6 +78,14 @@ func press(slot: int, aim := NO_AIM) -> void:
 	if talks(slot):
 		talk_requested.emit()
 		return
+	press_skill(slot, aim)
+
+
+## Presses `slot` as press() does, but for its Skill even if the slot talks: for a press that began before
+## it did, such as a controller's button held to aim.
+func press_skill(slot: int, aim := NO_AIM) -> void:
+	if process_mode == PROCESS_MODE_DISABLED:
+		return
 	var skill := _slots[slot]
 	if skill and skill.can_activate():
 		_pressed.append(slot)

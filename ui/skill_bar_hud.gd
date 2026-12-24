@@ -15,6 +15,8 @@ extends Control
 ## Within reach of a Villager, a thumb landing on the main slot starts its Conversation instead,
 ## whatever the slot's Aim mode, and that thumb is spent: it holds, aims and steers nothing, and
 ## its lift does nothing, before or after the Conversation.
+## While a Skill is aimed by holding its button on a controller, the hint that says how to cancel shows
+## left of the bar.
 ## Sizes are in viewport units: on an iPhone 17 Pro, 1 pt is about 1.6 of them.
 
 @export var player: Player
@@ -44,6 +46,8 @@ var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are
 var _thumb: Array[Vector2] = [] # where each slot's thumb is now
 var _was_paused := false # the tree was paused last frame
 
+@onready var _cancel_hint: Control = $CancelHint
+
 
 func _enter_tree() -> void:
 	# A finger lands on the slot, moves by the offset and lifts (a tap without one).
@@ -66,6 +70,7 @@ func _ready() -> void:
 	player.skill_bar.changed.connect(_on_slot_changed)
 	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].show_held())
 	get_viewport().size_changed.connect(_layout)
+	_cancel_hint.resized.connect(_layout) # its size is known only once it is laid out
 	_layout()
 
 
@@ -79,6 +84,7 @@ func _process(_delta: float) -> void:
 			if _holding[slot]:
 				_steer(slot, _thumb[slot])
 	_was_paused = paused
+	_cancel_hint.visible = player.aims_on_controller()
 	for slot in _buttons.size():
 		_buttons[slot].button_held = Input.is_action_pressed(_badges[slot].action)
 		var skill := player.skill_bar.skill_in(slot)
@@ -216,6 +222,10 @@ func _layout() -> void:
 	for i in fan.size():
 		_buttons[i + 1].place(centre + fan[i], small_size)
 		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
+
+	# Its lower right on the bottom margin, clear of the fan's leftmost slot.
+	var left := centre.x + fan[0].x - small_size / 2.0
+	_cancel_hint.position = Vector2(left - small_size / 4.0, SafeArea.within_margin(self).end.y) - _cancel_hint.size
 
 
 func _place_badge(slot: int, at: Vector2) -> void:

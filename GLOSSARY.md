@@ -419,6 +419,10 @@ _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 How the game shows the moment a Hit lands. The Standee rocks on its foot. When the Hit deals Damage the print also flashes and sheds paper scraps. For an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill, except that the Hit of an activation that spent a Super carrot can show heavier: Carrot Throw's freezes the world a little longer, though it is a projectile's, shakes the screen more, and the golden carrot breaks to pieces. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
 _Avoid_: Juice, game feel, impact effects
 
+**Floating number**:
+The number that pops up over a Character for a moment: the Damage of a Hit on it, or, green and with a plus, the Health healing gave it back. It is the whole Hit, also when less Health was left, but only the healing really gained, so none at full Health. Hits that follow each other within 0.3 seconds add up in one number. The player's own Damage is red, and a Super carrot's Hit can stand out, bigger and gold. A Hit with no Damage and a Health cost show none.
+_Avoid_: Damage number (Damage is a number of a Skill), popup, combat text
+
 **Stagger**:
 The short time after a Hit when a Character slides with the knockback and doesn't walk. Another Hit restarts it, but a Hit whose Stagger is 0 doesn't stagger at all. The player, for now, isn't staggered.
 _Avoid_: Stun, hitstun, flinch
@@ -448,11 +452,11 @@ A Hurtbox is in sight of a point when nothing that blocks walking stands between
 _Avoid_: Line of sight, LOS, visible, seen (Explored is the map's)
 
 **Aim**:
-Where an activation of a Skill is sent: a direction on the ground, and for a Skill that lands on a spot, also how far. The mouse cursor, the right stick or a drag off the Skill slot sets it; otherwise Auto-aim does. A Skill activated around the player has none. What a Skill's Aim holds is its Aim mode's to say.
+Where an activation of a Skill is sent: a direction on the ground, and for a Skill that lands on a spot, also how far. The mouse cursor, a stick or a drag off the Skill slot sets it; otherwise Auto-aim does. A Skill activated around the player has none. What a Skill's Aim holds is its Aim mode's to say.
 _Avoid_: Target, heading, direction
 
 **Aim mode**:
-How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, as for Burrow. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere; no Skill in the game uses it yet either.
+How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. A Skill that waits for the lift waits on a controller too: a quick press activates it as a tap does, and holding its button aims it with a stick until the button is let go of. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, as for Burrow. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere; no Skill in the game uses it yet either.
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
