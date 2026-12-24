@@ -152,7 +152,65 @@ func test_around_a_corner_from_its_enemy_it_walks_on() -> void:
 	assert_ne(ally._chase.direction(ally.global_position, zombie.global_position), Vector3.ZERO)
 
 
+func test_without_big_sprout_it_spends_no_super_carrot() -> void:
+	player.super_carrots.gain(1)
+	assert_eq(_grow().health.max_health, 120.0)
+	assert_eq(player.super_carrots.held, 1)
+
+
+func test_with_slinger_it_throws_from_a_distance() -> void:
+	assert_true(Fixture.take(sprout, "Slinger"))
+	var zombie := Fixture.zombie_at(self, Vector3(6.0, 0.0, 0.0), true)
+	var ally := _grow()
+	await wait_seconds(1.6)
+	assert_lt(zombie.health.current, zombie.health.max_health)
+	assert_gt(ally.global_position.distance_to(zombie.global_position), 3.0)
+
+
+func test_a_slingers_hit_leaves_a_carrot_by_its_chance() -> void:
+	assert_true(Fixture.take(sprout, "Slinger"))
+	var leaves: Trigger = Fixture.node_titled(sprout, "Slinger").modifiers[0].triggers[0]
+	assert_almost_eq(leaves.leave_chance, 0.25, 0.001)
+	for chance: float in [0.0, 1.0]:
+		leaves.leave_chance = chance
+		Trigger.leave_all([leaves], player, Vector3(0.0, 0.0, 5.0))
+		assert_eq(find_children("*", "LeftBehindCarrot", false, false).size(), int(chance))
+	leaves.leave_chance = 0.25
+
+
+func test_a_big_slinger_throws_carrots_that_burst() -> void:
+	assert_true(Fixture.take(sprout, "Slinger"))
+	assert_true(Fixture.take(sprout, "Big Sprout"))
+	player.super_carrots.gain(1)
+	var zombies: Array[Enemy] = []
+	for z: float in [0.0, 1.0]:
+		zombies.append(Fixture.zombie_at(self, Vector3(6.0, 0.0, z), true))
+	var ally := _grow()
+	assert_eq(ally.health.max_health, 240.0)
+	await wait_seconds(1.3)
+	for zombie in zombies:
+		assert_eq(zombie.health.current, zombie.health.max_health - 25.0)
+
+
+func test_bodyguard_is_tougher_and_draws_an_enemy_nearer_the_player() -> void:
+	assert_true(Fixture.take(sprout, "Bodyguard"))
+	player.global_position = Vector3(-1.0, 0.0, 0.0)
+	var ally := _grow(Vector3(4.0, 0.0, 0.0))
+	assert_eq(ally.health.max_health, 240.0)
+	assert_almost_eq(ally.lasts, 15.0, 0.001)
+	assert_eq(ally.skills[0].damage, 7.5)
+	ally.set_physics_process(false)
+	ally.come_up()
+	var zombie := Fixture.zombie_at(self, Vector3(0.0, 0.0, 0.0))
+	await wait_physics_frames(5)
+	assert_eq(zombie._target, ally, "the player is nearer")
+	ally.draw_radius = 1.0
+	await wait_physics_frames(3)
+	assert_eq(zombie._target, player, "out of its Draw radius")
+
+
 func test_a_super_carrot_grows_a_bigger_one_that_hits_everyone_around_it() -> void:
+	assert_true(Fixture.take(sprout, "Big Sprout"))
 	player.super_carrots.gain(1)
 	var zombies: Array[Enemy] = []
 	for z: float in [-0.7, 0.7]:

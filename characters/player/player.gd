@@ -107,29 +107,24 @@ func _on_killed(victim: Character) -> void:
 	drops.leave(victim)
 
 
-## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains the
-## Super carrots its Nodes give for it.
+## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains a
+## Super carrot if one of its Skills can spend it.
 func pick_up_carrot(heals: float) -> void:
 	health.heal(heals)
-	super_carrots.gain(super_carrots_per_pickup())
+	if can_spend_super_carrots():
+		super_carrots.gain(1)
 
 
-## How many Super carrots picking up a carrot gives: what the Nodes of all its Skills say, slotted or
-## not, as the Super carrot belongs to the Class. 0 without a Node that generates them.
-func super_carrots_per_pickup() -> int:
-	var count := 0
-	for skill in skills:
-		for modifier in skill.held_effects(false):
-			for trigger in modifier.triggers:
-				if trigger.when == Trigger.When.CARROT_PICKUP:
-					count += trigger.super_carrots
-	return count
+## Whether one of its Skills can spend Super carrots, slotted or not, as they belong to the Class: then
+## picking up a carrot gives one.
+func can_spend_super_carrots() -> bool:
+	return skills.any(func(skill: Skill) -> bool: return skill.can_spend_super_carrots())
 
 
-## The row over its Standee shows once a Node generates Super carrots, or while it holds any.
+## The row over its Standee shows once one of its Skills can spend Super carrots, or while it holds any.
 func _show_super_carrots() -> void:
 	_super_carrot_row.show_held(super_carrots.held, super_carrots.most)
-	_super_carrot_row.visible = not health.is_dead() and not is_underground and (super_carrots.held > 0 or super_carrots_per_pickup() > 0)
+	_super_carrot_row.visible = not health.is_dead() and not is_underground and (super_carrots.held > 0 or can_spend_super_carrots())
 
 
 func _physics_process(delta: float) -> void:

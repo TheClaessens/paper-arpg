@@ -112,7 +112,7 @@ func test_with_both_nodes_each_hit_deals_its_own_damage() -> void:
 	var by_the_carrot := _enemy(5.0, 1.8)
 	await _dig(Vector3(5.0, 0.0, 0.0))
 	assert_eq(_lost(in_the_path), 15.0)
-	assert_eq(_lost(by_the_carrot), 30.0)
+	assert_eq(_lost(by_the_carrot), 60.0, "by the pop and by the carrot")
 
 
 func test_a_modifier_of_damage_changes_both_hits() -> void:

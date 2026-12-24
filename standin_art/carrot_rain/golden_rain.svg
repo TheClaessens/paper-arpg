@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" stroke-linejoin="round">
+  <g transform="scale(.2)">
+    <g transform="translate(11 32)">
+      <path fill="#fff" transform="translate(0 -2) scale(.51 .4) translate(-58 -34)" d="M50 32L40 13 52 18 58 3 62 19 77 13 65 34Z"/>
+      <path fill="#fff" transform="scale(.72 .68) translate(-55 -35)" d="M49 38Q59 35 65 40L54 64 48 52 53 49 47 48 45 42Z"/>
+    </g>
+    <g transform="translate(30 16)">
+      <path fill="#fff" transform="translate(0 -2) scale(.51 .4) translate(-58 -34)" d="M50 32L40 13 52 18 58 3 62 19 77 13 65 34Z"/>
+      <path fill="#fff" transform="scale(.72 .68) translate(-55 -35)" d="M49 38Q59 35 65 40L54 64 48 52 53 49 47 48 45 42Z"/>
+    </g>
+    <g transform="translate(50 32)">
+      <path fill="#fff" transform="translate(0 -2) scale(.51 .4) translate(-58 -34)" d="M50 32L40 13 52 18 58 3 62 19 77 13 65 34Z"/>
+      <path fill="#fff" transform="scale(.72 .68) translate(-55 -35)" d="M49 38Q59 35 65 40L54 64 48 52 53 49 47 48 45 42Z"/>
+    </g>
+    <g transform="translate(69 16)">
+      <path fill="#fff" transform="translate(0 -2) scale(.51 .4) translate(-58 -34)" d="M50 32L40 13 52 18 58 3 62 19 77 13 65 34Z"/>
+      <path fill="#fff" transform="scale(.72 .68) translate(-55 -35)" d="M49 38Q59 35 65 40L54 64 48 52 53 49 47 48 45 42Z"/>
+    </g>
+    <path fill="#fff" transform="translate(69 45.5) scale(.58)" d="M0 -12Q2 -2 10 0Q2 2 0 12Q-2 2 -10 0Q-2 -2 0 -12Z"/>
+    <path fill="#fff" transform="translate(11 7.7) scale(.53)" d="M0 -12Q2 -2 10 0Q2 2 0 12Q-2 2 -10 0Q-2 -2 0 -12Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M2 66C2 51 78 51 78 66C78 82 2 82 2 66ZM13 65C13 72 67 72 67 65C67 59 13 59 13 65Z"/>
+  </g>
+</svg>

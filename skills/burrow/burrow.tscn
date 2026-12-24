@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://skills/burrow/burrow_tree.tres" id="7_tree"]
 [ext_resource type="Resource" path="res://skills/burrow/carrot_hit_feedback.tres" id="8_carrot_feedback"]
 [ext_resource type="Resource" path="res://skills/burrow/path_hit_feedback.tres" id="9_path_feedback"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="10_burst"]
 
 [node name="Burrow" type="Node3D"]
 script = ExtResource("1_burrow")
@@ -16,6 +17,7 @@ hole = ExtResource("4_hole")
 mound = ExtResource("5_mound")
 carrot_feedback = ExtResource("8_carrot_feedback")
 path_feedback = ExtResource("9_path_feedback")
+burst_look = ExtResource("10_burst")
 tags = Array[StringName]([&"Movement", &"Spell"])
 title = "Burrow"
 icon = ExtResource("3_icon")

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://db32hfufmusd5"]
+
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/giant_carrot.png" id="1_print"]
+
+[node name="GiantCarrot" type="Node3D"]
+
+[node name="Look" type="Sprite3D" parent="."]
+editor_description = "The offset stands its point on the ground."
+cast_shadow = 0
+offset = Vector2(0, 740)
+pixel_size = 0.0019
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")

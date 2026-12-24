@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="SkillTree" format=3 uid="uid://no1yapcxss62"]
+
+[ext_resource type="Script" path="res://skills/skill_tree.gd" id="t_tree"]
+[ext_resource type="Script" path="res://skills/tree_node.gd" id="t_node"]
+[ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/planted_rain.svg" id="i_planted_rain"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/big_one.svg" id="i_big_one"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/golden_rain.svg" id="i_golden_rain"]
+
+[sub_resource type="Resource" id="planted_rain_change1"]
+script = ExtResource("t_number_change")
+number = &"Carrots that stay"
+amount = 2.0
+
+[sub_resource type="Resource" id="planted_rain_1"]
+script = ExtResource("t_modifier")
+title = "2 of the carrots that fall stay in the ground for you to pick up. Each heals 5"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("planted_rain_change1")])
+
+[sub_resource type="Resource" id="planted_rain_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="planted_rain"]
+script = ExtResource("t_node")
+title = "Planted rain"
+icon = ExtResource("i_planted_rain")
+position = Vector2(220, -112)
+connections = Array[ExtResource("t_connection")]([SubResource("planted_rain_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("planted_rain_1")])
+
+[sub_resource type="Resource" id="big_one_change1"]
+script = ExtResource("t_number_change")
+number = &"Carrots in one"
+amount = 5.0
+
+[sub_resource type="Resource" id="big_one_change2"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+amount = 95.0
+
+[sub_resource type="Resource" id="big_one_change3"]
+script = ExtResource("t_number_change")
+number = &"Knockback"
+amount = 0.6
+
+[sub_resource type="Resource" id="big_one_change4"]
+script = ExtResource("t_number_change")
+number = &"Stagger"
+amount = 0.45
+
+[sub_resource type="Resource" id="big_one_1"]
+script = ExtResource("t_modifier")
+title = "One giant carrot falls in place of 6, a little later. It hits the whole zone for 120 Damage and staggers"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("big_one_change1"), SubResource("big_one_change2"), SubResource("big_one_change3"), SubResource("big_one_change4")])
+
+[sub_resource type="Resource" id="big_one_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="big_one"]
+script = ExtResource("t_node")
+title = "The big one"
+icon = ExtResource("i_big_one")
+position = Vector2(220, 112)
+connections = Array[ExtResource("t_connection")]([SubResource("big_one_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("big_one_1")])
+
+[sub_resource type="Resource" id="golden_rain_1"]
+script = ExtResource("t_modifier")
+title = "Uses Super carrots: spends one for a wider zone and twice the carrots. Picking up a carrot gives one"
+switches_on_super_carrot = true
+
+[sub_resource type="Resource" id="golden_rain_in1"]
+script = ExtResource("t_connection")
+from = SubResource("planted_rain")
+
+[sub_resource type="Resource" id="golden_rain_in2"]
+script = ExtResource("t_connection")
+from = SubResource("big_one")
+
+[sub_resource type="Resource" id="golden_rain"]
+script = ExtResource("t_node")
+title = "Golden rain"
+icon = ExtResource("i_golden_rain")
+position = Vector2(390, 0)
+connections = Array[ExtResource("t_connection")]([SubResource("golden_rain_in1"), SubResource("golden_rain_in2")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("golden_rain_1")])
+
+[resource]
+script = ExtResource("t_tree")
+nodes = Array[ExtResource("t_node")]([SubResource("planted_rain"), SubResource("big_one"), SubResource("golden_rain")])

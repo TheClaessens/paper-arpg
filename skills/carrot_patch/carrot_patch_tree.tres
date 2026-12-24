@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="SkillTree" format=3 uid="uid://bpjm2ebyxwog0"]
+
+[ext_resource type="Script" path="res://skills/skill_tree.gd" id="t_tree"]
+[ext_resource type="Script" path="res://skills/tree_node.gd" id="t_node"]
+[ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/garden.svg" id="i_garden"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/grabbing_roots.svg" id="i_grabbing_roots"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/golden_bed.svg" id="i_golden_bed"]
+
+[sub_resource type="Resource" id="garden_change1"]
+script = ExtResource("t_number_change")
+number = &"Carrots grown"
+amount = 3.0
+
+[sub_resource type="Resource" id="garden_1"]
+script = ExtResource("t_modifier")
+title = "3 carrots grow on the bed for you to pick up. Each heals 5"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("garden_change1")])
+
+[sub_resource type="Resource" id="garden_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="garden"]
+script = ExtResource("t_node")
+title = "Garden"
+icon = ExtResource("i_garden")
+position = Vector2(220, -112)
+connections = Array[ExtResource("t_connection")]([SubResource("garden_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("garden_1")])
+
+[sub_resource type="Resource" id="roots_change1"]
+script = ExtResource("t_number_change")
+number = &"Root time"
+amount = 1.5
+
+[sub_resource type="Resource" id="roots_1"]
+script = ExtResource("t_modifier")
+title = "An Enemy that steps on the bed is held in place for 1.5 s, once per bed"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("roots_change1")])
+
+[sub_resource type="Resource" id="roots_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="roots"]
+script = ExtResource("t_node")
+title = "Grabbing roots"
+icon = ExtResource("i_grabbing_roots")
+position = Vector2(220, 112)
+connections = Array[ExtResource("t_connection")]([SubResource("roots_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("roots_1")])
+
+[sub_resource type="Resource" id="golden_bed_1"]
+script = ExtResource("t_modifier")
+title = "Uses Super carrots: spends one for a bed that slows by 75%. Picking up a carrot gives one"
+switches_on_super_carrot = true
+
+[sub_resource type="Resource" id="golden_bed_in1"]
+script = ExtResource("t_connection")
+from = SubResource("garden")
+
+[sub_resource type="Resource" id="golden_bed_in2"]
+script = ExtResource("t_connection")
+from = SubResource("roots")
+
+[sub_resource type="Resource" id="golden_bed"]
+script = ExtResource("t_node")
+title = "Golden bed"
+icon = ExtResource("i_golden_bed")
+position = Vector2(390, 0)
+connections = Array[ExtResource("t_connection")]([SubResource("golden_bed_in1"), SubResource("golden_bed_in2")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("golden_bed_1")])
+
+[resource]
+script = ExtResource("t_tree")
+nodes = Array[ExtResource("t_node")]([SubResource("garden"), SubResource("roots"), SubResource("golden_bed")])

@@ -1,6 +1,7 @@
 extends GutTest
-## Carrot Patch (.scratch/carrot-patch/spec.md): its Patch slows the Enemies on it, more with a Super
-## carrot. On a floor of its own, 20 by 20 around the origin.
+## Carrot Patch (.scratch/carrot-patch/spec.md): its Patch slows the Enemies on it. Its Nodes
+## (.scratch/five-trees/spec.md) grow carrots on it, hold who steps on it and let it use a Super carrot.
+## On a floor of its own, 20 by 20 around the origin.
 
 const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
@@ -21,6 +22,7 @@ func before_each() -> void:
 func after_each() -> void:
 	for patch in _patches():
 		patch.free()
+	Fixture.free_thrown(self)
 	await Floor.remove(self, _floor)
 
 
@@ -65,12 +67,49 @@ func _speed_share_of_player() -> float:
 	return movement.top_speed() / movement.speed
 
 
-func test_a_super_carrot_makes_the_slow_stronger() -> void:
+func test_only_with_golden_bed_a_super_carrot_makes_the_slow_stronger() -> void:
 	var zombie := Fixture.zombie_at(self, HERE, true)
 	player.super_carrots.gain(2)
 	await _plant()
+	assert_eq(player.super_carrots.held, 2)
+	assert_almost_eq(_speed_share(zombie), 0.5, 0.001)
+	assert_true(Fixture.take(skill, "Golden bed"))
+	await _plant()
 	assert_eq(player.super_carrots.held, 1)
 	assert_almost_eq(_speed_share(zombie), 0.25, 0.001)
+
+
+func test_with_garden_three_carrots_grow_one_by_one_and_outlive_it() -> void:
+	assert_true(Fixture.take(skill, "Garden"))
+	await _plant()
+	var grown := func() -> Array[Node]: return find_children("*", "LeftBehindCarrot", false, false)
+	assert_eq((grown.call() as Array).size(), 0)
+	await wait_seconds(1.1)
+	assert_eq((grown.call() as Array).size(), 1)
+	await wait_seconds(3.1)
+	assert_eq((grown.call() as Array).size(), 3)
+	for carrot: Node3D in grown.call():
+		assert_almost_eq(carrot.global_position.distance_to(HERE), 1.8 * 0.6, 0.01)
+	_lying()[0].end()
+	await wait_seconds(0.5)
+	assert_eq((grown.call() as Array).size(), 3)
+
+
+func test_grabbing_roots_holds_an_enemy_once_then_slows_it() -> void:
+	assert_true(Fixture.take(skill, "Grabbing roots"))
+	var zombie := Fixture.zombie_at(self, HERE, true)
+	await _plant()
+	assert_eq(_speed_share(zombie), 0.0)
+	assert_eq(_lying()[0].find_children("Roots*", "", false, false).size(), 1)
+	await wait_seconds(1.55)
+	assert_almost_eq(_speed_share(zombie), 0.5, 0.001)
+	assert_eq(_lying()[0].find_children("Roots*", "", false, false).size(), 0)
+	zombie.global_position = HERE + Vector3(0.0, 0.0, 4.0)
+	await wait_physics_frames(3)
+	assert_eq(_speed_share(zombie), 1.0)
+	zombie.global_position = HERE
+	await wait_physics_frames(3)
+	assert_almost_eq(_speed_share(zombie), 0.5, 0.001, "not held again")
 
 
 func test_it_leaves_no_carrots() -> void:
