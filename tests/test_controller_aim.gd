@@ -104,6 +104,23 @@ func test_holding_aims_a_spot_as_far_as_the_left_stick_is_pushed() -> void:
 	assert_almost_eq(asked[0][1] as Vector3, Vector3(0.0, 0.0, _burrow_range() / 2.0), Vector3.ONE * 0.01)
 
 
+func test_carrot_rain_and_carrot_patch_aim_alike() -> void:
+	for title: String in ["Carrot Patch", "Carrot Rain"]:
+		var skill := Fixture.skill_titled(player, title)
+		player.skill_bar.set_skill(2, skill)
+		asked.clear()
+		_button(BURROW, true) # the button of the slot it now sits in
+		_stick(JOY_AXIS_LEFT_X, 0.6)
+		_play_for(0.3)
+		assert_true((marker.get_node("Spot") as Node3D).visible, title)
+		_button(BURROW, false)
+		_play_for(FRAME)
+		assert_eq(asked.size(), 1, title)
+		var half := Vector3(player._range_of(skill) / 2.0, 0.0, 0.0)
+		assert_almost_eq(asked[0][1] as Vector3, half, Vector3.ONE * 0.01, title)
+		_stick(JOY_AXIS_LEFT_X, 0.0)
+
+
 func test_holding_aims_a_direction_at_the_whole_range_however_far_the_stick() -> void:
 	_button(FIREBALL, true)
 	_stick(JOY_AXIS_LEFT_X, -0.6)

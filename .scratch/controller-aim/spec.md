@@ -6,7 +6,7 @@ On a controller a press of a Skill slot activated its Skill at once, straight ah
 
 ## The rules
 
-1. **Only a controller's button, and only a Skill whose Aim mode waits for the lift** (Line and Spot: Carrot Throw, Fireball, Burrow, Sprout, Carrot Patch). The Attack still goes off on the press and repeats while held. Keys and mouse still activate on the press, as the cursor already aims.
+1. **Only a controller's button, and only a Skill whose Aim mode waits for the lift** (Line and Spot: Carrot Throw, Fireball, Burrow, Sprout, Carrot Patch, Carrot Rain). The Attack still goes off on the press and repeats while held. Keys and mouse still activate on the press, as the cursor already aims.
 2. **A quick press** (let go within 0.2 s) activates the Skill as a tap on touch does: auto-aimed, and a movement Skill straight ahead, its full Range. It goes off as the button is let go of, not as it goes down.
 3. **Holding longer shows the aim**, with touch's own marker, and letting go activates the Skill there.
 4. **The left stick aims**, because the right thumb is on the button. The right stick aims too, and leads while it is pushed. A Skill aimed in a direction goes the way the stick points. One aimed at a spot goes as far as the stick is pushed: all the way is the full Range.
