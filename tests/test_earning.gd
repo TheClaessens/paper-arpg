@@ -1,7 +1,7 @@
 extends GutTest
 ## Earning Experience and Supports (.scratch/skill-earning/spec.md): a kill by the player earns
-## Experience, which raises the Character level and gives no point (Skill Experience does, see
-## test_skill_experience.gd), and rolls for a Drop, which the player's Character picks up by walking
+## Experience, which raises the Character level and gives one point for each gained
+## (.scratch/shared-points/spec.md), and rolls for a Drop, which the player's Character picks up by walking
 ## over it.
 @warning_ignore_start("unsafe_call_argument")
 
@@ -54,12 +54,27 @@ func test_experience_past_the_need_counts_toward_the_next_character_level() -> v
 	level.free()
 
 
-func test_a_kill_by_the_players_hit_earns_experience_and_a_character_level_gives_no_point() -> void:
+func test_a_kill_by_the_players_hit_earns_experience_and_a_character_level_gives_one_point() -> void:
 	for kill in 5:
 		_kill(Fixture.zombie_at(self, Vector3(2.0 + kill, 0.0, 0.0), true), player)
 	assert_eq(player.character_level.current, 2)
-	for skill in player.skills:
-		assert_eq(skill.points, 1 if skill in player.slotted_skills() else 0, "%s: only Skill levels give points" % skill.title)
+	assert_eq(player.build.points, 1, "one, however many Skills are slotted")
+
+
+func test_one_large_gain_gives_a_point_for_each_character_level() -> void:
+	player.character_level.earn(50) # 5, 10, 15 and 20: Character level 5
+	assert_eq([player.character_level.current, player.build.points], [5, 4])
+
+
+func test_a_point_gained_inside_a_dungeon_waits_until_outside() -> void:
+	player.build.can_customise = false
+	player.character_level.earn(5)
+	var carrot_throw: Skill = player.get_node("Skills/CarrotThrow")
+	var node := carrot_throw.tree_nodes()[0]
+	assert_eq([player.build.invest(carrot_throw, node).refusal, player.build.points], [Build.LOCKED, 1])
+	player.build.can_customise = true
+	assert_eq(player.build.invest(carrot_throw, node).refusal, "", "spent once outside")
+	assert_eq(player.build.points, 0)
 
 
 func test_a_kill_by_the_attack_counts() -> void:

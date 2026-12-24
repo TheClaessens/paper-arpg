@@ -1,11 +1,12 @@
 class_name StatusHud
 extends Control
-## The HUD's status group, beside the Pause button at the top left: the Level badge, the player's
-## Health and the Experience bar (see GLOSSARY.md), read by signal from the player's Health and
-## CharacterLevel. Health always shows, as a number rounded up and a fill. The chunk just lost
-## shows ivory with a Red edge for a moment before it drops too, and under a quarter of the
-## maximum the fill blinks, as on a Health bar. The Experience bar has five pips, each a fifth of
-## the way to the next Character level, filled only when whole.
+## The HUD's status group, beside the Pause button at the top left: the Level badge, the player's Health
+## and the Experience bar (see GLOSSARY.md), read by signal from the player's Health and CharacterLevel.
+## While the player has points left, the Points badge shows how many, on the Level badge. Health always
+## shows, as a number rounded up and a fill. The chunk just lost shows ivory with a Red edge for a moment
+## before it drops too, and under a quarter of the maximum the fill blinks, as on a Health bar. The
+## Experience bar has five pips, each a fifth of the way to the next Character level, filled only when
+## whole.
 
 ## How many pips the Experience bar has.
 const PIPS := 5
@@ -40,6 +41,7 @@ var _clock := 0.0 # seconds played, for the blink
 @onready var _health_number: Label = %HealthNumber
 @onready var _level_number: Label = %LevelNumber
 @onready var _experience: Label = %ExperienceCount
+@onready var _points: PointsBadge = %Points
 
 
 func _ready() -> void:
@@ -49,6 +51,8 @@ func _ready() -> void:
 	_layout()
 	player.health.changed.connect(show_health)
 	player.character_level.changed.connect(_show_character_level)
+	player.build.points_left_changed.connect(_show_points)
+	_show_points()
 	show_health(player.health.current, player.health.max_health)
 	_show_character_level()
 	_fit_plate()
@@ -64,6 +68,10 @@ func show_health(current: float, max_health: float) -> void:
 		lost = fraction
 	_health_number.text = str(ceili(current)) # rounded up, so a living Character never reads 0
 	_fills.queue_redraw()
+
+
+func _show_points() -> void:
+	_points.show_points(player.build.points)
 
 
 func _show_character_level() -> void:

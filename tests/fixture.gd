@@ -71,7 +71,6 @@ static func socket(skill: Skill) -> TreeNode:
 	var grown := skill.tree_nodes().duplicate()
 	grown.append(added)
 	skill.tree = SkillTree.new(grown) # a tree of its own: the file stays as it is
-	skill.points += 1
 	assert(skill.invest(added))
 	return added
 
