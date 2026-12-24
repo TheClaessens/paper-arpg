@@ -24,7 +24,7 @@ The Carrotmancer's resource, held as charges. It belongs to the Class, not to on
 _Avoid_: Mana, energy, combo point
 
 **Left-behind carrot**:
-A carrot on the ground behind the Enemy a thrown one hit, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little and, with the Node for it, gives a Super carrot. With Burrow's Node for it, popping up at one sets it off instead: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
+A carrot on the ground behind the Enemy a thrown one hit, the first if it hit several, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little and, with the Node for it, gives a Super carrot. With Burrow's Node for it, popping up at one sets it off instead: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
 _Avoid_: Pickup, dropped carrot, health orb
 
 **Cut edge**:
@@ -157,7 +157,7 @@ A word on a Skill that says what kind of Skill it is, such as Spell, Projectile 
 _Avoid_: Keyword, category, skill type
 
 **Pierce**:
-A Skill tag that is also a behaviour: a Pierce projectile passes through the first Enemy its Hit lands on and stops at the next. An Enemy it touches without its Hit landing, such as one killed a moment before, doesn't count. It never passes through a wall. A projectile that can both pierce and chain spends its Pierce first.
+A number of a Skill that has a projectile: how many Enemies its projectile passes through, each taking its Hit with its full Damage, before it stops at the next one its Hit lands on. 0 unless Modifiers change it, rounded down and never below 0. An Enemy it touches without its Hit landing, such as one killed a moment before, doesn't count. It never passes through a wall, and still ends at its Range. A projectile that can both pierce and chain spends its Pierce first.
 _Avoid_: Penetrate, pass-through
 
 **Movement**:

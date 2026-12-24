@@ -103,7 +103,7 @@ func test_a_support_moves_to_the_skills_other_socket() -> void:
 	assert_eq(player.build.socket_support(fireball, _at(fireball, 1), PIERCE).refusal, "", "chosen for the other Socket")
 	assert_eq(fireball.socketed, {_at(fireball, 1): PIERCE} as Dictionary[TreeNode, Modifier], "it moved, and Socket 1 is empty")
 	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier], "the collection is unchanged")
-	assert_eq(fireball.snapshot(player.modifiers).tags.count(&"Pierce"), 1, "Pierce once")
+	assert_eq(_number(fireball, Projectile.PIERCE), 1.0, "Pierce once")
 
 
 func test_socketing_moves_a_copy_and_unsocketing_returns_it() -> void:
@@ -155,11 +155,12 @@ func test_a_support_and_the_same_character_modifier_both_count() -> void:
 
 
 func test_a_supports_tag_change_meets_character_modifiers_in_one_tag_pass() -> void:
-	player.modifiers.append(_modifier([&"Pierce"], Skill.RANGE, 2.0))
-	assert_eq(_number(fireball, Skill.RANGE), 10.0, "no Pierce yet")
-	player.build.collection.append(PIERCE)
-	player.build.socket_support(fireball, _at(fireball, 0), PIERCE)
-	assert_eq(_number(fireball, Skill.RANGE), 12.0, "pierce adds Pierce, and the Character's Modifier applies")
+	player.modifiers.append(_modifier([&"Melee"], Skill.RANGE, 2.0))
+	assert_eq(_number(fireball, Skill.RANGE), 10.0, "not Melee yet")
+	var adds_melee := _modifier([], &"", 0.0, &"Melee")
+	player.build.collection.append(adds_melee)
+	player.build.socket_support(fireball, _at(fireball, 0), adds_melee)
+	assert_eq(_number(fireball, Skill.RANGE), 12.0, "the Support adds Melee, and the Character's Modifier applies")
 
 
 func test_fit_ignores_character_modifiers() -> void:

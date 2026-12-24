@@ -1,17 +1,17 @@
 [gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://6qfqncha661u"]
 
 [ext_resource type="Texture2D" path="res://standin_art/pierce.svg" id="icon"]
-[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="1_6ucta"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="1_modifier"]
-[ext_resource type="Script" uid="uid://c5d1544p2bau3" path="res://skills/tag_change.gd" id="2_tag_change"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="2_number_change"]
 
-[sub_resource type="Resource" id="add_pierce"]
-script = ExtResource("2_tag_change")
-tag = &"Pierce"
+[sub_resource type="Resource" id="one_pierce"]
+script = ExtResource("2_number_change")
+number = &"Pierce"
+amount = 1.0
 
 [resource]
 script = ExtResource("1_modifier")
 icon = ExtResource("icon")
 title = "Projectiles pierce an Enemy"
 filter = Array[StringName]([&"Projectile"])
-tag_changes = Array[ExtResource("2_tag_change")]([SubResource("add_pierce")])
+number_changes = Array[ExtResource("2_number_change")]([SubResource("one_pierce")])

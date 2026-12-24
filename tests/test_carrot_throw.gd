@@ -120,19 +120,43 @@ func test_a_miss_leaves_nothing() -> void:
 	assert_eq(left.size(), 0, "at a wall")
 
 
-func test_a_carrot_that_pierces_or_chains_leaves_one_near_the_last_enemy() -> void:
+func test_a_carrot_that_pierces_or_chains_leaves_one_behind_the_first_enemy() -> void:
 	_take_left_behind()
 	Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
 	Fixture.zombie_at(self, Vector3(5.0, 0.0, 0.0), true)
 	var left: Array[Node] = await _throw(Vector3.RIGHT, [Player.PROOF_MODIFIERS["pierce"]])
 	assert_eq(left.size(), 1)
-	assert_almost_eq((left[0] as Node3D).global_position.x, 5.0 + Projectile.LEFT_BEHIND, 0.01, "pierced")
+	assert_almost_eq((left[0] as Node3D).global_position.x, 3.0 + Projectile.LEFT_BEHIND, 0.01, "pierced")
 	left[0].free()
 	carrot_throw.cool_down(10.0)
 	Fixture.zombie_at(self, Vector3(3.0, 0.0, 3.0), true)
 	Fixture.zombie_at(self, Vector3(3.0, 0.0, 5.0), true)
 	left = await _throw(Vector3(1.0, 0.0, 1.0), [Player.PROOF_MODIFIERS["chain"]])
 	assert_eq(left.size(), 1, "chained")
+	var way := Vector3(1.0, 0.0, 1.0).normalized()
+	var first := Vector3(3.0, 0.0, 3.0) + way * Projectile.LEFT_BEHIND
+	assert_almost_eq((left[0] as Node3D).global_position, first, Vector3.ONE * 0.01, "chained")
+
+
+func test_with_skewer_a_carrot_ordinary_or_super_hits_two_enemies_with_its_full_damage() -> void:
+	carrot_throw.points = 2
+	assert_false(carrot_throw.invest(Fixture.node_titled(carrot_throw, "Skewer")), "it comes after Sharper carrots")
+	assert_true(carrot_throw.invest(Fixture.node_titled(carrot_throw, "Sharper carrots")))
+	assert_true(carrot_throw.invest(Fixture.node_titled(carrot_throw, "Skewer")))
+	var damage := carrot_throw.number(Skill.DAMAGE, [])
+	for times: float in [1.0, 2.0]:
+		var zombies: Array[Enemy] = []
+		for x: float in [3.0, 4.5, 6.0]:
+			zombies.append(Fixture.zombie_at(self, Vector3(x, 0.0, 0.0), true))
+		if times == 2.0:
+			player.super_carrots.gain(1)
+		await _throw(Vector3.RIGHT)
+		await wait_seconds(0.4) # the freezes of a Super carrot
+		var lost := zombies.map(func(zombie: Enemy) -> float: return zombie.health.max_health - zombie.health.current)
+		assert_eq(lost, [damage * times, damage * times, 0.0], "at %d times the Damage" % times)
+		carrot_throw.cool_down(10.0)
+		for zombie in zombies:
+			zombie.free()
 
 
 func test_walking_over_a_left_behind_carrot_heals_and_uses_it_up() -> void:

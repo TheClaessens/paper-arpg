@@ -100,7 +100,7 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 		_tag_change(TagChange.Kind.ADD, SkillTag.ELEMENTAL),
 		_tag_change(TagChange.Kind.REPLACE, SkillTag.FIRE),
 		_tag_change(TagChange.Kind.REPLACE, SkillTag.FIRE, SkillTag.ELEMENTAL),
-		_tag_change(TagChange.Kind.ADD, SkillTag.PIERCE, SkillTag.FIRE),
+		_tag_change(TagChange.Kind.ADD, SkillTag.MELEE, SkillTag.FIRE),
 		null,
 	]
 	var problems := _modifier_problems(broken, [Skill.COOLDOWN])
@@ -135,7 +135,7 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	_assert_says(trigger_problems, "gives Super carrots at another moment")
 	_assert_says(trigger_problems, "something else than bursting where Burrow sets off a carrot")
 	_assert_says(trigger_problems, "has an empty Trigger")
-	# A Spell filter halving Cooldown, adding Melee and replacing Fire with Pierce.
+	# A Spell filter halving Cooldown, adding Melee and replacing Fire with Movement.
 	var fine := Modifier.new()
 	fine.filter = [SkillTag.SPELL]
 	var halve := _number_change(Skill.COOLDOWN)
@@ -144,7 +144,7 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	fine.number_changes = [halve]
 	fine.tag_changes = [
 		_tag_change(TagChange.Kind.ADD, SkillTag.MELEE),
-		_tag_change(TagChange.Kind.REPLACE, SkillTag.FIRE, SkillTag.PIERCE),
+		_tag_change(TagChange.Kind.REPLACE, SkillTag.FIRE, SkillTag.MOVEMENT),
 	]
 	var lasting := Modifier.new()
 	lasting.lasts = 2.0

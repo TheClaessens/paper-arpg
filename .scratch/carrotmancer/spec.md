@@ -36,7 +36,7 @@ set, and the names and texts the player reads are the developer's to write.
 ```text
              ┌── A1 Leaves a carrot behind ──── A2 Picking one up gives a Super carrot
 Carrot Throw ┤
-             └── B1 Increased Damage
+             └── B1 Increased Damage ──────────── B2 Skewer: +1 Pierce
 ```
 
 | Node | Highest Rank | Each point |
@@ -44,9 +44,10 @@ Carrot Throw ┤
 | A1 | 1 | 50% increased Cooldown, and a carrot that hits leaves a carrot behind. Picking it up heals 5 |
 | A2 | 1 | Picking up a carrot gives 1 Super carrot |
 | B1 | 3 | 20% increased Damage |
+| B2 | 1 | +1 Pierce |
 
 The glossary says a tree holds more Ranks than its Skill ever has points (19 today). This one holds
-5, so a player can take all of it until more Nodes are written.
+6, so a player can take all of it until more Nodes are written.
 
 ## Carrot Throw
 
@@ -58,8 +59,28 @@ A scene of the existing `Throw` script, as Fireball is.
 | Aim mode | Line, as Fireball |
 | Cooldown / Range / Damage | 1.5 s / 8 / 15 (Fireball: 4 s / 10 / 20; a zombie has 50 Health) |
 | Knockback / Stagger | 0.2 / 0.05 s |
-| Projectile speed / count / Chain | 12 / 1 / 0 |
+| Projectile speed / count / Pierce / Chain | 12 / 1 / 0 / 0 |
 | Projectile size (new number) | 1 |
+
+## Skewer (B2)
+
+Settled by the developer on 24 December 2026, after a
+[prototype](https://claude.ai/artifact/Y4F4hR4qr6zYCAhA4zfYsY) whose cap of 3 and landing spot they changed:
+
+1. The Node gives +1 Pierce, so a carrot hits 2 Enemies. Pierce is a number that other sources, such as
+   gear, can raise further.
+2. Carrot Throw has a maximum Range that other sources can change too. It had one already: 8, a number
+   Modifiers change, where a carrot that still has Pierce left ends.
+3. The left-behind carrot lies behind the **first** Enemy hit, however many the carrot hits.
+
+Shown to the developer, with no objection:
+
+4. Every Enemy hit takes the full Damage and is pushed straight back.
+5. The Node comes after Sharper carrots and has one Rank.
+6. A Super carrot has the same Pierce as an ordinary one. Each of its Hits freezes the world alike.
+
+Pierce was a Skill tag that let a projectile through one Enemy. A tag can't be had twice, so it is now a
+number, as Chain is, and the tag is gone. The Support that gave the tag gives +1 Pierce.
 
 ## Picking up a carrot
 
@@ -72,7 +93,7 @@ in play.
 **The carrot left behind**
 
 1. Only a thrown carrot that hit an Enemy leaves one. A miss leaves none.
-2. It lies 1 unit behind the last Enemy hit, on along the flight (settled by the developer, who first
+2. It lies 1 unit behind the first Enemy hit, on along the flight (settled by the developer, who first
    had it in front: an Enemy right in front of the player then healed for free). A wall or a prop in
    the way stops it, so it is never in one or past one.
 3. A killing Hit leaves one too. With Projectile count above 1, each thrown carrot that hit leaves

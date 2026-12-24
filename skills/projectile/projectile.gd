@@ -4,13 +4,13 @@ extends Area3D
 ## its root, and only its look differs. Thrown with launch(), it flies straight at its Hit's
 ## Projectile speed and lands its Hit on each hostile Hurtbox it touches, until its front reaches
 ## its Hit's Range from the centre of the Character that threw it, or it touches a wall or a prop.
-## With Pierce among its Hit's Snapshot's tags it passes through the first Hurtbox its Hit lands on;
-## a Hurtbox its Hit misses doesn't count. After that, each landing spends one Chain: the ball turns
+## It passes through as many Hurtboxes its Hit lands on as its Hit's Pierce says; a Hurtbox its Hit
+## misses doesn't count. After that, each landing spends one Chain: the ball turns
 ## toward the nearest hostile Hurtbox in sight to the one just hit that it hasn't hit, and flies
 ## straight at where that Hurtbox stood until its front is its Range from where it chained. With no
 ## Chain left, or no Hurtbox to chain to, it ends at that landing. Wherever it ends, its Hit's end
 ## Triggers fire (see Trigger): a Burst there skips the Hurtboxes its Hit landed on, and what they
-## leave lies LEFT_BEHIND the last one, on along the flight. It looks for walls and props on the
+## leave lies LEFT_BEHIND the first one, on along the flight. It looks for walls and props on the
 ## `world` layer and for Hurtboxes on its Hit's hostile layers (Hit.mask). It lives in the world
 ## beside that Character (see Skill._add_to_world()) and needs neither the Skill nor the Character
 ## once thrown, so it flies on and lands its Hit after they are gone.
@@ -23,6 +23,8 @@ const PROJECTILE_SIZE := &"Projectile size"
 const SMALLEST_SIZE := 0.1
 ## The name of how many balls one activation throws (see GLOSSARY.md, Projectile count).
 const PROJECTILE_COUNT := &"Projectile count"
+## The name of how many Enemies a ball passes through (see GLOSSARY.md, Pierce).
+const PIERCE := &"Pierce"
 ## The name of how many times a ball flies on to another Enemy after its Hit lands (see
 ## GLOSSARY.md, Chain).
 const CHAIN := &"Chain"
@@ -30,7 +32,7 @@ const CHAIN := &"Chain"
 ## How far in front of its Character's centre it starts, and how high it flies.
 const LAUNCH_OFFSET := 0.45
 const FLIGHT_HEIGHT := 0.5
-## How far behind the last Hurtbox its Hit landed on it leaves what its end Triggers leave, unless a
+## How far behind the first Hurtbox its Hit landed on it leaves what its end Triggers leave, unless a
 ## wall or a prop is nearer. A placeholder.
 const LEFT_BEHIND := 1.0
 
@@ -47,7 +49,7 @@ var _direction := Vector3.FORWARD # a unit vector on the ground
 var _flight := 0.0 # how far its centre flies before it ends
 var _flown := 0.0
 var _reach := 0.0 # its radius for Hurtboxes: its scene's times its Projectile size
-var _leaves_at := Vector3.ZERO # on the ground, behind the last Hurtbox its Hit landed on
+var _leaves_at := Vector3.ZERO # on the ground, behind the first Hurtbox its Hit landed on
 var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on, even once freed
 
 @onready var _shape: SphereShape3D = ($CollisionShape3D as CollisionShape3D).shape
@@ -160,11 +162,9 @@ func _land_on(hurtbox: Hurtbox) -> void:
 	if not hit.land({hurtbox: _direction}):
 		return
 	_hurtboxes_hit.append(hurtbox)
-	# On along its own path, as far as the ball itself could fly on: never in a wall or past one.
-	var on := _direction * ((hurtbox.global_position - global_position).dot(_direction) + LEFT_BEHIND)
-	var wall_at := _first_touch(on, Hurtbox.WORLD, false, [])
-	_leaves_at = global_position - Vector3.UP * FLIGHT_HEIGHT + (on * wall_at if wall_at >= 0.0 else on)
-	var passes_through := 1 if SkillTag.PIERCE in hit.snapshot.tags else 0
+	if _hurtboxes_hit.size() == 1:
+		_leaves_at = _behind(hurtbox)
+	var passes_through := hit.snapshot.count(PIERCE, 0)
 	if _hurtboxes_hit.size() <= passes_through:
 		return
 	if _hurtboxes_hit.size() > passes_through + hit.snapshot.count(CHAIN, 0):
@@ -180,6 +180,14 @@ func _land_on(hurtbox: Hurtbox) -> void:
 		global_basis = Basis.looking_at(_direction)
 	_flown = 0.0
 	_flight = hit.snapshot.number(Skill.RANGE) - _reach
+
+
+## The spot on the ground LEFT_BEHIND `hurtbox`, on along the ball's own path, but only as far as the
+## ball itself could fly on: never in a wall or past one.
+func _behind(hurtbox: Hurtbox) -> Vector3:
+	var on := _direction * ((hurtbox.global_position - global_position).dot(_direction) + LEFT_BEHIND)
+	var wall_at := _first_touch(on, Hurtbox.WORLD, false, [])
+	return global_position - Vector3.UP * FLIGHT_HEIGHT + (on * wall_at if wall_at >= 0.0 else on)
 
 
 ## Ends it where it is, firing its Hit's end Triggers first, on the ground under it. Once: a ball
