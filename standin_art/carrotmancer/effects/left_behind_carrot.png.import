@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4xf4q4mtmyk1"
-path="res://.godot/imported/super_carrot_filled.svg-873f72cb2f608250363cf6a48593b40b.ctex"
+uid="uid://d2r3ksagn6pox"
+path="res://.godot/imported/left_behind_carrot.png-35490b0d168b4e0fd9b7dd6adf15cd92.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://standin_art/carrotmancer/hud/super_carrot_filled.svg"
-dest_files=["res://.godot/imported/super_carrot_filled.svg-873f72cb2f608250363cf6a48593b40b.ctex"]
+source_file="res://standin_art/carrotmancer/effects/left_behind_carrot.png"
+dest_files=["res://.godot/imported/left_behind_carrot.png-35490b0d168b4e0fd9b7dd6adf15cd92.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=0
-svg/scale=2.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

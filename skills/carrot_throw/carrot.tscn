@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dpil4lfojs7eg"]
 
 [ext_resource type="Script" path="res://skills/projectile/projectile.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/carrot.svg" id="2_carrot"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/carrot.png" id="2_carrot"]
 [ext_resource type="Shader" uid="uid://b36kvvdoly5ui" path="res://skills/projectile/flying_print.gdshader" id="3_shader"]
 
 [sub_resource type="SphereShape3D" id="shape"]
