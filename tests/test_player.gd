@@ -94,7 +94,7 @@ func test_its_skills_are_the_skill_nodes_it_holds() -> void:
 	var titles: Array[String] = []
 	for skill in player.skills:
 		titles.append(skill.title)
-	assert_eq(titles, ["Attack", "Fireball"] as Array[String])
+	assert_eq(titles, ["Attack", "Fireball", "Carrot Throw"] as Array[String])
 
 
 func test_its_skills_stand_where_it_stands() -> void:
@@ -155,11 +155,14 @@ func _elapse(seconds: float) -> void:
 	player.skill_bar.advance()
 
 
-func test_it_starts_with_the_attack_in_the_main_slot_and_fireball_in_slot_2() -> void:
-	assert_eq(player.skill_bar.skill_in(0).title, "Attack")
-	assert_eq(player.skill_bar.skill_in(1).title, "Fireball")
+func test_it_starts_with_the_attack_in_the_main_slot_and_carrot_throw_in_slot_2() -> void:
+	player.free() # the fixture's has Fireball there, and two would both register the Console commands
+	var fresh: Player = add_child_autofree(Fixture.PlayerScene.instantiate())
+	fresh.set_physics_process(false)
+	assert_eq(fresh.skill_bar.skill_in(0).title, "Attack")
+	assert_eq(fresh.skill_bar.skill_in(1).title, "Carrot Throw")
 	for slot in range(2, SkillBar.SLOTS):
-		assert_null(player.skill_bar.skill_in(slot))
+		assert_null(fresh.skill_bar.skill_in(slot))
 
 
 func test_activate_presses_a_slot_with_or_without_an_aim() -> void:
@@ -229,6 +232,8 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Attack › Projectiles pierce an Enemy: missed, not Projectile",
 		"Fireball › Spells have 50% reduced cooldown: applied",
 		"Fireball › Projectiles pierce an Enemy: applied, adds Pierce",
+		"Carrot Throw › Spells have 50% reduced cooldown: applied",
+		"Carrot Throw › Projectiles pierce an Enemy: applied, adds Pierce",
 	]))
 
 

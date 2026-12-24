@@ -12,6 +12,17 @@ _Avoid_: Card, sprite, billboard, paper doll
 Anything that moves through the world as a Standee and has a Faction: the player's hero and the Enemies. It has its Skills, and the Modifiers that change them. A Villager is not one.
 _Avoid_: Actor, entity, unit
 
+**Class**:
+A kind of playable Character, with Skills and a resource of its own. The Carrotmancer is the only one so far.
+_Avoid_: Hero type, job, archetype
+
+**Carrotmancer**:
+The first Class: it fights with carrots. Its first Skill is Carrot Throw and its resource is the Super carrot.
+
+**Super carrot**:
+The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, and each says itself what that changes. Only Nodes that generate them give the player any. Not built yet.
+_Avoid_: Mana, energy, combo point
+
 **Cut edge**:
 The light paper left around a printed Standee or outside the ink line of a Sticker.
 _Avoid_: Outline, stroke, border (alone)

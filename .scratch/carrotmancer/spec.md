@@ -1,0 +1,153 @@
+# The Carrotmancer
+
+Status: ready-for-agent. Step 1 is being built. The developer has seen the main defaults and objected
+to none, but hasn't confirmed them: everything under "Proposed defaults" holds until they change it.
+
+The game's first class, its first Skill, Carrot Throw, with a Skill tree of three Nodes, and its
+class resource, the Super carrot. Code facts were checked against `master` at `c42c26e`.
+
+## Who decided what
+
+**Settled by the developer** (24 December 2026):
+
+1. The first class is the Carrotmancer. It wields, uses and casts carrot-themed Skills.
+2. Its first Skill is Carrot Throw: it throws a carrot to an Enemy. It has its own Skill tree.
+3. Two Nodes start the tree, on separate branches. One gives Carrot Throw an increased Cooldown and
+   leaves a carrot behind near the Enemy. The other increases the Damage of thrown carrots.
+4. A third Node comes after the left-behind one: picking up a carrot gives a Super carrot charge.
+5. Super carrots are the class's own resource, and each Skill uses them in its own way. Carrot Throw
+   spends one to throw a bigger carrot that deals more Damage.
+6. Artwork is pending, so existing assets stand in.
+7. Super carrots are built into the class's design and are not tied to Carrot Throw. Picking up
+   carrots is what gives them.
+8. Most of the class's Skills use Super carrots by default. Later, the player can change how a Skill
+   uses them, or turn that off.
+9. A player who invests in no Node that generates Super carrots never touches them. The class has no
+   other source.
+10. Without A2, picking up a carrot gives a small heal.
+
+The developer called the Node ideas "something like", so their wording and numbers can still move.
+**Everything else here is Claude's proposal.** Every number is a placeholder for the developer to
+set, and the names and texts the player reads are the developer's to write.
+
+## The tree
+
+```text
+             ┌── A1 Leaves a carrot behind ──── A2 Picking one up gives a Super carrot
+Carrot Throw ┤
+             └── B1 Increased Damage
+```
+
+| Node | Highest Rank | Each point |
+|---|---|---|
+| A1 | 1 | 50% increased Cooldown, and a carrot that hits leaves a carrot behind. Picking it up heals 5 |
+| A2 | 1 | Picking up a carrot gives 1 Super carrot |
+| B1 | 3 | 20% increased Damage |
+
+The glossary says a tree holds more Ranks than its Skill ever has points (19 today). This one holds
+5, so a player can take all of it until more Nodes are written.
+
+## Carrot Throw
+
+A scene of the existing `Throw` script, as Fireball is.
+
+| | |
+|---|---|
+| Skill tags | Spell, Projectile, Damaging |
+| Aim mode | Line, as Fireball |
+| Cooldown / Range / Damage | 1.5 s / 8 / 15 (Fireball: 4 s / 10 / 20; a zombie has 50 Health) |
+| Knockback / Stagger | 0.2 / 0.05 s |
+| Projectile speed / count / Chain | 12 / 1 / 0 |
+| Projectile size (new number) | 1 |
+
+## Picking up a carrot
+
+A pickup always heals a little (settled 10): 5 Health of the player's 100, a placeholder. With A2 it
+heals and gives a Super carrot; that it still heals then is Claude's proposal. It is the first healing
+in play.
+
+## Proposed defaults
+
+**The carrot left behind**
+
+1. Only a thrown carrot that hit an Enemy leaves one. A miss leaves none.
+2. It lies 0.8 units back along the flight from the last Enemy hit, so it is beside the Enemy and on
+   ground the throw crossed, never in a wall.
+3. A killing Hit leaves one too. With Projectile count above 1, each thrown carrot that hit leaves
+   its own. With Pierce or Chain, a thrown carrot leaves one, when it ends.
+4. The player picks it up by walking over it, inside a Dungeon too. Enemies ignore it.
+5. It lies for 10 s and fades over the last 2. A Level change removes it.
+6. A2 counts as the player has it at the pickup. Points can't change inside a Dungeon anyway.
+
+**Super carrots**
+
+7. The Character holds up to 3, and starts with none. At 3, a pickup is still used up but adds none.
+8. Carrot Throw spends one by itself on the next activation when there is one. There is no extra
+   button: every Skill slot is one thumb press.
+9. One activation spends one, however many carrots it throws, and all of them are big. A refused
+   activation spends none.
+10. A Super carrot gives the throw 100% more Damage and 100% more Projectile size. The size is real:
+    the carrot touches more, not only looks bigger.
+11. A Super carrot that hits leaves an ordinary carrot behind.
+12. They are kept from Level to Level and lost at death.
+13. The HUD shows Super carrots only while the player's Nodes can generate them, or some are held.
+
+**The class**
+
+14. The player's Character is a Carrotmancer. There is no class choice until there is a second one.
+15. It keeps the fox Standee, the Attack and Fireball for now. Carrot Throw starts in Slot 2 and
+    Fireball starts in no slot, still in the Skill drawer.
+
+## Stand-in art
+
+The developer is having carrot stand-ins made with Codex, in `standin_art/carrotmancer/`: the thrown,
+Super and left-behind carrots, impacts, the HUD's Super carrot and the icons. They are not committed or
+reviewed yet. If one is missing when its step is built, Fireball's flaming letter
+(`standin_art/briar/effects/flaming_letter.svg`), tinted orange, stands in.
+Each picture is set on its scene or resource, never in a script, so the real art
+replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Theme's `SkillColour`.
+
+## How it fits the code
+
+- **A2, B1 and the Cooldown of A1** are ordinary Modifiers on Nodes, except for what a pickup does.
+- **Leaving a carrot** is a third thing a Trigger can do, beside bursting and giving a Timed Modifier:
+  leave a scene in the world, at its projectile's end. `Projectile` remembers where its Hit last
+  landed. The left-behind carrot is not a Drop: a Drop is a Support for the Collection.
+- **Super carrots** are a component on the player's Character that holds the count and signals a
+  change. It knows no Skill.
+- **What a Super carrot does belongs to the Skill.** `Skill` gains an optional Modifier for it. While
+  the Character holds a charge, that Modifier joins the Skill's Snapshot, and `try_activate()` spends
+  the charge. A Modifier changes numbers and tags and carries Triggers, so another Skill can answer
+  a Super carrot with a Burst or a wider sweep and need no new code. A Skill without one spends none.
+  Not built now, but left room for: a later Node that swaps a Skill's Modifier or turns it off.
+- **Projectile size** scales the ball's look and its touch radius. The ball scene shares its shape
+  between instances, so each ball needs its own copy before it scales.
+- **The gathered pose** holds Fireball's letter in the paw (`GearBody.fireball`), so Carrot Throw doesn't
+  show it while aimed, only turns toward the Aim: `Throw.gathers` says which Skill does. A pose with a carrot in the paw
+  (`standin_art/carrotmancer/gather_carrot.png`) is a later step, with the rest of the Carrotmancer's look.
+
+## Glossary
+
+- Built with their step: **Left-behind carrot**, **Projectile size** and the change to **Trigger**.
+- **Class**: a kind of playable Character, with its own Skills and its own resource.
+- **Carrotmancer**: the first class. It fights with carrots.
+- **Super carrot**: the Carrotmancer's resource, held as charges. A Skill that uses it spends one when
+  it activates, and says itself what that changes. Only Nodes that generate them give the player any.
+- **Left-behind carrot**: a carrot on the ground where a thrown one hit. Walking over it picks it up.
+- **Projectile size**: how big a Skill's projectile is, in look and in touch.
+- **Trigger** gains "leave something in the world".
+
+## Build steps
+
+Each is a branch of its own off `master` and one PR, and starts when the developer says so.
+
+| # | Step | What the player can try |
+|---|---|---|
+| 1 | Carrot Throw and B1. Data, a ball scene, a Skill colour, tests. | Throw carrots and invest in Damage |
+| 2 | A1: the Trigger that leaves a carrot, and the pickup's heal | Throw, fetch, throw again |
+| 3 | A2 and Super carrots, with Projectile size and the charges on the HUD. The HUD piece gets its design pass in an artifact first. | The whole loop |
+
+## Out of scope
+
+Other Carrotmancer Skills, a second class, choosing a class, Sockets in this tree, final art and
+balance.

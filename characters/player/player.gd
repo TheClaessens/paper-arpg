@@ -220,9 +220,11 @@ func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
 	if health.is_dead():
 		return
 	_aim_marker.show_aim(skill, aim, _range_of(skill), cancelling)
-	# The line and the gathered pose show the drag. The gold arrow still shows the actual Facing.
-	var gathering := skill is Throw and not cancelling and not aim.is_zero_approx()
-	_standee.gather(aim if gathering else Vector3.ZERO)
+	# The line and the turned print show the drag, with the gathered pose for a Throw that
+	# gathers. The gold arrow still shows the actual Facing.
+	var throw := skill as Throw
+	var turning := throw != null and not cancelling and not aim.is_zero_approx()
+	_standee.gather(aim if turning else Vector3.ZERO, throw != null and throw.gathers)
 
 
 func hide_aim() -> void:
