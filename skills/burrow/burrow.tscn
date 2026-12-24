@@ -6,17 +6,21 @@
 [ext_resource type="PackedScene" path="res://skills/burrow/hole.tscn" id="4_hole"]
 [ext_resource type="PackedScene" path="res://skills/burrow/mound.tscn" id="5_mound"]
 [ext_resource type="Texture2D" path="res://standin_art/burrow/mound.png" id="6_print"]
+[ext_resource type="Resource" path="res://skills/burrow/burrow_tree.tres" id="7_tree"]
+[ext_resource type="Resource" path="res://skills/burrow/carrot_hit_feedback.tres" id="8_carrot_feedback"]
 
 [node name="Burrow" type="Node3D"]
 script = ExtResource("1_burrow")
 hole = ExtResource("4_hole")
 mound = ExtResource("5_mound")
+carrot_feedback = ExtResource("8_carrot_feedback")
 tags = Array[StringName]([&"Movement", &"Spell"])
 title = "Burrow"
 icon = ExtResource("3_icon")
 aim_mode = ExtResource("2_spot")
 cooldown = 4.0
 range = 6.0
+tree = ExtResource("7_tree")
 
 [node name="Head" type="Node3D" parent="."]
 editor_description = "The mound that goes along with it, in front of the ears."

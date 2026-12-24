@@ -6,6 +6,8 @@ extends Skill
 ## hits it and it does nothing else. How long it tunnels goes with how far: tunnel_time for its whole
 ## Range. It moves its Character and poses its Standee itself, on each physics frame, and shows the
 ## earth it digs: a hole at each end, a mound that goes along with it and the ridge behind that.
+## With its Node for it, popping up near a left-behind carrot sets that off (see LeftBehindCarrot.go_off()),
+## and an aim near one snaps to it.
 ## Whatever brings its Character up early, such as death or a Level change, ends it there.
 
 ## What it is doing now.
@@ -26,6 +28,10 @@ const POP_TURN := 0.22
 ## How far from the middle of a hole the ridge begins and ends, in world units: its rim.
 const RIM := 0.45
 
+## How near a left-behind carrot it must come up to set it off, and how near an aim snaps to one, in
+## world units.
+const NEAR_CARROT := 1.5
+
 ## How long it takes to dig in, in seconds.
 @export var dig_time := 0.2
 ## How long it tunnels when it goes its whole Range, in seconds.
@@ -40,12 +46,15 @@ const RIM := 0.45
 @export var hole: PackedScene
 ## One mound of the ridge.
 @export var mound: PackedScene
+## How the Hit of a carrot it sets off shows.
+@export var carrot_feedback: HitFeedback
 
 var _phase := Phase.NONE
 var _elapsed := 0.0 # in this phase
 var _from: Vector3
 var _to: Vector3
 var _tunnels_for := 0.0
+var _made: Snapshot # this activation's
 var _ridge_end: Vector3 # where the last mound of the ridge was left
 
 @onready var _head: Node3D = $Head # the mound that goes along with it
@@ -53,6 +62,7 @@ var _ridge_end: Vector3 # where the last mound of the ridge was left
 
 ## Digs in here, toward the Landing spot of `aim`.
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
+	_made = snapshot
 	var reach := snapshot.number(RANGE)
 	_from = character.global_position
 	_to = _from + spot_for(aim, reach)
@@ -65,10 +75,41 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	_start(Phase.DIG)
 
 
-## The Landing spot of `aim`, no farther than `reach`: where it pops up.
+## The Landing spot of `aim`, no farther than `reach`: where it pops up. If it would set off a carrot
+## there, the Landing spot of that carrot instead.
 func spot_for(aim: Vector3, reach: float) -> Vector3:
 	var from := character.global_position
-	return LandingSpot.find(from, from + super(aim, reach), character.get_world_3d()) - from
+	var spot := LandingSpot.find(from, from + super(aim, reach), character.get_world_3d()) - from
+	var carrot := _carrot_near(from + spot) if _sets_off_carrots() else null
+	if carrot == null:
+		return spot
+	var snapped := LandingSpot.find(from, from + super(carrot.global_position - from, reach), character.get_world_3d()) - from
+	# An Enemy or a wall can hold it off the carrot: then the spot aimed at is as good.
+	return snapped if _carrot_near(from + snapped) == carrot else spot
+
+
+## The carrot popping up for `aim` would set off, or null.
+func target_for(aim: Vector3) -> Node3D:
+	if not _sets_off_carrots():
+		return null
+	return _carrot_near(character.global_position + spot_for(aim, number(RANGE, character.activation_modifiers())))
+
+
+## Whether popping up at a carrot sets it off now: a Modifier's Trigger says so, its Node's.
+func _sets_off_carrots() -> bool:
+	return not snapshot(character.activation_modifiers()).triggers(Trigger.When.CARROT_SET_OFF).is_empty()
+
+
+## The left-behind carrot nearest `spot` and no farther than NEAR_CARROT, or null.
+func _carrot_near(spot: Vector3) -> LeftBehindCarrot:
+	var carrots: Array[LeftBehindCarrot] = []
+	var positions: Array[Vector3] = []
+	for carrot: LeftBehindCarrot in get_tree().get_nodes_in_group(LeftBehindCarrot.GROUP):
+		if not carrot.used_up:
+			carrots.append(carrot)
+			positions.append(carrot.global_position)
+	var nearest := Hurtbox.nearest_to(spot, positions, NEAR_CARROT)
+	return carrots[nearest] if nearest >= 0 else null
 
 
 func _physics_process(delta: float) -> void:
@@ -97,6 +138,10 @@ func _pop_up(elapsed: float) -> void:
 	_head.hide()
 	_leave(hole, _to)
 	_start(Phase.POP, elapsed)
+	if not _made.triggers(Trigger.When.CARROT_SET_OFF).is_empty():
+		var carrot := _carrot_near(_to)
+		if carrot:
+			carrot.go_off(_hit(_made, true, carrot_feedback))
 
 
 ## Its Character is up, however that came about.

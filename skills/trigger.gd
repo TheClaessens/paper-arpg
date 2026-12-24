@@ -12,6 +12,7 @@ enum When {
 	KILL, ## Its Hit killed a Character, where that Character stood.
 	END, ## Its projectile ended, on the ground under it.
 	CARROT_PICKUP, ## The player's Character picked up a carrot (see Player.pick_up_carrot()). Only in a Node.
+	CARROT_SET_OFF, ## Burrow set off a left-behind carrot, at that carrot (see LeftBehindCarrot.go_off()).
 }
 
 ## When it fires.

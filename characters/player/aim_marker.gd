@@ -2,8 +2,8 @@ class_name AimMarker
 extends Node3D
 ## Shows on the ground where a Skill would go while it is aimed by hand: a ring at its Range,
 ## then a line for a Skill that goes a direction or a ring for one that lands on a spot, where
-## it really acts (Skill.spot_for()), and a ring on whatever it would pick out. Grey while the aim
-## is about to be cancelled.
+## it really acts (Skill.spot_for()), and a golden ring on whatever it would pick out, which turns
+## the spot's ring golden too. Grey while the aim is about to be cancelled.
 
 ## How wide the Range ring's line is.
 const RING_WIDTH := 0.07
@@ -47,5 +47,6 @@ func show_aim(skill: Skill, aim: Vector3, reach: float, cancelling: bool) -> voi
 		_line.basis = Basis.looking_at(flat.normalized()) * Basis.from_scale(Vector3(1.0, 1.0, flat.length()))
 	var target := null if cancelling else skill.target_for(aim)
 	_target.visible = target != null
+	(_spot as MeshInstance3D).set_instance_shader_parameter(&"golden", target != null)
 	if target:
 		_target.global_position = target.global_position + Vector3.UP * position.y

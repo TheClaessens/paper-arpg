@@ -24,7 +24,7 @@ The Carrotmancer's resource, held as charges. It belongs to the Class, not to on
 _Avoid_: Mana, energy, combo point
 
 **Left-behind carrot**:
-A carrot on the ground behind the Enemy a thrown one hit, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little and, with the Node for it, gives a Super carrot. It fades after a while, and a Level change takes it away. It is no Drop.
+A carrot on the ground behind the Enemy a thrown one hit, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little and, with the Node for it, gives a Super carrot. With Burrow's Node for it, popping up at one sets it off instead: it still heals, gives no Super carrot, and bursts, which sets off every other one the Burst reaches. It fades after a while, and a Level change takes it away. It is no Drop.
 _Avoid_: Pickup, dropped carrot, health orb
 
 **Cut edge**:
@@ -377,11 +377,11 @@ A number of a Skill that has a projectile: how many times its projectile flies o
 _Avoid_: Bounce (a bounce is off a wall), jump, ricochet, arc
 
 **Burst**:
-One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a paper ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, or where its Hit kills a Character; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst.
+One Hit landed at once on every hostile Hurtbox within a Burst radius of a point, pushing each away from it, shown as a paper ring on the ground. It is the activation's own Hit, landed again. A Skill bursts where its Triggers say: where its projectile ends, where its Hit kills a Character, or at a Left-behind carrot Burrow sets off; once at one place, however many Triggers say so. It reaches only what is in sight of its point. A projectile's Burst skips what that projectile's Hit already landed on, and a Burst's kills don't burst. A Left-behind carrot that another one's Burst reaches does burst, a moment later.
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, or its projectile ends. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground behind the last Character it hit, such as a Left-behind carrot. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, its projectile ends, the player's Character picks up a Left-behind carrot, or Burrow sets one off. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground behind the last Character it hit, such as a Left-behind carrot. At a pickup it only gives Super carrots, and at a carrot set off it only bursts. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts, but for a Left-behind carrot. An activation Trigger doesn't burst.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:

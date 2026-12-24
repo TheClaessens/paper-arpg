@@ -32,11 +32,11 @@ The developer can change any of these.
   back with its tests: a spot in a wall goes to its nearer side, one in the void to the floor's edge, one on an
   Enemy just short of it. The aim marker shows the Landing spot, not the raw aim.
 - **What it passes under doesn't notice it**: it draws no Aggro, picks up no carrot and doesn't touch the Exit
-  on the way. It does where it pops up.
+  on the way. It does where it pops up. Its [first Node](popping-carrot.md) changes that for a carrot.
 - **An Enemy in its Wind-up** finishes it and hits nothing.
 - **After it pops up**, an Enemy needs 0.35 s to find it again.
 - **Death or a Level change** ends it at once.
-- **Skill tags**: Movement and Spell, as Teleport had. It has no Skill tree until its first Node is designed.
+- **Skill tags**: Movement and Spell, as Teleport had. Its Skill tree starts with [Popping carrot](popping-carrot.md).
 
 ## How it looks
 

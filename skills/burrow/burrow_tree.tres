@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="SkillTree" format=3 uid="uid://5kji5t3i2ffb"]
+
+[ext_resource type="Script" path="res://skills/skill_tree.gd" id="t_tree"]
+[ext_resource type="Script" path="res://skills/tree_node.gd" id="t_node"]
+[ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
+[ext_resource type="Texture2D" path="res://standin_art/burrow/popping_carrot.svg" id="i_popping_carrot"]
+
+[sub_resource type="Resource" id="damage_30"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+kind = 0
+amount = 30.0
+
+[sub_resource type="Resource" id="knockback"]
+script = ExtResource("t_number_change")
+number = &"Knockback"
+kind = 0
+amount = 0.7
+
+[sub_resource type="Resource" id="stagger"]
+script = ExtResource("t_number_change")
+number = &"Stagger"
+kind = 0
+amount = 0.25
+
+[sub_resource type="Resource" id="set_off"]
+script = ExtResource("t_trigger")
+when = 4
+burst = true
+
+[sub_resource type="Resource" id="popping_carrot_1"]
+script = ExtResource("t_modifier")
+title = "A carrot you pop up at bursts for 30 Damage, and so does every carrot its Burst reaches. They still heal, but give no Super carrot"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("damage_30"), SubResource("knockback"), SubResource("stagger")])
+triggers = Array[ExtResource("t_trigger")]([SubResource("set_off")])
+
+[sub_resource type="Resource" id="popping_carrot_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="popping_carrot"]
+script = ExtResource("t_node")
+title = "Popping carrot"
+icon = ExtResource("i_popping_carrot")
+position = Vector2(220, 0)
+connections = Array[ExtResource("t_connection")]([SubResource("popping_carrot_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("popping_carrot_1")])
+
+[resource]
+script = ExtResource("t_tree")
+nodes = Array[ExtResource("t_node")]([SubResource("popping_carrot")])

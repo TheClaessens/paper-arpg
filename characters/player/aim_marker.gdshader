@@ -3,10 +3,12 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
 instance uniform bool route = false;
+instance uniform bool golden = false;
 uniform bool cancelling = false;
 uniform vec3 ink : source_color = vec3(0.09, 0.24, 0.46);
 uniform vec3 ivory : source_color = vec3(1.0, 0.95, 0.79);
 uniform vec3 seal : source_color = vec3(0.94, 0.23, 0.12);
+uniform vec3 gold : source_color = vec3(1.0, 0.76, 0.11);
 uniform vec3 grey : source_color = vec3(0.44, 0.46, 0.5);
 varying float distance_along;
 
@@ -16,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 colour = ink;
+	vec3 colour = golden ? gold : ink;
 	if (route) {
 		float across = abs(UV.x * 2.0 - 1.0);
 		float stripe = fract((distance_along - 0.09 * across) / 0.72);
