@@ -384,6 +384,16 @@ func test_a_thumb_on_a_main_slot_that_waits_for_the_lift_talks_as_it_lands() -> 
 	assert_eq(asked.size(), 1)
 
 
+func test_a_thumb_that_landed_out_of_reach_still_throws_on_the_lift_within_reach() -> void:
+	player.skill_bar.set_skill(0, player.get_node("Skills/Fireball") as Skill) # Line: waits for the lift
+	main.touch_started.emit(main.centre())
+	var asked := _within_reach()
+	main.touch_ended.emit(main.centre())
+	_elapse(0.016)
+	assert_eq(aims, [SkillBar.NO_AIM] as Array[Vector3], "thrown, auto-aimed")
+	assert_eq(asked.size(), 0, "and nothing is asked")
+
+
 func test_within_reach_a_thumb_on_slot_2_still_activates_it() -> void:
 	var asked := _within_reach()
 	_touch(Vector2.ZERO, [] as Array[Vector2]) # Slot 2's Fireball, tapped

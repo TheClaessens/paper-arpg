@@ -120,6 +120,16 @@ func test_every_level_has_one_postbox_near_its_entrance_that_no_enemy_watches() 
 		level.free()
 
 
+# Rule 13: a Hit doesn't make an Enemy notice, so the Boss must notice from farther than any throw,
+# with both points of the Node "8% increased Range" in too.
+func test_the_boss_notices_from_farther_than_a_carrot_flies() -> void:
+	var level: ActLevel = autofree((load(LEVELS[3]) as PackedScene).instantiate())
+	var throw: Skill = autofree(CARROT_THROW.instantiate())
+	var hurtbox := level.boss.get_node("Hurtbox/CollisionShape3D") as CollisionShape3D
+	var reaches := throw.range * 1.16 + (hurtbox.shape as CapsuleShape3D).radius
+	assert_gt((level.boss.get_node("Aggro") as Aggro).radius, reaches)
+
+
 # Rules 19, 20 and 23.
 func test_points_are_spent_at_the_postbox_only() -> void:
 	var game := await _start_act()

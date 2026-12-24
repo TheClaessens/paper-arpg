@@ -69,7 +69,8 @@ Each is a pull request of its own.
 
 ### The Boss
 
-13. It is an Enemy kind, never staggered, with 400 Health. It notices the player as they walk toward it.
+13. It is an Enemy kind, never staggered, with 400 Health. It notices the player
+    from 10 away, farther than Carrot Throw reaches with every Range Node, so it can't be hit before it does.
 14. Its slam: a Wind-up of 0.9 s crouched, with a full circle of 2.6 on the ground, then 25 Damage to everything of the
     player's in it.
 15. The Boss bar shows its name and Health at the bottom of the screen from the moment its Level starts until it dies. It

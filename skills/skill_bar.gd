@@ -82,7 +82,7 @@ func press(slot: int, aim := NO_AIM) -> void:
 
 
 ## Presses `slot` as press() does, but for its Skill even within reach of something to use: for a press
-## that began before it did, such as a controller's button held to aim.
+## that began before it did, such as a thumb or a controller's button held to aim.
 func press_skill(slot: int, aim := NO_AIM) -> void:
 	if process_mode == PROCESS_MODE_DISABLED:
 		return
