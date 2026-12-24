@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://dv87663xmfceb"]
+
+[ext_resource type="PackedScene" path="res://characters/enemy/enemy.tscn" id="base"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/lid_hare.tres" id="frames"]
+[ext_resource type="Script" path="res://characters/wind_up/wind_up.gd" id="wind_up"]
+[ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="attack"]
+[ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
+[ext_resource type="Script" path="res://characters/guard/guard.gd" id="guard"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.27
+height = 1
+
+[sub_resource type="CapsuleShape3D" id="hurtbox"]
+radius = 0.378
+height = 1
+
+[node name="LidHare" unique_id=1938276001 instance=ExtResource("base")]
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
+shape = SubResource("body")
+
+[node name="Standee" parent="." index="1" unique_id=1938276003]
+frames = ExtResource("frames")
+pixel_size = 0.00221
+foot_colour = Color(0.33, 0.37, 0.5, 1)
+foot_scale = 0.95
+wobble_angle = 6.0
+wobble_speed = 10.0
+
+[node name="Movement" parent="." index="2" unique_id=1938276004]
+speed = 2.1
+
+[node name="Aggro" parent="." index="4" unique_id=1938276006]
+radius = 6
+
+[node name="CollisionShape3D" parent="Hurtbox" index="0"]
+shape = SubResource("hurtbox")
+
+[node name="Health" parent="." index="6" unique_id=1938276008]
+max_health = 40.0
+
+[node name="HealthBar" parent="." index="7" unique_id=1938276009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.23, 0)
+
+[node name="LostMark" parent="." index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="FloatingNumbers" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+
+[node name="Bash" parent="Skills" instance=ExtResource("attack")]
+title = "Bash"
+cooldown = 2.4
+range = 1.5
+sweep = 110.0
+damage = 12.0
+knockback = 0.0
+stagger = 0.0
+
+[node name="SkillUse" type="Node" parent="Skills/Bash"]
+script = ExtResource("skill_use")
+wind_up = 0.8
+recovery = 1.1
+
+[node name="WindUp" type="Node" parent="."]
+script = ExtResource("wind_up")
+
+[node name="Guard" type="Node" parent="."]
+script = ExtResource("guard")
+arc = 170.0
+turn_speed = 110.0
+
+[editable path="Hurtbox"]

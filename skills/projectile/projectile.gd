@@ -158,9 +158,11 @@ func _touched_along(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]
 ## Lands its Hit on `hurtbox`, which it touched: through it with Pierce, then on with a
 ## Chain, else it ends here.
 func _land_on(hurtbox: Hurtbox) -> void:
-	# The Hit missed: the Character of the Hurtbox it touched died earlier in this physics step.
+	var guarded := hurtbox.is_of_any(hit.mask) and hurtbox.guards(_direction)
 	if not hit.land({hurtbox: _direction}):
-		return
+		if guarded: # a Guard stopped it: it ends there
+			_end()
+		return # else its Character died earlier in this physics step
 	_hurtboxes_hit.append(hurtbox)
 	if _hurtboxes_hit.size() == 1:
 		_leaves_at = _behind(hurtbox)

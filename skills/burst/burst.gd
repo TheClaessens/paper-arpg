@@ -27,14 +27,7 @@ static func is_landing() -> bool:
 ## beside `beside`.
 static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip: Array[Hurtbox] = []) -> void:
 	var radius := hit.snapshot.number(Skill.BURST_RADIUS)
-	var ring: Burst = (load(SCENE) as PackedScene).instantiate()
-	beside.add_sibling(ring)
-	ring.global_position = point + Vector3.UP * 0.04 # just above the ground, as the swing is
-	ring.scale = Vector3.ONE * radius # the plane is 2×2, so its rim is the radius
-	var material: ShaderMaterial = ring.material_override
-	var fade := ring.create_tween()
-	fade.tween_method(func(alpha: float) -> void: material.set_shader_parameter("alpha", alpha), Attack.SWING_ALPHA, 0.0, Attack.SWING_FADE)
-	fade.tween_callback(ring.queue_free)
+	show_ring(beside, point, radius)
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	for hurtbox in Hurtbox.in_sight(beside.get_world_3d(), point, radius, hit.mask):
 		if hurtbox in skip:
@@ -45,3 +38,15 @@ static func land(hit: Hit, beside: Node3D, point: Vector3, along: Vector3, skip:
 	_landing = true
 	hit.land(pushes)
 	_landing = false
+
+
+## Shows only the ring, `radius` wide around `point`, in the world beside `beside`.
+static func show_ring(beside: Node3D, point: Vector3, radius: float) -> void:
+	var ring: Burst = (load(SCENE) as PackedScene).instantiate()
+	beside.add_sibling(ring)
+	ring.global_position = point + Vector3.UP * 0.04 # just above the ground, as the swing is
+	ring.scale = Vector3.ONE * radius # the plane is 2×2, so its rim is the radius
+	var material: ShaderMaterial = ring.material_override
+	var fade := ring.create_tween()
+	fade.tween_method(func(alpha: float) -> void: material.set_shader_parameter("alpha", alpha), Attack.SWING_ALPHA, 0.0, Attack.SWING_FADE)
+	fade.tween_callback(ring.queue_free)

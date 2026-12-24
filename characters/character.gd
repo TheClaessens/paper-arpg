@@ -122,6 +122,12 @@ func slow(source: Object, share: float) -> void:
 		_movement.slow(source, share)
 
 
+## Adds `share` of its walking speed for `seconds` (see Movement.hasten()).
+func hasten(share: float, seconds: float) -> void:
+	if _movement:
+		_movement.hasten(share, seconds)
+
+
 ## Takes it underground: off every collision layer, so nothing can hit, aim at, notice or bump into it.
 ## It can't activate a Skill until it comes up, and a script that extends it doesn't walk it. The
 ## Skill that takes it down moves it, and brings it up with come_up().

@@ -8,12 +8,18 @@ extends NavigationAgent3D
 ## How far the target moves before it asks the navmesh for a new path, in world units.
 ## Each new target position costs a whole path search, so not every physics frame.
 const REPATH_DISTANCE := 0.25
+## How far off the spot is that it backs away to, from a target nearer than `least_distance`.
+const BACK_AWAY := 2.0
 
 ## Stops this close to the target, in world units.
 @export var reach_distance := 1.0
 ## Walks again once the target is this far away. Larger than `reach_distance`, so a small
 ## step by the target doesn't flick the Character between walking and standing.
 @export var resume_distance := 1.3
+## Backs away from a target nearer than this, in world units; 0 never does.
+@export var least_distance := 0.0
+## Whether it keeps walking, however near it is, until the target is in sight (see GLOSSARY.md).
+@export var needs_sight := false
 
 var _chasing := false
 var _path_target := Vector3.INF # where the current path leads: nowhere yet
@@ -34,7 +40,12 @@ static func should_repath(path_target: Vector3, target: Vector3) -> bool:
 ## stand: within reach, or with no target (Vector3.INF). Called once per physics frame.
 func direction(from: Vector3, target: Vector3) -> Vector3:
 	var to_walk := Vector3.ZERO
-	_chasing = target != Vector3.INF and should_chase(_chasing, _flat(target - from).length())
+	var away := _flat(from - target) if target != Vector3.INF else Vector3.ZERO
+	if away.length() < least_distance and not away.is_zero_approx():
+		_chasing = true
+		target = from + away.normalized() * BACK_AWAY
+	else:
+		_chasing = target != Vector3.INF and (should_chase(_chasing, away.length()) or _is_hidden(from, target))
 	if _chasing:
 		if should_repath(_path_target, target):
 			_path_target = target
@@ -46,6 +57,11 @@ func direction(from: Vector3, target: Vector3) -> Vector3:
 	# the ones still chasing walk around it instead of shoving it onto the target.
 	avoidance_priority = 0.5 if _chasing else 1.0
 	return to_walk
+
+
+## Whether it needs to see `target` and doesn't.
+func _is_hidden(from: Vector3, target: Vector3) -> bool:
+	return needs_sight and not Hurtbox.sees((get_parent() as Node3D).get_world_3d(), from, target)
 
 
 ## Forgets its path, for a Character pushed off it: it searches a new one once it chases again.
