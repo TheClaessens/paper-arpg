@@ -2,7 +2,8 @@ class_name Enemy
 extends Character
 ## A Character of the Enemies' Faction (see GLOSSARY.md). Stands still until its Aggro notices
 ## the player's Character or its Ally, then chases for good with its Chase, which walks it along the
-## navmesh and stops it within reach: whichever of the two is nearer. While the player is dead it
+## navmesh and stops it within reach: whichever of the two is nearer, or the Ally while it is within that
+## Ally's Draw radius. While the player is dead it
 ## stands still.
 ## With the player within its Skill's Range and the Skill off Cooldown, it starts a Wind-up (its
 ## WindUp node): it stands still facing the Aim, the Skill shows on the ground what it will reach,
@@ -92,8 +93,9 @@ func _physics_process(delta: float) -> void:
 
 
 # Goes for the nearest living Character of the player's Faction above the ground: the player's, or its
-# Ally. With none there, it keeps the target it has, or loses one that is underground. One it chased that
-# is up again it leaves alone for FIND_TIME, whomever it went for meanwhile.
+# Ally, which counts as nearest to one within its Draw radius. With none there, it keeps the target it
+# has, or loses one that is underground. One it chased that is up again it leaves alone for FIND_TIME,
+# whomever it went for meanwhile.
 func _choose_target(delta: float) -> void:
 	# A target freed since reads as null, but `is` on it is an error.
 	if _target != null and _target is Character and (_target as Character).is_underground:
@@ -113,7 +115,9 @@ func _choose_target(delta: float) -> void:
 			hidden = other
 			continue
 		var away := _flat(other.global_position - global_position).length()
-		if other == _target:
+		if other is Ally and away <= (other as Ally).draw_radius:
+			away = -SWITCH_DISTANCE # nearer than any other, even the one it chases
+		elif other == _target:
 			away -= SWITCH_DISTANCE
 		if away < best:
 			best = away

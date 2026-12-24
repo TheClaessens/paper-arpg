@@ -1,6 +1,7 @@
 extends GutTest
 ## Carrot Rain (.scratch/carrot-rain/spec.md): carrots fall on a spot, each a Hit of its own. A Super
-## carrot makes the zone wider, once a Node lets it use them. On a floor of its own, 20 by 20 around the
+## carrot makes the zone wider, once a Node lets it use them. Its other Nodes (.scratch/five-trees/spec.md)
+## leave carrots or let one giant one fall. On a floor of its own, 20 by 20 around the
 ## origin.
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -24,6 +25,9 @@ func before_each() -> void:
 func after_each() -> void:
 	for rain in find_children("*", "Rain", false, false):
 		rain.free()
+	for smash in find_children("*", "CarrotSmash", false, false):
+		smash.free()
+	Fixture.free_thrown(self)
 	await Floor.remove(self, _floor)
 
 
@@ -71,28 +75,45 @@ func test_it_spends_no_super_carrot_by_itself() -> void:
 	assert_eq(_hits(zombie), 6)
 
 
-## Gives the Skill a tree of one Node that lets it use Super carrots, without its point.
-func _node_for_super_carrots() -> TreeNode:
-	var lets := Modifier.new()
-	lets.switches_on_super_carrot = true
-	var node := TreeNode.new()
-	node.connections = [Connection.new()] # from the Skill
-	node.modifiers = [lets]
-	skill.tree = SkillTree.new([node])
-	return node
-
-
-func test_with_a_node_for_it_a_super_carrot_makes_the_zone_wider_with_more_carrots() -> void:
-	var node := _node_for_super_carrots()
+func test_with_golden_rain_a_super_carrot_makes_the_zone_wider_with_more_carrots() -> void:
 	skill.hit_radius = 6.0
 	player.super_carrots.gain(3)
 	var zombie := _target(HERE)
-	assert_false(skill.uses_super_carrot(), "the Node holds no point yet")
-	assert_true(skill.invest(node))
+	assert_true(Fixture.take(skill, "Golden rain"))
 	assert_almost_eq(skill.spot_radius(), 2.25, 0.001, "the aim marker shows it before")
 	await _let_it_rain()
 	assert_eq(player.super_carrots.held, 2, "one spent")
 	assert_eq(_hits(zombie), 12)
+
+
+func test_with_planted_rain_two_carrots_stay_where_they_landed() -> void:
+	assert_true(Fixture.take(skill, "Planted rain"))
+	await _let_it_rain()
+	var left := find_children("*", "LeftBehindCarrot", false, false)
+	assert_eq(left.size(), 2)
+	for carrot: Node3D in left:
+		assert_lt(carrot.global_position.distance_to(HERE), 1.51)
+
+
+func test_the_big_one_hits_the_whole_zone_once_and_leaves_what_stays_around_it() -> void:
+	assert_true(Fixture.take(skill, "The big one"))
+	assert_true(Fixture.take(skill, "Planted rain"))
+	var edge := _target(HERE + Vector3(1.4, 0.0, 0.0))
+	var out := _target(HERE + Vector3(0.0, 0.0, 2.2))
+	await _let_it_rain()
+	assert_eq(edge.health.max_health - edge.health.current, 120.0)
+	assert_eq(out.health.current, out.health.max_health)
+	assert_eq(find_children("*", "LeftBehindCarrot", false, false).size(), 2)
+
+
+func test_with_the_big_one_a_super_carrot_lets_two_giant_ones_fall() -> void:
+	assert_true(Fixture.take(skill, "The big one"))
+	assert_true(Fixture.take(skill, "Golden rain"))
+	player.super_carrots.gain(1)
+	var zombie := _target(HERE + Vector3(0.0, 0.0, 2.2))
+	await _let_it_rain()
+	await wait_seconds(0.5)
+	assert_eq(zombie.health.max_health - zombie.health.current, 240.0)
 
 
 func test_every_carrot_lands_in_the_zone_on_open_ground() -> void:

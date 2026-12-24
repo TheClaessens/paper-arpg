@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://d02idm6hltvp6"]
+
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/roots.png" id="1_print"]
+
+[node name="Roots" type="Node3D"]
+
+[node name="Look" type="Sprite3D" parent="."]
+editor_description = "In front of whoever they hold. The offset stands them on the ground."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.2)
+cast_shadow = 0
+offset = Vector2(0, 187)
+pixel_size = 0.0013
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("1_print")

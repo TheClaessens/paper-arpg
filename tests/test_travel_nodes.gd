@@ -1,5 +1,5 @@
 extends GutTest
-## Tests the Travel nodes of Carrot Throw and Burrow (.scratch/carrotmancer/travel-nodes.md): what each
+## Tests the Travel nodes of Carrot Throw and Burrow (.scratch/five-trees/spec.md): what each
 ## point adds, that either of two side by side opens the next big Node, and how the Skill page draws them.
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -19,18 +19,17 @@ func before_each() -> void:
 func test_each_point_changes_its_one_number() -> void:
 	for row: Array in [
 		[carrot_throw, "Leftover carrot", "Nimble paws", Skill.COOLDOWN, 1.5 * 1.45, 1.5 * 1.4],
-		[carrot_throw, "Leftover carrot", "Heavy carrots", Skill.DAMAGE, 15.0 * 1.08, 15.0 * 1.16],
-		[carrot_throw, "Sharper carrots", "Long arm", Skill.RANGE, 8.0 * 1.08, 8.0 * 1.16],
-		[carrot_throw, "Sharper carrots", "Fast carrots", Projectile.PROJECTILE_SPEED, 12.0 * 1.1, 12.0 * 1.2],
-		[burrow, "", "Quick paws", Skill.COOLDOWN, 4.0 * 0.95, 4.0 * 0.9],
-		[burrow, "", "Long tunnel", Skill.RANGE, 6.0 * 1.08, 6.0 * 1.16],
+		[carrot_throw, "Leftover carrot", "Sharper carrots", Skill.DAMAGE, 15.0 * 1.08, 15.0 * 1.16],
+		[carrot_throw, "Rapid carrots", "Long arm", Skill.RANGE, 8.0 * 1.08, 8.0 * 1.16],
+		[carrot_throw, "Rapid carrots", "Fast carrots", Projectile.PROJECTILE_SPEED, 12.0 * 1.1, 12.0 * 1.2],
+		[burrow, "Popping carrot", "Quick paws", Skill.COOLDOWN, 4.0 * 0.95, 4.0 * 0.9],
+		[burrow, "Plough", "Long tunnel", Skill.RANGE, 6.0 * 1.08, 6.0 * 1.16],
 	]:
 		var skill: Skill = row[0]
 		var title: String = row[2]
 		var number: StringName = row[3]
 		skill.ranks.clear()
-		if row[1]:
-			assert_true(Fixture.take(skill, row[1] as String))
+		assert_true(Fixture.take(skill, row[1] as String))
 		for point in 2:
 			assert_true(Fixture.take(skill, title), title)
 			assert_almost_eq(skill.number(number, []), row[4 + point] as float, 0.001, "%s, point %d" % [title, point + 1])
@@ -38,7 +37,7 @@ func test_each_point_changes_its_one_number() -> void:
 
 
 func test_either_of_two_side_by_side_opens_the_next_and_keeps_it_open() -> void:
-	for row: Array in [["Leftover carrot", "Nimble paws", "Heavy carrots", "Super carrots"], ["Sharper carrots", "Long arm", "Fast carrots", "Skewer"]]:
+	for row: Array in [["Leftover carrot", "Nimble paws", "Sharper carrots", "Bunch"], ["Rapid carrots", "Long arm", "Fast carrots", "Skewer"]]:
 		var nodes: Array[TreeNode] = []
 		for title: String in row:
 			nodes.append(Fixture.node_titled(carrot_throw, title))

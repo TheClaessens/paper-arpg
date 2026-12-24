@@ -10,7 +10,8 @@ The Carrotmancer's third Skill: a tidy bed on the ground that slows Enemies. It 
 
 1. Carrot Patch and Carrot Rain are built first. The other Skills of the playground may follow, see the end.
 2. **It is kept simple**: a bed that slows. It grows no carrots by itself; a Node can add that later.
-3. **A Super carrot makes the slow stronger.**
+3. **A Super carrot makes the slow stronger**, since 24 December 2026 only with the Node Golden bed
+   ([the five trees](../five-trees/spec.md)).
 4. Its look is the calm one: raked earth with a few carrot tops, and a golden rim with a Super carrot.
 
 ## Numbers, from the playground
@@ -33,7 +34,7 @@ The developer can change any of these.
   strongest counts. Only walking is slower, not attacks.
 - **An Enemy that hasn't noticed the player** still doesn't: a bed draws no Aggro.
 - **The bed outlives the player's Character**, but a Level change takes it away.
-- **Skill tag**: Spell. It has no Skill tree yet, as Attack has none.
+- **Skill tag**: Spell. Its Skill tree is one of [the five trees](../five-trees/spec.md).
 - It starts in **Slot 5**, after Sprout.
 
 ## How it fits the code
@@ -51,7 +52,6 @@ The developer can change any of these.
 
 ## Ideas for later, not built
 
-- **A Node of Carrot Patch** that grows Left-behind carrots on the bed, and one that roots who steps on it.
 - **Uproot**: pull a giant carrot out of the ground, which throws up everyone around it.
 - **Crunch**: eat a carrot for a short boost.
 - **Peeler**: peels circle the Character, cut whoever is near and stop projectiles. No Enemy shoots yet.

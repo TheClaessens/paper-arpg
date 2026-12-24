@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://br0vsoy7j3jhf"]
+
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/rain.tscn" id="1_rain"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/giant_carrot.tscn" id="2_carrot"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="3_burst"]
+
+[node name="GiantRain" instance=ExtResource("1_rain")]
+starts = 1.0
+lasts = 0.6
+giant = true
+fall_time = 0.6
+height = 9.0
+carrot = ExtResource("2_carrot")
+splash = ExtResource("3_burst")

@@ -3,6 +3,9 @@
 Status: ready-for-agent. Settled with the developer on 24 December 2026, from a clickable prototype
 ([Burrow carrot Node](https://claude.ai/artifact/MVVyyDnV8hxf2aqmoE6wmK)).
 
+**Changed on 24 December 2026**: popping up always bursts, with or without a carrot, and it is one of Burrow's two opening
+Nodes ([the five trees](../five-trees/spec.md)).
+
 ## Settled by the developer
 
 1. If Burrow ends at a left-behind carrot, that carrot no longer gives a Super carrot. It sets off a damage event
@@ -37,7 +40,7 @@ Walking over a carrot picks it up as before.
 
 ## How it fits the code
 
-- `Trigger.When.CARROT_SET_OFF` is the moment, with `burst`. Burrow lands nothing itself: it hands its Hit to
-  `LeftBehindCarrot.go_off()`, which bursts, heals and sets off its neighbours. The carrot lives in the Level, so a
+- `Trigger.When.POP_UP` is the moment, with `burst`. Burrow hands its Hit to `LeftBehindCarrot.burst_at()`, which
+  bursts and sets off the carrots it reaches. The carrot lives in the Level, so a
   Level change ends a chain.
 - Burrow gets `skills/burrow/burrow_tree.tres`. [Plough](plough.md) is its other Node.

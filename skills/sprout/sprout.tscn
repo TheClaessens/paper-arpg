@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" uid="uid://ndlbsqwk1e08" path="res://skills/burrow/hole.tscn" id="6_hole"]
 [ext_resource type="Script" path="res://skills/modifier.gd" id="7_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="8_number_change"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="9_trigger"]
+[ext_resource type="Resource" path="res://skills/sprout/sprout_tree.tres" id="10_tree"]
+[ext_resource type="PackedScene" path="res://skills/sprout/sling.tscn" id="11_sling"]
+[ext_resource type="PackedScene" path="res://skills/sprout/super_sling.tscn" id="12_super_sling"]
 
 [sub_resource type="Resource" id="super_damage"]
 script = ExtResource("8_number_change")
@@ -29,15 +33,23 @@ script = ExtResource("8_number_change")
 number = &"Stagger"
 amount = 0.12
 
+[sub_resource type="Resource" id="super_burst"]
+script = ExtResource("9_trigger")
+when = 2
+burst = true
+
 [sub_resource type="Resource" id="super_carrot"]
 script = ExtResource("7_modifier")
 title = "A Super carrot: a bigger Ally that slams every Enemy around it, with 10 more Damage and 120 more Health"
 number_changes = Array[ExtResource("8_number_change")]([SubResource("super_damage"), SubResource("super_health"), SubResource("super_knockback"), SubResource("super_stagger")])
+triggers = Array[ExtResource("9_trigger")]([SubResource("super_burst")])
 
 [node name="Sprout" type="Node3D"]
 script = ExtResource("1_sprout")
 ally = ExtResource("4_small")
 super_ally = ExtResource("5_big")
+sling = ExtResource("11_sling")
+super_sling = ExtResource("12_super_sling")
 hole = ExtResource("6_hole")
 tags = Array[StringName]([&"Spell"])
 title = "Sprout"
@@ -48,3 +60,4 @@ range = 5.0
 damage = 15.0
 burst_radius = 1.8
 super_carrot = SubResource("super_carrot")
+tree = ExtResource("10_tree")

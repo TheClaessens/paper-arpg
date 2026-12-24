@@ -156,7 +156,7 @@ func why_not_invested(skill: Skill, node: TreeNode) -> String:
 
 
 ## What would open `node`, one entry per Connection into it: any one is enough. The number of points is
-## left out where it is the one before's: "1 point in Nimble paws", "Heavy carrots". None of them is met,
+## left out where it is the one before's: "1 point in Nimble paws", "Sharper carrots". None of them is met,
 ## so none comes from the Skill itself.
 func _ways_into(node: TreeNode) -> PackedStringArray:
 	var ways: PackedStringArray = []

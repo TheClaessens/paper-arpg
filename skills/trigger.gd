@@ -2,17 +2,16 @@ class_name Trigger
 extends Resource
 ## A Trigger (see GLOSSARY.md): "when this happens, do that", carried by a Modifier. At its moment it
 ## bursts there (see Burst), gives a Timed Modifier (see Character.give()), leaves something in the
-## world, or several of these, or it gives Super carrots. It fires from an activation's Snapshot, for
+## world, or several of these. It fires from an activation's Snapshot, for
 ## the Modifiers that applied (see Snapshot.triggers()). Each moment is one place in the code, which
 ## calls fire() or, after an activation, give_all().
 
-## The moments a Trigger fires at. Saved as numbers: only ever added to at the end.
+## The moments a Trigger fires at. Saved as numbers: only ever add to them at the end.
 enum When {
 	ACTIVATION, ## A Skill activated, after it did what it does (see Skill.try_activate()).
 	KILL, ## Its Hit killed a Character, where that Character stood.
 	END, ## Its projectile ended, on the ground under it.
-	CARROT_PICKUP, ## The player's Character picked up a carrot (see Player.pick_up_carrot()). Only in a Node.
-	CARROT_SET_OFF, ## Burrow set off a left-behind carrot, at that carrot (see LeftBehindCarrot.go_off()).
+	POP_UP, ## Burrow's Character popped up, there and at each carrot that sets off (see LeftBehindCarrot.burst_at()).
 }
 
 ## When it fires.
@@ -25,9 +24,8 @@ enum When {
 ## root is a Node3D, such as Carrot Throw's left-behind carrot; or null. Only at END, and nothing
 ## for a projectile that hit no one (see Projectile).
 @export var leaves: PackedScene
-## How many Super carrots it gives the player's Character. Only at CARROT_PICKUP, where it is all a
-## Trigger does.
-@export var super_carrots := 0
+## How likely it is to leave that, from 0 to 1.
+@export_range(0.0, 1.0, 0.01) var leave_chance := 1.0
 
 
 ## Fires `hit`'s Triggers for `when` at `point`, on the ground: one Burst if any of them bursts
@@ -50,10 +48,10 @@ static func give_all(triggers: Array[Trigger], receiver: Character) -> void:
 			receiver.give(trigger.give)
 
 
-## Leaves what each of `triggers` leaves at `at`, on the ground, in the world beside `beside`.
+## Leaves what each of `triggers` leaves, by its chance, at `at`, on the ground, in the world beside `beside`.
 static func leave_all(triggers: Array[Trigger], beside: Node3D, at: Vector3) -> void:
 	for trigger in triggers:
-		if trigger.leaves:
+		if trigger.leaves and randf() < trigger.leave_chance:
 			var left: Node3D = trigger.leaves.instantiate()
 			beside.add_sibling(left)
 			left.global_position = at
