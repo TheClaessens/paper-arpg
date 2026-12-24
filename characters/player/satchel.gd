@@ -218,14 +218,16 @@ func modifiers() -> Array[Modifier]:
 	return all
 
 
-## A new Round starts (see GLOSSARY.md): a piece that grows with each kill starts again.
+## A new Round starts (see GLOSSARY.md), or any Level outside one: a piece that grows with each kill starts
+## again.
 func start_round() -> void:
 	_grown = 0
 
 
 ## The fox killed `victim`: its Clover stamps heal it, and a piece that grows with each kill does.
 func on_killed(_victim: Character) -> void:
-	_grown += 1
+	if _worn_gear().any(func(piece: GearPiece) -> bool: return piece.grows_to > 0.0):
+		_grown += 1
 	var heals := 0.0
 	for stamp in _worn_stamps():
 		heals += stamp.heals_on_kill
@@ -243,8 +245,9 @@ func on_carrot_picked_up() -> void:
 	if nearest < 0:
 		return
 	for skill in player.skills:
-		if skill is Throw:
-			(skill as Throw).throw_one(spots[nearest] - player.global_position, player.activation_modifiers())
+		if skill is Throw and skill.super_carrot: # Carrot Throw: Fireball is a Throw too, but uses no carrots
+			# Deferred: the carrot noticed the fox in the physics step, when no new body may enter.
+			(skill as Throw).throw_one.call_deferred(spots[nearest] - player.global_position, player.activation_modifiers())
 			return
 
 

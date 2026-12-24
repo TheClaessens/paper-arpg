@@ -19,10 +19,9 @@ const GROUP := &"drops"
 ## How large a piece of Gear shows, against a Stamp.
 const GEAR_SCALE := 1.7
 
-## The Sounds of a Stamp and of a piece of Gear landing, and of the player taking it.
+## The Sounds of a Stamp and of a piece of Gear landing. The Loot card sounds as one is taken.
 @export var stamp_sound: AudioStream
 @export var gear_sound: AudioStream
-@export var take_sound: AudioStream
 
 ## The Stamp or the piece of Gear (GearPiece) it holds. Set before it enters the tree.
 var item: Resource
@@ -131,7 +130,6 @@ func _hidden() -> bool:
 func take(player: Player) -> void:
 	if not is_queued_for_deletion():
 		queue_free()
-		Sounds.play(take_sound)
 		player.satchel.gain(item)
 
 

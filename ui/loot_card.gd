@@ -2,8 +2,9 @@ class_name LootCard
 extends Control
 ## The Loot card (see GLOSSARY.md): what the player just gained, for a moment, at the bottom of the screen
 ## between the thumbs. A Stamp shows small, a piece of Gear larger, with what it does and where to put it on;
-## a piece they already had says that it opened a Socket. Several wait for each other. It takes no input,
-## and waits while the game is paused. The one special piece an Act gives shows as a GearReveal instead.
+## a piece they already had says that it opened a Socket. Several wait for each other, and one the player has
+## looked at on the Gear screen meanwhile is left out. It takes no input, and waits while the game is paused.
+## The one special piece an Act gives shows as a GearReveal instead.
 
 ## How long a Stamp's card and a piece of Gear's stay, in seconds, and how long one takes to come and to go.
 const STAMP_SECONDS := 1.6
@@ -18,6 +19,9 @@ const AT_POSTBOX := "Put it on at a red postbox"
 const PUT_IT_ON := "Put it on from the pause menu"
 
 @export var player: Player
+## What gaining a Stamp and a piece of Gear sound like, at once, whichever card shows.
+@export var stamp_sound: AudioStream
+@export var gear_sound: AudioStream
 
 var _waiting: Array[Resource] = []
 var _left := 0.0 # how long the card still stays, in seconds
@@ -33,6 +37,7 @@ func _on_gained(item: Resource) -> void:
 	var piece := item as GearPiece
 	if piece and piece.is_special and _is_new(piece):
 		return # the GearReveal's
+	Sounds.play(gear_sound if piece else stamp_sound)
 	_waiting.append(item)
 
 
@@ -42,8 +47,10 @@ func _process(delta: float) -> void:
 		_place()
 		if _left <= 0.0:
 			_card.hide()
-	if not _card.visible and not _waiting.is_empty():
-		_show_item(_waiting.pop_front() as Resource)
+	while not _card.visible and not _waiting.is_empty():
+		var next := _waiting.pop_front() as Resource
+		if next in player.satchel.unseen:
+			_show_item(next)
 
 
 func _show_item(item: Resource) -> void:

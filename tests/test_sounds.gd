@@ -219,7 +219,7 @@ func test_every_enemy_kind_can_be_heard() -> void:
 				assert_true((use and use.wind_up_sound) or wind_up.sound, "%s: %s winds up" % [file, skill.title])
 
 
-func test_a_drop_sounds_as_it_lands_and_as_it_is_taken() -> void:
+func test_a_drop_sounds_as_it_lands() -> void:
 	var player := Fixture.player(self)
 	var stamp: Drop = Drops.DropScene.instantiate()
 	stamp.item = Stamp.named(&"thorn", 1)
@@ -230,8 +230,6 @@ func test_a_drop_sounds_as_it_lands_and_as_it_is_taken() -> void:
 	gear.position = Vector3(50, 0, 0)
 	add_child_autofree(gear)
 	assert_eq(heard, [stamp.stamp_sound, gear.gear_sound] as Array[AudioStream])
-	stamp.take(player)
-	assert_eq(heard[-1], stamp.take_sound)
 
 
 func test_gear_put_on_and_a_stamp_stuck_in_have_their_own_sounds() -> void:

@@ -14,8 +14,8 @@
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="13_stars"]
 [ext_resource type="AudioStream" path="res://sounds/ui_press.tres" id="ui_press_sound"]
 [ext_resource type="AudioStream" path="res://sounds/equip.tres" id="equip_sound"]
-[ext_resource type="AudioStream" path="res://sounds/socket.tres" id="socket_sound"]
 [ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
+[ext_resource type="AudioStream" path="res://sounds/stick.tres" id="stick_sound"]
 
 [sub_resource type="InputEventJoypadButton" id="lb"]
 button_index = 9
@@ -53,8 +53,8 @@ grow_vertical = 2
 script = ExtResource("1_script")
 press_sound = ExtResource("ui_press_sound")
 equip_sound = ExtResource("equip_sound")
-stick_sound = ExtResource("socket_sound")
 take_off_sound = ExtResource("ui_back_sound")
+stick_sound = ExtResource("stick_sound")
 
 [node name="Paper" type="Control" parent="."]
 show_behind_parent = true

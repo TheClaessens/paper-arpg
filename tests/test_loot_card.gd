@@ -61,7 +61,7 @@ func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
 	assert_true(get_tree().paused)
 	(reveal.get_node("%WearIt") as Button).pressed.emit()
 	assert_true(reveal.visible, "a press meant for a Skill doesn't answer it")
-	reveal._process(1.0)
+	reveal._process(2.0)
 	(reveal.get_node("%WearIt") as Button).pressed.emit()
 	assert_false(reveal.visible)
 	assert_false(get_tree().paused)
@@ -77,7 +77,14 @@ func test_the_reveal_waits_while_the_game_is_paused_and_later_leaves_it_off() ->
 	assert_false(reveal.visible)
 	get_tree().paused = false
 	reveal._process(0.1)
-	reveal._process(1.0)
+	reveal._process(2.0)
 	(reveal.get_node("%Later") as Button).pressed.emit()
 	assert_true(player.appearance.worn(GearPiece.Area.BACK).is_natural())
 	assert_true(player.satchel.owns(_piece(&"sender")))
+
+
+func test_what_the_player_has_looked_at_meanwhile_shows_no_card() -> void:
+	player.satchel.gain(Stamp.named(&"thorn", 1))
+	player.satchel.see(Stamp.named(&"thorn", 1))
+	card._process(0.0)
+	assert_false((card.get_node("Card") as Control).visible)

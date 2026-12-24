@@ -1,4 +1,4 @@
-[gd_resource type="AudioStreamRandomizer" format=3]
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://bneql8mpy88b6"]
 
 [ext_resource type="AudioStream" path="res://sounds/takes/chest_1.wav" id="1"]
 [ext_resource type="AudioStream" path="res://sounds/takes/chest_2.wav" id="2"]
