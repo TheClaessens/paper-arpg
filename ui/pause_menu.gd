@@ -10,9 +10,10 @@ extends Control
 ## again. The tags and Resume are one column for focus, and focus starts on Resume (Q10). On a
 ## controller its Controller hints show: A "Select", B "Resume".
 ## The Gear tag opens the Gear screen (see GearScreen), which changes what the fox wears; the More
-## tag the More page, which shows the Level's Seed (see show_seed()) and a button that leaves the Level; the Skill bar tag, which
-## carries the Points badge of the slotted Skills, the Skill bar view (see SkillBarView), which
-## changes what is in each slot, and whose page button opens the Skill page (see SkillPage).
+## tag the More page, which shows the Level's Seed (see show_seed()) and a button that leaves the
+## Level; the Skill bar tag, which carries the Points badge of the slotted Skills, the Skill bar
+## view (see SkillBarView), which changes what is in each slot, and whose page button opens the
+## Skill page (see SkillPage).
 ## Back, Esc, Start and the controller's B step out one level: an open Socket, the page's list for one, the
 ## page (back to the Skill bar view), then the view, the Gear screen or the More page, then the
 ## menu.

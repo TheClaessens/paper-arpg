@@ -189,7 +189,8 @@ static func _load(file: Variant) -> Resource:
 	return load(file as String)
 
 
-# What the file holds may be anything, and what keep() holds has whole numbers that aren't floats yet: each of these gives an empty value for one of another type.
+# What the file holds may be anything, and what keep() holds has whole numbers that aren't floats yet:
+# each of these gives an empty value for one of another type.
 static func _whole(value: Variant) -> int:
 	if value is int:
 		return value
