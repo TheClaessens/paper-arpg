@@ -378,6 +378,18 @@ func test_it_opens_with_the_skill_and_its_highest_first_node_in_view() -> void:
 	assert_true(map.encloses(_button("Longer reach").get_global_rect()), "the highest Node it leads to")
 
 
+func test_a_tree_that_fits_the_map_opens_whole_with_its_labels() -> void:
+	_open_fireball()
+	var map: Control = page.get_node("%Map")
+	map.offset_bottom = 450.0 - (map.size.y - map.offset_bottom) # as with an iPhone's inset at the bottom
+	assert_eq(map.size.y, 450.0)
+	page.show_skill(player.get_node("Skills/CarrotThrow") as Skill)
+	for title: String in ["Nimble paws", "Fast carrots"]: # its highest and its lowest
+		var node := _button(title)
+		assert_true(map.get_global_rect().encloses(node.get_global_rect()), title)
+		assert_true(map.get_global_rect().encloses((node.get_node("Title") as Label).get_global_rect()), "%s, its label" % title)
+
+
 func test_on_a_controller_back_closes_the_panel_then_leaves_the_page() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()

@@ -149,11 +149,23 @@ func why_not_invested(skill: Skill, node: TreeNode) -> String:
 	if skill.rank(node) >= node.highest_rank:
 		return "%s is at its highest Rank, %d" % [node.title, node.highest_rank]
 	if not skill.is_open(node):
-		var connection := node.connections[0] # none is met, so none comes from the Skill itself
-		return "Needs %d point%s in %s" % [connection.points, "" if connection.points == 1 else "s", connection.from.title]
+		return "Needs " + " or ".join(_ways_into(node))
 	if points < 1:
 		return _NO_POINTS
 	return ""
+
+
+## What would open `node`, one entry per Connection into it: any one is enough. The number of points is
+## left out where it is the one before's: "1 point in Nimble paws", "Heavy carrots". None of them is met,
+## so none comes from the Skill itself.
+func _ways_into(node: TreeNode) -> PackedStringArray:
+	var ways: PackedStringArray = []
+	var before := 0
+	for connection in node.connections:
+		var points_in := "" if connection.points == before else "%d point%s in " % [connection.points, "" if connection.points == 1 else "s"]
+		ways.append(points_in + connection.from.title)
+		before = connection.points
+	return ways
 
 
 ## Takes one point back from `skill`'s Node `node` (see Skill.take_back()). It returns to the points

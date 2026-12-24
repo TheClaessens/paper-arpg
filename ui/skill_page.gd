@@ -461,10 +461,16 @@ func _show_labels() -> void:
 		button.show_labels(view.intersects(Rect2(_tree.position + button.position, button.size)))
 
 
-## Where the tree opens with no Node inspected yet: the Skill at PRESSED_LEFT, and up and down the Skill
-## with the Nodes its own Connections lead to centred in the map, or, when they are taller than the map,
-## the highest of them just inside its top edge. Either way the Skill itself stays fully in view.
+## Where the tree opens with no Node inspected yet: the Skill at PRESSED_LEFT, and up and down the whole
+## tree with its labels centred in the map. When that is taller than the map, the Skill with the Nodes its
+## own Connections lead to is centred, or, when they are taller too, the highest of them is just inside its
+## top edge. Either way the Skill itself stays fully in view.
 func _opening() -> Vector2:
+	var whole := _root.get_rect()
+	for node in _buttons:
+		whole = whole.merge(_buttons[node].labelled_rect())
+	if whole.size.y <= _map.size.y:
+		return Vector2(PRESSED_LEFT, _map.size.y / 2.0 - whole.get_center().y)
 	var ring := _root.get_rect()
 	for node in _buttons:
 		if node.connections.any(func(connection: Connection) -> bool: return not connection.from):

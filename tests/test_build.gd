@@ -99,6 +99,13 @@ func test_a_node_not_open_names_the_connection_before_no_points() -> void:
 	assert_eq(_state(), before, "nothing changed")
 
 
+func test_a_node_with_several_ways_in_names_each() -> void:
+	coil.connections.append(_node("", near_socket, 2).connections[0])
+	assert_eq(build.invest(bolt, coil).refusal, "Needs 2 points in Arc or Near socket")
+	coil.connections[1].points = 1
+	assert_eq(build.invest(bolt, coil).refusal, "Needs 2 points in Arc or 1 point in Near socket")
+
+
 func test_investing_without_a_point_says_so_and_changes_nothing() -> void:
 	var before := _state()
 	assert_eq(build.invest(bolt, arc).refusal, "No points left: each Character level gives one")

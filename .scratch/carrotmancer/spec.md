@@ -49,6 +49,8 @@ Carrot Throw ┤
 This tree holds 6 Ranks. Since 2026-12-24 its points come from one pool for every Skill
 (`.scratch/shared-points/spec.md`), so what it costs is what the other trees go without.
 
+Small Travel nodes now sit between these: [Travel nodes](travel-nodes.md) has the whole tree.
+
 ## Carrot Throw
 
 A scene of the existing `Throw` script, as Fireball is.

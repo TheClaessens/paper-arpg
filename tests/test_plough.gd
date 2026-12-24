@@ -28,7 +28,7 @@ func after_each() -> void:
 
 
 func _take(title: String) -> void:
-	assert_true(burrow.invest(Fixture.node_titled(burrow, title)))
+	assert_true(Fixture.take(burrow, title))
 
 
 ## A standing Enemy at `x`, `z` with plenty of Health.
