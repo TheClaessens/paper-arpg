@@ -84,13 +84,13 @@ func test_a_socket_holds_a_support_that_changes_its_skill_wherever_it_sits() -> 
 	fireball.points += 1
 	fireball.invest(socket)
 	assert_null(fireball.socket(socket, PIERCE))
-	assert_has(fireball.snapshot([]).tags, SkillTag.PIERCE)
+	assert_eq(fireball.number(Projectile.PIERCE, []), 1.0)
 
 
 func test_the_points_held_add_their_modifiers_and_synergies() -> void:
 	_invest(["Piercing flame"])
 	assert_eq(fireball.held_effects(false), [PIERCE] as Array[Modifier])
-	assert_has(fireball.snapshot([]).tags, SkillTag.PIERCE)
+	assert_eq(fireball.number(Projectile.PIERCE, []), 1.0)
 	assert_eq(fireball.synergies(), [] as Array[Modifier])
 	fireball.ranks[_node("Fire nova")] = 1 # set straight: the Nodes before it don't matter here
 	assert_eq(fireball.synergies(), [SPELL_COOLDOWN] as Array[Modifier])

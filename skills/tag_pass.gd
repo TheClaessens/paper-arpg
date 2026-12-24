@@ -75,7 +75,7 @@ func applies(modifier: Modifier) -> bool:
 
 
 ## One line saying whether `modifier` applied, what it did to the tags, and why not when it
-## missed: "Projectiles pierce an Enemy: applied, adds Pierce", "…: missed, Pierce was
+## missed: "Attacks are Fire Skills: applied, adds Fire", "…: missed, Fire was
 ## removed", "…: missed, not Spell".
 func explain(modifier: Modifier) -> String:
 	if applies(modifier):
@@ -104,7 +104,7 @@ static func _why_skip(change: TagChange, working: Array[StringName]) -> String:
 	return ""
 
 
-## What `change` did, as the end of the pass has it: "adds Pierce", "Pierce stays removed".
+## What `change` did, as the end of the pass has it: "adds Fire", "Fire stays removed".
 func _describe(change: TagChange) -> String:
 	if change.gained() and change.gained() in _removed:
 		return "%s stays removed" % change.gained()

@@ -70,14 +70,14 @@ func _zombie_at(x: float, z := 0.0) -> Hurtbox:
 
 
 ## A ball thrown from the origin along `Vector3.RIGHT`, looking on the layers hostile to the
-## player's Faction (so its Hit lands on Enemies), carrying a Hit with `tags`, `projectile_speed`
+## player's Faction (so its Hit lands on Enemies), carrying a Hit with `pierce`, `projectile_speed`
 ## (0.25 units a frame at 15) and `chain` that does `damage` and no knockback or stagger: a Range of 12.
-func _fire(tags: Array[StringName], projectile_speed := 15.0, damage := 0.0, chain := 0.0) -> Projectile:
+func _fire(pierce := 0.0, projectile_speed := 15.0, damage := 0.0, chain := 0.0) -> Projectile:
 	var numbers: Dictionary[StringName, float] = {
 		Projectile.PROJECTILE_SPEED: projectile_speed, Projectile.PROJECTILE_SIZE: 1.0, Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0,
-		Projectile.CHAIN: chain,
+		Projectile.PIERCE: pierce, Projectile.CHAIN: chain,
 	}
-	var hit := Hit.new(Snapshot.new(tags, numbers, []), null, false, Faction.hostile_mask(Faction.Id.PLAYER))
+	var hit := Hit.new(Snapshot.new([], numbers, []), null, false, Faction.hostile_mask(Faction.Id.PLAYER))
 	var ball: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
 	ball.launch(hit, Vector3.ZERO, Vector3.RIGHT)
 	return ball
@@ -87,7 +87,7 @@ func test_without_pierce_it_stops_at_the_first_enemy() -> void:
 	var first := _zombie_at(2.0)
 	_zombie_at(4.0)
 	await wait_physics_frames(2) # the physics world learns where they stand
-	var ball := _fire([])
+	var ball := _fire()
 	await wait_physics_frames(30)
 	assert_eq(hits, [first])
 	assert_freed(ball)
@@ -98,17 +98,27 @@ func test_a_piercing_ball_passes_through_the_first_enemy_and_stops_at_the_second
 	var second := _zombie_at(4.0)
 	_zombie_at(6.0)
 	await wait_physics_frames(2)
-	var ball := _fire([&"Pierce"])
+	var ball := _fire(1.0)
 	await wait_physics_frames(40)
 	assert_eq(hits, [first, second], "the third is never reached")
 	assert_freed(ball)
+
+
+func test_every_source_of_pierce_adds_up() -> void:
+	var fireball := _players_fireball()
+	var passed: Array[Hurtbox] = [_zombie_at(2.0), _zombie_at(4.0), _zombie_at(6.0)]
+	_zombie_at(8.0)
+	await wait_physics_frames(2)
+	fireball.try_activate(Vector3.RIGHT, [load("res://skills/modifiers/pierce.tres"), _more(Projectile.PIERCE, 1.0)])
+	await wait_physics_frames(50)
+	assert_eq(hits, passed, "through two, and it stops at the third")
 
 
 func test_a_piercing_ball_never_passes_through_a_wall() -> void:
 	Fixture.wall_at(self, Vector3(2.0, 0.5, 0.0))
 	_zombie_at(4.0)
 	await wait_physics_frames(2)
-	var ball := _fire([&"Pierce"])
+	var ball := _fire(1.0)
 	await wait_physics_frames(30)
 	assert_eq(hits, [], "the zombie behind the wall is never reached")
 	assert_freed(ball)
@@ -121,7 +131,7 @@ func test_a_fast_ball_lands_on_a_hurtbox_it_grazes_whatever_the_phase_of_its_ste
 	for i in 5:
 		var zombie := _zombie_at(3.0 + i * 28.0 / 60.0 / 5.0, 0.42)
 		await wait_physics_frames(2)
-		var ball := _fire([], 28.0)
+		var ball := _fire(0.0, 28.0)
 		await wait_physics_frames(15)
 		assert_eq(hits, [zombie], "phase %d: it landed" % i)
 		assert_freed(ball, "phase %d: and stopped there" % i)
@@ -135,7 +145,7 @@ func test_a_fast_ball_stops_at_a_thin_wall_whatever_the_phase_of_its_steps() -> 
 		var wall := Fixture.wall_at(self, Vector3(3.0 + i * 0.2, 0.5, 0.0), Vector3(0.1, 1.0, 1.0))
 		var behind := _zombie_at(wall.global_position.x + 1.0)
 		await wait_physics_frames(2)
-		var ball := _fire([], 60.0)
+		var ball := _fire(0.0, 60.0)
 		var ended_at: Array[float] = []
 		ball.tree_exiting.connect(func() -> void: ended_at.append(ball.global_position.x))
 		await wait_physics_frames(15)
@@ -153,7 +163,7 @@ func test_it_hits_an_enemy_only_once_even_when_it_touches_it_again() -> void:
 	var first := _zombie_at(2.0)
 	var second := _zombie_at(6.0)
 	await wait_physics_frames(2)
-	var ball := _fire([&"Pierce"])
+	var ball := _fire(1.0)
 	first.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void:
 		first.set_deferred(&"global_position", Vector3(4.0, 0.0, 0.0))) # knocked ahead of the ball
 	await wait_physics_frames(40)
@@ -165,7 +175,7 @@ func test_a_piercing_ball_flies_on_when_a_hurtbox_it_passed_through_is_freed() -
 	var first := _zombie_at(2.0)
 	var second := _zombie_at(6.0)
 	await wait_physics_frames(2)
-	var ball := _fire([&"Pierce"])
+	var ball := _fire(1.0)
 	first.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void:
 		first.get_parent().queue_free()) # its zombie dies with the ball still flying
 	await wait_physics_frames(40)
@@ -179,15 +189,15 @@ func test_a_ball_in_flight_keeps_pierce_when_the_modifier_goes() -> void:
 	fireball.try_activate(Vector3.RIGHT, modifiers)
 	var ball: Projectile = _balls()[0]
 	modifiers.clear() # Pierce switched off while the ball flies
-	assert_has(ball.hit.snapshot.tags, &"Pierce")
-	assert_does_not_have(fireball.snapshot(modifiers).tags, &"Pierce", "the next throw doesn't pierce")
+	assert_eq(ball.hit.snapshot.number(Projectile.PIERCE), 1.0)
+	assert_eq(fireball.number(Projectile.PIERCE, modifiers), 0.0, "the next throw doesn't pierce")
 
 
 func test_a_piercing_ball_still_ends_at_its_range() -> void:
 	var first := _zombie_at(2.0)
 	_zombie_at(14.0) # past the Range of 12
 	await wait_physics_frames(2)
-	var ball := _fire([&"Pierce"])
+	var ball := _fire(1.0)
 	await wait_physics_frames(60)
 	assert_eq(hits, [first])
 	assert_freed(ball)
@@ -213,7 +223,7 @@ func test_it_flies_through_a_hurtbox_of_its_throwers_faction() -> void:
 	friend.global_position = Vector3(2.0, 0.0, 0.0)
 	var zombie := _zombie_at(4.0)
 	await wait_physics_frames(2)
-	var ball := _fire([])
+	var ball := _fire()
 	await wait_physics_frames(30)
 	assert_eq(hits, [zombie], "never hits the player's Faction, and isn't stopped by it")
 	assert_freed(ball)
@@ -289,8 +299,8 @@ func test_a_ball_flies_on_past_a_zombie_its_hit_missed() -> void:
 	(first.get_parent() as Enemy).health.damage(40.0) # 10 left: one ball's Hit kills it
 	var second := _zombie_at(4.0)
 	await wait_physics_frames(2)
-	_fire([], 15.0, 10.0)
-	_fire([], 15.0, 10.0) # side by side: both touch the first zombie in the same physics step
+	_fire(0.0, 15.0, 10.0)
+	_fire(0.0, 15.0, 10.0) # side by side: both touch the first zombie in the same physics step
 	await wait_physics_frames(20) # about 14 frames at 0.25 a frame to cross the 3.1 to the second zombie; the rest is slack
 	assert_eq(hits, [first, second], "the ball whose Hit missed the dead zombie flew on to the second")
 
@@ -327,7 +337,7 @@ func test_a_fireballs_last_step_is_cut_short_at_its_range() -> void:
 
 
 func test_a_ball_with_no_projectile_speed_ends() -> void:
-	var ball := _fire([], 0.0)
+	var ball := _fire(0.0, 0.0)
 	await wait_physics_frames(3)
 	assert_freed(ball, "it can't fly, so it ends where it starts")
 
@@ -335,7 +345,7 @@ func test_a_ball_with_no_projectile_speed_ends() -> void:
 func test_a_ball_frozen_by_a_hitstop_flies_on_after_it() -> void:
 	var zombie := _zombie_at(4.0)
 	await wait_physics_frames(2)
-	var ball := _fire([])
+	var ball := _fire()
 	Engine.time_scale = 0.0 # as a hitstop does
 	await wait_physics_frames(10)
 	assert_not_freed(ball, "a frozen ball waits")
@@ -513,7 +523,7 @@ func test_a_chaining_ball_flies_on_to_the_nearest_enemy_not_yet_hit() -> void:
 	_zombie_at(0.5, -3.0) # the nearest to the thrower after the first, 3.35 from the first
 	var nearest := _zombie_at(2.0, 2.5) # 2.5 from the first, 3.2 from the thrower
 	await wait_physics_frames(2)
-	var ball := _fire([], 15.0, 0.0, 1.0)
+	var ball := _fire(0.0, 15.0, 0.0, 1.0)
 	await wait_physics_frames(40)
 	assert_eq(hits, [first, nearest], "then it has no chain left")
 	assert_freed(ball)
@@ -525,7 +535,7 @@ func test_it_chains_as_many_times_as_its_chain() -> void:
 	var third := _zombie_at(4.5, 2.5)
 	_zombie_at(4.5, 5.0) # 2.5 from the third: next, had it a chain left
 	await wait_physics_frames(2)
-	var ball := _fire([], 15.0, 0.0, 2.0)
+	var ball := _fire(0.0, 15.0, 0.0, 2.0)
 	await wait_physics_frames(60)
 	assert_eq(hits, [first, second, third])
 	assert_freed(ball)
@@ -535,7 +545,7 @@ func test_it_never_chains_back_to_an_enemy_it_hit() -> void:
 	var first := _zombie_at(2.0)
 	var second := _zombie_at(2.0, 2.5)
 	await wait_physics_frames(2)
-	var ball := _fire([], 15.0, 0.0, 3.0)
+	var ball := _fire(0.0, 15.0, 0.0, 3.0)
 	await wait_physics_frames(40)
 	assert_eq(hits, [first, second], "the first is the only Enemy left, and it was hit")
 	assert_freed(ball, "it ends where the second stood, with chains left")
@@ -545,7 +555,7 @@ func test_it_ends_with_no_enemy_within_its_range() -> void:
 	var first := _zombie_at(2.0)
 	_zombie_at(2.0, 14.0) # its near side 13.75 from where the ball chains: past the Range of 12
 	await wait_physics_frames(2)
-	var ball := _fire([], 15.0, 0.0, 1.0)
+	var ball := _fire(0.0, 15.0, 0.0, 1.0)
 	await wait_physics_frames(15) # about 7 frames to the first; a flight to the other would take 47
 	assert_eq(hits, [first])
 	assert_freed(ball, "it ended at the first instead of flying on")
@@ -557,8 +567,8 @@ func test_a_chain_is_spent_only_on_a_landing() -> void:
 	var second := _zombie_at(4.0)
 	var third := _zombie_at(4.0, 2.0) # the nearest to the second
 	await wait_physics_frames(2)
-	_fire([], 15.0, 10.0, 1.0)
-	_fire([], 15.0, 10.0, 1.0) # side by side: one lands on the first, the other's Hit misses it
+	_fire(0.0, 15.0, 10.0, 1.0)
+	_fire(0.0, 15.0, 10.0, 1.0) # side by side: one lands on the first, the other's Hit misses it
 	await wait_physics_frames(40)
 	# The one that landed chains to the second and ends there; the one that missed flies on
 	# along its line with its chain, lands on the second and chains to the third.
@@ -574,7 +584,7 @@ func test_pierce_is_spent_before_chain() -> void:
 	_zombie_at(8.0)
 	var side := _zombie_at(4.0, 1.5) # 1.5 from the second; the third is 2 from it
 	await wait_physics_frames(2)
-	var ball := _fire([&"Pierce"], 15.0, 0.0, 1.0)
+	var ball := _fire(1.0, 15.0, 0.0, 1.0)
 	await wait_physics_frames(40)
 	assert_eq(hits, [first, second, side], "through the first, lands on the second, chains to the side one")
 	assert_freed(ball)
@@ -586,7 +596,7 @@ func test_a_chain_skips_an_enemy_out_of_sight() -> void:
 	var hidden := _zombie_at(2.0, 2.0)
 	var seen := _zombie_at(2.0, -3.0)
 	await wait_physics_frames(2)
-	var ball := _fire([], 15.0, 0.0, 1.0)
+	var ball := _fire(0.0, 15.0, 0.0, 1.0)
 	await wait_physics_frames(40)
 	assert_eq(hits, [first, seen], "the chain went to the one in sight")
 	assert_does_not_have(hits, hidden)
@@ -597,7 +607,7 @@ func test_a_chained_ball_flies_its_range_from_where_it_chained() -> void:
 	var first := _zombie_at(2.0)
 	var chained_to := _zombie_at(2.0, 3.0) # the Enemy it chains to
 	await wait_physics_frames(2)
-	var ball := _fire([], 15.0, 0.0, 1.0)
+	var ball := _fire(0.0, 15.0, 0.0, 1.0)
 	var chained_at: Array[Vector3] = []
 	first.hit_taken.connect(func(_hit: Hit, _direction: Vector3) -> void:
 		chained_at.append(ball.global_position)
@@ -640,7 +650,7 @@ func test_a_ball_that_cant_fly_never_chains() -> void:
 	_zombie_at(0.6) # its Hurtbox overlaps the ball where it starts, 0.45 out
 	_zombie_at(2.0, 2.0) # within Range, to chain to
 	await wait_physics_frames(2)
-	var ball := _fire([], 0.0, 0.0, 1.0)
+	var ball := _fire(0.0, 0.0, 0.0, 1.0)
 	await wait_physics_frames(10)
 	assert_eq(hits, [] as Array[Hurtbox], "it ends where it starts before it lands anything")
 	assert_freed(ball)

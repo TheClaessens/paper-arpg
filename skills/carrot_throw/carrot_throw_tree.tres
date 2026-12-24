@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/sharper_carrots.svg" id="i_damage"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/skewer.svg" id="i_skewer"]
 [ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/leftover_carrot.svg" id="i_left_behind"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
@@ -33,6 +34,28 @@ position = Vector2(220, 100)
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("damage_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("damage_20"), SubResource("damage_20"), SubResource("damage_20")])
+
+[sub_resource type="Resource" id="skewer_change"]
+script = ExtResource("t_number_change")
+number = &"Pierce"
+amount = 1.0
+
+[sub_resource type="Resource" id="skewer_1"]
+script = ExtResource("t_modifier")
+title = "Carrots you throw pierce 1 more Enemy"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("skewer_change")])
+
+[sub_resource type="Resource" id="skewer_in1"]
+script = ExtResource("t_connection")
+from = SubResource("damage")
+
+[sub_resource type="Resource" id="skewer"]
+script = ExtResource("t_node")
+title = "Skewer"
+icon = ExtResource("i_skewer")
+position = Vector2(440, 100)
+connections = Array[ExtResource("t_connection")]([SubResource("skewer_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("skewer_1")])
 
 [sub_resource type="Resource" id="cooldown_50_change"]
 script = ExtResource("t_number_change")
@@ -86,4 +109,4 @@ modifiers = Array[ExtResource("t_modifier")]([SubResource("super_carrot_1")])
 
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([SubResource("damage"), SubResource("left_behind"), SubResource("super_carrot")])
+nodes = Array[ExtResource("t_node")]([SubResource("damage"), SubResource("left_behind"), SubResource("super_carrot"), SubResource("skewer")])

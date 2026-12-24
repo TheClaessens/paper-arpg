@@ -9,9 +9,6 @@ const PROJECTILE := &"Projectile"
 const FIRE := &"Fire"
 ## Only ever implied (see TagPass.IMPLIED_TAGS).
 const ELEMENTAL := &"Elemental"
-## Also a behaviour: a projectile with it passes through the first Hurtbox its Hit lands on.
-const PIERCE := &"Pierce"
-
 ## A Skill that moves its own Character. Also a behaviour: the player's
 ## activation of one leaves the Standee's pose to the Skill.
 const MOVEMENT := &"Movement"
@@ -21,5 +18,5 @@ const DAMAGING := &"Damaging"
 
 ## Every Skill tag.
 const ALL: Array[StringName] = [
-	SPELL, ATTACK, MELEE, PROJECTILE, FIRE, ELEMENTAL, PIERCE, MOVEMENT, DAMAGING,
+	SPELL, ATTACK, MELEE, PROJECTILE, FIRE, ELEMENTAL, MOVEMENT, DAMAGING,
 ]

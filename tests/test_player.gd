@@ -232,9 +232,9 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Attack › Spells have 50% reduced cooldown: missed, not Spell",
 		"Attack › Projectiles pierce an Enemy: missed, not Projectile",
 		"Fireball › Spells have 50% reduced cooldown: applied",
-		"Fireball › Projectiles pierce an Enemy: applied, adds Pierce",
+		"Fireball › Projectiles pierce an Enemy: applied",
 		"Carrot Throw › Spells have 50% reduced cooldown: applied",
-		"Carrot Throw › Projectiles pierce an Enemy: applied, adds Pierce",
+		"Carrot Throw › Projectiles pierce an Enemy: applied",
 		"Burrow › Spells have 50% reduced cooldown: applied",
 		"Burrow › Projectiles pierce an Enemy: missed, not Projectile",
 	]))
@@ -249,9 +249,9 @@ func test_modifier_switches_a_proof_modifier_on_and_off() -> void:
 	assert_eq(Console.execute("modifier spell-cooldown off"), "modifier spell-cooldown off")
 	assert_eq(fireball.snapshot(player.modifiers).number(Skill.COOLDOWN), 4.0)
 	assert_eq(Console.execute("modifier pierce on"), "modifier pierce on")
-	assert_has(fireball.snapshot(player.modifiers).tags, &"Pierce")
+	assert_eq(fireball.number(Projectile.PIERCE, player.modifiers), 1.0)
 	Console.execute("modifier pierce off")
-	assert_does_not_have(fireball.snapshot(player.modifiers).tags, &"Pierce")
+	assert_eq(fireball.number(Projectile.PIERCE, player.modifiers), 0.0)
 
 
 func test_modifier_needs_a_known_name_and_on_or_off() -> void:
@@ -284,7 +284,7 @@ func test_support_and_socket_put_a_copy_in_a_socket_and_the_listing_shows_it() -
 	var listing := Console.execute("modifier")
 	assert_string_contains(listing, "Fireball › Node 2: Projectiles pierce an Enemy")
 	assert_false(listing.contains("Node 11"), "a Socket without its point isn't listed")
-	assert_string_contains(listing, "Fireball › Projectiles pierce an Enemy: applied, adds Pierce")
+	assert_string_contains(listing, "Fireball › Projectiles pierce an Enemy: applied")
 	assert_string_contains(Console.execute("tree fireball"), "2 Support socket 1/1, holds Projectiles pierce an Enemy")
 	assert_eq(Console.execute("socket fireball 2 empty"), "socket Fireball 2 empty. Back in the collection: Projectiles pierce an Enemy")
 	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "back in the collection")
