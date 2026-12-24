@@ -54,6 +54,23 @@ func _ready() -> void:
 	_chase.velocity_computed.connect(_on_velocity_computed)
 
 
+## Makes it tougher than its kind: `health_factor` times the Health, `damage_factor` times the Damage of its
+## Skills and `speed_factor` times the walking speed. Before it enters the tree. Called again, the factors
+## multiply.
+func make_tougher(health_factor: float, damage_factor: float, speed_factor := 1.0) -> void:
+	assert(not is_inside_tree(), "make_tougher() comes before the Enemy enters the tree")
+	($Health as Health).max_health *= health_factor
+	($Movement as Movement).speed *= speed_factor
+	var stronger := NumberChange.new()
+	stronger.number = Skill.DAMAGE
+	stronger.kind = NumberChange.Kind.MORE
+	stronger.amount = (damage_factor - 1.0) * 100.0
+	var modifier := Modifier.new()
+	modifier.title = "Tougher"
+	modifier.number_changes = [stronger]
+	modifiers = modifiers + ([modifier] as Array[Modifier]) # a new list: the scene's may be shared
+
+
 func _on_aggroed(target: Node3D) -> void:
 	_target = target
 	_aggroed = true
