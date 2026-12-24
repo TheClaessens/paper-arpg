@@ -1,11 +1,9 @@
 class_name BossBar
 extends Control
-## The Boss bar (see GLOSSARY.md): a Boss's name and its Health, at the top of the screen. The game scene
-## hands it the Boss of each new Level. The chunk just lost shows ivory before it drops too, as in the
+## The Boss bar (see GLOSSARY.md): a Boss's name and its Health, at the bottom of the screen, between the
+## thumbs, where it never covers a Boss that stands above the player. The game scene hands it the Boss of
+## each new Level. The chunk just lost shows ivory before it drops too, as in the
 ## status group.
-
-## How far from the left edge of the safe area it keeps, clear of the status group, in units.
-const CLEAR_OF_STATUS := 372.0
 
 ## How full the bar is, 0 to 1.
 var fraction := 1.0
@@ -59,11 +57,9 @@ func _process(delta: float) -> void:
 		_fill.queue_redraw()
 
 
-# At the middle of the screen, or right of the status group where that reaches the middle.
 func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
-	var middle := inside.get_center().x - _group.size.x / 2.0
-	_group.position = Vector2(maxf(middle, inside.position.x + CLEAR_OF_STATUS), inside.position.y)
+	_group.position = Vector2(inside.get_center().x - _group.size.x / 2.0, inside.end.y - _group.size.y)
 
 
 func _draw_fill() -> void:

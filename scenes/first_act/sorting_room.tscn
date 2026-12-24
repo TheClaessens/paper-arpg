@@ -23,7 +23,7 @@ agent_max_climb = 0.2
 script = ExtResource("1_77ps6")
 torn_ribbon = ExtResource("2_j3pga")
 boss = NodePath("Enemies/Undelivered")
-view_height = 8.0
+view_height = 9.0
 
 [node name="Garden" parent="." unique_id=42898221 node_paths=PackedStringArray("tiles") instance=ExtResource("3_nvabj")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
