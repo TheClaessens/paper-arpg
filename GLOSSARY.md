@@ -208,6 +208,10 @@ _Avoid_: Talent tree, passive tree, Fork
 A place in a Skill tree that takes points, from none up to its own highest Rank. Each point adds to its effect: a Modifier for its own Skill, a Synergy, or both, written for that point. It is **open**, and can take a point, when one Connection into it is met. A Socket is a Node too.
 _Avoid_: Talent, perk, upgrade, Branch
 
+**Travel node**:
+A small Node between the big ones of a Skill tree, or on the way to the first. Each point gives a minor bonus to one number of its Skill, such as 5% reduced Cooldown, and one point opens the way on. Two can stand side by side as a choice of way: either opens the next Node. The Skill page draws it smaller, with its bonus under it in place of its title.
+_Avoid_: Minor node, filler, passive, stat node
+
 **Rank**:
 How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to its Skill.
 _Avoid_: Level (that is a place, or a Skill level), tier, stack

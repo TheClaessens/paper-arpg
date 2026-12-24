@@ -4,6 +4,7 @@ extends Button
 ## itself at the root. A disc with its icon, a pill under it with its Rank, and its title under that.
 ## A Node that holds points is in the Skill's colour with a tick; an open one that holds none is in
 ## the Sticker colour `tile`; one that is not open is in the darker `well`, with a lock.
+## A Travel node is a smaller disc, with what a point adds under it in place of its title.
 ## A Socket is a square frame with a yellow swap tab on its top edge (rule 19): the frame is the
 ## tree's, coloured as any Node, and inside it sits the Support, the player's, as a smaller tile with
 ## the Support's icon, named under the title, or an empty recessed place. While its panel is open it
@@ -14,7 +15,14 @@ const TICK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/
 const LOCK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png")
 ## How wide a Node is, and the Skill at the root.
 const NODE_SIZE := 88.0
+## How wide a Travel node is: still a thumb's size.
+const TRAVEL_SIZE := 64.0
 const ROOT_SIZE := 120.0
+## On a Travel node the icon is kept this much less far from the edges than the scene sets, then moved up, and its Rank
+## down, so the Rank doesn't cover the smaller icon.
+const TRAVEL_ICON_GROWS := 8.0
+const TRAVEL_ICON_UP := 6.0
+const TRAVEL_RANK_DOWN := 10.0
 ## A Socket's corners.
 const SOCKET_CORNER := 16
 ## How far outside the piece the inspected ring runs, and how wide its ivory is inside its Ink.
@@ -31,6 +39,7 @@ var inspected := false:
 		queue_redraw()
 
 var _square := false # a Socket's frame
+var _is_small := false # its icon and Rank are placed for a Travel node
 
 @onready var _sticker: Sticker = $Sticker
 @onready var _inner: Control = $Inner
@@ -55,9 +64,11 @@ func _ready() -> void:
 func show_node(skill: Skill, shown: TreeNode) -> void:
 	node = shown
 	var rank := skill.rank(shown)
-	_look(skill, NODE_SIZE, shown.is_socket, rank > 0, skill.is_open(shown))
+	_look(skill, TRAVEL_SIZE if shown.is_travel else NODE_SIZE, shown.is_socket, rank > 0, skill.is_open(shown))
 	_rank_text.text = "%d/%d" % [rank, shown.highest_rank]
-	_title.text = shown.title
+	if shown.is_travel and not _is_small:
+		_make_small()
+	_title.text = shown.modifiers[0].title if shown.is_travel else shown.title
 	tooltip_text = shown.title
 	_inner.visible = shown.is_socket
 	_tab.visible = shown.is_socket
@@ -91,6 +102,17 @@ func show_root(skill: Skill) -> void:
 func show_labels(shown: bool) -> void:
 	_title.visible = shown
 	_holds.visible = shown
+
+
+## Places the icon and the Rank for a Travel node, once: a button shows the same Node all its life.
+func _make_small() -> void:
+	_is_small = true
+	_icon.offset_left -= TRAVEL_ICON_GROWS
+	_icon.offset_right += TRAVEL_ICON_GROWS
+	_icon.offset_top -= TRAVEL_ICON_GROWS + TRAVEL_ICON_UP
+	_icon.offset_bottom += TRAVEL_ICON_GROWS - TRAVEL_ICON_UP
+	_rank.offset_top += TRAVEL_RANK_DOWN
+	_rank.offset_bottom += TRAVEL_RANK_DOWN
 
 
 func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) -> void:

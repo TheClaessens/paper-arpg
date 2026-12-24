@@ -49,6 +49,8 @@ Carrot Throw ┤
 The glossary says a tree holds more Ranks than its Skill ever has points (19 today). This one holds
 6, so a player can take all of it until more Nodes are written.
 
+Small Travel nodes now sit between these: [Travel nodes](travel-nodes.md) has the whole tree.
+
 ## Carrot Throw
 
 A scene of the existing `Throw` script, as Fireball is.
