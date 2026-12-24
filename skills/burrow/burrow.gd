@@ -100,12 +100,12 @@ func _sets_off_carrots() -> bool:
 	return not snapshot(character.activation_modifiers()).triggers(Trigger.When.CARROT_SET_OFF).is_empty()
 
 
-## The left-behind carrot nearest `spot` and no farther than NEAR_CARROT, or null.
+## The left-behind carrot nearest `spot` of those in sight of it and no farther than NEAR_CARROT, or null.
 func _carrot_near(spot: Vector3) -> LeftBehindCarrot:
 	var carrots: Array[LeftBehindCarrot] = []
 	var positions: Array[Vector3] = []
 	for carrot: LeftBehindCarrot in get_tree().get_nodes_in_group(LeftBehindCarrot.GROUP):
-		if not carrot.used_up:
+		if not carrot.used_up and Hurtbox.sees(get_world_3d(), spot, carrot.global_position):
 			carrots.append(carrot)
 			positions.append(carrot.global_position)
 	var nearest := Hurtbox.nearest_to(spot, positions, NEAR_CARROT)

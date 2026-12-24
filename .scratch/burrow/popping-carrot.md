@@ -29,6 +29,7 @@ Walking over a carrot picks it up as before.
 - The Burst is centred on the carrot, and starts as the Character begins to come up, while nothing can hit it.
 - An Enemy on the carrot can hold the Character off it: within 1.5 it goes off all the same.
 - The Burst needs sight, as every Burst does: a wall protects the Enemies and the carrots behind it.
+  An aim doesn't snap through a wall either.
 - An early end, such as death or a Level change, sets off nothing.
 - **Look:** the Super carrot's golden paper burst, larger, over the ring every Burst has, with a short freeze and a
   bigger shake when it hits.

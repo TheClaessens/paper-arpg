@@ -149,3 +149,22 @@ func test_a_wall_keeps_a_burst_from_setting_off_the_carrot_behind_it() -> void:
 	var behind := _carrot(Vector3(4.8, 0.0, 0.0))
 	await _dig(Vector3(3.2, 0.0, 0.0))
 	assert_false(behind.used_up)
+
+
+func test_an_aim_in_front_of_a_wall_doesnt_snap_to_a_carrot_behind_it() -> void:
+	_take_node()
+	Fixture.wall_at(self, Vector3(4.0, 0.5, 0.0), Vector3(0.2, 1.0, 6.0))
+	var behind := _carrot(Vector3(4.6, 0.0, 0.0))
+	await _dig(Vector3(3.4, 0.0, 0.0))
+	assert_lt(player.global_position.x, 4.0)
+	assert_false(behind.used_up)
+
+
+func test_it_faces_the_carrot_it_snaps_to() -> void:
+	_take_node()
+	_carrot(Vector3(-1.1, 0.0, 0.0)) # nearer, it would be picked up
+	await wait_physics_frames(2)
+	player.skill_bar.press(2, Vector3(0.3, 0.0, 0.0))
+	await wait_physics_frames(2)
+	assert_true(player.is_underground)
+	assert_lt(player.facing.x, 0.0)
