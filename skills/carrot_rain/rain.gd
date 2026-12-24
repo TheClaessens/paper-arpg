@@ -3,13 +3,16 @@ extends Node3D
 ## The carrots of one activation of Carrot Rain, falling around where this stands. Each lands on open ground
 ## and lands the activation's Hit on whoever is near and in sight, pushing them away from it. A giant one
 ## (`giant`) lands in the middle and hits everyone in the area. The first to land leave the carrots that stay.
-## It lies
-## beside its Character and is gone once the last has landed; a Level change frees it sooner.
+## With Carrot Rain's Nodes for it, it follows the nearest Enemy under a storm cloud, and each carrot breaks
+## the ground where it lands: a Patch of its own. It lies beside its Character and is gone once the last
+## has landed; a Level change frees it sooner.
 
 ## Turning each carrot's place by this much from the one before spreads them evenly over the area.
 const GOLDEN_ANGLE := 2.39996
 ## How far from where a giant carrot lands the carrots it leaves lie, in world units.
 const PIECES_OUT := 0.7
+## How far away it still follows an Enemy, in world units.
+const FOLLOWS_WITHIN := 7.0
 
 ## How long until the first carrot lands, and from the first to the last, in seconds.
 @export var starts := 0.45
@@ -24,6 +27,10 @@ const PIECES_OUT := 0.7
 ## What shows where one lands: a scene whose root is a Node3D, which plays and frees itself. A giant one's is
 ## made for a reach of 1, and scaled to the real one.
 @export var splash: PackedScene
+## The cloud over one that follows: a scene whose root is a Node3D.
+@export var cloud: PackedScene
+## The broken ground a carrot leaves: a scene whose root is a Patch.
+@export var crater: PackedScene
 ## The Sound of each landing.
 @export var land_sound: AudioStream
 ## What a carrot that stays is: a scene whose root is a Node3D.
@@ -35,7 +42,8 @@ var hit: Hit
 var last_hit: Hit
 
 var _age := 0.0 # in seconds
-var _spots: Array[Vector3] = [] # where each carrot lands, in the order they do
+var _places: Array[Vector2] = [] # where in the area each carrot lands, in the order they do: its turn, how far out
+var _spots: Array[Vector3] = [] # where that is in the world: settled as it starts to fall
 var _falling: Array[Node3D] = [] # the carrots that have started to fall, in that order
 var _landed := 0
 
@@ -43,8 +51,13 @@ var _landed := 0
 func _physics_process(delta: float) -> void:
 	if _spots.is_empty(): # now, as it wasn't in place yet when it was ready
 		_pick_spots()
+		if _follows():
+			add_child(cloud.instantiate())
 	_age += delta
+	if _follows() and _falling.size() < _spots.size():
+		_follow(delta)
 	while _falling.size() < _spots.size() and _age >= _lands_at(_falling.size()) - fall_time:
+		_spots[_falling.size()] = _spot_of(_falling.size())
 		var next: Node3D = carrot.instantiate()
 		add_child(next)
 		_falling.append(next)
@@ -75,8 +88,32 @@ func _pick_spots() -> void:
 	var radius := 0.0 if giant else hit.snapshot.number(CarrotRain.RAIN_RADIUS)
 	var turn := randf() * TAU
 	for i in count:
-		_spots.append(_open_spot(global_position, turn + i * GOLDEN_ANGLE, radius * sqrt((i + randf()) / count)))
-	_spots.shuffle()
+		_places.append(Vector2(turn + i * GOLDEN_ANGLE, radius * sqrt((i + randf()) / count)))
+	_places.shuffle()
+	for i in count:
+		_spots.append(_spot_of(i))
+
+
+## Where carrot `i` would land if it fell now.
+func _spot_of(i: int) -> Vector3:
+	var middle := LandingSpot.nearest_open_ground(get_world_3d(), global_position) # it can hang over a prop
+	return _open_spot(middle, _places[i].x, _places[i].y)
+
+
+func _follows() -> bool:
+	return hit.snapshot.number(CarrotRain.FOLLOW_SPEED) > 0.0
+
+
+## Goes toward the nearest Enemy in sight: so over low props, but never through a wall.
+func _follow(delta: float) -> void:
+	var positions: Array[Vector3] = []
+	for hurtbox in Hurtbox.in_sight(get_world_3d(), global_position, FOLLOWS_WITHIN, hit.mask):
+		positions.append(hurtbox.global_position)
+	var nearest := Hurtbox.nearest_to(global_position, positions, INF)
+	if nearest < 0:
+		return
+	var to := Vector3(positions[nearest].x, global_position.y, positions[nearest].z)
+	global_position = global_position.move_toward(to, hit.snapshot.number(CarrotRain.FOLLOW_SPEED) * delta)
 
 
 ## The spot `out` away from `middle`, turned by `turn`, or the first open ground nearer the middle.
@@ -103,6 +140,24 @@ func _land(i: int) -> void:
 	shown.position = spot # before it enters: it plays at once
 	add_sibling(shown)
 	_leave_carrots(i)
+	if hit.snapshot.number(CarrotRain.CRATER_DURATION) > 0.0:
+		_break_ground(spot, reach)
+
+
+## Leaves a Crater at `spot` as wide as the carrot's Hit reached: a Patch that only slows.
+func _break_ground(spot: Vector3, reach: float) -> void:
+	var broken: Patch = crater.instantiate()
+	var ground: Dictionary[StringName, float] = {
+		CarrotPatch.PATCH_RADIUS: reach,
+		CarrotPatch.PATCH_DURATION: hit.snapshot.number(CarrotRain.CRATER_DURATION),
+		CarrotPatch.SLOW: hit.snapshot.number(CarrotRain.CRATER_SLOW),
+		CarrotPatch.CARROTS_GROWN: 0.0,
+		CarrotPatch.ROOT_TIME: 0.0,
+	}
+	broken.snapshot = Snapshot.new([], ground, [])
+	broken.mask = hit.mask
+	broken.position = spot
+	add_sibling(broken)
 
 
 ## Leaves where carrot `i` landed its share of the carrots that stay: one each for the first to land, or

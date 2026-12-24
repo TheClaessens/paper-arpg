@@ -12,11 +12,13 @@
 [ext_resource type="AudioStream" path="res://sounds/dive.tres" id="dive_sound"]
 [ext_resource type="AudioStream" path="res://sounds/pop.tres" id="pop_sound"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="10_burst"]
+[ext_resource type="PackedScene" path="res://skills/burrow/trapdoor.tscn" id="11_trapdoor"]
 [ext_resource type="AudioStream" path="res://sounds/super_hit.tres" id="super_hit_sound"]
 
 [node name="Burrow" type="Node3D"]
 script = ExtResource("1_burrow")
 hole = ExtResource("4_hole")
+trapdoor = ExtResource("11_trapdoor")
 mound = ExtResource("5_mound")
 carrot_feedback = ExtResource("8_carrot_feedback")
 path_feedback = ExtResource("9_path_feedback")

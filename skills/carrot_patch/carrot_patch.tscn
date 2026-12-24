@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
 [ext_resource type="AudioStream" path="res://sounds/patch.tres" id="patch_sound"]
 [ext_resource type="Resource" path="res://skills/carrot_patch/carrot_patch_tree.tres" id="8_tree"]
+[ext_resource type="Resource" path="res://skills/carrot_patch/nettle_hit_feedback.tres" id="9_nettle_feedback"]
+[ext_resource type="Resource" path="res://skills/burrow/carrot_hit_feedback.tres" id="10_carrot_feedback"]
 
 [sub_resource type="Resource" id="super_slow"]
 script = ExtResource("7_number_change")
@@ -24,6 +26,8 @@ number_changes = Array[ExtResource("7_number_change")]([SubResource("super_slow"
 script = ExtResource("1_script")
 patch = ExtResource("2_patch")
 super_patch = ExtResource("3_super_patch")
+nettle_feedback = ExtResource("9_nettle_feedback")
+carrot_feedback = ExtResource("10_carrot_feedback")
 tags = Array[StringName]([&"Spell"])
 title = "Carrot Patch"
 icon = ExtResource("5_icon")

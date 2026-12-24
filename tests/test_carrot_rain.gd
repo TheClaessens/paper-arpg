@@ -25,6 +25,8 @@ func before_each() -> void:
 func after_each() -> void:
 	for rain in find_children("*", "Rain", false, false):
 		rain.free()
+	for crater in find_children("*", "Patch", false, false):
+		crater.free()
 	for smash in find_children("*", "CarrotSmash", false, false):
 		smash.free()
 	Fixture.free_thrown(self)
@@ -161,3 +163,45 @@ func test_it_falls_on_when_its_character_is_gone() -> void:
 	player.free()
 	await wait_physics_frames(WHOLE)
 	assert_eq(_hits(zombie), 6)
+
+
+func test_storm_cloud_follows_the_nearest_enemy() -> void:
+	assert_true(Fixture.take(skill, "Storm cloud"))
+	var zombie := _target(HERE + Vector3(0.0, 0.0, 4.0)) # out of the zone
+	await _let_it_rain()
+	assert_gt(_hits(zombie), 0)
+
+
+func test_storm_cloud_stays_with_nobody_near() -> void:
+	assert_true(Fixture.take(skill, "Storm cloud"))
+	assert_true(skill.try_activate(HERE, player.activation_modifiers()))
+	await wait_physics_frames(20)
+	var rain: Rain = find_children("*", "Rain", false, false)[0]
+	assert_almost_eq(rain.global_position, HERE, Vector3.ONE * 0.01)
+
+
+func test_crater_slows_who_is_where_a_carrot_landed_for_three_seconds() -> void:
+	assert_true(Fixture.take(skill, "Crater"))
+	var zombie := _target(HERE + Vector3(0.5, 0.0, 0.0))
+	await _let_it_rain()
+	var movement: Movement = zombie.get_node("Movement")
+	assert_almost_eq(movement.top_speed() / movement.speed, 0.6, 0.001)
+	await wait_seconds(3.2)
+	assert_eq(movement.top_speed() / movement.speed, 1.0)
+
+
+func test_storm_cloud_goes_for_the_enemy_in_sight_and_not_the_nearer_one_behind_a_wall() -> void:
+	assert_true(Fixture.take(skill, "Storm cloud"))
+	_target(HERE + Vector3(2.0, 0.0, 0.0))
+	Fixture.wall_at(self, HERE + Vector3(1.0, 0.5, 0.0), Vector3(0.2, 1.0, 4.0))
+	var seen := _target(HERE + Vector3(0.0, 0.0, 4.0))
+	await _let_it_rain()
+	assert_gt(_hits(seen), 0)
+
+
+func test_storm_cloud_passes_over_a_barrel() -> void:
+	assert_true(Fixture.take(skill, "Storm cloud"))
+	var zombie := _target(HERE + Vector3(0.0, 0.0, 4.0))
+	Fixture.wall_at(self, HERE + Vector3(0.0, 0.24, 2.0), Vector3(0.52, 0.48, 0.52))
+	await _let_it_rain()
+	assert_gt(_hits(zombie), 0)

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" stroke-linejoin="round">
+  <g transform="scale(.2)">
+    <path fill="#fff" d="M11 3H70L67 12H11ZM13 68H69V77H10Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M16 17H64Q63 30 48 40Q63 50 64 63H16Q17 50 32 40Q17 30 16 17ZM28 25Q31 31 40 36Q49 31 52 25ZM27 56H53L40 46Z"/>
+  </g>
+</svg>

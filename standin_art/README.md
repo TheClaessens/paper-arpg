@@ -61,13 +61,15 @@ The prompts are kept, those of the throwing pose [apart](../.scratch/five-trees/
 `carrot_patch/` holds the stand-ins for Carrot Patch, drawn by Codex, with their
 [prompts](../.scratch/carrot-patch/prompts.md): its bed seen from straight above (`bed.png`), a carrot top that
 stands on it (`tuft.png`), both golden for a Super carrot (`bed_super.png`, `tuft_super.png`) and the Skill's icon
-(`icon.svg`), which Claude drew. `roots.png` holds an Enemy in place ([prompt](../.scratch/five-trees/art.md)). They
+(`icon.svg`), which Claude drew. `roots.png` holds an Enemy in place, and `nettles.png` stands on the
+bed with Nettles ([prompts](../.scratch/five-trees/art.md)). They
 are set on the scenes in `skills/carrot_patch/`.
 
 `carrot_rain/` holds the stand-ins for Carrot Rain, drawn by Codex, with their
 [prompts](../.scratch/carrot-rain/prompts.md): a carrot as it falls (`fall.png`), golden for a Super carrot
 (`fall_super.png`), and the three frames of the earth it throws up (`land.png`). Claude drew the Skill's icon
-(`icon.svg`). `giant_carrot.png` falls for The big one ([prompt](../.scratch/five-trees/art.md)). They are set on the
+(`icon.svg`). `giant_carrot.png` falls for The big one, `storm_cloud.png` hangs over the Rain
+with Storm cloud, and `crater.png` is the broken ground of Crater ([prompts](../.scratch/five-trees/art.md)). They are set on the
 scenes in `skills/carrot_rain/`.
 
 The other SVGs in the three folders are the icons of their Skills' Nodes, drawn by Codex and set on the Skill
