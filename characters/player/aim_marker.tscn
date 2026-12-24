@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://characters/player/aim_marker.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://k0mvbbnda8us" path="res://characters/player/aim_marker.gdshader" id="2_aim"]
+[ext_resource type="Shader" path="res://characters/player/aim_strip.gdshader" id="3_strip"]
 
 [sub_resource type="ShaderMaterial" id="aim_material"]
 resource_local_to_scene = true
@@ -25,6 +26,14 @@ rings = 32
 inner_radius = 0.42
 outer_radius = 0.52
 rings = 32
+
+[sub_resource type="ShaderMaterial" id="strip_material"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("3_strip")
+
+[sub_resource type="PlaneMesh" id="strip_mesh"]
+size = Vector2(1, 1)
 
 [node name="AimMarker" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
@@ -55,3 +64,9 @@ cast_shadow = 0
 material_override = SubResource("aim_material")
 mesh = SubResource("target_ring")
 instance_shader_parameters/golden = true
+
+[node name="Strip" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+material_override = SubResource("strip_material")
+mesh = SubResource("strip_mesh")

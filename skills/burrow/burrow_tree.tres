@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
 [ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
 [ext_resource type="Texture2D" path="res://standin_art/burrow/popping_carrot.svg" id="i_popping_carrot"]
+[ext_resource type="Texture2D" path="res://standin_art/burrow/plough.svg" id="i_plough"]
 
 [sub_resource type="Resource" id="damage_30"]
 script = ExtResource("t_number_change")
@@ -44,10 +45,50 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Popping carrot"
 icon = ExtResource("i_popping_carrot")
-position = Vector2(220, 0)
+position = Vector2(220, -100)
 connections = Array[ExtResource("t_connection")]([SubResource("popping_carrot_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("popping_carrot_1")])
 
+[sub_resource type="Resource" id="plough_width"]
+script = ExtResource("t_number_change")
+number = &"Path width"
+kind = 0
+amount = 1.0
+
+[sub_resource type="Resource" id="plough_damage"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+kind = 0
+amount = 15.0
+
+[sub_resource type="Resource" id="plough_knockback"]
+script = ExtResource("t_number_change")
+number = &"Knockback"
+kind = 0
+amount = 1.0
+
+[sub_resource type="Resource" id="plough_stagger"]
+script = ExtResource("t_number_change")
+number = &"Stagger"
+kind = 0
+amount = 0.3
+
+[sub_resource type="Resource" id="plough_1"]
+script = ExtResource("t_modifier")
+title = "Burrowing hits each Enemy in your path for 15 Damage and pushes it to the side"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("plough_width"), SubResource("plough_damage"), SubResource("plough_knockback"), SubResource("plough_stagger")])
+
+[sub_resource type="Resource" id="plough_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="plough"]
+script = ExtResource("t_node")
+title = "Plough"
+icon = ExtResource("i_plough")
+position = Vector2(220, 100)
+connections = Array[ExtResource("t_connection")]([SubResource("plough_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("plough_1")])
+
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([SubResource("popping_carrot")])
+nodes = Array[ExtResource("t_node")]([SubResource("popping_carrot"), SubResource("plough")])

@@ -7,7 +7,8 @@ extends Skill
 ## Range. It moves its Character and poses its Standee itself, on each physics frame, and shows the
 ## earth it digs: a hole at each end, a mound that goes along with it and the ridge behind that.
 ## With its Node for it, popping up near a left-behind carrot sets that off (see LeftBehindCarrot.go_off()),
-## and an aim near one snaps to it.
+## and an aim near one snaps to it. With its other Node, it hits every Hurtbox within its Path width as it
+## tunnels past, and pushes each to its own side of the path.
 ## Whatever brings its Character up early, such as death or a Level change, ends it there.
 
 ## What it is doing now.
@@ -32,6 +33,11 @@ const RIM := 0.45
 ## world units.
 const NEAR_CARROT := 1.5
 
+## The name of the Path width (see GLOSSARY.md) among the Skill's numbers.
+const PATH_WIDTH := &"Path width"
+
+## Its Path width, in world units: 0, as nobody is hit without the Node for it.
+@export var path_width_number := 0.0
 ## How long it takes to dig in, in seconds.
 @export var dig_time := 0.2
 ## How long it tunnels when it goes its whole Range, in seconds.
@@ -48,6 +54,8 @@ const NEAR_CARROT := 1.5
 @export var mound: PackedScene
 ## How the Hit of a carrot it sets off shows.
 @export var carrot_feedback: HitFeedback
+## How the Hit on whoever it tunnels past shows.
+@export var path_feedback: HitFeedback
 
 var _phase := Phase.NONE
 var _elapsed := 0.0 # in this phase
@@ -55,9 +63,22 @@ var _from: Vector3
 var _to: Vector3
 var _tunnels_for := 0.0
 var _made: Snapshot # this activation's
+var _path_hit: Hit # on whoever it tunnels past, or null when nobody is hit
+var _passed: Array[Hurtbox] = [] # that Hit has landed on these
+var _passed_to: Vector3 # it has looked for Hurtboxes this far along its path
 var _ridge_end: Vector3 # where the last mound of the ridge was left
 
 @onready var _head: Node3D = $Head # the mound that goes along with it
+
+
+func numbers() -> Dictionary[StringName, float]:
+	var all := super()
+	all[PATH_WIDTH] = path_width_number
+	return all
+
+
+func path_width() -> float:
+	return number(PATH_WIDTH, character.activation_modifiers())
 
 
 ## Digs in here, toward the Landing spot of `aim`.
@@ -71,8 +92,43 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	character.came_up.connect(_stop, CONNECT_ONE_SHOT)
 	_leave(hole, _from)
 	_ridge_end = _from
+	_path_hit = _hit(_part_of(_made, true), false, path_feedback) if snapshot.number(PATH_WIDTH) > 0.0 else null
+	_passed.clear()
+	_passed_to = _from
 	DugEarth.face_camera(_head)
 	_start(Phase.DIG)
+
+
+## `made` as one of its two Hits reads it: the one on whoever it tunnels past if `on_path`, else the
+## carrot's. Each leaves out the Modifiers of its Nodes that are only for the other, or with both Nodes
+## each Hit would deal the Damage of both. Any other Modifier is for both.
+func _part_of(made: Snapshot, on_path: bool) -> Snapshot:
+	var entries: Array[Modifier] = made.applied.filter(func(modifier: Modifier) -> bool:
+		var for_the_other := _is_for_carrots(modifier) if on_path else _is_for_path(modifier)
+		return not (for_the_other and tree_nodes().any(func(node: TreeNode) -> bool: return modifier in node.modifiers)))
+	return Snapshot.of(tags, numbers(), entries)
+
+
+## The numbers of each of its Hits that its Nodes give it, named "Path Damage" and "Burst Damage", in place
+## of the plain ones.
+func shown_numbers(more: Array[Modifier] = []) -> Dictionary[StringName, float]:
+	var made := snapshot(more)
+	var shown := made.numbers.duplicate()
+	for number_name: StringName in [DAMAGE, KNOCKBACK, STAGGER]:
+		shown.erase(number_name)
+		if made.number(PATH_WIDTH) > 0.0:
+			shown[StringName("Path %s" % number_name)] = _part_of(made, true).number(number_name)
+		if made.triggers(Trigger.When.CARROT_SET_OFF):
+			shown[StringName("Burst %s" % number_name)] = _part_of(made, false).number(number_name)
+	return shown
+
+
+static func _is_for_carrots(modifier: Modifier) -> bool:
+	return modifier.triggers.any(func(trigger: Trigger) -> bool: return trigger.when == Trigger.When.CARROT_SET_OFF)
+
+
+static func _is_for_path(modifier: Modifier) -> bool:
+	return modifier.number_changes.any(func(change: NumberChange) -> bool: return change.number == PATH_WIDTH)
 
 
 ## The Landing spot of `aim`, no farther than `reach`: where it pops up. If it would set off a carrot
@@ -118,6 +174,8 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	if _phase == Phase.DIG and _elapsed >= dig_time:
 		_start(Phase.TUNNEL, _elapsed - dig_time)
+	if _phase == Phase.TUNNEL and _path_hit:
+		_hit_past(_from.lerp(_to, minf(1.0, _elapsed / _tunnels_for)) if _tunnels_for > 0.0 else _to)
 	if _phase == Phase.TUNNEL and _elapsed >= _tunnels_for:
 		_pop_up(_elapsed - _tunnels_for)
 	if _phase == Phase.POP and _elapsed >= pop_time:
@@ -131,6 +189,25 @@ func _start(phase: Phase, elapsed := 0.0) -> void:
 	_elapsed = elapsed
 
 
+## Hits whoever is within its Path width of the stretch from where it last looked to `at`, and in sight of
+## it, each once in all, and pushes them straight to their side of the path.
+func _hit_past(at: Vector3) -> void:
+	var way := (_to - _from).normalized() if _to != _from else Vector3.RIGHT
+	var right := way.cross(Vector3.UP)
+	var pushes: Dictionary[Hurtbox, Vector3] = {}
+	for hurtbox in Hurtbox.along(get_world_3d(), _passed_to, at, _path_hit.snapshot.number(PATH_WIDTH), _path_hit.mask):
+		var body := hurtbox.global_position
+		var nearest := Geometry3D.get_closest_point_to_segment(Vector3(body.x, _from.y, body.z), _passed_to, at)
+		# A ray from inside a wall doesn't meet that wall, so there it sees nobody.
+		var in_a_wall := LandingSpot.in_obstacle(get_world_3d().direct_space_state, nearest)
+		if hurtbox in _passed or in_a_wall or not Hurtbox.sees(get_world_3d(), nearest, body):
+			continue
+		_passed.append(hurtbox)
+		pushes[hurtbox] = right if (body - _from).dot(right) >= 0.0 else -right
+	_passed_to = at
+	_path_hit.land(pushes)
+
+
 ## It has reached the Landing spot, and starts to come out there.
 func _pop_up(elapsed: float) -> void:
 	character.global_position = _to
@@ -141,7 +218,7 @@ func _pop_up(elapsed: float) -> void:
 	if not _made.triggers(Trigger.When.CARROT_SET_OFF).is_empty():
 		var carrot := _carrot_near(_to)
 		if carrot:
-			carrot.go_off(_hit(_made, true, carrot_feedback))
+			carrot.go_off(_hit(_part_of(_made, false), true, carrot_feedback))
 
 
 ## Its Character is up, however that came about.

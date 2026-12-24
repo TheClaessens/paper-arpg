@@ -40,4 +40,4 @@ Walking over a carrot picks it up as before.
 - `Trigger.When.CARROT_SET_OFF` is the moment, with `burst`. Burrow lands nothing itself: it hands its Hit to
   `LeftBehindCarrot.go_off()`, which bursts, heals and sets off its neighbours. The carrot lives in the Level, so a
   Level change ends a chain.
-- Burrow gets `skills/burrow/burrow_tree.tres`, one Node long until the next is written.
+- Burrow gets `skills/burrow/burrow_tree.tres`. [Plough](plough.md) is its other Node.

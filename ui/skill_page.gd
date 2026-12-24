@@ -307,9 +307,11 @@ func _fill_panel() -> void:
 
 
 ## A well for each of the Skill's numbers as built now, with its Nodes and Supports, that the player
-## can act on: one a Node of its tree or a Support that fits it changes, and that is not 0.
+## can act on: one a Node of its tree or a Support that fits it changes, or that only the page names (see
+## Skill.shown_numbers()), and that is not 0.
 func _add_wells() -> void:
-	var now := _skill.snapshot([]).numbers
+	var now := _skill.shown_numbers()
+	var numbers := _skill.numbers()
 	var changed: Array[StringName] = []
 	var changers: Array[Modifier] = _skill.socketed.values()
 	changers.append_array(player.build.collection.filter(func(support: Modifier) -> bool: return _skill.fits(support).is_empty()))
@@ -319,7 +321,7 @@ func _add_wells() -> void:
 		for change in changer.number_changes if changer else []:
 			changed.append(change.number)
 	for name in now:
-		if is_zero_approx(now[name]) or name not in changed:
+		if is_zero_approx(now[name]) or (name in numbers and name not in changed):
 			continue
 		var well: Control = WellScene.instantiate()
 		(well.get_node(^"Margin/Words/Number") as Label).text = _number(now[name]) + UNITS.get(name, "")
@@ -333,11 +335,12 @@ func _numbers_after(effect: Modifier) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if not effect:
 		return lines
-	var before := _skill.snapshot([]).numbers
-	var after := _skill.snapshot([effect]).numbers
-	for name in before:
-		if not is_equal_approx(before[name], after[name]):
-			lines.append("%s %s → %s" % [name, _number(before[name]), _number(after[name])])
+	var before := _skill.shown_numbers()
+	var after := _skill.shown_numbers([effect])
+	for name in after:
+		var was: float = before.get(name, 0.0)
+		if not is_equal_approx(was, after[name]):
+			lines.append("%s %s → %s" % [name, _number(was), _number(after[name])])
 	return lines
 
 

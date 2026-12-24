@@ -36,7 +36,8 @@ The developer can change any of these.
 - **An Enemy in its Wind-up** finishes it and hits nothing.
 - **After it pops up**, an Enemy needs 0.35 s to find it again.
 - **Death or a Level change** ends it at once.
-- **Skill tags**: Movement and Spell, as Teleport had. Its Skill tree starts with [Popping carrot](popping-carrot.md).
+- **Skill tags**: Movement and Spell, as Teleport had. Its Skill tree has two Nodes, [Popping carrot](popping-carrot.md) and
+  [Plough](plough.md).
 
 ## How it looks
 
