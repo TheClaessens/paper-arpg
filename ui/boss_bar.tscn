@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://bf3r4fcesf5y5"]
+
+[ext_resource type="Script" path="res://ui/boss_bar.gd" id="script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
+
+[node name="BossBar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Group" type="Control" parent="."]
+layout_mode = 0
+offset_right = 420.0
+offset_bottom = 78.0
+mouse_filter = 2
+
+[node name="Ticket" parent="Group" instance=ExtResource("sticker")]
+layout_mode = 0
+offset_right = 420.0
+offset_bottom = 78.0
+face = &"paper"
+corner_radius = 7
+perforated = true
+
+[node name="Well" parent="Group" instance=ExtResource("sticker")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 44.0
+offset_right = 406.0
+offset_bottom = 68.0
+corner_radius = 3
+edged = false
+
+[node name="Fill" type="Control" parent="Group"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 44.0
+offset_right = 406.0
+offset_bottom = 68.0
+mouse_filter = 2
+
+[node name="BossName" type="Label" parent="Group"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 4.0
+offset_right = 420.0
+offset_bottom = 42.0
+theme_type_variation = &"TitleLabel"
+text = "Boss"
+horizontal_alignment = 1
+vertical_alignment = 1

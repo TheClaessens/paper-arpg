@@ -11,12 +11,16 @@ extends Node
 const DUNGEON := preload("res://scenes/dungeon.tscn")
 ## The small Level with one Villager, the bunny, that the `talk` console command changes to.
 const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
+## What shows after the last Level of an Act.
+const ENDING := "res://ui/ending.tscn"
 ## The Seed of a Level that has none. Handed to change_level(): a random Seed, for a Dungeon.
 const NO_SEED := -1
 
 ## A playable study can start in a particular Level. The Exit still leads to a fresh Dungeon.
 @export var opening_level: PackedScene = DUNGEON
 @export var opening_seed := NO_SEED
+## The only Skills the player starts with, as an Act starts them. Empty: those of the player's scene.
+@export var starting_skills: Array[PackedScene] = []
 
 ## Holds the player's Character, then the Level and anything a Skill leaves in the world.
 @export var world: Node3D
@@ -25,6 +29,7 @@ const NO_SEED := -1
 @export var map_hud: MapHud
 @export var skill_bar_hud: SkillBarHud
 @export var status_hud: StatusHud
+@export var boss_bar: BossBar
 ## Where a Conversation shows.
 @export var conversation_view: ConversationView
 ## The device in use, which the game hands to the screens that follow it.
@@ -61,6 +66,8 @@ func _ready() -> void:
 	player.talk_requested.connect(_talk_to)
 	conversation_view.started.connect(_hide_hud)
 	conversation_view.ended.connect(_show_hud)
+	if not starting_skills.is_empty():
+		player.start_with(starting_skills)
 	change_level(opening_level.instantiate() as Node3D, opening_seed)
 
 
@@ -71,7 +78,10 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	# Only the Console can change Levels during a Conversation, which ends with the Level it was in.
 	# First, so the HUD it shows again is then set for the new Level.
 	conversation_view.close()
-	# The one place that tells a Dungeon from other Levels.
+	# The one place that tells a Dungeon and a Level of an Act from other Levels.
+	var act_level := level as ActLevel
+	if act_level:
+		act_level.exit_reached.connect(_leave_act_level, CONNECT_DEFERRED) # deferred as a Dungeon's is
 	var dungeon := level as Dungeon
 	_seed = NO_SEED
 	if dungeon:
@@ -91,6 +101,10 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	world.add_child(level) # last, after the player's Character, so the player takes their physics step first
 	_level = level
 	_show_device_to_villagers(input_device.device)
+	boss_bar.show_boss(act_level.boss if act_level else null)
+	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
+		if player.knows(parcel.skill):
+			parcel.queue_free()
 	_update_can_customise()
 	player.come_up() # a burrow ends with the Level it was in
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
@@ -154,7 +168,7 @@ func _talk_to(villager: Villager) -> void:
 ## Hides the Skill bar, the Health and Experience and the maps while a Conversation shows. Hiding the
 ## map HUD keeps the Map overlay as it was (edge case 6). The Pause button stays, inert (edge case 7).
 func _hide_hud() -> void:
-	for piece: Control in [skill_bar_hud, status_hud, map_hud]:
+	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar]:
 		if piece.visible: # the map HUD shows nothing outside a Dungeon, and stays so
 			piece.hide()
 			_hidden_hud.append(piece)
@@ -194,6 +208,15 @@ func _restart_level() -> void:
 
 func _to_new_dungeon() -> void:
 	change_level(DUNGEON.instantiate() as Node3D)
+
+
+## On to the next Level of the Act, or to the ending after its last.
+func _leave_act_level() -> void:
+	var next := (_level as ActLevel).next
+	if next:
+		change_level(next.instantiate() as Node3D)
+	else:
+		get_tree().change_scene_to_file(ENDING)
 
 
 ## The console's answer after a change: the Level, and its Seed if it has one.

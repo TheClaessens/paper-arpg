@@ -23,6 +23,9 @@ const SWITCH_DISTANCE := 0.5
 ## How long it looks one way before it turns to look the other, in seconds.
 const LOOK_TIME := 0.22
 
+## Its name, for a Boss: what its Boss bar says. Empty for any other Enemy.
+@export var title := ""
+
 var _target: Node3D
 var _aggroed := false
 var _skill: Skill # its Skill, the first under its Skills node, or null when it has none
@@ -36,6 +39,8 @@ var _look_left := 0.0 # time left before it turns
 @onready var _chase: Chase = $Chase
 @onready var _wind_up: WindUp = get_node_or_null(^"WindUp") # null: activates its Skill at once
 @onready var _lost_mark: Node3D = $LostMark
+# How it stands through a Wind-up: an Enemy kind's Standee may have a print for it.
+@onready var _wind_up_pose := &"wind_up" if _standee.frames.has_animation(&"wind_up") else &"idle"
 
 
 func _ready() -> void:
@@ -62,9 +67,12 @@ func _physics_process(delta: float) -> void:
 		_chase.lose_path() # knocked off its path
 		return
 	if _wind_up and _wind_up.is_active():
-		_stand(_wind_up.aim)
-		if _wind_up.advance(delta) and not _skill.try_activate(_wind_up.aim, activation_modifiers()):
-			_skill.hide_wind_up() # refused: nothing swings, so nothing stays on the ground
+		_stand(_wind_up.aim, _wind_up_pose)
+		if _wind_up.advance(delta):
+			if _skill.try_activate(_wind_up.aim, activation_modifiers()):
+				_strike()
+			else:
+				_skill.hide_wind_up() # refused: nothing swings, so nothing stays on the ground
 		return
 	if _lost_left > 0.0:
 		_look_around(delta)
@@ -163,13 +171,20 @@ static func _flat(vector: Vector3) -> Vector3:
 	return Vector3(vector.x, 0.0, vector.z)
 
 
-# Stands still on idle, facing `aim`, as it does through a Wind-up and on the frame it starts its Skill.
-func _stand(aim: Vector3) -> void:
+# Shows the print of its Skill landing, for an Enemy kind whose Standee has a `strike`.
+func _strike() -> void:
+	if _standee.frames.has_animation(&"strike"):
+		_standee.play(&"idle")
+		_standee.release(&"strike")
+
+
+# Stands still in `pose`, facing `aim`, as it does through a Wind-up and on the frame it starts its Skill.
+func _stand(aim: Vector3, pose := &"idle") -> void:
 	velocity = Vector3.ZERO
 	# Avoidance answers every frame with the last velocity it was given: give it this one, so the
 	# other Enemies steer around one standing, and _on_velocity_computed() leaves the answer be.
 	_chase.velocity = Vector3.ZERO
-	_standee.play(&"idle")
+	_standee.play(pose)
 	_standee.face(aim)
 
 

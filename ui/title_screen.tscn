@@ -1,0 +1,338 @@
+[gd_scene format=3 uid="uid://cm7flhipe2xy6"]
+
+[ext_resource type="Script" path="res://ui/title_screen.gd" id="script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
+[ext_resource type="LabelSettings" uid="uid://l51ktxl8diqx" path="res://ui/theme/screen_title.tres" id="heading"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/title.webp" id="title_art"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/class.webp" id="class_art"]
+[ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="back"]
+[ext_resource type="Script" path="res://characters/player/gear/appearance.gd" id="appearance"]
+[ext_resource type="Resource" uid="uid://d34p3w0i64qj5" path="res://characters/player/gear/fox_gear.tres" id="fox_gear"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Appearance" type="Node" parent="."]
+script = ExtResource("appearance")
+body = ExtResource("fox_gear")
+
+[node name="TitlePage" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Painting" type="TextureRect" parent="TitlePage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("title_art")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TitleInside" type="Control" parent="TitlePage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 1104.0
+offset_bottom = 600.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="TitlePage/TitleInside"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 72.0
+offset_right = 520.0
+offset_bottom = 280.0
+text = "Paper
+ARPG"
+label_settings = ExtResource("heading")
+uppercase = true
+
+[node name="Start" type="Button" parent="TitlePage/TitleInside"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 316.0
+offset_right = 380.0
+offset_bottom = 430.0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="TitlePage/TitleInside/Start" instance=ExtResource("sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_right = 0.0
+offset_bottom = 0.0
+face = &"red"
+corner_radius = 12
+perforated = true
+base = 8
+hatched = true
+tilt = -0.5
+
+[node name="Word" type="Label" parent="TitlePage/TitleInside/Start"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ResumeLabel"
+text = "Start"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Dungeon" type="Button" parent="TitlePage/TitleInside"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 464.0
+offset_right = 240.0
+offset_bottom = 536.0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="TitlePage/TitleInside/Dungeon" instance=ExtResource("sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_right = 0.0
+offset_bottom = 0.0
+face = &"indigo"
+corner_radius = 12
+perforated = true
+base = 8
+hatched = true
+tilt = -0.5
+
+[node name="Word" type="Label" parent="TitlePage/TitleInside/Dungeon"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MenuTileLabel"
+text = "Dungeon"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ClassPage" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Ground" type="ColorRect" parent="ClassPage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.1, 0.12, 1)
+
+[node name="Picture" type="Control" parent="ClassPage"]
+unique_name_in_owner = true
+editor_description = "The painting and what stands on it, in the painting's own pixels: the script scales it to cover the screen."
+layout_mode = 0
+offset_right = 2048.0
+offset_bottom = 1024.0
+mouse_filter = 2
+
+[node name="Painting" type="TextureRect" parent="ClassPage/Picture"]
+layout_mode = 0
+offset_right = 2048.0
+offset_bottom = 1024.0
+mouse_filter = 2
+texture = ExtResource("class_art")
+
+[node name="LeftStand" parent="ClassPage/Picture" instance=ExtResource("sticker")]
+layout_mode = 0
+offset_left = 358.0
+offset_top = 520.0
+offset_right = 598.0
+offset_bottom = 576.0
+face = &"paper"
+corner_radius = 8
+
+[node name="LeftStandWord" type="Label" parent="ClassPage/Picture"]
+layout_mode = 0
+offset_left = 358.0
+offset_top = 520.0
+offset_right = 598.0
+offset_bottom = 576.0
+theme_type_variation = &"CardCaption"
+text = "Not here yet"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightStand" parent="ClassPage/Picture" instance=ExtResource("sticker")]
+layout_mode = 0
+offset_left = 1445.0
+offset_top = 520.0
+offset_right = 1685.0
+offset_bottom = 576.0
+face = &"paper"
+corner_radius = 8
+
+[node name="RightStandWord" type="Label" parent="ClassPage/Picture"]
+layout_mode = 0
+offset_left = 1445.0
+offset_top = 520.0
+offset_right = 1685.0
+offset_bottom = 576.0
+theme_type_variation = &"CardCaption"
+text = "Not here yet"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fox" type="TextureRect" parent="ClassPage/Picture"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 624.0
+offset_top = 186.0
+offset_right = 1424.0
+offset_bottom = 788.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ClassInside" type="Control" parent="ClassPage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 1104.0
+offset_bottom = 600.0
+mouse_filter = 2
+
+[node name="Back" parent="ClassPage/ClassInside" instance=ExtResource("back")]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Heading" type="Label" parent="ClassPage/ClassInside"]
+layout_mode = 0
+offset_left = 96.0
+offset_top = -8.0
+offset_right = 800.0
+offset_bottom = 88.0
+text = "Pick a class"
+label_settings = ExtResource("heading")
+uppercase = true
+
+[node name="Card" type="Control" parent="ClassPage/ClassInside"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -92.0
+offset_right = 210.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Plate" parent="ClassPage/ClassInside/Card" instance=ExtResource("sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_right = 0.0
+offset_bottom = 0.0
+face = &"paper"
+corner_radius = 8
+perforated = true
+
+[node name="Name" type="Label" parent="ClassPage/ClassInside/Card"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 8.0
+offset_bottom = 50.0
+grow_horizontal = 2
+theme_type_variation = &"CardName"
+text = "Carrotmancer"
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="ClassPage/ClassInside/Card"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 50.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_type_variation = &"CardCaption"
+text = "Throws carrots, then lives off them"
+horizontal_alignment = 1
+
+[node name="SetOut" type="Button" parent="ClassPage/ClassInside"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -104.0
+offset_right = 0.0
+offset_bottom = 0.0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="ClassPage/ClassInside/SetOut" instance=ExtResource("sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_right = 0.0
+offset_bottom = 0.0
+face = &"red"
+corner_radius = 12
+perforated = true
+base = 8
+hatched = true
+tilt = -0.5
+
+[node name="Word" type="Label" parent="ClassPage/ClassInside/SetOut"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MenuTileLabel"
+text = "Set out"
+horizontal_alignment = 1
+vertical_alignment = 1
+
