@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skills/carrot_rain/splash.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/land.png" id="2_print"]
+
+[node name="Splash" type="Sprite3D"]
+script = ExtResource("1_script")
+cast_shadow = 0
+offset = Vector2(0, 146)
+pixel_size = 0.0022
+billboard = 2
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("2_print")
+hframes = 3

@@ -1,9 +1,9 @@
 # Carrot Rain
 
-Status: ready-for-agent, after [Carrot Patch](../carrot-patch/spec.md). Settled with the developer on
+Status: built, after [Carrot Patch](../carrot-patch/spec.md). Settled with the developer on
 24 December 2026, from the same playground and three looks shown in the game. Every number is a placeholder.
 
-The Carrotmancer's fourth Skill: carrots fall out of the sky onto a spot.
+The Carrotmancer's fifth Skill: carrots fall out of the sky onto a spot.
 
 ## Settled by the developer
 
@@ -40,4 +40,5 @@ The developer can change any of these.
 
 ## How it fits the code
 
-The rain is one node in the world that holds the activation's Hit and lands it once per carrot.
+The rain is one node in the world that holds the activation's Hit and lands it once per carrot. The
+prints are Codex's, from its built-in imagegen, with their [prompts](prompts.md).
