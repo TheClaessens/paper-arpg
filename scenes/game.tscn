@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://q4b1pqomt7jg" path="res://ui/conversation_view.tscn" id="25_conversation_view"]
 [ext_resource type="PackedScene" path="res://ui/boss_bar.tscn" id="26_boss_bar"]
 [ext_resource type="PackedScene" path="res://ui/banner.tscn" id="27_banner"]
+[ext_resource type="PackedScene" path="res://ui/loot_card.tscn" id="loot_card"]
+[ext_resource type="PackedScene" path="res://ui/gear_reveal.tscn" id="gear_reveal"]
 
 [node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "conversation_view", "input_device")]
 script = ExtResource("22_game")
@@ -63,6 +65,9 @@ player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
 [node name="Banner" parent="HUD" instance=ExtResource("27_banner")]
 
+[node name="LootCard" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("loot_card")]
+player = NodePath("../../PixelatedView/SubViewport/World/Player")
+
 [node name="TouchStick" parent="HUD" unique_id=134011763 instance=ExtResource("16_touch_stick")]
 
 [node name="PauseMenu" parent="HUD" unique_id=774058391 node_paths=PackedStringArray("player", "hud") instance=ExtResource("20_pause_menu")]
@@ -73,6 +78,9 @@ hud = NodePath("../SkillBarHud")
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
 [node name="ConversationView" parent="HUD" instance=ExtResource("25_conversation_view")]
+
+[node name="GearReveal" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("gear_reveal")]
+player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
 [node name="InputDevice" type="Node" parent="HUD"]
 process_mode = 3

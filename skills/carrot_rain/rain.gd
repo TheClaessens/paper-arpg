@@ -5,7 +5,8 @@ extends Node3D
 ## (`giant`) lands in the middle and hits everyone in the area. The first to land leave the carrots that stay.
 ## With Carrot Rain's Nodes for it, it follows the nearest Enemy under a storm cloud, and each carrot breaks
 ## the ground where it lands: a Patch of its own. It lies beside its Character and is gone once the last
-## has landed; a Level change frees it sooner.
+## has landed; a Level change frees it sooner. With the Gear for it (Skill.COMES_BACK) it then falls once
+## more.
 
 ## Turning each carrot's place by this much from the one before spreads them evenly over the area.
 const GOLDEN_ANGLE := 2.39996
@@ -68,7 +69,18 @@ func _physics_process(delta: float) -> void:
 		_land(_landed)
 		_landed += 1
 	if _landed == _spots.size():
+		if hit.snapshot.comes_back():
+			_fall_again()
 		queue_free()
+
+
+## Another Rain like it, around where it is now, for what comes back of its activation.
+func _fall_again() -> void:
+	var again: Rain = (load(scene_file_path) as PackedScene).instantiate()
+	again.hit = hit.echo()
+	again.last_hit = last_hit.echo()
+	add_sibling(again)
+	again.global_position = global_position
 
 
 ## Where each carrot lands, in the order they do. Empty until its first physics frame.

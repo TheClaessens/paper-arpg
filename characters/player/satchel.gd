@@ -45,7 +45,7 @@ var _base_health := 0.0 # the fox's highest Health without any Gear
 
 
 func _enter_tree() -> void:
-	Console.register(&"loot", _cmd_loot, &"Player", "all | stamp <stamp> | gear <piece>", "Gain a Stamp, a piece of Gear, or all of it.")
+	Console.register(&"loot", _cmd_loot, &"Player", "all|stamp|gear [<stamp|piece>]", "Gain a Stamp, a piece of Gear, or all of it.")
 	Console.register_values(&"stamp", _stamp_words)
 
 
@@ -406,7 +406,8 @@ func _cmd_loot(args: PackedStringArray) -> String:
 	return "Usage: loot all | loot stamp <%s> | loot gear <piece>" % "|".join(_stamp_words())
 
 
-## Every piece of Gear with every Socket open, and three of each Stamp of the first grade: for trying things out.
+## Every piece of Gear with every Socket open, and three of each Stamp of the first grade: for trying things
+## out.
 func own_everything() -> void:
 	for piece in player.appearance.body.pieces:
 		_own(piece)

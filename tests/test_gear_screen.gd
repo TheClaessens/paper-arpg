@@ -21,6 +21,7 @@ func before_each() -> void:
 	player = Fixture.player(self)
 	for word: StringName in [&"airmail", &"zombie", &"clockwork"]:
 		player.satchel.gain(player.appearance.body.piece_called(word))
+	player.satchel.unseen.clear()
 	var hud: SkillBarHud = HudScene.instantiate()
 	hud.player = player
 	menu = MenuScene.instantiate()
@@ -379,3 +380,96 @@ func test_controls_are_touch_targets_inside_the_safe_area() -> void:
 		assert_gte(control.size.y, target, control.name)
 		assert_gte(control.size.x, target, control.name)
 		assert_true(inside.grow(0.5).encloses(control.get_global_rect()), "%s inside the safe area" % control.name)
+
+
+# Sockets and Stamps (.scratch/gear-and-loot/spec.md).
+
+func _sockets() -> Array[GearTile]:
+	var found: Array[GearTile] = []
+	found.assign(screen.get_node("%Sockets").get_children())
+	return found
+
+
+func _gain_stamps(words: Array[String]) -> void:
+	for word in words:
+		Console.execute("loot stamp " + word)
+
+
+func test_a_pressed_socket_shows_the_stamps_and_sticks_the_chosen_one_in() -> void:
+	_gain_stamps(["thorn_1", "thorn_1", "heart_2"])
+	_open()
+	assert_eq(_sockets().size(), 1, "the cap's one Socket")
+	assert_true((_sockets()[0].get_node("New") as Control).visible, "a loose Stamp waits for it")
+	_sockets()[0].pressed.emit()
+	assert_eq(_text("Heading"), "Socket")
+	assert_eq(_tiles().size(), 3, "the empty Socket, two kinds of Stamp")
+	assert_eq(_text("Name"), "Thorn stamp", "the first loose one selected")
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	var cap := player.appearance.worn(HAT)
+	assert_eq(player.satchel.sockets(cap)[0], Stamp.named(&"thorn", 1))
+	assert_true(_shown("Stamp"), "the Confirmation stamp")
+	assert_eq(_tiles()[0].stamp, Stamp.named(&"thorn", 1), "what it holds first")
+	menu.back()
+	assert_true(screen.visible, "Back closes the Socket first")
+	assert_eq(_text("Name"), "Postal cap")
+	assert_eq(_sockets()[0].stamp, Stamp.named(&"thorn", 1))
+	_sockets()[0].pressed.emit()
+	(screen.get_node("%Remove") as Button).pressed.emit()
+	assert_null(player.satchel.sockets(cap)[0], "taken out")
+	assert_eq(player.satchel.stamps.size(), 3)
+
+
+func test_on_a_controller_x_opens_a_socket_a_sticks_and_y_presses() -> void:
+	_gain_stamps(["thorn_1", "thorn_1", "thorn_1"])
+	_open()
+	await wait_process_frames(1)
+	_press(&"ui_left") # shows focus
+	_pad(JOY_BUTTON_X)
+	assert_eq(_text("Heading"), "Socket")
+	assert_true(_shown("Press"))
+	await wait_process_frames(1)
+	_pad(JOY_BUTTON_Y)
+	assert_eq(player.satchel.stamps, [Stamp.named(&"thorn", 2)] as Array[Stamp], "three into one better")
+	assert_eq(_text("Name"), "Thorn stamp")
+	assert_false(_shown("Press"))
+	await wait_process_frames(1)
+	_press(&"ui_right")
+	_press(&"ui_accept")
+	assert_eq(player.satchel.sockets(player.appearance.worn(HAT))[0], Stamp.named(&"thorn", 2))
+	_press(&"ui_cancel")
+	assert_eq(_text("Heading"), "Headwear")
+
+
+func test_the_arrows_go_from_socket_to_socket() -> void:
+	player.satchel.gain(player.appearance.worn(HAT)) # another copy opens a second one
+	player.satchel.unseen.clear()
+	_open()
+	assert_eq(_sockets().size(), 2)
+	_sockets()[0].pressed.emit()
+	assert_eq(_text("Heading"), "Socket 1")
+	(screen.get_node("AreaBar/Next") as Button).pressed.emit()
+	assert_eq(_text("Heading"), "Socket 2")
+
+
+func test_away_from_a_postbox_it_says_why_nothing_changes() -> void:
+	_gain_stamps(["thorn_1"])
+	player.build.can_customise = false
+	player.build.why_locked = Build.NOT_AT_POSTBOX
+	_open()
+	_tiles()[1].grab_focus(false)
+	assert_eq(_text("Locked"), Build.NOT_AT_POSTBOX)
+	assert_true(_shown("Locked"))
+	assert_false(_shown("Equip"))
+	_press(&"ui_accept")
+	assert_eq(player.appearance.worn(HAT).word, &"postal")
+	_sockets()[0].pressed.emit()
+	assert_false(_shown("Equip"))
+
+
+func test_it_opens_on_a_new_piece_which_is_then_no_longer_new() -> void:
+	player.satchel.gain(player.appearance.body.piece_called(&"postmark"))
+	_open()
+	assert_eq(_text("Heading"), "Casting paw")
+	assert_eq(_text("Name"), "Postmark paw")
+	assert_true(_shown("Equip"), "one press from wearing it")
+	assert_eq(player.satchel.unseen.size(), 0)

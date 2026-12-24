@@ -201,3 +201,10 @@ func test_the_boss_changes_shape_as_it_loses_health() -> void:
 	assert_false(crumple.allows(boss, Vector3.BACK * 4))
 	boss.health.damage(boss.health.max_health * 0.3)
 	assert_true(crumple.allows(boss, Vector3.BACK * 4))
+
+
+# A Projectile asks its Snapshot for both when it lands.
+func test_thorns_have_every_number_their_projectiles_ask_for() -> void:
+	var thorns: Skill = autofree(Thorns.new())
+	assert_has(thorns.numbers(), Projectile.PIERCE)
+	assert_has(thorns.numbers(), Projectile.CHAIN)

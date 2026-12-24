@@ -116,14 +116,22 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
     everything can be looked at, and a refused change says why.
 21. A Postbox opens the pause menu, with its Gear and Skill bar tags. *Why: two things change there now, and the menu
     already leads to both.*
-22. What a Drop is, shows as it is taken: a Stamp in a small strip, a piece of Gear on a larger one that says where to
-    put it on.
+22. What a Drop is, shows as it is taken on a **Loot card** at the bottom of the screen, between the thumbs: a Stamp
+    small for 1.6 seconds, a piece of Gear larger for 4, with its power and where to put it on. They wait for each other.
+    The special piece gets a **Reveal** instead: the game pauses, the piece fills half the screen, and "Wear it" puts it
+    on right there. *Why the one exception to rule 20: the best thing in the act has to be tried out at once.*
 
 ### The Gear screen
 
 23. As approved, with under the piece's power its Sockets in a row. Pressing a Socket opens the Stamps in the place of
-    the pieces; choosing one sticks it in.
-24. Areas with something new have a dot, and so has the Gear tag of the pause menu.
+    the pieces, first what the Socket holds; the action sticks one in or takes it out, and three loose ones alike can be
+    pressed. The arrows go from Socket to Socket. On a controller X opens the first empty Socket, A sticks, Y presses, B
+    returns. An empty Socket has a red dot while there is a loose Stamp.
+24. What is new has a red dot until it is selected, and so has the arrow toward its area. The screen opens on a new
+    piece, so it is one press from being worn. The Gear tag of the pause menu says how many are new.
+25. A Spare says under its power what the worn piece does instead. *Why: comparing two powers needs both sentences, not
+    numbers.*
+26. Away from a Postbox the action's place says why nothing can change.
 
 ## Saving
 
