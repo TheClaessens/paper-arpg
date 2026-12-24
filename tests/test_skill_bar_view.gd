@@ -2,7 +2,7 @@ extends GutTest
 ## The Skill bar view, opened from the pause menu: the five slots on the tray with their tags, and the
 ## Skill drawer always open under them for the chosen slot (Q31, Q32). A tap or A on a slot moves the
 ## drawer to it; a tile puts its Skill in the slot or empties it, and the drawer stays open. Tiles show
-## the Skill level (Q33), and the tile of what is in the slot is marked "IN SLOT" (Q34). The page
+## the points their Skill holds, and the tile of what is in the slot is marked "IN SLOT" (Q34). The page
 ## button follows the focused tile and opens its Skill's page; it hides on the Empty tile (Q35).
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -150,15 +150,22 @@ func test_the_slots_are_tagged_main_then_slot_2_to_slot_5() -> void:
 	assert_true((_cell(0).get_node("Slot") as SkillSlotButton).diamond, "the main slot is a diamond")
 
 
-# Q33 and Q34: what a tile reads, and which one is "IN SLOT".
+# What a tile reads (.scratch/shared-points/spec.md), and which one is "IN SLOT" (Q34).
 
-func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> void:
-	_skill("Fireball").skill_level = 2
+func test_the_empty_tile_comes_first_then_each_skill_with_the_points_it_holds() -> void:
+	var fireball := _skill("Fireball")
+	fireball.invest(fireball.tree_nodes()[0])
 	_open()
 	var read: Array[String] = []
 	for tile in _tiles():
-		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Carrot Throw/Skill level 1", "Burrow/Skill level 1", "Skill 5/Skill level 1", "Skill 6/Skill level 1", "Skill 7/Skill level 1", "Skill 8/Skill level 1", "Skill 9/Skill level 1"] as Array[String])
+		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Points") as Label).text])
+	var expected: Array[String] = ["Empty/", "Attack/"] # a Skill without Nodes reads nothing
+	expected.append("Fireball/1 / %d points" % fireball.most_points())
+	for title: String in ["Carrot Throw", "Burrow"]:
+		expected.append("%s/0 / %d points" % [title, _skill(title).most_points()])
+	for n in range(5, 10):
+		expected.append("Skill %d/" % n)
+	assert_eq(read, expected)
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
@@ -187,11 +194,12 @@ func test_the_page_button_follows_the_focused_tile_and_hides_on_the_empty_tile()
 	assert_eq(_text("PageTitle"), "Attack page")
 	_tile("Fireball").grab_focus()
 	assert_eq(_text("PageTitle"), "Fireball page")
-	assert_eq(_text("PageLevel"), "Skill level 1", "as its tile reads (Q33)")
-	_skill("Fireball").skill_level = 3
+	var fireball := _skill("Fireball")
+	assert_eq(_text("PagePoints"), "0 / %d points" % fireball.most_points(), "as its tile reads")
+	fireball.invest(fireball.tree_nodes()[0])
 	_cell(1).pressed.emit()
 	_tile("Fireball").grab_focus()
-	assert_eq(_text("PageLevel"), "Skill level 3", "its Skill level as it is now")
+	assert_eq(_text("PagePoints"), "1 / %d points" % fireball.most_points(), "the points it holds now")
 	_tile("Empty").grab_focus()
 	assert_false(_page().is_visible_in_tree(), "hidden on the Empty tile")
 
@@ -317,11 +325,11 @@ func test_a_tiles_texts_stand_clear_of_its_disc_and_stay_inside_the_tile() -> vo
 	for tile in _tiles():
 		var disc := tile.get_node("Disc") as Control
 		var title := tile.get_node("Title") as Control
-		var level := tile.get_node("Level") as Control
+		var points := tile.get_node("Points") as Control
 		var name := tile.name
 		assert_gte(title.get_global_rect().position.x - disc.get_global_rect().end.x, 4.0, "%s: its title right of its disc" % name)
-		assert_gte(level.get_global_rect().position.x - disc.get_global_rect().end.x, 4.0, "%s: its level right of its disc" % name)
-		assert_lte(level.get_global_rect().end.y, tile.get_global_rect().end.y, "%s: its level stays in the tile" % name)
+		assert_gte(points.get_global_rect().position.x - disc.get_global_rect().end.x, 4.0, "%s: its points right of its disc" % name)
+		assert_lte(points.get_global_rect().end.y, tile.get_global_rect().end.y, "%s: its points stay in the tile" % name)
 
 
 func test_ten_tiles_lie_in_two_rows_of_five_clear_of_the_page_button() -> void:

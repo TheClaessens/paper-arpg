@@ -8,7 +8,7 @@ extends Control
 ## joins it to the drawer. It opens with the main slot chosen.
 ## Choosing a slot (a tap, or A) moves the drawer to it, and focus to the tile of what is in it: its
 ## Skill's tile, or the Empty tile for an empty slot. Choosing a tile puts that Skill in the slot,
-## or empties it, and the drawer stays open. Each Skill's tile shows its Skill level (Q33); the tile
+## or empties it, and the drawer stays open. Each Skill's tile shows the points it holds; the tile
 ## of what is in the slot is ivory with "IN SLOT" (Q34). The page button follows the focused tile:
 ## after a tap, the tile just tapped. It opens that Skill's Skill page, as Y does, and is hidden on
 ## the Empty tile, where Y does nothing (Q35). Back, Esc, Start and B return to the pause menu in
@@ -54,7 +54,7 @@ var _tween: Tween # the drawer scrolling to _top_row
 @onready var _tiles: GridContainer = %Tiles
 @onready var _page: Button = %Page
 @onready var _page_title: Label = %PageTitle
-@onready var _page_level: Label = %PageLevel
+@onready var _page_points: Label = %PagePoints
 @onready var _hints: ControllerHints = %Hints
 
 
@@ -111,7 +111,7 @@ func open(hidden: bool) -> void:
 	_choose_slot(0, hidden)
 
 
-## Shows the view again after the Skill page: the same slot, every Skill level as it is now, and
+## Shows the view again after the Skill page: the same slot, the points each Skill holds now, and
 ## focus on the tile of the Skill whose page was open.
 func come_back(hidden: bool) -> void:
 	_refresh()
@@ -193,7 +193,7 @@ func _show_page(skill: Skill) -> void:
 	_hints.set_word("Y", "%s page" % skill.title if skill else "")
 	if skill:
 		_page_title.text = "%s page" % skill.title
-		_page_level.text = "Skill level %d" % skill.skill_level # as its tile reads (Q33)
+		_page_points.text = SkillTile.held(skill) # as its tile reads
 		(%Page/Sticker as Sticker).paint_skill(skill, "_light")
 
 

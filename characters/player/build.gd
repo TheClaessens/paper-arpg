@@ -210,7 +210,7 @@ func _cmd_tree(args: PackedStringArray) -> String:
 	var skill := player.skill_named(args[0])
 	if skill == null:
 		return player.unknown_skill(args[0])
-	var lines: Array[String] = ["%s: Skill level %d. Points left: %d" % [skill.title, skill.skill_level, points]]
+	var lines: Array[String] = ["%s: %d/%d. Points left: %d" % [skill.title, skill.points_held(), skill.most_points(), points]]
 	var nodes := skill.tree_nodes()
 	for index in nodes.size():
 		var node := nodes[index]

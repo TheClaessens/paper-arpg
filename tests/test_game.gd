@@ -248,15 +248,14 @@ func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
 
 
 # Rule 28: any other Level restarts from its scene file. A death keeps the Character level, the points
-# left and each Skill's Skill level, Skill Experience and Ranks (.scratch/shared-points/spec.md).
+# left and each Skill's Ranks (.scratch/shared-points/spec.md).
 func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 	var game := await _start_game()
 	Console.execute("level " + SANDBOX)
 	var old_level := game.world.get_child(1)
 	var fireball: Skill = game.player.get_node("Skills/Fireball")
 	fireball.tree = Fixture.FireballTestTree
-	game.player.skill_experience.earn(fireball, 6) # Skill level 2, 1 toward 3
-	game.player.character_level.earn(5) # Character level 2, one point
+	game.player.character_level.earn(6) # Character level 2, one point, 1 toward 3
 	Console.execute("grant 1")
 	Console.execute("invest fireball 1")
 	game.restart_delay = 0.1
@@ -267,7 +266,8 @@ func test_death_restarts_the_sandbox_from_its_scene_file() -> void:
 	assert_ne(level, old_level, "a new sandbox")
 	assert_eq(level.scene_file_path, SANDBOX)
 	assert_false(game.player.health.is_dead())
-	assert_eq([game.player.character_level.current, game.player.build.points, fireball.skill_level, fireball.skill_experience, fireball.rank(fireball.tree_nodes()[0])], [2, 1, 2, 1, 1], "kept")
+	var earned := game.player.character_level
+	assert_eq([earned.current, earned.experience, game.player.build.points, fireball.points_held()], [2, 1, 1, 1], "kept")
 
 
 # Rule 20.5: changing Levels restores the player's Health, even from 0, and a restart the death

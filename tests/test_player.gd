@@ -342,7 +342,7 @@ func test_grant_invest_and_takeback_move_points() -> void:
 	assert_eq(Console.execute("takeback fireball 1"), "Longer reach: 0/5. Points left: 2. Cleared Quick ember")
 	assert_eq(Console.execute("takeback fireball 1"), "Longer reach holds no points")
 	assert_eq(Console.execute("invest fireball 6"), "Needs 2 points in Quick ember")
-	assert_string_starts_with(Console.execute("tree fireball"), "Fireball: Skill level 1. Points left: 2\n1 Longer reach 0/5\n2 Support socket 0/1, not open")
+	assert_string_starts_with(Console.execute("tree fireball"), "Fireball: 0/%d. Points left: 2\n1 Longer reach 0/5\n2 Support socket 0/1, not open" % player.skill_named("Fireball").most_points())
 
 
 func test_the_tree_commands_refuse_what_they_cant_do() -> void:

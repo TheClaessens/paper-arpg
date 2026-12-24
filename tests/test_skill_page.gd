@@ -170,14 +170,13 @@ func test_nodes_that_hold_points_are_in_the_skill_colour() -> void:
 
 
 func test_the_header_shows_level_experience_and_points() -> void:
-	fireball.skill_level = 7
-	fireball.skill_experience = 12
-	player.build.points = 2
+	player.character_level.earn(18) # 5 and 10, with 3 of 15 past them
 	_open_fireball()
 	assert_eq(_text("%SkillName"), "Fireball")
-	assert_eq(_text("%SkillLevel"), "Skill level 7 / 20")
-	assert_eq(_text("%Experience"), "12 / 35")
-	assert_eq(_text("%Points"), "2")
+	assert_eq(_text("%CharacterLevel"), "Character level 3")
+	assert_eq(_text("%Experience"), "3 / 15")
+	assert_almost_eq((page.get_node("%Fill") as Control).offset_right, (page.get_node("%Bar") as Control).size.x / 5.0, 0.01)
+	assert_eq(_text("%Points"), "2", "one per Character level gained")
 
 
 func test_pressing_a_node_opens_its_panel_and_changes_nothing() -> void:
@@ -256,9 +255,11 @@ func test_a_node_not_open_names_its_connection() -> void:
 
 
 func test_the_skill_itself_shows_its_numbers_and_has_no_button() -> void:
+	_invest("Longer reach")
 	_open_fireball()
 	_button("").pressed.emit()
 	assert_eq(_text("%Title"), "Fireball")
+	assert_eq(_text("%Rank/Margin/Text"), "1 / %d POINTS" % fireball.most_points())
 	var wells: Dictionary[String, String] = {}
 	for well in page.get_node("%Stats").get_children():
 		wells[(well.get_node("Margin/Words/Name") as Label).text] = (well.get_node("Margin/Words/Number") as Label).text

@@ -81,11 +81,6 @@ var ranks: Dictionary[TreeNode, int] = {}
 ## The Support each Socket Node holds; an empty Socket is not in it. Changed only through socket()
 ## and unsocket(), and by take_back(); the player's through the Build.
 var socketed: Dictionary[TreeNode, Modifier] = {}
-## Its Skill level (see GLOSSARY.md), from 1 up. Skill Experience raises it, and it never goes down
-## (see SkillExperience). Nothing changes with it.
-var skill_level := 1
-## The Skill Experience it has toward its next Skill level.
-var skill_experience := 0
 
 var _cooldown_length := 0.0 # how long the running cooldown is in all
 
@@ -254,6 +249,14 @@ func points_held() -> int:
 	for node in ranks:
 		held += ranks[node]
 	return held
+
+
+## How many points its Skill tree takes in all: every Node at its highest Rank. 0 without a Node.
+func most_points() -> int:
+	var most := 0
+	for node in tree_nodes():
+		most += node.highest_rank
+	return most
 
 
 ## Whether `connection` is met: it comes from the Skill itself, or its Node holds the points it asks.
