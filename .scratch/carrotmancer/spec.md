@@ -93,8 +93,8 @@ in play.
     the carrot touches Characters from farther, not only looks bigger. For walls and props it stays
     ordinary, or a throw along a wall would end on it at once.
     Its Hit is heavier too, as the developer asked for more "oomph": 200% more Knockback and Stagger
-    (0.6 over 0.15 s), and its own Hit feedback, with a freeze of 0.1 s, twice the shake and a golden
-    paper burst. A Hit that a Pierce, a Chain or a Burst adds to the same activation shows the same.
+    (0.6 over 0.15 s), and its own Hit feedback, with a freeze of 0.1 s, twice the shake and the golden
+    carrot breaking to pieces. A Hit that a Pierce, a Chain or a Burst adds to the same activation shows the same.
     All placeholders.
 11. A Super carrot that hits leaves an ordinary carrot behind.
 12. They are kept from Level to Level and lost at death.

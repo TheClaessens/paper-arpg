@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boaesoo4c333u"
-path="res://.godot/imported/super_impact.png-6baf97d93a7f0b4c24cac67ec2ebadda.ctex"
+uid="uid://725jb0fpo33d"
+path="res://.godot/imported/carrot_bits.png-a54213b578bc07a83fd2a2e6660b1df3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://standin_art/carrotmancer/effects/super_impact.png"
-dest_files=["res://.godot/imported/super_impact.png-6baf97d93a7f0b4c24cac67ec2ebadda.ctex"]
+source_file="res://standin_art/carrotmancer/effects/carrot_bits.png"
+dest_files=["res://.godot/imported/carrot_bits.png-a54213b578bc07a83fd2a2e6660b1df3.ctex"]
 
 [params]
 

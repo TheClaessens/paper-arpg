@@ -21,7 +21,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	for left in find_children("*", "DugEarth", false, false) + find_children("*", "SuperImpact", false, false):
+	for left in find_children("*", "DugEarth", false, false) + find_children("*", "CarrotSmash", false, false):
 		left.free()
 	Fixture.free_thrown(self)
 	await Floor.remove(self, _floor)
@@ -168,3 +168,25 @@ func test_it_faces_the_carrot_it_snaps_to() -> void:
 	await wait_physics_frames(2)
 	assert_true(player.is_underground)
 	assert_lt(player.facing.x, 0.0)
+
+
+func test_a_carrot_that_bursts_shows_the_true_reach() -> void:
+	_take_node()
+	_carrot(Vector3(3.0, 0.0, 0.0))
+	assert_true(burrow.try_activate(Vector3(3.0, 0.0, 0.0), player.activation_modifiers()))
+	var smash: CarrotSmash = null
+	for frame in WHOLE:
+		await wait_physics_frames(1)
+		var smashes := find_children("*", "CarrotSmash", false, false)
+		if smashes:
+			smash = smashes[0]
+			break
+	assert_not_null(smash)
+	if smash == null:
+		return
+	assert_almost_eq(smash.global_position, Vector3(3.0, 0.0, 0.0), Vector3.ONE * 0.01)
+	var ground: Sprite3D = smash.get_node("Ground")
+	var rim := 0.96 * ground.texture.get_width() * ground.pixel_size / 2.0 * smash.scale.x
+	assert_almost_eq(rim, 2.0, 0.01, "the Burst radius")
+	await wait_seconds(1.5)
+	assert_false(is_instance_valid(smash), "it frees itself")

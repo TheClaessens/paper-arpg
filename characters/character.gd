@@ -190,5 +190,7 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 	_standee.recoil(feedback.recoil)
 	if feedback.effect:
 		var effect: Node3D = feedback.effect.instantiate()
+		var at := position + Vector3.UP * Hurtbox.BODY_HEIGHT
+		# Before it enters: it plays at once. Its -Z goes the way the Hit pushes.
+		effect.transform = Transform3D(Basis.looking_at(direction) if direction else Basis.IDENTITY, at)
 		add_sibling(effect) # in the world: it plays on after this Character is gone
-		effect.global_position = global_position + Vector3.UP * Hurtbox.BODY_HEIGHT
