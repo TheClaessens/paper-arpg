@@ -26,6 +26,8 @@ const FAN_ANGLE := 15.0
 @export var projectile_size := 1.0
 ## How many balls one activation throws, read as a count (see Snapshot.count()).
 @export var projectile_count := 1.0
+## How many Enemies a ball passes through, read as a count (see Snapshot.count()).
+@export var pierce := 0.0
 ## How many times a ball flies on to another Enemy, read as a count (see Snapshot.count()).
 @export var chain := 0.0
 ## Whether the player's Standee shows its gathered pose while this is aimed (see Player.show_aim());
@@ -39,6 +41,7 @@ func numbers() -> Dictionary[StringName, float]:
 	all[Projectile.PROJECTILE_SPEED] = projectile_speed
 	all[Projectile.PROJECTILE_SIZE] = projectile_size
 	all[Projectile.PROJECTILE_COUNT] = projectile_count
+	all[Projectile.PIERCE] = pierce
 	all[Projectile.CHAIN] = chain
 	return all
 

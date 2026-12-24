@@ -51,12 +51,12 @@ func _zombie_at(x: float, z := 0.0) -> Enemy:
 
 ## A Hit dealt by the player's Faction (it lands on Enemies) that bursts at each of `bursts_at`
 ## (one applied Modifier with a bursting Trigger for each), doing `damage`, no knockback or stagger,
-## a Burst radius of 2, with `tags`, and the ball's numbers (`chain` among them) for when a ball
+## a Burst radius of 2, and the ball's numbers (`chain` and `pierce` among them) for when a ball
 ## carries it.
-func _hit(bursts_at: Array[Trigger.When], damage := 20.0, freezes := false, projectile_speed := 12.0, chain := 0.0, tags: Array[StringName] = []) -> Hit:
+func _hit(bursts_at: Array[Trigger.When], damage := 20.0, freezes := false, projectile_speed := 12.0, chain := 0.0, pierce := 0.0) -> Hit:
 	var numbers: Dictionary[StringName, float] = {
 		Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
-		Projectile.PROJECTILE_SPEED: projectile_speed, Projectile.PROJECTILE_SIZE: 1.0, Projectile.CHAIN: chain,
+		Projectile.PROJECTILE_SPEED: projectile_speed, Projectile.PROJECTILE_SIZE: 1.0, Projectile.PIERCE: pierce, Projectile.CHAIN: chain,
 	}
 	var bursting := Modifier.new()
 	for when in bursts_at:
@@ -64,7 +64,7 @@ func _hit(bursts_at: Array[Trigger.When], damage := 20.0, freezes := false, proj
 		trigger.when = when
 		trigger.burst = true
 		bursting.triggers.append(trigger)
-	return Hit.new(Snapshot.new(tags, numbers, [], [bursting]), null, freezes, Faction.hostile_mask(Faction.Id.PLAYER))
+	return Hit.new(Snapshot.new([], numbers, [], [bursting]), null, freezes, Faction.hostile_mask(Faction.Id.PLAYER))
 
 
 ## A ball carrying `hit`, thrown from `from` along `Vector3.RIGHT`: 0.2 a frame at 12.
@@ -209,7 +209,7 @@ func test_a_piercing_ball_bursts_only_where_it_finally_ends() -> void:
 	var by_first := _zombie_at(2.0, 1.5)
 	var second := _zombie_at(7.0)
 	await wait_physics_frames(2)
-	_fire(_hit([Trigger.When.END], 20.0, false, 12.0, 0.0, [SkillTag.PIERCE]))
+	_fire(_hit([Trigger.When.END], 20.0, false, 12.0, 0.0, 1.0))
 	await _balls_end()
 	assert_eq(rings.size(), 1)
 	assert_almost_eq(rings[0].global_position.x, 7.0, 0.8, "at the second zombie")

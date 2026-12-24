@@ -246,11 +246,12 @@ func test_a_replace_of_a_tag_the_skill_lacks_says_so() -> void:
 
 func test_the_pierce_proof_modifier_gives_a_projectile_pierce_and_not_an_attack() -> void:
 	var pierce: Modifier = load("res://skills/modifiers/pierce.tres")
-	var fireball := _snapshot(SPELL, [pierce])
-	assert_has(fireball.tags, &"Pierce")
-	assert_eq(fireball.why, ["Projectiles pierce an Enemy: applied, adds Pierce"])
-	var attack := _snapshot(MELEE, [pierce])
-	assert_does_not_have(attack.tags, &"Pierce")
+	var numbers: Dictionary[StringName, float] = {Projectile.PIERCE: 0.0}
+	var fireball := Snapshot.of(SPELL, numbers, [pierce])
+	assert_eq(fireball.count(Projectile.PIERCE, 0), 1)
+	assert_eq(fireball.why, ["Projectiles pierce an Enemy: applied"])
+	var attack := Snapshot.of(MELEE, numbers, [pierce])
+	assert_eq(attack.count(Projectile.PIERCE, 0), 0)
 	assert_eq(attack.why, ["Projectiles pierce an Enemy: missed, not Projectile"])
 
 
