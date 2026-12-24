@@ -103,9 +103,11 @@ A2's effect. Settled 7 can also be read as every pickup giving one, and then A2 
 
 ## Stand-in art
 
-The repo has no carrot. The thrown and left-behind carrots use the flaming letter of Fireball
-(`standin_art/briar/effects/flaming_letter.svg`), tinted orange. The Nodes and the Skill borrow icons
-from `standin_art/`. Each picture is set on its scene or resource, never in a script, so the real art
+The developer is having carrot stand-ins made with Codex, in `standin_art/carrotmancer/`: the thrown,
+Super and left-behind carrots, impacts, the HUD's Super carrot and the icons. They are not committed or
+reviewed yet. If one is missing when its step is built, Fireball's flaming letter
+(`standin_art/briar/effects/flaming_letter.svg`), tinted orange, stands in.
+Each picture is set on its scene or resource, never in a script, so the real art
 replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Theme's `SkillColour`.
 
 ## How it fits the code
