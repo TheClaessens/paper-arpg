@@ -27,9 +27,17 @@ func test_the_points_badge_shows_the_points_left_as_a_character_level_gives_them
 	player.character_level.earn(15) # Character level 3
 	assert_true(badge.visible)
 	assert_eq((badge.get_node("Margin/Text") as Label).text, "2")
+	player.character_level.earn(1000) # two digits in both
 	var level := hud.get_node("%LevelNumber") as Label
-	var number := Rect2(level.get_global_rect().get_center(), Vector2.ZERO).grow(level.get_minimum_size().x / 2.0)
-	assert_false(badge.get_global_rect().intersects(number), "clear of the Character level it sits by")
+	assert_eq([level.text.length(), (badge.get_node("Margin/Text") as Label).text.length()], [2, 2])
+	await wait_process_frames(1) # the badge grows to its text
+	# Digits end at the baseline: the label's own rect also holds the room under it.
+	var font := level.get_theme_font(&"font")
+	var font_size := level.get_theme_font_size(&"font_size")
+	var line_top := level.global_position.y + (level.size.y - font.get_height(font_size)) / 2.0
+	assert_gte(badge.global_position.y, line_top + font.get_ascent(font_size), "under the Character level's digits")
+	var plate := hud.get_node("%ExperiencePlate") as Control
+	assert_false(badge.get_global_rect().intersects(plate.get_global_rect()), "and of the Experience bar")
 	player.build.points = 0
 	assert_false(badge.visible, "all spent")
 
