@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/gear_reveal.gd" id="script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
 [ext_resource type="LabelSettings" uid="uid://brg2rxk2ict6t" path="res://ui/theme/screen_title_56.tres" id="title"]
+[ext_resource type="AudioStream" path="res://sounds/reveal.tres" id="reveal_sound"]
 
 [node name="GearReveal" type="Control"]
 process_mode = 3
@@ -15,6 +16,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
+sound = ExtResource("reveal_sound")
 
 [node name="Art" type="TextureRect" parent="."]
 unique_name_in_owner = true

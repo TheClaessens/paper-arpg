@@ -18,6 +18,9 @@ const AT_POSTBOX := "Put it on at a red postbox"
 const PUT_IT_ON := "Put it on from the pause menu"
 
 @export var player: Player
+## What gaining a Stamp and a piece of Gear sound like, at once, whichever card shows.
+@export var stamp_sound: AudioStream
+@export var gear_sound: AudioStream
 
 var _waiting: Array[Resource] = []
 var _left := 0.0 # how long the card still stays, in seconds
@@ -33,6 +36,7 @@ func _on_gained(item: Resource) -> void:
 	var piece := item as GearPiece
 	if piece and piece.is_special and _is_new(piece):
 		return # the GearReveal's
+	Sounds.play(gear_sound if piece else stamp_sound)
 	_waiting.append(item)
 
 

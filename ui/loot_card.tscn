@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://ui/loot_card.gd" id="script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="stars"]
+[ext_resource type="AudioStream" path="res://sounds/stamp.tres" id="stamp_sound"]
+[ext_resource type="AudioStream" path="res://sounds/gear.tres" id="gear_sound"]
 
 [node name="LootCard" type="Control"]
 layout_mode = 3
@@ -13,6 +15,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("script")
+gear_sound = ExtResource("gear_sound")
+stamp_sound = ExtResource("stamp_sound")
 
 [node name="Card" type="Control" parent="."]
 visible = false

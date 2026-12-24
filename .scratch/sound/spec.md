@@ -32,6 +32,11 @@ on 24 December 2026, heard four sets for seven moments on a listening page, and 
   Throw does. Carrot Patch's roots, and the carrots that grow on it, have no Sound yet.
 - Several Character levels at once sound once.
 
+## Loot
+
+`stamp` and `gear` as one is gained, `chest` as a chest opens, `stick` as a Stamp goes in a Socket or three are pressed,
+`reveal` as the Reveal of the special piece shows. Several Stamps at once each sound.
+
 ## How it fits the code
 
 `Sounds` (`autoloads/sounds.gd`) plays; whoever has the moment exports the Sound: `HitFeedback`, `Skill`, `Burrow`,

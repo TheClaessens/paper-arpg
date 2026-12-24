@@ -5,10 +5,18 @@ extends Control
 ## later. It is the only Gear that goes on away from a Postbox. It waits until the game runs: for a
 ## Conversation, the pause menu or the Console to close. Runs while paused.
 
-## How long the piece takes to swell to its full size, in seconds, and how long until a press counts, so
-## one meant for a Skill doesn't answer it.
-const SWELLS := 0.6
-const ANSWERS_AFTER := 0.7
+## The player answered it, and the game runs again.
+signal answered
+
+## When the piece lands full size, as its Sound's stamp hits, in seconds: until then it gathers, small. How
+## long it takes to settle after, and how long until a press counts, so one meant for a Skill doesn't
+## answer it.
+const LANDS := 1.2
+const SETTLES := 0.25
+const ANSWERS_AFTER := 1.3
+## How large it gathers to, and how large it comes down, against its full size.
+const GATHERED := 0.5
+const COMES_DOWN := 1.35
 ## The rays behind it: how many, and how fast they turn, in radians a second.
 const RAYS := 14
 const TURNS := 0.12
@@ -34,6 +42,11 @@ func _ready() -> void:
 	_inside.minimum_size_changed.connect(_layout)
 
 
+## Whether it shows, or will as soon as the game runs.
+func is_waiting() -> bool:
+	return visible or not _waiting.is_empty()
+
+
 func _on_gained(item: Resource) -> void:
 	var piece := item as GearPiece
 	if piece and piece.is_special and player.satchel.sockets(piece).size() <= piece.sockets:
@@ -43,18 +56,30 @@ func _on_gained(item: Resource) -> void:
 func _process(delta: float) -> void:
 	if visible:
 		_age += delta
-		var grown := clampf(_age / SWELLS, 0.0, 1.0)
-		_art.scale = Vector2.ONE * (Tween.interpolate_value(0.2, 0.8, grown, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT) as float)
-		_art.rotation = sin(_age * 1.3) * 0.03
-		_inside.modulate.a = clampf((_age - SWELLS * 0.6) / 0.3, 0.0, 1.0)
+		_move_piece()
+		_inside.modulate.a = clampf((_age - LANDS) / SETTLES, 0.0, 1.0)
 		queue_redraw()
 	elif not _waiting.is_empty() and not get_tree().paused:
 		_reveal(_waiting.pop_front() as GearPiece)
 
 
+# It gathers, turning, then comes down as a stamp does and stays, swaying a little.
+func _move_piece() -> void:
+	if _age < LANDS:
+		var gathered := _age / LANDS
+		_art.scale = Vector2.ONE * GATHERED * ease(gathered, 0.5)
+		_art.rotation = -TAU * (1.0 - ease(gathered, 0.4)) * 0.5
+	else:
+		var settled := ease(clampf((_age - LANDS) / SETTLES, 0.0, 1.0), 0.3)
+		_art.scale = Vector2.ONE * lerpf(COMES_DOWN, 1.0, settled)
+		_art.rotation = sin((_age - LANDS) * 1.3) * 0.03
+
+
 func _reveal(piece: GearPiece) -> void:
 	_piece = piece
 	_age = 0.0
+	_art.scale = Vector2.ZERO
+	_inside.modulate.a = 0.0
 	_art.texture = piece.texture
 	(%Name as Label).text = piece.title
 	(%Power as Label).text = piece.power_line
@@ -74,6 +99,7 @@ func _answer(wears: bool) -> void:
 	if wears:
 		player.satchel.wear(_piece, true)
 		player.satchel.see(_piece)
+	answered.emit()
 
 
 # Back means Later. It takes every other press too, so the pause menu under it hears none.

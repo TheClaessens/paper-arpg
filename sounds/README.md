@@ -4,7 +4,7 @@ The game's Sounds (see `GLOSSARY.md`), made by Codex, an AI, for the developer. 
 its takes in `takes/`. Which moment plays which is set where the moment is: `.scratch/sound/spec.md` lists them.
 
 Codex mixed them from the recordings below, with part of each Sound computed in code: `.scratch/sound/make_sounds.js` made
-the takes, and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
+the takes (`loot_sounds.js` those of the loot), and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
 Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for no credit; they get it here anyway.
 
 | Sound | Takes | What it is made of | Recordings |
@@ -25,6 +25,11 @@ Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for n
 | `pickup` | 3 | A carrot snap and bite, a second crispy bite and a celery fleck surround a short rising lip pop with a springy resonance. | 106392, 174941, 202230, 718593, 862073 |
 | `super_gain` | 1 | A carrot snap, two bites, a lip pop and a celery fleck lead into box taps and paper flicks with modelled wood and foil resonances. | 106392, 174941, 202230, 364932, 389438, 450043, 465450, 718593, 862073 |
 | `level_up` | 1 | Paper flicks, a cardboard swing, box strikes, carrot snaps and celery build to a broad stamp with modelled wood and foil resonances. | 174941, 364932, 389438, 450043, 465450, 523230, 764585, 862073 |
+| `stamp` | 3 | A tiny paper flick leads into a soft cardboard tap that rises in pitch as the stamp curls up. | 389438, 450043, 465450 |
+| `gear` | 2 | Sliding paper and snapping root fibres make the parcel tear, followed by two rising box taps with a warm wooden resonance. | 364932, 387083, 389438, 450043, 464302, 465450 |
+| `chest` | 2 | Short cardboard taps, sliding paper and pulled root fibres make the lid creak between the latch knock and a swish of paper scraps. | 364932, 387083, 389438, 450043, 463763, 464302, 465450 |
+| `stick` | 3 | A lip pop, pepper and squash give the paper a wet pat before layered cardboard strikes make the stamp thump against a wooden desk. | 202230, 364932, 383110, 385965, 389438, 450043, 464302, 465450 |
+| `reveal` | 1 | Flapping sheets, swishes and a cardboard swing gather into a broad stamp made from box strikes and a box kick, with modelled wood and foil ringing over the settling paper. | 251648, 364932, 389438, 450043, 463763, 464302, 465450, 523230 |
 
 ## Recordings
 

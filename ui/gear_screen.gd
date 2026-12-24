@@ -50,6 +50,9 @@ const EQUIP_SECONDS := 0.5
 
 ## Whose Appearance it changes. The pause menu hands it its own.
 var player: Player
+## What sticking a Stamp in, or pressing three, sounds like.
+@export var stick_sound: AudioStream
+
 ## The area shown.
 var area := GearPiece.Area.HEADWEAR
 
@@ -417,6 +420,7 @@ func _act_on_stamp(stamp: Stamp, hidden: bool) -> void:
 		if player.satchel.take_out(_open, _socket).is_empty():
 			_open_socket(_open, _socket, hidden)
 	elif player.satchel.stick(_open, stamp, _socket).is_empty():
+		Sounds.play(stick_sound)
 		_open_socket(_open, _socket, hidden)
 		_confirm()
 		if player.satchel.is_worn(_open):
@@ -435,6 +439,7 @@ func _press_three() -> void:
 		return
 	var better := _selected.stamp.next()
 	if player.satchel.press(_selected.stamp).is_empty():
+		Sounds.play(stick_sound)
 		_open_socket(_open, _socket, not _selected.has_focus(true), better)
 
 

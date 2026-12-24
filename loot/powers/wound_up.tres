@@ -11,8 +11,8 @@ amount = -100.0
 
 [resource]
 script = ExtResource("1_modifier")
-title = "The next Spell is ready again at once"
-filter = Array[StringName]([&"Spell"])
+title = "The next other Skill is ready again at once"
+not_for = Array[StringName]([&"Movement"])
 number_changes = Array[ExtResource("2_change")]([SubResource("change_1")])
 lasts = 2.5
 once = true
