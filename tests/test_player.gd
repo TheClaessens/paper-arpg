@@ -94,7 +94,7 @@ func test_its_skills_are_the_skill_nodes_it_holds() -> void:
 	var titles: Array[String] = []
 	for skill in player.skills:
 		titles.append(skill.title)
-	assert_eq(titles, ["Attack", "Fireball", "Carrot Throw", "Burrow", "Sprout", "Carrot Patch"] as Array[String])
+	assert_eq(titles, ["Attack", "Fireball", "Carrot Throw", "Burrow", "Sprout", "Carrot Patch", "Carrot Rain"] as Array[String])
 
 
 func test_its_skills_stand_where_it_stands() -> void:
@@ -155,7 +155,7 @@ func _elapse(seconds: float) -> void:
 	player.skill_bar.advance()
 
 
-func test_it_starts_with_the_attack_in_the_main_slot_and_its_class_skills_in_the_next_four() -> void:
+func test_it_starts_with_the_attack_in_the_main_slot_and_four_class_skills_in_the_others() -> void:
 	player.free() # the fixture's has Fireball there, and two would both register the Console commands
 	var fresh: Player = add_child_autofree(Fixture.PlayerScene.instantiate())
 	fresh.set_physics_process(false)
@@ -241,6 +241,8 @@ func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
 		"Sprout › Projectiles pierce an Enemy: missed, not Projectile",
 		"Carrot Patch › Spells have 50% reduced cooldown: applied",
 		"Carrot Patch › Projectiles pierce an Enemy: missed, not Projectile",
+		"Carrot Rain › Spells have 50% reduced cooldown: applied",
+		"Carrot Rain › Projectiles pierce an Enemy: missed, not Projectile",
 	]))
 
 

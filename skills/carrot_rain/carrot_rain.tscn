@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skills/carrot_rain/carrot_rain.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/rain.tscn" id="2_rain"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/super_rain.tscn" id="3_super_rain"]
+[ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="4_spot"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/icon.svg" id="5_icon"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="6_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
+[ext_resource type="Resource" path="res://skills/carrot_rain/carrot_hit_feedback.tres" id="8_feedback"]
+
+[sub_resource type="Resource" id="super_carrots"]
+script = ExtResource("7_number_change")
+number = &"Carrots"
+amount = 6.0
+
+[sub_resource type="Resource" id="super_radius"]
+script = ExtResource("7_number_change")
+number = &"Rain radius"
+amount = 0.75
+
+[sub_resource type="Resource" id="super_carrot"]
+script = ExtResource("6_modifier")
+title = "A Super carrot: +0.75 Rain radius and +6 Carrots"
+number_changes = Array[ExtResource("7_number_change")]([SubResource("super_carrots"), SubResource("super_radius")])
+
+[node name="CarrotRain" type="Node3D"]
+script = ExtResource("1_script")
+rain = ExtResource("2_rain")
+super_rain = ExtResource("3_super_rain")
+carrot_feedback = ExtResource("8_feedback")
+tags = Array[StringName]([&"Spell", &"Damaging"])
+title = "Carrot Rain"
+icon = ExtResource("5_icon")
+aim_mode = ExtResource("4_spot")
+cooldown = 14.0
+range = 7.0
+damage = 25.0
+knockback = 0.2
+stagger = 0.15
+super_carrot = SubResource("super_carrot")
+needs_node_for_super_carrot = true

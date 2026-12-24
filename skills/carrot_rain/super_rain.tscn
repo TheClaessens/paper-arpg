@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/rain.tscn" id="1_rain"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/falling_super_carrot.tscn" id="2_carrot"]
+
+[node name="SuperRain" instance=ExtResource("1_rain")]
+carrot = ExtResource("2_carrot")

@@ -21,6 +21,9 @@ extends Resource
 ## Its Triggers (see Trigger): what a Skill this applies to does at a moment, such as bursting
 ## where its ball ends or giving a Timed Modifier after a kill.
 @export var triggers: Array[Trigger] = []
+## Whether a Node with it switches on its Skill's use of Super carrots (see
+## Skill.needs_node_for_super_carrot).
+@export var switches_on_super_carrot := false
 
 
 ## The tags of its filter that `tags` (implied ones already worked out) lack. Whether it
