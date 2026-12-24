@@ -1,0 +1,21 @@
+class_name Ending
+extends Control
+## What an Act ends on once its last Exit is reached: a few words, and the way back to the title screen.
+
+const TITLE_SCREEN := "res://ui/title_screen.tscn"
+
+@onready var _inside: Control = %Inside
+@onready var _to_title: Button = %ToTitle
+
+
+func _ready() -> void:
+	_to_title.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCREEN))
+	_to_title.grab_focus(Input.get_connected_joypads().is_empty()) # the outline shows for a controller only
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+func _layout() -> void:
+	var inside := SafeArea.within_margin(self)
+	_inside.position = inside.position
+	_inside.size = inside.size

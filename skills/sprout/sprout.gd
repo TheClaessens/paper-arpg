@@ -48,6 +48,8 @@ const LAST_STAGGER := 0.25
 @export var hole: PackedScene
 ## What an Ally that bursts as it dies shows, made for a Burst radius of 1 and scaled to the real one.
 @export var burst_look: PackedScene
+## The Sound of that burst.
+@export var burst_sound: AudioStream
 
 var _grown: Array[Ally] = [] # the last ones, each freed once it is dead
 
@@ -116,6 +118,7 @@ func _last_hit(snapshot: Snapshot) -> Hit:
 
 func _burst_at(dying: Ally, hit: Hit) -> void:
 	Burst.land(hit, dying, dying.global_position, Vector3.RIGHT)
+	Sounds.play(burst_sound)
 	var shown: Node3D = burst_look.instantiate()
 	shown.scale = Vector3.ONE * hit.snapshot.number(BURST_RADIUS)
 	shown.position = dying.global_position # before it enters: it plays at once

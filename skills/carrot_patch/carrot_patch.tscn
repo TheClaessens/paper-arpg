@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/icon.svg" id="5_icon"]
 [ext_resource type="Script" path="res://skills/modifier.gd" id="6_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
+[ext_resource type="AudioStream" path="res://sounds/patch.tres" id="patch_sound"]
 [ext_resource type="Resource" path="res://skills/carrot_patch/carrot_patch_tree.tres" id="8_tree"]
 [ext_resource type="Resource" path="res://skills/carrot_patch/nettle_hit_feedback.tres" id="9_nettle_feedback"]
 [ext_resource type="Resource" path="res://skills/burrow/carrot_hit_feedback.tres" id="10_carrot_feedback"]
@@ -34,4 +35,5 @@ aim_mode = ExtResource("4_spot")
 cooldown = 10.0
 range = 6.0
 super_carrot = SubResource("super_carrot")
+sound = ExtResource("patch_sound")
 tree = ExtResource("8_tree")

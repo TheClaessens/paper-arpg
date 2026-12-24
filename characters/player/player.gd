@@ -127,6 +127,38 @@ func can_spend_super_carrots() -> bool:
 	return skills.any(func(skill: Skill) -> bool: return skill.can_spend_super_carrots())
 
 
+## Leaves it with only the Skills of `scenes`, in the slots in order: how an Act starts it.
+func start_with(scenes: Array[PackedScene]) -> void:
+	for slot in SkillBar.SLOTS:
+		skill_bar.set_skill(slot, null)
+	for skill in skills:
+		$Skills.remove_child(skill) # now, so none of them counts as known
+		skill.queue_free()
+	for scene in scenes:
+		learn(scene)
+
+
+## Gives it the Skill of `scene`, in the first empty Skill slot, or in none when all are full. Nothing if
+## it knows that Skill.
+func learn(scene: PackedScene) -> void:
+	if knows(scene):
+		return
+	var skill := scene.instantiate() as Skill
+	add_skill(skill)
+	for slot in SkillBar.SLOTS:
+		if skill_bar.skill_in(slot) == null:
+			skill_bar.set_skill(slot, skill)
+			return
+
+
+## Whether it has the Skill of `scene`, slotted or not.
+func knows(scene: PackedScene) -> bool:
+	for skill in skills:
+		if skill.scene_file_path == scene.resource_path:
+			return true
+	return false
+
+
 ## The row over its Standee shows once one of its Skills can spend Super carrots, or while it holds any.
 func _show_super_carrots() -> void:
 	_super_carrot_row.show_held(super_carrots.held, super_carrots.most)

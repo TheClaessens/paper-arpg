@@ -66,10 +66,14 @@ const SECOND_TUNNEL := &"Second tunnel"
 @export var trapdoor: PackedScene
 ## One mound of the ridge.
 @export var mound: PackedScene
+## The Sound of popping up. Its activation's (Skill.sound) is the dive.
+@export var pop_sound: AudioStream
 ## How the Hit of popping up, and of each carrot that sets off, shows.
 @export var carrot_feedback: HitFeedback
 ## What popping up shows as it bursts, as a carrot's (see LeftBehindCarrot.burst_look).
 @export var burst_look: PackedScene
+## The Sound of that burst.
+@export var burst_sound: AudioStream
 ## How the Hit on whoever it tunnels past shows.
 @export var path_feedback: HitFeedback
 
@@ -257,8 +261,10 @@ func _pop_up(elapsed: float) -> void:
 	character.standee.show()
 	_head.hide()
 	_leave(hole, _to)
+	Sounds.play(pop_sound)
 	_start(Phase.POP, elapsed)
 	if not _made.triggers(Trigger.When.POP_UP).is_empty():
+		Sounds.play(burst_sound)
 		LeftBehindCarrot.burst_at(_hit(_part_of(_made, false), true, carrot_feedback), character, _to, burst_look)
 
 

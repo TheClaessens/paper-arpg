@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://skills/hit_feedback.gd" id="1_feedback"]
 [ext_resource type="PackedScene" path="res://skills/burrow/thrown_dirt.tscn" id="2_dirt"]
+[ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
 
 [resource]
 script = ExtResource("1_feedback")
 hitstop = 0.0
 recoil = 0.5
 effect = ExtResource("2_dirt")
+sound = ExtResource("headbutt_sound")

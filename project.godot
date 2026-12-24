@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="ARPG"
-run/main_scene="res://scenes/game.tscn"
+run/main_scene="res://ui/title_screen.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
 
 Settings="*res://autoloads/settings.gd"
+Sounds="*res://autoloads/sounds.gd"
 Console="*res://autoloads/console/console.tscn"
 
 [debug]

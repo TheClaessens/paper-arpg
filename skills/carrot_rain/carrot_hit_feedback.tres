@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="HitFeedback" format=3]
 
 [ext_resource type="Script" path="res://skills/hit_feedback.gd" id="1_feedback"]
+[ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
 
 [resource]
 script = ExtResource("1_feedback")
 shake = 0.06
+sound = ExtResource("headbutt_sound")
