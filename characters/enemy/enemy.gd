@@ -35,6 +35,9 @@ const BLOCK_RECOIL := 0.12
 @export var drops: DropTable
 ## Whether it has left its Drops, which it does once.
 var has_dropped := false
+## How much tougher than their kind the Enemies are that it brings into the Level, as make_tougher() takes it:
+## the factors of their Health, their Damage and their speed.
+var brings_tougher := Vector3.ONE
 
 var _target: Node3D
 var _aggroed := false

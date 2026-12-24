@@ -147,6 +147,7 @@ func _drawn(from: Array[RoundKind]) -> RoundKind:
 func _place(kind: PackedScene, spot: Vector2, keeps: bool, registered := false) -> void:
 	var enemy := kind.instantiate() as Enemy
 	enemy.make_tougher(round.health_factor(), round.damage_factor(), round.speed_factor())
+	enemy.brings_tougher = Vector3(round.health_factor(), round.damage_factor(), round.speed_factor())
 	if keeps and not registered:
 		enemy.make_tougher(GUARDIAN_HEALTH, 1.0)
 	if registered:
@@ -176,6 +177,8 @@ func _register(enemy: Enemy, as_guardian: bool) -> void:
 		var wind_up := enemy.get_node_or_null("WindUp") as WindUp
 		if wind_up:
 			wind_up.seconds *= GUARDIAN_WIND_UP
+		for use: SkillUse in enemy.find_children("*", "SkillUse", true, false):
+			use.wind_up *= GUARDIAN_WIND_UP # below 0 it has none of its own, and stays so
 	var standee := enemy.get_node("Standee") as Standee
 	standee.pixel_size *= size
 	standee.foot_scale *= size

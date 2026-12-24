@@ -40,7 +40,10 @@ static func read() -> SaveGame:
 	if json.parse(FileAccess.get_file_as_string(path)) == OK and json.data is Dictionary:
 		data = json.data
 	if not data.has("version"):
-		DirAccess.rename_absolute(path, "%s.unreadable-%d" % [path, int(Time.get_unix_time_from_system())])
+		var aside := 1
+		while FileAccess.file_exists("%s.unreadable-%d" % [path, aside]):
+			aside += 1
+		DirAccess.rename_absolute(path, "%s.unreadable-%d" % [path, aside])
 		return null
 	var save := SaveGame.new()
 	save.level = str(data.get("level", ""))
@@ -129,8 +132,11 @@ static func _give_skill(player: Player, entry: Dictionary) -> int:
 	var left := 0
 	for id: String in wanted:
 		left += maxi(0, _whole(wanted[id]))
-	var scene := _load(entry.get("scene")) as PackedScene
+	var sockets := _dictionary(entry.get("sockets")).duplicate() # what finds no Socket stays in it
+	var scene := scene_of(entry.get("scene"), Skill)
 	if scene == null:
+		for id: String in sockets:
+			_give_support(player, sockets[id])
 		return left
 	player.learn(scene)
 	var skill := _skill_of(player, scene.resource_path)
@@ -141,12 +147,20 @@ static func _give_skill(player: Player, entry: Dictionary) -> int:
 			while skill.rank(node) < _whole(wanted.get(node.resource_scene_unique_id)) and skill.invest(node):
 				left -= 1
 				going = true
-	var sockets := _dictionary(entry.get("sockets"))
 	for node in skill.tree_nodes():
 		var support := _load(sockets.get(node.resource_scene_unique_id)) as Modifier
-		if support and skill.socket(node, support):
-			player.build.add_support(support) # it doesn't fit any more
+		if support and not skill.socket(node, support):
+			sockets.erase(node.resource_scene_unique_id) # it fits
+	for id: String in sockets:
+		_give_support(player, sockets[id])
 	return left
+
+
+# The Support at `file` goes to the Collection: its Socket or its Skill is gone, or it doesn't fit any more.
+static func _give_support(player: Player, file: Variant) -> void:
+	var support := _load(file) as Modifier
+	if support:
+		player.build.add_support(support)
 
 
 static func _skill_of(player: Player, scene_path: Variant) -> Skill:
@@ -154,6 +168,17 @@ static func _skill_of(player: Player, scene_path: Variant) -> Skill:
 		if skill.scene_file_path == scene_path:
 			return skill
 	return null
+
+
+## The scene at `file` when its root is a `root`, else null.
+static func scene_of(file: Variant, root: Script) -> PackedScene:
+	var scene := _load(file) as PackedScene
+	if scene == null:
+		return null
+	var probe := scene.instantiate()
+	var fits := is_instance_of(probe, root)
+	probe.free()
+	return scene if fits else null
 
 
 # The resource at `file`, or null for one the game doesn't have. Only the game's own files: a Save is only
@@ -164,8 +189,10 @@ static func _load(file: Variant) -> Resource:
 	return load(file as String)
 
 
-# What the file holds may be anything: each of these gives an empty value for one of another type.
+# What the file holds may be anything, and what keep() holds has whole numbers that aren't floats yet: each of these gives an empty value for one of another type.
 static func _whole(value: Variant) -> int:
+	if value is int:
+		return value
 	return int(value as float) if value is float else 0
 
 

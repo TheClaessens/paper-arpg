@@ -189,6 +189,33 @@ func test_the_satchel_comes_back() -> void:
 	assert_eq(game.player.satchel.stamps.size(), 1)
 
 
+# The ending goes on with the Save in memory, not the one in the file.
+func test_going_on_without_reading_the_file_keeps_everything() -> void:
+	SaveGame.current = SaveGame.new()
+	var game := await _start_act()
+	game.player.character_level.earn(30)
+	game.player.build.points = 3
+	var level := game.player.character_level.current
+	game.save()
+	game.get_parent().free()
+
+	game = await _start_act()
+	assert_gt(level, 1)
+	assert_eq(game.player.character_level.current, level)
+	assert_eq(game.player.build.points, 3)
+
+
+func test_scenes_of_the_wrong_kind_and_missing_skills_start_the_act() -> void:
+	var save := SaveGame.new()
+	save.level = "res://ui/title_screen.tscn"
+	save.character = {"level": 5.0, "skills": [{"scene": "res://characters/enemy/zombie.tscn", "ranks": {"a": 2.0}}]}
+	SaveGame.current = save
+	var game := await _start_act()
+	assert_true(game.world.has_node("GardenGate"))
+	assert_eq(game.player.skills.size(), 1, "the Act's first Skill")
+	assert_eq(game.player.build.points, 2, "the points of the other come back")
+
+
 func test_a_level_that_is_gone_starts_the_act_with_what_was_earned() -> void:
 	var save := SaveGame.new()
 	save.level = "res://scenes/first_act/gone.tscn"

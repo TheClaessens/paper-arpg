@@ -30,7 +30,8 @@ next Depth opens.
 5. Every Exit is closed by a ribbon until the Registered Enemy in its room is dead.
    *Why: otherwise burrowing past everything to the last room is the best way to play (Codex).*
 6. In the third Dungeon that Enemy is the Guardian: never staggered, with a longer Wind-up, twice the Health of a Registered
-   one, and its Health on the Boss bar. At Depth 5 and every fifth after it, it is the Undelivered.
+   one, and its Health on the Boss bar. From Depth 3 on it is the Hedge Warden or the Heron instead, and at every fifth
+   Depth the Undelivered. These stand alone, with twice their Health in the act.
    *Why never staggered: a bigger Enemy that can be kept staggered only takes longer to die (Codex). Why the old Boss: the
    player knows the fight, and sees how much stronger they are now.*
 7. The Guardian leaves the Round's reward. Its stairs lead up to the Depot, and leaving by them finishes the Depth. The
@@ -49,8 +50,11 @@ next Depth opens.
     Damage slower: the player's Health hardly grows.*
 13. A kill earns as much Experience as at Depth 1 times the Depth.
 14. Enemy kinds join by Depth, each with a weight. Each Pack draws its kinds by the Dungeon's Seed.
+    Scraps stand in twos where another kind has one. A room holds at most one bell ringer, two paper-plane throwers,
+    two big hares, three rollers and three poppers.
+    *Why so few: a room of throwers leaves nowhere to stand, and two bells call the whole Dungeon.*
 15. A Registered Enemy is bigger, with red wax at its feet, three times the Health and half as much Damage again. It
-    leaves better Drops. Besides the one that keeps the Exit, one stands in a side room of each Dungeon, and one more every
+    leaves the Drops of an elite; the Guardian those of a Boss, and from Depth 3 on Gear found nowhere else. Besides the one that keeps the Exit, one stands in a side room of each Dungeon, and one more every
     three Depths, as long as there are Packs to hold them.
     *Why in a side room: a reason to go there (Codex).*
 16. Drops roll with the Depth as their level.

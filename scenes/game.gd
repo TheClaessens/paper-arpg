@@ -94,6 +94,8 @@ func _ready() -> void:
 	progress = SaveGame.current if SaveGame.current else SaveGame.new()
 	if SaveGame.current:
 		SaveGame.current.give_to(player)
+		if player.skills.is_empty(): # none of them is in the game any more
+			player.start_with(starting_skills)
 		opening = _level_to_go_on_in()
 	change_level(opening.instantiate() as Node3D, opening_seed)
 
@@ -120,9 +122,8 @@ func save() -> void:
 ## no longer has it.
 func _level_to_go_on_in() -> PackedScene:
 	var path := DEPOT if progress.act_finished else progress.level
-	if path.begins_with("res://") and ResourceLoader.exists(path, "PackedScene"):
-		return load(path)
-	return opening_level
+	var level := SaveGame.scene_of(path, ActLevel if path != DEPOT else Depot)
+	return level if level else opening_level
 
 
 ## Changes to `level`, a Level's scene instanced and not yet in the tree. A Dungeon is laid out
