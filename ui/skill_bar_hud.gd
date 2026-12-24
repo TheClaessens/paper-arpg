@@ -121,7 +121,7 @@ func _cmd_touch(args: PackedStringArray) -> String:
 func _on_touch_started(at: Vector2, slot: int) -> void:
 	_landed[slot] = at
 	_thumb[slot] = at
-	if player.skill_bar.talks(slot):
+	if player.skill_bar.uses(slot):
 		# Never held nor aimed, so its drag, its lift and the end of the pause do nothing.
 		player.skill_bar.press(slot)
 		return
@@ -179,9 +179,10 @@ func _on_touch_ended(at: Vector2, slot: int) -> void:
 	var drag := at - _landed[slot]
 	if not _aimed or (not _left_slot and drag.is_zero_approx()):
 		# A tap, or a drag that never left the slot and came back to where it began: auto-aimed.
-		player.skill_bar.press(slot)
+		# The thumb landed for the Skill, so the lift is its press even within reach of a Reachable by now.
+		player.skill_bar.press_skill(slot)
 	elif not _over_cancel(slot, at):
-		player.skill_bar.press(slot, player.aim_from_drag(skill, drag, drag_full_range))
+		player.skill_bar.press_skill(slot, player.aim_from_drag(skill, drag, drag_full_range))
 
 
 ## Steers a held slot's repeats along the drag, showing where they go; inside the deadzone

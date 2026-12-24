@@ -69,7 +69,8 @@ Each is a pull request of its own.
 
 ### The Boss
 
-13. It is an Enemy kind, never staggered, with 400 Health. It notices the player from the Entrance.
+13. It is an Enemy kind, never staggered, with 400 Health. It notices the player
+    from 10 away, farther than Carrot Throw reaches with every Range Node, so it can't be hit before it does.
 14. Its slam: a Wind-up of 0.9 s crouched, with a full circle of 2.6 on the ground, then 25 Damage to everything of the
     player's in it.
 15. The Boss bar shows its name and Health at the bottom of the screen from the moment its Level starts until it dies. It
@@ -81,8 +82,22 @@ Each is a pull request of its own.
 
 17. As anywhere else, the Level restarts 1.5 s after the player has sunk. The Boss is then whole again.
 
+## Step 2: rules
+
+18. Each Level of the act has one red Postbox, a few steps from its Entrance. The one that stands beside every other
+    Exit as scenery isn't there in the act, so a red postbox always works.
+19. Within 1.2 of it, a hint says "Skills" and the main slot opens the Skill bar view instead of activating its Skill. The
+    game stops, as for any menu. Back, Esc, Start or B there lets it run again.
+20. In the act, points are spent and taken back, and Supports changed, only within reach of a Postbox. Elsewhere everything
+    can be looked at, and a refused change says why, as inside a Dungeon. Which Skill sits in which slot can change
+    anywhere, also as inside a Dungeon.
+21. It is a safe spot: from anywhere within its reach, no Enemy that hasn't noticed the player does. An Enemy that has
+    can follow there.
+22. Death leads back to the Level's Entrance, beside its Postbox, with the Skills and points the player had.
+23. The testing-aid Setting that allows changes inside a Dungeon, on for now, changes nothing in the act.
+
 ## Left for later, on purpose
 
-- Points and Skills can be changed in any Level of the act until step 2 brings the postboxes.
+- Gear joins the Postbox with step 5: there is none in the act yet.
 - Leaving for the title from the pause menu comes with saving, step 7.
 - Beating the Boss gives nothing yet: Carrot Rain comes with the letter, step 4.

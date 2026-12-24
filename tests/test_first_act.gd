@@ -92,10 +92,65 @@ func test_a_small_sprout_can_hit_the_boss() -> void:
 	var game := await _start_act()
 	Console.execute("level " + LEVELS[3])
 	var boss := _level(game).boss
+	game.player.global_position = boss.global_position + Vector3(0.0, 0.0, 6.0)
 	game.player.learn(SPROUT)
 	game.player.skill_bar.skill_in(1).try_activate(Vector3.FORWARD, [])
 	await wait_seconds(4.0)
 	assert_lt(boss.health.current, boss.health.max_health)
+
+
+# Rules 18 and 21: from anywhere within the Postbox's reach, every Enemy is farther than it notices.
+func test_every_level_has_one_postbox_near_its_entrance_that_no_enemy_watches() -> void:
+	for path in LEVELS:
+		var level: ActLevel = (load(path) as PackedScene).instantiate()
+		add_child(level)
+		var boxes := level.find_children("*", "Postbox", true, false)
+		assert_eq(boxes.size(), 1, path)
+		var box := boxes[0] as Postbox
+		var from_entrance := (level.get_node("Entrance") as Node3D).global_position.distance_to(box.global_position)
+		assert_between(from_entrance, box.reach, 4.0, "%s: near, but the first press still throws" % path)
+		assert_false((level.get_node("Garden") as Garden).postbox_at_exit, "%s: no red postbox that does nothing" % path)
+		for enemy: Enemy in level.get_node("Enemies").get_children():
+			var notices := (enemy.get_node("Aggro") as Aggro).radius
+			var away := enemy.global_position.distance_to(box.global_position)
+			assert_gt(away, notices + box.reach, "%s: %s" % [path, enemy.name])
+			away = enemy.global_position.distance_to((level.get_node("Entrance") as Node3D).global_position)
+			assert_gt(away, notices, "%s: %s from the Entrance" % [path, enemy.name])
+		remove_child(level)
+		level.free()
+
+
+# Rule 13: a Hit doesn't make an Enemy notice, so the Boss must notice from farther than any throw,
+# with both points of the Node "8% increased Range" in too.
+func test_the_boss_notices_from_farther_than_a_carrot_flies() -> void:
+	var level: ActLevel = autofree((load(LEVELS[3]) as PackedScene).instantiate())
+	var throw: Skill = autofree(CARROT_THROW.instantiate())
+	var hurtbox := level.boss.get_node("Hurtbox/CollisionShape3D") as CollisionShape3D
+	var reaches := throw.range * 1.16 + (hurtbox.shape as CapsuleShape3D).radius
+	assert_gt((level.boss.get_node("Aggro") as Aggro).radius, reaches)
+
+
+# Rules 19, 20 and 23.
+func test_points_are_spent_at_the_postbox_only() -> void:
+	var game := await _start_act()
+	var skill := game.player.skills[0]
+	var node := skill.tree_nodes()[0]
+	game.player.build.points = 1
+	await wait_physics_frames(2)
+	assert_eq(game.player.build.invest(skill, node).refusal, Build.NOT_AT_POSTBOX)
+	game.player.global_position = (_level(game).get_node("Postbox") as Node3D).global_position + Vector3(0, 0, 1)
+	await wait_physics_frames(2)
+	game.player.skill_bar.press(0)
+	assert_true(get_tree().paused, "the main slot opened the Skill bar view")
+	assert_true((game.pause_menu.get_node("%SkillBarView") as Control).visible)
+	assert_eq(game.player.build.invest(skill, node).refusal, "")
+	game.pause_menu.back()
+	assert_false(get_tree().paused, "Back leads straight to the game")
+	game.player.global_position = (_level(game).get_node("Entrance") as Node3D).global_position
+	await wait_physics_frames(2)
+	assert_eq(game.player.build.take_back(skill, node).refusal, Build.NOT_AT_POSTBOX)
+	var testing_aid: bool = Settings.get_value(&"customise_in_dungeon")
+	assert_true(testing_aid, "the testing aid is on, and changes nothing here (rule 23)")
 
 
 # Rules 10 and 12.

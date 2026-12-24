@@ -284,9 +284,9 @@ func test_a_pause_a_death_and_a_changed_slot_end_the_aim() -> void:
 func test_within_reach_of_a_villager_the_main_slot_talks_on_the_press() -> void:
 	watch_signals(player.skill_bar)
 	player.skill_bar.set_skill(0, player.get_node("Skills/Burrow") as Skill)
-	player.skill_bar.main_slot_talks = true
+	player.skill_bar.main_slot_uses = true
 	_button(ATTACK, true)
-	assert_signal_emitted(player.skill_bar, "talk_requested")
+	assert_signal_emitted(player.skill_bar, "use_requested")
 	assert_eq((player.get_node("ControllerAim") as ControllerAim).slot, SkillBar.NONE)
 
 
@@ -295,10 +295,10 @@ func test_a_press_from_out_of_reach_is_still_the_skills_once_within_reach() -> v
 	player.skill_bar.set_skill(0, player.get_node("Skills/Burrow") as Skill)
 	_button(ATTACK, true)
 	_play_for(0.1)
-	player.skill_bar.main_slot_talks = true
+	player.skill_bar.main_slot_uses = true
 	_button(ATTACK, false)
 	player.skill_bar.advance()
-	assert_signal_not_emitted(player.skill_bar, "talk_requested")
+	assert_signal_not_emitted(player.skill_bar, "use_requested")
 	assert_eq(asked, [[0, SkillBar.NO_AIM]])
 
 

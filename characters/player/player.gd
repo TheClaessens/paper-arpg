@@ -8,13 +8,17 @@ extends Character
 ## ControllerAim).
 ## At 0 Health it dies as every Character does (see Character._die()), and its Controls, Skills
 ## and Skill bar stop, but it stays: restoring its Health ends its death (see _restore()).
-## Each physics frame it looks for a Villager within reach (see update_reach()): that one shows its
-## hint, and the main slot talks to it instead of activating its Skill (`talk_requested`).
+## Each physics frame it looks for something to use within reach, a Villager or a Postbox (see
+## update_reach()): that one shows its hint, and the main slot uses it instead of activating its Skill
+## (`use_requested`).
 
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
-## The main slot was pressed within reach of `villager`: the game scene starts its Conversation.
-signal talk_requested(villager: Villager)
+## The main slot was pressed within reach of `thing`: the game scene starts a Villager's Conversation, or
+## opens the Skill bar view at a Postbox.
+signal use_requested(thing: Reachable)
+## What is within reach changed (see reached()).
+signal reach_changed
 
 ## How near the mouse cursor's spot a hostile Hurtbox must be to be highlighted.
 const HOVER_REACH := 1.0
@@ -51,7 +55,7 @@ var skill_bar: SkillBar:
 		return $SkillBar
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
-var _reached: Villager # the Villager within reach, showing its hint, or null
+var _reached: Reachable # what it can use from where it stands; ask reached(), as it may be gone since
 
 @onready var _controls: Controls = $Controls
 @onready var _controller_aim: ControllerAim = $ControllerAim
@@ -90,7 +94,7 @@ func _ready() -> void:
 	super()
 	facing = _controls.ground_axes()[0] # screen right
 	skill_bar.activation_requested.connect(_on_activation_requested)
-	skill_bar.talk_requested.connect(_on_talk_requested)
+	skill_bar.use_requested.connect(_on_use_requested)
 	_controls.slot_pressed.connect(_on_slot_pressed)
 	_controls.slot_released.connect(_controller_aim.lift)
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
@@ -197,35 +201,41 @@ func _physics_process(delta: float) -> void:
 	update_reach()
 
 
-## Finds the Villager it can talk to from where it stands (Villager.nearest()). When that changes,
-## the one it left hides its hint and the one it reached shows it, and the Skill bar learns whether
-## the main slot talks. A player dead or underground reaches none.
+## Finds what it can use from where it stands (Reachable.nearest()). When that changes, the one it left
+## hides its hint and the one it reached shows it, and the Skill bar learns whether the main slot uses
+## it. A player dead or underground reaches none.
 func update_reach() -> void:
-	var villagers: Array[Villager] = []
+	var things: Array[Reachable] = []
 	if not health.is_dead() and not is_underground:
-		villagers.assign(get_tree().get_nodes_in_group(Villager.GROUP))
-	var reached := Villager.nearest(villagers, global_position)
-	var left := _reached if _still_here(_reached) else null # one gone with its Level has nothing to hide
-	if reached != left:
+		things.assign(get_tree().get_nodes_in_group(Reachable.GROUP))
+	var found := Reachable.nearest(things, global_position)
+	var left := reached()
+	_reached = found
+	skill_bar.main_slot_uses = found != null
+	if found != left:
 		if left:
 			left.show_hint(false)
-		if reached:
-			reached.show_hint(true)
-	_reached = reached
-	skill_bar.main_slot_talks = reached != null
+		if found:
+			found.show_hint(true)
+		reach_changed.emit()
 
 
-## The main slot was pressed while it talks: asks for the Conversation of the Villager within reach,
-## unless that Villager left the tree since (a Level change before this physics frame looked again).
-func _on_talk_requested() -> void:
-	if _still_here(_reached):
-		talk_requested.emit(_reached)
+## What it can use from where it stood last physics frame, or null. One gone with its Level isn't.
+func reached() -> Reachable:
+	return _reached if _still_here(_reached) else null
 
 
-## Whether `villager` is one still in the game: not null, not freed, not taken out with its Level.
-## A Variant: a freed Villager can't be passed as any Object, as the engine checks its class.
-static func _still_here(villager: Variant) -> bool:
-	return is_instance_valid(villager) and (villager as Node).is_inside_tree()
+## The main slot was pressed to use what is within reach: asks for that, unless it left the tree since (a
+## Level change before this physics frame looked again).
+func _on_use_requested() -> void:
+	if reached():
+		use_requested.emit(_reached)
+
+
+## Whether `thing` is still in the game: not null, not freed, not taken out with its Level.
+## A Variant: a freed Reachable can't be passed as any Object, as the engine checks its class.
+static func _still_here(thing: Variant) -> bool:
+	return is_instance_valid(thing) and (thing as Node).is_inside_tree()
 
 
 ## Turns to face `spot` on the ground at once, its Standee too: at a Conversation's start, toward
@@ -241,7 +251,7 @@ func face_toward(spot: Vector3) -> void:
 ## way a Skill that goes ahead lets go of the one still being aimed.
 func _on_slot_pressed(slot: int, on_controller: bool) -> void:
 	var skill := skill_bar.skill_in(slot)
-	if on_controller and skill and not skill_bar.talks(slot):
+	if on_controller and skill and not skill_bar.uses(slot):
 		if skill.can_activate():
 			_controller_aim.lift(_controller_aim.slot)
 			if skill.aim_mode.waits_for_lift:

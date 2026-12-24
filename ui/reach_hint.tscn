@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dve8b77uk6grf"]
+
+[ext_resource type="Script" path="res://ui/reach_hint.gd" id="1_hint"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+
+[node name="ReachHint" type="CanvasLayer"]
+script = ExtResource("1_hint")
+layer = 0
+visible = false
+
+[node name="Plate" type="PanelContainer" parent="."]
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Plate" instance=ExtResource("2_sticker")]
+layout_mode = 2
+face = &"paper"
+corner_radius = 10
+tilt = -2.0
+
+[node name="Margin" type="MarginContainer" parent="Plate"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Row" type="HBoxContainer" parent="Plate/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Button" type="PanelContainer" parent="Plate/Margin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"ControllerHintA"
+
+[node name="Letter" type="Label" parent="Plate/Margin/Row/Button"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ControllerHintLetter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Word" type="Label" parent="Plate/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ControllerHintWord"
+text = "Talk"
+vertical_alignment = 1

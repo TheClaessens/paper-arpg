@@ -184,7 +184,7 @@ func test_the_map_overlay_comes_back_on_after_a_conversation() -> void:
 
 func test_the_hint_shows_the_main_slots_button_while_a_controller_is_in_use() -> void:
 	var bunny := await _beside_the_bunny()
-	var button := bunny.get_node("%Button") as Control
+	var button := bunny.get_node("Hint/Plate/Margin/Row/Button") as Control
 	assert_false(button.visible, "touch at the start")
 	var stick := InputEventJoypadButton.new()
 	stick.button_index = JOY_BUTTON_GUIDE # bound to nothing: only says a controller is in use
@@ -194,4 +194,4 @@ func test_the_hint_shows_the_main_slots_button_while_a_controller_is_in_use() ->
 	Console.execute("talk") # a new garden, a new bunny
 	await wait_physics_frames(1)
 	var next := game.world.get_child(1).find_children("*", "Villager", true, false)[0] as Villager
-	assert_true((next.get_node("%Button") as Control).visible, "handed on a Level change too")
+	assert_true((next.get_node("Hint/Plate/Margin/Row/Button") as Control).visible, "handed on a Level change too")

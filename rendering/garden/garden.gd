@@ -11,6 +11,8 @@ const FLOWERS: Array[int] = [1, 2, 4]
 const VIEW := SceneryPrints.VIEW
 
 @export var tiles: GridMap
+## Whether a postbox stands beside each Exit, as scenery. Not where Postboxes are to be used.
+@export var postbox_at_exit := true
 
 @onready var _canopy: MeshInstance3D = $Canopy
 @onready var _plants: SceneryPrints = $Plants
@@ -45,7 +47,7 @@ func _plant() -> void:
 
 	var reserved: Array[Vector3i] = []
 	for cell in stairs:
-		reserved.append_array(_abbey.frame_exit(tiles, cell, ARCH, _abbey))
+		reserved.append_array(_abbey.frame_exit(tiles, cell, ARCH, _abbey if postbox_at_exit else null))
 	for cell in walls:
 		if cell in reserved:
 			continue

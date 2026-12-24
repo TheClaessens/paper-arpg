@@ -280,6 +280,10 @@ _Avoid_: Loot, pickup, item (alone), reward
 A small package lying in a **Level** that holds one Skill. Walking over it gives the player that Skill, in the first empty Skill slot.
 _Avoid_: Unlock, pickup, chest, Drop (that holds a Support)
 
+**Postbox**:
+The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the Skill bar view, and only there can the player invest points, take them back and change Supports.
+_Avoid_: Checkpoint, save point, shrine, waypoint
+
 **Synergy**:
 A Node's Modifier that applies by its filter to every Skill of the Character, its own Skill included, while that Node holds the point it is written for and its Skill sits in a Skill slot.
 _Avoid_: Link, aura, combo
@@ -340,7 +344,7 @@ The one colour a Skill owns, such as blue for the Attack. The colour appears on 
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon, or away from an Act's Postbox, everything can be inspected, and a refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:

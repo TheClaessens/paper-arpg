@@ -29,13 +29,15 @@ func place(crop: Rect2, base: Vector3, normal: Vector3, height: float) -> void:
 
 
 ## Stand the postbox flush with the wall, clear of passing Characters. Reserve the three cells behind it
-## and the gate. The postbox always comes from the abbey sheet, even when the gate is on another sheet.
+## and the gate. The postbox always comes from the abbey sheet, even when the gate is on another sheet;
+## without `abbey` there is none.
 func frame_exit(tiles: GridMap, cell: Vector3i, gate: Rect2, abbey: SceneryPrints) -> Array[Vector3i]:
 	var centre := tiles.map_to_local(cell)
 	var toward := -tiles.get_basis_with_orthogonal_index(tiles.get_cell_item_orientation(cell)).z
 	var left := Vector3.UP.cross(toward)
 	place(gate, centre + toward * 0.46 + Vector3.UP * 0.56, -toward, 2.2)
-	abbey.place(POSTBOX, centre + left * 1.12 + toward * 0.36, VIEW * 0.6 - toward, 1.22)
+	if abbey:
+		abbey.place(POSTBOX, centre + left * 1.12 + toward * 0.36, VIEW * 0.6 - toward, 1.22)
 	var back := cell + Vector3i(toward)
 	return [back, back + Vector3i(left), back - Vector3i(left)]
 
