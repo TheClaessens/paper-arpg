@@ -13,6 +13,17 @@ const VIEW := SceneryPrints.VIEW
 @export var tiles: GridMap
 ## Whether a postbox stands beside each Exit, as scenery. Not where Postboxes are to be used.
 @export var postbox_at_exit := true
+@export_group("Place and hour")
+## Sheets laid out as garden.png and abbey.png, for another place in the garden; null keeps those.
+@export var plants_sheet: Texture2D
+@export var wall_sheet: Texture2D
+## The light of the hour: the sun's, and what fills its shadows.
+@export var sun_color := Color(1.0, 0.95, 0.84)
+@export var sun_energy := 0.9
+@export var sky_color := Color(0.86, 0.88, 1.0)
+@export var sky_energy := 0.62
+## What the hour does to the scenery's prints and the leaves below, which no light reaches.
+@export var print_tint := Color.WHITE
 
 @onready var _canopy: MeshInstance3D = $Canopy
 @onready var _plants: SceneryPrints = $Plants
@@ -20,8 +31,33 @@ const VIEW := SceneryPrints.VIEW
 
 
 func _ready() -> void:
+	_light()
 	# A Dungeon sets its tiles in its own _ready, after ours.
 	_plant.call_deferred()
+
+
+# The scene's materials and light are shared by every Garden, so this one changes copies.
+func _light() -> void:
+	_dress(_plants, plants_sheet)
+	_dress(_abbey, wall_sheet)
+	var leaves := _canopy.mesh.surface_get_material(0).duplicate() as ShaderMaterial
+	leaves.set_shader_parameter(&"tint", print_tint)
+	_canopy.material_override = leaves
+	var sun := $Sun as DirectionalLight3D
+	sun.light_color = sun_color
+	sun.light_energy = sun_energy
+	var environment := $WorldEnvironment as WorldEnvironment
+	environment.environment = environment.environment.duplicate() as Environment
+	environment.environment.ambient_light_color = sky_color
+	environment.environment.ambient_light_energy = sky_energy
+
+
+func _dress(prints: SceneryPrints, sheet: Texture2D) -> void:
+	var material := prints.material_override.duplicate() as ShaderMaterial
+	material.set_shader_parameter(&"tint", print_tint)
+	if sheet:
+		material.set_shader_parameter(&"sheet", sheet)
+	prints.material_override = material
 
 
 func _plant() -> void:

@@ -150,6 +150,7 @@ func test_a_round_from_the_depot_and_back() -> void:
 		await wait_physics_frames(ENTER)
 		var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
 		assert_eq(dungeon.round.number, number)
+		dungeon.keeper.noticed.emit() # the Boss bar shows from then on
 		assert_eq(game.boss_bar.visible, number == 3)
 		assert_false(game.player.build.can_customise, "nothing changes on a Round")
 		dungeon.exit_reached.emit()

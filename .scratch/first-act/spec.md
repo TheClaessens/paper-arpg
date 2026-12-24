@@ -73,7 +73,7 @@ Each is a pull request of its own.
     from 10 away, farther than Carrot Throw reaches with every Range Node, so it can't be hit before it does.
 14. Its slam: a Wind-up of 0.9 s crouched, with a full circle of 2.6 on the ground, then 25 Damage to everything of the
     player's in it.
-15. The Boss bar shows its name and Health at the bottom of the screen from the moment its Level starts until it dies. It
+15. The Boss bar shows its name and Health at the bottom of the screen from the moment it notices the player until it dies, for a mini-boss too. It
     has no Health bar over its head.
 16. The camera shows more of the Boss's Level than of any other, 9 world units from top to bottom instead of 6, so the
     whole Boss is in view while the player stands clear of its slam.

@@ -330,8 +330,8 @@ func _to_new_dungeon() -> void:
 
 ## Starts a Round at `depth`, with the Seal that Depth has now.
 func start_round(depth: int) -> void:
-	_round = Round.new(depth, Round.seal_for(depth, progress.rounds))
 	player.satchel.start_round()
+	_round = Round.new(depth, Round.seal_for(depth, progress.rounds))
 	_to_next_round_dungeon()
 
 

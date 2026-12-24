@@ -21,19 +21,21 @@ agent_height = 1.0
 agent_radius = 0.3
 agent_max_climb = 0.2
 
-[node name="GardenGate" type="Node3D" unique_id=1752804855]
+[node name="GardenGate" type="Node3D" unique_id=850188119]
 script = ExtResource("1_wghmh")
 torn_ribbon = ExtResource("2_xao4h")
 next = ExtResource("3_atq6u")
 
-[node name="Garden" parent="." unique_id=293576957 node_paths=PackedStringArray("tiles") instance=ExtResource("4_5wgo4")]
+[node name="Garden" parent="." unique_id=587261493 node_paths=PackedStringArray("tiles") instance=ExtResource("4_5wgo4")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 postbox_at_exit = false
+sun_color = Color(1, 0.9529412, 0.8392157, 1)
+sky_color = Color(0.85882354, 0.8784314, 1, 1)
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1947125062]
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1912528939]
 navigation_mesh = SubResource("NavigationMesh_r7xby")
 
-[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=1550854407]
+[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=1781084176]
 mesh_library = ExtResource("5_lac4h")
 cell_size = Vector3(1, 1, 1)
 cell_center_y = false
@@ -41,19 +43,19 @@ data = {
 "cells": PackedInt32Array(1, 1, 0, 2, 1, 0, 3, 1, 0, 4, 1, 0, 5, 1, 4, 6, 1, 0, 7, 1, 0, 8, 1, 0, 9, 1, 0, 1, 2, 0, 2, 2, 0, 3, 2, 0, 4, 2, 0, 5, 2, 0, 6, 2, 0, 7, 2, 0, 8, 2, 0, 9, 2, 0, 1, 3, 0, 2, 3, 0, 3, 3, 0, 4, 3, 0, 5, 3, 1, 6, 3, 0, 7, 3, 0, 8, 3, 0, 9, 3, 0, 1, 4, 0, 2, 4, 0, 3, 4, 0, 4, 4, 0, 5, 4, 0, 6, 4, 0, 7, 4, 0, 8, 4, 0, 9, 4, 0, 1, 5, 0, 2, 5, 0, 3, 5, 0, 4, 5, 0, 5, 5, 0, 6, 5, 0, 7, 5, 0, 8, 5, 0, 9, 5, 0, 1, 6, 0, 2, 6, 0, 3, 6, 0, 4, 6, 0, 5, 6, 0, 6, 6, 0, 7, 6, 0, 8, 6, 0, 9, 6, 0, 1, 7, 0, 2, 7, 0, 3, 7, 0, 4, 7, 0, 5, 7, 0, 6, 7, 0, 7, 7, 0, 8, 7, 0, 9, 7, 0, 1, 8, 0, 2, 8, 0, 3, 8, 1, 4, 8, 0, 5, 8, 0, 6, 8, 0, 7, 8, 0, 8, 8, 0, 9, 8, 0, 1, 9, 0, 2, 9, 0, 3, 9, 0, 4, 9, 0, 5, 9, 0, 6, 9, 0, 7, 9, 0, 8, 9, 0, 9, 9, 0, 4, 10, 0, 5, 10, 0, 6, 10, 0, 4, 11, 0, 5, 11, 0, 6, 11, 1, 4, 12, 0, 5, 12, 0, 6, 12, 0, 4, 13, 0, 5, 13, 0, 6, 13, 0, 1, 14, 0, 2, 14, 0, 3, 14, 0, 4, 14, 0, 5, 14, 0, 6, 14, 0, 7, 14, 0, 8, 14, 0, 9, 14, 0, 1, 15, 0, 2, 15, 0, 3, 15, 0, 4, 15, 0, 5, 15, 0, 6, 15, 0, 7, 15, 0, 8, 15, 0, 9, 15, 0, 1, 16, 0, 2, 16, 0, 3, 16, 0, 4, 16, 0, 5, 16, 0, 6, 16, 0, 7, 16, 0, 8, 16, 0, 9, 16, 0, 1, 17, 0, 2, 17, 0, 3, 17, 0, 4, 17, 0, 5, 17, 0, 6, 17, 1, 7, 17, 0, 8, 17, 0, 9, 17, 0, 1, 18, 0, 2, 18, 0, 3, 18, 0, 4, 18, 0, 5, 18, 0, 6, 18, 0, 7, 18, 0, 8, 18, 0, 9, 18, 0, 1, 19, 0, 2, 19, 0, 3, 19, 0, 4, 19, 0, 5, 19, 0, 6, 19, 0, 7, 19, 0, 8, 19, 0, 9, 19, 0, 1, 20, 0, 2, 20, 0, 3, 20, 0, 4, 20, 0, 5, 20, 0, 6, 20, 0, 7, 20, 0, 8, 20, 0, 9, 20, 0, 4, 21, 0, 5, 21, 0, 6, 21, 0, 4, 22, 0, 5, 22, 0, 6, 22, 0, 4, 23, 1, 5, 23, 0, 6, 23, 0, 4, 24, 0, 5, 24, 0, 6, 24, 0, 1, 25, 0, 2, 25, 0, 3, 25, 0, 4, 25, 0, 5, 25, 0, 6, 25, 0, 7, 25, 0, 8, 25, 0, 9, 25, 0, 1, 26, 0, 2, 26, 0, 3, 26, 1, 4, 26, 0, 5, 26, 0, 6, 26, 0, 7, 26, 0, 8, 26, 0, 9, 26, 0, 1, 27, 0, 2, 27, 0, 3, 27, 0, 4, 27, 0, 5, 27, 0, 6, 27, 0, 7, 27, 0, 8, 27, 0, 9, 27, 0, 1, 28, 0, 2, 28, 0, 3, 28, 0, 4, 28, 0, 5, 28, 0, 6, 28, 0, 7, 28, 0, 8, 28, 0, 9, 28, 0, 1, 29, 0, 2, 29, 0, 3, 29, 0, 4, 29, 0, 5, 29, 0, 6, 29, 0, 7, 29, 0, 8, 29, 0, 9, 29, 0, 1, 30, 0, 2, 30, 0, 3, 30, 0, 4, 30, 0, 5, 30, 0, 6, 30, 0, 7, 30, 1, 8, 30, 0, 9, 30, 0, 1, 31, 0, 2, 31, 0, 3, 31, 0, 4, 31, 0, 5, 31, 0, 6, 31, 0, 7, 31, 0, 8, 31, 0, 9, 31, 0, 1, 32, 0, 2, 32, 0, 3, 32, 0, 4, 32, 0, 5, 32, 0, 6, 32, 0, 7, 32, 0, 8, 32, 0, 9, 32, 0, 1, 33, 0, 2, 33, 0, 3, 33, 0, 4, 33, 0, 5, 33, 0, 6, 33, 0, 7, 33, 0, 8, 33, 0, 9, 33, 0, 0, 0, 2, 1, 0, 2, 2, 0, 2, 3, 0, 2, 4, 0, 2, 5, 0, 2, 6, 0, 2, 7, 0, 2, 8, 0, 2, 9, 0, 2, 10, 0, 2, 0, 1, 2, 10, 1, 1048579, 0, 2, 2, 10, 2, 1048579, 0, 3, 2, 10, 3, 1048579, 0, 4, 2, 10, 4, 1048579, 0, 5, 2, 10, 5, 1048579, 0, 6, 2, 10, 6, 1048579, 0, 7, 2, 10, 7, 1048579, 0, 8, 2, 10, 8, 1048579, 0, 9, 2, 10, 9, 1048579, 0, 10, 2, 1, 10, 3, 2, 10, 3, 3, 10, 1048579, 7, 10, 3, 8, 10, 3, 9, 10, 3, 10, 10, 5, 3, 11, 2, 7, 11, 1048579, 3, 12, 2, 7, 12, 1048579, 0, 13, 2, 1, 13, 2, 2, 13, 2, 3, 13, 2, 7, 13, 3, 8, 13, 2, 9, 13, 2, 10, 13, 2, 0, 14, 2, 10, 14, 1048579, 0, 15, 2, 10, 15, 1048579, 0, 16, 2, 10, 16, 1048579, 0, 17, 2, 10, 17, 1048579, 0, 18, 2, 10, 18, 1048579, 0, 19, 2, 10, 19, 1048579, 0, 20, 2, 10, 20, 1048579, 0, 21, 2, 1, 21, 3, 2, 21, 3, 3, 21, 1048579, 7, 21, 3, 8, 21, 3, 9, 21, 3, 10, 21, 5, 3, 22, 2, 7, 22, 1048579, 3, 23, 2, 7, 23, 1048579, 0, 24, 2, 1, 24, 2, 2, 24, 2, 3, 24, 2, 7, 24, 3, 8, 24, 2, 9, 24, 2, 10, 24, 2, 0, 25, 2, 10, 25, 1048579, 0, 26, 2, 10, 26, 1048579, 0, 27, 2, 10, 27, 1048579, 0, 28, 2, 10, 28, 1048579, 0, 29, 2, 10, 29, 1048579, 0, 30, 2, 10, 30, 1048579, 0, 31, 2, 10, 31, 1048579, 0, 32, 2, 10, 32, 1048579, 0, 33, 2, 10, 33, 1048579, 0, 34, 2, 1, 34, 3, 2, 34, 3, 3, 34, 3, 4, 34, 3, 5, 34, 3, 6, 34, 3, 7, 34, 3, 8, 34, 3, 9, 34, 3, 10, 34, 5)
 }
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=1687822283]
+[node name="Entrance" type="Marker3D" parent="." unique_id=92119683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 33.5)
 
-[node name="Exit" parent="." unique_id=2027133130 instance=ExtResource("6_38app")]
+[node name="Exit" parent="." unique_id=2133307937 instance=ExtResource("6_38app")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 1.5)
 
-[node name="Ribbon" type="Sprite3D" parent="." unique_id=1484380396]
+[node name="Ribbon" type="Sprite3D" parent="." unique_id=1641740664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.5, 2.05)
 pixel_size = 0.0015
 alpha_cut = 1
 texture = ExtResource("7_xf0ht")
 
-[node name="Props" type="Node3D" parent="." unique_id=575044165]
+[node name="Props" type="Node3D" parent="." unique_id=1305396985]
 
 [node name="Pot" parent="Props" unique_id=339283696 instance=ExtResource("8_62cej")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 1.5)
@@ -61,37 +63,37 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 1.5)
 [node name="Column" parent="Props" unique_id=1045864984 instance=ExtResource("9_6fs2w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 6.5)
 
-[node name="Column2" parent="Props" unique_id=778816538 instance=ExtResource("9_6fs2w")]
+[node name="Column2" parent="Props" unique_id=985232878 instance=ExtResource("9_6fs2w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 6.5)
 
-[node name="Column3" parent="Props" unique_id=1823851422 instance=ExtResource("9_6fs2w")]
+[node name="Column3" parent="Props" unique_id=1488018800 instance=ExtResource("9_6fs2w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 18.5)
 
-[node name="Column4" parent="Props" unique_id=898177226 instance=ExtResource("9_6fs2w")]
+[node name="Column4" parent="Props" unique_id=1911822485 instance=ExtResource("9_6fs2w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 18.5)
 
-[node name="Pot2" parent="Props" unique_id=865342149 instance=ExtResource("8_62cej")]
+[node name="Pot2" parent="Props" unique_id=1158933188 instance=ExtResource("8_62cej")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 25.5)
 
-[node name="Column5" parent="Props" unique_id=1962206290 instance=ExtResource("9_6fs2w")]
+[node name="Column5" parent="Props" unique_id=970103421 instance=ExtResource("9_6fs2w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 32.5)
 
-[node name="Enemies" type="Node3D" parent="." unique_id=2022073003]
+[node name="Enemies" type="Node3D" parent="." unique_id=1004689134]
 
 [node name="Zombie" parent="Enemies" unique_id=1938276001 instance=ExtResource("10_uecf5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 4.5)
 
-[node name="Zombie2" parent="Enemies" unique_id=109235930 instance=ExtResource("10_uecf5")]
+[node name="Zombie2" parent="Enemies" unique_id=1770754957 instance=ExtResource("10_uecf5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 5.5)
 
-[node name="Zombie3" parent="Enemies" unique_id=940376964 instance=ExtResource("10_uecf5")]
+[node name="Zombie3" parent="Enemies" unique_id=1629638330 instance=ExtResource("10_uecf5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 15.5)
 
-[node name="Zombie4" parent="Enemies" unique_id=1997031848 instance=ExtResource("10_uecf5")]
+[node name="Zombie4" parent="Enemies" unique_id=1878766609 instance=ExtResource("10_uecf5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 20.5)
 
-[node name="Zombie5" parent="Enemies" unique_id=551184146 instance=ExtResource("10_uecf5")]
+[node name="Zombie5" parent="Enemies" unique_id=1159602802 instance=ExtResource("10_uecf5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 25.5)
 
-[node name="Postbox" parent="." unique_id=1939150163 instance=ExtResource("11_icfx1")]
+[node name="Postbox" parent="." unique_id=1197680434 instance=ExtResource("11_icfx1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 32.5)

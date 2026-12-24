@@ -106,11 +106,11 @@ func give_to(player: Player) -> void:
 	if character.is_empty():
 		return
 	player.start_with([])
-	player.satchel.load_data(_dictionary(character.get("satchel")))
 	player.character_level.current = maxi(1, _whole(character.get("level")))
 	player.character_level.experience = clampi(_whole(character.get("experience")), 0, player.character_level.needed() - 1)
 	player.character_level.changed.emit()
 	var points := maxi(0, _whole(character.get("points")))
+	player.satchel.load_data(_dictionary(character.get("satchel")))
 	player.build.collection.clear()
 	for support_path: Variant in _array(character.get("collection")):
 		var support := _load(support_path) as Modifier

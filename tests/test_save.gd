@@ -88,6 +88,19 @@ func test_everything_the_player_has_comes_back() -> void:
 	assert_eq(back.skill_bar.skill_in(4), back.skills[0])
 
 
+func test_the_gear_and_its_stamps_come_back() -> void:
+	var player := _player([CARROT_THROW])
+	var paw: GearPiece = load("res://characters/player/gear/pieces/zombie_hare_paw.tres")
+	var thorn: Stamp = load("res://loot/stamps/thorn_1.tres")
+	player.satchel.start_anew()
+	player.satchel.gain(paw)
+	player.satchel.gain(thorn)
+	assert_eq(player.satchel.wear(paw, true), "")
+	var back := _through_the_file(player)
+	assert_true(back.satchel.is_worn(paw))
+	assert_eq(back.satchel.stamps, [thorn] as Array[Stamp])
+
+
 func test_a_socketed_support_comes_back_in_its_socket() -> void:
 	var player := _player([CARROT_THROW])
 	var throw := player.skills[0]
@@ -236,7 +249,7 @@ func test_a_level_that_is_gone_starts_the_act_with_what_was_earned() -> void:
 	assert_true(game.player.knows(BURROW))
 
 
-func test_leaving_a_postbox_writes_the_save() -> void:
+func test_closing_the_menu_writes_the_save() -> void:
 	SaveGame.current = SaveGame.new()
 	var game := await _start_act()
 	game.pause_menu.open()
