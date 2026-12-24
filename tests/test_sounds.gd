@@ -28,6 +28,7 @@ func after_each() -> void:
 	Settings.set_value(&"volume", 100.0)
 	Fixture.free_thrown(self)
 	Engine.time_scale = 1.0
+	get_tree().paused = false # a test that fails in a menu would leave the next one waiting forever
 
 
 func _on_played(sound: AudioStream) -> void:
@@ -154,7 +155,7 @@ func test_the_pause_menu_opens_steps_back_and_closes() -> void:
 	add_child_autofree(menu)
 	add_child_autofree(menu.hud)
 	(menu.get_node("%Pause") as Button).pressed.emit()
-	(menu.get_node("%SkillBarTile") as Button).pressed.emit()
+	(menu.get_node("%SkillBarTag") as Button).pressed.emit()
 	menu.back()
 	(menu.get_node("%Resume") as Button).pressed.emit()
 	assert_eq(heard, [menu.open_sound, menus.press_sound, menu.back_sound, menu.close_sound] as Array[AudioStream])
@@ -216,6 +217,40 @@ func test_every_enemy_kind_can_be_heard() -> void:
 			assert_not_null(skill.sound, "%s: %s" % [file, skill.title])
 			if file != "scrap.tscn":
 				assert_true((use and use.wind_up_sound) or wind_up.sound, "%s: %s winds up" % [file, skill.title])
+
+
+func test_a_drop_sounds_as_it_lands_and_as_it_is_taken() -> void:
+	var player := Fixture.player(self)
+	var stamp: Drop = Drops.DropScene.instantiate()
+	stamp.item = Stamp.named(&"thorn", 1)
+	stamp.position = Vector3(50, 0, 0) # out of reach
+	add_child_autofree(stamp)
+	var gear: Drop = Drops.DropScene.instantiate()
+	gear.item = player.appearance.body.piece_called(&"candle")
+	gear.position = Vector3(50, 0, 0)
+	add_child_autofree(gear)
+	assert_eq(heard, [stamp.stamp_sound, gear.gear_sound] as Array[AudioStream])
+	stamp.take(player)
+	assert_eq(heard[-1], stamp.take_sound)
+
+
+func test_gear_put_on_and_a_stamp_stuck_in_have_their_own_sounds() -> void:
+	var player := Fixture.player(self)
+	player.satchel.gain(Stamp.named(&"thorn", 1))
+	player.satchel.gain(player.appearance.body.piece_called(&"candle"))
+	var screen: GearScreen = (load("res://ui/gear_screen.tscn") as PackedScene).instantiate()
+	screen.player = player
+	screen.show_fox(player.appearance)
+	add_child_autofree(screen)
+	screen.open(true)
+	heard.clear()
+	screen._press_socket(0)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	screen.back()
+	await wait_physics_frames(GameSounds.APART + 1) # the same Sound sooner counts once
+	(screen.get_node("%Tiles").get_child(1) as Button).pressed.emit()
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	assert_eq(heard, [screen.press_sound, screen.stick_sound, screen.press_sound, screen.equip_sound] as Array[AudioStream])
 
 
 func test_every_sound_has_its_takes() -> void:

@@ -60,5 +60,9 @@ Claude's, open to change.
   is silent as they come in swarms. A popper killed while it hisses bangs at once, and the hiss runs out under it. A Guard
   that stops a Hit has its own Sound, so a throw wasted is heard: a tin clang on the lid, a dull knock on a roll. The
   mini-bosses and the Boss's folding share the crack of big creases.
-- **Waiting for their moment**, made and in `sounds/`: `secret`, `drop`, `drop_rare`, `drop_special`, `chest`, `take`,
-  `equip`, `socket`.
+- **Loot:** a Stamp lands lightly and a piece of Gear rings as it settles; taking either is one soft sweep. A chest
+  creaks and bursts. On the Gear screen a piece put on buckles, a Stamp stuck in or pressed clicks like wax, and what
+  comes off peels. The act's special piece has the longest Sound of the set, on its Reveal and nowhere else.
+- **The two volumes** are on the More page of the rebuilt pause menu. *Why there: they are set once, and the menu's
+  first page is for what changes how the fox plays.*
+- **Waiting for its moment**, made and in `sounds/`: `secret`.

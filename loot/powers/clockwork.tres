@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bk2si014qfxt4"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="3_trigger"]
+[ext_resource type="Resource" path="res://loot/powers/wound_up.tres" id="4_wound_up"]
+
+[sub_resource type="Resource" id="trigger"]
+script = ExtResource("3_trigger")
+give = ExtResource("4_wound_up")
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Burrowing winds you up"
+filter = Array[StringName]([&"Movement"])
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger")])

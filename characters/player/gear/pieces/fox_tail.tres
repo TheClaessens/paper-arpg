@@ -6,6 +6,8 @@
 [resource]
 script = ExtResource("piece")
 area = 2
+title = "Natural tail"
+description = "The fox's own tail, russet to the white tip."
 texture = ExtResource("texture")
 pivot = Vector2(750, 388)
 pose_places = PackedVector3Array(-120, -262, -5, -83, -244, 1, -58, -210, -10, -70, -242, 3, -101, -244, 1, -12, -235, -3)

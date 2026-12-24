@@ -6,6 +6,10 @@ extends Node3D
 ## it, so they outlive it, unless it sets off those still on it as it ends. It lies beside its
 ## Character and reads its activation's Snapshot, so it outlives both; a Level change frees it.
 
+## Its time ran out and `again` grew in its place: with the Gear for it (Skill.COMES_BACK), once, for half
+## as long.
+signal grew_back(again: Patch)
+
 ## How long it takes to come up and to go again, in seconds.
 const RISES := 0.25
 const SINKS := 0.3
@@ -62,6 +66,8 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	if _left <= 0.0:
 		end()
+		if snapshot.comes_back():
+			_grow_back()
 		return
 	_slow_who_is_here()
 	if _grown.size() < snapshot.count(CarrotPatch.CARROTS_GROWN, 0) and _age >= FIRST_CARROT + NEXT_CARROT * _grown.size():
@@ -85,6 +91,17 @@ func end() -> void:
 	var sink := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	sink.tween_property(_look, ^"scale", _look.scale * 0.01, SINKS)
 	sink.tween_callback(queue_free)
+
+
+func _grow_back() -> void:
+	var again: Patch = (load(scene_file_path) as PackedScene).instantiate()
+	again.snapshot = snapshot.echo([CarrotPatch.PATCH_DURATION])
+	again.mask = mask
+	again.ripe_hit = ripe_hit.echo() if ripe_hit else null
+	again.nettle_hit = nettle_hit.echo() if nettle_hit else null
+	add_sibling(again)
+	again.global_position = global_position
+	grew_back.emit(again)
 
 
 ## Its nettles sting everyone on it once, but nobody behind a wall.

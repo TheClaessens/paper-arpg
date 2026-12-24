@@ -20,6 +20,11 @@ const KNOCKBACK := &"Knockback"
 const STAGGER := &"Stagger"
 const BURST_RADIUS := &"Burst radius"
 const HEALTH_COST := &"Health cost"
+## How much of the Health its target has left a Hit takes besides its Damage, in percent. 0 for every Skill
+## on its own.
+const HEALTH_SHARE := &"Health share"
+## Whether what it sends out comes back once: 1 with the Gear for it (see Snapshot.echo()), else 0.
+const COMES_BACK := &"Comes back"
 
 ## The shortest a Cooldown runs, in seconds, however short Modifiers make it: a held Skill
 ## activates at most 10 times a second.
@@ -135,7 +140,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 ## The Skill's numbers by name, for Modifiers to change. A Skill with numbers of its own adds
 ## them to these.
 func numbers() -> Dictionary[StringName, float]:
-	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius, HEALTH_COST: health_cost}
+	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius, HEALTH_COST: health_cost,
+			HEALTH_SHARE: 0.0, COMES_BACK: 0.0}
 
 
 ## Whether the Skill can be activated now: its Cooldown has run out and its Character can pay the

@@ -122,3 +122,9 @@ Imported at `svg/scale=8` (128 px), so they stay sharp at the 40-70 px the page 
 Class screen's with its three stands (`class.webp`), the first Boss's four poses (`undelivered.png`, cut out in
 `characters/standee/frames/undelivered.tres`), the Parcel (`parcel.png`) and the ribbon across an Exit, whole and torn
 (`ribbon.png`, `ribbon_torn.png`).
+
+## Gear, Stamps and the chest
+
+`loot/` holds the seven kinds of Stamp, the chest shut and open, and the postmark an empty Socket shows. The seven newer
+pieces in `fox_gear/gear/` (`return-to-sender`, `candle-helmet`, `flowerpot`, `hedgehog-coat`, `postmark-paw`,
+`slingshot-paw`, `carrot-basket`) are of the same set. Drawn by Codex, with their [prompts](../.scratch/gear-and-loot/art.md).

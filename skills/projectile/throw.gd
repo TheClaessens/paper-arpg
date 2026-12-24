@@ -61,3 +61,13 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 		_add_to_world(thrown)
 		var turn := (i - (count - 1) / 2.0) * apart # from the Aim: the middle ball's is 0
 		thrown.launch(hit, global_position, aim.normalized().rotated(Vector3.UP, turn))
+
+
+## Throws one ball along `aim` with `modifiers`, outside any activation: no Cooldown, no cost, no Sound.
+func throw_one(aim: Vector3, modifiers: Array[Modifier]) -> void:
+	var direction := Vector3(aim.x, 0.0, aim.z).normalized()
+	if direction.is_zero_approx():
+		return
+	var thrown: Projectile = ball.instantiate()
+	_add_to_world(thrown)
+	thrown.launch(_hit(snapshot(modifiers), FREEZES, feedback), global_position, direction)

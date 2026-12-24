@@ -23,6 +23,8 @@ func numbers() -> Dictionary[StringName, float]:
 	var all := super()
 	all[Projectile.PROJECTILE_SPEED] = projectile_speed
 	all[Projectile.PROJECTILE_SIZE] = 1.0
+	all[Projectile.PIERCE] = 0.0
+	all[Projectile.CHAIN] = 0.0
 	return all
 
 

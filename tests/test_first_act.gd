@@ -20,7 +20,7 @@ func test_the_act_starts_with_carrot_throw_alone() -> void:
 	assert_eq(game.player.skills.size(), 1, "no other Skill, so none in the Skill drawer")
 	assert_true(game.player.knows(CARROT_THROW))
 	assert_eq(game.player.skill_bar.skill_in(0), game.player.skills[0], "in the main slot")
-	assert_eq(game.player.drops.chance, 0.0, "and no Drops (rule 8)")
+	assert_eq(game.player.satchel.stamps, [] as Array[Stamp], "an empty Satchel")
 	for slot in range(1, SkillBar.SLOTS):
 		assert_null(game.player.skill_bar.skill_in(slot), "Slot %d is empty" % (slot + 1))
 
@@ -141,8 +141,8 @@ func test_points_are_spent_at_the_postbox_only() -> void:
 	game.player.global_position = (_level(game).get_node("Postbox") as Node3D).global_position + Vector3(0, 0, 1)
 	await wait_physics_frames(2)
 	game.player.skill_bar.press(0)
-	assert_true(get_tree().paused, "the main slot opened the Skill bar view")
-	assert_true((game.pause_menu.get_node("%SkillBarView") as Control).visible)
+	assert_true(get_tree().paused, "the main slot opened the pause menu")
+	assert_true((game.pause_menu.get_node("%Menu") as Control).visible)
 	assert_eq(game.player.build.invest(skill, node).refusal, "")
 	game.pause_menu.back()
 	assert_false(get_tree().paused, "Back leads straight to the game")

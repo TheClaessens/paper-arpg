@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
 [ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/zombie-hare-paw.png" id="texture"]
 [ext_resource type="Script" path="res://characters/player/gear/join_paper.gd" id="paper"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="modifier"]
+[ext_resource type="Resource" path="res://loot/powers/hare_paw.tres" id="power"]
 
 [sub_resource type="Resource" id="paper_0"]
 script = ExtResource("paper")
@@ -22,6 +24,10 @@ shadow = 2
 script = ExtResource("piece")
 area = 1
 word = &"zombie"
+title = "Zombie hare paw"
+description = "A hare's paw stitched on at the wrist. It no longer belongs to the hare."
+power_line = "Everything you throw leaps on to 1 more Enemy."
+power = Array[ExtResource("modifier")]([ExtResource("power")])
 texture = ExtResource("texture")
 pivot = Vector2(99, 416)
 scale = Vector2(0.277, 0.305)

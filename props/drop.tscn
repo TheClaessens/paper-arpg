@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" uid="uid://ci86tmdkbkjmw" path="res://props/drop.gd" id="1_drop"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
-[ext_resource type="Texture2D" uid="uid://hdslnaatbl8p" path="res://standin_art/briar/effects/drop.svg" id="3_envelope"]
+[ext_resource type="Script" path="res://ui/grade_stars.gd" id="3_stars"]
+[ext_resource type="AudioStream" path="res://sounds/drop.tres" id="drop_sound"]
+[ext_resource type="AudioStream" path="res://sounds/drop_rare.tres" id="drop_rare_sound"]
+[ext_resource type="AudioStream" path="res://sounds/take.tres" id="take_sound"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 0.5
@@ -12,6 +15,9 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("1_drop")
+stamp_sound = ExtResource("drop_sound")
+gear_sound = ExtResource("drop_rare_sound")
+take_sound = ExtResource("take_sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -43,8 +49,8 @@ offset_top = -47.0
 offset_right = 26.0
 offset_bottom = -8.0
 mouse_filter = 2
-texture = ExtResource("3_envelope")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="PanelContainer" parent="Look/Place"]
 layout_mode = 0
@@ -70,3 +76,9 @@ theme_type_variation = &"DropDot"
 [node name="Text" type="Label" parent="Look/Place/Title/Row"]
 layout_mode = 2
 theme_type_variation = &"DropTitleText"
+
+[node name="Grade" type="Control" parent="Look/Place/Title/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_stars")

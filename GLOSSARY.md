@@ -36,11 +36,42 @@ The light paper left around a printed Standee or outside the ink line of a Stick
 _Avoid_: Outline, stroke, border (alone)
 
 **Gear**:
-The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. Gear changes only the illustration in the first experiment.
+The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. The player finds it in the world, as a **Drop**. Most pieces have a power, which changes how the Skills behave while the piece is worn, and one to three **Gear Sockets** for **Stamps**. Finding a piece again opens one more Socket on it.
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear tag on Pause. It shows the fox's Appearance, the pieces for the chosen area with the current one first, and the selected piece's details. All three areas share one limit on Gear.
+The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. Pressing one of the piece's Gear Sockets shows the Stamps in place of the pieces. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
+
+**Confirmation stamp**:
+The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
+
+**Spare**:
+A piece of Gear in the **Satchel** that the fox isn't wearing. The fox's natural paw and tail and its bare head are never Spares.
+_Avoid_: Item, loot, inventory slot
+
+**Satchel**:
+All the Gear and Stamps the player has found. Things go into it anywhere; what is worn, and what sits in a Gear Socket, changes only where Skills can change too: at a **Postbox** in an Act, and outside a Dungeon.
+_Avoid_: Inventory, bag, stash
+
+**Loot card**:
+The card that shows for a moment what the player just gained: a **Stamp**, or a piece of **Gear** with what it does and where to put it on.
+_Avoid_: Toast, popup, notification
+
+**Reveal**:
+The full screen that shows the one special piece of **Gear** an Act gives, as it is gained. The player can put it on right there, away from any Postbox.
+_Avoid_: Loot card (the small one), cutscene
+
+**Gear Socket**:
+A place on a piece of Gear for one **Stamp**. The Stamp works while the piece is worn, and comes out again for free.
+_Avoid_: Socket (alone, where a Skill tree's Socket could be meant), slot, hole
+
+**Stamp**:
+A postage stamp the player finds and puts in a Gear Socket. Its kind says what it does, such as a Thorn stamp for more Damage or a Heart stamp for more Health, and it does that for every Skill. Its **grade**, one to three stars, says how much.
+_Avoid_: Gem, rune, jewel, Support (that changes one Skill), Confirmation stamp (that is ink on the Gear screen)
+
+**Press**:
+To make three loose Stamps of the same kind and grade into one of the next grade.
+_Avoid_: Craft, merge, upgrade
 
 **Headwear**:
 Gear worn above the face. The fox can go bareheaded. Its postal cap is removable.
@@ -145,7 +176,7 @@ A chapter of the game: hand-built **Levels** played in a fixed order, the last o
 _Avoid_: Chapter, campaign, world, run
 
 **Seed**:
-The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon.
+The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon. The pause menu's More page shows it.
 _Avoid_: Map code, dungeon id
 
 **Entrance**:
@@ -225,7 +256,7 @@ A Modifier the player owns and puts in a Socket. It fits a Skill whose tags, wit
 _Avoid_: Gem, rune, augment, mod
 
 **Collection**:
-The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back, and picking up a Drop adds one.
+The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back. Nothing in play adds one yet.
 _Avoid_: Inventory, stash, bag
 
 **Build**:
@@ -257,7 +288,7 @@ How far the player's Character has grown, from 1 up, with no highest. Enough Exp
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
-The part of the pause menu that shows the player's Standee in its current Appearance, its Level badge and the Experience toward the next Character level with five pips.
+The left side of the pause menu: the player's Standee itself, in 3D, in its current Appearance, standing in the courtyard, and under it the Level badge and the Experience toward the next Character level with five pips.
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
@@ -273,15 +304,27 @@ The round Sticker that shows the player's Character level, in the HUD beside the
 _Avoid_: Level icon, rank badge, LV
 
 **Drop**:
-A Support lying on the ground where a Character the player killed stood. Walking over it puts a copy in the Collection, inside a Dungeon too. It stays with its Level: changing Levels or restarting one leaves it behind.
+A Stamp or a piece of Gear lying on the ground, where an Enemy the player killed stood or beside a **Chest** they opened. Walking over it puts it in the Satchel, inside a Dungeon too. What still lies in a Level when the player leaves by its Exit comes along; restarting the Level leaves it behind.
 _Avoid_: Loot, pickup, item (alone), reward
+
+**Drop table**:
+What an Enemy or a Chest can leave: how many times it rolls and how likely each roll drops something, how much of that is Gear, and what it always drops. Every ordinary Enemy shares one. After twelve ordinary kills without a Drop, the next always leaves one.
+_Avoid_: Loot table, drop list
+
+**Drop level**:
+How hard a Level counts for its Drops: the higher it is, the likelier a Stamp of a higher grade.
+_Avoid_: Item level, area level
+
+**Chest**:
+A red trunk in a Level that opens as the player's Character walks up to it, and leaves what its Drop table rolls. In an Act it opens once, even if the Level restarts.
+_Avoid_: Crate, box, Parcel (that holds a Skill)
 
 **Parcel**:
 A small package lying in a **Level** that holds one Skill. Walking over it gives the player that Skill, in the first empty Skill slot.
-_Avoid_: Unlock, pickup, chest, Drop (that holds a Support)
+_Avoid_: Unlock, pickup, Chest, Drop (those hold Gear and Stamps)
 
 **Postbox**:
-The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the Skill bar view, and only there can the player invest points, take them back and change Supports.
+The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the pause menu, and only there can the player invest points, take them back and change their Gear and its Stamps.
 _Avoid_: Checkpoint, save point, shrine, waypoint
 
 **Synergy**:
@@ -360,7 +403,7 @@ A square Sticker for a game control such as Pause, Map or Back. Its shape distin
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
-A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the Skill bar view and the Skill page.
+A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the More page, the Skill bar view and the Skill page.
 _Avoid_: Overlay, popup, panel, modal
 
 **Title screen**:
@@ -370,6 +413,10 @@ _Avoid_: Main menu, start screen, home
 **Class screen**:
 Where the player picks a **Class** before an **Act**: a stand for each, the empty ones for Classes still to come.
 _Avoid_: Character select, hero picker
+
+**Postal tag**:
+One of the three paper tags on the pause menu, in order Gear, Skill bar and More, each tied by a short cord through its punched eyelet to the binding beside the Character card. Pressing one opens its Menu screen. "More" here is the tag's word, not the Modifier's More.
+_Avoid_: Tile, menu item, row, More (alone, for the tag)
 
 **Controller hint**:
 A controller button's glyph followed by its word, such as a green A and "Select", in a row at the bottom right of a Menu screen, or in the HUD in place of a button a controller doesn't press. Shown only while a controller is in use.
@@ -384,7 +431,7 @@ The small badge on a Skill slot that names the controller button which activates
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar tile. No toast, sound or pause comes with it.
+The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar Postal tag. No toast, sound or pause comes with it.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:

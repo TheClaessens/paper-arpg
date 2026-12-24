@@ -42,6 +42,11 @@ func test_every_skill_and_modifier_file_is_well_made() -> void:
 				modifiers[modifier.resource_path] = modifier
 		elif resource is Modifier:
 			modifiers[path] = resource as Modifier
+		elif resource is Stamp:
+			for problem in _stamp_problems(resource as Stamp, path):
+				problems.append("%s: %s" % [path, problem])
+			if (resource as Stamp).modifier: # checked as any Modifier file
+				modifiers[path] = (resource as Stamp).modifier
 	for path in modifiers:
 		for problem in _modifier_problems(modifiers[path], numbers):
 			problems.append("%s: %s" % [path, problem])
@@ -50,6 +55,27 @@ func test_every_skill_and_modifier_file_is_well_made() -> void:
 	assert_gt(skills_found, 0, "found no Skill in any scene")
 	assert_gt(modifiers.size(), 0, "found no Modifier file")
 	assert_true(problems.is_empty(), "; ".join(problems))
+
+
+## What is wrong with `stamp`, the file at `path`.
+static func _stamp_problems(stamp: Stamp, path: String) -> Array[String]:
+	var problems: Array[String] = []
+	if path != "%s%s.tres" % [Stamp.FOLDER, stamp.word()]:
+		problems.append("its kind and grade aren't its file's name")
+	if stamp.kind not in Stamp.KINDS:
+		problems.append("its kind isn't one of Stamp.KINDS")
+	if stamp.title.is_empty() or stamp.line.is_empty() or stamp.texture == null:
+		problems.append("lacks a title, a line or a picture")
+	if stamp.modifier == null and stamp.health <= 0.0 and stamp.heals_on_kill <= 0.0:
+		problems.append("does nothing")
+	return problems
+
+
+func test_every_kind_of_stamp_has_every_grade() -> void:
+	for kind in Stamp.KINDS:
+		for grade in range(1, Stamp.HIGHEST_GRADE + 1):
+			assert_not_null(Stamp.named(kind, grade), "%s %d" % [kind, grade])
+		assert_null(Stamp.named(kind, Stamp.HIGHEST_GRADE).next())
 
 
 func test_a_skill_in_a_scene_is_found_below_the_root() -> void:

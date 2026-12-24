@@ -170,7 +170,7 @@ func test_a_level_change_ends_the_conversation_and_the_game_runs_once_the_consol
 # Edge case 6: hiding the maps keeps the Map overlay as it was.
 func test_the_map_overlay_comes_back_on_after_a_conversation() -> void:
 	Console.execute("dungeon 42")
-	game.map_hud.show_map()
+	game.map_hud._toggle_map()
 	var overlay := game.map_hud.get_node("Overlay") as Control
 	assert_true(overlay.visible, "control: the Map overlay is on")
 	var conversation := Conversation.new()

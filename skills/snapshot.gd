@@ -5,6 +5,9 @@ extends RefCounted
 ## the activation causes reads its numbers from it.
 ## Its fields can't be replaced and its lists are read-only, so it never changes after it is made.
 
+## How hard what comes back hits, against the first time.
+const ECHO_STRENGTH := 0.5
+
 ## The Skill's tags, implied ones included.
 var tags: Array[StringName]:
 	get:
@@ -90,6 +93,21 @@ static func _stack(value: float, name: StringName, changes: Array[NumberChange])
 			NumberChange.Kind.MORE:
 				more *= maxf(0.0, 1.0 + change.amount / 100.0)
 	return maxf(0.0, value) * maxf(0.0, 1.0 + increased / 100.0) * more
+
+
+## Whether what it sends out comes back once (see Skill.COMES_BACK).
+func comes_back() -> bool:
+	return numbers.get(Skill.COMES_BACK, 0.0) >= 1.0
+
+
+## The Snapshot of what comes back of this activation: the same, but it doesn't come back again, and its
+## Damage and each number in `weaker` are half of what they were.
+func echo(weaker: Array[StringName] = []) -> Snapshot:
+	var halved := numbers.duplicate()
+	for name: StringName in [Skill.DAMAGE] + weaker:
+		halved[name] = number(name) * ECHO_STRENGTH
+	halved[Skill.COMES_BACK] = 0.0
+	return Snapshot.new(tags.duplicate(), halved, why.duplicate(), applied.duplicate())
 
 
 ## The number called `name`, such as Cooldown or Range. Asking for one the Skill doesn't have

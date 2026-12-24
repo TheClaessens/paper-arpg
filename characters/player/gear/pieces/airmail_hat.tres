@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
 [ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/airmail-hat.png" id="texture"]
 [ext_resource type="Script" path="res://characters/player/gear/join_paper.gd" id="paper"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="modifier"]
+[ext_resource type="Resource" path="res://loot/powers/airmail.tres" id="power"]
 
 [sub_resource type="Resource" id="paper_0"]
 script = ExtResource("paper")
@@ -32,6 +34,10 @@ shadow = 3
 [resource]
 script = ExtResource("piece")
 word = &"airmail"
+title = "Airmail hat"
+description = "A soft flying hat in airmail stripes, for letters that cannot wait."
+power_line = "Everything you throw flies 40% farther and through 1 more Enemy."
+power = Array[ExtResource("modifier")]([ExtResource("power")])
 texture = ExtResource("texture")
 pivot = Vector2(581, 574)
 place = Vector3(0, 0, 0)

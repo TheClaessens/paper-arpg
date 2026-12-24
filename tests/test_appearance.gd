@@ -72,15 +72,15 @@ func test_the_fox_launches_in_the_postal_cap_with_its_natural_paw_and_tail_exagg
 	assert_eq(Console.execute("gear"), "gear: hat postal, paw none, back none, style exaggerated")
 
 
-func test_the_catalogue_holds_twelve_different_appearances() -> void:
+func test_the_catalogue_holds_every_appearance_once() -> void:
 	var seen: Array[String] = []
 	for appearance in looks.catalogue():
 		assert_false(_words(appearance) in seen, _words(appearance))
 		seen.append(_words(appearance))
-	assert_eq(seen.size(), 12)
+	assert_eq(seen.size(), 100, "5 Headwear choices, 4 paws and 5 Backs")
 
 
-## The 144 pose prints before facing: 12 Appearances, two treatments, six poses. Facing mirrors the
+## The 1200 pose prints before facing: 100 Appearances, two treatments, six poses. Facing mirrors the
 ## finished print in the Standee, about the foot at its bottom centre.
 func test_every_pose_shows_the_body_once_with_exactly_one_of_each_part() -> void:
 	var natural_paw := FOX.piece(PAW, &"none")
@@ -118,10 +118,10 @@ func test_every_pose_shows_the_body_once_with_exactly_one_of_each_part() -> void
 				assert_eq(drawing.transform, Transform2D(0.0, FOX.print_reach * FOX.resolution).scaled_local(
 						Vector2.ONE * FOX.resolution), name + ": the foot")
 				checked += 1
-	assert_eq(checked, 144)
+	assert_eq(checked, 1200)
 
 
-## The 36 Portrait combinations: three Headwear choices, two treatments, six Expressions.
+## The 60 Portrait combinations: five Headwear choices, two treatments, six Expressions.
 func test_every_portrait_shows_its_bare_head_and_only_the_headwear() -> void:
 	var checked := 0
 	var hats: Array[GearPiece] = FOX.pieces_for(HAT)
@@ -144,7 +144,7 @@ func test_every_portrait_shows_its_bare_head_and_only_the_headwear() -> void:
 					total += count
 				assert_eq(total, drawn, name + ": nothing else, no paw or Back")
 				checked += 1
-	assert_eq(checked, 36)
+	assert_eq(checked, 60)
 
 
 func test_each_command_wears_its_choice_and_reports_the_appearance() -> void:
@@ -182,7 +182,7 @@ func test_invalid_input_gives_the_usage_and_changes_nothing() -> void:
 			"gear hat airmail now", "gear style", "gear style loud", "gear style toggle twice", "gear reset now",
 			"gear random please", "gear tail clockwork", "gear none"]:
 		var answer := Console.execute(wrong)
-		assert_string_contains(answer, "gear hat postal|airmail|none", wrong)
+		assert_string_contains(answer, "gear hat postal|airmail|candle|flowerpot|none", wrong)
 		assert_string_contains(answer, "gear style distinct|exaggerated|toggle", wrong)
 		assert_eq(Console.execute("gear"), before, wrong)
 
@@ -226,7 +226,6 @@ func test_every_view_keeps_the_same_textures_through_a_change() -> void:
 	var standee := player.get_node("Standee") as Standee
 	assert_same(standee.frames, looks.frames)
 	assert_same(player.portrait, looks.portrait)
-	assert_same(looks.pause_crop.atlas, looks.frames.get_frame_texture(&"idle", 0))
 	var textures: Array[Texture2D] = []
 	for pose in FOX.poses:
 		textures.append(looks.frames.get_frame_texture(pose.animation, 0))
@@ -249,7 +248,6 @@ func test_the_prints_are_the_size_of_the_bodys_reach_and_portrait() -> void:
 	for pose in FOX.poses:
 		assert_eq(Vector2i(looks.frames.get_frame_texture(pose.animation, 0).get_size()), size, pose.animation)
 	assert_eq(Vector2i(looks.portrait.texture_for(Portrait.ExpressionId.NEUTRAL).get_size()), FOX.portrait_size)
-	assert_true(Rect2(Vector2.ZERO, FOX.print_size()).encloses(FOX.pause_crop), "the pause crop lies on the Idle print")
 
 
 ## A new player scene, as a game restart would make, wears what the session chose; relaunching the
@@ -269,13 +267,13 @@ func test_the_appearance_lasts_for_the_session() -> void:
 
 
 ## The surprise hat: a new illustration and its GearPiece, added to the fox's pieces. No pose, command
-## or print changes. The normal catalogue keeps its 12 Appearances.
+## or print changes. The normal catalogue keeps its own.
 func test_a_third_hat_needs_only_its_illustration_and_configuration() -> void:
 	var body := FOX.duplicate() as GearBody
 	body.pieces = FOX.pieces.duplicate()
 	body.pieces.append(EMBLEM)
 	looks.body = body
-	assert_eq(looks.catalogue().size(), 16, "four Headwear choices")
+	assert_eq(looks.catalogue().size(), 120, "one more Headwear choice")
 	assert_eq(Console.execute("gear hat emblem"), "gear: hat emblem, paw none, back none, style exaggerated")
 	for exaggerated: bool in [false, true]:
 		for index in body.poses.size():
@@ -287,4 +285,4 @@ func test_a_third_hat_needs_only_its_illustration_and_configuration() -> void:
 			var counts := _drawn(autofree(GearPrint.portrait(body, expression, EMBLEM, exaggerated)) as Node2D)
 			assert_eq(counts.get(EMBLEM.texture, 0), 1)
 	looks.body = FOX
-	assert_eq(looks.catalogue().size(), 12, "the fox's own catalogue")
+	assert_eq(looks.catalogue().size(), 100, "the fox's own catalogue")

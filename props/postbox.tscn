@@ -31,5 +31,5 @@ texture_filter = 3
 texture = SubResource("AtlasTexture_postbox")
 
 [node name="Hint" parent="." instance=ExtResource("3_hint")]
-word = "Skills"
+word = "Gear & Skills"
 height = 1.3

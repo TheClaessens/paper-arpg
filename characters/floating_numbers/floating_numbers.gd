@@ -28,7 +28,7 @@ func _ready() -> void:
 
 
 func _on_hit_taken(hit: Hit, _direction: Vector3) -> void:
-	var damage := hit.snapshot.number(Skill.DAMAGE)
+	var damage := (owner as Character).damage_of(hit.snapshot) if owner is Character else hit.snapshot.number(Skill.DAMAGE)
 	if damage <= 0.0: # it only pushes
 		return
 	if not (is_instance_valid(_hits) and _hits.fresh): # nothing to add to: it frees itself

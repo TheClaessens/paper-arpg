@@ -130,6 +130,12 @@ func release(pose: StringName = &"release") -> void:
 	_release_left = RELEASE_TIME
 
 
+## Where a point of the print it shows lies in the world: `at` in texture pixels from the foot, x
+## toward the way it faces, y down.
+func print_point(at: Vector2) -> Vector3:
+	return _sprite.global_transform * (Vector3(at.x * _facing, -at.y, 0.0) * pixel_size)
+
+
 ## Turns the card white for `duration` seconds.
 func flash(duration: float) -> void:
 	_flash_left = duration

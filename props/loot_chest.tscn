@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bnpn80tcuypgl"]
+
+[ext_resource type="Script" path="res://props/loot_chest.gd" id="1_chest"]
+[ext_resource type="Texture2D" path="res://standin_art/loot/chest-closed.png" id="2_print"]
+[ext_resource type="Resource" path="res://loot/tables/elite.tres" id="3_table"]
+[ext_resource type="AudioStream" path="res://sounds/chest.tres" id="chest_sound"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.0
+
+[node name="LootChest" type="Area3D" groups=["loot_chests"]]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_chest")
+table = ExtResource("3_table")
+sound = ExtResource("chest_sound")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_reach")
+
+[node name="Print" type="Sprite3D" parent="."]
+position = Vector3(0, 0.55, 0)
+rotation_degrees = Vector3(-20, 45, 0)
+pixel_size = 0.0026
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("2_print")

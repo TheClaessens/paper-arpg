@@ -36,6 +36,10 @@ const BLOCK_RECOIL := 0.12
 @export var title := ""
 ## The Sound of it noticing the player, or null.
 @export var notice_sound: AudioStream
+## What it leaves when the player kills it. Null: what every ordinary Enemy does (Drops.ORDINARY).
+@export var drops: DropTable
+## Whether it has left its Drops, which it does once.
+var has_dropped := false
 
 var _target: Node3D
 var _aggroed := false
@@ -376,6 +380,15 @@ func _die() -> void:
 		_going_on = false
 		_skill.cut_short()
 	_chase.avoidance_enabled = false
+	if drops and drops.is_sure():
+		_drop_anyway.call_deferred()
+
+
+# What it surely leaves, it leaves even if no Hit of the player's killed it, as when another Enemy's did.
+func _drop_anyway() -> void:
+	for other in get_tree().get_nodes_in_group(Faction.group(Faction.Id.PLAYER)):
+		if other is Player:
+			(other as Player).drops.leave(self)
 
 
 ## Restored as every Character is, and other Enemies steer around it again.

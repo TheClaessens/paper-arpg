@@ -20,6 +20,8 @@ signal exit_reached
 @export var view_height := Game.VIEW_HEIGHT
 ## The Music from when its Boss notices the player until it dies, or null.
 @export var boss_music: AudioStream
+## How hard it counts for what drops in it: the higher, the higher the grades of its Stamps (see Drops).
+@export var drop_level := 1
 
 var _left := 0 # what still keeps the Exit closed: living Enemies, and a Parcel not taken
 
