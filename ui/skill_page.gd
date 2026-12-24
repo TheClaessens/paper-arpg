@@ -203,7 +203,7 @@ func _refresh() -> void:
 	var at_highest := _skill.skill_level >= highest
 	_experience.text = "Highest" if at_highest else "%d / %d" % [_skill.skill_experience, needed]
 	_fill.offset_right = _bar.size.x * (1.0 if at_highest else clampf(float(_skill.skill_experience) / needed, 0.0, 1.0))
-	_points.text = str(_skill.points)
+	_points.text = str(player.build.points)
 	_root.show_root(_skill)
 	for node in _buttons:
 		_buttons[node].show_node(_skill, node)

@@ -1,8 +1,8 @@
 class_name SkillExperience
 extends Node
 ## How the player's Skills earn Skill Experience (see GLOSSARY.md) and rise in Skill level. Each
-## kill of the player's gives the same amount to every Skill in a Skill slot (see earn_kill()); each
-## Skill level gained gives that Skill one point for its own tree (Skill.points). The Skill keeps
+## kill of the player's gives the same amount to every Skill in a Skill slot (see earn_kill()). A
+## Skill level gives no point: Character levels do (see Player). The Skill keeps
 ## its own Skill level and Skill Experience; this holds only the rule and its numbers.
 
 ## Placeholder: the Skill Experience one kill gives each slotted Skill.
@@ -25,7 +25,7 @@ func earn_kill(slotted: Array[Skill]) -> void:
 		earn(skill, per_kill)
 
 
-## Gives `skill` `amount` Skill Experience, raising its Skill level and giving it a point each time
+## Gives `skill` `amount` Skill Experience, raising its Skill level each time
 ## it reaches what the Skill level needs; what is past it counts toward the next. At the highest
 ## Skill level it earns nothing, and what was past it is dropped.
 func earn(skill: Skill, amount: int) -> void:
@@ -35,6 +35,5 @@ func earn(skill: Skill, amount: int) -> void:
 	while skill.skill_experience >= needed(skill) and skill.skill_level < highest_skill_level:
 		skill.skill_experience -= needed(skill)
 		skill.skill_level += 1
-		skill.points += 1
 	if skill.skill_level >= highest_skill_level:
 		skill.skill_experience = 0

@@ -82,12 +82,10 @@ var ranks: Dictionary[TreeNode, int] = {}
 ## and unsocket(), and by take_back(); the player's through the Build.
 var socketed: Dictionary[TreeNode, Modifier] = {}
 ## Its Skill level (see GLOSSARY.md), from 1 up. Skill Experience raises it, and it never goes down
-## (see SkillExperience). No number changes with it: each Skill level gained gives a point.
+## (see SkillExperience). Nothing changes with it.
 var skill_level := 1
 ## The Skill Experience it has toward its next Skill level.
 var skill_experience := 0
-## Its points left to invest in its own tree: one per Skill level gained, and each one taken back.
-var points := 0
 
 var _cooldown_length := 0.0 # how long the running cooldown is in all
 
@@ -250,6 +248,14 @@ func rank(node: TreeNode) -> int:
 	return ranks.get(node, 0)
 
 
+## How many points its Nodes hold together. The player's points left are the Build's, not a Skill's.
+func points_held() -> int:
+	var held := 0
+	for node in ranks:
+		held += ranks[node]
+	return held
+
+
 ## Whether `connection` is met: it comes from the Skill itself, or its Node holds the points it asks.
 func is_met(connection: Connection) -> bool:
 	return connection.from == null or rank(connection.from) >= connection.points
@@ -263,20 +269,20 @@ func is_open(node: TreeNode) -> bool:
 	return false
 
 
-## Puts one of its points in `node`. Whether it did: refused, changing nothing, for a Node not in
-## its tree, one that is not open, one at its highest Rank, or with no points left.
+## Puts one more point in `node`. Whether it did: refused, changing nothing, for a Node not in its
+## tree, one that is not open, or one at its highest Rank. Where the point comes from is the caller's
+## to settle: the player's come from the Build's points left.
 func invest(node: TreeNode) -> bool:
-	if node not in tree_nodes() or not is_open(node) or rank(node) >= node.highest_rank or points < 1:
+	if node not in tree_nodes() or not is_open(node) or rank(node) >= node.highest_rank:
 		return false
-	points -= 1
 	ranks[node] = rank(node) + 1
 	return true
 
 
-## Takes one point back from `node`, returning it to the Skill's points. Every Node that is then no
-## longer open loses all its points too, all the way down, each added to `cleared` once, and their
-## points return. Then each Socket without its point, and each Support that no longer fits, gives up
-## its Support: what came out, in tree order. Nothing changes for a Node that holds no points.
+## Takes one point back from `node`. Every Node that is then no longer open loses all its points too,
+## all the way down, each added to `cleared` once. What points_held() fell by is what came
+## back. Then each Socket without its point, and each Support that no longer fits, gives up its
+## Support: what came out, in tree order. Nothing changes for a Node that holds no points.
 func take_back(node: TreeNode, cleared: Array[TreeNode] = []) -> Array[Modifier]:
 	var out: Array[Modifier] = []
 	if rank(node) < 1:
@@ -296,12 +302,11 @@ func take_back(node: TreeNode, cleared: Array[TreeNode] = []) -> Array[Modifier]
 	return out
 
 
-## Takes `count` points out of `node` and returns them to the Skill's points.
+## Takes `count` points out of `node`.
 func _lose(node: TreeNode, count: int) -> void:
 	ranks[node] = rank(node) - count
 	if ranks[node] == 0:
 		ranks.erase(node)
-	points += count
 
 
 ## Puts `support` in Socket `node`. A Support already in another of its Sockets moves, leaving that

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/status_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="3_points"]
 
 [node name="StatusHud" type="Control"]
 layout_mode = 3
@@ -109,3 +110,11 @@ theme_type_variation = &"ExperienceCount"
 text = "0 / 5"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Points" parent="Group" instance=ExtResource("3_points")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 82.0
+offset_top = 48.0
+words = false

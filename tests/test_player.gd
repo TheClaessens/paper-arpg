@@ -268,9 +268,9 @@ const PIERCE := preload("res://skills/modifiers/pierce.tres")
 const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
 
 
-## Grants Fireball three points and invests them up to its first Socket, Node 2.
+## Grants three points and invests them in Fireball up to its first Socket, Node 2.
 func _open_first_socket() -> void:
-	assert_eq(Console.execute("grant fireball 3"), "Fireball: points left 3")
+	assert_eq(Console.execute("grant 3"), "Points left: 3")
 	for node: String in ["1", "1", "2"]:
 		Console.execute("invest fireball " + node)
 	assert_eq(Console.execute("tree fireball").get_slice("\n", 2), "2 Support socket 1/1")
@@ -312,7 +312,7 @@ func test_socket_refuses_what_it_cant_do() -> void:
 	assert_eq(Console.execute("support bounce"), "Usage: support <spell-cooldown|pierce|spell-range|projectile-count|chain|burst-at-end|burst-on-kill|health-cost|after-kill>")
 
 
-# The Skill tree: `grant` gives a Skill points (the stand-in for Skill levels), `tree` lists its
+# The Skill tree: `grant` gives points (the stand-in for Character levels), `tree` lists its
 # Nodes, `invest` puts a point in one and `takeback` takes one back.
 
 func test_no_changes_inside_a_dungeon() -> void:
@@ -321,33 +321,33 @@ func test_no_changes_inside_a_dungeon() -> void:
 	var socket := fireball.tree_nodes()[1]
 	player.build.collection.append_array([PIERCE, SPELL_COOLDOWN])
 	player.build.socket_support(fireball, socket, PIERCE)
-	Console.execute("grant fireball 1")
+	Console.execute("grant 1")
 	player.build.can_customise = false
 	assert_eq(player.build.socket_support(fireball, socket, SPELL_COOLDOWN).refusal, Build.LOCKED, "socketing is refused")
 	assert_eq(player.build.unsocket_support(fireball, socket).refusal, Build.LOCKED, "and so is unsocketing")
 	assert_eq(player.build.invest(fireball, fireball.tree_nodes()[0]).refusal, Build.LOCKED, "and investing")
 	assert_eq(player.build.take_back(fireball, fireball.tree_nodes()[0]).refusal, Build.LOCKED, "and taking back")
 	assert_eq(fireball.socketed, {socket: PIERCE} as Dictionary[TreeNode, Modifier], "nothing moved")
-	assert_eq([fireball.rank(fireball.tree_nodes()[0]), fireball.points], [2, 1])
+	assert_eq([fireball.rank(fireball.tree_nodes()[0]), player.build.points], [2, 1])
 	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier])
 	for command: String in ["socket fireball 2 spell-cooldown", "socket fireball 2 empty", "invest fireball 1", "takeback fireball 1"]:
 		assert_eq(Console.execute(command), "Changes wait until you are outside a Dungeon", command)
 
 
 func test_grant_invest_and_takeback_move_points() -> void:
-	assert_eq(Console.execute("invest fireball 1"), "No points left for Fireball: each Skill level gives one. Grant some with `grant fireball <n>`")
-	assert_eq(Console.execute("grant fireball 2"), "Fireball: points left 2")
+	assert_eq(Console.execute("invest fireball 1"), "No points left: each Character level gives one. Grant some with `grant <n>`")
+	assert_eq(Console.execute("grant 2"), "Points left: 2")
 	assert_eq(Console.execute("invest fireball 1"), "Longer reach: 1/5. Points left: 1")
 	assert_eq(Console.execute("invest fireball 5"), "Quick ember: 1/3. Points left: 0")
 	assert_eq(Console.execute("takeback fireball 1"), "Longer reach: 0/5. Points left: 2. Cleared Quick ember")
 	assert_eq(Console.execute("takeback fireball 1"), "Longer reach holds no points")
 	assert_eq(Console.execute("invest fireball 6"), "Needs 2 points in Quick ember")
-	assert_string_starts_with(Console.execute("tree fireball"), "Fireball: Skill level 1, 2 points left\n1 Longer reach 0/5\n2 Support socket 0/1, not open")
+	assert_string_starts_with(Console.execute("tree fireball"), "Fireball: Skill level 1. Points left: 2\n1 Longer reach 0/5\n2 Support socket 0/1, not open")
 
 
 func test_the_tree_commands_refuse_what_they_cant_do() -> void:
-	for command: String in ["grant fireball", "grant fireball 0", "grant fireball two"]:
-		assert_eq(Console.execute(command), "Usage: grant <skill> <n>", command)
+	for command: String in ["grant 0", "grant two"]:
+		assert_eq(Console.execute(command), "Usage: grant <n>", command)
 	assert_eq(Console.execute("invest fireball"), "Usage: invest <skill> <node>")
 	assert_eq(Console.execute("takeback fireball"), "Usage: takeback <skill> <node>")
 	assert_eq(Console.execute("tree"), "Usage: tree <skill>")

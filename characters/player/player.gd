@@ -98,12 +98,13 @@ func _ready() -> void:
 	killed.connect(_on_killed)
 	build.player = self
 	build.points_changed.connect(_show_super_carrots)
+	character_level.gained.connect(func() -> void: build.points += 1) # the only source of points in play
 	super_carrots.changed.connect(_show_super_carrots)
 	_show_super_carrots()
 
 
 ## Its Hit killed `victim`: it earns the kill's Experience, each slotted Skill earns the kill's Skill
-## Experience, and it rolls for a Drop where `victim` stands. A Character level gives no points.
+## Experience, and it rolls for a Drop where `victim` stands. Each Character level gained gives a point.
 func _on_killed(victim: Character) -> void:
 	character_level.earn_kill()
 	skill_experience.earn_kill(slotted_skills())

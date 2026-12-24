@@ -21,6 +21,19 @@ func _text(node: String) -> String:
 	return (hud.get_node("%" + node) as Label).text
 
 
+func test_the_points_badge_shows_the_points_left_as_a_character_level_gives_them() -> void:
+	var badge := hud.get_node("%Points") as Control
+	assert_false(badge.visible, "none yet")
+	player.character_level.earn(15) # Character level 3
+	assert_true(badge.visible)
+	assert_eq((badge.get_node("Margin/Text") as Label).text, "2")
+	var level := hud.get_node("%LevelNumber") as Label
+	var number := Rect2(level.get_global_rect().get_center(), Vector2.ZERO).grow(level.get_minimum_size().x / 2.0)
+	assert_false(badge.get_global_rect().intersects(number), "clear of the Character level it sits by")
+	player.build.points = 0
+	assert_false(badge.visible, "all spent")
+
+
 func test_health_shows_at_full_too() -> void:
 	assert_true(hud.is_visible_in_tree())
 	assert_eq(_text("HealthNumber"), "100")
