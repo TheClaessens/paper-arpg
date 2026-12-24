@@ -24,6 +24,8 @@ extends Resource
 @export var effect: PackedScene
 ## Whether the Hit's floating number stands out, bigger and gold.
 @export var big_number := false
+## The Sound of the Hit, or null for none.
+@export var sound: AudioStream
 
 static var _shared: HitFeedback
 
@@ -39,9 +41,10 @@ static func shared() -> HitFeedback:
 static var _hitstops := 0
 
 
-## The impact of a Hit on an Enemy (see Hit.land()): freezes the game for `hitstop` if `freezes`,
-## and shakes the viewport's camera.
+## The impact of a Hit on an Enemy (see Hit.land()): plays its Sound, freezes the game for
+## `hitstop` if `freezes`, and shakes the viewport's camera.
 func play_impact(viewport: Viewport, freezes := true) -> void:
+	Sounds.play(sound)
 	if freezes and hitstop > 0.0:
 		_hitstops += 1
 		Engine.time_scale = 0.0

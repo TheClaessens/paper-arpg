@@ -21,6 +21,9 @@ const CHAIN_TIME := 0.15
 ## What it shows as it bursts, over its ring: a scene whose root is a Node3D, which plays and frees itself
 ## (see CarrotSmash). It is made for a Burst radius of 1, and scaled to the real one.
 @export var burst_look: PackedScene
+## The Sounds of picking it up and of its burst.
+@export var pickup_sound: AudioStream
+@export var burst_sound: AudioStream
 
 ## Whether it is picked up or set off: neither can happen to it again.
 var used_up := false
@@ -44,6 +47,7 @@ func _on_body_entered(body: Node3D) -> void:
 	var player := body as Player
 	if player == null or used_up or is_queued_for_deletion():
 		return
+	Sounds.play(pickup_sound)
 	player.pick_up_carrot(heals) # at full Health it is used up all the same
 	_use_up()
 	_vanish()
@@ -61,6 +65,7 @@ func go_off(hit: Hit, after: float) -> void:
 
 
 func _burst(hit: Hit) -> void:
+	Sounds.play(burst_sound)
 	burst_at(hit, self, global_position, burst_look)
 	if hit.dealer:
 		hit.dealer.health.heal(heals)

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://skills/projectile/throw.gd" id="1_throw"]
 [ext_resource type="PackedScene" uid="uid://dpil4lfojs7eg" path="res://skills/carrot_throw/carrot.tscn" id="2_ball"]
 [ext_resource type="Resource" path="res://skills/sprout/headbutt_hit_feedback.tres" id="3_feedback"]
+[ext_resource type="AudioStream" path="res://sounds/throw.tres" id="throw_sound"]
 
 [node name="Sling" type="Node3D"]
 editor_description = "What Sprout's Ally attacks with once it has the Node for it. Its Damage and Range are the Sprout's."
@@ -14,3 +15,4 @@ feedback = ExtResource("3_feedback")
 tags = Array[StringName]([&"Projectile", &"Damaging"])
 title = "Sling"
 cooldown = 0.8
+sound = ExtResource("throw_sound")

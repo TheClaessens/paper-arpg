@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://l378k54yqy7o" path="res://skills/aim_modes/steer.tres" id="3_steer"]
 [ext_resource type="Shader" path="res://skills/attack/swing.gdshader" id="2_swing"]
 [ext_resource type="Texture2D" uid="uid://bt52gkilcwcyf" path="res://standin_art/briar/effects/attack.svg" id="4_icon"]
+[ext_resource type="AudioStream" path="res://sounds/swing.tres" id="swing_sound"]
 
 [sub_resource type="ShaderMaterial" id="swing_material"]
 resource_local_to_scene = true
@@ -24,6 +25,7 @@ range = 1.6
 damage = 10.0
 knockback = 0.35
 stagger = 0.05
+sound = ExtResource("swing_sound")
 
 [node name="Swing" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)

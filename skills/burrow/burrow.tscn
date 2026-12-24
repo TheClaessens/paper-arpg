@@ -9,7 +9,10 @@
 [ext_resource type="Resource" path="res://skills/burrow/burrow_tree.tres" id="7_tree"]
 [ext_resource type="Resource" path="res://skills/burrow/carrot_hit_feedback.tres" id="8_carrot_feedback"]
 [ext_resource type="Resource" path="res://skills/burrow/path_hit_feedback.tres" id="9_path_feedback"]
+[ext_resource type="AudioStream" path="res://sounds/dive.tres" id="dive_sound"]
+[ext_resource type="AudioStream" path="res://sounds/pop.tres" id="pop_sound"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="10_burst"]
+[ext_resource type="AudioStream" path="res://sounds/super_hit.tres" id="super_hit_sound"]
 
 [node name="Burrow" type="Node3D"]
 script = ExtResource("1_burrow")
@@ -25,6 +28,9 @@ aim_mode = ExtResource("2_spot")
 cooldown = 4.0
 range = 6.0
 tree = ExtResource("7_tree")
+sound = ExtResource("dive_sound")
+pop_sound = ExtResource("pop_sound")
+burst_sound = ExtResource("super_hit_sound")
 
 [node name="Head" type="Node3D" parent="."]
 editor_description = "The mound that goes along with it, in front of the ears."

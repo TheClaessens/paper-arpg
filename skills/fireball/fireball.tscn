@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://h0dl72cs6ogq" path="res://skills/aim_modes/line.tres" id="2_line"]
 [ext_resource type="Texture2D" uid="uid://dsqupu5cxdqlr" path="res://standin_art/briar/effects/fireball.svg" id="3_icon"]
 [ext_resource type="Resource" uid="uid://bt468pf08ud3p" path="res://skills/fireball/fireball_tree.tres" id="t_fireball_tree"]
+[ext_resource type="AudioStream" path="res://sounds/throw.tres" id="throw_sound"]
 
 [node name="Fireball" type="Node3D"]
 script = ExtResource("1_fireball")
@@ -20,3 +21,4 @@ range = 10.0
 damage = 20.0
 knockback = 0.35
 stagger = 0.05
+sound = ExtResource("throw_sound")

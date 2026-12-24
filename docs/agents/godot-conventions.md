@@ -55,9 +55,13 @@ Enforced: `project.godot` treats untyped declarations and unsafe (unchecked) pro
 
 ## Autoloads
 
-Autoloads are reserved for global services: `Settings` (runtime settings) and `Console` (developer console). Game state and gameplay logic belong in scenes and components.
+Autoloads are reserved for global services: `Settings` (runtime settings), `Sounds` (plays Sounds) and `Console` (developer console). Game state and gameplay logic belong in scenes and components.
 
 Besides `help`, `clear` and the Settings commands (`settings`, `get`, `set`), the Console holds only engine debug toggles (`collisions`, `nav`). A game system registers its own commands with `Console.register(command, callback, group, usage, help)` in `_enter_tree`, as `Player` does with `tp`. The group is one of `DevConsole.GROUPS` (another asserts); the usage lists only the arguments, in the grammar at the top of `console.gd`, and the Console answers `Usage: …` itself when too few words are typed; the help is one short sentence. A command that flips something on or off takes no arguments and registers with `Console.register_toggle()`, which adds a Callable that says whether it is on, for its pinned button, as `Aggro` does with `aggro`. `Console.register_values(&"skill", callback)` says where the values of `<skill>` come from, for the hint row's buttons and Tab. A reply's lines with tabs in them show as a table. The Console drops a command or values callback when the node that owns its callback leaves the tree, so registering in `_enter_tree` (not `_ready`) brings it back after a re-entry. A static callback has no node and stays until the game quits.
+
+## Sounds
+
+A Sound is an `AudioStreamRandomizer` in `sounds/`, with its takes in `sounds/takes/`. Whoever has the moment exports an `AudioStream` for it, its scene or resource sets it, and its script calls `Sounds.play()`, which takes null for no Sound. Never add an `AudioStreamPlayer` to a scene for one. `sounds/README.md` says where each came from: a new take is added there in the same commit.
 
 ## Frozen frames
 
@@ -69,7 +73,7 @@ Logic with branches (parsing, validation, rules) gets a [GUT](https://gut.readth
 
 One test file: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gselect=test_<subject>.gd -gexit`. (`-gtest` adds to the `.gutconfig.json` dirs and runs the whole suite.)
 
-`tools/check.sh` loads every script, scene and `.tres` resource (outside `addons/` and `assets/`), then runs all tests; it exits non-zero on any failure. The pre-commit hook runs it once enabled per clone with `git config core.hooksPath .githooks`.
+`tools/check.sh` loads every script, scene and `.tres` resource (outside `assets/` and the vendored addons), then runs all tests; it exits non-zero on any failure. The pre-commit hook runs it once enabled per clone with `git config core.hooksPath .githooks`.
 
 To check a change visually, `tools/screenshot.gd` opens a scene, runs console commands, and saves a screenshot after each one (usage in its header). Every shot hides all UI (CanvasLayers, Health bars, Drop titles) so it shows only the world; add a step `ui` to keep it. To check behaviour without playing, `tools/simulate.gd` runs a scene headless after console commands and prints every Character's position once per second. To compare play before and after a change, run `tools/play_check.sh` on the branch and on `master`: it prints one checksum per case (swing, ball, pierce, fan, chain, burst, and detour: an Enemy chasing the player around walls) with the settings that make a run repeat, and the lines match when play does not differ. For a case of your own, add a case to that script. Give both the game scene, `res://scenes/game.tscn`: a Level's scene on its own has no player's Character and no HUD, so the commands below don't exist there. Commands that set the scene up:
 
@@ -120,7 +124,7 @@ Before committing, read `git diff` for scenes the editor reverted. Stage files b
 
 ## Editor plugins
 
-The Skill tree tab (`.scratch/skill-tree-authoring/spec.md`) is the project's one editor plugin of its own, in `addons/skill_tree_editor/`, since Godot finds plugins only under `addons/`. Its scripts run only in the editor, so `tools/load_all.gd` leaves them out with the vendored addons and `tools/check.sh` compiles them in a step of their own. A resource whose script isn't `@tool` is a stand-in in the editor, its properties readable and its functions not: `SkillTree` is `@tool` so the tab can call its rules, which live there so GUT can test them, and the tab reads `TreeNode` and `Connection` by their properties only. Every change the tab makes goes through the editor's undo history (`EditorUndoRedoManager`), and the tab saves the tree file when the editor saves.
+The Skill tree tab (`.scratch/skill-tree-authoring/spec.md`) is the project's one editor plugin of its own, in `addons/skill_tree_editor/`, since Godot finds plugins only under `addons/`. Its scripts run only in the editor, but `tools/load_all.gd` loads them with the project's own scripts, unlike the vendored addons. (`--check-only` can't check them: it compiles before autoloads exist, and they reach `Skill`, which names `Sounds`.) A resource whose script isn't `@tool` is a stand-in in the editor, its properties readable and its functions not: `SkillTree` is `@tool` so the tab can call its rules, which live there so GUT can test them, and the tab reads `TreeNode` and `Connection` by their properties only. Every change the tab makes goes through the editor's undo history (`EditorUndoRedoManager`), and the tab saves the tree file when the editor saves.
 
 ## Assets
 
