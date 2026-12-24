@@ -22,6 +22,11 @@ atlas = ExtResource("1_print")
 region = Rect2(522, 638, 515, 591)
 margin = Rect2(168, 229, 445, 229)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_throw"]
+atlas = ExtResource("1_print")
+region = Rect2(1056, 8, 482, 613)
+margin = Rect2(239, 206, 478, 207)
+
 [resource]
 animations = [{
 "frames": [{
@@ -57,5 +62,13 @@ animations = [{
 }],
 "loop": 0,
 "name": &"hit",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_throw")
+}],
+"loop": 0,
+"name": &"throw",
 "speed": 0.0
 }]

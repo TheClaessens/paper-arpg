@@ -6,7 +6,7 @@ extends Character
 ## that one until it is dead, or walks with its Character when there is none.
 ## Its attack is the first Skill under its Skills node, activated on the Enemy as soon as that is within
 ## Range and the Skill off Cooldown: what the attack does is that Skill's alone. With a WindUp node it
-## leaps first, and the Skill activates as it lands.
+## leaps first, and the Skill activates as it lands. attack_with() gives it a throw instead.
 ## It loses all of its Health over `lasts` seconds, and Hits take more, so its Health is also the time it
 ## has left. Its leaves fall one by one as it goes. It dies as every Character does, and is then gone.
 ## Its kills count as its Character's.
@@ -30,9 +30,13 @@ const LEAVES := 5
 ## How high it leaps in its Wind-up, in world units.
 @export var leap := 0.0
 
+## Its Draw radius (see GLOSSARY.md), in world units.
+var draw_radius := 0.0
+
 var _with: Character # whose it is
 var _target: Hurtbox # the Enemy it is on, or null
 var _rising := 0.0 # how long it has been coming up
+var _strike: StringName = &"strike" # the print it shows as it attacks
 
 @onready var _skill := skills[0]
 @onready var _chase: Chase = $Chase
@@ -40,7 +44,18 @@ var _rising := 0.0 # how long it has been coming up
 @onready var _falling_leaf: CPUParticles3D = $FallingLeaf
 
 
-## Makes it `character`'s, with the numbers an activation of `made` gives it. Before it enters the tree.
+## Makes `throw` its attack, in place of its scene's and any leap. Before be_with().
+func attack_with(throw: Throw) -> void:
+	skills[0].free()
+	add_skill(throw)
+	var leaps := get_node_or_null(^"WindUp")
+	if leaps:
+		leaps.free()
+	_strike = &"throw"
+
+
+## Makes it `character`'s, with the numbers an activation of `made` gives it. What `made`'s Triggers do where
+## a projectile ends, its attack's does, if it throws one. Before it enters the tree.
 func be_with(character: Character, made: Snapshot) -> void:
 	_with = character
 	faction = character.faction
@@ -51,6 +66,12 @@ func be_with(character: Character, made: Snapshot) -> void:
 	attack.knockback = made.number(Skill.KNOCKBACK)
 	attack.stagger = made.number(Skill.STAGGER)
 	attack.burst_radius = made.number(Skill.BURST_RADIUS)
+	draw_radius = made.number(Sprout.DRAW_RADIUS)
+	if attack is Throw:
+		attack.range = made.number(Sprout.THROW_RANGE)
+		var at_its_end := Modifier.new()
+		at_its_end.triggers = made.triggers(Trigger.When.END)
+		modifiers = [at_its_end]
 
 
 func _ready() -> void:
@@ -146,7 +167,7 @@ func _leap(delta: float) -> void:
 func _attack(aim: Vector3) -> void:
 	_standee.play(&"idle")
 	if _skill.try_activate(aim, activation_modifiers()):
-		_standee.release(&"strike")
+		_standee.release(_strike)
 
 
 ## Walks up to its target, or to its Character. Around a corner from its target it walks on until it sees it.

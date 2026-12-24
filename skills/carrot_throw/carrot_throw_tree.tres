@@ -5,51 +5,178 @@
 [ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
 [ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
 [ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/sharper_carrots.svg" id="i_damage"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/skewer.svg" id="i_skewer"]
 [ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/leftover_carrot.svg" id="i_left_behind"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/leftover_carrot.svg" id="i_leftover_carrot"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/rapid_carrots.svg" id="i_rapid_carrots"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/super_throw.svg" id="i_super_throw"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_cooldown.svg" id="i_travel_cooldown"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_damage.svg" id="i_travel_damage"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/bunch.svg" id="i_bunch"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_range.svg" id="i_travel_range"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_speed.svg" id="i_travel_speed"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/skewer.svg" id="i_skewer"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/super_carrot_pickup.svg" id="i_super_carrot"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_cooldown.svg" id="i_cooldown"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_damage.svg" id="i_more_damage"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_range.svg" id="i_range"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_speed.svg" id="i_speed"]
 
-[sub_resource type="Resource" id="damage_20_change"]
+[sub_resource type="Resource" id="left_behind_change1"]
+script = ExtResource("t_number_change")
+number = &"Cooldown"
+kind = 1
+amount = 50.0
+
+[sub_resource type="Resource" id="left_behind_trigger1"]
+script = ExtResource("t_trigger")
+when = 2
+leaves = ExtResource("s_left_behind")
+
+[sub_resource type="Resource" id="left_behind_1"]
+script = ExtResource("t_modifier")
+title = "50% increased Cooldown, but a carrot that hits leaves one behind the Enemy. Picking it up heals 5"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("left_behind_change1")])
+triggers = Array[ExtResource("t_trigger")]([SubResource("left_behind_trigger1")])
+
+[sub_resource type="Resource" id="left_behind_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="left_behind"]
+script = ExtResource("t_node")
+title = "Leftover carrot"
+icon = ExtResource("i_leftover_carrot")
+position = Vector2(220, -112)
+connections = Array[ExtResource("t_connection")]([SubResource("left_behind_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("left_behind_1")])
+
+[sub_resource type="Resource" id="rapid_change1"]
+script = ExtResource("t_number_change")
+number = &"Cooldown"
+kind = 2
+amount = -60.0
+
+[sub_resource type="Resource" id="rapid_change2"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+kind = 2
+amount = -40.0
+
+[sub_resource type="Resource" id="rapid_1"]
+script = ExtResource("t_modifier")
+title = "Throws much faster: 60% less Cooldown, but 40% less Damage"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("rapid_change1"), SubResource("rapid_change2")])
+
+[sub_resource type="Resource" id="rapid_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="rapid"]
+script = ExtResource("t_node")
+title = "Rapid carrots"
+icon = ExtResource("i_rapid_carrots")
+position = Vector2(220, 112)
+connections = Array[ExtResource("t_connection")]([SubResource("rapid_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("rapid_1")])
+
+[sub_resource type="Resource" id="super_throw_1"]
+script = ExtResource("t_modifier")
+title = "Uses Super carrots: spends one to throw a carrot twice as big, for twice the Damage. Picking up a carrot gives one"
+switches_on_super_carrot = true
+
+[sub_resource type="Resource" id="super_throw_in1"]
+script = ExtResource("t_connection")
+from = SubResource("left_behind")
+
+[sub_resource type="Resource" id="super_throw_in2"]
+script = ExtResource("t_connection")
+from = SubResource("rapid")
+
+[sub_resource type="Resource" id="super_throw"]
+script = ExtResource("t_node")
+title = "Super throw"
+icon = ExtResource("i_super_throw")
+position = Vector2(370, 0)
+connections = Array[ExtResource("t_connection")]([SubResource("super_throw_in1"), SubResource("super_throw_in2")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("super_throw_1")])
+
+[sub_resource type="Resource" id="nimble_paws_change1"]
+script = ExtResource("t_number_change")
+number = &"Cooldown"
+kind = 1
+amount = -5.0
+
+[sub_resource type="Resource" id="nimble_paws_1"]
+script = ExtResource("t_modifier")
+title = "5% reduced Cooldown"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("nimble_paws_change1")])
+
+[sub_resource type="Resource" id="nimble_paws_in1"]
+script = ExtResource("t_connection")
+from = SubResource("left_behind")
+
+[sub_resource type="Resource" id="nimble_paws"]
+script = ExtResource("t_node")
+title = "Nimble paws"
+icon = ExtResource("i_travel_cooldown")
+position = Vector2(680, -168)
+highest_rank = 2
+is_travel = true
+connections = Array[ExtResource("t_connection")]([SubResource("nimble_paws_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("nimble_paws_1"), SubResource("nimble_paws_1")])
+
+[sub_resource type="Resource" id="sharper_carrots_change1"]
 script = ExtResource("t_number_change")
 number = &"Damage"
 kind = 1
-amount = 20.0
+amount = 8.0
 
-[sub_resource type="Resource" id="damage_20"]
+[sub_resource type="Resource" id="sharper_carrots_1"]
 script = ExtResource("t_modifier")
-title = "Carrots you throw deal 20% increased Damage"
-number_changes = Array[ExtResource("t_number_change")]([SubResource("damage_20_change")])
+title = "8% increased Damage"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("sharper_carrots_change1")])
 
-[sub_resource type="Resource" id="damage_in1"]
+[sub_resource type="Resource" id="sharper_carrots_in1"]
 script = ExtResource("t_connection")
+from = SubResource("left_behind")
 
-[sub_resource type="Resource" id="damage"]
+[sub_resource type="Resource" id="sharper_carrots"]
 script = ExtResource("t_node")
 title = "Sharper carrots"
-icon = ExtResource("i_damage")
-position = Vector2(220, 112)
-highest_rank = 3
-connections = Array[ExtResource("t_connection")]([SubResource("damage_in1")])
-modifiers = Array[ExtResource("t_modifier")]([SubResource("damage_20"), SubResource("damage_20"), SubResource("damage_20")])
+icon = ExtResource("i_travel_damage")
+position = Vector2(680, -56)
+highest_rank = 2
+is_travel = true
+connections = Array[ExtResource("t_connection")]([SubResource("sharper_carrots_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("sharper_carrots_1"), SubResource("sharper_carrots_1")])
 
-[sub_resource type="Resource" id="skewer_change"]
+[sub_resource type="Resource" id="bunch_change1"]
 script = ExtResource("t_number_change")
-number = &"Pierce"
-amount = 1.0
+number = &"Projectile count"
+amount = 2.0
 
-[sub_resource type="Resource" id="skewer_1"]
+[sub_resource type="Resource" id="bunch_change2"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+kind = 2
+amount = -40.0
+
+[sub_resource type="Resource" id="bunch_1"]
 script = ExtResource("t_modifier")
-title = "Carrots you throw pierce 1 more Enemy"
-number_changes = Array[ExtResource("t_number_change")]([SubResource("skewer_change")])
+title = "Throws 2 more carrots, in a fan, for 40% less Damage each"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("bunch_change1"), SubResource("bunch_change2")])
 
-[sub_resource type="Resource" id="long_arm_change"]
+[sub_resource type="Resource" id="bunch_in1"]
+script = ExtResource("t_connection")
+from = SubResource("nimble_paws")
+
+[sub_resource type="Resource" id="bunch_in2"]
+script = ExtResource("t_connection")
+from = SubResource("sharper_carrots")
+
+[sub_resource type="Resource" id="bunch"]
+script = ExtResource("t_node")
+title = "Bunch"
+icon = ExtResource("i_bunch")
+position = Vector2(900, -112)
+connections = Array[ExtResource("t_connection")]([SubResource("bunch_in1"), SubResource("bunch_in2")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("bunch_1")])
+
+[sub_resource type="Resource" id="long_arm_change1"]
 script = ExtResource("t_number_change")
 number = &"Range"
 kind = 1
@@ -58,23 +185,23 @@ amount = 8.0
 [sub_resource type="Resource" id="long_arm_1"]
 script = ExtResource("t_modifier")
 title = "8% increased Range"
-number_changes = Array[ExtResource("t_number_change")]([SubResource("long_arm_change")])
+number_changes = Array[ExtResource("t_number_change")]([SubResource("long_arm_change1")])
 
 [sub_resource type="Resource" id="long_arm_in1"]
 script = ExtResource("t_connection")
-from = SubResource("damage")
+from = SubResource("rapid")
 
 [sub_resource type="Resource" id="long_arm"]
 script = ExtResource("t_node")
 title = "Long arm"
-icon = ExtResource("i_range")
-position = Vector2(440, 56)
+icon = ExtResource("i_travel_range")
+position = Vector2(680, 56)
 highest_rank = 2
 is_travel = true
 connections = Array[ExtResource("t_connection")]([SubResource("long_arm_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("long_arm_1"), SubResource("long_arm_1")])
 
-[sub_resource type="Resource" id="fast_carrots_change"]
+[sub_resource type="Resource" id="fast_carrots_change1"]
 script = ExtResource("t_number_change")
 number = &"Projectile speed"
 kind = 1
@@ -83,21 +210,31 @@ amount = 10.0
 [sub_resource type="Resource" id="fast_carrots_1"]
 script = ExtResource("t_modifier")
 title = "10% increased Projectile speed"
-number_changes = Array[ExtResource("t_number_change")]([SubResource("fast_carrots_change")])
+number_changes = Array[ExtResource("t_number_change")]([SubResource("fast_carrots_change1")])
 
 [sub_resource type="Resource" id="fast_carrots_in1"]
 script = ExtResource("t_connection")
-from = SubResource("damage")
+from = SubResource("rapid")
 
 [sub_resource type="Resource" id="fast_carrots"]
 script = ExtResource("t_node")
 title = "Fast carrots"
-icon = ExtResource("i_speed")
-position = Vector2(440, 168)
+icon = ExtResource("i_travel_speed")
+position = Vector2(680, 168)
 highest_rank = 2
 is_travel = true
 connections = Array[ExtResource("t_connection")]([SubResource("fast_carrots_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("fast_carrots_1"), SubResource("fast_carrots_1")])
+
+[sub_resource type="Resource" id="skewer_change1"]
+script = ExtResource("t_number_change")
+number = &"Pierce"
+amount = 1.0
+
+[sub_resource type="Resource" id="skewer_1"]
+script = ExtResource("t_modifier")
+title = "Carrots you throw pierce 1 more Enemy"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("skewer_change1")])
 
 [sub_resource type="Resource" id="skewer_in1"]
 script = ExtResource("t_connection")
@@ -111,114 +248,10 @@ from = SubResource("fast_carrots")
 script = ExtResource("t_node")
 title = "Skewer"
 icon = ExtResource("i_skewer")
-position = Vector2(660, 112)
+position = Vector2(900, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("skewer_in1"), SubResource("skewer_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("skewer_1")])
 
-[sub_resource type="Resource" id="cooldown_50_change"]
-script = ExtResource("t_number_change")
-number = &"Cooldown"
-kind = 1
-amount = 50.0
-
-[sub_resource type="Resource" id="leave_carrot"]
-script = ExtResource("t_trigger")
-when = 2
-leaves = ExtResource("s_left_behind")
-
-[sub_resource type="Resource" id="left_behind_1"]
-script = ExtResource("t_modifier")
-title = "Carrot Throw has 50% increased Cooldown, but a carrot gets left behind near the Enemy. Picking it up heals 5"
-number_changes = Array[ExtResource("t_number_change")]([SubResource("cooldown_50_change")])
-triggers = Array[ExtResource("t_trigger")]([SubResource("leave_carrot")])
-
-[sub_resource type="Resource" id="left_behind_in1"]
-script = ExtResource("t_connection")
-
-[sub_resource type="Resource" id="left_behind"]
-script = ExtResource("t_node")
-title = "Leftover carrot"
-icon = ExtResource("i_left_behind")
-position = Vector2(220, -112)
-connections = Array[ExtResource("t_connection")]([SubResource("left_behind_in1")])
-modifiers = Array[ExtResource("t_modifier")]([SubResource("left_behind_1")])
-
-[sub_resource type="Resource" id="gain_super_carrot"]
-script = ExtResource("t_trigger")
-when = 3
-super_carrots = 1
-
-[sub_resource type="Resource" id="super_carrot_1"]
-script = ExtResource("t_modifier")
-title = "Picking up a carrot gives a Super carrot"
-triggers = Array[ExtResource("t_trigger")]([SubResource("gain_super_carrot")])
-
-[sub_resource type="Resource" id="nimble_paws_change"]
-script = ExtResource("t_number_change")
-number = &"Cooldown"
-kind = 1
-amount = -5.0
-
-[sub_resource type="Resource" id="nimble_paws_1"]
-script = ExtResource("t_modifier")
-title = "5% reduced Cooldown"
-number_changes = Array[ExtResource("t_number_change")]([SubResource("nimble_paws_change")])
-
-[sub_resource type="Resource" id="nimble_paws_in1"]
-script = ExtResource("t_connection")
-from = SubResource("left_behind")
-
-[sub_resource type="Resource" id="nimble_paws"]
-script = ExtResource("t_node")
-title = "Nimble paws"
-icon = ExtResource("i_cooldown")
-position = Vector2(440, -168)
-highest_rank = 2
-is_travel = true
-connections = Array[ExtResource("t_connection")]([SubResource("nimble_paws_in1")])
-modifiers = Array[ExtResource("t_modifier")]([SubResource("nimble_paws_1"), SubResource("nimble_paws_1")])
-
-[sub_resource type="Resource" id="heavy_carrots_change"]
-script = ExtResource("t_number_change")
-number = &"Damage"
-kind = 1
-amount = 8.0
-
-[sub_resource type="Resource" id="heavy_carrots_1"]
-script = ExtResource("t_modifier")
-title = "8% increased Damage"
-number_changes = Array[ExtResource("t_number_change")]([SubResource("heavy_carrots_change")])
-
-[sub_resource type="Resource" id="heavy_carrots_in1"]
-script = ExtResource("t_connection")
-from = SubResource("left_behind")
-
-[sub_resource type="Resource" id="heavy_carrots"]
-script = ExtResource("t_node")
-title = "Heavy carrots"
-icon = ExtResource("i_more_damage")
-position = Vector2(440, -56)
-highest_rank = 2
-is_travel = true
-connections = Array[ExtResource("t_connection")]([SubResource("heavy_carrots_in1")])
-modifiers = Array[ExtResource("t_modifier")]([SubResource("heavy_carrots_1"), SubResource("heavy_carrots_1")])
-
-[sub_resource type="Resource" id="super_carrot_in1"]
-script = ExtResource("t_connection")
-from = SubResource("nimble_paws")
-
-[sub_resource type="Resource" id="super_carrot_in2"]
-script = ExtResource("t_connection")
-from = SubResource("heavy_carrots")
-
-[sub_resource type="Resource" id="super_carrot"]
-script = ExtResource("t_node")
-title = "Super carrots"
-icon = ExtResource("i_super_carrot")
-position = Vector2(660, -112)
-connections = Array[ExtResource("t_connection")]([SubResource("super_carrot_in1"), SubResource("super_carrot_in2")])
-modifiers = Array[ExtResource("t_modifier")]([SubResource("super_carrot_1")])
-
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([SubResource("damage"), SubResource("left_behind"), SubResource("super_carrot"), SubResource("skewer"), SubResource("nimble_paws"), SubResource("heavy_carrots"), SubResource("long_arm"), SubResource("fast_carrots")])
+nodes = Array[ExtResource("t_node")]([SubResource("left_behind"), SubResource("rapid"), SubResource("super_throw"), SubResource("nimble_paws"), SubResource("sharper_carrots"), SubResource("bunch"), SubResource("long_arm"), SubResource("fast_carrots"), SubResource("skewer")])

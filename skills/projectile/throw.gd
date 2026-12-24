@@ -34,6 +34,8 @@ const FAN_ANGLE := 15.0
 ## it turns toward the Aim either way. That pose is printed with Fireball's letter in the paw, so only
 ## Fireball sets it.
 @export var gathers := false
+## How its Hit shows, or null for the shared set.
+@export var feedback: HitFeedback
 
 
 func numbers() -> Dictionary[StringName, float]:
@@ -50,7 +52,7 @@ func numbers() -> Dictionary[StringName, float]:
 ## FAN_ANGLE apart, or evenly all round once that many would pass a full circle. With an odd count
 ## one flies along `aim`; with an even count `aim` lies between the middle two.
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
-	var hit := _hit(snapshot, FREEZES)
+	var hit := _hit(snapshot, FREEZES, feedback)
 	var count := snapshot.count(Projectile.PROJECTILE_COUNT, 1)
 	var scene := super_ball if super_ball and super_carrot in snapshot.applied else ball
 	var apart := deg_to_rad(minf(FAN_ANGLE, 360.0 / count))

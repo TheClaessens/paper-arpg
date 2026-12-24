@@ -2,13 +2,16 @@
 class_name CarrotPatch
 extends Skill
 ## Carrot Patch: puts a Patch on the ground (see GLOSSARY.md), which slows the Enemies on it, more with a
-## Super carrot. One at a time: a new one ends the one before. The Patch lives on by itself, reading this
+## Super carrot. With its Nodes for it, carrots grow on it, and it holds each Enemy in place for a moment.
+## One at a time: a new one ends the one before. The Patch lives on by itself, reading this
 ## activation's Snapshot.
 
 ## The names of its own numbers, as Modifiers and Snapshots know them.
 const PATCH_RADIUS := &"Patch radius"
 const PATCH_DURATION := &"Patch duration"
 const SLOW := &"Slow"
+const CARROTS_GROWN := &"Carrots grown"
+const ROOT_TIME := &"Root time"
 
 ## How far the Patch reaches from its middle, in world units.
 @export var patch_radius := 1.8
@@ -16,6 +19,10 @@ const SLOW := &"Slow"
 @export var patch_duration := 8.0
 ## How much of their walking speed the Patch takes from the Enemies on it, in percent.
 @export var slow := 50.0
+## How many left-behind carrots grow on the Patch: 0, as none do without the Node for it.
+@export var carrots_grown := 0.0
+## How long the Patch holds each Enemy in place, in seconds: 0, as it holds none without the Node for it.
+@export var root_time := 0.0
 ## The Patch it puts on the ground.
 @export var patch: PackedScene
 ## The one an activation that spent a Super carrot puts there.
@@ -26,7 +33,7 @@ var _planted: Patch # the last one it put down, or freed since
 
 func numbers() -> Dictionary[StringName, float]:
 	var all := super()
-	all.merge({PATCH_RADIUS: patch_radius, PATCH_DURATION: patch_duration, SLOW: slow})
+	all.merge({PATCH_RADIUS: patch_radius, PATCH_DURATION: patch_duration, SLOW: slow, CARROTS_GROWN: carrots_grown, ROOT_TIME: root_time})
 	return all
 
 

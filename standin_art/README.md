@@ -33,12 +33,13 @@ and the [offline viewer builder](../tools/art/fox_gear/pack.cjs) share the same 
 
 `carrotmancer/` holds the stand-ins for the first Class, made for the developer with Codex. In use, for
 Carrot Throw: the thrown carrot (`effects/carrot.png`), the Skill's icon (`effects/carrot_throw.svg`),
-its Nodes' icons (`skills/sharper_carrots.svg`, `skills/skewer.svg`, `skills/leftover_carrot.svg`) and the left-behind carrot
+its Nodes' icons (`skills/sharper_carrots.svg`, `skills/skewer.svg`, `skills/leftover_carrot.svg`,
+`skills/rapid_carrots.svg`, `skills/bunch.svg`) and the left-behind carrot
 (`effects/left_behind_carrot.png`), with the leaves picking it up shows (`effects/leaf.svg`). For Super
 carrots: the thrown one (`effects/super_carrot.png`), the four frames of it breaking where it hits
 (`effects/super_hit.png`), the row over the fox (`hud/super_carrot_full.png`, `hud/super_carrot_empty.png`)
-and their Node's icon (`skills/super_carrot_pickup.svg`). The Travel nodes of Carrot Throw and Burrow share four
-icons, one per number they change (`skills/travel_*.svg`). For the carrot Burrow sets off: its four frames
+and their Node's icon (`skills/super_throw.svg`). The Travel nodes of Carrot Throw and Burrow share four
+icons, one per number they change (`skills/travel_*.svg`). For Burrow popping up and each carrot that sets off: its four frames
 (`effects/carrot_burst.png`) and the juice on the ground, seen from straight above, whose rim is the Burst
 radius (`effects/carrot_burst_ground.png`). Both throw the four pieces of `effects/carrot_bits.png`. Each is
 set on its scene or on the Skill tree's file, so new art replaces it there. The PNGs are prints from Codex's
@@ -54,17 +55,23 @@ lies flat on the ground (`hole.png`), one clod of the dirt it throws up (`scrap.
 (`sprout.png`) and the big one (`big_sprout.png`), cut out in `characters/standee/frames/`, and the Skill's
 icon (`icon.svg`). `leaves.png` and `big_leaves.png` say which part of each print is which leaf, for the
 Standee's wear map: five greys, the darkest falls first. New poses need a new map laid out as their sheet.
-The [prompts](../.scratch/sprout/art.md) are kept.
+The prompts are kept, those of the throwing pose [apart](../.scratch/five-trees/art.md) from
+[the others](../.scratch/sprout/art.md).
 
 `carrot_patch/` holds the stand-ins for Carrot Patch, drawn by Codex, with their
 [prompts](../.scratch/carrot-patch/prompts.md): its bed seen from straight above (`bed.png`), a carrot top that
 stands on it (`tuft.png`), both golden for a Super carrot (`bed_super.png`, `tuft_super.png`) and the Skill's icon
-(`icon.svg`), which Claude drew. They are set on the scenes in `skills/carrot_patch/`.
+(`icon.svg`), which Claude drew. `roots.png` holds an Enemy in place ([prompt](../.scratch/five-trees/art.md)). They
+are set on the scenes in `skills/carrot_patch/`.
 
 `carrot_rain/` holds the stand-ins for Carrot Rain, drawn by Codex, with their
 [prompts](../.scratch/carrot-rain/prompts.md): a carrot as it falls (`fall.png`), golden for a Super carrot
 (`fall_super.png`), and the three frames of the earth it throws up (`land.png`). Claude drew the Skill's icon
-(`icon.svg`). They are set on the scenes in `skills/carrot_rain/`.
+(`icon.svg`). `giant_carrot.png` falls for The big one ([prompt](../.scratch/five-trees/art.md)). They are set on the
+scenes in `skills/carrot_rain/`.
+
+The other SVGs in the three folders are the icons of their Skills' Nodes, drawn by Codex and set on the Skill
+trees' files.
 
 ## Conversation
 
