@@ -76,7 +76,38 @@ func _ready() -> void:
 	if not starting_skills.is_empty():
 		player.start_with(starting_skills)
 		player.drops.chance = 0.0 # every Support there is to drop is still a placeholder
-	change_level(opening_level.instantiate() as Node3D, opening_seed)
+	pause_menu.postbox_left.connect(save)
+	var opening := opening_level
+	if SaveGame.current:
+		SaveGame.current.give_to(player)
+		opening = _level_to_go_on_in()
+	change_level(opening.instantiate() as Node3D, opening_seed)
+
+
+# The phone may stop a game it put in the background at any moment, without a word.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		save()
+
+
+## Writes the Save, if this game has one: what the player has now, and the Level it is in.
+func save() -> void:
+	if SaveGame.current == null or _level == null:
+		return
+	if _level is ActLevel:
+		SaveGame.current.level = _level.scene_file_path
+	SaveGame.current.keep(player)
+	var error := SaveGame.current.write()
+	if error != OK:
+		push_error("The Save couldn't be written: %s" % error_string(error))
+
+
+## Where the Save goes on: its Level of the Act, or the first one when the game no longer has it.
+func _level_to_go_on_in() -> PackedScene:
+	var path := SaveGame.current.level
+	if path.begins_with("res://") and ResourceLoader.exists(path, "PackedScene"):
+		return load(path)
+	return opening_level
 
 
 ## Changes to `level`, a Level's scene instanced and not yet in the tree. A Dungeon is laid out
@@ -124,6 +155,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		pause_menu.hide_seed()
 	else:
 		pause_menu.show_seed(_seed)
+	save()
 
 
 # No changes to Skills in a Level of an Act away from its Postbox, nor inside a Dungeon, unless the

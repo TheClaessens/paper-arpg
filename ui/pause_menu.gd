@@ -19,6 +19,8 @@ extends Control
 
 ## The Map tile was chosen: the game runs again, and the map HUD shows the Map overlay.
 signal map_chosen
+## The Skill bar view a Postbox opened was closed.
+signal postbox_left
 
 enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE }
 
@@ -106,6 +108,9 @@ func close() -> void:
 		return
 	get_tree().paused = false
 	_show(View.PLAY)
+	if _from_postbox:
+		_from_postbox = false
+		postbox_left.emit()
 
 
 ## Shows the Pause button while touch is the device in use, or the "START Pause" hint on a
