@@ -109,6 +109,9 @@ reviewed yet. If one is missing when its step is built, Fireball's flaming lette
 Each picture is set on its scene or resource, never in a script, so the real art
 replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Theme's `SkillColour`.
 
+**Open: the art needs work.** The developer played steps 1 and 2 with these stand-ins and calls them good
+enough for now. Which pictures and what to change is still to be said.
+
 ## How it fits the code
 
 - **A2, B1 and the Cooldown of A1** are ordinary Modifiers on Nodes, except for what a pickup does.
