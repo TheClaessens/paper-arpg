@@ -20,7 +20,7 @@ extends Resource
 ## How long the screen shakes.
 @export var shake_time := 0.15
 ## What else it shows at the Character hit: a scene whose root is a Node3D, which plays and frees itself
-## (see SuperImpact); or null.
+## (see CarrotSmash), and whose -Z is turned the way the Hit pushes; or null.
 @export var effect: PackedScene
 
 static var _shared: HitFeedback

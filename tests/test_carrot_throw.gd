@@ -255,9 +255,9 @@ func test_its_slot_on_the_hud_shows_a_ring_while_its_next_throw_spends_one() -> 
 	assert_false(ringed.call(0) as bool, "the Attack uses none")
 
 
-func test_only_a_super_carrots_hit_freezes_the_world_and_bursts_in_gold() -> void:
+func test_only_a_super_carrots_hit_freezes_the_world_and_smashes_the_carrot() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
-	var bursts := func() -> int: return find_children("*", "SuperImpact", true, false).size()
+	var bursts := func() -> int: return find_children("*", "CarrotSmash", true, false).size()
 	var frozen := HitFeedback._hitstops
 	await _throw(Vector3.RIGHT)
 	assert_lt(zombie.health.current, zombie.health.max_health, "the ordinary one landed")
@@ -272,6 +272,8 @@ func test_only_a_super_carrots_hit_freezes_the_world_and_bursts_in_gold() -> voi
 	ball.hit.land({zombie.hurtbox: Vector3.RIGHT})
 	assert_eq(HitFeedback._hitstops, frozen + 1, "Super: one freeze")
 	assert_eq(bursts.call() as int, 1)
+	var smash: CarrotSmash = find_children("*", "CarrotSmash", true, false)[0]
+	assert_almost_eq(-smash.global_basis.z, Vector3.RIGHT, Vector3.ONE * 0.01, "it breaks the way the Hit pushes")
 	await wait_seconds(1.5)
 	assert_eq(Engine.time_scale, 1.0, "the world runs again")
-	assert_eq(bursts.call() as int, 0, "the burst has gone")
+	assert_eq(bursts.call() as int, 0, "the smash has gone")

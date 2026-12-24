@@ -18,10 +18,9 @@ const CHAIN_TIME := 0.15
 @export var lasts := 10.0
 ## How long before it is gone it starts to fade, in seconds. It can still be picked up.
 @export var fades := 2.0
-## What it shows as it bursts, over its ring: a scene whose root is a Node3D, which plays and frees itself.
+## What it shows as it bursts, over its ring: a scene whose root is a Node3D, which plays and frees itself
+## (see CarrotSmash). It is made for a Burst radius of 1, and scaled to the real one.
 @export var burst_look: PackedScene
-## How big that shows, for each unit of the Burst radius.
-@export var burst_look_size := 1.0
 
 ## Whether it is picked up or set off: neither can happen to it again.
 var used_up := false
@@ -68,9 +67,9 @@ func _burst(hit: Hit) -> void:
 	var radius := hit.snapshot.number(Skill.BURST_RADIUS)
 	Trigger.fire(Trigger.When.CARROT_SET_OFF, hit, self, global_position, Vector3.RIGHT)
 	var shown: Node3D = burst_look.instantiate()
-	shown.scale = Vector3.ONE * radius * burst_look_size
+	shown.scale = Vector3.ONE * radius
+	shown.position = position # before it enters: it plays at once
 	add_sibling(shown)
-	shown.global_position = global_position + Vector3.UP * 0.4
 	if hit.dealer:
 		hit.dealer.health.heal(heals)
 	for other: LeftBehindCarrot in get_tree().get_nodes_in_group(GROUP):

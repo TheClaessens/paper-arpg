@@ -31,8 +31,9 @@ Walking over a carrot picks it up as before.
 - The Burst needs sight, as every Burst does: a wall protects the Enemies and the carrots behind it.
   An aim doesn't snap through a wall either.
 - An early end, such as death or a Level change, sets off nothing.
-- **Look:** the Super carrot's golden paper burst, larger, over the ring every Burst has, with a short freeze and a
-  bigger shake when it hits.
+- **Look:** the carrot breaks to pieces, orange and low so the Characters behind it stay in sight, with a ring of juice
+  on the ground whose rim is the Burst radius, and a short freeze and a bigger shake when it hits. The developer picked
+  it from three directions, asking for it "a bit toned down".
 
 ## How it fits the code
 

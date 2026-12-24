@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://6elorqeyquqf"]
+
+[ext_resource type="Script" path="res://skills/carrot_throw/carrot_smash.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/carrot_burst.png" id="2_print"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/carrot_bits.png" id="3_bits"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/carrot_burst_ground.png" id="4_ground"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="printed"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3_bits")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 4
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="bit"]
+material = SubResource("printed")
+size = Vector2(0.13, 0.13)
+
+[node name="CarrotBurst" type="Node3D"]
+script = ExtResource("1_script")
+frame_times = PackedFloat32Array(0.04, 0.12, 0.1, 0.1)
+turns = false
+
+[node name="Ground" type="Sprite3D" parent="."]
+editor_description = "Its rim, at 96% of the picture, is 1 unit out: the Burst radius, once scaled to it."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+modulate = Color(1, 1, 1, 0.85)
+sorting_offset = 1.0
+cast_shadow = 0
+pixel_size = 0.0020345
+axis = 1
+texture_filter = 3
+texture = ExtResource("4_ground")
+
+[node name="Print" type="Sprite3D" parent="."]
+editor_description = "Drawn over whoever stands in front, as it lasts only a moment."
+cast_shadow = 0
+sorting_offset = 2.0
+offset = Vector2(0, 195)
+pixel_size = 0.0037
+no_depth_test = true
+texture_filter = 3
+texture = ExtResource("2_print")
+hframes = 4
+
+[node name="Bits" type="CPUParticles3D" parent="."]
+editor_description = "Each shows one of the picture's four pieces."
+cast_shadow = 0
+sorting_offset = 2.0
+emitting = false
+amount = 10
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+mesh = SubResource("bit")
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 5.0
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.6
+scale_amount_curve = SubResource("shrink")
+anim_offset_max = 1.0
