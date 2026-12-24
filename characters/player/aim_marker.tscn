@@ -54,3 +54,4 @@ top_level = true
 cast_shadow = 0
 material_override = SubResource("aim_material")
 mesh = SubResource("target_ring")
+instance_shader_parameters/golden = true

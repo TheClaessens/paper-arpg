@@ -67,14 +67,18 @@ static func nearest_to(spot: Vector3, positions: Array[Vector3], reach: float) -
 ## (see GLOSSARY.md): one level ray each at BODY_HEIGHT, from `point` to the Hurtbox, and any wall or
 ## prop on WORLD it touches blocks. In no particular order, as around().
 static func in_sight(world: World3D, point: Vector3, reach: float, mask: int) -> Array[Hurtbox]:
-	var space := world.direct_space_state
-	var eye := point + Vector3.UP * BODY_HEIGHT
 	var seen: Array[Hurtbox] = []
 	for hurtbox in around(world, point, reach, mask):
-		var at := Vector3(hurtbox.global_position.x, eye.y, hurtbox.global_position.z)
-		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, WORLD)):
+		if sees(world, point, hurtbox.global_position):
 			seen.append(hurtbox)
 	return seen
+
+
+## Whether `at` is in sight of `point`: no wall or prop on WORLD on the level ray between them.
+static func sees(world: World3D, point: Vector3, at: Vector3) -> bool:
+	var eye := point + Vector3.UP * BODY_HEIGHT
+	var end := Vector3(at.x, eye.y, at.z)
+	return world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, end, WORLD)).is_empty()
 
 
 ## Every Hurtbox in `world` on the layers in `mask` with any part of it within `reach` of

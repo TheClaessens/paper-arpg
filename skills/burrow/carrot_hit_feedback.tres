@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HitFeedback" format=3 uid="uid://bl0li5y4g28i7"]
+
+[ext_resource type="Script" path="res://skills/hit_feedback.gd" id="1_feedback"]
+
+[resource]
+script = ExtResource("1_feedback")
+hitstop = 0.08
+flash = 0.14
+recoil = 0.6
+shake = 0.26
+shake_time = 0.28

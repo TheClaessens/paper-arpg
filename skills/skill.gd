@@ -382,10 +382,12 @@ func hostile_mask() -> int:
 ## makes one per activation and lands that one on every Hurtbox it reaches (see Hit.land()), at
 ## once or, for a ball, as it flies. `freezes`: whether its impact freezes the world; a
 ## projectile's doesn't. One that spent a Super carrot shows as `super_feedback`, which always freezes
-## it. It carries hostile_mask(), for a Burst after the Skill is gone. For the Skills themselves.
-func _hit(snapshot: Snapshot, freezes := true) -> Hit:
-	var feedback := super_feedback if super_carrot in snapshot.applied else null
-	return Hit.new(snapshot, character, freezes or feedback != null, hostile_mask(), feedback)
+## it; any other as `feedback`, or null for the shared set. It carries hostile_mask(), for a Burst after
+## the Skill is gone. For the Skills themselves.
+func _hit(snapshot: Snapshot, freezes := true, feedback: HitFeedback = null) -> Hit:
+	if super_carrot and super_carrot in snapshot.applied and super_feedback:
+		return Hit.new(snapshot, character, true, hostile_mask(), super_feedback)
+	return Hit.new(snapshot, character, freezes, hostile_mask(), feedback)
 
 
 ## Puts `node` in the world beside the Skill's Character, where it lives on by itself and outlives

@@ -206,9 +206,12 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	var aim := given_aim if given_aim.is_finite() else _aim_for(skill)
 	# One list for both: the activation may give a Timed Modifier, which its own Snapshot doesn't have.
 	var made_with := activation_modifiers()
+	var goes := aim
+	if skill.aim_mode.holds == AimMode.Holds.SPOT:
+		goes = skill.spot_for(aim, skill.number(Skill.RANGE, made_with)) # Burrow's can lie another way
 	if not skill.try_activate(aim, made_with):
 		return
-	facing = aim.normalized() # turn to what it was aimed at, for a moment
+	facing = (aim if goes.is_zero_approx() else goes).normalized() # turn to where it acts, for a moment
 	_standee.face(facing) # now: underground, the next physics frames don't
 	_face_aim_left = FACE_AIM_TIME
 	# A movement Skill shows its own animation instead. The tags are the activation's Snapshot's, after
