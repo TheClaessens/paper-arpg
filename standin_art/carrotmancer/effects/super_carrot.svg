@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160" stroke-linejoin="round"><defs><radialGradient id="sun"><stop stop-color="#fff993"/><stop offset=".58" stop-color="#ffbf13" stop-opacity=".85"/><stop offset="1" stop-color="#ffab00" stop-opacity="0"/></radialGradient></defs><ellipse cx="160" cy="80" rx="157" ry="78" fill="url(#sun)"/><path fill="#ffc21c" d="M21 21L127 52 100 71ZM38 139L113 95 136 112ZM125 19L203 54 148 48ZM149 144L172 108 233 100Z"/>
+<g transform="translate(-5 -10) scale(1.027 1.12)"><path fill="none" stroke="#fff8dc" stroke-width="19" d="M112 79L65 41 61 48 32 36 42 57 37 61 76 74 40 69 44 76 17 83 44 93 43 99 79 90 55 106 60 108 41 130 69 125 70 131 111 92Z M98 81Q97 38 134 44 Q179 48 230 66L225 69 297 80Q268 91 188 106L189 102Q99 137 98 81Z"/>
+<path fill="#ffbf18" stroke="#904316" stroke-width="6" d="M112 79L65 41 61 48 32 36 42 57 37 61 76 74 40 69 44 76 17 83 44 93 43 99 79 90 55 106 60 108 41 130 69 125 70 131 111 92Z"/>
+<path fill="#fff38d" d="M40 43L63 55 65 49 103 80 50 58 54 56ZM28 83L94 80 46 88ZM56 119L95 91 69 115Z"/>
+<path fill="#fff070" stroke="#a3460a" stroke-width="6" d="M98 81Q97 38 134 44 Q179 48 230 66L225 69 297 80Q268 91 188 106L189 102Q99 137 98 81Z"/>
+<path fill="#ffac08" d="M102 84Q113 99 151 94L281 81 206 96 181 102 186 97Q110 126 102 84Z"/>
+<path fill="#fffde3" d="M107 67Q118 43 146 50L196 62 142 58 130 62 127 58Z"/>
+<path fill="#de6a06" d="M146 48L156 50 147 73ZM201 60L209 63 201 75ZM160 110L167 86 170 108ZM118 110L117 93 126 113Z"/>
+<path fill="#1c5440" stroke="#6e310d" stroke-width="4" d="M109 40Q85 79 110 120L129 116Q109 80 129 44Z"/>
+<path fill="#ffd334" d="M113 47Q93 80 114 114L121 112Q102 80 122 48Z"/>
+<path fill="#ff9312" stroke="#fffad1" stroke-width="4" d="M102 80L121 57 143 80 121 103Z"/>
+<g transform="translate(122 80) scale(1.1)"><path fill="#fffbd2" d="M0 -12 Q2 -2 10 0 Q2 2 0 12 Q-2 2 -10 0 Q-2 -2 0 -12Z"/>
+</g></g><g transform="translate(205 37) scale(1.8)"><path fill="#fffbd2" d="M0 -12 Q2 -2 10 0 Q2 2 0 12 Q-2 2 -10 0 Q-2 -2 0 -12Z"/>
+</g><g transform="translate(261 104) scale(1.1)"><path fill="#fffbd2" d="M0 -12 Q2 -2 10 0 Q2 2 0 12 Q-2 2 -10 0 Q-2 -2 0 -12Z"/>
+</g><g transform="translate(47 113) scale(0.9)"><path fill="#fffbd2" d="M0 -12 Q2 -2 10 0 Q2 2 0 12 Q-2 2 -10 0 Q-2 -2 0 -12Z"/>
+</g></svg>

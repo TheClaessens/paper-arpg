@@ -57,6 +57,7 @@ var _reached: Villager # the Villager within reach, showing its hint, or null
 @onready var _facing_arrow: Node3D = $FacingArrow
 @onready var _aim_marker: AimMarker = $AimMarker
 @onready var _hover_ring: Node3D = $HoverRing
+@onready var _super_carrot_row: SuperCarrotRow = $SuperCarrotRow
 ## Its Character level and Experience.
 @onready var character_level: CharacterLevel = $CharacterLevel
 ## How its slotted Skills earn Skill Experience and Skill levels.
@@ -78,6 +79,7 @@ func _enter_tree() -> void:
 	Console.register(&"activate", _cmd_activate, &"Player", "<1-5> [<x> <z>]", "Press a Skill slot, auto-aimed or at an offset.")
 	Console.register(&"damage", _cmd_damage, &"Player", "<amount>", "Take Damage off the player's Health.")
 	Console.register(&"heal", _cmd_heal, &"Player", "<amount>", "Heal the player's Health.")
+	Console.register(&"supercarrots", _cmd_supercarrots, &"Player", "<count>", "Gain Super carrots.")
 	Console.register_toggle(&"immortal", _cmd_immortal, &"Player", "Keep the player's Health at 1 or above.", _is_immortal)
 	# Lists them, its Timed Modifiers, each Skill's Sockets, and why each applies to each Skill.
 	Console.register(&"modifier", _cmd_modifier, &"Player", "[<modifier> on|off]", "Switch a proof Modifier, or list them.")
@@ -95,6 +97,9 @@ func _ready() -> void:
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
 	killed.connect(_on_killed)
 	build.player = self
+	build.points_changed.connect(_show_super_carrots)
+	super_carrots.changed.connect(_show_super_carrots)
+	_show_super_carrots()
 
 
 ## Its Hit killed `victim`: it earns the kill's Experience, each slotted Skill earns the kill's Skill
@@ -103,6 +108,31 @@ func _on_killed(victim: Character) -> void:
 	character_level.earn_kill()
 	skill_experience.earn_kill(slotted_skills())
 	drops.leave(victim)
+
+
+## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains the
+## Super carrots its Nodes give for it.
+func pick_up_carrot(heals: float) -> void:
+	health.heal(heals)
+	super_carrots.gain(super_carrots_per_pickup())
+
+
+## How many Super carrots picking up a carrot gives: what the Nodes of all its Skills say, slotted or
+## not, as the Super carrot belongs to the Class. 0 without a Node that generates them.
+func super_carrots_per_pickup() -> int:
+	var count := 0
+	for skill in skills:
+		for modifier in skill.held_effects(false):
+			for trigger in modifier.triggers:
+				if trigger.when == Trigger.When.CARROT_PICKUP:
+					count += trigger.super_carrots
+	return count
+
+
+## The row over its Standee shows once a Node generates Super carrots, or while it holds any.
+func _show_super_carrots() -> void:
+	_super_carrot_row.show_held(super_carrots.held, super_carrots.most)
+	_super_carrot_row.visible = not health.is_dead() and (super_carrots.held > 0 or super_carrots_per_pickup() > 0)
 
 
 func _physics_process(delta: float) -> void:
@@ -176,7 +206,7 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	facing = aim.normalized() # turn to what it was aimed at, for a moment
 	_face_aim_left = FACE_AIM_TIME
 	# A movement Skill shows its own animation instead. The tags are the activation's Snapshot's, after
-	# Modifiers: the same Modifiers make the same Snapshot.
+	# Modifiers: the same Modifiers make the same Snapshot, but for the Super carrot it has just spent.
 	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
 		_standee.release(&"swing" if skill is Attack else &"release")
 	skill_activated.emit(slot)
@@ -189,6 +219,8 @@ func _die() -> void:
 	_stop(true)
 	_hover_ring.hide()
 	hide_aim()
+	super_carrots.lose_all()
+	_show_super_carrots()
 	update_reach() # its _physics_process no longer runs, so it lets go of the Villager now
 
 
@@ -198,6 +230,7 @@ func _restore() -> void:
 	super()
 	_stop(false)
 	_facing_arrow.show()
+	_show_super_carrots()
 
 
 ## Stops its Controls (no input), its Skills (their Cooldowns hold) and its Skill bar (it drops
@@ -277,9 +310,9 @@ func _auto_aim(reach: float) -> Vector3:
 
 
 ## `skill`'s Range as it stands now, with the list its activations are made with: aiming isn't an
-## activation, so it follows Modifiers that come and go.
+## activation, so it follows Modifiers that come and go, and a Super carrot's.
 func _range_of(skill: Skill) -> float:
-	return skill.number(Skill.RANGE, activation_modifiers())
+	return skill.activation_snapshot(activation_modifiers()).number(Skill.RANGE)
 
 
 ## Its Modifiers and Timed Modifiers (see Character.activation_modifiers()), then the Synergies of
@@ -367,6 +400,13 @@ func _change_health(args: PackedStringArray, command: String, change: Callable) 
 	return "Health %d" % roundi(health.current)
 
 
+func _cmd_supercarrots(args: PackedStringArray) -> String:
+	if args.size() != 1 or not args[0].is_valid_int() or args[0].to_int() < 1:
+		return "Usage: supercarrots <count>"
+	super_carrots.gain(args[0].to_int())
+	return "Super carrots %d" % super_carrots.held
+
+
 func _is_immortal() -> bool:
 	return health.immortal
 
@@ -403,7 +443,7 @@ func _cmd_modifier(args: PackedStringArray) -> String:
 				if node.is_socket and skill.rank(node) > 0:
 					var support := skill.socketed.get(node) as Modifier
 					lines.append("%s › Node %d: %s" % [skill.title, skill.tree_nodes().find(node) + 1, support.title if support else "empty"])
-			for line in skill.snapshot(activation_modifiers()).why:
+			for line in skill.activation_snapshot(activation_modifiers()).why:
 				lines.append("%s › %s" % [skill.title, line])
 		return "\n".join(lines)
 	if args.size() != 2 or args[0] not in PROOF_MODIFIERS or args[1] not in ["on", "off"]:

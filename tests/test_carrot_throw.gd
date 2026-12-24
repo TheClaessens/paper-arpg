@@ -3,7 +3,7 @@ extends GutTest
 ## Damage, its tree's first Node increases that Damage by the same share each point, and aiming it
 ## turns the fox but shows no gathered pose, which is printed with Fireball's letter. With its other
 ## Node (step 2) a carrot that hits leaves one on the ground behind the Enemy, which heals the player who
-## walks over it.
+## walks over it. With the Node after it (step 3) that gives a Super carrot, which the next throw spends.
 
 const Fixture := preload("res://tests/fixture.gd")
 
@@ -166,3 +166,90 @@ func test_an_enemy_doesnt_pick_it_up_and_it_is_gone_after_a_while() -> void:
 	assert_true(is_instance_valid(carrot), "the zombie stands on it")
 	await wait_seconds(0.5)
 	assert_freed(carrot, "its time is up")
+
+
+## Puts the points in both Nodes up to the one that gives Super carrots.
+func _take_super_carrots() -> void:
+	carrot_throw.points = 2
+	for title: String in ["Leftover carrot", "Super carrots"]:
+		assert_eq(player.build.invest(carrot_throw, Fixture.node_titled(carrot_throw, title)).refusal, "")
+
+
+func test_a_pickup_gives_a_super_carrot_only_with_the_node_and_three_at_most() -> void:
+	var row: SuperCarrotRow = player.get_node("SuperCarrotRow")
+	_take_left_behind()
+	player.pick_up_carrot(5.0)
+	assert_eq(player.super_carrots.held, 0, "without the Node")
+	assert_false(row.visible, "nothing of them shows")
+	player.build.take_back(carrot_throw, Fixture.node_titled(carrot_throw, "Leftover carrot"))
+	_take_super_carrots()
+	assert_true(row.visible, "the Node taken, none held")
+	for held: int in [1, 2, 3, 3]:
+		player.pick_up_carrot(5.0)
+		assert_eq(player.super_carrots.held, held)
+	var golden := row.get_children().filter(func(shown: Sprite3D) -> bool: return shown.texture == row.full)
+	assert_eq(golden.size(), 3)
+
+
+func test_a_throw_spends_a_super_carrot_for_double_damage_and_size() -> void:
+	player.super_carrots.gain(2)
+	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
+	await wait_physics_frames(2)
+	var full := zombie.health.current
+	assert_true(carrot_throw.uses_super_carrot())
+	assert_true(carrot_throw.try_activate(Vector3.RIGHT, player.activation_modifiers()))
+	assert_eq(player.super_carrots.held, 1)
+	var thrown := find_children("*", "Projectile", false, false)
+	assert_eq(thrown[0].scene_file_path, "res://skills/carrot_throw/super_carrot.tscn")
+	assert_almost_eq((thrown[0].get_node("Mesh") as Node3D).scale, Vector3.ONE * 2.0, Vector3.ONE * 0.001)
+	assert_false(carrot_throw.try_activate(Vector3.RIGHT, player.activation_modifiers()), "on Cooldown")
+	assert_eq(player.super_carrots.held, 1, "a refused activation spends none")
+	await wait_physics_frames(30)
+	assert_eq(full - zombie.health.current, carrot_throw.damage * 2.0)
+	assert_eq(carrot_throw.number(Skill.DAMAGE, []), carrot_throw.damage, "the Skill page's number leaves it out")
+
+
+func test_a_super_carrot_touches_an_enemy_an_ordinary_one_passes() -> void:
+	# A Hurtbox of 0.25 and a carrot of 0.2 meet up to 0.45 apart, and one twice as big up to 0.65.
+	var zombie := Fixture.zombie_at(self, Vector3(4.0, 0.0, 0.55), true)
+	var full := zombie.health.current
+	await _throw(Vector3.RIGHT)
+	assert_eq(zombie.health.current, full, "ordinary")
+	carrot_throw.cool_down(10.0)
+	player.super_carrots.gain(1)
+	await _throw(Vector3.RIGHT)
+	assert_lt(zombie.health.current, full, "Super")
+
+
+func test_a_super_carrot_thrown_along_a_wall_flies_on() -> void:
+	Fixture.wall_at(self, Vector3(3.0, 0.5, 0.76), Vector3(8.0, 1.0, 1.0)) # its face 0.26 beside the throw
+	var zombie := Fixture.zombie_at(self, Vector3(4.0, 0.0, 0.0), true)
+	var full := zombie.health.current
+	player.super_carrots.gain(1)
+	await _throw(Vector3.RIGHT)
+	assert_lt(zombie.health.current, full)
+
+
+func test_a_skill_without_a_use_for_them_spends_none_and_death_loses_them() -> void:
+	player.super_carrots.gain(2)
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	assert_false(fireball.uses_super_carrot())
+	assert_true(fireball.try_activate(Vector3.RIGHT, player.activation_modifiers()))
+	assert_eq(player.super_carrots.held, 2)
+	player.health.damage(1000.0)
+	assert_eq(player.super_carrots.held, 0)
+	assert_false((player.get_node("SuperCarrotRow") as Node3D).visible)
+
+
+func test_its_slot_on_the_hud_shows_a_ring_while_its_next_throw_spends_one() -> void:
+	player.skill_bar.set_skill(1, carrot_throw)
+	var hud: SkillBarHud = (load("res://ui/skill_bar_hud.tscn") as PackedScene).instantiate()
+	hud.player = player
+	add_child_autofree(hud)
+	var ringed := func(slot: int) -> bool: return (hud.get_node("Slot%d" % slot) as SkillSlotButton).ringed
+	hud._process(0.0)
+	assert_false(ringed.call(1) as bool, "none held")
+	player.super_carrots.gain(1)
+	hud._process(0.0)
+	assert_true(ringed.call(1) as bool)
+	assert_false(ringed.call(0) as bool, "the Attack uses none")

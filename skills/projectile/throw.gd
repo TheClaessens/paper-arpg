@@ -17,8 +17,12 @@ const FAN_ANGLE := 15.0
 
 ## The ball it throws: a scene whose root is a Projectile.
 @export var ball: PackedScene
+## The ball it throws when the activation spends a Super carrot, or null for the same one.
+@export var super_ball: PackedScene
 ## How fast the ball flies, in world units per second.
 @export var projectile_speed := 12.0
+## How big the ball is, 1 as its scene draws it (see GLOSSARY.md, Projectile size).
+@export var projectile_size := 1.0
 ## How many balls one activation throws, read as a count (see Snapshot.count()).
 @export var projectile_count := 1.0
 ## How many times a ball flies on to another Enemy, read as a count (see Snapshot.count()).
@@ -32,6 +36,7 @@ const FAN_ANGLE := 15.0
 func numbers() -> Dictionary[StringName, float]:
 	var all := super()
 	all[Projectile.PROJECTILE_SPEED] = projectile_speed
+	all[Projectile.PROJECTILE_SIZE] = projectile_size
 	all[Projectile.PROJECTILE_COUNT] = projectile_count
 	all[Projectile.CHAIN] = chain
 	return all
@@ -43,9 +48,10 @@ func numbers() -> Dictionary[StringName, float]:
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	var hit := _hit(snapshot, FREEZES)
 	var count := snapshot.count(Projectile.PROJECTILE_COUNT, 1)
+	var scene := super_ball if super_ball and super_carrot in snapshot.applied else ball
 	var apart := deg_to_rad(minf(FAN_ANGLE, 360.0 / count))
 	for i in count:
-		var thrown: Projectile = ball.instantiate()
+		var thrown: Projectile = scene.instantiate()
 		_add_to_world(thrown)
 		var turn := (i - (count - 1) / 2.0) * apart # from the Aim: the middle ball's is 0
 		thrown.launch(hit, global_position, aim.normalized().rotated(Vector3.UP, turn))

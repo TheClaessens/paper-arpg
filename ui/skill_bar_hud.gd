@@ -89,6 +89,8 @@ func _process(_delta: float) -> void:
 	_was_paused = paused
 	for slot in _buttons.size():
 		_buttons[slot].button_held = Input.is_action_pressed(_badges[slot].action)
+		var skill := player.skill_bar.skill_in(slot)
+		_buttons[slot].ringed = skill != null and skill.uses_super_carrot()
 		_show_points(slot)
 
 

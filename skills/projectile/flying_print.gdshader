@@ -10,9 +10,10 @@ void vertex() {
 	vec2 along = normalize(-MODELVIEW_MATRIX[2].xy);
 	vec2 up = vec2(-along.y, along.x);
 	if (up.y < 0.0) up = -up; // keep the flap on top when flying left
-	VERTEX = MODELVIEW_MATRIX[3].xyz + vec3(along * VERTEX.x + up * VERTEX.y, 0.0);
+	float size = length(MODEL_MATRIX[0].xyz); // its Projectile size
+	VERTEX = MODELVIEW_MATRIX[3].xyz + vec3(along * VERTEX.x + up * VERTEX.y, 0.0) * size;
 
-	travel = dot(MODEL_MATRIX[3].xyz, -MODEL_MATRIX[2].xyz);
+	travel = dot(MODEL_MATRIX[3].xyz, -normalize(MODEL_MATRIX[2].xyz));
 }
 
 void fragment() {

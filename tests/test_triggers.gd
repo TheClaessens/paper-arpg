@@ -40,7 +40,7 @@ func _carrying(triggers: Array[Trigger]) -> Modifier:
 func _hit(dealer: Character, applied: Array[Modifier], damage := 0.0) -> Hit:
 	var numbers: Dictionary[StringName, float] = {
 		Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
-		Projectile.PROJECTILE_SPEED: 12.0, Projectile.CHAIN: 0.0,
+		Projectile.PROJECTILE_SPEED: 12.0, Projectile.PROJECTILE_SIZE: 1.0, Projectile.CHAIN: 0.0,
 	}
 	return Hit.new(Snapshot.new([], numbers, [], applied), dealer, false, Faction.hostile_mask(Faction.Id.PLAYER))
 

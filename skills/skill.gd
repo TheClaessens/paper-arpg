@@ -56,6 +56,9 @@ const SHORTEST_COOLDOWN := 0.1
 ## How much Health one activation takes from its Character (its Health cost). An activation
 ## whose Health cost is not below the Health left is refused (see try_activate()).
 @export var health_cost := 0.0
+## What a Super carrot changes on this Skill (see GLOSSARY.md), or null for a Skill that uses none.
+## While its Character holds one, this joins the next activation, which spends it.
+@export var super_carrot: Modifier
 ## Its Skill tree (see GLOSSARY.md), a file of its own. None unless its scene sets one, so a Skill
 ## only an Enemy has takes no points and no Supports.
 @export var tree: SkillTree
@@ -142,7 +145,7 @@ func numbers() -> Dictionary[StringName, float]:
 func can_activate() -> bool:
 	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
 	# The Cooldown first: a Skill on Cooldown makes no Snapshot.
-	return is_ready() and _can_pay(snapshot(character.activation_modifiers()).number(HEALTH_COST))
+	return is_ready() and _can_pay(activation_snapshot(character.activation_modifiers()).number(HEALTH_COST))
 
 
 ## Whether its Character can pay a Health cost of `cost`: it is paid only from Health above it, so a
@@ -152,7 +155,8 @@ func _can_pay(cost: float) -> bool:
 
 
 ## Activates the Skill aimed at `aim` with the Character's `modifiers`: makes the activation's
-## Snapshot, pays its Health cost from the Character's Health, starts its Cooldown (the
+## Snapshot, pays its Health cost from the Character's Health, spends a Super carrot if it uses one
+## and there is one (see uses_super_carrot()), starts its Cooldown (the
 ## Snapshot's, never shorter than SHORTEST_COOLDOWN), then does what the Skill does. Whether it
 ## activated. A Skill still cooling down doesn't, nor does one whose Health cost is not below the
 ## Character's Health, so a cost never kills, nor one aimed with no direction on the ground, which
@@ -165,22 +169,39 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 	if Vector3(aim.x, 0.0, aim.z).is_zero_approx(): # every Skill goes where aim.normalized() points
 		push_error("%s: an Aim needs a direction on the ground." % name)
 		return false
-	var made := snapshot(modifiers)
+	var made := activation_snapshot(modifiers)
 	var cost := made.number(HEALTH_COST)
 	if not _can_pay(cost):
 		return false
 	if cost > 0.0: # a cost of 0 pays nothing, so a Character without Health is never asked
 		character.health.damage(cost) # plain Health loss, not a Hit: nothing staggers or bursts
+	if uses_super_carrot():
+		character.super_carrots.spend()
 	start_cooldown(made.number(COOLDOWN))
 	_activate(made, aim)
 	Trigger.give_all(made.triggers(Trigger.When.ACTIVATION), character)
 	return true
 
 
-## The Skill as one activation sees it: a Snapshot of its tags and numbers with every one of
-## `modifiers` that applies, then each Support in its Sockets, in tree order, then the Modifier of
-## each point its Nodes hold (see held_effects()): one list, so a Support or a Node stacks and meets
-## the tag pass as any Modifier does (see Snapshot.of()).
+## Whether its next activation spends a Super carrot: it uses them, and its Character holds one.
+func uses_super_carrot() -> bool:
+	return super_carrot != null and character != null and character.super_carrots != null and character.super_carrots.held > 0
+
+
+## The Snapshot an activation with `modifiers` would make now: snapshot()'s, with what a Super carrot
+## changes while the next one spends it.
+func activation_snapshot(modifiers: Array[Modifier]) -> Snapshot:
+	var all: Array[Modifier] = []
+	all.append_array(modifiers)
+	if uses_super_carrot():
+		all.append(super_carrot)
+	return snapshot(all)
+
+
+## The Skill as one activation sees it, a Super carrot left out: a Snapshot of its tags and numbers
+## with every one of `modifiers` that applies, then each Support in its Sockets, in tree order, then
+## the Modifier of each point its Nodes hold (see held_effects()): one list, so a Support or a Node
+## stacks and meets the tag pass as any Modifier does (see Snapshot.of()).
 func snapshot(modifiers: Array[Modifier]) -> Snapshot:
 	var entries: Array[Modifier] = []
 	entries.append_array(modifiers)
@@ -303,8 +324,7 @@ func unsocket(node: TreeNode) -> Modifier:
 	return out
 
 
-## The number called `name` as it stands now with `modifiers`, outside any activation: for
-## aiming, which follows the Modifiers as they come and go.
+## The number called `name` as it stands now with `modifiers`, outside any activation.
 func number(name: StringName, modifiers: Array[Modifier]) -> float:
 	return snapshot(modifiers).number(name)
 

@@ -20,11 +20,11 @@ _Avoid_: Hero type, job, archetype
 The first Class: it fights with carrots. Its first Skill is Carrot Throw and its resource is the Super carrot.
 
 **Super carrot**:
-The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, and each says itself what that changes. Only Nodes that generate them give the player any. Not built yet.
+The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, and each says itself what that changes. Only Nodes that generate them give the player any, when a carrot is picked up. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
 _Avoid_: Mana, energy, combo point
 
 **Left-behind carrot**:
-A carrot on the ground behind the Enemy a thrown one hit, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little. It fades after a while, and a Level change takes it away. It is no Drop.
+A carrot on the ground behind the Enemy a thrown one hit, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little and, with the Node for it, gives a Super carrot. It fades after a while, and a Level change takes it away. It is no Drop.
 _Avoid_: Pickup, dropped carrot, health orb
 
 **Cut edge**:
@@ -355,6 +355,10 @@ _Avoid_: Reach, distance, radius
 **Projectile speed**:
 How fast a Skill's projectile flies, such as Fireball's ball. A number of the Skill that Modifiers change, named the same on every Skill that has a projectile, so one Modifier can speed them all. At 0 the projectile doesn't fly: it ends where it starts.
 _Avoid_: Speed, ball speed, velocity
+
+**Projectile size**:
+How big a Skill's projectile is, in look and in how near a Character it must pass to touch it. A number of the Skill, named the same on every Skill that has a projectile: 1 unless Modifiers change it. Walls and props stop a big one no sooner than an ordinary one.
+_Avoid_: Scale, radius, area
 
 **Projectile count**:
 How many projectiles one activation of a Skill sends out, such as Fireball's balls: one unless Modifiers change it, rounded down and never below 1. A number of the Skill, named the same on every Skill that has a projectile. Every projectile of an activation carries its one Hit, with its full Damage, and they fan out around the Aim a fixed angle apart, never past a full circle.

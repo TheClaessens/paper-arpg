@@ -56,7 +56,7 @@ func _zombie_at(x: float, z := 0.0) -> Enemy:
 func _hit(bursts_at: Array[Trigger.When], damage := 20.0, freezes := false, projectile_speed := 12.0, chain := 0.0, tags: Array[StringName] = []) -> Hit:
 	var numbers: Dictionary[StringName, float] = {
 		Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0, Skill.BURST_RADIUS: 2.0,
-		Projectile.PROJECTILE_SPEED: projectile_speed, Projectile.CHAIN: chain,
+		Projectile.PROJECTILE_SPEED: projectile_speed, Projectile.PROJECTILE_SIZE: 1.0, Projectile.CHAIN: chain,
 	}
 	var bursting := Modifier.new()
 	for when in bursts_at:

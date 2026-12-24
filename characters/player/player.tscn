@@ -17,6 +17,8 @@
 [ext_resource type="Script" uid="uid://hdp1fvm6q8cf" path="res://characters/player/build.gd" id="21_build"]
 [ext_resource type="Script" path="res://characters/player/gear/appearance.gd" id="25_appearance"]
 [ext_resource type="Resource" path="res://characters/player/gear/fox_gear.tres" id="26_fox_gear"]
+[ext_resource type="Script" path="res://characters/player/super_carrots.gd" id="28_super_carrots"]
+[ext_resource type="PackedScene" path="res://characters/player/super_carrot_row.tscn" id="29_super_carrot_row"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -71,6 +73,12 @@ script = ExtResource("4_movement")
 
 [node name="Health" type="Node" parent="." unique_id=1427705113]
 script = ExtResource("12_health")
+
+[node name="SuperCarrots" type="Node" parent="."]
+script = ExtResource("28_super_carrots")
+
+[node name="SuperCarrotRow" parent="." instance=ExtResource("29_super_carrot_row")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 
 [node name="CharacterLevel" type="Node" parent="."]
 script = ExtResource("14_character_level")

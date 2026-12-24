@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/leftover_carrot.svg" id="i_left_behind"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/super_carrot_pickup.svg" id="i_super_carrot"]
 
 [sub_resource type="Resource" id="damage_20_change"]
 script = ExtResource("t_number_change")
@@ -61,6 +62,28 @@ position = Vector2(220, -100)
 connections = Array[ExtResource("t_connection")]([SubResource("left_behind_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("left_behind_1")])
 
+[sub_resource type="Resource" id="gain_super_carrot"]
+script = ExtResource("t_trigger")
+when = 3
+super_carrots = 1
+
+[sub_resource type="Resource" id="super_carrot_1"]
+script = ExtResource("t_modifier")
+title = "Picking up a carrot gives a Super carrot"
+triggers = Array[ExtResource("t_trigger")]([SubResource("gain_super_carrot")])
+
+[sub_resource type="Resource" id="super_carrot_in1"]
+script = ExtResource("t_connection")
+from = SubResource("left_behind")
+
+[sub_resource type="Resource" id="super_carrot"]
+script = ExtResource("t_node")
+title = "Super carrots"
+icon = ExtResource("i_super_carrot")
+position = Vector2(440, -100)
+connections = Array[ExtResource("t_connection")]([SubResource("super_carrot_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("super_carrot_1")])
+
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([SubResource("damage"), SubResource("left_behind")])
+nodes = Array[ExtResource("t_node")]([SubResource("damage"), SubResource("left_behind"), SubResource("super_carrot")])

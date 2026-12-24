@@ -2,7 +2,7 @@ class_name LeftBehindCarrot
 extends Area3D
 ## A left-behind carrot (see GLOSSARY.md): what a thrown carrot leaves behind the Enemy it hit, with
 ## Carrot Throw's Node for it. Its scene's mask sees only the player's body, so the player's Character
-## walking over it picks it up: it heals a little, a few of its leaves flutter up, and it is gone.
+## walking over it picks it up (see Player.pick_up_carrot()): a few of its leaves flutter up, and it is gone.
 ## Otherwise it lies `lasts` seconds. It lies beside the player's Character (see Trigger.leave_all()),
 ## so a Level change frees it.
 
@@ -31,7 +31,7 @@ func _on_body_entered(body: Node3D) -> void:
 	var player := body as Player
 	if player == null or is_queued_for_deletion():
 		return
-	player.health.heal(heals) # at full Health it is used up all the same
+	player.pick_up_carrot(heals) # at full Health it is used up all the same
 	set_deferred(&"monitoring", false) # used up: the physics engine refuses it while it reports a body
 	_fade.kill() # or it could free the leaves in the air
 	_look.hide()

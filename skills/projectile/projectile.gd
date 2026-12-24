@@ -17,6 +17,10 @@ extends Area3D
 
 ## The name of how fast the ball flies among the Skill's numbers (see GLOSSARY.md, Projectile speed).
 const PROJECTILE_SPEED := &"Projectile speed"
+## The name of how big the ball is among the Skill's numbers (see GLOSSARY.md, Projectile size).
+const PROJECTILE_SIZE := &"Projectile size"
+## The smallest it gets, however small Modifiers make it.
+const SMALLEST_SIZE := 0.1
 ## The name of how many balls one activation throws (see GLOSSARY.md, Projectile count).
 const PROJECTILE_COUNT := &"Projectile count"
 ## The name of how many times a ball flies on to another Enemy after its Hit lands (see
@@ -42,6 +46,7 @@ var _hit: Hit
 var _direction := Vector3.FORWARD # a unit vector on the ground
 var _flight := 0.0 # how far its centre flies before it ends
 var _flown := 0.0
+var _reach := 0.0 # its radius for Hurtboxes: its scene's times its Projectile size
 var _leaves_at := Vector3.ZERO # on the ground, behind the last Hurtbox its Hit landed on
 var _hurtboxes_hit: Array[Hurtbox] = [] # those its Hit landed on, even once freed
 
@@ -58,7 +63,8 @@ func _ready() -> void:
 ## it touches on that Hit's hostile layers (Hit.mask). It starts LAUNCH_OFFSET along `direction`
 ## and FLIGHT_HEIGHT up, and flies until its front is its Hit's Range from `centre` (see
 ## GLOSSARY.md, Range). With a Projectile speed of 0, or a Range that ends inside it, it ends where
-## it starts.
+## it starts. Its look and its reach for Hurtboxes grow with its Projectile size. For walls and props
+## it stays as big as its scene makes it, or a big one thrown along a wall would end on it at once.
 func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	assert(is_inside_tree(), "A ball is launched once it is in the world: Skill._add_to_world() first.")
 	_hit = ball_hit
@@ -66,8 +72,12 @@ func launch(ball_hit: Hit, centre: Vector3, direction: Vector3) -> void:
 	global_position = centre + direction * LAUNCH_OFFSET + Vector3.UP * FLIGHT_HEIGHT
 	global_basis = Basis.looking_at(direction) # its look points where it flies
 	var can_fly := hit.snapshot.number(PROJECTILE_SPEED) > 0.0
-	# Its front is its radius ahead of its centre, and its centre starts LAUNCH_OFFSET out.
-	_flight = hit.snapshot.number(Skill.RANGE) - LAUNCH_OFFSET - _shape.radius if can_fly else 0.0
+	var size := maxf(hit.snapshot.number(PROJECTILE_SIZE), SMALLEST_SIZE)
+	_reach = _shape.radius * size
+	for part: Node3D in get_children(): # each about its own middle, so the shadow stays on the ground
+		part.scale *= size
+	# Its front is its reach ahead of its centre, and its centre starts LAUNCH_OFFSET out.
+	_flight = hit.snapshot.number(Skill.RANGE) - LAUNCH_OFFSET - _reach if can_fly else 0.0
 
 
 ## Each physics step it looks along the whole step, so it touches all it passes however fast it
@@ -124,13 +134,14 @@ func _first_touch(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) 
 
 
 ## What the ball touches on `mask` (areas if `areas`, else bodies), leaving out `exclude`, as it
-## moves from where it is along `motion`: all it covers on the way is a capsule of its radius,
+## moves from where it is along `motion`: all it covers on the way is a capsule of its radius (its
+## scene's for bodies, its reach for areas),
 ## lying along `motion` (intersect_shape's results, see PhysicsDirectSpaceState3D). Jolt's
 ## cast_motion would be the engine's way, but it looks only at where the motion ends.
 func _touched_along(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]) -> Array[Dictionary]:
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = _shape.radius
-	capsule.height = motion.length() + 2.0 * _shape.radius
+	capsule.radius = _reach if areas else _shape.radius
+	capsule.height = motion.length() + 2.0 * capsule.radius
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = capsule
 	# A capsule stands along its Y; its look's Z lies along `motion`, so turn it a quarter about X.
@@ -168,7 +179,7 @@ func _land_on(hurtbox: Hurtbox) -> void:
 	if not _direction.is_zero_approx():
 		global_basis = Basis.looking_at(_direction)
 	_flown = 0.0
-	_flight = hit.snapshot.number(Skill.RANGE) - _shape.radius
+	_flight = hit.snapshot.number(Skill.RANGE) - _reach
 
 
 ## Ends it where it is, firing its Hit's end Triggers first, on the ground under it. Once: a ball

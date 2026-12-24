@@ -32,7 +32,7 @@ func after_each() -> void:
 
 func test_flies_along_its_direction_then_disappears_after_its_range() -> void:
 	var projectile: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
-	var snapshot := Snapshot.new([], {Projectile.PROJECTILE_SPEED: 60.0, Skill.RANGE: 5.0}, []) # 1 unit per frame at 60 Hz
+	var snapshot := Snapshot.new([], {Projectile.PROJECTILE_SPEED: 60.0, Projectile.PROJECTILE_SIZE: 1.0, Skill.RANGE: 5.0}, []) # 1 unit per frame at 60 Hz
 	projectile.launch(Hit.new(snapshot, null, false), Vector3.ZERO, Vector3.LEFT)
 	await wait_physics_frames(2)
 	assert_lt(projectile.global_position.x, -0.5, "moving left")
@@ -74,7 +74,7 @@ func _zombie_at(x: float, z := 0.0) -> Hurtbox:
 ## (0.25 units a frame at 15) and `chain` that does `damage` and no knockback or stagger: a Range of 12.
 func _fire(tags: Array[StringName], projectile_speed := 15.0, damage := 0.0, chain := 0.0) -> Projectile:
 	var numbers: Dictionary[StringName, float] = {
-		Projectile.PROJECTILE_SPEED: projectile_speed, Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0,
+		Projectile.PROJECTILE_SPEED: projectile_speed, Projectile.PROJECTILE_SIZE: 1.0, Skill.RANGE: 12.0, Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.0, Skill.STAGGER: 0.0,
 		Projectile.CHAIN: chain,
 	}
 	var hit := Hit.new(Snapshot.new(tags, numbers, []), null, false, Faction.hostile_mask(Faction.Id.PLAYER))
