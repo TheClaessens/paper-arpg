@@ -2,8 +2,8 @@ extends GutTest
 ## Carrot Throw (.scratch/carrotmancer/spec.md, step 1): it throws a carrot of its own that lands its
 ## Damage, its tree's first Node increases that Damage by the same share each point, and aiming it
 ## turns the fox but shows no gathered pose, which is printed with Fireball's letter. With its other
-## Node (step 2) a carrot that hits leaves one behind near the Enemy, which heals the player who walks
-## over it.
+## Node (step 2) a carrot that hits leaves one on the ground behind the Enemy, which heals the player who
+## walks over it.
 
 const Fixture := preload("res://tests/fixture.gd")
 
@@ -75,13 +75,31 @@ func test_without_the_node_a_hit_leaves_nothing() -> void:
 	assert_eq(left.size(), 0)
 
 
-func test_with_the_node_a_hit_leaves_a_carrot_short_of_the_enemy_for_a_longer_cooldown() -> void:
+func test_with_the_node_a_hit_leaves_a_carrot_behind_the_enemy_for_a_longer_cooldown() -> void:
 	_take_left_behind()
 	assert_almost_eq(carrot_throw.number(Skill.COOLDOWN, []), carrot_throw.cooldown * 1.5, 0.001)
 	Fixture.zombie_at(self, Vector3(4.0, 0.0, 0.0), true)
 	var left: Array[Node] = await _throw(Vector3.RIGHT)
 	assert_eq(left.size(), 1)
-	assert_almost_eq((left[0] as Node3D).global_position, Vector3(4.0 - Projectile.LEFT_SHORT, 0.0, 0.0), Vector3.ONE * 0.01)
+	assert_almost_eq((left[0] as Node3D).global_position, Vector3(4.0 + Projectile.LEFT_BEHIND, 0.0, 0.0), Vector3.ONE * 0.01)
+
+
+func test_a_wall_right_behind_the_enemy_stops_the_carrot_in_front_of_it() -> void:
+	_take_left_behind()
+	Fixture.zombie_at(self, Vector3(4.0, 0.0, 0.0), true)
+	Fixture.wall_at(self, Vector3(5.0, 0.5, 0.0)) # from x 4.5 to 5.5
+	var left: Array[Node] = await _throw(Vector3.RIGHT)
+	assert_eq(left.size(), 1)
+	assert_almost_eq((left[0] as Node3D).global_position, Vector3(4.3, 0.0, 0.0), Vector3.ONE * 0.01, "its radius of 0.2 short of the wall")
+
+
+func test_against_an_enemy_right_in_front_it_lies_out_of_the_players_reach() -> void:
+	_take_left_behind()
+	player.health.damage(20.0)
+	Fixture.zombie_at(self, Vector3(0.6, 0.0, 0.0), true)
+	var left: Array[Node] = await _throw(Vector3.RIGHT)
+	assert_eq(left.size(), 1)
+	assert_eq(player.health.current, 80.0, "not picked up yet")
 
 
 func test_a_killing_hit_leaves_a_carrot_too() -> void:
@@ -108,7 +126,7 @@ func test_a_carrot_that_pierces_or_chains_leaves_one_near_the_last_enemy() -> vo
 	Fixture.zombie_at(self, Vector3(5.0, 0.0, 0.0), true)
 	var left: Array[Node] = await _throw(Vector3.RIGHT, [Player.PROOF_MODIFIERS["pierce"]])
 	assert_eq(left.size(), 1)
-	assert_almost_eq((left[0] as Node3D).global_position.x, 5.0 - Projectile.LEFT_SHORT, 0.01, "pierced")
+	assert_almost_eq((left[0] as Node3D).global_position.x, 5.0 + Projectile.LEFT_BEHIND, 0.01, "pierced")
 	left[0].free()
 	carrot_throw.cool_down(10.0)
 	Fixture.zombie_at(self, Vector3(3.0, 0.0, 3.0), true)
@@ -127,7 +145,14 @@ func test_walking_over_a_left_behind_carrot_heals_and_uses_it_up() -> void:
 	player.global_position = carrot.global_position
 	await wait_physics_frames(4)
 	assert_eq(player.health.current, 80.0 + 5.0)
-	assert_freed(carrot, "picked up")
+	assert_false((carrot.get_node("Look") as Node3D).visible, "picked up")
+	assert_true((carrot.get_node("Leaves") as CPUParticles3D).emitting, "its leaves flutter up")
+	player.global_position = Vector3.ZERO
+	await wait_physics_frames(4)
+	player.global_position = carrot.global_position
+	await wait_seconds(1.0)
+	assert_eq(player.health.current, 80.0 + 5.0, "once")
+	assert_freed(carrot, "gone with its leaves")
 
 
 func test_an_enemy_doesnt_pick_it_up_and_it_is_gone_after_a_while() -> void:

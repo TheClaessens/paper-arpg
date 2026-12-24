@@ -2,9 +2,26 @@
 
 [ext_resource type="Script" path="res://skills/carrot_throw/left_behind_carrot.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/drop.svg" id="2_print"]
+[ext_resource type="Texture2D" uid="uid://db2fc2t3g0yge" path="res://standin_art/carrotmancer/effects/leaf.svg" id="3_leaf"]
 
 [sub_resource type="SphereShape3D" id="reach"]
 radius = 0.5
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="printed"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3_leaf")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="leaf"]
+material = SubResource("printed")
+size = Vector2(0.2, 0.2)
 
 [node name="LeftBehindCarrot" type="Area3D"]
 collision_layer = 0
@@ -25,3 +42,27 @@ pixel_size = 0.0035
 billboard = 1
 texture_filter = 3
 texture = ExtResource("2_print")
+
+[node name="Leaves" type="CPUParticles3D" parent="."]
+editor_description = "What picking it up shows: a few of its leaves flutter up."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+emitting = false
+amount = 7
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-1.6, -1.6, -1.6, 3.2, 3.2, 3.2)
+mesh = SubResource("leaf")
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 2.6
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_curve = SubResource("shrink")

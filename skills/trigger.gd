@@ -19,7 +19,7 @@ enum When {
 @export var burst := false
 ## The Timed Modifier it gives the Character that activated, or null.
 @export var give: Modifier
-## What it leaves on the ground near the last Character its projectile's Hit landed on, a scene whose
+## What it leaves on the ground behind the last Character its projectile's Hit landed on, a scene whose
 ## root is a Node3D, such as Carrot Throw's left-behind carrot; or null. Only at END, and nothing
 ## for a projectile that hit no one (see Projectile).
 @export var leaves: PackedScene

@@ -24,7 +24,7 @@ The Carrotmancer's resource, held as charges. It belongs to the Class, not to on
 _Avoid_: Mana, energy, combo point
 
 **Left-behind carrot**:
-A carrot on the ground near the Enemy a thrown one hit, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little. It fades after a while, and a Level change takes it away. It is no Drop.
+A carrot on the ground behind the Enemy a thrown one hit, once Carrot Throw's Node for it holds its point. The player's Character picks it up by walking over it, which heals a little. It fades after a while, and a Level change takes it away. It is no Drop.
 _Avoid_: Pickup, dropped carrot, health orb
 
 **Cut edge**:
@@ -369,7 +369,7 @@ One Hit landed at once on every hostile Hurtbox within a Burst radius of a point
 _Avoid_: Explosion, nova, area of effect, AoE, blast
 
 **Trigger**:
-A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, or its projectile ends. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground near the last Character it hit, such as a Left-behind carrot. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst.
+A "when this happens, do that" a Modifier carries. When (its moment): a Skill activates, its Hit kills a Character, or its projectile ends. Do: burst there, give a Timed Modifier to the Character that activated, or, where a projectile ends, leave something on the ground behind the last Character it hit, such as a Left-behind carrot. It fires from the activation's Snapshot, for the Modifiers that applied, so a Support's Trigger fires only for its own Skill, and a projectile in flight still fires it after the Support is taken out. Nothing a Burst sets off bursts. An activation Trigger doesn't burst.
 _Avoid_: Proc, on-hit, event, hook
 
 **Burst radius**:

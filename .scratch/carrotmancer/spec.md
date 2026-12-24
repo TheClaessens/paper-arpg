@@ -71,13 +71,13 @@ in play.
 **The carrot left behind**
 
 1. Only a thrown carrot that hit an Enemy leaves one. A miss leaves none.
-2. It lies 0.8 units back along the flight from the last Enemy hit, so it is beside the Enemy and on
-   ground the throw crossed, never in a wall. It is never behind where the throw set off, so against an
-   Enemy right in front of the player it lands within reach and is picked up at once.
+2. It lies 1 unit behind the last Enemy hit, on along the flight (settled by the developer, who first
+   had it in front: an Enemy right in front of the player then healed for free). A wall or a prop in
+   the way stops it, so it is never in one or past one.
 3. A killing Hit leaves one too. With Projectile count above 1, each thrown carrot that hit leaves
    its own. With Pierce or Chain, a thrown carrot leaves one, when it ends.
 4. The player picks it up by walking over it, inside a Dungeon too, and at full Health too, where the
-   heal does nothing. Enemies ignore it.
+   heal does nothing. Enemies ignore it. A few of its leaves flutter up as it goes, a subtle effect.
 5. It lies for 10 s and fades over the last 2. A Level change removes it.
 6. A2 counts as the player has it at the pickup. Points can't change inside a Dungeon anyway.
 
@@ -135,7 +135,7 @@ replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Them
 - **Carrotmancer**: the first class. It fights with carrots.
 - **Super carrot**: the Carrotmancer's resource, held as charges. A Skill that uses it spends one when
   it activates, and says itself what that changes. Only Nodes that generate them give the player any.
-- **Left-behind carrot**: a carrot on the ground near the Enemy a thrown one hit. Walking over it picks it up.
+- **Left-behind carrot**: a carrot on the ground behind the Enemy a thrown one hit. Walking over it picks it up.
 - **Projectile size**: how big a Skill's projectile is, in look and in touch.
 - **Trigger** gains "leave something in the world".
 
