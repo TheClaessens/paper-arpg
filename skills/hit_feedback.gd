@@ -22,6 +22,8 @@ extends Resource
 ## What else it shows at the Character hit: a scene whose root is a Node3D, which plays and frees itself
 ## (see CarrotSmash), and whose -Z is turned the way the Hit pushes; or null.
 @export var effect: PackedScene
+## Whether the Hit's floating number stands out, bigger and gold.
+@export var big_number := false
 
 static var _shared: HitFeedback
 
