@@ -14,6 +14,8 @@ signal gained
 @export_range(0, 1000, 1, "or_greater") var experience_per_kill := 1
 ## Placeholder: Character level n needs n times this much Experience to reach n + 1.
 @export_range(1, 1000, 1, "or_greater") var experience_per_level := 5
+## The Sound of a Character level gained.
+@export var gained_sound: AudioStream
 
 ## The Character level now, from 1 up, with no highest.
 var current := 1
@@ -39,4 +41,5 @@ func earn(amount: int) -> void:
 		experience -= needed()
 		current += 1
 		gained.emit()
+		Sounds.play(gained_sound)
 	changed.emit()

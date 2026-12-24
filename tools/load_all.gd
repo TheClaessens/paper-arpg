@@ -1,5 +1,6 @@
 extends SceneTree
-## Loads every project script, scene and .tres resource (outside dot folders, addons/ and assets/)
+## Loads every project script, scene and .tres resource (outside dot folders, addons/ and assets/),
+## and the scripts of the Skill tree tab, which is ours though Godot finds it only under addons/,
 ## and exits non-zero if any fails. A script with a parse error, including GDScript warnings the
 ## project treats as errors, fails to load; a scene with a broken reference fails to instantiate;
 ## a resource fails on a parse error or a broken reference.
@@ -10,7 +11,9 @@ extends SceneTree
 
 func _initialize() -> void:
 	var failures := PackedStringArray()
-	for path in find_files("res://", ["gd", "tscn", "tres"]):
+	var paths := find_files("res://", ["gd", "tscn", "tres"])
+	paths.append_array(find_files("res://addons/skill_tree_editor", ["gd"]))
+	for path in paths:
 		var resource := load(path)
 		if resource == null or (resource is Script and not (resource as Script).can_instantiate()):
 			failures.append(path)

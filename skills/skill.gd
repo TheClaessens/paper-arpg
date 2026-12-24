@@ -62,6 +62,10 @@ const SHORTEST_COOLDOWN := 0.1
 @export var super_carrot: Modifier
 ## How the Hit of an activation that spent a Super carrot shows, or null for as any other Hit.
 @export var super_feedback: HitFeedback
+## The Sound of its activation, or null for none, and the one of an activation that spent a Super carrot,
+## or null for the same.
+@export var sound: AudioStream
+@export var super_sound: AudioStream
 ## Its Skill tree (see GLOSSARY.md), a file of its own. None unless its scene sets one, so a Skill
 ## only an Enemy has takes no points and no Supports.
 @export var tree: SkillTree
@@ -175,6 +179,7 @@ func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 	if uses_super_carrot():
 		character.super_carrots.spend()
 	start_cooldown(made.number(COOLDOWN))
+	Sounds.play(super_sound if super_sound and super_carrot in made.applied else sound)
 	_activate(made, aim)
 	Trigger.give_all(made.triggers(Trigger.When.ACTIVATION), character)
 	return true

@@ -47,6 +47,13 @@ func test_set_from_text_parses_bools() -> void:
 		assert_eq(settings.get_value(&"pixelated"), true, text)
 
 
+func test_set_from_text_parses_numbers() -> void:
+	assert_eq(settings.set_from_text(&"volume", "42.5"), OK)
+	assert_eq(settings.get_value(&"volume"), 42.5)
+	assert_eq(settings.set_from_text(&"volume", "loud"), ERR_PARSE_ERROR)
+	assert_eq(settings.get_value(&"volume"), 42.5)
+
+
 func test_set_from_text_rejects_garbage() -> void:
 	assert_eq(settings.set_from_text(&"pixelated", "maybe"), ERR_PARSE_ERROR)
 	assert_eq(settings.get_value(&"pixelated"), false)

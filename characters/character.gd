@@ -26,6 +26,10 @@ signal came_up
 @export var faction := Faction.Id.ENEMIES
 ## Its Modifiers: every activation of its Skills is made with them.
 @export var modifiers: Array[Modifier] = []
+## The Sound of a Hit that hurts it, and of its death; null for none. A Hit on an Enemy has its Hit
+## feedback's Sound instead.
+@export var hurt_sound: AudioStream
+@export var death_sound: AudioStream
 
 ## Its Timed Modifiers (see GLOSSARY.md), each with the seconds it has left. Changed only through
 ## give() and wear_off(), and emptied when it dies.
@@ -156,6 +160,7 @@ func add_skill(skill: Skill) -> void:
 ## stops, and what follows the sink.
 func _die() -> void:
 	come_up() # first, as it puts it back on its layers
+	Sounds.play(death_sound)
 	set_physics_process(false) # and no sliding, so the killing Hit doesn't knock it back
 	timed.clear() # death ends every Timed Modifier
 	_standee.play(&"idle") # no walk wobble on top of the sink's
@@ -195,6 +200,7 @@ func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 		_stagger.start(direction * snapshot.number(Skill.KNOCKBACK), snapshot.number(Skill.STAGGER))
 	var feedback := hit.feedback
 	if snapshot.number(Skill.DAMAGE) > 0.0: # a Hit with no Damage only pushes: no flash of a wound
+		Sounds.play(hurt_sound)
 		_standee.flash(feedback.flash)
 	_standee.recoil(feedback.recoil)
 	if feedback.effect:

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://ndlbsqwk1e08" path="res://skills/burrow/hole.tscn" id="6_hole"]
 [ext_resource type="Script" path="res://skills/modifier.gd" id="7_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="8_number_change"]
+[ext_resource type="AudioStream" path="res://sounds/sprout.tres" id="sprout_sound"]
 [ext_resource type="Script" path="res://skills/trigger.gd" id="9_trigger"]
 [ext_resource type="Resource" path="res://skills/sprout/sprout_tree.tres" id="10_tree"]
 [ext_resource type="PackedScene" path="res://skills/sprout/sling.tscn" id="11_sling"]
@@ -60,4 +61,5 @@ range = 5.0
 damage = 15.0
 burst_radius = 1.8
 super_carrot = SubResource("super_carrot")
+sound = ExtResource("sprout_sound")
 tree = ExtResource("10_tree")

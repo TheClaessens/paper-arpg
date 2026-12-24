@@ -24,6 +24,8 @@ const PIECES_OUT := 0.7
 ## What shows where one lands: a scene whose root is a Node3D, which plays and frees itself. A giant one's is
 ## made for a reach of 1, and scaled to the real one.
 @export var splash: PackedScene
+## The Sound of each landing.
+@export var land_sound: AudioStream
 ## What a carrot that stays is: a scene whose root is a Node3D.
 @export var stays: PackedScene
 
@@ -88,6 +90,7 @@ func _open_spot(middle: Vector3, turn: float, out: float) -> Vector3:
 func _land(i: int) -> void:
 	var spot := _spots[i]
 	_falling[i].hide()
+	Sounds.play(land_sound)
 	var landing := last_hit if i == _spots.size() - 1 else hit
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	var reach := hit.snapshot.number(CarrotRain.RAIN_RADIUS if giant else CarrotRain.HIT_RADIUS)
