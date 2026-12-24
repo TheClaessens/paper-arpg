@@ -5,10 +5,12 @@ extends Node
 ## activated, and connects its signals to the Skill bar. The `activate_skill_slot_1` to `_5`
 ## actions press and let go of the Skill slots; it knows the slots only by number.
 
-## The player pressed the binding of `slot`.
-signal slot_pressed(slot: int)
+## The player pressed the binding of `slot`, `on_controller` if it is a controller's button.
+signal slot_pressed(slot: int, on_controller: bool)
 ## The player let go of the binding of `slot`.
 signal slot_released(slot: int)
+## The player pressed the controller's button that cancels an aim.
+signal aim_cancelled
 
 ## The input action that presses each Skill slot, the main slot first.
 const SLOT_ACTIONS: Array[StringName] = [
@@ -39,10 +41,12 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var slot := slot_for(event, true)
 	if slot != SkillBar.NONE:
-		slot_pressed.emit(slot)
+		slot_pressed.emit(slot, event is InputEventJoypadButton)
 	slot = slot_for(event, false)
 	if slot != SkillBar.NONE:
 		slot_released.emit(slot)
+	if event.is_action_pressed(&"cancel_aim"):
+		aim_cancelled.emit()
 
 
 ## Which Skill slot `event` presses (or, with `pressed` false, lets go of): 0 for the main slot,
@@ -66,6 +70,13 @@ func move_direction() -> Vector3:
 ## Where the right stick aims, as a unit direction on the ground, or zero while it rests.
 func aim_direction() -> Vector3:
 	return _stick_direction(&"aim_left", &"aim_right", &"aim_up", &"aim_down")
+
+
+## How the sticks aim a Skill whose button is held: right and down on the screen, 1 long when pushed all
+## the way. The right stick's push, or the left's (or the keys') while the right one rests.
+func aim_push() -> Vector2:
+	var right := Input.get_vector(&"aim_left", &"aim_right", &"aim_up", &"aim_down")
+	return right if not right.is_zero_approx() else Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 
 ## Whether the mouse leads Facing: it has moved since the last stick push or touch.

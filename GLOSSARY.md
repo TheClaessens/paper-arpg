@@ -444,11 +444,11 @@ A Hurtbox is in sight of a point when nothing that blocks walking stands between
 _Avoid_: Line of sight, LOS, visible, seen (Explored is the map's)
 
 **Aim**:
-Where an activation of a Skill is sent: a direction on the ground, and for a Skill that lands on a spot, also how far. The mouse cursor, the right stick or a drag off the Skill slot sets it; otherwise Auto-aim does. A Skill activated around the player has none. What a Skill's Aim holds is its Aim mode's to say.
+Where an activation of a Skill is sent: a direction on the ground, and for a Skill that lands on a spot, also how far. The mouse cursor, a stick or a drag off the Skill slot sets it; otherwise Auto-aim does. A Skill activated around the player has none. What a Skill's Aim holds is its Aim mode's to say.
 _Avoid_: Target, heading, direction
 
 **Aim mode**:
-How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, as for Burrow. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere; no Skill in the game uses it yet either.
+How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. A Skill that waits for the lift waits on a controller too: a quick press activates it as a tap does, and holding its button aims it with a stick until the button is let go of. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, as for Burrow. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere; no Skill in the game uses it yet either.
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
