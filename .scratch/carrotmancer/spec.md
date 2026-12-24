@@ -1,6 +1,6 @@
 # The Carrotmancer
 
-Status: needs-info. A draft: nothing is built. The two questions under "Open questions" are the
+Status: needs-info. A draft: nothing is built. The question under "Open question" is the
 developer's to answer, and everything under "Proposed defaults" holds unless the developer changes it.
 
 The game's first class, its first Skill, Carrot Throw, with a Skill tree of three Nodes, and its
@@ -18,6 +18,12 @@ class resource, the Super carrot. Code facts were checked against `master` at `c
 5. Super carrots are the class's own resource, and each Skill uses them in its own way. Carrot Throw
    spends one to throw a bigger carrot that deals more Damage.
 6. Artwork is pending, so existing assets stand in.
+7. Super carrots are built into the class's design and are not tied to Carrot Throw. Picking up
+   carrots is what gives them.
+8. Most of the class's Skills use Super carrots by default. Later, the player can change how a Skill
+   uses them, or turn that off.
+9. A player who invests in no Node that generates Super carrots never touches them. The class has no
+   other source.
 
 The developer called the Node ideas "something like", so their wording and numbers can still move.
 **Everything else here is Claude's proposal.** Every number is a placeholder for the developer to
@@ -53,23 +59,15 @@ A scene of the existing `Throw` script, as Fireball is.
 | Projectile speed / count / Chain | 12 / 1 / 0 |
 | Projectile size (new number) | 1 |
 
-## Open questions
+## Open question
 
-**1. What does picking up a carrot do before A2 is taken?** As described, A1 alone lengthens the
-Cooldown and leaves a carrot that does nothing, so the first point on that branch makes the Skill
-worse.
+**When does picking up a carrot give a Super carrot: always, or only with A2?** Settled 4 makes it
+A2's effect. Settled 7 can also be read as every pickup giving one, and then A2 has nothing left to add.
 
-- **a. It ends Carrot Throw's Cooldown (recommended).** The longer Cooldown and the carrot answer each
-  other: throw, run in, grab it, throw again. A2 then adds the Super carrot on top.
-- b. It heals a little. It would be the first healing in play.
-- c. Nothing. A1 is only the price of A2.
-
-**2. Can the player get Super carrots without A2?** As described, A2 is the only source, so a player
-on the Damage branch never sees the class's own resource.
-
-- **a. A2 is the only source for now (recommended).** It is what was described, and later Skills can
-  bring sources of their own.
-- b. The class has a small source of its own, such as one per so many kills, and A2 is a faster one.
+- **Only with A2.** Then what does a pickup do with A1 alone? A1 lengthens the Cooldown, so a carrot
+  that does nothing makes the Skill worse until A2. Claude recommends that a pickup also ends Carrot
+  Throw's Cooldown: throw, run in, grab it, throw again. It could also heal a little, or do nothing.
+- **Always.** A1 is then the Node that generates Super carrots, and A2 needs another effect.
 
 ## Proposed defaults
 
@@ -95,11 +93,12 @@ on the Damage branch never sees the class's own resource.
     the carrot touches more, not only looks bigger.
 11. A Super carrot that hits leaves an ordinary carrot behind.
 12. They are kept from Level to Level and lost at death.
+13. The HUD shows Super carrots only while the player's Nodes can generate them, or some are held.
 
 **The class**
 
-13. The player's Character is a Carrotmancer. There is no class choice until there is a second one.
-14. It keeps the fox Standee, the Attack and Fireball for now. Carrot Throw starts in Slot 2 and
+14. The player's Character is a Carrotmancer. There is no class choice until there is a second one.
+15. It keeps the fox Standee, the Attack and Fireball for now. Carrot Throw starts in Slot 2 and
     Fireball starts in no slot, still in the Skill drawer.
 
 ## Stand-in art
@@ -121,6 +120,7 @@ replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Them
   the Character holds a charge, that Modifier joins the Skill's Snapshot, and `try_activate()` spends
   the charge. A Modifier changes numbers and tags and carries Triggers, so another Skill can answer
   a Super carrot with a Burst or a wider sweep and need no new code. A Skill without one spends none.
+  Not built now, but left room for: a later Node that swaps a Skill's Modifier or turns it off.
 - **Projectile size** scales the ball's look and its touch radius. The ball scene shares its shape
   between instances, so each ball needs its own copy before it scales.
 
@@ -129,7 +129,7 @@ replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Them
 - **Class**: a kind of playable Character, with its own Skills and its own resource.
 - **Carrotmancer**: the first class. It fights with carrots.
 - **Super carrot**: the Carrotmancer's resource, held as charges. A Skill that uses it spends one when
-  it activates, and says itself what that changes.
+  it activates, and says itself what that changes. Only Nodes that generate them give the player any.
 - **Left-behind carrot**: a carrot on the ground where a thrown one hit. Walking over it picks it up.
 - **Projectile size**: how big a Skill's projectile is, in look and in touch.
 - **Trigger** gains "leave something in the world".
@@ -141,8 +141,8 @@ Each is a branch of its own off `master` and one PR, and starts when the develop
 | # | Step | What the player can try |
 |---|---|---|
 | 1 | Carrot Throw and B1. Data, a ball scene, a Skill colour, tests. | Throw carrots and invest in Damage |
-| 2 | A1: the Trigger that leaves a carrot, and the pickup (question 1) | Throw, fetch, throw again |
-| 3 | A2 and Super carrots (question 2), with Projectile size and the charges on the HUD. The HUD piece gets its design pass in an artifact first. | The whole loop |
+| 2 | A1: the Trigger that leaves a carrot, and the pickup (the open question) | Throw, fetch, throw again |
+| 3 | A2 and Super carrots (the open question), with Projectile size and the charges on the HUD. The HUD piece gets its design pass in an artifact first. | The whole loop |
 
 ## Out of scope
 
