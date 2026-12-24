@@ -29,6 +29,9 @@ const LOOK_TIME := 0.22
 ## How far its Standee rocks when its Guard stops a Hit, in radians.
 const BLOCK_RECOIL := 0.12
 
+## It noticed the player's Character or its Ally. Emitted once.
+signal noticed
+
 ## Its name, for a Boss: what its Boss bar says. Empty for any other Enemy.
 @export var title := ""
 
@@ -97,6 +100,7 @@ func quarry() -> Character:
 func _on_aggroed(target: Node3D) -> void:
 	_target = target
 	_aggroed = true
+	noticed.emit()
 
 
 func _physics_process(delta: float) -> void:

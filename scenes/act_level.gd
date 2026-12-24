@@ -1,7 +1,8 @@
 class_name ActLevel
 extends Node3D
 ## A Level of an Act (see GLOSSARY.md): hand-built, with a ribbon across its Exit that tears once every
-## Enemy under its Enemies node is dead and its Parcel, if it has one, is taken. Then the Exit leads to
+## Enemy under its Enemies node is dead and its Parcel, if it has one, is taken. Those under its Optional
+## node, in side rooms, don't hold it. Then the Exit leads to
 ## `next`, or ends the Act without one. The game scene changes the Level (Game.change_level()); this only
 ## says when.
 
@@ -12,15 +13,31 @@ signal exit_reached
 @export var torn_ribbon: Texture2D
 ## The Level its Exit leads to, or null in the last Level of the Act.
 @export var next: PackedScene
-## The Boss in it, or null: the game scene shows its Boss bar.
+## The Boss or mini-boss in it, or null: the game scene shows its Boss bar.
 @export var boss: Enemy
 ## How much of it the camera shows from top to bottom, in world units: more where a Boss needs the room.
 @export var view_height := Game.VIEW_HEIGHT
+## How much more Health than their kind its Enemies have, and how much more Damage they do (see
+## Enemy.make_tougher()): the later Levels are harder. Its Boss stays as it is.
+@export var health_factor := 1.0
+@export var damage_factor := 1.0
 
+var _made_tougher := false
 var _left := 0 # what still keeps the Exit closed: living Enemies, and a Parcel not taken
 
 @onready var _exit: Area3D = $Exit
 @onready var _ribbon: Sprite3D = $Ribbon
+
+
+# Before its children enter: that is when an Enemy can be made tougher.
+func _enter_tree() -> void:
+	if _made_tougher:
+		return
+	_made_tougher = true
+	for group: Node in [$Enemies, get_node_or_null(^"Optional")]:
+		for enemy: Enemy in (group.get_children() if group else []):
+			if enemy != boss:
+				enemy.make_tougher(health_factor, damage_factor)
 
 
 func _ready() -> void:

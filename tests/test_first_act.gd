@@ -9,9 +9,17 @@ const SPROUT := preload("res://skills/sprout/sprout.tscn")
 const LEVELS: Array[String] = [
 	"res://scenes/first_act/garden_gate.tscn",
 	"res://scenes/first_act/fallen_arch.tscn",
+	"res://scenes/first_act/kitchen_garden.tscn",
+	"res://scenes/first_act/greenhouse.tscn",
+	"res://scenes/first_act/hedge_maze.tscn",
+	"res://scenes/first_act/mill_pond.tscn",
 	"res://scenes/first_act/long_garden.tscn",
+	"res://scenes/first_act/sorting_hall.tscn",
 	"res://scenes/first_act/sorting_room.tscn",
 ]
+const BREATHER := 7 # the sorting hall has no Enemies
+const MINI_BOSSES: Array[int] = [4, 5]
+const LAST := 8
 
 
 # Rule 5.
@@ -32,14 +40,15 @@ func test_the_levels_lead_to_each_other_and_end_with_the_boss() -> void:
 		assert_eq(scene.resource_path, LEVELS[i])
 		var level: ActLevel = autofree(scene.instantiate())
 		assert_true(level.has_node("Entrance"), LEVELS[i])
-		assert_gt(level.get_node("Enemies").get_child_count(), 0, LEVELS[i])
-		var last := i == LEVELS.size() - 1
-		assert_eq(level.boss != null, last, LEVELS[i])
+		assert_eq(level.get_node("Enemies").get_child_count() == 0, i == BREATHER, LEVELS[i])
+		var last := i == LAST
+		assert_eq(level.boss != null, last or i in MINI_BOSSES, LEVELS[i])
 		assert_eq(level.next == null, last, LEVELS[i])
 		scene = level.next
 
 
-# The Entrance, every Enemy, the Parcel and the Exit are joined by one navmesh.
+# The Entrance, every Enemy, the Parcel and the Exit are joined by one navmesh. Only the fallen arch is cut in
+# two, by rocks to burrow under: its Parcel lies on the near side.
 func test_every_level_can_be_walked_from_its_entrance() -> void:
 	for path in LEVELS:
 		var level: ActLevel = (load(path) as PackedScene).instantiate()
@@ -47,6 +56,10 @@ func test_every_level_can_be_walked_from_its_entrance() -> void:
 		await wait_physics_frames(3)
 		var goals: Array[Node] = [level.get_node("Exit")]
 		goals.append_array(level.get_node("Enemies").get_children())
+		if level.has_node("Optional"):
+			goals.append_array(level.get_node("Optional").get_children())
+		if path == LEVELS[1]:
+			goals.clear()
 		if level.has_node("Parcel"):
 			goals.append(level.get_node("Parcel"))
 		var map := level.get_world_3d().navigation_map
@@ -87,10 +100,30 @@ func test_the_exit_waits_for_the_parcel() -> void:
 	assert_true(level.is_open())
 
 
+# Side rooms are the player's choice.
+func test_optional_enemies_do_not_hold_the_exit() -> void:
+	var game := await _start_act()
+	Console.execute("level " + LEVELS[4])
+	var level := _level(game)
+	assert_gt(level.get_node("Optional").get_child_count(), 0)
+	await _kill_all(level)
+	assert_true(level.is_open())
+
+
+# The later Levels are harder: tougher Enemies, but the same Boss.
+func test_a_level_makes_its_enemies_tougher_but_not_its_boss() -> void:
+	var game := await _start_act()
+	Console.execute("level " + LEVELS[5])
+	var level := _level(game)
+	assert_eq(level.boss.health.max_health, 300.0)
+	var zombie: Enemy = level.get_node("Enemies/Zombie")
+	assert_almost_eq(zombie.health.max_health, 60.0, 0.1, "50 and a fifth")
+
+
 # Its body would keep an Ally with a short Range off.
 func test_a_small_sprout_can_hit_the_boss() -> void:
 	var game := await _start_act()
-	Console.execute("level " + LEVELS[3])
+	Console.execute("level " + LEVELS[LAST])
 	var boss := _level(game).boss
 	game.player.global_position = boss.global_position + Vector3(0.0, 0.0, 6.0)
 	game.player.learn(SPROUT)
@@ -123,7 +156,7 @@ func test_every_level_has_one_postbox_near_its_entrance_that_no_enemy_watches() 
 # Rule 13: a Hit doesn't make an Enemy notice, so the Boss must notice from farther than any throw,
 # with both points of the Node "8% increased Range" in too.
 func test_the_boss_notices_from_farther_than_a_carrot_flies() -> void:
-	var level: ActLevel = autofree((load(LEVELS[3]) as PackedScene).instantiate())
+	var level: ActLevel = autofree((load(LEVELS[LAST]) as PackedScene).instantiate())
 	var throw: Skill = autofree(CARROT_THROW.instantiate())
 	var hurtbox := level.boss.get_node("Hurtbox/CollisionShape3D") as CollisionShape3D
 	var reaches := throw.range * 1.16 + (hurtbox.shape as CapsuleShape3D).radius
@@ -186,13 +219,16 @@ func test_the_boss_bar_follows_the_boss() -> void:
 	var game := await _start_act()
 	assert_false(game.boss_bar.visible, "no Boss at the garden gate")
 	assert_eq(game.camera.size, Game.VIEW_HEIGHT)
-	Console.execute("level " + LEVELS[3])
+	Console.execute("level " + LEVELS[LAST])
+	assert_false(game.boss_bar.visible, "it has not noticed the player")
+	game.player.global_position = _level(game).boss.global_position + Vector3(0.0, 0.0, 6.0)
+	await wait_physics_frames(3)
 	assert_true(game.boss_bar.visible)
 	assert_gt(game.camera.size, Game.VIEW_HEIGHT, "room for the whole Boss")
 	var boss := _level(game).boss
 	boss.health.damage(boss.health.max_health / 4.0)
 	assert_almost_eq(game.boss_bar.fraction, 0.75, 0.001)
-	Console.execute("level " + LEVELS[3])
+	Console.execute("level " + LEVELS[LAST])
 	assert_eq(game.boss_bar.fraction, 1.0, "a new Boss is whole")
 	_level(game).boss.health.damage(INF)
 	assert_false(game.boss_bar.visible, "gone with the Boss")
@@ -203,7 +239,7 @@ func test_the_boss_bar_follows_the_boss() -> void:
 # Rule 14: crouched through the Wind-up, then a Hit all around.
 func test_the_boss_slams_all_around_after_its_wind_up() -> void:
 	var game := await _start_act()
-	Console.execute("level " + LEVELS[3])
+	Console.execute("level " + LEVELS[LAST])
 	var boss := _level(game).boss
 	game.player.global_position = boss.global_position + Vector3(1.6, 0.0, 0.0)
 	await wait_physics_frames(20)
