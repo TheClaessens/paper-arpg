@@ -19,6 +19,8 @@ var player: Player
 
 func before_each() -> void:
 	player = Fixture.player(self)
+	for word: StringName in [&"airmail", &"zombie", &"clockwork"]:
+		player.satchel.gain(player.appearance.body.piece_called(word))
 	var hud: SkillBarHud = HudScene.instantiate()
 	hud.player = player
 	menu = MenuScene.instantiate()
@@ -165,14 +167,17 @@ func test_a_swap_puts_the_old_piece_among_the_spares_in_the_bodys_order() -> voi
 	assert_eq(_titles(), ["Postal cap", "Airmail hat"] as Array[String], "the same order as before")
 
 
-func test_the_count_stays_right_here_and_on_the_gear_tag() -> void:
+func test_it_shows_only_what_the_player_has() -> void:
+	player.satchel.start_anew()
 	_open()
-	assert_eq(_text("Count"), "3 / 30")
-	_tiles()[0].grab_focus(true)
-	(screen.get_node("%Remove") as Button).pressed.emit()
-	assert_eq(_text("Count"), "4 / 30", "both hats are Spares")
+	assert_eq(_titles(), ["Postal cap"] as Array[String])
+	assert_eq(_text("Count"), "0 stamps")
+	player.satchel.gain(player.appearance.body.piece_called(&"airmail"))
+	player.satchel.gain(Stamp.named(&"thorn", 1))
 	menu.back()
-	assert_eq((menu.get_node("%GearCount") as Label).text, "4 / 30")
+	_open()
+	assert_eq(_titles(), ["Postal cap", "Airmail hat"] as Array[String])
+	assert_eq(_text("Count"), "1 stamp")
 
 
 func test_the_arrows_and_shoulder_buttons_change_area_and_wrap() -> void:
@@ -208,6 +213,7 @@ func _with_many_spares() -> void:
 		hat.title = "Emblem cap %d" % i
 		body.pieces.append(hat)
 	player.appearance.body = body
+	player.satchel.own_everything()
 
 
 func test_tapping_the_foxs_head_paw_or_tail_opens_that_area_at_its_first_tile() -> void:
@@ -266,8 +272,7 @@ func test_on_a_controller_the_hints_name_the_action() -> void:
 func test_the_grid_scrolls_to_keep_the_focused_tile_in_view_with_many_spares() -> void:
 	_with_many_spares()
 	_open()
-	assert_eq(_tiles().size(), 42, "the worn cap and 41 Spares")
-	assert_eq(_text("Count"), "43 / 30", "the count is only shown, no limit")
+	assert_eq(_tiles().size(), 44, "the worn cap and 43 Spares")
 	var tray := screen.get_node("%Tray") as ScrollContainer
 	await wait_process_frames(2)
 	_tiles()[-1].grab_focus(false)
@@ -339,7 +344,6 @@ func test_a_change_by_the_console_shows_and_the_screens_own_keeps_its_stamp() ->
 	assert_eq(_titles(), ["Airmail hat", "Postal cap"] as Array[String], "the new worn piece first")
 	Console.execute("gear paw zombie")
 	player.appearance.printed.emit()
-	assert_eq(_text("Count"), "2 / 30", "the count follows another area's change")
 	_tiles()[1].grab_focus(true)
 	(screen.get_node("%Equip") as Button).pressed.emit()
 	player.appearance.printed.emit()

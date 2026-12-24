@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/carrot_patch.tscn" id="31_carrot_patch"]
 [ext_resource type="Script" path="res://characters/floating_numbers/floating_numbers.gd" id="40_numbers"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/carrot_rain.tscn" id="32_carrot_rain"]
+[ext_resource type="Script" path="res://characters/player/satchel.gd" id="satchel"]
 [ext_resource type="AudioStream" path="res://sounds/hurt.tres" id="hurt_sound"]
 [ext_resource type="AudioStream" path="res://sounds/down.tres" id="down_sound"]
 [ext_resource type="AudioStream" path="res://sounds/level_up.tres" id="level_up_sound"]
@@ -105,6 +106,9 @@ script = ExtResource("21_build")
 [node name="Appearance" type="Node" parent="."]
 script = ExtResource("25_appearance")
 body = ExtResource("26_fox_gear")
+
+[node name="Satchel" type="Node" parent="."]
+script = ExtResource("satchel")
 
 [node name="FloatingNumbers" type="Node3D" parent="." node_paths=PackedStringArray("hurtbox", "health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)

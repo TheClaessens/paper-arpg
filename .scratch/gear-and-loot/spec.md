@@ -28,7 +28,7 @@ another Socket on it.
 ### Stamps
 
 6. A Stamp changes every Skill of the fox that has the number it changes. Three of its kind in three Sockets add up.
-7. A Stamp has a grade, 1 to 3, shown as pips and in the colour of its edge.
+7. A Stamp has a grade, 1 to 3, shown as stars. *Why stars: pips would look like Sockets.*
 8. Three Stamps alike can be pressed into one of the next grade. *Why: it clears out small ones, and gives a
    duplicate a use.* It is the player's choice, never automatic.
 9. Taking a Stamp out costs nothing and never breaks it. *Why: trying things out is the fun part.*
@@ -49,17 +49,22 @@ Swallow is Less, not reduced: nine of them would otherwise take a Cooldown to no
 
 | Piece | Area | Power | Where |
 |---|---|---|---|
-| Postal cap | Headwear | none | from the start |
-| Airmail hat | Headwear | Carrots fly 40% farther and faster, and through 1 more Enemy | anywhere |
-| Candle helmet | Headwear | Enemies you kill burst, for the Damage that killed them | anywhere |
-| Zombie hare paw | Casting paw | Carrots bounce on to 1 more Enemy | anywhere |
-| Postmark paw | Casting paw | Carrots are huge: 60% more Damage and a big push, 40% increased Cooldown | anywhere |
-| Clockwork tail | Back | Burrowing winds you up: half the Cooldown on every Skill used in the next 3 s | anywhere |
-| Carrot basket | Back | 1 carrot in 3 that hits leaves one behind to pick up | anywhere |
-| **Return to sender** | Back | Everything you send out comes back once | the end Boss |
+| Postal cap | Headwear | boss_second | the second mini-boss | the same, but its piece surely opens a Socket on Gear you wear |
+| none | from the start |
+| Airmail hat | Headwear | Everything you throw flies 40% farther and through 1 more Enemy | anywhere |
+| Candle helmet | Headwear | Enemies you kill burst | anywhere |
+| Zombie hare paw | Casting paw | Everything you throw leaps on to 1 more Enemy | anywhere |
+| Postmark paw | Casting paw | What you throw is huge, hits twice as hard and shoves far, with 50% more Cooldown | anywhere |
+| Clockwork tail | Back | After you burrow, the next Skill you use is ready again at once | anywhere |
+| Carrot basket | Back | About 1 in 4 thrown carrots stays behind, and each carrot you pick up flies at the nearest Enemy | anywhere |
+| **Return to sender** | Back | Everything you send out comes back once, at half strength | the end Boss |
 | Flowerpot | Headwear | Each kill makes you hit 1% harder, up to 40%, until the Round ends | Dungeons |
-| Slingshot paw | Casting paw | 50% more Damage to Enemies with more Health than you | Dungeons |
-| Hedgehog coat | Back | An Enemy that hits you is hit back, with everyone around you | Dungeons |
+| Slingshot paw | Casting paw | Every Hit also takes 5% of the Health the Enemy has left | Dungeons |
+| Hedgehog coat | Back | When you are hit, your quills hit everyone around you | Dungeons |
+
+Codex criticised the first list, and these changed because of it: the airmail hat was faster as well, which nobody
+would have felt; the postmark paw was a plain trade of Damage against Cooldown; the clockwork tail was a buff to
+keep up, and is now one clear moment; the slingshot counted Health in a way nobody can see.
 
 ### Return to sender
 
@@ -68,13 +73,13 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
 
 | Skill | With Return to sender |
 |---|---|
-| Carrot Throw | At the end of its flight the carrot flies back to the fox, through every Enemy on the way, and hits each again |
+| Carrot Throw | At the end of its flight the carrot flies back to the fox, through every Enemy on the way |
 | Burrow | 2.5 s to burrow once more before the Cooldown |
-| Sprout | Grows back once where it died |
+| Sprout | Grows back once where it died, with half its Health |
 | Carrot Patch | Grows back once as it ends, for half as long |
 | Carrot Rain | Falls once more |
 
-10. What came back doesn't come back again.
+10. What came back hits half as hard, and doesn't come back again.
 11. The game stops for it: a full screen with the piece, its name and its power, and two buttons, Wear it and Later.
     *Why: it is the reward of the act. It is also the one time Gear goes on away from a Postbox, as there is none after
     the Boss.*
@@ -83,7 +88,7 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
 
 12. A Drop is a Stamp or a piece of Gear on the ground. Walking over it takes it. Supports no longer drop: no Skill tree
     in the game has a Socket for them.
-13. Each Enemy has a **Drop table**. Four come with the game:
+13. Each Enemy has a **Drop table**. Five come with the game:
 
 | Table | For | What it drops |
 |---|---|---|
@@ -92,7 +97,8 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
 | boss | mini-bosses | a piece of Gear and two Stamps |
 | none | what a Boss calls up | nothing |
 
-14. A table can also list what it always drops: teaching moments and the end Boss use that.
+14. A table can also list what it always drops: teaching moments and the end Boss use that. A piece the player already
+    has, after a death, comes as a Stamp instead. Such a Drop comes however the Enemy died.
 15. **No dry spell**: after 12 kills of ordinary Enemies without a Drop, the next one drops. *Why: at 12% one player in
     five would otherwise go 12 kills without.*
 16. A rolled piece is one the player doesn't own, three times as often as one that opens a Socket. With every piece
@@ -101,7 +107,8 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
     grade 2, to 50%, and from 8 on 4% of grade 3, to 35%. An elite counts 2 higher, a mini-boss 4.
 18. What lies on the ground as the player leaves a Level comes along. *Why: a thing seen and not taken is a
     nuisance, not a choice.* Death still leaves it.
-19. A **chest** opens as the player walks into it, and what is in it jumps out. It asks its own table.
+19. A **chest** opens as the player walks into it, and what is in it jumps out. It asks its own table. In an Act it stays
+    open when the Level restarts. *Why: dying would otherwise fill the Satchel.*
 
 ### Changing Gear
 

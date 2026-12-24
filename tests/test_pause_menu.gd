@@ -287,24 +287,18 @@ func test_every_tag_and_resume_is_at_least_a_touch_target_tall() -> void:
 	assert_true(SafeArea.within_margin(menu).encloses(board.get_global_rect()), "in the safe area")
 
 
-# Spares, as .scratch/fox-gear-mvp2/spec.md settles them: every Gear piece the fox isn't wearing; a
-# natural part never counts.
-
-func test_the_gear_tag_counts_the_spares_out_of_thirty() -> void:
+func test_the_gear_tag_counts_what_the_player_gained_and_hasnt_looked_at() -> void:
 	var count := menu.get_node("%GearCount") as Label
 	menu.open()
-	assert_eq(count.text, "3 / 30", "the Airmail hat, zombie hare paw and clockwork tail")
+	assert_eq(count.text, "")
 	menu.close()
-	player.appearance.wear(GearPiece.Area.HEADWEAR, &"none")
+	player.satchel.gain(Stamp.named(&"thorn", 1))
+	player.satchel.gain(player.appearance.body.piece_called(&"zombie"))
 	menu.open()
-	assert_eq(count.text, "4 / 30", "the bare head isn't a piece: both hats are Spares")
-	menu.close()
-	player.appearance.wear(GearPiece.Area.CASTING_PAW, &"zombie")
-	menu.open()
-	assert_eq(count.text, "3 / 30", "the fox's own paw is never a Spare")
+	assert_eq(count.text, "2 new")
 
 
-func test_a_change_of_gear_while_the_menu_shows_updates_the_count_and_the_card() -> void:
+func test_a_change_of_gear_while_the_menu_shows_updates_the_card() -> void:
 	var picture := menu.get_node("%Card/Picture") as StandeePicture
 	var standee := picture.standee
 	var view := picture.get_node("View") as SubViewport
@@ -316,7 +310,6 @@ func test_a_change_of_gear_while_the_menu_shows_updates_the_count_and_the_card()
 	player.appearance.wear(GearPiece.Area.BACK, &"clockwork")
 	# A headless run never finishes a print (the paused tree holds GUT's waits too), so it is announced.
 	player.appearance.printed.emit()
-	assert_eq((menu.get_node("%GearCount") as Label).text, "2 / 30")
 	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ONCE, "drawn again in the new Gear")
 	assert_same(standee.frames, player.appearance.frames, "the prints drawn into the same textures")
 	assert_true(get_tree().paused, "the menu stays")
@@ -333,7 +326,6 @@ func test_gear_opens_the_gear_screen_and_back_returns_to_the_same_appearance() -
 	(menu.get_node("%GearScreen/Back") as Button).pressed.emit()
 	assert_true((menu.get_node("%Menu") as Control).visible, "back on the pause menu")
 	assert_eq(Console.execute("gear"), before, "wearing the same")
-	assert_eq((menu.get_node("%GearCount") as Label).text, "3 / 30")
 	_button("GearTag").pressed.emit()
 	menu.back()
 	assert_true((menu.get_node("%Menu") as Control).visible, "B steps out as Back does")

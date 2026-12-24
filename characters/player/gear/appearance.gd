@@ -13,11 +13,10 @@ extends Node
 
 ## The textures hold the Appearance last chosen.
 signal printed
+## What the fox wears changed: the textures follow a moment later.
+signal chosen
 
 const STRAIGHT_ALPHA := preload("res://characters/player/gear/straight_alpha.tres")
-## How many Spares the Gear screen's shared count shows them out of. Provisional, and shown only:
-## no limit is enforced (.scratch/fox-gear-mvp2/spec.md).
-const SPARE_ROOM := 30
 const AREAS: Dictionary[StringName, GearPiece.Area] = {
 	&"hat": GearPiece.Area.HEADWEAR,
 	&"paw": GearPiece.Area.CASTING_PAW,
@@ -89,6 +88,7 @@ func wear(area: GearPiece.Area, word: StringName) -> bool:
 	if _word_for(area) != word:
 		_chosen[area] = word
 		_print()
+		chosen.emit()
 	return true
 
 
@@ -104,16 +104,7 @@ func reset() -> void:
 	_chosen.clear()
 	if _words() != before:
 		_print()
-
-
-## How many Spares the fox has: the Gear it owns, every piece that fits its body, but isn't wearing.
-## A natural part is never a Spare.
-func spare_count() -> int:
-	var count := 0
-	for piece in body.pieces:
-		if piece.word != &"" and piece != worn(piece.area):
-			count += 1
-	return count
+		chosen.emit()
 
 
 ## Every Appearance this body can wear, as a word per area. Headwear first, bare head last.

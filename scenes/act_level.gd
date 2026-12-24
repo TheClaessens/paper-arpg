@@ -16,6 +16,8 @@ signal exit_reached
 @export var boss: Enemy
 ## How much of it the camera shows from top to bottom, in world units: more where a Boss needs the room.
 @export var view_height := Game.VIEW_HEIGHT
+## How hard it counts for what drops in it: the higher, the higher the grades of its Stamps (see Drops).
+@export var drop_level := 1
 
 var _left := 0 # what still keeps the Exit closed: living Enemies, and a Parcel not taken
 

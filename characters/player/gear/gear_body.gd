@@ -60,3 +60,11 @@ func piece(area: GearPiece.Area, word: StringName) -> GearPiece:
 		if found.word == (&"" if word == &"none" else word):
 			return found
 	return null
+
+
+## The piece of Gear called `word`, in whichever area, or null.
+func piece_called(word: StringName) -> GearPiece:
+	for found in pieces:
+		if found.word == word and not found.is_natural():
+			return found
+	return null

@@ -20,7 +20,7 @@ func test_the_act_starts_with_carrot_throw_alone() -> void:
 	assert_eq(game.player.skills.size(), 1, "no other Skill, so none in the Skill drawer")
 	assert_true(game.player.knows(CARROT_THROW))
 	assert_eq(game.player.skill_bar.skill_in(0), game.player.skills[0], "in the main slot")
-	assert_eq(game.player.drops.chance, 0.0, "and no Drops (rule 8)")
+	assert_eq(game.player.satchel.stamps, [] as Array[Stamp], "an empty Satchel")
 	for slot in range(1, SkillBar.SLOTS):
 		assert_null(game.player.skill_bar.skill_in(slot), "Slot %d is empty" % (slot + 1))
 

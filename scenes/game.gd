@@ -74,7 +74,7 @@ func _ready() -> void:
 	conversation_view.ended.connect(_show_hud)
 	if not starting_skills.is_empty():
 		player.start_with(starting_skills)
-		player.drops.chance = 0.0 # every Support there is to drop is still a placeholder
+		player.satchel.start_anew()
 	change_level(opening_level.instantiate() as Node3D, opening_seed)
 
 
@@ -113,6 +113,8 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
 			parcel.take_away()
+	for chest: LootChest in get_tree().get_nodes_in_group(LootChest.GROUP):
+		chest.remember(player.satchel)
 	_update_can_customise()
 	player.come_up() # a burrow ends with the Level it was in
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
@@ -228,12 +230,20 @@ func _restart_level() -> void:
 	change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
 
 
+## What still lies on the ground of the Level comes along: leaving by the Exit never costs a Drop.
+func _take_what_lies() -> void:
+	for drop: Drop in get_tree().get_nodes_in_group(Drop.GROUP):
+		drop.take(player)
+
+
 func _to_new_dungeon() -> void:
+	_take_what_lies()
 	change_level(DUNGEON.instantiate() as Node3D)
 
 
 ## On to the next Level of the Act, or to the ending after its last.
 func _leave_act_level() -> void:
+	_take_what_lies()
 	var next := (_level as ActLevel).next
 	if next:
 		change_level(next.instantiate() as Node3D)

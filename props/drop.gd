@@ -1,9 +1,10 @@
 class_name Drop
 extends Area3D
-## A Drop (see GLOSSARY.md): a Support lying on the ground. Its scene's mask sees only the player's
-## body, so the player's Character walking over it picks it up: a copy goes into the Collection
-## and the Drop is gone. It lies in its Level and goes with it.
-## It looks like a sealed envelope over a Hatched ellipse, with its Support's title above it.
+## A Drop (see GLOSSARY.md): a Stamp or a piece of Gear lying on the ground. Its scene's mask sees only the
+## player's body, so the player's Character walking over it picks it up: it goes into their Satchel and the
+## Drop is gone. It lies in its Level; what still lies there as the player leaves by the Exit comes along
+## (see Game).
+## It looks like the thing itself over a Hatched ellipse, a piece of Gear larger, with its title above it.
 ## Its `Look` is a CanvasLayer drawn on the window so the title stays sharp in pixelated view.
 ## Each frame its Controls move to where the Drop's spot on the ground shows.
 ## A title shows only where it covers no other Drop (shown_titles()). The whole look fades while a
@@ -15,11 +16,14 @@ const FADED := 0.4
 ## Every Drop in the tree is in this group, set in its scene, so each can see where the others show.
 const GROUP := &"drops"
 
-## The Support it holds. Set before it enters the tree.
-var support: Modifier
+## How large a piece of Gear shows, against a Stamp.
+const GEAR_SCALE := 1.7
+
+## The Stamp or the piece of Gear (GearPiece) it holds. Set before it enters the tree.
+var item: Resource
 
 @onready var _place: Control = $Look/Place
-@onready var _token: Control = $Look/Place/Token
+@onready var _token: TextureRect = $Look/Place/Token
 @onready var _title: Control = $Look/Place/Title
 
 
@@ -29,7 +33,17 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	($Look/Place/Title/Row/Text as Label).text = support.title
+	var stamp := item as Stamp
+	($Look/Place/Title/Row/Text as Label).text = stamp.title if stamp else (item as GearPiece).title
+	($Look/Place/Title/Row/Grade as GradeStars).grade = stamp.grade if stamp else 0
+	_token.texture = stamp.texture if stamp else (item as GearPiece).texture
+	if stamp == null:
+		var bottom := _token.offset_bottom
+		_token.offset_left *= GEAR_SCALE
+		_token.offset_right *= GEAR_SCALE
+		_token.offset_top = bottom + (_token.offset_top - bottom) * GEAR_SCALE
+		_title.offset_top = _token.offset_top - 12.0
+		_title.offset_bottom = _title.offset_top
 	_place.position = _spot()
 	body_entered.connect(_on_body_entered)
 
@@ -107,9 +121,15 @@ func _hidden() -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
+## `player` picks it up, wherever they are; allowed inside a Dungeon too.
+func take(player: Player) -> void:
+	if not is_queued_for_deletion():
+		queue_free()
+		player.satchel.gain(item)
+
+
 func _on_body_entered(body: Node3D) -> void:
 	var player := body as Player
 	if player == null:
 		return
-	player.build.add_support(support) # one more copy; allowed inside a Dungeon too
-	queue_free()
+	take(player)

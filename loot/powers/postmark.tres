@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bsvcf7koovhba"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="2_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_change")
+number = &"Projectile size"
+kind = 2
+amount = 90.0
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("2_change")
+number = &"Damage"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="change_3"]
+script = ExtResource("2_change")
+number = &"Knockback"
+amount = 1.6
+
+[sub_resource type="Resource" id="change_4"]
+script = ExtResource("2_change")
+number = &"Stagger"
+amount = 0.15
+
+[sub_resource type="Resource" id="change_5"]
+script = ExtResource("2_change")
+number = &"Cooldown"
+kind = 2
+amount = 50.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Projectiles are huge, hit twice as hard and shove far, with 50% more Cooldown"
+filter = Array[StringName]([&"Projectile"])
+number_changes = Array[ExtResource("2_change")]([SubResource("change_1"), SubResource("change_2"), SubResource("change_3"), SubResource("change_4"), SubResource("change_5")])

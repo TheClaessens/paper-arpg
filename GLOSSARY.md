@@ -36,18 +36,34 @@ The light paper left around a printed Standee or outside the ink line of a Stick
 _Avoid_: Outline, stroke, border (alone)
 
 **Gear**:
-The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. Gear changes only the illustration in the first experiment.
+The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. The player finds it in the world, as a **Drop**. Most pieces have a power, which changes how the Skills behave while the piece is worn, and one to three **Gear Sockets** for **Stamps**. Finding a piece again opens one more Socket on it.
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. The three areas share one count of Spares, shown over 30; the 30 is provisional, and no limit is enforced yet. After Equip, its Confirmation stamp holds the result.
+The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
 
 **Confirmation stamp**:
 The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
 
 **Spare**:
-A piece of Gear the fox owns but isn't wearing. For now the fox owns every piece from the start. The fox's natural paw and tail and its bare head are never Spares and never count.
+A piece of Gear in the **Satchel** that the fox isn't wearing. The fox's natural paw and tail and its bare head are never Spares.
 _Avoid_: Item, loot, inventory slot
+
+**Satchel**:
+All the Gear and Stamps the player has found. Things go into it anywhere; what is worn, and what sits in a Gear Socket, changes only where Skills can change too: at a **Postbox** in an Act, and outside a Dungeon.
+_Avoid_: Inventory, bag, stash
+
+**Gear Socket**:
+A place on a piece of Gear for one **Stamp**. The Stamp works while the piece is worn, and comes out again for free.
+_Avoid_: Socket (alone, where a Skill tree's Socket could be meant), slot, hole
+
+**Stamp**:
+A postage stamp the player finds and puts in a Gear Socket. Its kind says what it does, such as a Thorn stamp for more Damage or a Heart stamp for more Health, and it does that for every Skill. Its **grade**, one to three stars, says how much.
+_Avoid_: Gem, rune, jewel, Support (that changes one Skill), Confirmation stamp (that is ink on the Gear screen)
+
+**Press**:
+To make three loose Stamps of the same kind and grade into one of the next grade.
+_Avoid_: Craft, merge, upgrade
 
 **Headwear**:
 Gear worn above the face. The fox can go bareheaded. Its postal cap is removable.
@@ -232,7 +248,7 @@ A Modifier the player owns and puts in a Socket. It fits a Skill whose tags, wit
 _Avoid_: Gem, rune, augment, mod
 
 **Collection**:
-The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back, and picking up a Drop adds one.
+The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back. Nothing in play adds one yet.
 _Avoid_: Inventory, stash, bag
 
 **Build**:
@@ -280,12 +296,24 @@ The round Sticker that shows the player's Character level, in the HUD beside the
 _Avoid_: Level icon, rank badge, LV
 
 **Drop**:
-A Support lying on the ground where a Character the player killed stood. Walking over it puts a copy in the Collection, inside a Dungeon too. It stays with its Level: changing Levels or restarting one leaves it behind.
+A Stamp or a piece of Gear lying on the ground, where an Enemy the player killed stood or beside a **Chest** they opened. Walking over it puts it in the Satchel, inside a Dungeon too. What still lies in a Level when the player leaves by its Exit comes along; restarting the Level leaves it behind.
 _Avoid_: Loot, pickup, item (alone), reward
+
+**Drop table**:
+What an Enemy or a Chest can leave: how many times it rolls and how likely each roll drops something, how much of that is Gear, and what it always drops. Every ordinary Enemy shares one. After twelve ordinary kills without a Drop, the next always leaves one.
+_Avoid_: Loot table, drop list
+
+**Drop level**:
+How hard a Level counts for its Drops: the higher it is, the likelier a Stamp of a higher grade.
+_Avoid_: Item level, area level
+
+**Chest**:
+A red trunk in a Level that opens as the player's Character walks up to it, and leaves what its Drop table rolls. In an Act it opens once, even if the Level restarts.
+_Avoid_: Crate, box, Parcel (that holds a Skill)
 
 **Parcel**:
 A small package lying in a **Level** that holds one Skill. Walking over it gives the player that Skill, in the first empty Skill slot.
-_Avoid_: Unlock, pickup, chest, Drop (that holds a Support)
+_Avoid_: Unlock, pickup, Chest, Drop (those hold Gear and Stamps)
 
 **Postbox**:
 The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the pause menu, and only there can the player invest points, take them back and change their Gear and its Stamps.

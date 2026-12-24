@@ -14,6 +14,9 @@ extends CharacterBody3D
 ## A script that extends it and has _ready() calls super() first: a subclass's _ready()
 ## replaces this one.
 
+## See damage_of().
+const MOST_SHARE := 2.0
+
 ## It died, and its Standee has sunk through the floor.
 signal sunk
 ## Its Hit killed `victim`. Emitted by the Character killed, on the Hit's dealer (see _on_hit_taken()).
@@ -183,13 +186,21 @@ func _restore() -> void:
 	_standee.stand_up()
 
 
+## How much Health a Hit made as `snapshot` takes from it now: its Damage, and its share of the Health left,
+## which is never more than MOST_SHARE times its Damage, so many small Hits can't melt a Boss.
+func damage_of(snapshot: Snapshot) -> float:
+	var damage := snapshot.number(Skill.DAMAGE)
+	var share: float = snapshot.numbers.get(Skill.HEALTH_SHARE, 0.0)
+	return damage + minf(health.current * share / 100.0, damage * MOST_SHARE)
+
+
 # A Hit on its Hurtbox, pushing along `direction` (a unit vector on the ground): the one place a
 # Hit lands on a Character, whoever it is. Damage first, then the Stagger, then the Standee. What
 # it takes is worked out here and written nowhere on the Hit, which lands unchanged on the next
 # Hurtbox. The world's part of Hit feedback, the freeze and the shake, is Hit.land()'s.
 func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
 	var snapshot := hit.snapshot
-	health.damage(snapshot.number(Skill.DAMAGE))
+	health.damage(damage_of(snapshot))
 	# Only the Hit that killed it gets here dead: a Hit on a dead Hurtbox misses before this.
 	if health.is_dead():
 		Trigger.fire(Trigger.When.KILL, hit, self, global_position, direction)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://ck072044aroqv"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="2_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_change")
+number = &"Range"
+kind = 1
+amount = 40.0
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("2_change")
+number = &"Pierce"
+amount = 1.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Projectiles fly 40% farther and pierce 1 more Enemy"
+filter = Array[StringName]([&"Projectile"])
+number_changes = Array[ExtResource("2_change")]([SubResource("change_1"), SubResource("change_2")])

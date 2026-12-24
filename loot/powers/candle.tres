@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://b0ts4o5gvh0vh"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="3_trigger"]
+
+[sub_resource type="Resource" id="trigger"]
+script = ExtResource("3_trigger")
+when = 1
+burst = true
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Enemies you kill burst"
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger")])

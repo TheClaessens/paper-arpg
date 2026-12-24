@@ -11,6 +11,13 @@
 [ext_resource type="Resource" path="res://characters/player/gear/pieces/clockwork_tail.tres" id="clockwork_tail"]
 [ext_resource type="Resource" path="res://characters/player/gear/pieces/postal_cap.tres" id="postal_cap"]
 [ext_resource type="Resource" path="res://characters/player/gear/pieces/airmail_hat.tres" id="airmail_hat"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/candle_helmet.tres" id="candle_helmet"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/flowerpot.tres" id="flowerpot"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/postmark_paw.tres" id="postmark_paw"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/slingshot_paw.tres" id="slingshot_paw"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/carrot_basket.tres" id="carrot_basket"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/hedgehog_coat.tres" id="hedgehog_coat"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/return_to_sender.tres" id="return_to_sender"]
 [ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/idle.png" id="idle_print"]
 [ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/walk.png" id="walk_print"]
 [ext_resource type="Texture2D" path="res://standin_art/fox_gear/poses/gather.png" id="gather_print"]
@@ -80,7 +87,7 @@ wrist = Vector3(677, 373, -26)
 [resource]
 script = ExtResource("body")
 poses = Array[ExtResource("pose")]([SubResource("idle"), SubResource("walk"), SubResource("gather"), SubResource("release"), SubResource("swing"), SubResource("hit")])
-pieces = Array[ExtResource("piece")]([ExtResource("fox_paw"), ExtResource("zombie_hare_paw"), ExtResource("fox_tail"), ExtResource("clockwork_tail"), ExtResource("postal_cap"), ExtResource("airmail_hat")])
+pieces = Array[ExtResource("piece")]([ExtResource("fox_paw"), ExtResource("zombie_hare_paw"), ExtResource("fox_tail"), ExtResource("clockwork_tail"), ExtResource("postal_cap"), ExtResource("airmail_hat"), ExtResource("candle_helmet"), ExtResource("flowerpot"), ExtResource("postmark_paw"), ExtResource("slingshot_paw"), ExtResource("carrot_basket"), ExtResource("hedgehog_coat"), ExtResource("return_to_sender")])
 print_reach = Vector2(765, 934)
 resolution = 0.65
 wrist_mask = PackedVector2Array(7, -28, 2.8438, -21, -0.125, -14, -1.9063, -7, -2.5, 0, -1.9063, 7, -0.125, 14, 2.8438, 21, 7, 28, 7, 550, 600, 550, 600, -550, 7, -550)

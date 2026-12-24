@@ -69,6 +69,8 @@ var _reached: Reachable # what it can use from where it stands; ask reached(), a
 @onready var drops: Drops = $Drops
 ## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
 @onready var build: Build = $Build
+## The Gear and the Stamps it has found, and the Sockets they sit in.
+@onready var satchel: Satchel = $Satchel
 ## What the fox wears, which its Standee, its Portrait and the pause menu's Standee show. Found when
 ## asked, not when ready, so the pause menu's Standee can wear it before the Player is ready.
 var appearance: Appearance:
@@ -107,6 +109,8 @@ func _ready() -> void:
 	skill_bar.changed.connect(_on_slot_changed)
 	killed.connect(_on_killed)
 	build.player = self
+	drops.player = self
+	satchel.start(self)
 	build.points_changed.connect(_show_super_carrots)
 	character_level.gained.connect(func() -> void: build.points += 1) # the only source of points in play
 	super_carrots.changed.connect(_show_super_carrots)
@@ -117,6 +121,7 @@ func _ready() -> void:
 ## stands. Each Character level gained gives a point.
 func _on_killed(victim: Character) -> void:
 	character_level.earn_kill()
+	satchel.on_killed(victim)
 	drops.leave(victim)
 
 
@@ -126,6 +131,7 @@ func pick_up_carrot(heals: float) -> void:
 	health.heal(heals)
 	if can_spend_super_carrots():
 		super_carrots.gain(1)
+	satchel.on_carrot_picked_up()
 
 
 ## Whether one of its Skills can spend Super carrots, slotted or not, as they belong to the Class: then
@@ -304,8 +310,10 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	var goes := aim
 	if skill.aim_mode.holds == AimMode.Holds.SPOT:
 		goes = skill.spot_for(aim, skill.number(Skill.RANGE, made_with)) # Burrow's can lie another way
+	var applied := skill.snapshot(made_with).applied
 	if not skill.try_activate(aim, made_with):
 		return
+	_use_up(applied)
 	facing = (aim if goes.is_zero_approx() else goes).normalized() # turn to where it acts, for a moment
 	_standee.face(facing) # now: underground, the next physics frames don't
 	_face_aim_left = FACE_AIM_TIME
@@ -314,6 +322,13 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
 		_standee.release(&"swing" if skill is Attack else &"release")
 	skill_activated.emit(slot)
+
+
+## Ends each of its Timed Modifiers that lasts for one activation, as one it `applied` to went ahead.
+func _use_up(applied: Array[Modifier]) -> void:
+	for modifier in applied:
+		if modifier.once:
+			timed.erase(modifier)
 
 
 ## Goes underground as every Character does, and hides what follows it above the ground.
@@ -441,6 +456,7 @@ func activation_modifiers() -> Array[Modifier]:
 	var all := super()
 	for skill in slotted_skills():
 		all.append_array(skill.synergies())
+	all.append_array(satchel.modifiers())
 	return all
 
 

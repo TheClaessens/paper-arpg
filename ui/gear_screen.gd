@@ -97,14 +97,14 @@ func show_device(device: InputDevice.Device) -> void:
 # selected, the grid at its top.
 func _show_area(hidden: bool) -> void:
 	(%Heading as Label).text = HEADINGS[area]
-	(%Count as Label).text = "%d / %d" % [player.appearance.spare_count(), Appearance.SPARE_ROOM]
+	_show_count()
 	for old in _tiles.get_children():
 		_tiles.remove_child(old)
 		old.queue_free()
 	var worn := player.appearance.worn(area)
 	_add_tile(worn, true)
 	for piece in player.appearance.body.pieces_for(area):
-		if piece.word != &"" and piece != worn:
+		if not piece.is_natural() and piece != worn and player.satchel.owns(piece):
 			_add_tile(piece, false)
 	_stamped = false
 	_tray.scroll_vertical = 0
@@ -126,13 +126,19 @@ func _art(piece: GearPiece) -> Texture2D:
 	return piece.texture if piece else player.appearance.body.portrait.neutral
 
 
+# How many Stamps sit in no Socket, under the grid.
+func _show_count() -> void:
+	var loose := player.satchel.stamps.size()
+	(%Count as Label).text = "1 stamp" if loose == 1 else "%d stamps" % loose
+
+
 # A worn piece changed while the screen shows, not by it: the area afresh. The count follows any
 # change. After the screen's own Equip the first tile is already the worn piece, so its
 # Confirmation stamp stays.
 func _follow_appearance() -> void:
 	if not is_visible_in_tree():
 		return
-	(%Count as Label).text = "%d / %d" % [player.appearance.spare_count(), Appearance.SPARE_ROOM]
+	_show_count()
 	if (_tiles.get_child(0) as GearTile).piece != player.appearance.worn(area):
 		_show_area(not _selected.has_focus(true))
 
@@ -205,11 +211,12 @@ func _act() -> void:
 		return
 	var hidden := not _selected.has_focus(true)
 	if _worn():
-		player.appearance.wear(area, &"none")
-		_show_area(hidden)
+		if player.satchel.take_off(area).is_empty():
+			_show_area(hidden)
 		return
 	var was := player.appearance.worn(area)
-	player.appearance.wear(area, piece.word)
+	if not player.satchel.wear(piece).is_empty():
+		return
 	_show_area(hidden)
 	_was = was
 	_stamped = true

@@ -199,10 +199,10 @@ func _show_character() -> void:
 		(_pips.get_child(pip) as Control).theme_type_variation = &"ExperiencePipFull" if pip < full else &"ExperiencePip"
 
 
-# The Gear tag's count of Spares, kept up with the fox's Appearance (the card's picture keeps up by
-# itself).
+# How many things the player gained and hasn't looked at yet, on the Gear tag. The card's picture keeps up
+# with the fox's Appearance by itself.
 func _show_appearance() -> void:
-	_gear_count.text = "%d / %d" % [player.appearance.spare_count(), Appearance.SPARE_ROOM]
+	_gear_count.text = "%d new" % player.satchel.unseen.size() if player.satchel.unseen else ""
 
 
 # The Skill bar tag's Points badge counts the player's points left.
