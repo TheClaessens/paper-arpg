@@ -61,7 +61,7 @@ Going straight there, at one point per Character level:
 - The percentages are Increased and Reduced, so they add up with Sharper carrots and with Leftover carrot's 50%
   increased Cooldown.
 - Taking back works as for any Node: the next big Node stays open while the other way still holds a point.
-- On the Skill page a travel node is a smaller disc, still a thumb's size, with its bonus under it in place
+- On the Skill page a travel node is a smaller disc, with a press counted across the whole touch target, with its bonus under it in place
   of its title. Its panel shows the title. `TreeNode.is_travel` says which Nodes are drawn so; no rule reads it.
 - Names, texts and all numbers are placeholders.
 - Nothing of the Build is saved to disk, so no saved points need moving.

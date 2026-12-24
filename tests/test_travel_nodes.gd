@@ -61,7 +61,8 @@ func test_the_skill_page_draws_one_smaller_with_its_bonus_under_it() -> void:
 		button.show_node(carrot_throw, Fixture.node_titled(carrot_throw, title))
 		shown.append(button)
 	assert_lt(shown[0].size.x, shown[1].size.x)
-	assert_gte(shown[0].size.x, 64.0, "a thumb's size")
+	var reach := shown[0].get_theme_constant(&"touch_target", &"Sticker") / 2.0 - 1.0
+	assert_true(shown[0]._has_point(shown[0].size / 2.0 + Vector2(reach, 0.0)), "a press counts across the touch target")
 	assert_eq((shown[0].get_node("Title") as Label).text, "5% reduced Cooldown")
 	assert_eq((shown[1].get_node("Title") as Label).text, "Leftover carrot")
 	var icon: Control = shown[0].get_node("Icon")

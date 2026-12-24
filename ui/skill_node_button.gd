@@ -15,7 +15,7 @@ const TICK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/
 const LOCK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png")
 ## How wide a Node is, and the Skill at the root.
 const NODE_SIZE := 88.0
-## How wide a Travel node is: still a thumb's size.
+## How wide a Travel node is. A press counts a little around it too (see _has_point()).
 const TRAVEL_SIZE := 64.0
 const ROOT_SIZE := 120.0
 ## A Travel node keeps its icon this much nearer its edges than the scene sets, and moves the icon up,
@@ -96,6 +96,17 @@ func show_root(skill: Skill) -> void:
 	_title.text = ""
 	_holds.text = ""
 	tooltip_text = skill.title
+
+
+## Its own rect with its title's, in its parent.
+func labelled_rect() -> Rect2:
+	return get_rect().merge(Rect2(position + _title.position, _title.size))
+
+
+## A press counts across the Theme's touch target at least, where the piece is drawn smaller.
+func _has_point(point: Vector2) -> bool:
+	var around := maxf(0.0, get_theme_constant(&"touch_target", &"Sticker") - size.x) / 2.0
+	return Rect2(Vector2.ZERO, size).grow(around).has_point(point)
 
 
 ## Shows its title and the Support's name under it, or hides them while the piece itself is out of
