@@ -201,7 +201,7 @@ What the player has made of their Character's Skills: the Rank of each Node of e
 _Avoid_: Loadout, spec, progression, setup
 
 **Skill tree**:
-The Nodes of one Skill and the Connections between them, written for that Skill and starting at the Skill itself. It holds more Ranks than the Skill ever has points, so the player never takes all of it. Paths through it do not exclude each other. It is kept in a file of its own, set on its Skill, and drawn in the editor's Skill tree tab.
+The Nodes of one Skill and the Connections between them, written for that Skill and starting at the Skill itself. Every Skill tree takes its points from the same pool, the player's, so a point in one is a point less for the others. Paths through it do not exclude each other. It is kept in a file of its own, set on its Skill, and drawn in the editor's Skill tree tab.
 _Avoid_: Talent tree, passive tree, Fork
 
 **Node**:
@@ -209,7 +209,7 @@ A place in a Skill tree that takes points, from none up to its own highest Rank.
 _Avoid_: Talent, perk, upgrade, Branch
 
 **Rank**:
-How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to its Skill.
+How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to the player's points left, for any Skill.
 _Avoid_: Level (that is a place, or a Skill level), tier, stack
 
 **Connection**:
@@ -221,7 +221,7 @@ How far one of the player's Skills has grown, from 1 up to the highest Skill lev
 _Avoid_: Level (alone: that is a place), rank, mastery
 
 **Character level**:
-How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one.
+How far the player's Character has grown, from 1 up, with no highest. Enough Experience raises it by one, and each Character level gained gives the player one point, to invest in the Skill tree of any of their Skills. Nothing else gives points.
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
@@ -301,15 +301,14 @@ The Skill tiles under the slots in the Skill bar view, in rows of five with two 
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and its Skill level, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is ivory and marked "IN SLOT". A tile whose Skill has points left carries the Points badge; tapping or clicking the badge opens that Skill's page instead.
-_Avoid_: Skill card, Skill icon, cell
+One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and its Skill level, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is ivory and marked "IN SLOT"._Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:
 The one colour a Skill owns, such as blue for the Attack. The colour appears on its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the Nodes that hold points and the Connections between them.
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player invests its points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Skill level, the Skill Experience and the points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Skill level, the Skill Experience and the points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon everything can be inspected, and a refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
@@ -341,7 +340,7 @@ The small badge on a Skill slot that names the controller button which activates
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small gold badge with how many points a Skill has left to invest: "2 POINTS" on its Skill tile, the number alone on each Skill slot that holds it, in play and in the Skill bar view, and on the pause menu's Skill bar tile the points left of every slotted Skill together. No toast, sound or pause comes with it.
+The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar tile. No toast, sound or pause comes with it.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:
