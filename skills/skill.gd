@@ -393,6 +393,12 @@ func path_width() -> float:
 	return 0.0
 
 
+## How far around the spot an activation now would act, for the aim marker's ring to show; 0 for most
+## Skills, whose ring only marks the spot. Only for a Skill whose Aim mode holds a spot.
+func spot_radius() -> float:
+	return 0.0
+
+
 ## The layers of every Faction hostile to its Character's: where its Hits look.
 func hostile_mask() -> int:
 	return Faction.hostile_mask(character.faction)

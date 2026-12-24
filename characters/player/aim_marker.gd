@@ -1,13 +1,17 @@
 class_name AimMarker
 extends Node3D
-## Shows on the ground where a Skill would go while it is aimed by hand: a ring at its Range,
-## then a line for a Skill that goes a direction or a ring for one that lands on a spot, where
-## it really acts (Skill.spot_for()), and a golden ring on whatever it would pick out, which turns
-## the spot's ring golden too. A strip along the way there shows how far a Skill that hits what it passes
-## reaches (Skill.path_width()). Grey while the aim is about to be cancelled.
+## Shows on the ground where a Skill would go while it is aimed by hand: a ring at its Range, then a line
+## for a Skill that goes a direction or a ring for one that lands on a spot, where it really acts
+## (Skill.spot_for()), and a golden ring on whatever it would pick out, which turns the spot's ring golden
+## too. That ring is as big as what a Skill does there (Skill.spot_radius()). A strip along the way there
+## shows how far a Skill that hits what it passes reaches (Skill.path_width()). Grey while the aim is
+## about to be cancelled.
 
 ## How wide the Range ring's line is.
 const RING_WIDTH := 0.07
+## How big the spot's ring is for a Skill that acts on the spot alone, and how wide its line.
+const SPOT_RADIUS := 0.42
+const SPOT_WIDTH := 0.1
 
 var _shown: Callable # show_aim() with what it was last given
 
@@ -15,6 +19,7 @@ var _shown: Callable # show_aim() with what it was last given
 @onready var _ring: TorusMesh = ($RangeRing as MeshInstance3D).mesh
 @onready var _line: Node3D = $Line
 @onready var _spot: Node3D = $Spot
+@onready var _spot_ring: TorusMesh = ($Spot as MeshInstance3D).mesh
 @onready var _target: Node3D = $Target
 @onready var _strip: MeshInstance3D = $Strip
 @onready var _strip_material: ShaderMaterial = _strip.material_override
@@ -45,6 +50,9 @@ func show_aim(skill: Skill, aim: Vector3, reach: float, cancelling: bool) -> voi
 	_line.visible = not spot and flat.length() > 0.01
 	if _spot.visible:
 		_spot.position = skill.spot_for(flat, reach)
+		var radius := skill.spot_radius()
+		_spot_ring.outer_radius = radius if radius > 0.0 else SPOT_RADIUS
+		_spot_ring.inner_radius = _spot_ring.outer_radius - (RING_WIDTH if radius > 0.0 else SPOT_WIDTH)
 	elif _line.visible:
 		# Stretched along its own length (scaled() would stretch along the world's axes).
 		_line.basis = Basis.looking_at(flat.normalized()) * Basis.from_scale(Vector3(1.0, 1.0, flat.length()))

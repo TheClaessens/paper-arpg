@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://characters/player/gear/fox_gear.tres" id="26_fox_gear"]
 [ext_resource type="Script" path="res://characters/player/super_carrots.gd" id="28_super_carrots"]
 [ext_resource type="PackedScene" path="res://characters/player/super_carrot_row.tscn" id="29_super_carrot_row"]
+[ext_resource type="PackedScene" path="res://skills/carrot_patch/carrot_patch.tscn" id="31_carrot_patch"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -119,10 +120,12 @@ mesh = SubResource("arrow_inset")
 
 [node name="Burrow" parent="Skills" instance=ExtResource("30_burrow")]
 
+[node name="CarrotPatch" parent="Skills" instance=ExtResource("31_carrot_patch")]
+
 [node name="SkillBar" type="Node" parent="." unique_id=807985351 node_paths=PackedStringArray("main_skill", "small_skills")]
 script = ExtResource("6_slot")
 main_skill = NodePath("../Skills/Attack")
-small_skills = [NodePath("../Skills/CarrotThrow"), NodePath("../Skills/Burrow")]
+small_skills = [NodePath("../Skills/CarrotThrow"), NodePath("../Skills/Burrow"), NodePath("../Skills/CarrotPatch")]
 
 [node name="AimMarker" parent="." unique_id=359261295 instance=ExtResource("8_aim_marker")]
 

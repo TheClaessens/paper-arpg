@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skills/carrot_patch/carrot_patch.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://skills/carrot_patch/patch.tscn" id="2_patch"]
+[ext_resource type="PackedScene" path="res://skills/carrot_patch/super_patch.tscn" id="3_super_patch"]
+[ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="4_spot"]
+[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/icon.svg" id="5_icon"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="6_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
+
+[sub_resource type="Resource" id="super_slow"]
+script = ExtResource("7_number_change")
+number = &"Slow"
+amount = 25.0
+
+[sub_resource type="Resource" id="super_carrot"]
+script = ExtResource("6_modifier")
+title = "A Super carrot: +25 Slow"
+number_changes = Array[ExtResource("7_number_change")]([SubResource("super_slow")])
+
+[node name="CarrotPatch" type="Node3D"]
+script = ExtResource("1_script")
+patch = ExtResource("2_patch")
+super_patch = ExtResource("3_super_patch")
+tags = Array[StringName]([&"Spell"])
+title = "Carrot Patch"
+icon = ExtResource("5_icon")
+aim_mode = ExtResource("4_spot")
+cooldown = 10.0
+range = 6.0
+super_carrot = SubResource("super_carrot")

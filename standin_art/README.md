@@ -50,6 +50,11 @@ lies flat on the ground (`hole.png`), one clod of the dirt it throws up (`scrap.
 (`icon.svg`). `popping_carrot.svg` and `plough.svg` are its Nodes' icons. They are set on the scenes in
 `skills/burrow/` and on its Skill tree's file.
 
+`carrot_patch/` holds the stand-ins for Carrot Patch, drawn by Codex, with their
+[prompts](../.scratch/carrot-patch/prompts.md): its bed seen from straight above (`bed.png`), a carrot top that
+stands on it (`tuft.png`), both golden for a Super carrot (`bed_super.png`, `tuft_super.png`) and the Skill's icon
+(`icon.svg`), which Claude drew. They are set on the scenes in `skills/carrot_patch/`.
+
 ## Conversation
 
 The [Conversation spec](../.scratch/dialog/spec.md) uses two stand-ins from the developer.
