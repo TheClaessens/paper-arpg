@@ -212,3 +212,12 @@ func test_nettles_sting_who_is_on_the_bed_every_second_and_push_nobody() -> void
 	assert_eq(on.health.current, on.health.max_health - 16.0)
 	assert_eq(off.health.current, off.health.max_health)
 	assert_almost_eq(on.global_position, HERE, Vector3.ONE * 0.01)
+
+
+func test_nettles_do_not_sting_through_a_wall() -> void:
+	assert_true(Fixture.take(skill, "Nettles"))
+	var behind := Fixture.zombie_at(self, HERE + Vector3(1.5, 0.0, 0.0), true)
+	Fixture.wall_at(self, HERE + Vector3(1.0, 0.5, 0.0), Vector3(0.2, 1.0, 4.0))
+	await _plant()
+	await wait_seconds(0.7)
+	assert_eq(behind.health.current, behind.health.max_health)

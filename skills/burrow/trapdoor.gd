@@ -1,11 +1,15 @@
 class_name Trapdoor
 extends DugEarth
 ## The hole Burrow dug in at, with its Node for it: it stays open a while, and the first Enemy on it drops
-## in to the waist and is stuck there for a moment (see Character.slow()). Then it closes. It lies in the
-## world beside its Character, so it outlives them; a Level change frees it.
+## in to the waist and is stuck there for a moment (see Character.slow()), or until something knocks it out.
+## Then it closes. It lies in the world beside its Character, so it outlives them; a Level change frees it.
 
+## The group every Trapdoor is in, so that two never hold the same Enemy.
+const GROUP := &"trapdoors"
 ## How near its middle an Enemy falls in, in world units.
 const REACH := 0.6
+## How far from its middle the one stuck in it is out of it: a little farther, so a nudge frees nobody.
+const OUT := 0.8
 ## How deep the one stuck in it stands, in world units.
 const WAIST := 0.4
 
@@ -18,14 +22,19 @@ var mask := 0
 var _caught: Character # who is stuck in it: null, or freed meanwhile
 
 
+func _ready() -> void:
+	super()
+	add_to_group(GROUP)
+
+
 func _physics_process(delta: float) -> void:
 	if _caught == null: # still open
 		open_for -= delta
-		_catch(Hurtbox.nearest(get_world_3d(), global_position, REACH, mask))
+		_catch()
 	else:
 		holds_for -= delta
 	var over := open_for <= 0.0 if _caught == null else holds_for <= 0.0
-	if over or (_caught and _caught.health.is_dead()):
+	if over or (_caught and not _is_in_it(_caught)):
 		_let_go()
 		set_physics_process(false)
 		sink()
@@ -35,10 +44,22 @@ func _exit_tree() -> void:
 	_let_go()
 
 
-func _catch(hurtbox: Hurtbox) -> void:
+## Whether `someone` is alive and still on it: a Knockback can push them off.
+func _is_in_it(someone: Character) -> bool:
+	var off := someone.global_position - global_position
+	return not someone.health.is_dead() and Vector2(off.x, off.z).length() <= OUT
+
+
+## Catches the nearest one on it that no other Trapdoor holds, if there is one.
+func _catch() -> void:
+	var hurtbox := Hurtbox.nearest(get_world_3d(), global_position, REACH, mask)
 	if hurtbox == null:
 		return
-	_caught = hurtbox.get_parent()
+	var nearest: Character = hurtbox.get_parent()
+	for other: Trapdoor in get_tree().get_nodes_in_group(GROUP):
+		if other._caught == nearest:
+			return
+	_caught = nearest
 	_caught.slow(self, 1.0)
 	_caught.standee.pose(-WAIST, 0.0)
 

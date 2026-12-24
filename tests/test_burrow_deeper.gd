@@ -74,7 +74,7 @@ func test_trapdoor_holds_the_first_enemy_on_it_and_closes() -> void:
 	assert_eq(traps.size(), 1)
 	var first := Fixture.zombie_at(self, Vector3.ZERO, true)
 	await wait_physics_frames(3)
-	var second := Fixture.zombie_at(self, Vector3(0.3, 0.0, 0.0), true)
+	var second := Fixture.zombie_at(self, Vector3(0.55, 0.0, 0.0), true) # on it too, beside the first
 	await wait_physics_frames(3)
 	assert_eq(_speed_share(first), 0.0)
 	assert_eq(_speed_share(second), 1.0)
@@ -126,3 +126,27 @@ func test_without_the_nodes_it_leaves_no_trapdoor_and_cools_down_at_once() -> vo
 	await _dig()
 	assert_eq(find_children("*", "Trapdoor", false, false).size(), 0)
 	assert_false(burrow.is_ready())
+
+
+func test_an_enemy_knocked_out_of_the_trapdoor_is_free_again() -> void:
+	assert_true(Fixture.take(burrow, "Trapdoor"))
+	await _dig()
+	var zombie := Fixture.zombie_at(self, Vector3.ZERO, true)
+	await wait_physics_frames(3)
+	assert_eq(_speed_share(zombie), 0.0)
+	zombie.global_position = Vector3(0.0, 0.0, 1.2)
+	await wait_physics_frames(3)
+	assert_eq(_speed_share(zombie), 1.0)
+
+
+func test_two_trapdoors_never_hold_the_same_enemy() -> void:
+	assert_true(Fixture.take(burrow, "Trapdoor"))
+	assert_true(Fixture.take(burrow, "Second tunnel"))
+	await _dig(Vector3(0.6, 0.0, 0.0))
+	await _dig()
+	var traps := find_children("*", "Trapdoor", false, false)
+	assert_eq(traps.size(), 2)
+	Fixture.zombie_at(self, Vector3(0.3, 0.0, 0.0), true)
+	await wait_physics_frames(3)
+	var holding := traps.filter(func(trap: Trapdoor) -> bool: return trap._caught != null)
+	assert_eq(holding.size(), 1)

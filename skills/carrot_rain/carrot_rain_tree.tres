@@ -110,7 +110,7 @@ from = SubResource("planted_rain")
 script = ExtResource("t_node")
 title = "Dark clouds"
 icon = ExtResource("i_travel_cooldown")
-position = Vector2(560, -112)
+position = Vector2(590, -112)
 highest_rank = 2
 is_travel = true
 connections = Array[ExtResource("t_connection")]([SubResource("dark_clouds_in1")])
@@ -119,7 +119,7 @@ modifiers = Array[ExtResource("t_modifier")]([SubResource("dark_clouds_1"), SubR
 [sub_resource type="Resource" id="storm_cloud_change1"]
 script = ExtResource("t_number_change")
 number = &"Follow speed"
-amount = 4.0
+amount = 6.0
 
 [sub_resource type="Resource" id="storm_cloud_1"]
 script = ExtResource("t_modifier")
@@ -134,7 +134,7 @@ from = SubResource("dark_clouds")
 script = ExtResource("t_node")
 title = "Storm cloud"
 icon = ExtResource("i_storm_cloud")
-position = Vector2(760, -112)
+position = Vector2(790, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("storm_cloud_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("storm_cloud_1")])
 
@@ -157,7 +157,7 @@ from = SubResource("big_one")
 script = ExtResource("t_node")
 title = "Pointy tips"
 icon = ExtResource("i_travel_damage")
-position = Vector2(560, 112)
+position = Vector2(590, 112)
 highest_rank = 2
 is_travel = true
 connections = Array[ExtResource("t_connection")]([SubResource("pointy_tips_in1")])
@@ -186,7 +186,7 @@ from = SubResource("pointy_tips")
 script = ExtResource("t_node")
 title = "Crater"
 icon = ExtResource("i_crater")
-position = Vector2(760, 112)
+position = Vector2(790, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("crater_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("crater_1")])
 

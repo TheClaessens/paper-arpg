@@ -101,7 +101,7 @@ The developer can change any of these.
 - Popping up without a carrot heals nothing.
 - Harvest takes carrots within 1 of the path. One it sets off heals and hits as any other.
 - The Trapdoor catches one Enemy and then closes. The one in it can still attack who is in reach. It closes at once
-  when that Enemy dies.
+  when that Enemy dies or is knocked out of it. Two Trapdoors never hold the same Enemy.
 - The 2 s of Second tunnel start as the Character is up again. Then the whole Cooldown runs, from the second dive or
   from the end of the 2 s. The second burrow leaves a Trapdoor too.
 
@@ -112,7 +112,7 @@ The developer can change any of these.
 - A big carrot bursts where it ends, a miss too.
 - Bodyguard draws Enemies that have noticed someone and are within 4 of it. It draws none that sleep.
 - Both openings together make a tough one that throws.
-- Twins stand 1.4 apart. One Super carrot grows two big ones. Growing again ends both.
+- Twins stand 1.4 apart, or nearer beside a wall: never one on each side of it. One Super carrot grows two big ones. Growing again ends both.
 - Last crunch bursts however the Sprout dies: killed, out of time, or making way for the next one. Its 40 is its own:
   Bodyguard and Twins don't halve it.
 
@@ -124,7 +124,8 @@ The developer can change any of these.
 - Held means Slowed all the way: the Enemy can still attack who is in reach. A Knockback still moves it.
 - Ripe carrots go off one after another, 0.12 s apart, also when a new bed ends the old one. They heal 5 each and give
   no Super carrot, as with Popping carrot.
-- Nettles sting 0.5 s after the bed is down and then every second. A sting doesn't push or stagger.
+- Nettles sting 0.5 s after the bed is down and then every second. A sting doesn't push or stagger, and
+  doesn't go through a wall.
 
 **Carrot Rain**
 
@@ -132,7 +133,8 @@ The developer can change any of these.
 - The big one lands in the middle and hits everyone in the zone who is in sight of there. With Planted rain it breaks
   into the two that stay.
 - With Golden rain the two giant ones land one after the other, 0.6 s apart.
-- Under a Storm cloud the zone goes 4 a second toward the nearest Enemy within 7. A carrot that is falling no longer
+- Under a Storm cloud the zone goes 6 a second toward the nearest Enemy in sight within 7, over
+  low props. A carrot that is falling no longer
   moves. Without an Enemy near, the zone stays.
 - A Crater is as wide as the carrot's Hit reached. Several on one spot don't add up.
 

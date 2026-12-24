@@ -68,12 +68,26 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 		if is_instance_valid(ally_there):
 			(ally_there as Ally).wither()
 	_grown.clear()
-	var middle := spot_for(aim, snapshot.number(RANGE))
+	var middle := character.global_position + spot_for(aim, snapshot.number(RANGE))
 	var count := snapshot.count(SPROUTS, 1)
 	var aside := aim.normalized().cross(Vector3.UP) * APART
 	for i in count:
-		var out := middle + aside * (i - (count - 1) / 2.0)
-		_grow(snapshot, character.global_position + (spot_for(out, INF) if count > 1 else middle))
+		_grow(snapshot, _beside(middle, aside * (i - (count - 1) / 2.0)))
+
+
+## The spot `aside` from `middle`, or as far that way as there is floor: never past a wall. Clear of Enemies.
+func _beside(middle: Vector3, aside: Vector3) -> Vector3:
+	if aside.is_zero_approx():
+		return middle
+	var world := character.get_world_3d()
+	var spot := middle
+	var end := middle + aside
+	while spot != end:
+		var next := spot.move_toward(end, LandingSpot.STEP)
+		if not LandingSpot.on_floor(world, next) or LandingSpot.in_obstacle(world.direct_space_state, next):
+			break
+		spot = next
+	return LandingSpot.find(middle, spot, world)
 
 
 ## Grows one at `spot`.

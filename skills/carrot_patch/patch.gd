@@ -84,11 +84,11 @@ func end() -> void:
 	sink.tween_callback(queue_free)
 
 
-## Its nettles sting everyone on it, once.
+## Its nettles sting everyone on it once, but nobody behind a wall.
 func _sting() -> void:
 	_stung += 1
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
-	for hurtbox in Hurtbox.around(get_world_3d(), global_position, snapshot.number(CarrotPatch.PATCH_RADIUS), mask):
+	for hurtbox in Hurtbox.in_sight(get_world_3d(), global_position, snapshot.number(CarrotPatch.PATCH_RADIUS), mask):
 		pushes[hurtbox] = Vector3.RIGHT # it pushes nobody
 	nettle_hit.land(pushes)
 

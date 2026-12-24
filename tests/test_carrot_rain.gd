@@ -188,3 +188,20 @@ func test_crater_slows_who_is_where_a_carrot_landed_for_three_seconds() -> void:
 	assert_almost_eq(movement.top_speed() / movement.speed, 0.6, 0.001)
 	await wait_seconds(3.2)
 	assert_eq(movement.top_speed() / movement.speed, 1.0)
+
+
+func test_storm_cloud_goes_for_the_enemy_in_sight_and_not_the_nearer_one_behind_a_wall() -> void:
+	assert_true(Fixture.take(skill, "Storm cloud"))
+	_target(HERE + Vector3(2.0, 0.0, 0.0))
+	Fixture.wall_at(self, HERE + Vector3(1.0, 0.5, 0.0), Vector3(0.2, 1.0, 4.0))
+	var seen := _target(HERE + Vector3(0.0, 0.0, 4.0))
+	await _let_it_rain()
+	assert_gt(_hits(seen), 0)
+
+
+func test_storm_cloud_passes_over_a_barrel() -> void:
+	assert_true(Fixture.take(skill, "Storm cloud"))
+	var zombie := _target(HERE + Vector3(0.0, 0.0, 4.0))
+	Fixture.wall_at(self, HERE + Vector3(0.0, 0.24, 2.0), Vector3(0.52, 0.48, 0.52))
+	await _let_it_rain()
+	assert_gt(_hits(zombie), 0)

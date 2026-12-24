@@ -94,22 +94,24 @@ func _pick_spots() -> void:
 
 ## Where carrot `i` would land if it fell now.
 func _spot_of(i: int) -> Vector3:
-	return _open_spot(global_position, _places[i].x, _places[i].y)
+	var middle := LandingSpot.nearest_open_ground(get_world_3d(), global_position) # it can hang over a prop
+	return _open_spot(middle, _places[i].x, _places[i].y)
 
 
 func _follows() -> bool:
 	return hit.snapshot.number(CarrotRain.FOLLOW_SPEED) > 0.0
 
 
-## Goes toward the nearest Enemy, over open ground only.
+## Goes toward the nearest Enemy in sight: so over low props, but never through a wall.
 func _follow(delta: float) -> void:
-	var nearest := Hurtbox.nearest(get_world_3d(), global_position, FOLLOWS_WITHIN, hit.mask)
-	if nearest == null:
+	var positions: Array[Vector3] = []
+	for hurtbox in Hurtbox.in_sight(get_world_3d(), global_position, FOLLOWS_WITHIN, hit.mask):
+		positions.append(hurtbox.global_position)
+	var nearest := Hurtbox.nearest_to(global_position, positions, INF)
+	if nearest < 0:
 		return
-	var to := Vector3(nearest.global_position.x, global_position.y, nearest.global_position.z)
-	var next := global_position.move_toward(to, hit.snapshot.number(CarrotRain.FOLLOW_SPEED) * delta)
-	if LandingSpot.on_open_ground(get_world_3d(), next):
-		global_position = next
+	var to := Vector3(positions[nearest].x, global_position.y, positions[nearest].z)
+	global_position = global_position.move_toward(to, hit.snapshot.number(CarrotRain.FOLLOW_SPEED) * delta)
 
 
 ## The spot `out` away from `middle`, turned by `turn`, or the first open ground nearer the middle.

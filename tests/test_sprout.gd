@@ -323,3 +323,12 @@ func test_last_crunch_bursts_as_it_dies() -> void:
 	assert_eq(zombie.health.current, before - 40.0)
 	for smash in find_children("*", "CarrotSmash", false, false):
 		smash.free()
+
+
+func test_twins_beside_a_wall_both_grow_on_its_near_side() -> void:
+	assert_true(Fixture.take(sprout, "Twins"))
+	Fixture.wall_at(self, Vector3(2.0, 0.5, 0.45), Vector3(4.0, 1.0, 0.3)) # from z 0.3 to 0.6
+	await wait_physics_frames(2)
+	_grow()
+	for twin: Ally in _allies():
+		assert_lt(twin.global_position.z, 0.31)
