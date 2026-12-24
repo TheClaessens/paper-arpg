@@ -39,6 +39,7 @@ const TILE_SLOT_GAP := 2.0
 @export var hud: SkillBarHud
 
 var _view := View.PLAY
+var _from_postbox := false # opened on the Skill bar view by a Postbox, which Back then closes
 var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
 var _device := InputDevice.Device.TOUCH
 
@@ -85,7 +86,18 @@ func open() -> void:
 	if Console.is_open():
 		return
 	get_tree().paused = true
+	_from_postbox = false
 	_show(View.MENU)
+
+
+## Pauses the game and shows the Skill bar view at once, from a Postbox: Back lets the game run again.
+## Not while the Console is open, as open() isn't.
+func open_skill_bar() -> void:
+	if Console.is_open():
+		return
+	get_tree().paused = true
+	_from_postbox = true
+	_show(View.SKILL_BAR)
 
 
 ## Lets the game run again.
@@ -137,14 +149,14 @@ func _open_map() -> void:
 
 
 ## Steps out one level: the Skill page's list for a Socket, the page (back to the Skill bar view),
-## then the view, then the pause menu (Q31).
+## then the view, then the pause menu (Q31), which the view skips when a Postbox opened it.
 func back() -> void:
 	if _view == View.SKILL_PAGE:
 		if not _page.back():
 			_show(View.SKILL_BAR)
-	elif _view == View.SKILL_BAR:
+	elif _view == View.SKILL_BAR and not _from_postbox:
 		_show(View.MENU)
-	elif _view == View.MENU:
+	else:
 		close()
 
 

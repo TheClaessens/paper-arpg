@@ -232,8 +232,8 @@ func test_a_held_skill_that_cant_be_paid_for_asks_for_nothing_until_it_can() -> 
 ## Counts the bar's asks for a Conversation.
 func _talks() -> Array[int]:
 	var asked: Array[int] = []
-	bar.talk_requested.connect(func() -> void: asked.append(0))
-	bar.main_slot_talks = true
+	bar.use_requested.connect(func() -> void: asked.append(0))
+	bar.main_slot_uses = true
 	return asked
 
 
@@ -249,7 +249,7 @@ func test_a_press_of_the_main_slot_that_talks_asks_for_a_conversation_and_activa
 	assert_eq(asked.size(), 1, "and asks for no Conversation")
 
 
-func test_the_main_slot_talks_even_on_cooldown_or_empty() -> void:
+func test_the_main_slot_uses_even_on_cooldown_or_empty() -> void:
 	bar.press(0)
 	_elapse(0.016)
 	assert_eq(activated, [sword] as Array[Skill], "on Cooldown now")
@@ -263,7 +263,7 @@ func test_the_main_slot_talks_even_on_cooldown_or_empty() -> void:
 
 func test_out_of_reach_the_main_slot_activates_again() -> void:
 	var asked := _talks()
-	bar.main_slot_talks = false
+	bar.main_slot_uses = false
 	bar.press(0)
 	_elapse(0.016)
 	assert_eq(activated, [sword] as Array[Skill])
@@ -285,7 +285,7 @@ func test_the_main_slot_takes_no_new_hold_while_it_talks() -> void:
 	_talks()
 	bar.press(0)
 	bar.set_held(0, true)
-	bar.main_slot_talks = false # the Conversation is over and the player walked away, still holding
+	bar.main_slot_uses = false # the Conversation is over and the player walked away, still holding
 	_elapse(0.016)
 	_elapse(1.0)
 	assert_eq(activated, [] as Array[Skill], "no hold, so no swing")

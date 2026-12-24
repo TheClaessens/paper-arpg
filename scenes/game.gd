@@ -5,8 +5,9 @@ extends Node
 ## dies, it restarts the Level they died in.
 ## When the player's Character asks to talk to a Villager, it starts that Villager's Conversation on
 ## the ConversationView and turns the two Standees toward each other; while the Conversation shows,
-## the Skill bar, the Health and Experience and the maps hide. It hands each Villager (the `villagers`
-## group) the device in use, for its hint, as it hands it to the HUD.
+## the Skill bar, the Health and Experience and the maps hide. At a Postbox it opens the Skill bar view.
+## It hands each Villager and Postbox (the `reachables` group) the device in use, for its hint, as it
+## hands it to the HUD.
 
 const DUNGEON := preload("res://scenes/dungeon.tscn")
 ## The small Level with one Villager, the bunny, that the `talk` console command changes to.
@@ -66,9 +67,10 @@ func _ready() -> void:
 	input_device.changed.connect(pause_menu.show_device)
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
-	input_device.changed.connect(_show_device_to_villagers)
+	input_device.changed.connect(_show_device_to_reachables)
 	pause_menu.map_chosen.connect(map_hud.show_map)
-	player.talk_requested.connect(_talk_to)
+	player.use_requested.connect(_use)
+	player.reach_changed.connect(_update_can_customise)
 	conversation_view.started.connect(_hide_hud)
 	conversation_view.ended.connect(_show_hud)
 	if not starting_skills.is_empty():
@@ -106,7 +108,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 			child.queue_free()
 	world.add_child(level) # last, after the player's Character, so the player takes their physics step first
 	_level = level
-	_show_device_to_villagers(input_device.device)
+	_show_device_to_reachables(input_device.device)
 	boss_bar.show_boss(act_level.boss if act_level else null)
 	camera.size = act_level.view_height if act_level else VIEW_HEIGHT
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
@@ -124,9 +126,15 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		pause_menu.show_seed(_seed)
 
 
-# No changes to Skills inside a Dungeon, unless the testing-aid Setting lifts that.
+# No changes to Skills in a Level of an Act away from its Postbox, nor inside a Dungeon, unless the
+# testing-aid Setting lifts that one.
 func _update_can_customise() -> void:
-	player.build.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
+	if _level is ActLevel:
+		player.build.why_locked = Build.NOT_AT_POSTBOX
+		player.build.can_customise = player.reached() is Postbox
+	else:
+		player.build.why_locked = Build.LOCKED
+		player.build.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
 
 
 func _on_setting_changed(key: StringName, _value: Variant) -> void:
@@ -155,12 +163,20 @@ func _cmd_dungeon(args: PackedStringArray) -> String:
 	return _changed_to()
 
 
-## Hands `device`, the device in use, to every Villager in the tree, for its hint: the Level's, as the
-## old Level has left the tree. It finds them by their group, as the player's Character does
-## (Player.update_reach()).
-func _show_device_to_villagers(device: InputDevice.Device) -> void:
-	for villager: Villager in get_tree().get_nodes_in_group(Villager.GROUP):
-		villager.show_device(device)
+## Hands `device`, the device in use, to every Villager and Postbox in the tree, for its hint: the
+## Level's, as the old Level has left the tree. It finds them by their group, as the player's Character
+## does (Player.update_reach()).
+func _show_device_to_reachables(device: InputDevice.Device) -> void:
+	for thing: Reachable in get_tree().get_nodes_in_group(Reachable.GROUP):
+		thing.show_device(device)
+
+
+## Uses `thing`, within the player's reach: talks to a Villager, or opens the Skill bar view at a Postbox.
+func _use(thing: Reachable) -> void:
+	if thing is Villager:
+		_talk_to(thing as Villager)
+	else:
+		pause_menu.open_skill_bar()
 
 
 ## Starts `villager`'s Conversation, the fox on the left, and turns the player's Standee and the

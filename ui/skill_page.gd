@@ -1,19 +1,20 @@
 class_name SkillPage
 extends Control
-## The Skill page (see GLOSSARY.md): a Menu screen for one of the player's Skills, opened from the Skill bar
-## view's page button (see PauseMenu). It draws the Skill's tree as a map the player drags (rule 19): the
-## Skill at its root, each Node where the developer set it (TreeNode.position), and the Connections between
-## them, lit in the Skill colour between Nodes that hold points. The header shows the title, the Character
-## level, the Experience toward the next and the points left (.scratch/shared-points/spec.md). Pressing a
-## Node glides it to the left, rings it, and opens its panel on the right (rules 21 to 23): what it does, its
-## Rank, its numbers before and after the next point, what it needs while it is not open, and two buttons,
-## Invest and a smaller Take back, each shown while it applies to the Node (rule 22). A Socket's panel holds
-## the Socket picker once its point is in. The Skill's own panel shows its numbers as built now in wells
-## (case 1). Pressing another Node switches the panel; dragging the tree, its close button, or Back closes it
-## (rule 24). Inside a Dungeon a lock plate shows in the header and the panel's buttons are drawn locked
-## (rule 25). The Read-out line says why a change was refused or what it cleared (case 4). On a controller
-## focus starts on the Skill or the Node last inspected, and a direction moves it to the nearest Node that
-## way, scrolling the tree to keep it in view; the Controller hints say what A and B do here (case 3).
+## The Skill page (see GLOSSARY.md): a Menu screen for one of the player's Skills, opened from the Skill
+## bar view's page button (see PauseMenu). It draws the Skill's tree as a map the player drags (rule 19):
+## the Skill at its root, each Node where the developer set it (TreeNode.position), and the Connections
+## between them, lit in the Skill colour between Nodes that hold points. The header shows the title, the
+## Character level, the Experience toward the next and the points left (.scratch/shared-points/spec.md).
+## Pressing a Node glides it to the left, rings it, and opens its panel on the right (rules 21 to 23):
+## what it does, its Rank, its numbers before and after the next point, what it needs while it is not
+## open, and two buttons, Invest and a smaller Take back, each shown while it applies to the Node (rule
+## 22). A Socket's panel holds the Socket picker once its point is in. The Skill's own panel shows its
+## numbers as built now in wells (case 1). Pressing another Node switches the panel; dragging the tree,
+## its close button, or Back closes it (rule 24). Inside a Dungeon, or away from an Act's Postbox, a lock
+## plate shows in the header and the panel's buttons are drawn locked (rule 25). The Read-out line says
+## why a change was refused or what it cleared (case 4). On a controller focus starts on the Skill or the
+## Node last inspected, and a direction moves it to the nearest Node that way, scrolling the tree to keep
+## it in view; the Controller hints say what A and B do here (case 3).
 
 ## Back was pressed.
 signal back_pressed
@@ -72,6 +73,7 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _needs_said: Label = %NeedsSaid
 @onready var _stats: Control = %Stats
 @onready var _locked: Control = %Locked
+@onready var _locked_word: Label = %Locked/Margin/Row/Word
 @onready var _picker: Control = %Picker
 @onready var _rows: Control = %Rows
 @onready var _spacer: Control = %Spacer
@@ -210,7 +212,8 @@ func _refresh() -> void:
 		_show_panel()
 	_locked.visible = not player.build.can_customise
 	_readout_said.text = _said
-	_lock_icon.visible = _said == Build.LOCKED
+	_locked_word.text = "INSIDE A DUNGEON" if player.build.why_locked == Build.LOCKED else "ONLY AT A POSTBOX"
+	_lock_icon.visible = _said in [Build.LOCKED, Build.NOT_AT_POSTBOX]
 	_readout.visible = _said != ""
 	_hints.set_word("A", "Inspect" if not _shown else "Choose" if _shown.node else "") # the Skill's panel has no button
 	_hints.set_word("B", "Close" if _shown else "Back")

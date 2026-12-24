@@ -15,6 +15,8 @@ signal points_left_changed
 
 ## Why a change to a Skill is refused inside a Dungeon, before every other reason.
 const LOCKED := "Changes wait until you are outside a Dungeon"
+## Why it is refused in a Level of an Act, away from its Postbox.
+const NOT_AT_POSTBOX := "Changes wait until you are at a red postbox"
 ## Why investing is refused without a point to spend. The Console names its `grant` command after it.
 const _NO_POINTS := "No points left: each Character level gives one"
 ## Why socketing is refused without a copy, with the Support's title. The Console names its
@@ -46,9 +48,11 @@ var points := 0:
 	set(value):
 		points = value
 		points_left_changed.emit()
-## Whether the player's Skills' trees and Sockets can change: false while the Level is a Dungeon,
-## which the game scene says (see Game.change_level()).
+## Whether the player's Skills' trees and Sockets can change: false in a Dungeon, and in a Level of an Act
+## away from its Postbox, which the game scene says.
 var can_customise := true
+## Why not, while can_customise is false: LOCKED or NOT_AT_POSTBOX. The game scene says that too.
+var why_locked := LOCKED
 ## The Player, whose Skills it changes. It hands itself over in its _ready(). The four changes
 ## don't need it.
 var player: Player
@@ -78,7 +82,7 @@ func add_support(support: Modifier) -> void:
 ## Collection or on the Skill.
 func socket_support(skill: Skill, node: TreeNode, support: Modifier) -> Answer:
 	if not can_customise:
-		return Answer.new(LOCKED)
+		return Answer.new(why_locked)
 	if node not in skill.tree_nodes() or not node.is_socket: # a mistake only a caller makes: the Console checks first
 		return Answer.new(_not_a_socket(skill, node))
 	if skill.rank(node) < 1:
@@ -118,7 +122,7 @@ func socketed_elsewhere(skill: Skill) -> Dictionary[Skill, Array]:
 ## none for an empty Socket. Its point stays. Refused only while can_customise is false.
 func unsocket_support(skill: Skill, node: TreeNode) -> Answer:
 	if not can_customise:
-		return Answer.new(LOCKED)
+		return Answer.new(why_locked)
 	var answer := Answer.new()
 	var out := skill.unsocket(node)
 	if out:
@@ -131,7 +135,7 @@ func unsocket_support(skill: Skill, node: TreeNode) -> Answer:
 ## Skills, slotted or not. Refused while can_customise is false, then for a reason of its own (see
 ## why_not_invested()). It takes nothing out.
 func invest(skill: Skill, node: TreeNode) -> Answer:
-	var why := LOCKED if not can_customise else why_not_invested(skill, node)
+	var why := why_locked if not can_customise else why_not_invested(skill, node)
 	if not why.is_empty():
 		return Answer.new(why)
 	skill.invest(node)
@@ -175,7 +179,7 @@ func _ways_into(node: TreeNode) -> PackedStringArray:
 ## Node that holds no points.
 func take_back(skill: Skill, node: TreeNode) -> Answer:
 	if not can_customise:
-		return Answer.new(LOCKED)
+		return Answer.new(why_locked)
 	if skill.rank(node) < 1:
 		return Answer.new("%s holds no points" % node.title)
 	var answer := Answer.new()

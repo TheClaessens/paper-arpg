@@ -347,7 +347,7 @@ func _within_reach() -> Array[int]:
 	Fixture.bunny_at(self, Vector3(1.0, 0.0, 0.0))
 	player.update_reach()
 	var asked: Array[int] = []
-	player.skill_bar.talk_requested.connect(func() -> void: asked.append(0))
+	player.skill_bar.use_requested.connect(func() -> void: asked.append(0))
 	return asked
 
 

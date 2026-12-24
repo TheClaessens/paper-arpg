@@ -121,7 +121,7 @@ func _cmd_touch(args: PackedStringArray) -> String:
 func _on_touch_started(at: Vector2, slot: int) -> void:
 	_landed[slot] = at
 	_thumb[slot] = at
-	if player.skill_bar.talks(slot):
+	if player.skill_bar.uses(slot):
 		# Never held nor aimed, so its drag, its lift and the end of the pause do nothing.
 		player.skill_bar.press(slot)
 		return

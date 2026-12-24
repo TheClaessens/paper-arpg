@@ -1,6 +1,6 @@
 extends GutTest
 ## Villagers: a Standee on the world layer that is no Character, so nothing hits it. Which one the
-## player can talk to (Villager.nearest()), and the hint over its head.
+## player can talk to (Reachable.nearest()), and the hint over its head.
 
 const Fixture := preload("res://tests/fixture.gd")
 const ZOMBIE_FRAMES := preload("res://characters/standee/frames/zombie.tres")
@@ -16,7 +16,7 @@ func after_each() -> void:
 ## A bunny at `spot` whose Conversation has `lines` Lines (-1: no Conversation), reaching `reach`.
 func _villager(spot: Vector3, lines := 1, reach := 1.6) -> Villager:
 	var villager := Fixture.bunny_at(self, spot)
-	villager.talk_reach = reach
+	villager.reach = reach
 	villager.conversation = null
 	if lines >= 0:
 		villager.conversation = Conversation.new()
@@ -35,7 +35,7 @@ func test_the_bunny_is_a_standee_with_the_hares_print_and_no_character() -> void
 	for part: String in ["Health", "Hurtbox", "Skills", "Aggro", "Chase"]:
 		assert_false(bunny.has_node(part), "no %s" % part)
 	assert_eq(bunny.find_children("*", "Area3D", true, false).size(), 0, "nothing a Skill could hit")
-	assert_true(bunny.can_talk(), "it has something to say")
+	assert_true(bunny.can_use(), "it has something to say")
 
 
 # Edge case 13: Characters walk around it and a ball stops on it, as on a pot.
@@ -67,17 +67,17 @@ func test_the_nearest_villager_within_its_own_reach_counts() -> void:
 	var near := _villager(Vector3(1.0, 0.0, 0.0))
 	var nearer := _villager(Vector3(0.0, 0.0, -0.8))
 	var far := _villager(Vector3(3.0, 0.0, 0.0))
-	assert_eq(Villager.nearest([near, nearer, far] as Array[Villager], Vector3.ZERO), nearer, "the nearest")
-	assert_eq(Villager.nearest([near, far] as Array[Villager], Vector3.ZERO), near)
-	assert_null(Villager.nearest([far] as Array[Villager], Vector3.ZERO), "out of reach")
+	assert_eq(Reachable.nearest([near, nearer, far] as Array[Reachable], Vector3.ZERO), nearer, "the nearest")
+	assert_eq(Reachable.nearest([near, far] as Array[Reachable], Vector3.ZERO), near)
+	assert_null(Reachable.nearest([far] as Array[Reachable], Vector3.ZERO), "out of reach")
 	var long_reach := _villager(Vector3(3.0, 0.0, 0.0), 1, 3.5)
-	assert_eq(Villager.nearest([long_reach] as Array[Villager], Vector3.ZERO), long_reach, "its own reach")
+	assert_eq(Reachable.nearest([long_reach] as Array[Reachable], Vector3.ZERO), long_reach, "its own reach")
 
 
 func test_reach_is_measured_on_the_ground() -> void:
 	var villager := _villager(Vector3(1.5, 0.0, 0.0))
-	assert_eq(Villager.nearest([villager] as Array[Villager], Vector3(0.0, 2.0, 0.0)), villager, "height doesn't count")
-	assert_null(Villager.nearest([villager] as Array[Villager], Vector3(-0.2, 0.0, 0.0)), "1.7 m on the ground")
+	assert_eq(Reachable.nearest([villager] as Array[Reachable], Vector3(0.0, 2.0, 0.0)), villager, "height doesn't count")
+	assert_null(Reachable.nearest([villager] as Array[Reachable], Vector3(-0.2, 0.0, 0.0)), "1.7 m on the ground")
 
 
 # Edge case 10: no Conversation, or one of no Lines, can't be talked to, even nearer than another.
@@ -85,10 +85,10 @@ func test_a_villager_with_nothing_to_say_cant_be_talked_to() -> void:
 	var silent := _villager(Vector3(0.5, 0.0, 0.0), -1)
 	var empty := _villager(Vector3(0.0, 0.0, 0.5), 0)
 	var talking := _villager(Vector3(1.0, 0.0, 0.0))
-	assert_false(silent.can_talk(), "no Conversation")
-	assert_false(empty.can_talk(), "no Lines")
-	assert_null(Villager.nearest([silent, empty] as Array[Villager], Vector3.ZERO), "neither")
-	assert_eq(Villager.nearest([silent, empty, talking] as Array[Villager], Vector3.ZERO), talking, "the one that talks")
+	assert_false(silent.can_use(), "no Conversation")
+	assert_false(empty.can_use(), "no Lines")
+	assert_null(Reachable.nearest([silent, empty] as Array[Reachable], Vector3.ZERO), "neither")
+	assert_eq(Reachable.nearest([silent, empty, talking] as Array[Reachable], Vector3.ZERO), talking, "the one that talks")
 
 
 func test_the_hint_shows_while_reached_and_hides_while_the_game_is_paused() -> void:
@@ -111,8 +111,8 @@ func test_the_hint_shows_while_reached_and_hides_while_the_game_is_paused() -> v
 func test_the_hint_says_talk_and_on_a_controller_shows_the_main_slots_button() -> void:
 	var bunny := Fixture.bunny_at(self, Vector3.ZERO)
 	assert_eq((bunny.get_node("Hint/Plate/Margin/Row/Word") as Label).text, "Talk")
-	var button := bunny.get_node("%Button") as Control
-	var letter := bunny.get_node("%Letter") as Label
+	var button := bunny.get_node("Hint/Plate/Margin/Row/Button") as Control
+	var letter := bunny.get_node("Hint/Plate/Margin/Row/Button/Letter") as Label
 	assert_eq(letter.text, ButtonBadge.button_name(&"activate_skill_slot_1"), "read from the input map")
 	assert_eq(letter.text, "A", "the controller's A, as bound today")
 	assert_false(button.visible, "not on touch")
@@ -131,6 +131,6 @@ func test_the_hint_floats_centred_over_the_villagers_head() -> void:
 	var bunny := Fixture.bunny_at(self, Vector3(1.0, 0.0, -1.0))
 	bunny.show_hint(true)
 	var plate := bunny.get_node("Hint/Plate") as Control
-	var head := PixelatedView.on_window(camera, bunny.global_position + Vector3.UP * bunny.hint_height)
+	var head := PixelatedView.on_window(camera, bunny.global_position + Vector3.UP * (bunny.get_node("Hint") as ReachHint).height)
 	assert_almost_eq(plate.position + Vector2(plate.size.x / 2.0, plate.size.y), head, Vector2.ONE * 0.01,
 			"its lower edge's middle on the head")

@@ -518,11 +518,11 @@ func test_within_reach_the_villager_shows_its_hint_and_the_main_slot_talks() -> 
 	var bunny := Fixture.bunny_at(self, Vector3(1.0, 0.0, 0.0))
 	player.update_reach()
 	assert_true(_hint_of(bunny).visible, "the hint shows")
-	assert_true(player.skill_bar.main_slot_talks, "the main slot talks")
+	assert_true(player.skill_bar.main_slot_uses, "the main slot talks")
 	player.global_position = Vector3(-1.0, 0.0, 0.0) # 2 m away
 	player.update_reach()
 	assert_false(_hint_of(bunny).visible, "hidden out of reach")
-	assert_false(player.skill_bar.main_slot_talks, "the main slot activates again")
+	assert_false(player.skill_bar.main_slot_uses, "the main slot activates again")
 
 
 func test_the_hint_moves_to_the_nearer_villager() -> void:
@@ -539,14 +539,14 @@ func test_the_hint_moves_to_the_nearer_villager() -> void:
 
 func test_pressing_the_main_slot_within_reach_asks_to_talk_and_out_of_reach_activates_the_attack() -> void:
 	var bunny := Fixture.bunny_at(self, Vector3(1.0, 0.0, 0.0))
-	var asked: Array[Villager] = []
-	player.talk_requested.connect(func(villager: Villager) -> void: asked.append(villager))
+	var asked: Array[Reachable] = []
+	player.use_requested.connect(func(thing: Reachable) -> void: asked.append(thing))
 	var activated: Array[int] = []
 	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
 	player.update_reach()
 	Console.execute("activate 1")
 	_elapse(0.016)
-	assert_eq(asked, [bunny] as Array[Villager], "its Conversation is asked for")
+	assert_eq(asked, [bunny] as Array[Reachable], "its Conversation is asked for")
 	assert_eq(activated, [] as Array[int], "and the Attack doesn't swing")
 	player.global_position = Vector3(-2.0, 0.0, 0.0)
 	player.update_reach()
@@ -558,14 +558,14 @@ func test_pressing_the_main_slot_within_reach_asks_to_talk_and_out_of_reach_acti
 
 func test_a_villager_gone_with_its_level_is_talked_to_no_more() -> void:
 	var bunny := Fixture.bunny_at(self, Vector3(1.0, 0.0, 0.0))
-	var asked: Array[Villager] = []
-	player.talk_requested.connect(func(villager: Villager) -> void: asked.append(villager))
+	var asked: Array[Reachable] = []
+	player.use_requested.connect(func(thing: Reachable) -> void: asked.append(thing))
 	player.update_reach()
 	remove_child(bunny) # as a Level change takes its Level out of the tree
 	player.skill_bar.press(0) # before the next physics frame looks again
-	assert_eq(asked, [] as Array[Villager], "no Conversation with a Villager that is gone")
+	assert_eq(asked, [] as Array[Reachable], "no Conversation with a Villager that is gone")
 	player.update_reach()
-	assert_false(player.skill_bar.main_slot_talks, "the main slot activates again")
+	assert_false(player.skill_bar.main_slot_uses, "the main slot activates again")
 	add_child(bunny)
 
 
@@ -574,7 +574,7 @@ func test_a_dead_player_reaches_no_villager() -> void:
 	player.update_reach()
 	player.health.damage(player.health.max_health)
 	assert_false(_hint_of(bunny).visible, "no hint")
-	assert_false(player.skill_bar.main_slot_talks, "the main slot doesn't talk")
+	assert_false(player.skill_bar.main_slot_uses, "the main slot doesn't talk")
 	player.update_reach()
 	assert_false(_hint_of(bunny).visible, "nor after looking again")
 
