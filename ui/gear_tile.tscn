@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://ck7r4ggsm8b78"]
+
+[ext_resource type="Script" uid="uid://dacg3lmtskswr" path="res://ui/gear_tile.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="Texture2D" uid="uid://bc77avv8c0tfn" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png" id="3_check"]
+
+[node name="GearTile" type="Button"]
+custom_minimum_size = Vector2(90, 90)
+mouse_filter = 1
+theme_type_variation = &"MenuTile"
+script = ExtResource("1_script")
+
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"tray"
+corner_radius = 12
+base = 5
+hatched = true
+
+[node name="Art" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Check" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -26.0
+offset_top = -26.0
+offset_right = 10.0
+offset_bottom = 10.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Sticker" parent="Check" instance=ExtResource("2_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"green"
+corner_radius = 18
+
+[node name="Mark" type="TextureRect" parent="Check"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_top = 7.0
+offset_right = -7.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_check")
+expand_mode = 1
+stretch_mode = 5

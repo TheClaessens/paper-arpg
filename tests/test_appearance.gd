@@ -226,7 +226,6 @@ func test_every_view_keeps_the_same_textures_through_a_change() -> void:
 	var standee := player.get_node("Standee") as Standee
 	assert_same(standee.frames, looks.frames)
 	assert_same(player.portrait, looks.portrait)
-	assert_same(looks.pause_crop.atlas, looks.frames.get_frame_texture(&"idle", 0))
 	var textures: Array[Texture2D] = []
 	for pose in FOX.poses:
 		textures.append(looks.frames.get_frame_texture(pose.animation, 0))
@@ -244,12 +243,22 @@ func test_every_view_keeps_the_same_textures_through_a_change() -> void:
 	assert_same(standee.frames, looks.frames)
 
 
+## Spares (.scratch/fox-gear-mvp2/spec.md): every Gear piece the fox isn't wearing. A natural part
+## is never one, and the bare head is no piece at all.
+func test_the_spares_are_the_gear_the_fox_isnt_wearing() -> void:
+	assert_eq(looks.spare_count(), 3, "at launch the Postal cap is worn")
+	looks.wear(HAT, &"none")
+	assert_eq(looks.spare_count(), 4, "both hats")
+	looks.wear(PAW, &"zombie")
+	looks.wear(BACK, &"clockwork")
+	assert_eq(looks.spare_count(), 2, "not the fox's own paw and tail")
+
+
 func test_the_prints_are_the_size_of_the_bodys_reach_and_portrait() -> void:
 	var size := Vector2i((FOX.print_size() * FOX.resolution).round())
 	for pose in FOX.poses:
 		assert_eq(Vector2i(looks.frames.get_frame_texture(pose.animation, 0).get_size()), size, pose.animation)
 	assert_eq(Vector2i(looks.portrait.texture_for(Portrait.ExpressionId.NEUTRAL).get_size()), FOX.portrait_size)
-	assert_true(Rect2(Vector2.ZERO, FOX.print_size()).encloses(FOX.pause_crop), "the pause crop lies on the Idle print")
 
 
 ## A new player scene, as a game restart would make, wears what the session chose; relaunching the

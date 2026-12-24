@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://x67ryl3u33rm"]
+
+[ext_resource type="Script" uid="uid://du01ng1g5t1jy" path="res://ui/standee_picture.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://ctfddr6lop8g4" path="res://ui/courtyard.tscn" id="2_courtyard"]
+[ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="3_standee"]
+[ext_resource type="PackedScene" uid="uid://dhsfhy2wdbji4" path="res://skills/impact.tscn" id="4_scraps"]
+
+[node name="Picture" type="TextureRect"]
+offset_right = 472.0
+offset_bottom = 427.0
+mouse_filter = 2
+expand_mode = 1
+script = ExtResource("1_script")
+
+[node name="View" type="SubViewport" parent="."]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(472, 427)
+render_target_update_mode = 0
+
+[node name="Courtyard" parent="View" instance=ExtResource("2_courtyard")]
+
+[node name="Standee" parent="View" instance=ExtResource("3_standee")]
+process_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 4.5)
+pixel_size = 0.00193
+foot_scale = 0.91
+
+[node name="Scraps" parent="View" instance=ExtResource("4_scraps")]
+amount = 16
+lifetime = 0.45
+initial_velocity_min = 1.6
+initial_velocity_max = 2.6
+gravity = Vector3(0, -3, 0)
+scale_amount_min = 0.22
+scale_amount_max = 0.34

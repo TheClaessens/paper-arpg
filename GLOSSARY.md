@@ -40,7 +40,14 @@ The interchangeable pieces of paper a playable Character wears. The fox can wear
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear tag on Pause. It shows the fox's Appearance, the pieces for the chosen area with the current one first, and the selected piece's details. All three areas share one limit on Gear.
+The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. The three areas share one count of Spares, shown over 30; the 30 is provisional, and no limit is enforced yet. After Equip, its Confirmation stamp holds the result.
+
+**Confirmation stamp**:
+The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
+
+**Spare**:
+A piece of Gear the fox owns but isn't wearing. For now the fox owns every piece from the start. The fox's natural paw and tail and its bare head are never Spares and never count.
+_Avoid_: Item, loot, inventory slot
 
 **Headwear**:
 Gear worn above the face. The fox can go bareheaded. Its postal cap is removable.
@@ -145,7 +152,7 @@ A chapter of the game: hand-built **Levels** played in a fixed order, the last o
 _Avoid_: Chapter, campaign, world, run
 
 **Seed**:
-The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon.
+The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon. The pause menu's More page shows it.
 _Avoid_: Map code, dungeon id
 
 **Entrance**:
@@ -257,7 +264,7 @@ How far the player's Character has grown, from 1 up, with no highest. Enough Exp
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
-The part of the pause menu that shows the player's Standee in its current Appearance, its Level badge and the Experience toward the next Character level with five pips.
+The left side of the pause menu: the player's Standee itself, in 3D, in its current Appearance, standing in the courtyard, and under it the Level badge and the Experience toward the next Character level with five pips.
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
@@ -281,7 +288,7 @@ A small package lying in a **Level** that holds one Skill. Walking over it gives
 _Avoid_: Unlock, pickup, chest, Drop (that holds a Support)
 
 **Postbox**:
-The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the Skill bar view, and only there can the player invest points, take them back and change Supports.
+The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the pause menu, and only there can the player invest points, take them back and change their Gear and its Stamps.
 _Avoid_: Checkpoint, save point, shrine, waypoint
 
 **Synergy**:
@@ -360,7 +367,7 @@ A square Sticker for a game control such as Pause, Map or Back. Its shape distin
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
-A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the Skill bar view and the Skill page.
+A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the More page, the Skill bar view and the Skill page.
 _Avoid_: Overlay, popup, panel, modal
 
 **Title screen**:
@@ -370,6 +377,10 @@ _Avoid_: Main menu, start screen, home
 **Class screen**:
 Where the player picks a **Class** before an **Act**: a stand for each, the empty ones for Classes still to come.
 _Avoid_: Character select, hero picker
+
+**Postal tag**:
+One of the three paper tags on the pause menu, in order Gear, Skill bar and More, each tied by a short cord through its punched eyelet to the binding beside the Character card. Pressing one opens its Menu screen. "More" here is the tag's word, not the Modifier's More.
+_Avoid_: Tile, menu item, row, More (alone, for the tag)
 
 **Controller hint**:
 A controller button's glyph followed by its word, such as a green A and "Select", in a row at the bottom right of a Menu screen, or in the HUD in place of a button a controller doesn't press. Shown only while a controller is in use.
@@ -384,7 +395,7 @@ The small badge on a Skill slot that names the controller button which activates
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar tile. No toast, sound or pause comes with it.
+The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar Postal tag. No toast, sound or pause comes with it.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:

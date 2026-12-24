@@ -5,7 +5,7 @@ extends Node
 ## dies, it restarts the Level they died in.
 ## When the player's Character asks to talk to a Villager, it starts that Villager's Conversation on
 ## the ConversationView and turns the two Standees toward each other; while the Conversation shows,
-## the Skill bar, the Health and Experience and the maps hide. At a Postbox it opens the Skill bar view.
+## the Skill bar, the Health and Experience and the maps hide. At a Postbox it opens the pause menu.
 ## It hands each Villager and Postbox (the `reachables` group) the device in use, for its hint, as it
 ## hands it to the HUD.
 
@@ -68,7 +68,6 @@ func _ready() -> void:
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
 	input_device.changed.connect(_show_device_to_reachables)
-	pause_menu.map_chosen.connect(map_hud.show_map)
 	player.use_requested.connect(_use)
 	player.reach_changed.connect(_update_can_customise)
 	conversation_view.started.connect(_hide_hud)
@@ -171,12 +170,12 @@ func _show_device_to_reachables(device: InputDevice.Device) -> void:
 		thing.show_device(device)
 
 
-## Uses `thing`, within the player's reach: talks to a Villager, or opens the Skill bar view at a Postbox.
+## Uses `thing`, within the player's reach: talks to a Villager, or opens the pause menu at a Postbox.
 func _use(thing: Reachable) -> void:
 	if thing is Villager:
 		_talk_to(thing as Villager)
 	else:
-		pause_menu.open_skill_bar()
+		pause_menu.open()
 
 
 ## Starts `villager`'s Conversation, the fox on the left, and turns the player's Standee and the

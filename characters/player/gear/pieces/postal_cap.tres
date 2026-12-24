@@ -46,6 +46,8 @@ shadow = 3
 [resource]
 script = ExtResource("piece")
 word = &"postal"
+title = "Postal cap"
+description = "The Briar Post's own cap, its brim bent by a thousand rounds."
 texture = ExtResource("texture")
 pivot = Vector2(507, 490)
 place = Vector3(0, 0, -3)

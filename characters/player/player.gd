@@ -15,7 +15,7 @@ extends Character
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
 ## The main slot was pressed within reach of `thing`: the game scene starts a Villager's Conversation, or
-## opens the Skill bar view at a Postbox.
+## opens the pause menu at a Postbox.
 signal use_requested(thing: Reachable)
 ## What is within reach changed (see reached()).
 signal reach_changed
@@ -43,7 +43,7 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 ## The fox's Portrait, beside the ribbon on the left during a Conversation: its Appearance's.
 var portrait: Portrait:
 	get:
-		return ($Appearance as Appearance).portrait
+		return appearance.portrait
 
 ## The player's Facing (see GLOSSARY.md): a unit direction on the ground. It follows the right
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
@@ -69,14 +69,17 @@ var _reached: Reachable # what it can use from where it stands; ask reached(), a
 @onready var drops: Drops = $Drops
 ## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
 @onready var build: Build = $Build
-## What the fox wears, which its Standee, its Portrait and the pause menu show.
-@onready var appearance: Appearance = $Appearance
+## What the fox wears, which its Standee, its Portrait and the pause menu's Standee show. Found when
+## asked, not when ready, so the pause menu's Standee can wear it before the Player is ready.
+var appearance: Appearance:
+	get:
+		return $Appearance as Appearance
 
 
 # Registered while in the tree, so a reloaded scene's new Player takes the command over.
 func _enter_tree() -> void:
 	# Before the Standee is ready, as it sizes its card from its frames.
-	($Standee as Standee).frames = ($Appearance as Appearance).frames
+	($Standee as Standee).frames = appearance.frames
 	Console.register(&"tp", _cmd_tp, &"World", "<x> <z>", "Move the player to a spot on the ground.")
 	Console.register(&"bar", _cmd_bar, &"Player", "<1-5> <skill|empty>", "Put a Skill in a slot (1 is the main slot).")
 	Console.register(&"activate", _cmd_activate, &"Player", "<1-5> [<x> <z>]", "Press a Skill slot, auto-aimed or at an offset.")
