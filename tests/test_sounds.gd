@@ -91,6 +91,9 @@ func test_a_throw_that_spends_a_super_carrot_sounds_heavier() -> void:
 	assert_false(skill.try_activate(Vector3.RIGHT, []))
 	assert_eq(heard.size(), 1, "a refused activation is silent")
 	skill.cool_down(100.0)
+	player.build.points = 2
+	for title: String in ["Leftover carrot", "Super throw"]: # so that it can spend one
+		assert_eq(player.build.invest(skill, Fixture.node_titled(skill, title)).refusal, "")
 	player.super_carrots.gain(1)
 	heard.clear()
 	assert_true(skill.try_activate(Vector3.RIGHT, []))

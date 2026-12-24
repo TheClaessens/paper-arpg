@@ -23,8 +23,8 @@ class resource, the Super carrot. Code facts were checked against `master` at `c
    that Skill from using them, in exchange for another benefit. Every Skill that uses them keeps room for such a
    Node, Carrot Patch and Carrot Rain too; none is built yet. *Replaced on 24 December 2026*: no Skill uses
    Super carrots by default, and a Node of each Skill switches its use of them on. Carrot Rain works that way
-   ([how](../carrot-rain/spec.md)); the other Skills follow with the rework of their Skill trees.
-9. A player who invests in no Node that generates Super carrots never touches them. The class has no
+   ([how](../carrot-rain/spec.md)); so do the other Skills since [the rework of their trees](../five-trees/spec.md).
+9. A player who invests in no Node that uses Super carrots never touches them. The class has no
    other source.
 10. Without A2, picking up a carrot gives a small heal.
 11. The Super carrots held show over the fox, picked from three places in a clickable prototype.
@@ -35,6 +35,9 @@ The developer called the Node ideas "something like", so their wording and numbe
 set, and the names and texts the player reads are the developer's to write.
 
 ## The tree
+
+**Replaced on 24 December 2026** by [the five trees](../five-trees/spec.md): Sharper carrots is a Travel node now, A2 is gone
+and a Node, Super throw, lets Carrot Throw spend Super carrots. What follows is how it was first built.
 
 ```text
              ┌── A1 Leaves a carrot behind ──── A2 Picking one up gives a Super carrot

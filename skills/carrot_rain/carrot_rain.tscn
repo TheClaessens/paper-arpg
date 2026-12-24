@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://skills/carrot_rain/carrot_hit_feedback.tres" id="8_feedback"]
 [ext_resource type="AudioStream" path="res://sounds/throw.tres" id="throw_sound"]
 [ext_resource type="AudioStream" path="res://sounds/super_throw.tres" id="super_throw_sound"]
+[ext_resource type="Resource" path="res://skills/carrot_rain/carrot_rain_tree.tres" id="9_tree"]
+[ext_resource type="PackedScene" path="res://skills/carrot_rain/giant_rain.tscn" id="10_giant_rain"]
 
 [sub_resource type="Resource" id="super_carrots"]
 script = ExtResource("7_number_change")
@@ -30,6 +32,7 @@ number_changes = Array[ExtResource("7_number_change")]([SubResource("super_carro
 script = ExtResource("1_script")
 rain = ExtResource("2_rain")
 super_rain = ExtResource("3_super_rain")
+giant_rain = ExtResource("10_giant_rain")
 carrot_feedback = ExtResource("8_feedback")
 tags = Array[StringName]([&"Spell", &"Damaging"])
 title = "Carrot Rain"
@@ -41,6 +44,6 @@ damage = 25.0
 knockback = 0.2
 stagger = 0.15
 super_carrot = SubResource("super_carrot")
-needs_node_for_super_carrot = true
 sound = ExtResource("throw_sound")
 super_sound = ExtResource("super_throw_sound")
+tree = ExtResource("9_tree")

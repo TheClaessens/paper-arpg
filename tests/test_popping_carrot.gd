@@ -1,6 +1,7 @@
 extends GutTest
-## Popping carrot, Burrow's first Node (.scratch/burrow/popping-carrot.md): popping up near a left-behind
-## carrot sets it off. On a floor of its own, 20 by 20 around the origin.
+## Popping carrot, one of Burrow's opening Nodes (.scratch/burrow/popping-carrot.md): popping up bursts,
+## and sets off the left-behind carrots its Burst reaches. On a floor of its own, 20 by 20 around the
+## origin.
 
 const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
@@ -45,21 +46,40 @@ func _dig(aim: Vector3) -> void:
 	await wait_physics_frames(WHOLE)
 
 
-func _give_super_carrots_per_pickup() -> void:
-	var carrot_throw: Skill = player.get_node("Skills/CarrotThrow")
-	for title: String in ["Leftover carrot", "Super carrots"]:
-		assert_true(Fixture.take(carrot_throw, title))
+## Lets Carrot Throw spend Super carrots, so a pickup gives one.
+func _let_pickups_give_super_carrots() -> void:
+	assert_true(Fixture.take(player.get_node("Skills/CarrotThrow") as Skill, "Super throw"))
 
 
-func test_a_carrot_it_pops_up_at_bursts_heals_and_gives_no_super_carrot() -> void:
+func test_popping_up_bursts_without_a_carrot() -> void:
 	_take_node()
-	_give_super_carrots_per_pickup()
 	player.health.damage(50.0)
-	var carrot := _carrot(Vector3(4.0, 0.0, 0.0))
 	var near := Fixture.zombie_at(self, Vector3(5.2, 0.0, 0.0), true)
 	var far := Fixture.zombie_at(self, Vector3(4.0, 0.0, 4.0), true)
 	await _dig(Vector3(4.0, 0.0, 0.0))
 	assert_eq(near.health.current, near.health.max_health - 30.0)
+	assert_eq(far.health.current, far.health.max_health)
+	assert_eq(player.health.current, 50.0, "nothing to heal from")
+
+
+## An Enemy that stands at `at` whatever hits it, with 200 Health.
+func _sturdy(at: Vector3) -> Enemy:
+	var enemy := Fixture.zombie_at(self, at, true)
+	enemy.health.max_health = 200.0
+	enemy.health.restore()
+	enemy.get_node("Stagger").process_mode = Node.PROCESS_MODE_DISABLED
+	return enemy
+
+
+func test_a_carrot_it_pops_up_at_bursts_too_heals_and_gives_no_super_carrot() -> void:
+	_take_node()
+	_let_pickups_give_super_carrots()
+	player.health.damage(50.0)
+	var carrot := _carrot(Vector3(4.0, 0.0, 0.0))
+	var near := _sturdy(Vector3(5.2, 0.0, 0.0))
+	var far := Fixture.zombie_at(self, Vector3(4.0, 0.0, 4.0), true)
+	await _dig(Vector3(4.0, 0.0, 0.0))
+	assert_eq(near.health.current, 200.0 - 60.0, "by the pop and by the carrot")
 	assert_eq(far.health.current, far.health.max_health)
 	assert_eq(player.health.current, 55.0, "healed once")
 	assert_eq(player.super_carrots.held, 0)
@@ -67,7 +87,7 @@ func test_a_carrot_it_pops_up_at_bursts_heals_and_gives_no_super_carrot() -> voi
 
 
 func test_without_the_node_it_is_picked_up_as_ever_and_the_aim_doesnt_snap() -> void:
-	_give_super_carrots_per_pickup()
+	_let_pickups_give_super_carrots()
 	_carrot(Vector3(4.0, 0.0, 0.0))
 	var near := Fixture.zombie_at(self, Vector3(5.2, 0.0, 0.0), true)
 	await wait_physics_frames(2)
@@ -80,7 +100,7 @@ func test_without_the_node_it_is_picked_up_as_ever_and_the_aim_doesnt_snap() -> 
 
 func test_with_the_node_walking_over_a_carrot_still_picks_it_up() -> void:
 	_take_node()
-	_give_super_carrots_per_pickup()
+	_let_pickups_give_super_carrots()
 	_carrot(Vector3.ZERO)
 	await wait_physics_frames(4)
 	assert_eq(player.super_carrots.held, 1)
@@ -112,9 +132,9 @@ func test_a_carrot_past_its_range_is_reached_for_but_never_past_the_range() -> v
 func test_an_enemy_standing_on_the_carrot_doesnt_keep_it_from_going_off() -> void:
 	_take_node()
 	_carrot(Vector3(4.0, 0.0, 0.0))
-	var zombie := Fixture.zombie_at(self, Vector3(4.0, 0.0, 0.0), true)
+	var zombie := _sturdy(Vector3(4.0, 0.0, 0.0))
 	await _dig(Vector3(4.0, 0.0, 0.0))
-	assert_eq(zombie.health.current, zombie.health.max_health - 30.0)
+	assert_eq(zombie.health.current, 200.0 - 60.0)
 
 
 ## How many carrots lie there still.
@@ -129,15 +149,12 @@ func test_carrots_go_off_in_a_chain_each_hitting_what_it_reaches() -> void:
 	_carrot(Vector3(4.8, 0.0, 0.0)) # in reach of the first
 	_carrot(Vector3(6.6, 0.0, 0.0)) # only of the second
 	var out_of_reach := _carrot(Vector3(3.0, 0.0, 5.0))
-	var between := Fixture.zombie_at(self, Vector3(3.9, 0.0, 0.6), true)
-	between.health.max_health = 200.0
-	between.health.restore()
-	between.get_node("Stagger").process_mode = Node.PROCESS_MODE_DISABLED
+	var between := _sturdy(Vector3(3.9, 0.0, 0.6))
 	await _dig(Vector3(3.0, 0.0, 0.0))
 	assert_eq(_waiting(), 1)
 	assert_false(out_of_reach.used_up)
 	assert_eq(player.health.current, 65.0, "each heals")
-	assert_lte(between.health.current, 200.0 - 60.0, "by the first and the second")
+	assert_lte(between.health.current, 200.0 - 90.0, "by the pop, the first and the second")
 
 
 func test_a_wall_keeps_a_burst_from_setting_off_the_carrot_behind_it() -> void:

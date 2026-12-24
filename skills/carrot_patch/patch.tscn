@@ -3,9 +3,13 @@
 [ext_resource type="Script" path="res://skills/carrot_patch/patch.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/bed.png" id="2_bed"]
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/tuft.png" id="3_tuft"]
+[ext_resource type="PackedScene" uid="uid://df7u2sfy5r0x0" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="4_carrot"]
+[ext_resource type="PackedScene" path="res://skills/carrot_patch/roots.tscn" id="5_roots"]
 
 [node name="Patch" type="Node3D"]
 script = ExtResource("1_script")
+carrot = ExtResource("4_carrot")
+roots = ExtResource("5_roots")
 
 [node name="Look" type="Node3D" parent="."]
 editor_description = "Made for a radius of 1, which the Patch scales to its own."

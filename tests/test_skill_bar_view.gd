@@ -161,9 +161,8 @@ func test_the_empty_tile_comes_first_then_each_skill_with_the_points_it_holds() 
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Points") as Label).text])
 	var expected: Array[String] = ["Empty/", "Attack/"] # a Skill without Nodes reads nothing
 	expected.append("Fireball/1 / %d points" % fireball.most_points())
-	for title: String in ["Carrot Throw", "Burrow"]:
+	for title: String in ["Carrot Throw", "Burrow", "Sprout", "Carrot Patch", "Carrot Rain"]:
 		expected.append("%s/0 / %d points" % [title, _skill(title).most_points()])
-	expected.append_array(["Sprout/", "Carrot Patch/", "Carrot Rain/"])
 	for n in range(8, 10):
 		expected.append("Skill %d/" % n)
 	assert_eq(read, expected)

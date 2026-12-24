@@ -64,7 +64,7 @@ The developer can change any of these.
 - **Bodies**: the Character and the Ally walk through each other. Enemies don't walk through it.
 - **It uses nothing in the Level**: it doesn't set off the Exit and picks up no carrot and no Drop.
 - **Popping carrot's Burst** does nothing to it.
-- **It starts in Slot 4**, and has no Skill tree yet.
+- **It starts in Slot 4.** Its Skill tree is one of [the five trees](../five-trees/spec.md).
 - **Skill tag**: Spell.
 
 ## How it looks
@@ -85,8 +85,10 @@ and the big one for its leap. Its Health bar is green. As a leaf falls it goes f
 
 ## Node ideas, not part of the base Skill
 
+Since 24 December 2026 a Super carrot grows the big one only with the Node Big Sprout.
+
 1. **Ranged Sprouts** (the developer's): Allies deal ranged Damage, and now and then leave a carrot behind where they
-   hit an Enemy. It is a second source of Left-behind carrots, one that doesn't need Carrot Throw's first Node.
+   hit an Enemy. It is a second source of Left-behind carrots, one that doesn't need Carrot Throw's first Node. *Built as Slinger.*
 
 ## Glossary
 

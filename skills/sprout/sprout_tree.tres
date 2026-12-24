@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="SkillTree" format=3 uid="uid://b6lqfsl3gd37y"]
+
+[ext_resource type="Script" path="res://skills/skill_tree.gd" id="t_tree"]
+[ext_resource type="Script" path="res://skills/tree_node.gd" id="t_node"]
+[ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="t_trigger"]
+[ext_resource type="Texture2D" path="res://standin_art/sprout/slinger.svg" id="i_slinger"]
+[ext_resource type="Texture2D" path="res://standin_art/sprout/bodyguard.svg" id="i_bodyguard"]
+[ext_resource type="Texture2D" path="res://standin_art/sprout/big_sprout.svg" id="i_big_sprout"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
+
+[sub_resource type="Resource" id="slinger_change1"]
+script = ExtResource("t_number_change")
+number = &"Throw range"
+amount = 4.5
+
+[sub_resource type="Resource" id="slinger_trigger1"]
+script = ExtResource("t_trigger")
+when = 2
+leaves = ExtResource("s_left_behind")
+leave_chance = 0.25
+
+[sub_resource type="Resource" id="slinger_1"]
+script = ExtResource("t_modifier")
+title = "Your Sprout throws small carrots from a distance. 1 Hit in 4 leaves a carrot behind"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("slinger_change1")])
+triggers = Array[ExtResource("t_trigger")]([SubResource("slinger_trigger1")])
+
+[sub_resource type="Resource" id="slinger_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="slinger"]
+script = ExtResource("t_node")
+title = "Slinger"
+icon = ExtResource("i_slinger")
+position = Vector2(220, -112)
+connections = Array[ExtResource("t_connection")]([SubResource("slinger_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("slinger_1")])
+
+[sub_resource type="Resource" id="bodyguard_change1"]
+script = ExtResource("t_number_change")
+number = &"Draw radius"
+amount = 4.0
+
+[sub_resource type="Resource" id="bodyguard_change2"]
+script = ExtResource("t_number_change")
+number = &"Ally Health"
+kind = 2
+amount = 100.0
+
+[sub_resource type="Resource" id="bodyguard_change3"]
+script = ExtResource("t_number_change")
+number = &"Lifetime"
+amount = 5.0
+
+[sub_resource type="Resource" id="bodyguard_change4"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+kind = 2
+amount = -50.0
+
+[sub_resource type="Resource" id="bodyguard_1"]
+script = ExtResource("t_modifier")
+title = "Enemies near your Sprout go for it first. It has twice the Health and lives 5 s longer, but deals half the Damage"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("bodyguard_change1"), SubResource("bodyguard_change2"), SubResource("bodyguard_change3"), SubResource("bodyguard_change4")])
+
+[sub_resource type="Resource" id="bodyguard_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="bodyguard"]
+script = ExtResource("t_node")
+title = "Bodyguard"
+icon = ExtResource("i_bodyguard")
+position = Vector2(220, 112)
+connections = Array[ExtResource("t_connection")]([SubResource("bodyguard_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("bodyguard_1")])
+
+[sub_resource type="Resource" id="big_sprout_1"]
+script = ExtResource("t_modifier")
+title = "Uses Super carrots: spends one to grow a big Sprout that hits everyone around it. Picking up a carrot gives one"
+switches_on_super_carrot = true
+
+[sub_resource type="Resource" id="big_sprout_in1"]
+script = ExtResource("t_connection")
+from = SubResource("slinger")
+
+[sub_resource type="Resource" id="big_sprout_in2"]
+script = ExtResource("t_connection")
+from = SubResource("bodyguard")
+
+[sub_resource type="Resource" id="big_sprout"]
+script = ExtResource("t_node")
+title = "Big Sprout"
+icon = ExtResource("i_big_sprout")
+position = Vector2(390, 0)
+connections = Array[ExtResource("t_connection")]([SubResource("big_sprout_in1"), SubResource("big_sprout_in2")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("big_sprout_1")])
+
+[resource]
+script = ExtResource("t_tree")
+nodes = Array[ExtResource("t_node")]([SubResource("slinger"), SubResource("bodyguard"), SubResource("big_sprout")])

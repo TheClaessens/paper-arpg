@@ -6,10 +6,10 @@ extends Skill
 ## hits it and it does nothing else. How long it tunnels goes with how far: tunnel_time for its whole
 ## Range. It moves its Character and poses its Standee itself, on each physics frame, and shows the
 ## earth it digs: a hole at each end, a mound that goes along with it and the ridge behind that.
-## With its Node for it, popping up near a left-behind carrot sets that off (see LeftBehindCarrot.go_off()),
-## and an aim near one snaps to it. With its other Node, it hits every Hurtbox within its Path width as it
-## tunnels past, and pushes each to its own side of the path.
-## Whatever brings its Character up early, such as death or a Level change, ends it there.
+## With its Node for it, it bursts where it pops up, which sets off the left-behind carrots there (see
+## LeftBehindCarrot.burst_at()), and an aim near one snaps to it. With its other Node, it hits every
+## Hurtbox within its Path width as it tunnels past, and pushes each to its own side of the path. Whatever
+## brings its Character up early, such as death or a Level change, ends it there.
 
 ## What it is doing now.
 enum Phase { NONE, DIG, TUNNEL, POP }
@@ -29,8 +29,7 @@ const POP_TURN := 0.22
 ## How far from the middle of a hole the ridge begins and ends, in world units: its rim.
 const RIM := 0.45
 
-## How near a left-behind carrot it must come up to set it off, and how near an aim snaps to one, in
-## world units.
+## How near a left-behind carrot an aim must end to snap to it, in world units.
 const NEAR_CARROT := 1.5
 
 ## The name of the Path width (see GLOSSARY.md) among the Skill's numbers.
@@ -54,8 +53,12 @@ const PATH_WIDTH := &"Path width"
 @export var mound: PackedScene
 ## The Sound of popping up. Its activation's (Skill.sound) is the dive.
 @export var pop_sound: AudioStream
-## How the Hit of a carrot it sets off shows.
+## How the Hit of popping up, and of each carrot that sets off, shows.
 @export var carrot_feedback: HitFeedback
+## What popping up shows as it bursts, as a carrot's (see LeftBehindCarrot.burst_look).
+@export var burst_look: PackedScene
+## The Sound of that burst.
+@export var burst_sound: AudioStream
 ## How the Hit on whoever it tunnels past shows.
 @export var path_feedback: HitFeedback
 
@@ -102,11 +105,11 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 
 
 ## `made` as one of its two Hits reads it: the one on whoever it tunnels past if `on_path`, else the
-## carrot's. Each leaves out the Modifiers of its Nodes that are only for the other, or with both Nodes
+## Burst's. Each leaves out the Modifiers of its Nodes that are only for the other, or with both Nodes
 ## each Hit would deal the Damage of both. Any other Modifier is for both.
 func _part_of(made: Snapshot, on_path: bool) -> Snapshot:
 	var entries: Array[Modifier] = made.applied.filter(func(modifier: Modifier) -> bool:
-		var for_the_other := _is_for_carrots(modifier) if on_path else _is_for_path(modifier)
+		var for_the_other := _is_for_burst(modifier) if on_path else _is_for_path(modifier)
 		return not (for_the_other and tree_nodes().any(func(node: TreeNode) -> bool: return modifier in node.modifiers)))
 	return Snapshot.of(tags, numbers(), entries)
 
@@ -120,25 +123,25 @@ func shown_numbers(more: Array[Modifier] = []) -> Dictionary[StringName, float]:
 		shown.erase(number_name)
 		if made.number(PATH_WIDTH) > 0.0:
 			shown[StringName("Path %s" % number_name)] = _part_of(made, true).number(number_name)
-		if made.triggers(Trigger.When.CARROT_SET_OFF):
+		if made.triggers(Trigger.When.POP_UP):
 			shown[StringName("Burst %s" % number_name)] = _part_of(made, false).number(number_name)
 	return shown
 
 
-static func _is_for_carrots(modifier: Modifier) -> bool:
-	return modifier.triggers.any(func(trigger: Trigger) -> bool: return trigger.when == Trigger.When.CARROT_SET_OFF)
+static func _is_for_burst(modifier: Modifier) -> bool:
+	return modifier.triggers.any(func(trigger: Trigger) -> bool: return trigger.when == Trigger.When.POP_UP)
 
 
 static func _is_for_path(modifier: Modifier) -> bool:
 	return modifier.number_changes.any(func(change: NumberChange) -> bool: return change.number == PATH_WIDTH)
 
 
-## The Landing spot of `aim`, no farther than `reach`: where it pops up. If it would set off a carrot
-## there, the Landing spot of that carrot instead.
+## The Landing spot of `aim`, no farther than `reach`: where it pops up. If it would burst
+## near a carrot there, the Landing spot of that carrot instead.
 func spot_for(aim: Vector3, reach: float) -> Vector3:
 	var from := character.global_position
 	var spot := LandingSpot.find(from, from + super(aim, reach), character.get_world_3d()) - from
-	var carrot := _carrot_near(from + spot) if _sets_off_carrots() else null
+	var carrot := _carrot_near(from + spot) if _bursts() else null
 	if carrot == null:
 		return spot
 	var snapped := LandingSpot.find(from, from + super(carrot.global_position - from, reach), character.get_world_3d()) - from
@@ -146,16 +149,16 @@ func spot_for(aim: Vector3, reach: float) -> Vector3:
 	return snapped if _carrot_near(from + snapped) == carrot else spot
 
 
-## The carrot popping up for `aim` would set off, or null.
+## The carrot popping up for `aim` would come up at, or null.
 func target_for(aim: Vector3) -> Node3D:
-	if not _sets_off_carrots():
+	if not _bursts():
 		return null
 	return _carrot_near(character.global_position + spot_for(aim, number(RANGE, character.activation_modifiers())))
 
 
-## Whether popping up at a carrot sets it off now: a Modifier's Trigger says so, its Node's.
-func _sets_off_carrots() -> bool:
-	return not snapshot(character.activation_modifiers()).triggers(Trigger.When.CARROT_SET_OFF).is_empty()
+## Whether popping up bursts now: a Modifier's Trigger says so, its Node's.
+func _bursts() -> bool:
+	return not snapshot(character.activation_modifiers()).triggers(Trigger.When.POP_UP).is_empty()
 
 
 ## The left-behind carrot nearest `spot` of those in sight of it and no farther than NEAR_CARROT, or null.
@@ -218,10 +221,9 @@ func _pop_up(elapsed: float) -> void:
 	_leave(hole, _to)
 	Sounds.play(pop_sound)
 	_start(Phase.POP, elapsed)
-	if not _made.triggers(Trigger.When.CARROT_SET_OFF).is_empty():
-		var carrot := _carrot_near(_to)
-		if carrot:
-			carrot.go_off(_hit(_part_of(_made, false), true, carrot_feedback))
+	if not _made.triggers(Trigger.When.POP_UP).is_empty():
+		Sounds.play(burst_sound)
+		LeftBehindCarrot.burst_at(_hit(_part_of(_made, false), true, carrot_feedback), character, _to, burst_look)
 
 
 ## Its Character is up, however that came about.

@@ -27,7 +27,9 @@ on 24 December 2026, heard four sets for seven moments on a listening page, and 
 
 - An activation that is refused is silent.
 - A Super carrot over the most the player can hold gives no Sound; the pickup still does.
-- A carrot Burrow sets off sounds as it bursts, with or without an Enemy near. Its Hit adds none.
+- Burrow bursting as it pops up, and each carrot that sets off, sounds with or without an Enemy near. The Hit adds none.
+- The giant carrot of Carrot Rain lands with the Sound of a Super carrot's Hit, and a Sprout that throws sounds as Carrot
+  Throw does. Carrot Patch's roots, and the carrots that grow on it, have no Sound yet.
 - Several Character levels at once sound once.
 
 ## How it fits the code

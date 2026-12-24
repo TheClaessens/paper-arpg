@@ -22,7 +22,7 @@ extends Resource
 ## where its ball ends or giving a Timed Modifier after a kill.
 @export var triggers: Array[Trigger] = []
 ## Whether a Node with it switches on its Skill's use of Super carrots (see
-## Skill.needs_node_for_super_carrot).
+## Skill.can_spend_super_carrots()).
 @export var switches_on_super_carrot := false
 
 

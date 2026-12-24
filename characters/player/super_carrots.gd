@@ -1,8 +1,8 @@
 class_name SuperCarrots
 extends Node
 ## The Super carrots the player's Character holds (see GLOSSARY.md): how many, and nothing about what
-## they do. A Node's Trigger gains them when a carrot is picked up (see Player.pick_up_carrot()), and
-## a Skill that uses them spends one as it activates (see Skill.super_carrot). They stay through a
+## they do. Picking up a carrot gains one (see Player.pick_up_carrot()), and a Skill whose Node lets it
+## spends one as it activates (see Skill.super_carrot). They stay through a
 ## Level change and are lost at death.
 
 ## How many it holds changed.

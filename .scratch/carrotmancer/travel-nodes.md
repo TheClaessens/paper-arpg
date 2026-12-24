@@ -3,6 +3,9 @@
 Status: ready-for-agent. The developer agreed to the layout on 24 December 2026 ("Looks good"), from a
 [clickable prototype](https://claude.ai/artifact/2y3WFg6A9VWzSX2PfqHTSA) that started on these settings.
 
+**The layout changed on 24 December 2026**: see [the five trees](../five-trees/spec.md). The bonuses are the same, but Heavy
+carrots is called Sharper carrots, and Burrow's stand behind its big Nodes.
+
 Small Nodes between the big ones of Carrot Throw's and Burrow's Skill trees, each with a minor bonus.
 
 ## Settled by the developer

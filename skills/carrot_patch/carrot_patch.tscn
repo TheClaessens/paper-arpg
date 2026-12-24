@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://skills/modifier.gd" id="6_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
 [ext_resource type="AudioStream" path="res://sounds/patch.tres" id="patch_sound"]
+[ext_resource type="Resource" path="res://skills/carrot_patch/carrot_patch_tree.tres" id="8_tree"]
 
 [sub_resource type="Resource" id="super_slow"]
 script = ExtResource("7_number_change")
@@ -31,3 +32,4 @@ cooldown = 10.0
 range = 6.0
 super_carrot = SubResource("super_carrot")
 sound = ExtResource("patch_sound")
+tree = ExtResource("8_tree")

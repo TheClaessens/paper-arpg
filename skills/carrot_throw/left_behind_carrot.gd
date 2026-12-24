@@ -1,11 +1,11 @@
 class_name LeftBehindCarrot
 extends Area3D
-## A left-behind carrot (see GLOSSARY.md): what a thrown carrot leaves behind the Enemy it hit, with
-## Carrot Throw's Node for it. Its scene's mask sees only the player's body, so the player's Character
-## walking over it picks it up (see Player.pick_up_carrot()): a few of its leaves flutter up, and it is gone.
-## Burrow, with its Node for it, sets it off instead (see go_off()): it bursts, and so does every other
-## one its Burst reaches. Otherwise it lies `lasts` seconds. It lies beside the player's Character (see
-## Trigger.leave_all()), so a Level change frees it.
+## A left-behind carrot (see GLOSSARY.md): what a thrown carrot leaves behind the Enemy it hit, what
+## grows on a Patch and what stays of a Rain, each with its Skill's Node for it. Its scene's mask sees
+## only the player's body, so the player's Character walking over it picks it up (see
+## Player.pick_up_carrot()): a few of its leaves flutter up, and it is gone. Burrow, with its Node for it,
+## sets it off instead (see go_off()): it bursts, and so does every other one its Burst reaches. Otherwise
+## it lies `lasts` seconds. It lies beside the player's Character, so a Level change frees it.
 
 ## The group every one in the world is in.
 const GROUP := &"left_behind_carrots"
@@ -54,13 +54,10 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 ## Sets it off for `hit`, Burrow's, `after` seconds from now: it is used up at once, so nobody picks it
-## up any more. Then it bursts where the Hit's Triggers say so, heals the Hit's dealer as a pickup does,
-## gives no Super carrot, and sets off every other carrot within the Burst radius and in sight.
-func go_off(hit: Hit, after := 0.0) -> void:
+## up any more. Then it bursts (see burst_at()), heals the Hit's dealer as a pickup does and gives no
+## Super carrot.
+func go_off(hit: Hit, after: float) -> void:
 	_use_up()
-	if after <= 0.0:
-		_burst(hit)
-		return
 	_look.modulate.a = 1.0 # one that was fading shows again
 	var fuse := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS) # it looks for Hurtboxes
 	fuse.tween_interval(after)
@@ -69,20 +66,26 @@ func go_off(hit: Hit, after := 0.0) -> void:
 
 func _burst(hit: Hit) -> void:
 	Sounds.play(burst_sound)
-	var radius := hit.snapshot.number(Skill.BURST_RADIUS)
-	Trigger.fire(Trigger.When.CARROT_SET_OFF, hit, self, global_position, Vector3.RIGHT)
-	var shown: Node3D = burst_look.instantiate()
-	shown.scale = Vector3.ONE * radius
-	shown.position = position # before it enters: it plays at once
-	add_sibling(shown)
+	burst_at(hit, self, global_position, burst_look)
 	if hit.dealer:
 		hit.dealer.health.heal(heals)
-	for other: LeftBehindCarrot in get_tree().get_nodes_in_group(GROUP):
-		var between := other.global_position - global_position
-		if not other.used_up and Vector2(between.x, between.z).length() <= radius \
-				and Hurtbox.sees(get_world_3d(), global_position, other.global_position):
-			other.go_off(hit, CHAIN_TIME)
 	_vanish()
+
+
+## Bursts at `point`, on the ground, where the Hit's Triggers say so, and shows `look`, in the world beside
+## `beside`. Then every carrot within the Burst radius and in sight goes off too, a moment later.
+static func burst_at(hit: Hit, beside: Node3D, point: Vector3, look: PackedScene) -> void:
+	var radius := hit.snapshot.number(Skill.BURST_RADIUS)
+	Trigger.fire(Trigger.When.POP_UP, hit, beside, point, Vector3.RIGHT)
+	var shown: Node3D = look.instantiate()
+	shown.scale = Vector3.ONE * radius
+	shown.position = point # before it enters: it plays at once
+	beside.add_sibling(shown)
+	for other: LeftBehindCarrot in beside.get_tree().get_nodes_in_group(GROUP):
+		var between := other.global_position - point
+		if not other.used_up and Vector2(between.x, between.z).length() <= radius \
+				and Hurtbox.sees(beside.get_world_3d(), point, other.global_position):
+			other.go_off(hit, CHAIN_TIME)
 
 
 ## Nobody can pick it up or set it off any more, and it no longer fades.

@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://skills/burrow/path_hit_feedback.tres" id="9_path_feedback"]
 [ext_resource type="AudioStream" path="res://sounds/dive.tres" id="dive_sound"]
 [ext_resource type="AudioStream" path="res://sounds/pop.tres" id="pop_sound"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="10_burst"]
+[ext_resource type="AudioStream" path="res://sounds/super_hit.tres" id="super_hit_sound"]
 
 [node name="Burrow" type="Node3D"]
 script = ExtResource("1_burrow")
@@ -18,6 +20,7 @@ hole = ExtResource("4_hole")
 mound = ExtResource("5_mound")
 carrot_feedback = ExtResource("8_carrot_feedback")
 path_feedback = ExtResource("9_path_feedback")
+burst_look = ExtResource("10_burst")
 tags = Array[StringName]([&"Movement", &"Spell"])
 title = "Burrow"
 icon = ExtResource("3_icon")
@@ -27,6 +30,7 @@ range = 6.0
 tree = ExtResource("7_tree")
 sound = ExtResource("dive_sound")
 pop_sound = ExtResource("pop_sound")
+burst_sound = ExtResource("super_hit_sound")
 
 [node name="Head" type="Node3D" parent="."]
 editor_description = "The mound that goes along with it, in front of the ears."
