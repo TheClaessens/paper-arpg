@@ -9,6 +9,7 @@
 [node name="Fireball" type="Node3D"]
 script = ExtResource("1_fireball")
 ball = ExtResource("10_ball")
+gathers = true
 aim_mode = ExtResource("2_line")
 cooldown = 4.0
 tree = ExtResource("t_fireball_tree")

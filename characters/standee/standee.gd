@@ -37,6 +37,7 @@ var _flash_left := 0.0
 var _flashing := false # what the shader's `flash` holds
 var _shown_texture: Texture2D
 var _aim := Vector3.ZERO
+var _gathers := true # whether the drag shows the gathered pose, not only the turn (see gather())
 var _facing := 1.0 # screen left (-1) or right (1)
 var _release_left := 0.0
 var _release_pose: StringName = &"release"
@@ -99,9 +100,11 @@ func face(direction: Vector3) -> void:
 		_material.set_shader_parameter("flip", side < 0.0)
 
 
-## Show the gathered pose during a drag. A cancelled drag or a lift clears it with Vector3.ZERO.
-func gather(aim: Vector3) -> void:
+## Turns the print toward `aim` during a drag, and shows the gathered pose if `with_pose`. A cancelled
+## drag or a lift clears both with Vector3.ZERO.
+func gather(aim: Vector3, with_pose := true) -> void:
 	_aim = aim
+	_gathers = with_pose
 
 
 ## The Skill already activated. A second activation restarts the pose immediately.
@@ -214,7 +217,7 @@ func _print() -> Texture2D:
 		return frames.get_frame_texture(&"hit", 0)
 	if _release_left > 0.0 and frames.has_animation(_release_pose):
 		return frames.get_frame_texture(_release_pose, 0)
-	if not _aim.is_zero_approx() and frames.has_animation(&"gather"):
+	if _gathers and not _aim.is_zero_approx() and frames.has_animation(&"gather"):
 		return frames.get_frame_texture(&"gather", 0)
 	if frames.get_animation_speed(_animation) == 0.0:
 		return frames.get_frame_texture(_animation, posmod(_variation, frames.get_frame_count(_animation)))

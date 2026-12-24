@@ -123,7 +123,7 @@ replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Them
 - **Projectile size** scales the ball's look and its touch radius. The ball scene shares its shape
   between instances, so each ball needs its own copy before it scales.
 - **The gathered pose** holds Fireball's letter in the paw (`GearBody.fireball`), so Carrot Throw doesn't
-  show it while aimed: `Throw.gathers` says which Skill does. A pose with a carrot in the paw
+  show it while aimed, only turns toward the Aim: `Throw.gathers` says which Skill does. A pose with a carrot in the paw
   (`standin_art/carrotmancer/gather_carrot.png`) is a later step, with the rest of the Carrotmancer's look.
 
 ## Glossary

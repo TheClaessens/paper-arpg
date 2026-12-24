@@ -37,10 +37,8 @@ func test_the_test_tree_has_18_nodes_three_of_them_sockets() -> void:
 	assert_eq([fireball.tree_nodes().size(), sockets.size()], [18, 3], "with Fireball itself, the board's 19")
 
 
-func test_every_other_skill_is_bare() -> void:
-	for skill in player.skills:
-		if skill != fireball:
-			assert_eq(skill.tree_nodes(), [] as Array[TreeNode], skill.title)
+func test_the_attack_is_bare() -> void:
+	assert_eq(player.skill_named("Attack").tree_nodes(), [] as Array[TreeNode])
 
 
 func test_a_node_takes_points_up_to_its_highest_rank_each_adding_its_own_amount() -> void:

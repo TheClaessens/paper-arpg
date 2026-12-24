@@ -18,7 +18,7 @@ In the [letter artwork](../../standin_art/briar/effects/flaming_letter.svg), the
 envelope centre is at x = 245 of 320. On the [0.96 m quad](../../skills/fireball/ball.tscn)
 that is 0.255 m right of centre. The negative mesh offset places the envelope
 over the collision sphere. Recalculate this offset if the design changes.
-The [shader](../../skills/fireball/letter.gdshader) keeps the flap upright as
+The [shader](../../skills/projectile/flying_print.gdshader) keeps the flap upright as
 the shot turns. Distance drives the flutter, so pausing freezes the scraps.
 
 ![The front hare flashes while the other hares remain legible](references/impact.png)

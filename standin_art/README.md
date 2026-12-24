@@ -29,6 +29,13 @@ The [source archive](../docs/art/references/fox-gear/README.md) records the
 ImageGen studies, prompts, cuts and reuse. [Attachment data](fox_gear/attachments.json)
 and the [offline viewer builder](../tools/art/fox_gear/pack.cjs) share the same exports.
 
+## Carrotmancer
+
+`carrotmancer/` holds the stand-ins for the first Class, made for the developer with Codex. In use, for
+Carrot Throw: the thrown carrot (`effects/carrot.svg`), the Skill's icon (`effects/carrot_throw.svg`)
+and its Node's icon (`skills/sharper_carrots.svg`). Each is set on its scene or on the Skill tree's
+file, so new art replaces it there.
+
 ## Conversation
 
 The [Conversation spec](../.scratch/dialog/spec.md) uses two stand-ins from the developer.

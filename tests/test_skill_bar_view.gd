@@ -28,10 +28,10 @@ func before_each() -> void:
 	layer.add_child(menu)
 	layer.add_child(hud)
 	view = menu.get_node("%SkillBarView")
-	# Stand-ins fill the drawer to ten tiles, two full rows, with Skill 3 in Slot 2.
-	for n in range(3, 10):
+	# Stand-ins fill the drawer to ten tiles, two full rows, with Carrot Throw in Slot 2.
+	for n in range(4, 10):
 		Fixture.stand_in(player, "Skill %d" % n)
-	player.skill_bar.set_skill(1, _skill("Skill 3"))
+	player.skill_bar.set_skill(1, _skill("Carrot Throw"))
 
 
 func after_each() -> void:
@@ -90,7 +90,7 @@ func test_choosing_a_slot_moves_the_drawer_to_it() -> void:
 	_open()
 	_cell(1).pressed.emit()
 	assert_eq(_text("DrawerTitle"), "Slot 2", "the lowest small slot")
-	assert_eq(_focused(), _tile("Skill 3"), "the tile of what is in it")
+	assert_eq(_focused(), _tile("Carrot Throw"), "the tile of what is in it")
 	assert_true((_cell(1).get_node("Well") as Control).visible)
 	assert_false((_cell(0).get_node("Well") as Control).visible, "one chosen slot")
 	_cell(4).pressed.emit()
@@ -158,7 +158,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Skill 3/Skill level 1", "Skill 4/Skill level 1", "Skill 5/Skill level 1", "Skill 6/Skill level 1", "Skill 7/Skill level 1", "Skill 8/Skill level 1", "Skill 9/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Carrot Throw/Skill level 1", "Skill 4/Skill level 1", "Skill 5/Skill level 1", "Skill 6/Skill level 1", "Skill 7/Skill level 1", "Skill 8/Skill level 1", "Skill 9/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
@@ -199,15 +199,15 @@ func test_the_page_button_follows_the_focused_tile_and_hides_on_the_empty_tile()
 func test_the_page_button_opens_its_skills_page_and_back_returns_to_the_view() -> void:
 	_open()
 	_cell(2).pressed.emit() # empty
-	_tile("Skill 3").grab_focus()
+	_tile("Carrot Throw").grab_focus()
 	_page().pressed.emit()
 	var page := menu.get_node("%SkillPage") as SkillPage
 	assert_true(page.is_visible_in_tree())
-	assert_eq((page.get_node("%SkillName") as Label).text, "Skill 3", "the focused tile's Skill")
+	assert_eq((page.get_node("%SkillName") as Label).text, "Carrot Throw", "the focused tile's Skill")
 	menu.back()
 	assert_true(view.is_visible_in_tree(), "back in the view")
 	assert_eq(view.chosen_slot, 2, "on the same slot")
-	assert_eq(_focused(), _tile("Skill 3"), "on the tile whose page was open")
+	assert_eq(_focused(), _tile("Carrot Throw"), "on the tile whose page was open")
 
 
 func _press_y() -> void:
@@ -280,18 +280,18 @@ func test_a_tap_on_a_slot_moves_the_drawer_with_its_focus_hidden() -> void:
 	_open()
 	_click(_cell(1))
 	assert_eq(view.chosen_slot, 1)
-	assert_true(_tile("Skill 3").has_focus(), "the slot's tile has focus")
-	assert_false(_tile("Skill 3").has_focus(true), "but doesn't show it")
+	assert_true(_tile("Carrot Throw").has_focus(), "the slot's tile has focus")
+	assert_false(_tile("Carrot Throw").has_focus(true), "but doesn't show it")
 
 
 func test_a_tap_on_a_tile_picks_it_and_takes_focus_hidden() -> void:
 	_open()
 	await wait_process_frames(1) # the grid lays its tiles out: until then they overlap, and the last one takes the tap
-	_click(_tile("Skill 3"))
-	assert_eq(player.skill_bar.skill_in(0), _skill("Skill 3"))
-	assert_true(_tile("Skill 3").has_focus())
-	assert_false(_tile("Skill 3").has_focus(true))
-	assert_eq(_text("PageTitle"), "Skill 3 page", "the page button follows the tile just tapped (Q35)")
+	_click(_tile("Carrot Throw"))
+	assert_eq(player.skill_bar.skill_in(0), _skill("Carrot Throw"))
+	assert_true(_tile("Carrot Throw").has_focus())
+	assert_false(_tile("Carrot Throw").has_focus(true))
+	assert_eq(_text("PageTitle"), "Carrot Throw page", "the page button follows the tile just tapped (Q35)")
 
 
 # Its place: a Menu screen over the HUD, Back in the safe-area margin's corner.

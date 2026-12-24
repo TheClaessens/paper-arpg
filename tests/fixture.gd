@@ -12,10 +12,12 @@ const FireballTestTree := preload("res://tests/fireball_test_tree.tres")
 
 ## The player's Character, added to `test` and freed after the test. Its physics is switched off
 ## (there is no camera to read input against) after add_child: _ready would turn it back on.
+## Fireball sits in Slot 2, where the game starts with Carrot Throw: the tests know its numbers and tree.
 static func player(test: GutTest) -> Player:
 	var added: Player = test.add_child_autofree(PlayerScene.instantiate())
 	added.set_physics_process(false)
 	(added.get_node("Skills/Fireball") as Skill).tree = FireballTestTree
+	added.skill_bar.set_skill(1, added.get_node("Skills/Fireball") as Skill)
 	return added
 
 
@@ -88,7 +90,7 @@ static func skill_titled(player: Player, title: String) -> Skill:
 
 
 ## A Skill of nothing but `title`, `tags` and a 1 s Cooldown, given to `player`: one more Skill for a
-## test that needs it, since the player has only the Attack and Fireball.
+## test that needs it, since the player has only the Attack, Fireball and Carrot Throw.
 static func stand_in(player: Player, title: String, tags: Array[StringName] = []) -> Skill:
 	var skill := Skill.new()
 	skill.title = title

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SkillTree" format=3 uid="uid://blf4c5khl6a1i"]
+
+[ext_resource type="Script" path="res://skills/skill_tree.gd" id="t_tree"]
+[ext_resource type="Script" path="res://skills/tree_node.gd" id="t_node"]
+[ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
+[ext_resource type="Script" uid="uid://brnq0qich80b1" path="res://skills/modifier.gd" id="t_modifier"]
+[ext_resource type="Script" uid="uid://uk6sofwedw7w" path="res://skills/number_change.gd" id="t_number_change"]
+[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/sharper_carrots.svg" id="i_damage"]
+
+[sub_resource type="Resource" id="damage_20_change"]
+script = ExtResource("t_number_change")
+number = &"Damage"
+kind = 1
+amount = 20.0
+
+[sub_resource type="Resource" id="damage_20"]
+script = ExtResource("t_modifier")
+title = "Carrots you throw deal 20% increased Damage"
+number_changes = Array[ExtResource("t_number_change")]([SubResource("damage_20_change")])
+
+[sub_resource type="Resource" id="damage_in1"]
+script = ExtResource("t_connection")
+
+[sub_resource type="Resource" id="damage"]
+script = ExtResource("t_node")
+title = "Sharper carrots"
+icon = ExtResource("i_damage")
+position = Vector2(220, 100)
+highest_rank = 3
+connections = Array[ExtResource("t_connection")]([SubResource("damage_in1")])
+modifiers = Array[ExtResource("t_modifier")]([SubResource("damage_20"), SubResource("damage_20"), SubResource("damage_20")])
+
+[resource]
+script = ExtResource("t_tree")
+nodes = Array[ExtResource("t_node")]([SubResource("damage")])
