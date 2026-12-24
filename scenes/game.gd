@@ -42,6 +42,9 @@ const VIEW_HEIGHT := 6.0
 @export var input_device: InputDevice
 ## How long after the player's Standee has sunk the Level restarts, in seconds.
 @export var restart_delay := 1.5
+## The Music and the Air in every Level (see GLOSSARY.md).
+@export var music: AudioStream
+@export var air: AudioStream
 
 ## Where random Seeds come from: a generator randomized as it is made. A test seeds it before
 ## the game enters the tree to pin the Seeds it gets, the first Dungeon's included.
@@ -110,6 +113,10 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	_level = level
 	_show_device_to_reachables(input_device.device)
 	boss_bar.show_boss(act_level.boss if act_level else null)
+	Music.play(music, air)
+	if act_level and act_level.boss and act_level.boss_music:
+		act_level.boss.noticed.connect(Music.play.bind(act_level.boss_music, air))
+		act_level.boss.health.died.connect(Music.play.bind(null, air)) # until the next Level
 	camera.size = act_level.view_height if act_level else VIEW_HEIGHT
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
@@ -173,6 +180,7 @@ func _show_device_to_reachables(device: InputDevice.Device) -> void:
 
 ## Uses `thing`, within the player's reach: talks to a Villager, or opens the Skill bar view at a Postbox.
 func _use(thing: Reachable) -> void:
+	Sounds.play(thing.use_sound)
 	if thing is Villager:
 		_talk_to(thing as Villager)
 	else:

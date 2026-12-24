@@ -7,6 +7,11 @@ extends Control
 const ACT := "res://scenes/first_act/first_act.tscn"
 const DUNGEON := "res://scenes/game.tscn"
 
+## The Sounds of starting the Act, and of going back to the title screen.
+@export var set_out_sound: AudioStream
+@export var back_sound: AudioStream
+@export var music: AudioStream
+
 # Whether the last press was a tap or a click: focus then stays hidden until a key or a button is pressed.
 var _by_pointer := Input.get_connected_joypads().is_empty()
 
@@ -20,14 +25,16 @@ var _by_pointer := Input.get_connected_joypads().is_empty()
 
 func _ready() -> void:
 	_start.pressed.connect(show_classes)
+	_set_out.pressed.connect(Sounds.play.bind(set_out_sound))
 	_set_out.pressed.connect(_change_to.bind(ACT))
 	(%Dungeon as Button).pressed.connect(_change_to.bind(DUNGEON))
-	(%Back as Button).pressed.connect(show_title)
+	(%Back as Button).pressed.connect(_step_back)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	# The fox on the middle stand is the one the game shows: its Appearance prints it.
 	(%Fox as TextureRect).texture = ($Appearance as Appearance).frames.get_frame_texture(&"idle", 0)
 	show_title()
+	Music.play(music)
 
 
 ## Shows the title screen.
@@ -55,7 +62,12 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _class_page.visible and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		show_title()
+		_step_back()
+
+
+func _step_back() -> void:
+	Sounds.play(back_sound)
+	show_title()
 
 
 func _change_to(scene: String) -> void:

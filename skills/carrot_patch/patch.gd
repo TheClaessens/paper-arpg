@@ -26,6 +26,9 @@ const CARROTS_OUT := 0.6
 @export var roots: PackedScene
 ## The nettles on it, made for a radius of 1: a scene whose root is a Node3D.
 @export var nettles: PackedScene
+## The Sounds of its roots taking hold of an Enemy, and of a carrot coming up.
+@export var root_sound: AudioStream
+@export var grow_sound: AudioStream
 
 ## Its activation's Snapshot, and the layers of whom it slows. Set before it enters the tree.
 var snapshot: Snapshot
@@ -129,6 +132,7 @@ func _holds(character: Character) -> bool:
 	if id not in _roots:
 		_roots[id] = roots.instantiate()
 		add_child(_roots[id])
+		Sounds.play(root_sound)
 	_roots[id].global_position = character.global_position
 	return true
 
@@ -148,6 +152,7 @@ func _grow_carrot() -> void:
 	var grown: Node3D = carrot.instantiate()
 	grown.position = spot
 	add_sibling(grown)
+	Sounds.play(grow_sound)
 	_grown.append(grown)
 
 

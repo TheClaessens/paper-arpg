@@ -10,12 +10,16 @@ signal exit_reached
 
 ## The ribbon's print once torn.
 @export var torn_ribbon: Texture2D
+## The Sound of it tearing.
+@export var tear_sound: AudioStream
 ## The Level its Exit leads to, or null in the last Level of the Act.
 @export var next: PackedScene
 ## The Boss in it, or null: the game scene shows its Boss bar.
 @export var boss: Enemy
 ## How much of it the camera shows from top to bottom, in world units: more where a Boss needs the room.
 @export var view_height := Game.VIEW_HEIGHT
+## The Music from when its Boss notices the player until it dies, or null.
+@export var boss_music: AudioStream
 
 var _left := 0 # what still keeps the Exit closed: living Enemies, and a Parcel not taken
 
@@ -46,6 +50,7 @@ func is_open() -> bool:
 func _count_down() -> void:
 	_left -= 1
 	if _left == 0:
+		Sounds.play(tear_sound)
 		_open_exit()
 
 

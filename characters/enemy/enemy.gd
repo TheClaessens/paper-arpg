@@ -16,6 +16,9 @@ extends Character
 ## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
 ## sinks through the floor where it stood and is gone.
 
+## It noticed the player's Character or its Ally: its Aggro began.
+signal noticed
+
 ## How long after the player is up again it finds them, in seconds.
 const FIND_TIME := 0.35
 ## How much nearer another target must be before it leaves the one it chases, in world units: two at
@@ -26,6 +29,8 @@ const LOOK_TIME := 0.22
 
 ## Its name, for a Boss: what its Boss bar says. Empty for any other Enemy.
 @export var title := ""
+## The Sound of it noticing the player, or null.
+@export var notice_sound: AudioStream
 
 var _target: Node3D
 var _aggroed := false
@@ -57,6 +62,8 @@ func _ready() -> void:
 func _on_aggroed(target: Node3D) -> void:
 	_target = target
 	_aggroed = true
+	Sounds.play(notice_sound)
+	noticed.emit()
 
 
 func _physics_process(delta: float) -> void:

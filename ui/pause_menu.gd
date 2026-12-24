@@ -37,6 +37,10 @@ const TILE_SLOT_GAP := 2.0
 @export var player: Player
 ## The HUD's Skill bar, kept under the Menu screens' ground.
 @export var hud: SkillBarHud
+## The Sounds of the menu opening, of it closing, and of one step back.
+@export var open_sound: AudioStream
+@export var close_sound: AudioStream
+@export var back_sound: AudioStream
 
 var _view := View.PLAY
 var _from_postbox := false # opened on the Skill bar view by a Postbox, which Back then closes
@@ -87,6 +91,7 @@ func open() -> void:
 		return
 	get_tree().paused = true
 	_from_postbox = false
+	Sounds.play(open_sound)
 	_show(View.MENU)
 
 
@@ -105,6 +110,7 @@ func close() -> void:
 	if Console.is_open():
 		return
 	get_tree().paused = false
+	Sounds.play(close_sound)
 	_show(View.PLAY)
 
 
@@ -152,9 +158,11 @@ func _open_map() -> void:
 ## then the view, then the pause menu (Q31), which the view skips when a Postbox opened it.
 func back() -> void:
 	if _view == View.SKILL_PAGE:
+		Sounds.play(back_sound)
 		if not _page.back():
 			_show(View.SKILL_BAR)
 	elif _view == View.SKILL_BAR and not _from_postbox:
+		Sounds.play(back_sound)
 		_show(View.MENU)
 	else:
 		close()

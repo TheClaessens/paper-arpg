@@ -55,13 +55,19 @@ Enforced: `project.godot` treats untyped declarations and unsafe (unchecked) pro
 
 ## Autoloads
 
-Autoloads are reserved for global services: `Settings` (runtime settings), `Sounds` (plays Sounds) and `Console` (developer console). Game state and gameplay logic belong in scenes and components.
+Autoloads are reserved for global services: `Settings` (runtime settings), `Sounds` (plays Sounds), `Music` (plays the Music and the Air of a place), `MenuSounds` (the Sounds every menu shares) and `Console` (developer console). Game state and gameplay logic belong in scenes and components.
 
 Besides `help`, `clear` and the Settings commands (`settings`, `get`, `set`), the Console holds only engine debug toggles (`collisions`, `nav`). A game system registers its own commands with `Console.register(command, callback, group, usage, help)` in `_enter_tree`, as `Player` does with `tp`. The group is one of `DevConsole.GROUPS` (another asserts); the usage lists only the arguments, in the grammar at the top of `console.gd`, and the Console answers `Usage: …` itself when too few words are typed; the help is one short sentence. A command that flips something on or off takes no arguments and registers with `Console.register_toggle()`, which adds a Callable that says whether it is on, for its pinned button, as `Aggro` does with `aggro`. `Console.register_values(&"skill", callback)` says where the values of `<skill>` come from, for the hint row's buttons and Tab. A reply's lines with tabs in them show as a table. The Console drops a command or values callback when the node that owns its callback leaves the tree, so registering in `_enter_tree` (not `_ready`) brings it back after a re-entry. A static callback has no node and stays until the game quits.
 
 ## Sounds
 
 A Sound is an `AudioStreamRandomizer` in `sounds/`, with its takes in `sounds/takes/`. Whoever has the moment exports an `AudioStream` for it, its scene or resource sets it, and its script calls `Sounds.play()`, which takes null for no Sound. Never add an `AudioStreamPlayer` to a scene for one. `sounds/README.md` says where each came from: a new take is added there in the same commit.
+
+Every button sounds when pressed, and so does a key or the controller moving the focus, without the menu doing anything: `MenuSounds` connects to each button that enters the tree. A button whose press has a Sound of its own goes in the group `own_sound` in its scene, and its script plays that one.
+
+Music and Air are looping `.ogg` files in `music/`. A place exports its own and calls `Music.play()`: the title screen, the ending, and the game scene for every Level. The same Music asked for again plays on.
+
+A Setting with `saved = true` in `GameSettings.DEFINITIONS` is remembered in `user://settings.cfg`. Only what the player changes in a menu is written, by that menu calling `Settings.save()`. Nothing else goes in that file.
 
 ## Frozen frames
 

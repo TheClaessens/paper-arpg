@@ -4,6 +4,11 @@
 [ext_resource type="SpriteFrames" path="res://characters/standee/frames/undelivered.tres" id="2_frames"]
 [ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="3_attack"]
 [ext_resource type="Script" uid="uid://mg6vf5741rqa" path="res://characters/wind_up/wind_up.gd" id="4_wind_up"]
+[ext_resource type="AudioStream" path="res://sounds/boss_wake.tres" id="boss_wake_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_down.tres" id="boss_down_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_step.tres" id="boss_step_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_wind_up.tres" id="boss_wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_slam.tres" id="boss_slam_sound"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.5
@@ -15,6 +20,8 @@ height = 2.0
 
 [node name="Undelivered" unique_id=1938276001 instance=ExtResource("1_base")]
 title = "The Undelivered"
+notice_sound = ExtResource("boss_wake_sound")
+death_sound = ExtResource("boss_down_sound")
 
 [node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
 editor_description = "Slimmer than its Hurtbox, so the small Sprout gets near enough to headbutt it."
@@ -28,6 +35,7 @@ foot_colour = Color(0.639, 0.157, 0.188, 1)
 foot_scale = 2.2
 wobble_angle = 5.0
 wobble_speed = 7.0
+step_sound = ExtResource("boss_step_sound")
 
 [node name="Movement" parent="." index="2" unique_id=1938276004]
 speed = 2.4
@@ -60,9 +68,11 @@ sweep = 360.0
 damage = 25.0
 knockback = 0.0
 stagger = 0.0
+sound = ExtResource("boss_slam_sound")
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("4_wind_up")
 seconds = 0.9
+sound = ExtResource("boss_wind_up_sound")
 
 [editable path="Hurtbox"]

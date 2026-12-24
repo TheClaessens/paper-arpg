@@ -20,6 +20,8 @@ config/icon="res://icon.svg"
 Settings="*res://autoloads/settings.gd"
 Sounds="*res://autoloads/sounds.gd"
 Console="*res://autoloads/console/console.tscn"
+Music="*res://autoloads/music.gd"
+MenuSounds="*res://autoloads/menu_sounds.tscn"
 
 [debug]
 

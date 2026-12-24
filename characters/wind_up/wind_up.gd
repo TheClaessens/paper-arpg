@@ -8,6 +8,8 @@ extends Node
 
 ## How long this Character's Wind-up lasts, in seconds.
 @export var seconds := 0.5
+## Its Sound, as it starts, or null.
+@export var sound: AudioStream
 
 ## The Aim, fixed when the Wind-up starts.
 var aim: Vector3
@@ -19,6 +21,7 @@ var _left := 0.0 # seconds still to go
 func start(new_aim: Vector3) -> void:
 	aim = new_aim
 	_left = seconds
+	Sounds.play(sound)
 
 
 ## Ends it with nothing activated: advance() won't answer true for it.

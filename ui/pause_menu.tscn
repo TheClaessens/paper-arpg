@@ -13,6 +13,11 @@
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="13_hints"]
 [ext_resource type="PackedScene" path="res://ui/skill_bar_view.tscn" id="14_view"]
 [ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="20_points"]
+[ext_resource type="Script" path="res://ui/volume_slider.gd" id="volume_slider"]
+[ext_resource type="AudioStream" path="res://sounds/pickup.tres" id="pickup_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_open.tres" id="ui_open_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_close.tres" id="ui_close_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
 
 
 [node name="PauseMenu" type="Control" unique_id=1454124470]
@@ -25,8 +30,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+open_sound = ExtResource("ui_open_sound")
+close_sound = ExtResource("ui_close_sound")
+back_sound = ExtResource("ui_back_sound")
 
-[node name="Pause" type="Button" parent="." unique_id=164199290]
+[node name="Pause" type="Button" parent="." unique_id=164199290 groups=["own_sound"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 0
@@ -344,7 +352,7 @@ offset_bottom = 500.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Resume" type="Button" parent="Menu/Content/Tiles"]
+[node name="Resume" type="Button" parent="Menu/Content/Tiles" groups=["own_sound"]]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
@@ -474,7 +482,7 @@ offset_top = -8.0
 offset_right = 10.0
 grow_horizontal = 0
 
-[node name="MapTile" type="Button" parent="Menu/Content/Tiles"]
+[node name="MapTile" type="Button" parent="Menu/Content/Tiles" groups=["own_sound"]]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 348.0
@@ -529,6 +537,55 @@ grow_vertical = 0
 horizontal_alignment = 1
 theme_type_variation = &"MenuTileLabel"
 text = "Map"
+
+[node name="SoundVolumeWord" type="Label" parent="Menu/Content"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 546.0
+offset_right = 92.0
+offset_bottom = 594.0
+theme_type_variation = &"StatLabel"
+text = "Sounds"
+vertical_alignment = 1
+
+[node name="SoundVolume" type="HSlider" parent="Menu/Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 96.0
+offset_top = 546.0
+offset_right = 408.0
+offset_bottom = 594.0
+tooltip_text = "Sounds"
+theme_type_variation = &"VolumeSlider"
+max_value = 100.0
+step = 10.0
+script = ExtResource("volume_slider")
+setting = &"volume"
+sample = ExtResource("pickup_sound")
+
+[node name="MusicVolumeWord" type="Label" parent="Menu/Content"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 546.0
+offset_right = 520.0
+offset_bottom = 594.0
+theme_type_variation = &"StatLabel"
+text = "Music"
+vertical_alignment = 1
+
+[node name="MusicVolume" type="HSlider" parent="Menu/Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 524.0
+offset_top = 546.0
+offset_right = 820.0
+offset_bottom = 594.0
+tooltip_text = "Music"
+theme_type_variation = &"VolumeSlider"
+max_value = 100.0
+step = 10.0
+script = ExtResource("volume_slider")
+setting = &"music_volume"
 
 [node name="Hints" parent="Menu/Content" instance=ExtResource("13_hints")]
 unique_name_in_owner = true

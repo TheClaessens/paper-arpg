@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="back"]
 [ext_resource type="Script" path="res://characters/player/gear/appearance.gd" id="appearance"]
 [ext_resource type="Resource" uid="uid://d34p3w0i64qj5" path="res://characters/player/gear/fox_gear.tres" id="fox_gear"]
+[ext_resource type="AudioStream" path="res://sounds/set_out.tres" id="set_out_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
+[ext_resource type="AudioStream" path="res://music/title.ogg" id="title_music"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -17,6 +20,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
+set_out_sound = ExtResource("set_out_sound")
+back_sound = ExtResource("ui_back_sound")
+music = ExtResource("title_music")
 
 [node name="Appearance" type="Node" parent="."]
 script = ExtResource("appearance")
@@ -293,7 +299,7 @@ theme_type_variation = &"CardCaption"
 text = "Throws carrots, then lives off them"
 horizontal_alignment = 1
 
-[node name="SetOut" type="Button" parent="ClassPage/ClassInside"]
+[node name="SetOut" type="Button" parent="ClassPage/ClassInside" groups=["own_sound"]]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 3

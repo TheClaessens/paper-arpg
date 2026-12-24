@@ -4,6 +4,8 @@ extends Control
 
 const TITLE_SCREEN := "res://ui/title_screen.tscn"
 
+@export var music: AudioStream
+
 @onready var _inside: Control = %Inside
 @onready var _to_title: Button = %ToTitle
 
@@ -13,6 +15,7 @@ func _ready() -> void:
 	_to_title.grab_focus(Input.get_connected_joypads().is_empty()) # the outline shows for a controller only
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	Music.play(music)
 
 
 func _layout() -> void:

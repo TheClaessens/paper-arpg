@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="7_pill"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png" id="8_lock"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_cross.png" id="9_cross"]
+[ext_resource type="AudioStream" path="res://sounds/point_spent.tres" id="point_spent_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
+[ext_resource type="AudioStream" path="res://sounds/slot_set.tres" id="slot_set_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_refuse.tres" id="ui_refuse_sound"]
 
 [node name="SkillPage" type="Control"]
 visible = false
@@ -20,6 +24,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+invest_sound = ExtResource("point_spent_sound")
+take_back_sound = ExtResource("ui_back_sound")
+socket_sound = ExtResource("slot_set_sound")
+refuse_sound = ExtResource("ui_refuse_sound")
 
 [node name="Ground" type="Control" parent="."]
 layout_mode = 1
@@ -433,7 +441,7 @@ layout_mode = 2
 alignment = 1
 theme_type_variation = &"HudHintRow"
 
-[node name="Invest" type="Button" parent="Content/Panel/Body/Buttons"]
+[node name="Invest" type="Button" parent="Content/Panel/Body/Buttons" groups=["own_sound"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
@@ -483,7 +491,7 @@ theme_type_variation = &"SkillTileTitle"
 text = "Invest 1 point"
 uppercase = true
 
-[node name="TakeBack" type="Button" parent="Content/Panel/Body/Buttons"]
+[node name="TakeBack" type="Button" parent="Content/Panel/Body/Buttons" groups=["own_sound"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 64)
 layout_mode = 2

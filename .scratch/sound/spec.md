@@ -1,6 +1,6 @@
 # Sound
 
-Status: first set, in review. The developer asked for "really high quality sound effects, not just beeps and boops"
+Status: first set merged; the act's set in review. The developer asked for "really high quality sound effects, not just beeps and boops"
 on 24 December 2026, heard four sets for seven moments on a listening page, and picked Codex's.
 
 ## Settled by the developer
@@ -17,8 +17,8 @@ on 24 December 2026, heard four sets for seven moments on a listening page, and 
 - **The player hurt** sounds different from an Enemy hit. An Ally hurt is silent: the crowd is busy enough.
 - **Repeats:** three takes of what is heard often, never the same one twice in a row, each a little higher, lower or
   softer. One Sound at most 4 times at once, and not again within 3 physics frames.
-- **Loudness:** `set volume <0-100>` in the Console, 100 at every launch, as Settings aren't saved yet. A slider belongs
-  to a Settings screen, which has no design yet. A limiter keeps many Sounds at once from distorting.
+- **Loudness:** two sliders in the pause menu, Sounds and Music, in steps of a tenth, remembered between launches. The
+  Console's `set volume` and `set music_volume` hold until the game quits. A limiter keeps many Sounds at once from distorting.
 - **No direction:** a Sound is as loud wherever it happens, as the camera follows the player.
 - A Sound plays out when the game pauses, and hitstop doesn't stop it.
 - The iPhone's silent switch mutes the game, Godot's default.
@@ -29,10 +29,33 @@ on 24 December 2026, heard four sets for seven moments on a listening page, and 
 - A Super carrot over the most the player can hold gives no Sound; the pickup still does.
 - Burrow bursting as it pops up, and each carrot that sets off, sounds with or without an Enemy near. The Hit adds none.
 - The giant carrot of Carrot Rain lands with the Sound of a Super carrot's Hit, and a Sprout that throws sounds as Carrot
-  Throw does. Carrot Patch's roots, and the carrots that grow on it, have no Sound yet.
+  Throw does.
 - Several Character levels at once sound once.
 
 ## How it fits the code
 
 `Sounds` (`autoloads/sounds.gd`) plays; whoever has the moment exports the Sound: `HitFeedback`, `Skill`, `Burrow`,
 `Rain`, `LeftBehindCarrot`, `Character`, `SuperCarrots` and `CharacterLevel`. `sounds/README.md` lists where each came from.
+
+## The act's set
+
+Made on the night of 24 December 2026, when the developer left every choice to Claude and Codex. All choices here are
+Claude's, open to change.
+
+- **Menus:** a button pressed, the focus moved by a key or the controller, a menu opening and closing, a step back, a
+  point spent, a Skill or Support put in its place, and a change refused. A tap moves the focus in silence.
+- **Walking:** the fox's steps are the quietest Sound there is, six takes in turn. Zombies walk silently: a Pack would
+  patter without end. The Boss's steps are heard.
+- **The Wind-up** of an Enemy creaks, so an attack can be heard coming. An Ally's is silent.
+- **The Boss** sounds as it notices the player, winds up (exactly its 0.9 s), slams, steps and is beaten.
+- **Places:** a Postbox opening, a Parcel taken, the ribbon tearing.
+- **Carrot Patch:** its roots taking hold, each carrot coming up, its nettles stinging.
+- **Music:** Codex made the Air but can't compose, so Claude wrote the theme and computed its instruments
+  (`make_music.js`). It was judged by measurements only: tuning within 4 cents, loudness, balance, the join of the loop.
+  Nobody has listened to it yet. It is quieter than any Hit, and quietest in the Levels.
+- **When it plays:** the title's on the title screen, the garden's in every Level and in a Dungeon, the Boss's from the
+  Boss noticing the player until it dies, then only the Air, and the last one at the ending. A restart brings back the
+  garden's.
+- **Waiting for their moment**, made and in `sounds/`: `big_step`, `roll`, `crash`, `plane_throw`, `plane_hit`,
+  `boss_unfold`, `boss_dive`, `boss_bounce`, `shield_block`, `dig`, `fuse`, `bang`, `bell`, `scurry`, `secret`, `quills`,
+  `drop`, `drop_rare`, `drop_special`, `chest`, `take`, `equip`, `socket`.
