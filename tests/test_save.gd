@@ -172,7 +172,21 @@ func test_the_game_goes_on_in_the_level_it_was_left_in() -> void:
 	assert_eq((game.world.get_node("FallenArch") as Node3D).scene_file_path, FALLEN_ARCH)
 	assert_true(game.player.knows(BURROW))
 	assert_eq(game.player.build.points, 2)
-	assert_eq(game.player.drops.chance, 0.0)
+
+
+func test_the_satchel_comes_back() -> void:
+	SaveGame.current = SaveGame.new()
+	var game := await _start_act()
+	var piece: GearPiece = game.player.appearance.body.pieces.filter(func(each: GearPiece) -> bool: return not game.player.satchel.owns(each))[0]
+	game.player.satchel.gain(piece)
+	game.player.satchel.gain(Stamp.named(Stamp.KINDS[0], 2))
+	game.save()
+	game.get_parent().free()
+
+	SaveGame.current = SaveGame.read()
+	game = await _start_act()
+	assert_true(game.player.satchel.owns(piece))
+	assert_eq(game.player.satchel.stamps.size(), 1)
 
 
 func test_a_level_that_is_gone_starts_the_act_with_what_was_earned() -> void:
@@ -189,9 +203,9 @@ func test_a_level_that_is_gone_starts_the_act_with_what_was_earned() -> void:
 func test_leaving_a_postbox_writes_the_save() -> void:
 	SaveGame.current = SaveGame.new()
 	var game := await _start_act()
-	game.pause_menu.open_skill_bar()
+	game.pause_menu.open()
 	game.player.build.points = 5
-	game.pause_menu.back()
+	game.pause_menu.close()
 	assert_false(get_tree().paused)
 	assert_eq(int(SaveGame.read().character["points"] as float), 5)
 

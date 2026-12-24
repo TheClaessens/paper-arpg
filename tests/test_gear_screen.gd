@@ -1,0 +1,381 @@
+extends GutTest
+## The Gear screen (.scratch/fox-gear-mvp2/spec.md): browsing leaves the fox as it is, Equip, swap
+## and Remove in each area, the first tile and its check, the Spares' order, the Confirmation stamp,
+## the count, changing area by arrow, shoulder button and tap on the fox, the controller's path,
+## the grid's scrolling, and touch targets inside the safe area.
+
+const Fixture := preload("res://tests/fixture.gd")
+const MenuScene := preload("res://ui/pause_menu.tscn")
+const HudScene := preload("res://ui/skill_bar_hud.tscn")
+const EMBLEM := preload("res://tests/gear_fixture/emblem_cap.tres")
+const HAT := GearPiece.Area.HEADWEAR
+const PAW := GearPiece.Area.CASTING_PAW
+const BACK := GearPiece.Area.BACK
+
+var menu: PauseMenu
+var screen: GearScreen
+var player: Player
+
+
+func before_each() -> void:
+	player = Fixture.player(self)
+	for word: StringName in [&"airmail", &"zombie", &"clockwork"]:
+		player.satchel.gain(player.appearance.body.piece_called(word))
+	var hud: SkillBarHud = HudScene.instantiate()
+	hud.player = player
+	menu = MenuScene.instantiate()
+	menu.player = player
+	menu.hud = hud
+	# On a layer of their own, above GUT's window (layer 128), so clicks reach them.
+	var layer: CanvasLayer = add_child_autofree(CanvasLayer.new())
+	layer.layer = 129
+	layer.add_child(menu)
+	layer.add_child(hud)
+	screen = menu.get_node("%GearScreen")
+	screen.area = HAT
+
+
+func after_each() -> void:
+	if Console.is_open(): # a test opened it, or failed with it open
+		Console._toggle_panel()
+	get_tree().paused = false
+	Appearance.forget_session()
+
+
+func _open() -> void:
+	menu.open()
+	(menu.get_node("%GearTag") as Button).pressed.emit()
+
+
+func _tiles() -> Array[GearTile]:
+	var tiles: Array[GearTile] = []
+	for tile: GearTile in screen.get_node("%Tiles").get_children():
+		if not tile.is_queued_for_deletion():
+			tiles.append(tile)
+	return tiles
+
+
+func _titles() -> Array[String]:
+	var titles: Array[String] = []
+	for tile in _tiles():
+		titles.append(tile.piece.title if tile.piece else "Bare head")
+	return titles
+
+
+func _checked() -> Array[bool]:
+	var checks: Array[bool] = []
+	for tile in _tiles():
+		checks.append((tile.get_node("Check") as Control).visible)
+	return checks
+
+
+func _shown(unique: String) -> bool:
+	return (screen.get_node("%" + unique) as Control).is_visible_in_tree()
+
+
+func _text(unique: String) -> String:
+	return (screen.get_node("%" + unique) as Label).text
+
+
+func _press(action: StringName) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+
+func _pad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+
+func test_it_opens_on_the_worn_piece_checked_then_the_spares() -> void:
+	_open()
+	assert_true(screen.visible)
+	assert_eq(_text("Heading"), "Headwear")
+	assert_eq(_titles(), ["Postal cap", "Airmail hat"] as Array[String])
+	assert_eq(_checked(), [true, false] as Array[bool])
+	assert_eq(_text("Name"), "Postal cap", "the first tile selected")
+	assert_eq(_text("Words"), "Equipped")
+	assert_true(_shown("Remove"), "worn Gear can come off")
+	assert_false(_shown("Equip"))
+
+
+func test_selecting_only_browses() -> void:
+	_open()
+	var before := Console.execute("gear")
+	_tiles()[1].grab_focus(true)
+	assert_eq(_text("Name"), "Airmail hat")
+	assert_eq(_text("Words"), "Replaces Postal cap")
+	assert_eq(_text("Description"), "A soft flying hat in airmail stripes, for letters that cannot wait.")
+	assert_true(_shown("Equip"))
+	assert_false(_shown("Remove"))
+	assert_eq(Console.execute("gear"), before, "the fox is unchanged")
+	assert_eq((_tiles()[1].get_node("Sticker") as Sticker).face, &"yellow", "gold marks the selection")
+	assert_eq((_tiles()[0].get_node("Sticker") as Sticker).face, &"green_light", "mint for the worn piece")
+
+
+# Equip, then Remove, in each area: the first tile and its check follow what the fox wears, the
+# previous Gear joins the Spares, and the natural part or bare head has no action.
+func test_equip_and_remove_in_each_area() -> void:
+	var cases := {
+		HAT: ["Postal cap", "Airmail hat", "Bare head"],
+		PAW: ["Natural paw", "Zombie hare paw", "Natural paw"],
+		BACK: ["Natural tail", "Clockwork tail", "Natural tail"],
+	}
+	for area: GearPiece.Area in cases:
+		var names: Array[String] = []
+		names.assign(cases[area] as Array)
+		screen.area = area
+		_open()
+		assert_eq(_titles()[0], names[0], "%s: worn first" % area)
+		_tiles()[1].grab_focus(true)
+		(screen.get_node("%Equip") as Button).pressed.emit()
+		assert_eq(player.appearance.worn(area).title, names[1], "%s: equipped" % area)
+		assert_eq(_titles()[0], names[1], "the new piece first")
+		assert_eq(_checked()[0], true, "and checked")
+		assert_eq(_text("Name"), names[1], "selected")
+		assert_true(_shown("Stamp"), "the Confirmation stamp")
+		assert_false(_shown("Equip") or _shown("Remove"))
+		(screen.get_node("%Remove") as Button).pressed.emit() # hidden, as a second tap would find it
+		assert_eq(player.appearance.worn(area).title, names[1], "the stamp holds the result")
+		(screen.get_node("AreaBar/Next") as Button).pressed.emit()
+		(screen.get_node("AreaBar/Previous") as Button).pressed.emit()
+		assert_false(_shown("Stamp"), "until the selection changes")
+		(screen.get_node("%Remove") as Button).pressed.emit()
+		var worn := player.appearance.worn(area)
+		assert_eq(worn.title if worn else "Bare head", names[2], "%s: removed" % area)
+		assert_eq(_titles()[0], names[2])
+		assert_eq(_text("Name"), names[2], "the first tile selected")
+		assert_false(_shown("Equip") or _shown("Remove") or _shown("Stamp"), "nothing to do to it")
+		menu.back()
+		menu.back()
+
+
+func test_a_swap_puts_the_old_piece_among_the_spares_in_the_bodys_order() -> void:
+	_open()
+	_tiles()[1].grab_focus(true)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	assert_eq(_titles(), ["Airmail hat", "Postal cap"] as Array[String])
+	assert_eq(_text("Words"), "Was Postal cap", "under the stamp")
+	_tiles()[1].grab_focus(true)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	assert_eq(_titles(), ["Postal cap", "Airmail hat"] as Array[String], "the same order as before")
+
+
+func test_it_shows_only_what_the_player_has() -> void:
+	player.satchel.start_anew()
+	_open()
+	assert_eq(_titles(), ["Postal cap"] as Array[String])
+	assert_eq(_text("Count"), "0 stamps")
+	player.satchel.gain(player.appearance.body.piece_called(&"airmail"))
+	player.satchel.gain(Stamp.named(&"thorn", 1))
+	menu.back()
+	_open()
+	assert_eq(_titles(), ["Postal cap", "Airmail hat"] as Array[String])
+	assert_eq(_text("Count"), "1 stamp")
+
+
+func test_the_arrows_and_shoulder_buttons_change_area_and_wrap() -> void:
+	_open()
+	(screen.get_node("AreaBar/Next") as Button).pressed.emit()
+	assert_eq(_text("Heading"), "Casting paw")
+	assert_eq(_titles()[0], "Natural paw", "the first tile")
+	(screen.get_node("AreaBar/Previous") as Button).pressed.emit()
+	(screen.get_node("AreaBar/Previous") as Button).pressed.emit()
+	assert_eq(_text("Heading"), "Back", "wrapping round")
+	_pad(JOY_BUTTON_RIGHT_SHOULDER)
+	assert_eq(_text("Heading"), "Headwear", "RB")
+	_pad(JOY_BUTTON_LEFT_SHOULDER)
+	assert_eq(_text("Heading"), "Back", "LB")
+
+
+# A tap at `at` in the viewport, down and up, through the GUI as a finger's would come.
+func _tap(at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = pressed
+		press.position = at
+		get_viewport().push_input(press, true)
+
+
+func _with_many_spares() -> void:
+	var body := player.appearance.body.duplicate() as GearBody
+	body.pieces = player.appearance.body.pieces.duplicate()
+	for i in 40: # more than fit even in the tests' square window
+		var hat := EMBLEM.duplicate() as GearPiece
+		hat.word = StringName("emblem%d" % i)
+		hat.title = "Emblem cap %d" % i
+		body.pieces.append(hat)
+	player.appearance.body = body
+	player.satchel.own_everything()
+
+
+func test_tapping_the_foxs_head_paw_or_tail_opens_that_area_at_its_first_tile() -> void:
+	_open()
+	await wait_process_frames(2) # the Standee turns to the camera
+	var fox := screen.get_node("Fox") as StandeePicture
+	var body := player.appearance.body
+	var at: Dictionary[GearPiece.Area, Vector2] = {}
+	for area: GearPiece.Area in [PAW, BACK, HAT]:
+		var middle := GearPrint.middle(body, 0, area, player.appearance.worn(area)) * body.resolution
+		at[area] = fox.get_global_rect().position + fox.shown_at(fox.standee.print_point(middle))
+		assert_true(fox.get_global_rect().has_point(at[area]), "%s on the picture" % area)
+	assert_lt(at[HAT].y, at[PAW].y, "the head above the paw")
+	assert_lt(at[HAT].y, at[BACK].y, "and above the tail")
+	for area: GearPiece.Area in [PAW, BACK, HAT]:
+		_tiles()[1].grab_focus(true)
+		_tap(at[area])
+		assert_eq(_text("Heading"), GearScreen.HEADINGS[area])
+		assert_eq(_text("Name"), _titles()[0], "the first tile")
+	_tap(fox.get_global_rect().position + Vector2(4.0, 4.0))
+	assert_eq(_text("Heading"), "Headwear", "the courtyard's corner is no part")
+
+
+func test_on_a_controller_focus_selects_a_acts_and_b_goes_back() -> void:
+	_open()
+	await wait_process_frames(1)
+	_press(&"ui_right")
+	assert_eq(_text("Name"), "Airmail hat", "moving focus selects")
+	_press(&"ui_accept")
+	assert_eq(player.appearance.worn(HAT).title, "Airmail hat", "A equips")
+	await wait_process_frames(1) # the new tiles laid out
+	_press(&"ui_accept")
+	assert_eq(player.appearance.worn(HAT).title, "Airmail hat", "the stamp holds against a second A")
+	_press(&"ui_right")
+	_press(&"ui_left")
+	_press(&"ui_accept")
+	assert_null(player.appearance.worn(HAT), "A removes the worn piece")
+	_press(&"ui_cancel")
+	assert_true((menu.get_node("%Menu") as Control).visible, "B goes back to the pause menu")
+
+
+func test_on_a_controller_the_hints_name_the_action() -> void:
+	menu.show_device(InputDevice.Device.CONTROLLER)
+	_open()
+	var hints := screen.get_node("%Hints") as ControllerHints
+	assert_true(hints.is_visible_in_tree())
+	var word := ((hints.get_child(0) as Control).get_child(1) as Label)
+	assert_eq(word.text, "Remove")
+	_tiles()[1].grab_focus(false)
+	assert_eq(word.text, "Equip")
+	screen.area = PAW
+	_open()
+	assert_false((hints.get_child(0) as Control).visible, "nothing to do to a natural paw")
+
+
+func test_the_grid_scrolls_to_keep_the_focused_tile_in_view_with_many_spares() -> void:
+	_with_many_spares()
+	_open()
+	assert_eq(_tiles().size(), 44, "the worn cap and 43 Spares")
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	await wait_process_frames(2)
+	_tiles()[-1].grab_focus(false)
+	await wait_process_frames(3)
+	assert_gt(tray.scroll_vertical, 0, "scrolled down")
+	var in_view := tray.get_global_rect().grow(1.0)
+	assert_true(in_view.encloses(_tiles()[-1].get_global_rect()), "the focused tile in view")
+	_tiles()[0].grab_focus(false)
+	await wait_process_frames(3)
+	assert_eq(tray.scroll_vertical, 0, "back to the top, the tray's inset too")
+	assert_true(in_view.encloses(_tiles()[0].get_global_rect()), "the first tile in view")
+
+
+func test_one_tile_alone_works() -> void:
+	screen.area = PAW
+	player.appearance.body = player.appearance.body.duplicate() as GearBody
+	player.appearance.body.pieces = player.appearance.body.pieces.filter(
+			func(piece: GearPiece) -> bool: return piece.area != PAW or piece.word == &"")
+	menu.show_device(InputDevice.Device.CONTROLLER)
+	_open()
+	assert_eq(_titles(), ["Natural paw"] as Array[String])
+	assert_eq(_text("Name"), "Natural paw")
+	assert_eq(get_viewport().gui_get_focus_owner(), _tiles()[0], "focus on it")
+	assert_false((screen.get_node("%Hints").get_child(0) as Control).visible, "no A: nothing to do")
+	_press(&"ui_accept")
+	assert_eq(player.appearance.worn(PAW).title, "Natural paw")
+
+
+func test_a_drag_in_the_grid_leaves_the_selection_and_focus_and_a_tap_selects() -> void:
+	_with_many_spares()
+	_open()
+	await wait_process_frames(2)
+	var cap := _tiles()[0]
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = _tiles()[4].get_global_rect().get_center()
+	get_viewport().push_input(press, true) # the finger lands on a Spare, which Godot focuses
+	tray.scroll_started.emit() # and moves past the dead zone
+	press.pressed = false
+	get_viewport().push_input(press, true) # and lifts on it
+	tray.scroll_ended.emit()
+	assert_eq(_text("Name"), "Postal cap", "the selection stays")
+	assert_eq(get_viewport().gui_get_focus_owner(), cap, "and focus")
+	_tap(_tiles()[4].get_global_rect().get_center())
+	assert_eq(_text("Name"), _titles()[4], "a tap selects")
+	assert_eq(get_viewport().gui_get_focus_owner(), _tiles()[4])
+	assert_eq(player.appearance.worn(HAT).title, "Postal cap", "and only selects")
+
+
+func test_the_picture_stops_drawing_when_equip_is_followed_by_back_and_resume() -> void:
+	_open()
+	_tiles()[1].grab_focus(true)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	var view := screen.get_node("Fox/View") as SubViewport
+	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "the equip effect plays")
+	menu.back()
+	menu.back()
+	assert_false(get_tree().paused, "back in play")
+	await wait_seconds(GearScreen.EQUIP_SECONDS + 0.2)
+	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_DISABLED, "not drawn in play")
+
+
+func test_a_change_by_the_console_shows_and_the_screens_own_keeps_its_stamp() -> void:
+	_open()
+	Console.execute("gear hat airmail")
+	player.appearance.printed.emit() # headless never finishes a print
+	assert_eq(_titles(), ["Airmail hat", "Postal cap"] as Array[String], "the new worn piece first")
+	Console.execute("gear paw zombie")
+	player.appearance.printed.emit()
+	_tiles()[1].grab_focus(true)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	player.appearance.printed.emit()
+	assert_true(_shown("Stamp"), "its own Equip's print keeps the stamp")
+
+
+func test_the_shoulder_buttons_leave_the_open_console_alone() -> void:
+	_open()
+	Console._toggle_panel(true)
+	_pad(JOY_BUTTON_RIGHT_SHOULDER)
+	assert_eq(_text("Heading"), "Headwear")
+
+
+func test_the_stamp_is_gone_after_back_and_reopening() -> void:
+	_open()
+	_tiles()[1].grab_focus(true)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	assert_true(_shown("Stamp"))
+	menu.back()
+	(menu.get_node("%GearTag") as Button).pressed.emit()
+	assert_false(_shown("Stamp"))
+	assert_true(_shown("Remove"), "the worn Airmail hat can come off")
+
+
+func test_controls_are_touch_targets_inside_the_safe_area() -> void:
+	var target := float(ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker"))
+	_open()
+	_tiles()[1].grab_focus(true)
+	await wait_process_frames(2)
+	var inside := SafeArea.within_margin(screen)
+	for control: Control in [screen.get_node("Back"), screen.get_node("AreaBar/Previous"),
+			screen.get_node("AreaBar/Next"), screen.get_node("%Equip"), _tiles()[0], _tiles()[1]]:
+		assert_gte(control.size.y, target, control.name)
+		assert_gte(control.size.x, target, control.name)
+		assert_true(inside.grow(0.5).encloses(control.get_global_rect()), "%s inside the safe area" % control.name)

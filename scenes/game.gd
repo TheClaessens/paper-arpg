@@ -5,7 +5,7 @@ extends Node
 ## dies, it restarts the Level they died in.
 ## When the player's Character asks to talk to a Villager, it starts that Villager's Conversation on
 ## the ConversationView and turns the two Standees toward each other; while the Conversation shows,
-## the Skill bar, the Health and Experience and the maps hide. At a Postbox it opens the Skill bar view.
+## the Skill bar, the Health and Experience and the maps hide. At a Postbox it opens the pause menu.
 ## After the Act it holds the Depot, and the Rounds the player goes out on from there (see Round): it leads
 ## from one Dungeon of a Round to the next, and back to the Depot when the Round is finished or lost.
 ## It hands each Villager and Postbox (the `reachables` group) the device in use, for its hint, as it
@@ -80,7 +80,6 @@ func _ready() -> void:
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
 	input_device.changed.connect(_show_device_to_reachables)
-	pause_menu.map_chosen.connect(map_hud.show_map)
 	player.use_requested.connect(_use)
 	player.reach_changed.connect(_update_can_customise)
 	pause_menu.leave_chosen.connect(_leave)
@@ -89,8 +88,8 @@ func _ready() -> void:
 	conversation_view.ended.connect(_show_hud)
 	if not starting_skills.is_empty():
 		player.start_with(starting_skills)
-		player.drops.chance = 0.0 # every Support there is to drop is still a placeholder
-	pause_menu.postbox_left.connect(save)
+		player.satchel.start_anew()
+	pause_menu.closed.connect(save)
 	var opening := opening_level
 	progress = SaveGame.current if SaveGame.current else SaveGame.new()
 	if SaveGame.current:
@@ -180,6 +179,8 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
 			parcel.take_away()
+	for chest: LootChest in get_tree().get_nodes_in_group(LootChest.GROUP):
+		chest.remember(player.satchel)
 	_update_can_customise()
 	player.come_up() # a burrow ends with the Level it was in
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
@@ -245,12 +246,12 @@ func _show_device_to_reachables(device: InputDevice.Device) -> void:
 		thing.show_device(device)
 
 
-## Uses `thing`, within the player's reach: talks to a Villager, or opens the Skill bar view at a Postbox.
+## Uses `thing`, within the player's reach: talks to a Villager, or opens the pause menu at a Postbox.
 func _use(thing: Reachable) -> void:
 	if thing is Villager:
 		_talk_to(thing as Villager)
 	else:
-		pause_menu.open_skill_bar()
+		pause_menu.open()
 
 
 ## Starts `villager`'s Conversation, the fox on the left, and turns the player's Standee and the
@@ -306,13 +307,21 @@ func _restart_level() -> void:
 	change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
 
 
+## What still lies on the ground of the Level comes along: leaving by the Exit never costs a Drop.
+func _take_what_lies() -> void:
+	for drop: Drop in get_tree().get_nodes_in_group(Drop.GROUP):
+		drop.take(player)
+
+
 func _to_new_dungeon() -> void:
+	_take_what_lies()
 	change_level(DUNGEON.instantiate() as Node3D)
 
 
 ## Starts a Round at `depth`, with the Seal that Depth has now.
 func start_round(depth: int) -> void:
 	_round = Round.new(depth, Round.seal_for(depth, progress.rounds))
+	player.satchel.start_round()
 	_to_next_round_dungeon()
 
 
@@ -328,6 +337,7 @@ func _to_next_round_dungeon() -> void:
 func _leave_round_dungeon() -> void:
 	if player.health.is_dead():
 		return
+	_take_what_lies()
 	if not _round.is_last():
 		_to_next_round_dungeon()
 		return
@@ -363,6 +373,7 @@ func _physics_process(delta: float) -> void:
 
 ## On to the next Level of the Act, or to the ending after its last.
 func _leave_act_level() -> void:
+	_take_what_lies()
 	var next := (_level as ActLevel).next
 	if next:
 		change_level(next.instantiate() as Node3D)

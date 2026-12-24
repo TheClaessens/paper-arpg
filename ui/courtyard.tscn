@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://ctfddr6lop8g4"]
+
+[ext_resource type="PackedScene" uid="uid://t0bd85e5f278" path="res://rendering/garden/garden.tscn" id="1_garden"]
+[ext_resource type="MeshLibrary" uid="uid://d0x1kj10na74x" path="res://scenes/dungeon_tiles.tres" id="2_tiles"]
+[ext_resource type="Texture2D" uid="uid://c037k4kj4r5n1" path="res://standin_art/briar/garden/garden.png" id="3_flowers"]
+
+[node name="Courtyard" type="Node3D"]
+
+[node name="Garden" parent="." node_paths=PackedStringArray("tiles") instance=ExtResource("1_garden")]
+tiles = NodePath("../Tiles")
+
+[node name="Tiles" type="GridMap" parent="."]
+mesh_library = ExtResource("2_tiles")
+cell_size = Vector3(1, 1, 1)
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(5, 3, 2, 5, 4, 2, 5, 5, 2, 5, 6, 2, 6, 3, 2, 6, 4, 0, 6, 5, 0, 6, 6, 0, 7, 3, 2, 7, 4, 0, 7, 5, 0, 7, 6, 0, 8, 3, 2, 8, 4, 0, 8, 5, 0, 8, 6, 0)
+}
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.70710677, -0.4055798, 0.579228, 0, 0.81915206, 0.57357645, -0.70710677, -0.4055798, 0.579228, 15.676, 9.697, 13.86)
+projection = 1
+size = 1.43
+near = 2.0
+far = 38.0
+
+[node name="Daisies" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45, 0.3, 5.6)
+pixel_size = 0.0015
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("3_flowers")
+region_enabled = true
+region_rect = Rect2(512, 0, 512, 512)
+
+[node name="Poppies" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.47, 0.3, 4.45)
+pixel_size = 0.0015
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("3_flowers")
+region_enabled = true
+region_rect = Rect2(1024, 0, 512, 512)

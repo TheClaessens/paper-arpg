@@ -36,11 +36,6 @@ extends Resource
 @export var portrait_crown := Vector3.ZERO
 @export var portrait_scale := 1.0
 
-@export_group("Pause")
-## The part of the Idle print the pause menu shows, in print pixels from its top left. It fits
-## every Appearance, so the fox keeps its size on the card.
-@export var pause_crop := Rect2()
-
 
 ## The size of a pose's print, in print pixels.
 func print_size() -> Vector2:
@@ -63,5 +58,13 @@ func pieces_for(area: GearPiece.Area) -> Array[GearPiece]:
 func piece(area: GearPiece.Area, word: StringName) -> GearPiece:
 	for found in pieces_for(area):
 		if found.word == (&"" if word == &"none" else word):
+			return found
+	return null
+
+
+## The piece of Gear called `word`, in whichever area, or null.
+func piece_called(word: StringName) -> GearPiece:
+	for found in pieces:
+		if found.word == word and not found.is_natural():
 			return found
 	return null

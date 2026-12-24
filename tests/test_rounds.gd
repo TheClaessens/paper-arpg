@@ -124,6 +124,13 @@ func test_enemy_kinds_join_by_depth() -> void:
 		dungeon.free()
 
 
+func test_registered_enemies_and_guardians_leave_better_drops() -> void:
+	var first := _round_dungeon(1, 1, Round.Seal.NONE)
+	assert_eq(first.keeper.drops, RoundDungeon.ELITE_DROPS)
+	assert_eq(_round_dungeon(2, 3, Round.Seal.NONE).guardian().drops, RoundDungeon.BOSS_DROPS)
+	assert_eq(_round_dungeon(5, 3, Round.Seal.NONE).guardian().drops, RoundDungeon.GUARDIAN_DROPS)
+
+
 func test_the_seals_do_what_they_say() -> void:
 	assert_almost_eq(Round.new(2, Round.Seal.EXPRESS).speed_factor(), 1.25, 0.001)
 	assert_lt(Round.new(2, Round.Seal.FRAGILE).health_factor(), 1.0)

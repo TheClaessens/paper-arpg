@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DropTable" format=3 uid="uid://x1plbpn8ea23"]
+
+[ext_resource type="Script" path="res://loot/drop_table.gd" id="1_table"]
+
+[resource]
+script = ExtResource("1_table")
+gear_share = 0.08
+ends_dry_spells = true

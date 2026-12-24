@@ -72,7 +72,7 @@ func write() -> Error:
 
 
 ## Keeps what `player` has now: Character level, Experience, points left, Skills with their points and
-## Supports, the Skill bar and the Collection.
+## Supports, the Skill bar, the Collection and the Satchel.
 func keep(player: Player) -> void:
 	var skills: Array[Dictionary] = []
 	for skill in player.skills:
@@ -94,6 +94,7 @@ func keep(player: Player) -> void:
 		"skills": skills,
 		"bar": bar,
 		"collection": player.build.collection.map(func(support: Modifier) -> String: return support.resource_path),
+		"satchel": player.satchel.save_data(),
 	}
 
 
@@ -102,6 +103,7 @@ func give_to(player: Player) -> void:
 	if character.is_empty():
 		return
 	player.start_with([])
+	player.satchel.load_data(_dictionary(character.get("satchel")))
 	player.character_level.current = maxi(1, _whole(character.get("level")))
 	player.character_level.experience = clampi(_whole(character.get("experience")), 0, player.character_level.needed() - 1)
 	player.character_level.changed.emit()

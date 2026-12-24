@@ -51,6 +51,17 @@ func heal(amount: float) -> void:
 		healed.emit(current - before)
 
 
+## Makes `most` the maximum. What a higher one adds, the Character has at once; a dead one stays dead.
+func set_most(most: float) -> void:
+	if most == max_health:
+		return
+	var added := most - max_health
+	max_health = most
+	if not is_dead():
+		current = clampf(current + maxf(0.0, added), 0.0, max_health)
+	changed.emit(current, max_health)
+
+
 ## Brings Health back to full, even from 0, which ends death.
 func restore() -> void:
 	var was_dead := is_dead()

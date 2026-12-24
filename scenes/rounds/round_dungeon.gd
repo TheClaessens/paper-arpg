@@ -12,6 +12,11 @@ const REGISTERED_SIZE := 1.25
 const GUARDIAN_HEALTH := 2.0
 const GUARDIAN_WIND_UP := 1.3
 const GUARDIAN_SIZE := 1.25
+## What a Registered Enemy leaves, and the Guardian: from Depth 3 on it may leave Gear found nowhere else.
+const ELITE_DROPS := preload("res://loot/tables/elite.tres")
+const BOSS_DROPS := preload("res://loot/tables/boss.tres")
+const GUARDIAN_DROPS := preload("res://loot/tables/guardian.tres")
+const GUARDIAN_DROPS_FROM := 3
 ## How far apart Enemies stand that stand together, in metres.
 const TOGETHER := 0.45
 ## How much of the Guardian's Dungeon the camera shows from top to bottom, in world units.
@@ -146,8 +151,11 @@ func _place(kind: PackedScene, spot: Vector2, keeps: bool, registered := false) 
 		enemy.make_tougher(GUARDIAN_HEALTH, 1.0)
 	if registered:
 		_register(enemy, keeps and round.is_last())
+		enemy.drops = ELITE_DROPS
 	if keeps:
 		keeper = enemy
+		if round.is_last():
+			enemy.drops = GUARDIAN_DROPS if round.depth >= GUARDIAN_DROPS_FROM else BOSS_DROPS
 	enemy.position = _metres(spot)
 	_packs.add_child(enemy)
 
