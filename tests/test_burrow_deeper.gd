@@ -72,13 +72,14 @@ func test_trapdoor_holds_the_first_enemy_on_it_and_closes() -> void:
 	await _dig()
 	var traps := find_children("*", "Trapdoor", false, false)
 	assert_eq(traps.size(), 1)
-	var first := Fixture.zombie_at(self, Vector3.ZERO, true)
+	var first := Fixture.zombie_at(self, Vector3(-0.4, 0.0, 0.0), true)
 	await wait_physics_frames(3)
 	var second := Fixture.zombie_at(self, Vector3(0.55, 0.0, 0.0), true) # on it too, beside the first
 	await wait_physics_frames(3)
 	assert_eq(_speed_share(first), 0.0)
 	assert_eq(_speed_share(second), 1.0)
 	await wait_seconds(2.4)
+	assert_almost_eq(first.global_position, Vector3.ZERO, Vector3.ONE * 0.1, "it stood in the middle")
 	assert_eq(_speed_share(first), 1.0)
 	assert_eq(find_children("*", "Trapdoor", false, false).size(), 0)
 

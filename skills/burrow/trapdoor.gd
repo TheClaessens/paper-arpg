@@ -12,6 +12,8 @@ const REACH := 0.6
 const OUT := 0.8
 ## How deep the one stuck in it stands, in world units.
 const WAIST := 0.4
+## How long it takes them to slide in, in seconds.
+const SLIDE := 0.12
 
 ## How long it stays open and how long it holds the one who falls in, in seconds, and the layers of whom it
 ## catches. Set before it enters the tree.
@@ -62,6 +64,8 @@ func _catch() -> void:
 	_caught = nearest
 	_caught.slow(self, 1.0)
 	_caught.standee.pose(-WAIST, 0.0)
+	var middle := Vector3(global_position.x, _caught.global_position.y, global_position.z)
+	create_tween().tween_property(_caught, ^"global_position", middle, SLIDE)
 
 
 func _let_go() -> void:

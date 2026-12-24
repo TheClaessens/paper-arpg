@@ -109,7 +109,7 @@ from = SubResource("plough")
 script = ExtResource("t_node")
 title = "Harvest"
 icon = ExtResource("i_harvest")
-position = Vector2(390, 0)
+position = Vector2(410, 0)
 connections = Array[ExtResource("t_connection")]([SubResource("harvest_in1"), SubResource("harvest_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("harvest_1")])
 
