@@ -62,3 +62,25 @@ visible = false
 layout_mode = 0
 custom_minimum_size = Vector2(34, 34)
 action = &"activate_skill_slot_5"
+
+[node name="CancelHint" type="HBoxContainer" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Badge" parent="CancelHint" instance=ExtResource("3_badge")]
+layout_mode = 2
+action = &"cancel_aim"
+custom_minimum_size = Vector2(0, 0)
+theme_type_variation = &"KeyChip"
+
+[node name="Word" type="Label" parent="CancelHint"]
+layout_mode = 2
+theme_type_variation = &"HudHintWord"
+text = "Cancel"
+
+[node name="Name" parent="CancelHint/Badge" index="0"]
+theme_type_variation = &"KeyChipLabel"
+
+[editable path="CancelHint/Badge"]

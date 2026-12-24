@@ -185,7 +185,7 @@ func test_the_controls_press_hold_and_let_go_of_a_slot() -> void:
 	var activated: Array[int] = []
 	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
 	var controls: Controls = player.get_node("Controls")
-	controls.slot_pressed.emit(0) # the Attack: repeats while held
+	controls.slot_pressed.emit(0, false) # the Attack: repeats while held
 	_elapse(0.016)
 	_elapse(0.4) # its Cooldown ends
 	assert_eq(activated, [0, 0] as Array[int], "pressed, then repeated while held")
@@ -447,7 +447,7 @@ func test_a_dead_player_activates_no_skill() -> void:
 	var activated: Array[int] = []
 	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
 	Console.execute("damage 100")
-	(player.get_node("Controls") as Controls).slot_pressed.emit(0)
+	(player.get_node("Controls") as Controls).slot_pressed.emit(0, false)
 	assert_eq(Console.execute("activate 1"), "activate 1")
 	_elapse(0.016)
 	assert_eq(activated, [] as Array[int])

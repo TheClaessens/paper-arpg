@@ -12,8 +12,9 @@ enum Holds { NOTHING, DIRECTION, SPOT }
 ## What an Aim of this mode holds.
 @export var holds := Holds.DIRECTION
 ## Whether on touch the Skill waits for the thumb to lift: a drag off its slot aims it by hand and
-## the lift activates it. Otherwise it is activated as the thumb lands. Keys, mouse and controller
-## activate on the press either way.
+## the lift activates it. A controller's button waits to be let go of the same way, and holding it aims
+## (see ControllerAim). Otherwise it is activated as the thumb lands. Keys and mouse activate on the
+## press either way.
 @export var waits_for_lift := false
 ## Whether holding the Skill's slot activates it again each time its Cooldown ends.
 @export var repeats_while_held := false

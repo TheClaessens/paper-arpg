@@ -4,7 +4,8 @@ extends Character
 ## where to walk, relative to the camera (pushing up walks up the screen), and which Skill
 ## slots of its Skill bar the player presses. It activates one of its Skills (see Character) when
 ## its Skill bar asks: aimed at the mouse cursor, along the right stick while it is pushed, or
-## else auto-aimed (see _aim_for()).
+## else auto-aimed (see _aim_for()). Holding a controller's button aims a Skill by hand first (see
+## ControllerAim).
 ## At 0 Health it dies as every Character does (see Character._die()), and its Controls, Skills
 ## and Skill bar stop, but it stays: restoring its Health ends its death (see _restore()).
 ## Each physics frame it looks for a Villager within reach (see update_reach()): that one shows its
@@ -53,6 +54,7 @@ var _face_aim_left := 0.0 # time left facing the last activation's aim
 var _reached: Villager # the Villager within reach, showing its hint, or null
 
 @onready var _controls: Controls = $Controls
+@onready var _controller_aim: ControllerAim = $ControllerAim
 @onready var _facing_arrow: Node3D = $FacingArrow
 @onready var _aim_marker: AimMarker = $AimMarker
 @onready var _hover_ring: Node3D = $HoverRing
@@ -89,9 +91,13 @@ func _ready() -> void:
 	facing = _controls.ground_axes()[0] # screen right
 	skill_bar.activation_requested.connect(_on_activation_requested)
 	skill_bar.talk_requested.connect(_on_talk_requested)
-	_controls.slot_pressed.connect(skill_bar.press)
-	_controls.slot_pressed.connect(skill_bar.set_held.bind(true))
+	_controls.slot_pressed.connect(_on_slot_pressed)
+	_controls.slot_released.connect(_controller_aim.lift)
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
+	_controls.aim_cancelled.connect(_controller_aim.cancel)
+	_controller_aim.let_go.connect(_on_controller_aim_let_go)
+	_controller_aim.hidden.connect(hide_aim)
+	skill_bar.changed.connect(_on_slot_changed)
 	killed.connect(_on_killed)
 	build.player = self
 	build.points_changed.connect(_show_super_carrots)
@@ -137,10 +143,14 @@ func _physics_process(delta: float) -> void:
 		_hover_ring.hide()
 		update_reach()
 		return
-	var direction := _controls.move_direction()
+	_controller_aim.advance(delta, _controls.aim_push())
+	var aiming := _controller_aim.showing # stands still, turned to where either stick points
+	var direction := Vector3.ZERO if aiming else _controls.move_direction()
 	velocity = _movement.next_velocity(velocity, direction, delta)
 	move_and_slide()
 	var aim := _controls.aim_direction()
+	if aiming and aim.is_zero_approx():
+		aim = _controls.move_direction()
 	_face_aim_left = maxf(0.0, _face_aim_left - delta)
 	if not aim.is_zero_approx():
 		facing = aim
@@ -154,6 +164,8 @@ func _physics_process(delta: float) -> void:
 	_facing_arrow.basis = Basis.looking_at(facing)
 	_standee.face(facing)
 	_standee.play(&"idle" if velocity.is_zero_approx() else &"walk")
+	if aiming:
+		_show_controller_aim()
 	_aim_marker.refresh()
 	update_reach()
 
@@ -195,6 +207,52 @@ func face_toward(spot: Vector3) -> void:
 	facing = facing_toward(global_position, spot, facing)
 	_facing_arrow.basis = Basis.looking_at(facing)
 	_standee.face(facing)
+
+
+## The player pressed `slot`: on a controller, a Skill that waits for the lift on touch waits for the
+## button to be let go of too, if it can activate now. Anything else is pressed and held at once. Either
+## way a Skill that goes ahead lets go of the one still being aimed.
+func _on_slot_pressed(slot: int, on_controller: bool) -> void:
+	var skill := skill_bar.skill_in(slot)
+	if on_controller and skill and not skill_bar.talks(slot):
+		if skill.can_activate():
+			_controller_aim.lift(_controller_aim.slot)
+			if skill.aim_mode.waits_for_lift:
+				_controller_aim.start(slot)
+		if skill.aim_mode.waits_for_lift:
+			return
+	skill_bar.press(slot)
+	skill_bar.set_held(slot, true)
+
+
+## The button held to aim `slot` was let go of: its Skill goes where `push` aims it, or as a quick press
+## sends it. The press began it, so it never talks to a Villager reached since.
+func _on_controller_aim_let_go(slot: int, push: Vector2) -> void:
+	skill_bar.press_skill(slot, _aim_from_push(skill_bar.skill_in(slot), push))
+
+
+## The Skill in `slot` changed under the button held to aim it.
+func _on_slot_changed(slot: int, _skill: Skill) -> void:
+	if slot == _controller_aim.slot:
+		_controller_aim.cancel()
+
+
+## Where a stick's `push` aims `skill`, or NO_AIM for a stick at rest.
+func _aim_from_push(skill: Skill, push: Vector2) -> Vector3:
+	return SkillBar.NO_AIM if push.is_zero_approx() else aim_from_drag(skill, push, 1.0)
+
+
+## Shows where the Skill whose button is held would go: with the sticks at rest, where a quick press
+## sends it.
+func _show_controller_aim() -> void:
+	var skill := skill_bar.skill_in(_controller_aim.slot)
+	var aim := _aim_from_push(skill, _controls.aim_push())
+	show_aim(skill, aim if aim.is_finite() else _aim_for(skill), false)
+
+
+## Whether the player aims a Skill by holding its button on a controller: the HUD shows how to cancel.
+func aims_on_controller() -> bool:
+	return _controller_aim.showing
 
 
 ## Activates the Skill in `slot`, aimed at `given_aim` or, with NO_AIM, by the player.
@@ -253,10 +311,10 @@ func _restore() -> void:
 	_show_super_carrots()
 
 
-## Stops its Controls (no input), its Skills (their Cooldowns hold) and its Skill bar (it drops
-## and refuses presses and holds), or starts them again.
+## Stops its Controls (no input) and the aim a button holds, its Skills (their Cooldowns hold) and its
+## Skill bar (it drops and refuses presses and holds), or starts them again.
 func _stop(stopped: bool) -> void:
-	for node: Node in [_controls, $Skills, skill_bar]:
+	for node: Node in [_controls, _controller_aim, $Skills, skill_bar]:
 		node.process_mode = PROCESS_MODE_DISABLED if stopped else PROCESS_MODE_INHERIT
 
 
