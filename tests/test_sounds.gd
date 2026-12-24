@@ -18,6 +18,7 @@ var heard: Array[AudioStream] = []
 
 func before_each() -> void:
 	await wait_physics_frames(GameSounds.APART) # whatever the test before played may play again
+	Settings.set_value(&"volume", 100.0) # the developer's own is read at launch
 	heard.clear()
 	Sounds.played.connect(_on_played)
 

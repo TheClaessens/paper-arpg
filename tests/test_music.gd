@@ -7,6 +7,11 @@ const Air := preload("res://music/air.ogg")
 const SORTING_ROOM := "res://scenes/first_act/sorting_room.tscn"
 
 
+func before_each() -> void: # the developer's own are read at launch
+	Settings.set_value(&"volume", 100.0)
+	Settings.set_value(&"music_volume", 100.0)
+
+
 func after_each() -> void:
 	Music.play(null)
 	Settings.set_value(&"music_volume", 100.0)

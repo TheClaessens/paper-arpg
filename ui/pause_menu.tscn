@@ -359,6 +359,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 668.0
 offset_bottom = 134.0
+focus_neighbor_left = NodePath(".")
 tooltip_text = "Resume"
 theme_type_variation = &"MenuTile"
 
@@ -410,6 +411,8 @@ offset_left = 0.0
 offset_top = 168.0
 offset_right = 320.0
 offset_bottom = 404.0
+focus_neighbor_left = NodePath(".")
+focus_neighbor_bottom = NodePath("../../Volumes/MusicVolume")
 tooltip_text = "Skill bar"
 theme_type_variation = &"MenuTile"
 
@@ -489,6 +492,7 @@ offset_left = 348.0
 offset_top = 168.0
 offset_right = 668.0
 offset_bottom = 404.0
+focus_neighbor_bottom = NodePath("../../Volumes/MusicVolume")
 tooltip_text = "Map"
 theme_type_variation = &"MenuTile"
 
@@ -538,23 +542,39 @@ horizontal_alignment = 1
 theme_type_variation = &"MenuTileLabel"
 text = "Map"
 
-[node name="SoundVolumeWord" type="Label" parent="Menu/Content"]
+[node name="Volumes" type="Control" parent="Menu/Content"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -540.0
+offset_top = -44.0
+offset_right = 268.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="SoundVolumeWord" type="Label" parent="Menu/Content/Volumes"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 546.0
-offset_right = 92.0
-offset_bottom = 594.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 80.0
+offset_bottom = 44.0
 theme_type_variation = &"StatLabel"
 text = "Sounds"
 vertical_alignment = 1
 
-[node name="SoundVolume" type="HSlider" parent="Menu/Content"]
+[node name="SoundVolume" type="HSlider" parent="Menu/Content/Volumes"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 96.0
-offset_top = 546.0
-offset_right = 408.0
-offset_bottom = 594.0
+offset_left = 84.0
+offset_top = 0.0
+offset_right = 396.0
+offset_bottom = 44.0
+focus_neighbor_top = NodePath("../MusicVolume")
+focus_neighbor_bottom = NodePath(".")
 tooltip_text = "Sounds"
 theme_type_variation = &"VolumeSlider"
 max_value = 100.0
@@ -563,23 +583,25 @@ script = ExtResource("volume_slider")
 setting = &"volume"
 sample = ExtResource("pickup_sound")
 
-[node name="MusicVolumeWord" type="Label" parent="Menu/Content"]
+[node name="MusicVolumeWord" type="Label" parent="Menu/Content/Volumes"]
 layout_mode = 0
-offset_left = 440.0
-offset_top = 546.0
-offset_right = 520.0
-offset_bottom = 594.0
+offset_left = 428.0
+offset_top = 0.0
+offset_right = 508.0
+offset_bottom = 44.0
 theme_type_variation = &"StatLabel"
 text = "Music"
 vertical_alignment = 1
 
-[node name="MusicVolume" type="HSlider" parent="Menu/Content"]
+[node name="MusicVolume" type="HSlider" parent="Menu/Content/Volumes"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 524.0
-offset_top = 546.0
-offset_right = 820.0
-offset_bottom = 594.0
+offset_left = 512.0
+offset_top = 0.0
+offset_right = 808.0
+offset_bottom = 44.0
+focus_neighbor_top = NodePath("../../Tiles/SkillBarTile")
+focus_neighbor_bottom = NodePath("../SoundVolume")
 tooltip_text = "Music"
 theme_type_variation = &"VolumeSlider"
 max_value = 100.0

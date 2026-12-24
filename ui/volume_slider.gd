@@ -23,7 +23,7 @@ func _on_setting_changed(key: StringName, now: Variant) -> void:
 
 func _on_value_changed(now: float) -> void:
 	Settings.set_value(setting, now)
-	Settings.save()
+	Settings.save(setting)
 	Sounds.play(sample)
 
 

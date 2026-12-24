@@ -67,7 +67,7 @@ Every button sounds when pressed, and so does a key or the controller moving the
 
 Music and Air are looping `.ogg` files in `music/`. A place exports its own and calls `Music.play()`: the title screen, the ending, and the game scene for every Level. The same Music asked for again plays on.
 
-A Setting with `saved = true` in `GameSettings.DEFINITIONS` is remembered in `user://settings.cfg`. Only what the player changes in a menu is written, by that menu calling `Settings.save()`. Nothing else goes in that file.
+A Setting with `saved = true` in `GameSettings.DEFINITIONS` is remembered in `user://settings.cfg`. Only what the player changes in a menu is written, by that menu calling `Settings.save(key)`. Nothing else goes in that file.
 
 ## Frozen frames
 

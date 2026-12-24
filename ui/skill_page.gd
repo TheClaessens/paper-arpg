@@ -40,8 +40,9 @@ const LINE := 5.0
 ## How far a finger or the mouse moves before it drags the tree rather than pressing a Node.
 const DRAG_SLOP := 12.0
 
-## The Sounds of a point put in a Node, of something taken out again, of a Support put in a Socket, and of
-## a change refused.
+## The Sounds of a Node pressed, of a point put in one, of something taken out again, of a Support put in
+## a Socket, and of a change refused.
+@export var press_sound: AudioStream
 @export var invest_sound: AudioStream
 @export var take_back_sound: AudioStream
 @export var socket_sound: AudioStream
@@ -230,6 +231,7 @@ func _refresh() -> void:
 func _press(button: SkillNodeButton) -> void:
 	if _moved > DRAG_SLOP: # the press ended a drag that started on it
 		return
+	Sounds.play(press_sound)
 	if _shown:
 		_shown.inspected = false
 	_shown = button

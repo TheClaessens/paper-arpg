@@ -304,3 +304,17 @@ func test_the_character_cards_level_badge_sits_wholly_inside_the_card() -> void:
 	var card := menu.find_child("Card", true, false) as Control
 	var badge := card.find_child("Badge", true, false) as Control
 	assert_true(card.get_global_rect().grow(-16.0).encloses(badge.get_global_rect()), "inside, with room to spare")
+
+
+# Left does nothing, as it would turn the volume down; down leads to both sliders.
+func test_the_volume_sliders_are_below_the_tiles() -> void:
+	menu.open()
+	await wait_process_frames(2)
+	var ways: Array[Array] = [[&"ui_left", "Resume"], [&"ui_down", "SkillBarTile"], [&"ui_left", "SkillBarTile"],
+		[&"ui_down", "MusicVolume"], [&"ui_down", "SoundVolume"], [&"ui_up", "MusicVolume"], [&"ui_up", "SkillBarTile"]]
+	for way in ways:
+		var event := InputEventAction.new()
+		event.action = way[0]
+		event.pressed = true
+		get_viewport().push_input(event)
+		assert_eq(_focused().name, StringName(way[1] as String), str(way))

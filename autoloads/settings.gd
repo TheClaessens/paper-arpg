@@ -4,7 +4,7 @@ extends Node
 ## Every setting is declared once in DEFINITIONS; the console and a future settings HUD
 ## both read that list, so adding a setting there is all it takes to expose it.
 ## Values reset to their defaults on every launch, but for those a player sets for good (`saved`):
-## save() writes them to `file`, and they are read back at launch.
+## save() writes one to `file`, and they are read back at launch.
 
 signal changed(key: StringName, value: Variant)
 
@@ -63,12 +63,13 @@ func load_saved() -> void:
 			set_value(key, from.get_value(SECTION, key))
 
 
-## Writes the saved settings to `file`. Whoever lets the player change one calls it; the Console doesn't.
-func save() -> Error:
+## Writes the saved setting `key` to `file`, and leaves the others there as they are. Whoever lets the
+## player change one calls it; the Console doesn't.
+func save(key: StringName) -> Error:
+	assert(DEFINITIONS[key].get("saved", false), "Not a saved setting: %s" % key)
 	var to := ConfigFile.new()
-	for key: StringName in DEFINITIONS:
-		if DEFINITIONS[key].get("saved", false):
-			to.set_value(SECTION, key, _values[key])
+	to.load(file) # nothing there yet is fine
+	to.set_value(SECTION, key, _values[key])
 	return to.save(file)
 
 

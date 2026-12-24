@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="7_pill"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png" id="8_lock"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_cross.png" id="9_cross"]
+[ext_resource type="AudioStream" path="res://sounds/ui_press.tres" id="ui_press_sound"]
 [ext_resource type="AudioStream" path="res://sounds/point_spent.tres" id="point_spent_sound"]
 [ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
 [ext_resource type="AudioStream" path="res://sounds/slot_set.tres" id="slot_set_sound"]
@@ -24,6 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+press_sound = ExtResource("ui_press_sound")
 invest_sound = ExtResource("point_spent_sound")
 take_back_sound = ExtResource("ui_back_sound")
 socket_sound = ExtResource("slot_set_sound")
