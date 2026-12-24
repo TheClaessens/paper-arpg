@@ -43,6 +43,7 @@ texture = ExtResource("4_ground")
 [node name="Print" type="Sprite3D" parent="."]
 editor_description = "Drawn over whoever stands in front, as it lasts only a moment."
 cast_shadow = 0
+sorting_offset = 2.0
 offset = Vector2(0, 195)
 pixel_size = 0.0037
 no_depth_test = true
@@ -53,6 +54,7 @@ hframes = 4
 [node name="Bits" type="CPUParticles3D" parent="."]
 editor_description = "Each shows one of the picture's four pieces."
 cast_shadow = 0
+sorting_offset = 2.0
 emitting = false
 amount = 10
 lifetime = 0.5
