@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
 [ext_resource type="LabelSettings" uid="uid://l51ktxl8diqx" path="res://ui/theme/screen_title.tres" id="heading"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/title.webp" id="title_art"]
+[ext_resource type="AudioStream" path="res://music/safe.ogg" id="safe_music"]
 
 [node name="Ending" type="Control"]
 layout_mode = 3
@@ -13,6 +14,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
+music = ExtResource("safe_music")
 
 [node name="Painting" type="TextureRect" parent="."]
 layout_mode = 1

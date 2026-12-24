@@ -35,6 +35,10 @@ const SETTLE_STEP := 0.08
 @export var player: Player
 ## The HUD's Skill bar, kept under the Menu screens' ground.
 @export var hud: SkillBarHud
+## The Sounds of the menu opening, of it closing, and of one step back.
+@export var open_sound: AudioStream
+@export var close_sound: AudioStream
+@export var back_sound: AudioStream
 
 var _view := View.PLAY
 var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
@@ -97,6 +101,7 @@ func open() -> void:
 	if Console.is_open():
 		return
 	get_tree().paused = true
+	Sounds.play(open_sound)
 	_show(View.MENU)
 
 
@@ -105,6 +110,7 @@ func close() -> void:
 	if Console.is_open():
 		return
 	get_tree().paused = false
+	Sounds.play(close_sound)
 	_show(View.PLAY)
 	closed.emit()
 
@@ -146,11 +152,13 @@ func _on_leave() -> void:
 ## then the view, the Gear screen or the More page, then the pause menu (Q31).
 func back() -> void:
 	if _view == View.SKILL_PAGE:
+		Sounds.play(back_sound)
 		if not _page.back():
 			_show(View.SKILL_BAR)
 	elif _view == View.GEAR and _gear.back():
-		pass # it closed a Socket
+		Sounds.play(back_sound) # it closed a Socket
 	elif _view in [View.SKILL_BAR, View.GEAR, View.MORE]:
+		Sounds.play(back_sound)
 		_show(View.MENU)
 	else:
 		close()

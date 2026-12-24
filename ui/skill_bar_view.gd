@@ -36,6 +36,8 @@ const ROWS_IN_VIEW := 2
 
 ## Seconds the drawer takes to scroll to a row; it jumps when the device asks for less motion.
 @export var scroll_seconds := 0.16
+## The Sound of putting a Skill in the slot, or emptying it.
+@export var slot_sound: AudioStream
 
 ## Whose Skill bar it changes. The pause menu hands it its own.
 var player: Player
@@ -160,6 +162,7 @@ func _pick(skill: Skill) -> void:
 	if _dragging:
 		return
 	player.skill_bar.set_skill(chosen_slot, skill)
+	Sounds.play(slot_sound)
 	_refresh()
 
 

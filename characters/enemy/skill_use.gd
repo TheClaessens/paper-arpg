@@ -36,7 +36,7 @@ const TURN := &"takes_turns"
 @export var wind_up_pose := &"wind_up"
 @export var running_pose := &"strike"
 @export var recovery_pose := &"tired"
-## The Sound of its Wind-up starting, or null for none.
+## The Sound of its Wind-up starting, or null for the one of the Enemy's WindUp node.
 @export var wind_up_sound: AudioStream
 
 

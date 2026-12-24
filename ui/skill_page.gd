@@ -40,6 +40,14 @@ const LINE := 5.0
 ## How far a finger or the mouse moves before it drags the tree rather than pressing a Node.
 const DRAG_SLOP := 12.0
 
+## The Sounds of a Node pressed, of a point put in one, of something taken out again, of a Support put in
+## a Socket, and of a change refused.
+@export var press_sound: AudioStream
+@export var invest_sound: AudioStream
+@export var take_back_sound: AudioStream
+@export var socket_sound: AudioStream
+@export var refuse_sound: AudioStream
+
 ## Whose Skills it shows. The pause menu hands it its own.
 var player: Player
 
@@ -88,8 +96,8 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 
 func _ready() -> void:
 	(%Back as Button).pressed.connect(_leave) # in one go: the panel has its own close button
-	_invest.pressed.connect(func() -> void: _answer(player.build.invest(_skill, _shown.node)))
-	_take_back.pressed.connect(func() -> void: _answer(player.build.take_back(_skill, _shown.node)))
+	_invest.pressed.connect(func() -> void: _answer(player.build.invest(_skill, _shown.node), invest_sound))
+	_take_back.pressed.connect(func() -> void: _answer(player.build.take_back(_skill, _shown.node), take_back_sound))
 	(%Close as Button).pressed.connect(back)
 	_map.gui_input.connect(_drag)
 	_lines.draw.connect(_draw_lines)
@@ -223,6 +231,7 @@ func _refresh() -> void:
 func _press(button: SkillNodeButton) -> void:
 	if _moved > DRAG_SLOP: # the press ended a drag that started on it
 		return
+	Sounds.play(press_sound)
 	if _shown:
 		_shown.inspected = false
 	_shown = button
@@ -393,7 +402,10 @@ func _add_row(socket: TreeNode, support: Modifier, in_socket: bool, state: Strin
 ## Puts `support` in `socket`, or takes it out when it is the one there. A refusal says why.
 func _choose(socket: TreeNode, support: Modifier) -> void:
 	var taking_out: bool = support == null or _skill.socketed.get(socket) == support
-	_answer(player.build.unsocket_support(_skill, socket) if taking_out else player.build.socket_support(_skill, socket, support))
+	if taking_out:
+		_answer(player.build.unsocket_support(_skill, socket), take_back_sound)
+	else:
+		_answer(player.build.socket_support(_skill, socket, support), socket_sound)
 	for row: SupportRow in _rows.get_children(): # the rows are new: focus stays on the chosen one
 		if row.support == support:
 			row.grab_focus(_by_pointer)
@@ -402,7 +414,8 @@ func _choose(socket: TreeNode, support: Modifier) -> void:
 
 ## Shows the Skill after a change, and on the Read-out line why it was refused, or what it cleared.
 ## Focus on a button the change hid moves to the other, or to the Node.
-func _answer(answer: Build.Answer) -> void:
+func _answer(answer: Build.Answer, sound: AudioStream) -> void:
+	Sounds.play(refuse_sound if answer.refusal != "" else sound)
 	_said = answer.refusal if answer.refusal != "" else Build.took_out(answer)
 	var focused := get_viewport().gui_get_focus_owner() # before: a button that hides loses focus
 	_refresh()

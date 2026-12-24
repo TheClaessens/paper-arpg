@@ -23,7 +23,7 @@ var _started: Dictionary[AudioStream, int] = {} # the physics frame each last st
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS # a Sound plays out when the game pauses
 	Settings.changed.connect(_on_setting_changed)
-	_set_volume(Settings.get_value(&"volume") as float)
+	set_volume(BUS, Settings.get_value(&"volume") as float)
 
 
 ## Plays `sound` once, or nothing for null: a moment without a Sound.
@@ -51,11 +51,11 @@ func _player_for(sound: AudioStream) -> AudioStreamPlayer:
 
 func _on_setting_changed(key: StringName, value: Variant) -> void:
 	if key == &"volume":
-		_set_volume(value as float)
+		set_volume(BUS, value as float)
 
 
-# Percent of full loudness; anything outside 0 to 100 counts as the nearest of the two.
-func _set_volume(percent: float) -> void:
-	var bus := AudioServer.get_bus_index(BUS)
+## Sets how loud the bus `of` is, in percent; anything outside 0 to 100 counts as the nearest of the two.
+static func set_volume(of: StringName, percent: float) -> void:
+	var bus := AudioServer.get_bus_index(of)
 	AudioServer.set_bus_volume_linear(bus, clampf(percent / 100.0, 0.0, 1.0))
 	AudioServer.set_bus_mute(bus, percent <= 0.0)

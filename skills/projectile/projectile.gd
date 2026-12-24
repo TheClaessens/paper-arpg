@@ -43,6 +43,9 @@ const TURNS_FOR := 0.12
 const HOME := 0.5
 const GIVES_UP_AFTER := 4.0
 
+## The Sound of it ending, on whom it hit or on a wall, or null: a Hit has its own on an Enemy.
+@export var end_sound: AudioStream
+
 ## The Hit it carries and lands: its throw's Snapshot and the Character that threw it. Set by
 ## launch(); it never changes after.
 var hit: Hit:
@@ -208,6 +211,7 @@ func _behind(hurtbox: Hurtbox) -> Vector3:
 func _end() -> void:
 	if is_queued_for_deletion() or _coming_back > 0.0:
 		return
+	Sounds.play(end_sound)
 	Trigger.fire(Trigger.When.END, hit, self, global_position - Vector3.UP * FLIGHT_HEIGHT, _direction, _hurtboxes_hit)
 	if not _hurtboxes_hit.is_empty(): # a miss leaves nothing
 		Trigger.leave_all(hit.snapshot.triggers(Trigger.When.END), self, _leaves_at)

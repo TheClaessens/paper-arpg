@@ -12,6 +12,8 @@ const GROUP := &"parcels"
 
 ## The Skill it holds: the Skill's scene.
 @export var skill: PackedScene
+## The Sound of the player taking it.
+@export var take_sound: AudioStream
 
 @onready var _title: Label3D = $Title
 
@@ -29,6 +31,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if player == null or is_queued_for_deletion():
 		return
 	player.learn(skill)
+	Sounds.play(take_sound)
 	take_away()
 
 

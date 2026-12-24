@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
 [ext_resource type="Script" path="res://characters/stagger/stagger.gd" id="stagger"]
 [ext_resource type="Script" path="res://characters/guard/guard.gd" id="guard"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/roll.tres" id="roll_sound"]
+[ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
+[ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.28
@@ -64,6 +68,8 @@ damage = 16.0
 half_width = 0.45
 speed = 7.5
 drop = 0.197
+sound = ExtResource("roll_sound")
+bump_sound = ExtResource("crash_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Roll"]
 script = ExtResource("skill_use")
@@ -78,6 +84,7 @@ most_range = 5.5
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
 
 [node name="Stagger" type="Node" parent="."]
 script = ExtResource("stagger")
@@ -86,5 +93,6 @@ script = ExtResource("stagger")
 script = ExtResource("guard")
 arc = 360.0
 only_while_running = true
+sound = ExtResource("headbutt_sound")
 
 [editable path="Hurtbox"]

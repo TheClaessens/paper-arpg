@@ -29,6 +29,7 @@
 [ext_resource type="AudioStream" path="res://sounds/down.tres" id="down_sound"]
 [ext_resource type="AudioStream" path="res://sounds/level_up.tres" id="level_up_sound"]
 [ext_resource type="AudioStream" path="res://sounds/super_gain.tres" id="super_gain_sound"]
+[ext_resource type="AudioStream" path="res://sounds/step.tres" id="step_sound"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -77,6 +78,7 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Standee" parent="." unique_id=656968990 instance=ExtResource("2_standee")]
 pixel_size = 0.00193
 foot_scale = 0.91
+step_sound = ExtResource("step_sound")
 
 [node name="Movement" type="Node" parent="." unique_id=656968991]
 script = ExtResource("4_movement")

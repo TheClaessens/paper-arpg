@@ -6,12 +6,16 @@
 [ext_resource type="PackedScene" uid="uid://df7u2sfy5r0x0" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="4_carrot"]
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/roots.tscn" id="5_roots"]
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/nettles.tscn" id="6_nettles"]
+[ext_resource type="AudioStream" path="res://sounds/roots.tres" id="roots_sound"]
+[ext_resource type="AudioStream" path="res://sounds/grow.tres" id="grow_sound"]
 
 [node name="Patch" type="Node3D"]
 script = ExtResource("1_script")
 carrot = ExtResource("4_carrot")
 roots = ExtResource("5_roots")
 nettles = ExtResource("6_nettles")
+root_sound = ExtResource("roots_sound")
+grow_sound = ExtResource("grow_sound")
 
 [node name="Look" type="Node3D" parent="."]
 editor_description = "Made for a radius of 1, which the Patch scales to its own."

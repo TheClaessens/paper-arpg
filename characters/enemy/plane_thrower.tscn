@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://characters/enemy/thrown/plane.tscn" id="ball"]
 [ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
 [ext_resource type="Script" path="res://characters/stagger/stagger.gd" id="stagger"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/plane_throw.tres" id="plane_throw_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.22
@@ -64,6 +66,7 @@ cooldown = 2.6
 range = 8.0
 damage = 12.0
 projectile_speed = 7.0
+sound = ExtResource("plane_throw_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/ThrowPlane"]
 script = ExtResource("skill_use")
@@ -78,6 +81,7 @@ most_range = 6.0
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
 
 [node name="Stagger" type="Node" parent="."]
 script = ExtResource("stagger")

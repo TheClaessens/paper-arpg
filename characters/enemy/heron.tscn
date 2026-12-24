@@ -8,6 +8,12 @@
 [ext_resource type="Script" path="res://skills/projectile/throw.gd" id="throw"]
 [ext_resource type="PackedScene" path="res://characters/enemy/thrown/feather.tscn" id="ball"]
 [ext_resource type="Script" path="res://skills/enemy/stab.gd" id="stab"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_unfold.tres" id="boss_unfold_sound"]
+[ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_dive.tres" id="boss_dive_sound"]
+[ext_resource type="AudioStream" path="res://sounds/quills.tres" id="quills_sound"]
+[ext_resource type="AudioStream" path="res://sounds/plane_hit.tres" id="plane_hit_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.4
@@ -19,6 +25,8 @@ height = 1.76
 
 [node name="Heron" unique_id=1938276001 instance=ExtResource("base")]
 title = "The Heron"
+notice_sound = ExtResource("boss_unfold_sound")
+death_sound = ExtResource("crash_sound")
 
 [node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
 shape = SubResource("body")
@@ -67,6 +75,7 @@ title = "Leap"
 cooldown = 8.0
 range = 2.0
 distance = 5.0
+sound = ExtResource("boss_dive_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Leap"]
 script = ExtResource("skill_use")
@@ -82,6 +91,7 @@ range = 9.0
 damage = 10.0
 projectile_speed = 5.5
 projectile_count = 5.0
+sound = ExtResource("quills_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Feathers"]
 script = ExtResource("skill_use")
@@ -98,6 +108,7 @@ cooldown = 3.2
 range = 6.0
 damage = 22.0
 width = 0.9
+sound = ExtResource("plane_hit_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Stab"]
 script = ExtResource("skill_use")
@@ -109,5 +120,6 @@ width = 0.9
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
 
 [editable path="Hurtbox"]

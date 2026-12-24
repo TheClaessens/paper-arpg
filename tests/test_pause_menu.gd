@@ -372,3 +372,17 @@ func test_a_pressed_tag_sinks_onto_its_base_and_rises_again() -> void:
 	assert_eq(sticker.base, base - int(PostalTag.PRESS), "its foot stays")
 	tag.button_up.emit()
 	assert_eq([sticker.position.y, sticker.base], [at, base])
+
+
+# Left and right turn the volume, so up and down lead past both.
+func test_the_more_page_leads_down_past_both_volumes_to_the_way_out() -> void:
+	menu.open()
+	_button("MoreTag").pressed.emit()
+	await get_tree().process_frame
+	for name: String in ["SoundVolume", "MusicVolume", "Leave"]:
+		_press(&"ui_down")
+		assert_eq(_focused().name, StringName(name))
+	watch_signals(menu)
+	_button("Leave").pressed.emit()
+	assert_signal_emitted(menu, "leave_chosen")
+	assert_false(get_tree().paused)

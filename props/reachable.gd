@@ -11,6 +11,8 @@ const GROUP := &"reachables"
 
 ## How near the player's centre must come to its centre, on the ground, to use it, in metres.
 @export var reach := 1.6
+## The Sound of using it, which the game scene plays, or null.
+@export var use_sound: AudioStream
 
 @onready var _hint: ReachHint = $Hint
 

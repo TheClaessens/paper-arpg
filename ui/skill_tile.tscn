@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="3_slot"]
 
-[node name="SkillTile" type="Button"]
+[node name="SkillTile" type="Button" groups=["own_sound"]]
 custom_minimum_size = Vector2(196, 110)
 mouse_filter = 1
 theme_type_variation = &"MenuTile"
