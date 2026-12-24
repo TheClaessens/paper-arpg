@@ -19,8 +19,9 @@ class resource, the Super carrot. Code facts were checked against `master` at `c
 6. Artwork is pending, so existing assets stand in.
 7. Super carrots are built into the class's design and are not tied to Carrot Throw. Picking up
    carrots is what gives them.
-8. Most of the class's Skills use Super carrots by default. Later, the player can change how a Skill
-   uses them, or turn that off.
+8. The class's Skills use Super carrots by default, and there is no on/off switch. A Node of a Skill can stop
+   that Skill from using them, in exchange for another benefit. Every Skill that uses them keeps room for such a
+   Node, Carrot Patch and Carrot Rain too; none is built yet.
 9. A player who invests in no Node that generates Super carrots never touches them. The class has no
    other source.
 10. Without A2, picking up a carrot gives a small heal.
