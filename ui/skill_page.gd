@@ -3,17 +3,17 @@ extends Control
 ## The Skill page (see GLOSSARY.md): a Menu screen for one of the player's Skills, opened from the Skill bar
 ## view's page button (see PauseMenu). It draws the Skill's tree as a map the player drags (rule 19): the
 ## Skill at its root, each Node where the developer set it (TreeNode.position), and the Connections between
-## them, lit in the Skill colour between Nodes that hold points. The header shows the title, the Skill level,
-## the Skill Experience toward the next and the points left (rule 20). Pressing a Node glides it to the left,
-## rings it, and opens its panel on the right (rules 21 to 23): what it does, its Rank, its numbers before and
-## after the next point, what it needs while it is not open, and two buttons, Invest and a smaller Take back,
-## each shown while it applies to the Node (rule 22). A Socket's panel holds the Socket picker once its point
-## is in. The Skill's own panel shows its numbers as built now in wells (case 1). Pressing another Node
-## switches the panel; dragging the tree, its close button, or Back closes it (rule 24). Inside a Dungeon a
-## lock plate shows in the header and the panel's buttons are drawn locked (rule 25). The Read-out line says
-## why a change was refused or what it cleared (case 4). On a controller focus starts on the Skill or the Node
-## last inspected, and a direction moves it to the nearest Node that way, scrolling the tree to keep it in
-## view; the Controller hints say what A and B do here (case 3).
+## them, lit in the Skill colour between Nodes that hold points. The header shows the title, the Character
+## level, the Experience toward the next and the points left (.scratch/shared-points/spec.md). Pressing a
+## Node glides it to the left, rings it, and opens its panel on the right (rules 21 to 23): what it does, its
+## Rank, its numbers before and after the next point, what it needs while it is not open, and two buttons,
+## Invest and a smaller Take back, each shown while it applies to the Node (rule 22). A Socket's panel holds
+## the Socket picker once its point is in. The Skill's own panel shows its numbers as built now in wells
+## (case 1). Pressing another Node switches the panel; dragging the tree, its close button, or Back closes it
+## (rule 24). Inside a Dungeon a lock plate shows in the header and the panel's buttons are drawn locked
+## (rule 25). The Read-out line says why a change was refused or what it cleared (case 4). On a controller
+## focus starts on the Skill or the Node last inspected, and a direction moves it to the nearest Node that
+## way, scrolling the tree to keep it in view; the Controller hints say what A and B do here (case 3).
 
 ## Back was pressed.
 signal back_pressed
@@ -57,7 +57,7 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _tree: Control = %Tree
 @onready var _lines: Control = %Lines
 @onready var _name: Label = %SkillName
-@onready var _skill_level: Label = %SkillLevel
+@onready var _character_level: Label = %CharacterLevel
 @onready var _bar: Control = %Bar
 @onready var _fill: Control = %Fill
 @onready var _experience: Label = %Experience
@@ -196,14 +196,12 @@ func _add_button() -> SkillNodeButton:
 ## Shows everything as the Skill stands now: the header, each Node, the lines, the panel and the
 ## Read-out line.
 func _refresh() -> void:
-	var highest := player.skill_experience.highest_skill_level
-	var needed := player.skill_experience.needed(_skill)
+	var level := player.character_level
 	_name.text = _skill.title
-	_skill_level.text = "Skill level %d / %d" % [_skill.skill_level, highest]
-	var at_highest := _skill.skill_level >= highest
-	_experience.text = "Highest" if at_highest else "%d / %d" % [_skill.skill_experience, needed]
-	_fill.offset_right = _bar.size.x * (1.0 if at_highest else clampf(float(_skill.skill_experience) / needed, 0.0, 1.0))
-	_points.text = str(_skill.points)
+	_character_level.text = "Character level %d" % level.current
+	_experience.text = "%d / %d" % [level.experience, level.needed()]
+	_fill.offset_right = _bar.size.x * level.experience / level.needed()
+	_points.text = str(player.build.points)
 	_root.show_root(_skill)
 	for node in _buttons:
 		_buttons[node].show_node(_skill, node)
@@ -239,6 +237,7 @@ func _press(button: SkillNodeButton) -> void:
 ## (rule 22), with the needed Connection named while it is not open (case 2).
 func _show_panel() -> void:
 	_fill_panel()
+	(%Rank as Control).visible = _rank.text != "" # a Skill without Nodes holds no points
 	_does.visible = _does.text != ""
 	_numbers.visible = _numbers.text != ""
 	_needs.visible = _needs_said.text != ""
@@ -257,10 +256,8 @@ func _fill_panel() -> void:
 		well.queue_free()
 	if not node:
 		_title.text = _skill.title
-		_rank.text = "SKILL LEVEL %d" % _skill.skill_level
-		var left := player.skill_experience.needed(_skill) - _skill.skill_experience
-		var highest := _skill.skill_level >= player.skill_experience.highest_skill_level
-		_does.text = "The highest Skill level" if highest else "%d Skill Experience to Skill level %d" % [left, _skill.skill_level + 1]
+		_rank.text = SkillTile.held(_skill).to_upper()
+		_does.text = ""
 		_numbers.text = ""
 		_add_wells()
 		_buttons_row.visible = false

@@ -17,7 +17,6 @@ func before_each() -> void:
 	_floor = await Floor.add(self, [Rect2(-10, -10, 20, 20)])
 	player = Fixture.player(self)
 	burrow = player.get_node("Skills/Burrow")
-	burrow.points = 2
 
 
 func after_each() -> void:

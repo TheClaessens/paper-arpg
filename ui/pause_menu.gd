@@ -208,17 +208,9 @@ func _show_character() -> void:
 
 
 # The Skill bar tile's slots: each slot that holds a Skill, in TILE_ORDER, in a row centred on the
-# Slots node, which stands at the tile's middle. Its Points badge counts the points left of every
-# slotted Skill, once for a Skill in several slots (edge case 7 of .scratch/skill-tree-nodes/spec.md).
+# Slots node, which stands at the tile's middle. Its Points badge counts the player's points left.
 func _show_slots() -> void:
-	var counted: Array[Skill] = []
-	var points := 0
-	for slot in SkillBar.SLOTS:
-		var skill := player.skill_bar.skill_in(slot)
-		if skill and skill not in counted:
-			counted.append(skill)
-			points += skill.points
-	_skill_bar_points.show_points(points)
+	_skill_bar_points.show_points(player.build.points)
 	var shown: Array[SkillSlotButton] = []
 	var row := -TILE_SLOT_GAP # the row's width: every slot shown, with a gap between each two
 	for slot in TILE_ORDER:

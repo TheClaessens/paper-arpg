@@ -28,7 +28,6 @@ func after_each() -> void:
 
 
 func _take_node() -> void:
-	burrow.points = 1
 	assert_true(burrow.invest(Fixture.node_titled(burrow, "Popping carrot")))
 
 
@@ -48,7 +47,6 @@ func _dig(aim: Vector3) -> void:
 
 func _give_super_carrots_per_pickup() -> void:
 	var carrot_throw: Skill = player.get_node("Skills/CarrotThrow")
-	carrot_throw.points = 2
 	for title: String in ["Leftover carrot", "Super carrots"]:
 		assert_true(carrot_throw.invest(Fixture.node_titled(carrot_throw, title)))
 

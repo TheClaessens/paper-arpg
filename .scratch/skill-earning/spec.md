@@ -2,6 +2,8 @@
 
 Status: **settled** (edge cases 1 to 16; see "Settled by Claude in the autonomous run").
 
+> Rule 1 was replaced by points per Skill (`.scratch/skill-tree-nodes/spec.md`) and is back since 2026-12-24, with points that go into the Nodes of any Skill's tree (`.scratch/shared-points/spec.md`).
+
 The next step of the skill system: the smallest real loop that gives the player points and Supports in play, in place of the two Console stand-ins (`points <n>`, `support <name>`), which stay as debug tools. Two rules:
 
 1. **Character level.** A kill by the player earns **Experience**. Enough of it raises the player's **Character level** by one, and each Character level gained gives one point.
