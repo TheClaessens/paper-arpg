@@ -1,7 +1,7 @@
 # The Carrotmancer
 
-Status: needs-info. A draft: nothing is built. The question under "Open question" is the
-developer's to answer, and everything under "Proposed defaults" holds unless the developer changes it.
+Status: ready-for-agent. Step 1 is being built. The developer has seen the main defaults and objected
+to none, but hasn't confirmed them: everything under "Proposed defaults" holds until they change it.
 
 The game's first class, its first Skill, Carrot Throw, with a Skill tree of three Nodes, and its
 class resource, the Super carrot. Code facts were checked against `master` at `c42c26e`.
@@ -24,6 +24,7 @@ class resource, the Super carrot. Code facts were checked against `master` at `c
    uses them, or turn that off.
 9. A player who invests in no Node that generates Super carrots never touches them. The class has no
    other source.
+10. Without A2, picking up a carrot gives a small heal.
 
 The developer called the Node ideas "something like", so their wording and numbers can still move.
 **Everything else here is Claude's proposal.** Every number is a placeholder for the developer to
@@ -39,7 +40,7 @@ Carrot Throw ┤
 
 | Node | Highest Rank | Each point |
 |---|---|---|
-| A1 | 1 | 50% increased Cooldown, and a carrot that hits leaves a carrot behind |
+| A1 | 1 | 50% increased Cooldown, and a carrot that hits leaves a carrot behind. Picking it up heals 5 |
 | A2 | 1 | Picking up a carrot gives 1 Super carrot |
 | B1 | 3 | 20% increased Damage |
 
@@ -59,15 +60,11 @@ A scene of the existing `Throw` script, as Fireball is.
 | Projectile speed / count / Chain | 12 / 1 / 0 |
 | Projectile size (new number) | 1 |
 
-## Open question
+## Picking up a carrot
 
-**When does picking up a carrot give a Super carrot: always, or only with A2?** Settled 4 makes it
-A2's effect. Settled 7 can also be read as every pickup giving one, and then A2 has nothing left to add.
-
-- **Only with A2.** Then what does a pickup do with A1 alone? A1 lengthens the Cooldown, so a carrot
-  that does nothing makes the Skill worse until A2. Claude recommends that a pickup also ends Carrot
-  Throw's Cooldown: throw, run in, grab it, throw again. It could also heal a little, or do nothing.
-- **Always.** A1 is then the Node that generates Super carrots, and A2 needs another effect.
+A pickup always heals a little (settled 10): 5 Health of the player's 100, a placeholder. With A2 it
+heals and gives a Super carrot; that it still heals then is Claude's proposal. It is the first healing
+in play.
 
 ## Proposed defaults
 
@@ -125,9 +122,13 @@ replaces it there. The Skill colour is a new orange, `carrot_throw`, in the Them
   Not built now, but left room for: a later Node that swaps a Skill's Modifier or turns it off.
 - **Projectile size** scales the ball's look and its touch radius. The ball scene shares its shape
   between instances, so each ball needs its own copy before it scales.
+- **The gathered pose** holds Fireball's letter in the paw (`GearBody.fireball`), so Carrot Throw doesn't
+  show it while aimed: `Throw.gathers` says which Skill does. A pose with a carrot in the paw
+  (`standin_art/carrotmancer/gather_carrot.png`) is a later step, with the rest of the Carrotmancer's look.
 
-## Glossary, to add when settled
+## Glossary
 
+- Built with their step: **Left-behind carrot**, **Projectile size** and the change to **Trigger**.
 - **Class**: a kind of playable Character, with its own Skills and its own resource.
 - **Carrotmancer**: the first class. It fights with carrots.
 - **Super carrot**: the Carrotmancer's resource, held as charges. A Skill that uses it spends one when
@@ -143,8 +144,8 @@ Each is a branch of its own off `master` and one PR, and starts when the develop
 | # | Step | What the player can try |
 |---|---|---|
 | 1 | Carrot Throw and B1. Data, a ball scene, a Skill colour, tests. | Throw carrots and invest in Damage |
-| 2 | A1: the Trigger that leaves a carrot, and the pickup (the open question) | Throw, fetch, throw again |
-| 3 | A2 and Super carrots (the open question), with Projectile size and the charges on the HUD. The HUD piece gets its design pass in an artifact first. | The whole loop |
+| 2 | A1: the Trigger that leaves a carrot, and the pickup's heal | Throw, fetch, throw again |
+| 3 | A2 and Super carrots, with Projectile size and the charges on the HUD. The HUD piece gets its design pass in an artifact first. | The whole loop |
 
 ## Out of scope
 
