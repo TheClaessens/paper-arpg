@@ -1,0 +1,61 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://2a2ecb8inpda"]
+
+[ext_resource type="Texture2D" path="res://standin_art/sprout/sprout.png" id="1_print"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("1_print")
+region = Rect2(8, 8, 462, 614)
+margin = Rect2(233, 205, 498, 206)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk"]
+atlas = ExtResource("1_print")
+region = Rect2(486, 8, 471, 605)
+margin = Rect2(213, 215, 489, 215)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_strike"]
+atlas = ExtResource("1_print")
+region = Rect2(8, 638, 498, 505)
+margin = Rect2(282, 315, 462, 315)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hit"]
+atlas = ExtResource("1_print")
+region = Rect2(522, 638, 515, 591)
+margin = Rect2(168, 229, 445, 229)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": 0,
+"name": &"idle",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_strike")
+}],
+"loop": 0,
+"name": &"strike",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hit")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 0.0
+}]

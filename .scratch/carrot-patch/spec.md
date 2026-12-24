@@ -34,7 +34,7 @@ The developer can change any of these.
 - **An Enemy that hasn't noticed the player** still doesn't: a bed draws no Aggro.
 - **The bed outlives the player's Character**, but a Level change takes it away.
 - **Skill tag**: Spell. It has no Skill tree yet, as Attack has none.
-- It starts in **Slot 4**.
+- It starts in **Slot 5**, after Sprout.
 
 ## How it fits the code
 

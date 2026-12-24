@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dfooveolhb1k3"]
+
+[ext_resource type="Script" path="res://skills/sprout/sprout.gd" id="1_sprout"]
+[ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="2_spot"]
+[ext_resource type="Texture2D" path="res://standin_art/sprout/icon.svg" id="3_icon"]
+[ext_resource type="PackedScene" path="res://skills/sprout/small_sprout.tscn" id="4_small"]
+[ext_resource type="PackedScene" path="res://skills/sprout/big_sprout.tscn" id="5_big"]
+[ext_resource type="PackedScene" uid="uid://ndlbsqwk1e08" path="res://skills/burrow/hole.tscn" id="6_hole"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="7_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="8_number_change"]
+
+[sub_resource type="Resource" id="super_damage"]
+script = ExtResource("8_number_change")
+number = &"Damage"
+amount = 10.0
+
+[sub_resource type="Resource" id="super_health"]
+script = ExtResource("8_number_change")
+number = &"Ally Health"
+amount = 120.0
+
+[sub_resource type="Resource" id="super_knockback"]
+script = ExtResource("8_number_change")
+number = &"Knockback"
+amount = 0.4
+
+[sub_resource type="Resource" id="super_stagger"]
+script = ExtResource("8_number_change")
+number = &"Stagger"
+amount = 0.12
+
+[sub_resource type="Resource" id="super_carrot"]
+script = ExtResource("7_modifier")
+title = "A Super carrot: a bigger Ally that slams every Enemy around it, with 10 more Damage and 120 more Health"
+number_changes = Array[ExtResource("8_number_change")]([SubResource("super_damage"), SubResource("super_health"), SubResource("super_knockback"), SubResource("super_stagger")])
+
+[node name="Sprout" type="Node3D"]
+script = ExtResource("1_sprout")
+ally = ExtResource("4_small")
+super_ally = ExtResource("5_big")
+hole = ExtResource("6_hole")
+tags = Array[StringName]([&"Spell"])
+title = "Sprout"
+icon = ExtResource("3_icon")
+aim_mode = ExtResource("2_spot")
+cooldown = 12.0
+range = 5.0
+damage = 15.0
+burst_radius = 1.8
+super_carrot = SubResource("super_carrot")

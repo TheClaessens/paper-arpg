@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://b6m2vygmocvxv"]
+
+[ext_resource type="Texture2D" uid="uid://db2fc2t3g0yge" path="res://standin_art/carrotmancer/effects/leaf.svg" id="1_leaf"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, -4.0, 0, 0, Vector2(1, 0), -4.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="printed"]
+transparency = 1
+shading_mode = 0
+albedo_texture = ExtResource("1_leaf")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="leaf"]
+material = SubResource("printed")
+size = Vector2(0.24, 0.24)
+
+[node name="FallingLeaf" type="CPUParticles3D"]
+editor_description = "One of an Ally's leaves, as it comes off: up, over and down to the ground."
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+mesh = SubResource("leaf")
+direction = Vector3(0, 1, 0)
+spread = 35.0
+gravity = Vector3(0, -4.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 1.7
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_curve = SubResource("shrink")

@@ -382,6 +382,11 @@ func spot_for(aim: Vector3, reach: float) -> Vector3:
 	return Vector3(aim.x, 0.0, aim.z).limit_length(reach)
 
 
+## Where an auto-aimed activation goes, given that Auto-aim points at `aim`: there, for most Skills.
+func auto_aimed(aim: Vector3) -> Vector3:
+	return aim
+
+
 ## What an activation aimed at `aim` would pick out, to ring it while aiming; null for most Skills.
 func target_for(_aim: Vector3) -> Node3D:
 	return null

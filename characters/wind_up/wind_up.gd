@@ -1,12 +1,12 @@
 class_name WindUp
 extends Node
-## An Enemy's Wind-up (see GLOSSARY.md): the time between starting its Skill and activating it,
-## with the Aim fixed at the start. It only counts down: the Enemy starts it, runs it on each
-## physics frame and activates the Skill when it runs out, as it asks Stagger whether it is
-## staggered. It has no process of its own, so it stops when its Enemy stops. An Enemy without one
+## A Wind-up (see GLOSSARY.md), an Enemy's or an Ally's: the time between starting its Skill and
+## activating it, with the Aim fixed at the start. It only counts down: the Character starts it, runs it
+## on each physics frame and activates the Skill when it runs out, as an Enemy asks Stagger whether it is
+## staggered. It has no process of its own, so it stops when its Character stops. A Character without one
 ## activates its Skill at once.
 
-## How long this Enemy's Wind-up lasts, in seconds.
+## How long this Character's Wind-up lasts, in seconds.
 @export var seconds := 0.5
 
 ## The Aim, fixed when the Wind-up starts.
@@ -29,6 +29,11 @@ func cancel() -> void:
 ## Whether it is winding up now.
 func is_active() -> bool:
 	return _left > 0.0
+
+
+## How far through it is: 0 just started, 1 run out.
+func progress() -> float:
+	return 1.0 - maxf(0.0, _left) / seconds if seconds > 0.0 else 1.0
 
 
 ## Runs it on by `delta` seconds. True exactly once: on the call it runs out. A frame the world is

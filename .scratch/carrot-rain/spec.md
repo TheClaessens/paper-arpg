@@ -36,7 +36,7 @@ The developer can change any of these.
 - **Where they land** is spread evenly over the zone, with some chance in it, so no part of it is left out.
 - **The rain goes on** when the player's Character dies. A Level change ends it.
 - **Skill tags**: Spell and Damaging. It has no Skill tree yet.
-- It starts in **Slot 5**, unless that is taken by then.
+- It starts in **no Skill slot**, as all five are taken. The player puts it in one in the Skill drawer.
 
 ## How it fits the code
 

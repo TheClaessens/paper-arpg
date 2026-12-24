@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://dqsoorfnnd6yy"]
+
+[ext_resource type="Script" path="res://characters/ally/ally.gd" id="1_ally"]
+[ext_resource type="PackedScene" path="res://characters/standee/standee.tscn" id="2_standee"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/big_sprout.tres" id="3_frames"]
+[ext_resource type="Texture2D" path="res://standin_art/sprout/big_leaves.png" id="4_wear"]
+[ext_resource type="Script" uid="uid://bc551mjhw7rop" path="res://characters/movement.gd" id="5_movement"]
+[ext_resource type="Script" uid="uid://btum086pawoxw" path="res://characters/chase.gd" id="6_chase"]
+[ext_resource type="PackedScene" path="res://characters/hurtbox/hurtbox.tscn" id="7_hurtbox"]
+[ext_resource type="Script" uid="uid://dvy3p7k73pm32" path="res://characters/health/health.gd" id="8_health"]
+[ext_resource type="PackedScene" path="res://characters/health_bar/health_bar.tscn" id="9_health_bar"]
+[ext_resource type="PackedScene" path="res://skills/sprout/falling_leaf.tscn" id="10_leaf"]
+[ext_resource type="Script" path="res://skills/sprout/slam.gd" id="11_attack"]
+[ext_resource type="Resource" path="res://skills/sprout/slam_hit_feedback.tres" id="12_feedback"]
+[ext_resource type="Script" uid="uid://mg6vf5741rqa" path="res://characters/wind_up/wind_up.gd" id="13_wind_up"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.25
+height = 1.0
+
+[node name="BigSprout" type="CharacterBody3D"]
+collision_layer = 32
+collision_mask = 5
+motion_mode = 1
+safe_margin = 0.02
+script = ExtResource("1_ally")
+leap = 0.7
+depth = 1.7
+faction = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Standee" parent="." instance=ExtResource("2_standee")]
+frames = ExtResource("3_frames")
+pixel_size = 0.00253
+foot_colour = Color(0.18431373, 0.41960785, 0.20784314, 1)
+foot_scale = 1.15
+wear_map = ExtResource("4_wear")
+wobble_angle = 4.0
+
+[node name="Movement" type="Node" parent="."]
+script = ExtResource("5_movement")
+speed = 3.0
+
+[node name="Chase" type="NavigationAgent3D" parent="."]
+script = ExtResource("6_chase")
+path_desired_distance = 0.1
+target_desired_distance = 0.5
+path_height_offset = 0.2
+radius = 0.3
+
+[node name="Hurtbox" parent="." instance=ExtResource("7_hurtbox")]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("8_health")
+max_health = 240.0
+
+[node name="HealthBar" parent="." instance=ExtResource("9_health_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+fill = Color(0.42, 0.72, 0.3, 1)
+shows_lost = false
+
+[node name="FallingLeaf" parent="." instance=ExtResource("10_leaf")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 1.35, 0)
+
+[node name="Skills" type="Node3D" parent="."]
+
+[node name="Slam" type="Node3D" parent="Skills"]
+script = ExtResource("11_attack")
+feedback = ExtResource("12_feedback")
+tags = Array[StringName]([&"Melee"])
+title = "Slam"
+cooldown = 1.2
+range = 1.4
+damage = 25.0
+burst_radius = 1.8
+
+[node name="WindUp" type="Node" parent="."]
+script = ExtResource("13_wind_up")
+seconds = 0.4
