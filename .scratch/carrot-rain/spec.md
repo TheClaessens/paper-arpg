@@ -30,8 +30,8 @@ The developer can change any of these.
 - **Aiming** is Carrot Patch's: a tap goes on the Enemy Auto-aim picks, a drag picks the spot, and the ring is
   as big as the zone, with the Super carrot counted.
 - **The zone stays where it was aimed.** Enemies can walk out of it: that is what the Patch is for.
-- **Walls**: a carrot aimed off open ground lands at the nearest floor. It hits only who is in sight of where it
-  lands.
+- **Walls**: a carrot whose place is off open ground lands nearer the middle, on the first open ground there. It
+  hits only who is in sight of where it lands.
 - **Each carrot is a Hit of its own**, so one Enemy can take several. Only the last freezes the world.
 - **Where they land** is spread evenly over the zone, with some chance in it, so no part of it is left out.
 - **The rain goes on** when the player's Character dies. A Level change ends it.

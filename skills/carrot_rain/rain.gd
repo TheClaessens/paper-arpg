@@ -58,7 +58,7 @@ func _lands_at(i: int) -> float:
 
 
 ## Spreads the carrots evenly over the area, each a little off its place, to land in a random order. One
-## that would land in a wall or off the floor lands at the nearest open ground.
+## that would land in a wall or off the floor lands nearer the middle, on the first open ground there.
 func _pick_spots() -> void:
 	var count := hit.snapshot.count(CarrotRain.CARROTS, 1)
 	var radius := hit.snapshot.number(CarrotRain.RAIN_RADIUS)
@@ -66,7 +66,9 @@ func _pick_spots() -> void:
 	for i in count:
 		var out := radius * sqrt((i + randf()) / count)
 		var spot := global_position + Vector3.RIGHT.rotated(Vector3.UP, turn + i * GOLDEN_ANGLE) * out
-		_spots.append(LandingSpot.nearest_open_ground(get_world_3d(), spot))
+		while spot != global_position and not LandingSpot.on_open_ground(get_world_3d(), spot):
+			spot = spot.move_toward(global_position, LandingSpot.STEP)
+		_spots.append(spot)
 	_spots.shuffle()
 
 

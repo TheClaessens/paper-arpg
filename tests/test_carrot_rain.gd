@@ -82,6 +82,18 @@ func test_every_carrot_lands_in_the_zone_on_open_ground() -> void:
 		assert_true(LandingSpot.on_open_ground(player.get_world_3d(), spot))
 
 
+func test_a_carrot_never_lands_in_or_past_a_thick_wall_at_the_zones_edge() -> void:
+	Fixture.wall_at(self, Vector3(5.5, 0.5, 0.0), Vector3(2.0, 1.0, 6.0)) # from 4.5 to 6.5
+	skill.carrots = 20.0
+	await wait_physics_frames(2)
+	assert_true(skill.try_activate(HERE, player.activation_modifiers()))
+	await wait_physics_frames(3)
+	var rain: Rain = find_children("*", "Rain", false, false)[0]
+	assert_eq(rain.landing_spots().size(), 20)
+	for spot in rain.landing_spots():
+		assert_lt(spot.x, 4.51)
+
+
 func test_nobody_behind_a_wall_is_hit() -> void:
 	skill.rain_radius = 0.0
 	skill.hit_radius = 3.0
