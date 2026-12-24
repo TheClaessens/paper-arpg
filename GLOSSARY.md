@@ -88,6 +88,10 @@ _Avoid_: Monster, mob, creep
 A sort of Enemy, such as the zombie: how it looks, how fast it walks, how much Health it has, its Skills and how it behaves. Every Enemy of a kind starts out the same.
 _Avoid_: Enemy type, monster type, archetype, variant
 
+**Boss**:
+The one Enemy at the end of an **Act**, of an Enemy kind of its own, such as the Undelivered: big, never staggered, with its Health on the **Boss bar**.
+_Avoid_: Elite, champion, miniboss
+
 **Villager**:
 A Standee the player can talk to, such as the bunny. It has no Faction, so it is not a Character: it has no Health, Hurtbox or Skills, and nothing hits it. Pressing the main slot within reach of it starts its Conversation.
 _Avoid_: NPC, friendly, neutral, townsfolk
@@ -132,17 +136,25 @@ _Avoid_: Map, stage, zone, scene
 A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon.
 _Avoid_: Floor (a floor is a tile), run, generated map, procedural level
 
+**Act**:
+A chapter of the game: hand-built **Levels** played in a fixed order, the last one holding a **Boss**.
+_Avoid_: Chapter, campaign, world, run
+
 **Seed**:
 The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon.
 _Avoid_: Map code, dungeon id
 
 **Entrance**:
-Where the player's **Character** starts in a **Dungeon**.
+Where the player's **Character** starts in a **Level**.
 _Avoid_: Spawn point, start, start marker
 
 **Exit**:
-The place in a **Dungeon** the player is trying to reach.
+The place in a **Dungeon** or a **Level** of an **Act** the player is trying to reach.
 _Avoid_: Goal, end, portal, finish
+
+**Ribbon**:
+The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead, and the Exit is open. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
+_Avoid_: Gate, door, barrier, lock
 
 **Pack**:
 **Enemies** placed together in a **Dungeon** as one cluster. Each Enemy of a Pack still takes **Aggro** on its own.
@@ -260,6 +272,10 @@ _Avoid_: Level icon, rank badge, LV
 A Support lying on the ground where a Character the player killed stood. Walking over it puts a copy in the Collection, inside a Dungeon too. It stays with its Level: changing Levels or restarting one leaves it behind.
 _Avoid_: Loot, pickup, item (alone), reward
 
+**Parcel**:
+A small package lying in a **Level** that holds one Skill. Walking over it gives the player that Skill, in the first empty Skill slot.
+_Avoid_: Unlock, pickup, chest, Drop (that holds a Support)
+
 **Synergy**:
 A Node's Modifier that applies by its filter to every Skill of the Character, its own Skill included, while that Node holds the point it is written for and its Skill sits in a Skill slot.
 _Avoid_: Link, aura, combo
@@ -338,6 +354,14 @@ _Avoid_: Nav button, menu button, corner button
 **Menu screen**:
 A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the Skill bar view and the Skill page.
 _Avoid_: Overlay, popup, panel, modal
+
+**Title screen**:
+What the game opens on: its name over a painting, and the buttons that start it.
+_Avoid_: Main menu, start screen, home
+
+**Class screen**:
+Where the player picks a **Class** before an **Act**: a stand for each, the empty ones for Classes still to come.
+_Avoid_: Character select, hero picker
 
 **Controller hint**:
 A controller button's glyph followed by its word, such as a green A and "Select", in a row at the bottom right of a Menu screen, or in the HUD in place of a button a controller doesn't press. Shown only while a controller is in use.
@@ -438,6 +462,10 @@ _Avoid_: HP, hit points, life
 **Health bar**:
 The small strip over an Enemy's or an Ally's Standee that shows its Health, red for an Enemy and green for an Ally. It shows only while Health is below its maximum. The player's Character has none: the HUD shows the player's Health.
 _Avoid_: Life bar, HP bar
+
+**Boss bar**:
+The strip at the top of the screen with a **Boss**'s name and Health, there from the start of its Level until it dies.
+_Avoid_: Health bar (that is over a Standee), boss HUD
 
 **Hurtbox**:
 The part of a Character that Skills hit. A Character without one can't be hit.
