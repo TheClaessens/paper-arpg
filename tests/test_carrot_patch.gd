@@ -172,3 +172,14 @@ func test_the_aim_marker_ring_is_as_big_as_the_patch() -> void:
 	assert_almost_eq(ring.outer_radius, 1.8, 0.001)
 	player.show_aim(player.get_node("Skills/Burrow") as Skill, HERE, false)
 	assert_almost_eq(ring.outer_radius, 0.42, 0.001)
+
+
+func test_an_enemy_pushed_off_while_held_is_not_held_for_the_rest_later() -> void:
+	assert_true(Fixture.take(skill, "Grabbing roots"))
+	var zombie := Fixture.zombie_at(self, HERE, true)
+	await _plant()
+	zombie.global_position = HERE + Vector3(0.0, 0.0, 4.0)
+	await wait_seconds(1.6)
+	zombie.global_position = HERE
+	await wait_physics_frames(3)
+	assert_almost_eq(_speed_share(zombie), 0.5, 0.001)

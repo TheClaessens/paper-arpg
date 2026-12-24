@@ -26,7 +26,7 @@ var mask := 0
 var _left := 0.0 # how long it lies there still, in seconds
 var _age := 0.0 # how long it has lain there
 var _grown := 0 # how many carrots have come up
-var _held_for: Dictionary[int, float] = {} # how long it holds each still, by instance id; kept once it is up
+var _held_until: Dictionary[int, float] = {} # the age until which it holds each, by instance id; kept once it is up
 var _roots: Dictionary[int, Node3D] = {} # what holds each it holds now, by instance id
 var _on_it: Dictionary[int, bool] = {} # who it slows now, by instance id: an Enemy may be freed meanwhile
 
@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	if _left <= 0.0:
 		end()
 		return
-	_slow_who_is_here(delta)
+	_slow_who_is_here()
 	if _grown < snapshot.count(CarrotPatch.CARROTS_GROWN, 0) and _age >= FIRST_CARROT + NEXT_CARROT * _grown:
 		_grow_carrot()
 
@@ -67,12 +67,12 @@ func end() -> void:
 
 
 ## Slows everyone on it, and lets go of whoever has left it.
-func _slow_who_is_here(delta: float) -> void:
+func _slow_who_is_here() -> void:
 	var here: Dictionary[int, bool] = {}
 	for hurtbox in Hurtbox.around(get_world_3d(), global_position, snapshot.number(CarrotPatch.PATCH_RADIUS), mask):
 		var character: Character = hurtbox.get_parent()
 		var id := character.get_instance_id()
-		character.slow(self, 1.0 if _holds(character, delta) else snapshot.number(CarrotPatch.SLOW) / 100.0)
+		character.slow(self, 1.0 if _holds(character) else snapshot.number(CarrotPatch.SLOW) / 100.0)
 		here[id] = true
 	for id in _on_it:
 		if id not in here:
@@ -80,12 +80,13 @@ func _slow_who_is_here(delta: float) -> void:
 	_on_it = here
 
 
-## Whether it holds `character`, who is on it, in place: for the Root time from its first step on it, once.
-func _holds(character: Character, delta: float) -> bool:
+## Whether it holds `character`, who is on it, in place: for the Root time from its first step on it,
+## once, even if it is pushed off meanwhile.
+func _holds(character: Character) -> bool:
 	var id := character.get_instance_id()
-	var left: float = _held_for.get(id, snapshot.number(CarrotPatch.ROOT_TIME))
-	_held_for[id] = maxf(0.0, left - delta)
-	if left <= 0.0:
+	if id not in _held_until:
+		_held_until[id] = _age + snapshot.number(CarrotPatch.ROOT_TIME)
+	if _age >= _held_until[id]:
 		_free_roots(id)
 		return false
 	if id not in _roots:
