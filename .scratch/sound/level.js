@@ -6,6 +6,7 @@ const RATE = 48000;
 const TARGET = {
 	throw: -21, hit: -14, super_throw: -19, super_hit: -9.5, dive: -15, pop: -13, sprout: -14, swing: -24, headbutt: -18,
 	land: -21, hurt: -12.5, down: -19, patch: -16, pickup: -17, super_gain: -15, level_up: -12,
+	stamp: -18, gear: -14, chest: -15, stick: -14, reveal: -10,
 };
 const KNEE = 0.7, ROOM = 0.14; // no sample passes KNEE + ROOM: -1.5 dBFS
 

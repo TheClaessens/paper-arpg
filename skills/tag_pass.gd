@@ -33,7 +33,7 @@ func _init(own_tags: Array[StringName], modifiers: Array[Modifier]) -> void:
 		# ponytail: `in` scans over the Modifiers, here and in applies(), grow with the square of
 		# their number; use a Dictionary as a set if a profile on the phone points here.
 		var matching := changers.filter(func(m: Modifier) -> bool:
-			return m not in _applied and m.missing(tags).is_empty())
+			return m not in _applied and m.missing(tags).is_empty() and m.barred_by(tags).is_empty())
 		if matching.is_empty():
 			return
 		var added: Array[StringName] = []
@@ -71,7 +71,7 @@ static func with_implied(given: Array[StringName]) -> Array[StringName]:
 
 ## Whether `modifier` applies: it changed tags in the pass, or its filter matches the final tags.
 func applies(modifier: Modifier) -> bool:
-	return modifier in _applied or modifier.missing(tags).is_empty()
+	return modifier in _applied or modifier.missing(tags).is_empty() and modifier.barred_by(tags).is_empty()
 
 
 ## One line saying whether `modifier` applied, what it did to the tags, and why not when it
@@ -85,6 +85,9 @@ func explain(modifier: Modifier) -> String:
 		for note: String in _skipped.get(modifier, []):
 			parts.append(note)
 		return "%s: %s" % [modifier.title, ", ".join(parts)]
+	var barring := modifier.barred_by(tags)
+	if not barring.is_empty():
+		return "%s: missed, is %s" % [modifier.title, barring[0]]
 	var lacking := modifier.missing(tags)
 	var lost := lacking.filter(func(tag: StringName) -> bool: return tag in _removed)
 	if not lost.is_empty():

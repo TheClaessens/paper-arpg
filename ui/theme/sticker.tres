@@ -797,7 +797,6 @@ DropTitleRow/constants/separation = 7
 DropTitleText/base_type = &"Label"
 DropTitleText/font_sizes/font_size = 16
 DropTitleText/fonts/font = SubResource("semibold")
-ExperienceCount/base_type = &"Label"
 ExperienceCount/colors/font_color = Color(0.08627451, 0.18431373, 0.34117647, 1)
 ExperienceCount/font_sizes/font_size = 17
 ExperienceCount/fonts/font = ExtResource("3_jvt1x")

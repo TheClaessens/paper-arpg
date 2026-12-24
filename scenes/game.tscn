@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" path="res://ui/loot_card.tscn" id="loot_card"]
 [ext_resource type="PackedScene" path="res://ui/gear_reveal.tscn" id="gear_reveal"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "conversation_view", "input_device")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "conversation_view", "gear_reveal", "input_device")]
 script = ExtResource("22_game")
 camera = NodePath("PixelatedView/SubViewport/World/Player/Camera")
 world = NodePath("PixelatedView/SubViewport/World")
@@ -27,6 +27,7 @@ status_hud = NodePath("HUD/StatusHud")
 boss_bar = NodePath("HUD/BossBar")
 banner = NodePath("HUD/Banner")
 conversation_view = NodePath("HUD/ConversationView")
+gear_reveal = NodePath("HUD/GearReveal")
 input_device = NodePath("HUD/InputDevice")
 
 [node name="PixelatedView" type="SubViewportContainer" parent="." unique_id=1689867640]

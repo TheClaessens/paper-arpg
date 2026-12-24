@@ -10,6 +10,8 @@ extends Resource
 @export var icon: Texture2D
 ## The Skill tags a Skill needs, all of them, for this to apply. Empty: every Skill.
 @export var filter: Array[StringName] = []
+## The Skill tags that keep this from applying to a Skill that has one of them.
+@export var not_for: Array[StringName] = []
 ## Its effects on the Skill's numbers.
 @export var number_changes: Array[NumberChange] = []
 ## Its effects on the Skill's tags. Its tag changes apply in the tag pass (see TagPass); its number
@@ -38,3 +40,11 @@ func missing(tags: Array[StringName]) -> Array[StringName]:
 			lacking.append(tag)
 	return lacking
 
+
+## Those of `tags` that keep it from applying.
+func barred_by(tags: Array[StringName]) -> Array[StringName]:
+	var barring: Array[StringName] = []
+	for tag in not_for:
+		if tag in tags:
+			barring.append(tag)
+	return barring

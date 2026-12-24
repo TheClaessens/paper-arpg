@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="11_hints"]
 [ext_resource type="PackedScene" path="res://ui/new_dot.tscn" id="12_dot"]
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="13_stars"]
+[ext_resource type="AudioStream" path="res://sounds/stick.tres" id="stick_sound"]
 
 [sub_resource type="InputEventJoypadButton" id="lb"]
 button_index = 9
@@ -47,6 +48,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+stick_sound = ExtResource("stick_sound")
 
 [node name="Paper" type="Control" parent="."]
 show_behind_parent = true

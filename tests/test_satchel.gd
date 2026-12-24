@@ -206,6 +206,7 @@ func test_with_the_basket_a_picked_up_carrot_flies_at_the_nearest_enemy() -> voi
 	assert_eq(find_children("*", "Projectile", false, false).size(), 0, "not without it")
 	_wear(&"basket")
 	player.pick_up_carrot(1.0)
+	await wait_process_frames(1)
 	var thrown := find_children("*", "Projectile", false, false)
 	assert_eq(thrown.size(), 1)
 	assert_almost_eq((thrown[0] as Projectile).global_position.x, 0.0, 0.01, "toward it")
@@ -218,3 +219,46 @@ func test_the_loot_command_gives_what_it_names() -> void:
 	assert_true(satchel.owns(_piece(&"zombie")))
 	assert_eq(satchel.stamps.size(), 1)
 	assert_string_starts_with(Console.execute("loot gear nonsense"), "Usage")
+
+
+func test_a_heart_stamp_in_and_out_heals_nothing() -> void:
+	var cap := player.appearance.worn(GearPiece.Area.HEADWEAR)
+	satchel.gain(Stamp.named(&"heart", 1))
+	player.health.damage(50.0)
+	for time in 3:
+		satchel.stick(cap, Stamp.named(&"heart", 1))
+		satchel.take_out(cap, 0)
+	assert_eq(player.health.current, 50.0)
+	assert_eq(player.health.max_health, 100.0)
+
+
+func test_the_wound_up_bonus_is_not_for_burrowing_again() -> void:
+	_wear(&"clockwork")
+	var burrow := Fixture.skill_titled(player, "Burrow")
+	assert_true(burrow.try_activate(Vector3.RIGHT, player.activation_modifiers()))
+	player.come_up()
+	assert_gt(burrow.number(Skill.COOLDOWN, player.activation_modifiers()), 1.0)
+
+
+func test_the_flowerpot_counts_only_while_worn() -> void:
+	for kill in 40:
+		satchel.on_killed(null)
+	_wear(&"flowerpot")
+	assert_eq(satchel.modifiers(), [] as Array[Modifier])
+
+
+func test_what_comes_back_takes_half_the_share_of_health_too() -> void:
+	assert_eq(_hit_of(10.0, 5.0).snapshot.echo().number(Skill.HEALTH_SHARE), 2.5)
+
+
+func test_a_sprouts_kill_bursts_and_its_hits_take_a_share_with_the_gear_for_it() -> void:
+	_wear(&"candle")
+	_wear(&"slingshot")
+	var sprout := Fixture.skill_titled(player, "Sprout")
+	assert_true(sprout.try_activate(Vector3(2.0, 0.0, 0.0), player.activation_modifiers()))
+	var ally := find_children("*", "Ally", false, false)[0] as Ally
+	var made := ally.skills[0].snapshot(ally.activation_modifiers())
+	assert_eq(made.number(Skill.HEALTH_SHARE), 5.0)
+	assert_eq(made.triggers(Trigger.When.KILL).size(), 1)
+	ally.free()
+	Fixture.free_thrown(self)
