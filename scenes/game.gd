@@ -6,14 +6,20 @@ extends Node
 ## When the player's Character asks to talk to a Villager, it starts that Villager's Conversation on
 ## the ConversationView and turns the two Standees toward each other; while the Conversation shows,
 ## the Skill bar, the Health and Experience and the maps hide. At a Postbox it opens the Skill bar view.
+## After the Act it holds the Depot, and the Rounds the player goes out on from there (see Round): it leads
+## from one Dungeon of a Round to the next, and back to the Depot when the Round is finished or lost.
 ## It hands each Villager and Postbox (the `reachables` group) the device in use, for its hint, as it
 ## hands it to the HUD.
 
 const DUNGEON := preload("res://scenes/dungeon.tscn")
 ## The small Level with one Villager, the bunny, that the `talk` console command changes to.
 const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
+## Where the player goes on after the Act, and the Dungeons of the Rounds that start there.
+const DEPOT := "res://scenes/rounds/depot.tscn"
+const ROUND_DUNGEON := "res://scenes/rounds/round_dungeon.tscn"
 ## What shows after the last Level of an Act.
 const ENDING := "res://ui/ending.tscn"
+const TITLE_SCREEN := "res://ui/title_screen.tscn"
 ## The Seed of a Level that has none. Handed to change_level(): a random Seed, for a Dungeon.
 const NO_SEED := -1
 ## How much of the world the camera shows from top to bottom, in world units. A Level of an Act may ask
@@ -36,6 +42,8 @@ const VIEW_HEIGHT := 6.0
 @export var skill_bar_hud: SkillBarHud
 @export var status_hud: StatusHud
 @export var boss_bar: BossBar
+## A few words over the game for a moment: a Round's Depth and Seal.
+@export var banner: Banner
 ## Where a Conversation shows.
 @export var conversation_view: ConversationView
 ## The device in use, which the game hands to the screens that follow it.
@@ -47,6 +55,9 @@ const VIEW_HEIGHT := 6.0
 ## the game enters the tree to pin the Seeds it gets, the first Dungeon's included.
 var seeds := RandomNumberGenerator.new()
 
+## What the player has reached: the Save, or one that is never written when there is none.
+var progress: SaveGame
+var _round: Round # the Round the player is on, or null
 var _level: Node3D # the Level the game is in
 var _seed := NO_SEED # its Seed
 var _restart: SceneTreeTimer # the restart the player's death set going, or null
@@ -57,6 +68,7 @@ var _hidden_hud: Array[Control] = [] # the HUD pieces a Conversation hid, to sho
 func _enter_tree() -> void:
 	Console.register(&"level", _cmd_level, &"World", "<path>", "Change to the Level at a res:// path.")
 	Console.register(&"dungeon", _cmd_dungeon, &"World", "[<seed>]", "Change to a new Dungeon, random Seed if none.")
+	Console.register(&"round", _cmd_round, &"World", "<depth>", "Start a Round at a Depth.")
 	Console.register(&"talk", _cmd_talk, &"World", "", "Go to the villager garden, to talk to the bunny.")
 
 
@@ -71,6 +83,8 @@ func _ready() -> void:
 	pause_menu.map_chosen.connect(map_hud.show_map)
 	player.use_requested.connect(_use)
 	player.reach_changed.connect(_update_can_customise)
+	pause_menu.leave_chosen.connect(_leave)
+	player.killed.connect(_count_kill)
 	conversation_view.started.connect(_hide_hud)
 	conversation_view.ended.connect(_show_hud)
 	if not starting_skills.is_empty():
@@ -78,6 +92,7 @@ func _ready() -> void:
 		player.drops.chance = 0.0 # every Support there is to drop is still a placeholder
 	pause_menu.postbox_left.connect(save)
 	var opening := opening_level
+	progress = SaveGame.current if SaveGame.current else SaveGame.new()
 	if SaveGame.current:
 		SaveGame.current.give_to(player)
 		opening = _level_to_go_on_in()
@@ -95,16 +110,16 @@ func save() -> void:
 	if SaveGame.current == null or _level == null:
 		return
 	if _level is ActLevel:
-		SaveGame.current.level = _level.scene_file_path
-	SaveGame.current.keep(player)
-	var error := SaveGame.current.write()
+		progress.level = _level.scene_file_path
+	progress.keep(player)
+	var error := progress.write()
 	if error != OK:
 		push_error("The Save couldn't be written: %s" % error_string(error))
 
 
-## Where the Save goes on: its Level of the Act, or the first one when the game no longer has it.
+## Where the Save goes on: the Depot after the Act, or its Level of the Act, or the first one when the game no longer has it.
 func _level_to_go_on_in() -> PackedScene:
-	var path := SaveGame.current.level
+	var path := DEPOT if progress.act_finished else progress.level
 	if path.begins_with("res://") and ResourceLoader.exists(path, "PackedScene"):
 		return load(path)
 	return opening_level
@@ -121,7 +136,14 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	var act_level := level as ActLevel
 	if act_level:
 		act_level.exit_reached.connect(_leave_act_level, CONNECT_DEFERRED) # deferred as a Dungeon's is
+	var depot := level as Depot
+	if depot:
+		depot.round_chosen.connect(start_round, CONNECT_DEFERRED)
 	var dungeon := level as Dungeon
+	var round_dungeon := level as RoundDungeon
+	if round_dungeon == null:
+		_round = null
+	player.character_level.kill_factor = _round.depth if _round else 1
 	_seed = NO_SEED
 	if dungeon:
 		# A random Seed runs from 0 to 999 999, so it's short to read and type.
@@ -129,7 +151,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		dungeon.seed = _seed
 		# Deferred to the end of the physics step that noticed it: the physics engine is still
 		# reporting, and a Level's colliders can't leave the tree then.
-		dungeon.exit_reached.connect(_to_new_dungeon, CONNECT_DEFERRED)
+		dungeon.exit_reached.connect(_leave_round_dungeon if round_dungeon else _to_new_dungeon, CONNECT_DEFERRED)
 	if _level:
 		world.remove_child(_level) # now, so two Levels' navmeshes and colliders never overlap for a frame
 		_level.queue_free()
@@ -140,8 +162,20 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	world.add_child(level) # last, after the player's Character, so the player takes their physics step first
 	_level = level
 	_show_device_to_reachables(input_device.device)
-	boss_bar.show_boss(act_level.boss if act_level else null)
-	camera.size = act_level.view_height if act_level else VIEW_HEIGHT
+	banner.clear()
+	if depot:
+		depot.show_depths(progress.deepest, progress.rounds)
+	if act_level:
+		boss_bar.show_boss(act_level.boss)
+		camera.size = act_level.view_height
+	elif round_dungeon:
+		boss_bar.show_boss(round_dungeon.guardian())
+		camera.size = round_dungeon.view_height()
+		banner.say(_round.heading(), _round.seal_line())
+	else:
+		boss_bar.show_boss(null)
+		camera.size = Depot.VIEW_HEIGHT if depot else VIEW_HEIGHT
+	pause_menu.show_leave("Back to depot" if _round else "Back to title")
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
 			parcel.take_away()
@@ -158,15 +192,15 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	save()
 
 
-# No changes to Skills in a Level of an Act away from its Postbox, nor inside a Dungeon, unless the
-# testing-aid Setting lifts that one.
+# No changes to Skills in a Level of an Act away from its Postbox, nor on a Round, nor inside any other
+# Dungeon unless the testing-aid Setting lifts that one. The Depot is as an Act's Level.
 func _update_can_customise() -> void:
-	if _level is ActLevel:
+	if _level is ActLevel or _level is Depot:
 		player.build.why_locked = Build.NOT_AT_POSTBOX
 		player.build.can_customise = player.reached() is Postbox
 	else:
 		player.build.why_locked = Build.LOCKED
-		player.build.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
+		player.build.can_customise = not _level is Dungeon or _round == null and Settings.get_value(&"customise_in_dungeon")
 
 
 func _on_setting_changed(key: StringName, _value: Variant) -> void:
@@ -193,6 +227,13 @@ func _cmd_dungeon(args: PackedStringArray) -> String:
 		return "Usage: dungeon [<seed>]"
 	change_level(DUNGEON.instantiate() as Node3D, args[0].to_int() if args.size() == 1 else NO_SEED)
 	return _changed_to()
+
+
+func _cmd_round(args: PackedStringArray) -> String:
+	if args.size() != 1 or not args[0].is_valid_int() or args[0].to_int() < 1:
+		return "Usage: round <depth>"
+	start_round(args[0].to_int())
+	return "%s, %s, %s" % [_changed_to(), _round.heading(), _round.seal_line()]
 
 
 ## Hands `device`, the device in use, to every Villager and Postbox in the tree, for its hint: the
@@ -223,7 +264,7 @@ func _talk_to(villager: Villager) -> void:
 ## Hides the Skill bar, the Health and Experience and the maps while a Conversation shows. Hiding the
 ## map HUD keeps the Map overlay as it was (edge case 6). The Pause button stays, inert (edge case 7).
 func _hide_hud() -> void:
-	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar]:
+	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar, banner]:
 		if piece.visible: # the map HUD shows nothing outside a Dungeon, and stays so
 			piece.hide()
 			_hidden_hud.append(piece)
@@ -255,14 +296,68 @@ func _call_off_restart() -> void:
 		_restart = null
 
 
-## Restarts the Level from its scene file, a Dungeon with its own Seed.
+## Restarts the Level from its scene file, a Dungeon with its own Seed. A Round is lost: back to the Depot.
 func _restart_level() -> void:
 	_restart = null
+	if _round:
+		_to_depot("Round lost", "You keep what you earned")
+		return
 	change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
 
 
 func _to_new_dungeon() -> void:
 	change_level(DUNGEON.instantiate() as Node3D)
+
+
+## Starts a Round at `depth`, with the Seal that Depth has now.
+func start_round(depth: int) -> void:
+	_round = Round.new(depth, Round.seal_for(depth, progress.rounds))
+	_to_next_round_dungeon()
+
+
+func _to_next_round_dungeon() -> void:
+	_round.number += 1
+	var dungeon := (load(ROUND_DUNGEON) as PackedScene).instantiate() as RoundDungeon
+	dungeon.round = _round
+	change_level(dungeon)
+
+
+## On to the Round's next Dungeon, or back to the Depot with the Round finished. A player who died on the
+## way out has lost it.
+func _leave_round_dungeon() -> void:
+	if player.health.is_dead():
+		return
+	if not _round.is_last():
+		_to_next_round_dungeon()
+		return
+	progress.deepest = maxi(progress.deepest, _round.depth)
+	progress.rounds += 1
+	_to_depot("Depth %d finished" % _round.depth, _round.summary())
+
+
+## Back to the Depot, which says `heading` and `line`.
+func _to_depot(heading: String, line: String) -> void:
+	change_level((load(DEPOT) as PackedScene).instantiate() as Node3D)
+	banner.say(heading, line)
+
+
+## The pause menu's way out: from a Round to the Depot, from anywhere else to the title, all saved.
+func _leave() -> void:
+	if _round:
+		_to_depot("Round lost", "You keep what you earned")
+		return
+	save()
+	get_tree().change_scene_to_file(TITLE_SCREEN)
+
+
+func _count_kill(_victim: Character) -> void:
+	if _round:
+		_round.kills += 1
+
+
+func _physics_process(delta: float) -> void:
+	if _round:
+		_round.seconds += delta
 
 
 ## On to the next Level of the Act, or to the ending after its last.
@@ -271,6 +366,8 @@ func _leave_act_level() -> void:
 	if next:
 		change_level(next.instantiate() as Node3D)
 	else:
+		progress.act_finished = true
+		save()
 		get_tree().change_scene_to_file(ENDING)
 
 

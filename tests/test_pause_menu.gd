@@ -233,7 +233,7 @@ func _tiles() -> Array[StringName]:
 
 func test_the_menu_has_resume_skill_bar_and_map_and_no_skill_page_tile() -> void:
 	menu.open()
-	assert_eq(_tiles(), [&"Resume", &"SkillBarTile", &"MapTile"] as Array[StringName], "Q8")
+	assert_eq(_tiles(), [&"Resume", &"SkillBarTile", &"MapTile", &"Leave"] as Array[StringName], "Q8")
 
 
 func test_outside_a_dungeon_the_map_tile_is_faded_and_skipped_by_focus() -> void:

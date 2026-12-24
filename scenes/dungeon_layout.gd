@@ -124,7 +124,8 @@ func problems() -> PackedStringArray:
 
 	for i in rooms.size():
 		var room := rooms[i]
-		if not (_within(room.size.x, tuning.room_size) and _within(room.size.y, tuning.room_size)):
+		var sides := _sides(i)
+		if not (_within(room.size.x, sides) and _within(room.size.y, sides)):
 			found.append("room %d is %s cells" % [i, room.size])
 		for j in i:
 			if rooms[j].grow(tuning.room_gap).intersects(room):
@@ -188,7 +189,7 @@ func problems() -> PackedStringArray:
 			if _from_stairs(spot) < tuning.exit_clearance:
 				found.append("an Enemy of Pack %d is too close to the stairs" % i)
 	for room in range(1, rooms.size()):
-		if not _within(counts[room], tuning.packs_per_room):
+		if counts[room] > tuning.packs_per_room.y: # fewer is right: a Pack that doesn't fit is left out
 			found.append("room %d has %d Packs" % [room, counts[room]])
 	if counts[exit_room] == 0:
 		found.append("the Exit room has no Pack")
@@ -222,7 +223,8 @@ func _attach(parent: int) -> bool:
 	var from := rooms[parent]
 	for attempt in ATTEMPTS:
 		var side := SIDES[_rng.randi_range(0, 3)]
-		var size := Vector2i(_rng.randi_range(tuning.room_size.x, tuning.room_size.y), _rng.randi_range(tuning.room_size.x, tuning.room_size.y))
+		var sides := _sides(rooms.size())
+		var size := Vector2i(_rng.randi_range(sides.x, sides.y), _rng.randi_range(sides.x, sides.y))
 		var length := _rng.randi_range(tuning.corridor_length.x, tuning.corridor_length.y)
 		# The corridor runs along one axis and is corridor_width cells across the other.
 		var along := 0 if side.x != 0 else 1
@@ -243,6 +245,18 @@ func _attach(parent: int) -> bool:
 			corridors.append(corridor)
 			return true
 	return false
+
+
+## The middle of room `room`, in metres.
+func middle_of(room: int) -> Vector2:
+	return _centre(rooms[room])
+
+
+## How many cells a side room `room` may have: the Exit room may have a size of its own.
+func _sides(room: int) -> Vector2i:
+	if room == main_path_length - 1 and tuning.exit_room_size != Vector2i.ZERO:
+		return tuning.exit_room_size
+	return tuning.room_size
 
 
 ## Whether a new room and its corridor keep clear of everything placed so far (rules 3 and 4).

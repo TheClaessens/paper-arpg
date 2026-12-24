@@ -1,0 +1,22 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://ct8tfgofjatfa"]
+
+[ext_resource type="Texture2D" path="res://standin_art/rounds/postmaster.png" id="1_print"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_print")
+}],
+"loop": 0,
+"name": &"idle",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_print")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]

@@ -4,7 +4,7 @@ extends Control
 ## safe-area margin), Esc or Start pauses the game and shows the pause menu; while a controller is
 ## the device in use, a "START Pause" hint stands in the Pause button's place.
 ## The pause menu is a Menu screen that hides the game (Q11): "PAUSED", the Level's Seed, the
-## Character card and three tiles. Resume lets the game run again; focus starts on it (Q10). The
+## Character card, three tiles and a button that leaves the Level. Resume lets the game run again; focus starts on it (Q10). The
 ## Skill bar tile, showing the player's slotted Skills, opens the Skill bar view. The Map tile
 ## resumes the game with the Map overlay on (see MapHud, Q12); outside a Dungeon it is faded and
 ## skipped by focus (Q9). On a controller its Controller hints show: A "Select", B "Resume".
@@ -21,6 +21,8 @@ extends Control
 signal map_chosen
 ## The Skill bar view a Postbox opened was closed.
 signal postbox_left
+## The leave button was pressed: the game runs again, and the game scene leads out of the Level.
+signal leave_chosen
 
 enum View { PLAY, MENU, SKILL_BAR, SKILL_PAGE }
 
@@ -54,6 +56,8 @@ var _device := InputDevice.Device.TOUCH
 @onready var _map_tile: Button = %MapTile
 @onready var _slots: Control = %Slots
 @onready var _skill_bar_points: PointsBadge = %SkillBarPoints
+@onready var _leave: Button = %Leave
+@onready var _leave_word: Label = %LeaveWord
 @onready var _hints: Control = %Hints
 @onready var _seed: Control = %Seed
 @onready var _seed_number: Label = %SeedNumber
@@ -71,6 +75,7 @@ func _ready() -> void:
 	_skill_bar_tile.pressed.connect(_show.bind(View.SKILL_BAR))
 	_resume.pressed.connect(close)
 	_map_tile.pressed.connect(_open_map)
+	_leave.pressed.connect(_on_leave)
 	_skill_bar.player = player
 	_skill_bar.back_pressed.connect(back)
 	_skill_bar.page_chosen.connect(_open_page)
@@ -151,6 +156,18 @@ func _open_map() -> void:
 		return
 	close()
 	map_chosen.emit()
+
+
+## What the leave button reads: where it leads. The game scene says so with each Level.
+func show_leave(words: String) -> void:
+	_leave_word.text = words
+
+
+func _on_leave() -> void:
+	if Console.is_open():
+		return
+	close()
+	leave_chosen.emit()
 
 
 ## Steps out one level: the Skill page's list for a Socket, the page (back to the Skill bar view),

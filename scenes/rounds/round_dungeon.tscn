@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://b27ugl2o6pipv"]
+
+[ext_resource type="PackedScene" uid="uid://c0jw6788gnv04" path="res://scenes/dungeon.tscn" id="1_dungeon"]
+[ext_resource type="Script" path="res://scenes/rounds/round_dungeon.gd" id="2_script"]
+[ext_resource type="Script" path="res://scenes/rounds/round_kind.gd" id="3_kind"]
+[ext_resource type="Script" uid="uid://db276stks3jb0" path="res://scenes/dungeon_tuning.gd" id="4_tuning"]
+[ext_resource type="PackedScene" uid="uid://cech10ir0g2pw" path="res://characters/enemy/zombie.tscn" id="5_zombie"]
+[ext_resource type="PackedScene" path="res://characters/enemy/undelivered.tscn" id="6_undelivered"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="7_ribbon"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="8_torn"]
+
+[sub_resource type="Resource" id="Resource_tuning"]
+script = ExtResource("4_tuning")
+main_path_rooms = Vector2i(3, 5)
+side_rooms = Vector2i(1, 2)
+packs_per_room = Vector2i(1, 2)
+enemies_per_pack = Vector2i(3, 5)
+
+[sub_resource type="Resource" id="Resource_zombie"]
+script = ExtResource("3_kind")
+enemy = ExtResource("5_zombie")
+
+[node name="RoundDungeon" instance=ExtResource("1_dungeon")]
+script = ExtResource("2_script")
+kinds = Array[ExtResource("3_kind")]([SubResource("Resource_zombie")])
+boss_kind = ExtResource("6_undelivered")
+torn_ribbon = ExtResource("8_torn")
+tuning = SubResource("Resource_tuning")
+
+[node name="Ribbon" type="Sprite3D" parent="."]
+pixel_size = 0.0015
+alpha_cut = 1
+texture = ExtResource("7_ribbon")

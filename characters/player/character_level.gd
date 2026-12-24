@@ -17,6 +17,9 @@ signal gained
 ## The Sound of a Character level gained.
 @export var gained_sound: AudioStream
 
+## What a kill's Experience is multiplied by: the Depth, on a Round. The game scene sets it.
+var kill_factor := 1
+
 ## The Character level now, from 1 up, with no highest.
 var current := 1
 ## The Experience earned toward the next Character level.
@@ -30,7 +33,7 @@ func needed() -> int:
 
 ## Earns one kill's Experience (see earn()).
 func earn_kill() -> void:
-	earn(experience_per_kill)
+	earn(experience_per_kill * kill_factor)
 
 
 ## Earns `amount` Experience, raising the Character level each time it reaches what the level

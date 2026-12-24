@@ -530,6 +530,42 @@ horizontal_alignment = 1
 theme_type_variation = &"MenuTileLabel"
 text = "Map"
 
+[node name="Leave" type="Button" parent="Menu/Content/Tiles"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 418.0
+offset_top = 434.0
+offset_right = 668.0
+offset_bottom = 492.0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="Menu/Content/Tiles/Leave" instance=ExtResource("6_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"paper"
+corner_radius = 10
+base = 5
+
+[node name="LeaveWord" type="Label" parent="Menu/Content/Tiles/Leave"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"CardName"
+text = "Back to title"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Hints" parent="Menu/Content" instance=ExtResource("13_hints")]
 unique_name_in_owner = true
 visible = false

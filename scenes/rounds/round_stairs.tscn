@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://d28drmuuhxruc"]
+
+[ext_resource type="Script" path="res://scenes/rounds/round_stairs.gd" id="1_stairs"]
+[ext_resource type="PackedScene" uid="uid://cnvkckjyf032a" path="res://scenes/dungeon_exit.tscn" id="2_exit"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="3_ribbon"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/sign.png" id="4_sign"]
+[ext_resource type="FontFile" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="5_font"]
+
+[node name="RoundStairs" type="Node3D"]
+script = ExtResource("1_stairs")
+
+[node name="Exit" parent="." instance=ExtResource("2_exit")]
+
+[node name="Ribbon" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.55)
+pixel_size = 0.0015
+alpha_cut = 1
+texture = ExtResource("3_ribbon")
+
+[node name="Sign" type="Node3D" parent="."]
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, 1.7, 0, 0.6)
+
+[node name="Print" type="Sprite3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.00235
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("4_sign")
+
+[node name="Number" type="Label3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.34, 0.03)
+pixel_size = 0.0046
+modulate = Color(0.0863, 0.1843, 0.3412, 1)
+outline_size = 0
+text = "Depth 1"
+font = ExtResource("5_font")
+font_size = 64
+
+[node name="Seal" type="Label3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+pixel_size = 0.0045
+no_depth_test = true
+modulate = Color(1, 0.95686275, 0.83529412, 1)
+outline_modulate = Color(0.0863, 0.1843, 0.3412, 1)
+text = "Express
+Enemies run faster"
+font = ExtResource("5_font")
+font_size = 44
+outline_size = 14

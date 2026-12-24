@@ -137,12 +137,36 @@ One place the player plays through, with its own ground, walls, props, light and
 _Avoid_: Map, stage, zone, scene
 
 **Dungeon**:
-A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon.
+A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon, or on a **Round** leads to the next one of the Round.
 _Avoid_: Floor (a floor is a tile), run, generated map, procedural level
 
 **Act**:
 A chapter of the game: hand-built **Levels** played in a fixed order, the last one holding a **Boss**.
 _Avoid_: Chapter, campaign, world, run
+
+**Depot**:
+The **Level** after the first **Act** that the player goes out on **Rounds** from: a **Postbox**, the postmaster bunny, and stairs to two **Depths**. It has no Enemies.
+_Avoid_: Hub, town, base, lobby
+
+**Round**:
+Three **Dungeons** in a row at one **Depth**, from the **Depot** and back, with the **Guardian** in the last. Death or the pause menu ends it, and then the whole Round is lost, but nothing the player earned.
+_Avoid_: Run, rift, map, expedition
+
+**Depth**:
+How far from the Depot a **Round** goes, from 1 up. Each Depth has tougher Enemies, more Experience and better Drops than the one before, and finishing one opens the next.
+_Avoid_: Tier, difficulty, floor, level
+
+**Seal**:
+What one **Round** has that others don't, from **Depth** 2 on: Express, Fragile, Bulk post or Registered. A Depth keeps its Seal until the player finishes a Round.
+_Avoid_: Affix, mutator, curse, modifier (a Modifier changes Skills)
+
+**Registered Enemy**:
+An Enemy on a **Round** that is bigger and tougher than its kind, with red wax at its feet. One keeps the **Exit** of each Dungeon closed until it is dead.
+_Avoid_: Elite, champion, rare, miniboss
+
+**Guardian**:
+The Registered Enemy that keeps the last **Exit** of a **Round**: never staggered, with its Health on the **Boss bar**. At every fifth **Depth** a **Boss** stands there instead.
+_Avoid_: Final boss, keeper, rift guardian
 
 **Seed**:
 The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon.
@@ -157,7 +181,7 @@ The place in a **Dungeon** or a **Level** of an **Act** the player is trying to 
 _Avoid_: Goal, end, portal, finish
 
 **Ribbon**:
-The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead and its Parcel is taken, and the Exit is open. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
+The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead and its Parcel is taken, and the Exit is open. On a **Round** it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
 _Avoid_: Gate, door, barrier, lock
 
 **Pack**:
@@ -261,7 +285,7 @@ The part of the pause menu that shows the player's Standee in its current Appear
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
-What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
+What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after. On a **Round** each kill earns as many times more as the **Depth**.
 _Avoid_: XP, exp, souls
 
 **Experience bar**:
@@ -281,7 +305,7 @@ A small package lying in a **Level** that holds one Skill. Walking over it gives
 _Avoid_: Unlock, pickup, chest, Drop (that holds a Support)
 
 **Postbox**:
-The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the Skill bar view, and only there can the player invest points, take them back and change Supports.
+The red postbox near the **Entrance** of each **Level** of an **Act**, and the one in the **Depot**: a safe spot. Pressing the main slot within reach of it opens the Skill bar view, and only there can the player invest points, take them back and change Supports.
 _Avoid_: Checkpoint, save point, shrine, waypoint
 
 **Synergy**:
@@ -366,6 +390,14 @@ _Avoid_: Overlay, popup, panel, modal
 **Title screen**:
 What the game opens on: its name over a painting, and the buttons that start it.
 _Avoid_: Main menu, start screen, home
+
+**Save**:
+What one player keeps between sessions: their Character level, points, Skills, Supports and Skill bar, and how far they are in the **Act** and on **Rounds**. The game writes it by itself; there is one.
+_Avoid_: Slot, profile, checkpoint
+
+**Banner**:
+A few words on a paper plate at the top of the screen for a moment, over the game, which goes on.
+_Avoid_: Toast, notification, popup
 
 **Class screen**:
 Where the player picks a **Class** before an **Act**: a stand for each, the empty ones for Classes still to come.

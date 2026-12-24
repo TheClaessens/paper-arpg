@@ -1,0 +1,193 @@
+extends GutTest
+## Rounds and the Depot (.scratch/rounds/spec.md): the numbers of each Depth, the Dungeons of a Round, and
+## the way through one, from the Depot and back.
+
+const FIRST_ACT := preload("res://scenes/first_act/first_act.tscn")
+const ROUND_DUNGEON := preload("res://scenes/rounds/round_dungeon.tscn")
+const ENTER := 2 # physics frames for a deferred Level change
+
+
+func after_each() -> void:
+	SaveGame.current = null
+
+
+func _round_dungeon(depth: int, number: int, seal := Round.Seal.NONE, seed := 1) -> RoundDungeon:
+	var round := Round.new(depth, seal)
+	round.number = number
+	var dungeon: RoundDungeon = ROUND_DUNGEON.instantiate()
+	dungeon.round = round
+	dungeon.seed = seed
+	return add_child_autofree(dungeon)
+
+
+func _registered(dungeon: RoundDungeon) -> Array[Enemy]:
+	return dungeon.enemies().filter(func(enemy: Enemy) -> bool: return enemy.has_node("Wax"))
+
+
+# Rule 12.
+func test_each_depth_adds_health_and_less_damage() -> void:
+	assert_eq(Round.new(1, Round.Seal.NONE).health_factor(), 1.0)
+	assert_almost_eq(Round.new(6, Round.Seal.NONE).health_factor(), 2.0, 0.001)
+	assert_almost_eq(Round.new(6, Round.Seal.NONE).damage_factor(), 1.3, 0.001)
+	assert_almost_eq(Round.new(100, Round.Seal.NONE).damage_factor(), 1.6, 0.001, "never more")
+
+
+# Rules 17 and 18.
+func test_a_depth_keeps_its_seal_until_a_round_is_finished() -> void:
+	assert_eq(Round.seal_for(1, 7), Round.Seal.NONE, "none at Depth 1")
+	var seen := {}
+	for rounds in 40:
+		var seal := Round.seal_for(3, rounds)
+		assert_eq(seal, Round.seal_for(3, rounds))
+		seen[seal] = true
+	assert_eq(seen.size(), 4, "every Seal comes, and never none")
+	assert_eq(Round.SEAL_NAMES.size(), Round.Seal.size())
+	assert_eq(Round.SEAL_LINES.size(), Round.Seal.size())
+
+
+# Every Dungeon of 40 Seeds keeps the rules of its layout, and has a keeper in its Exit room.
+func test_round_dungeons_lay_out_with_a_keeper() -> void:
+	for seed in 40:
+		var dungeon := _round_dungeon(1 + seed % 11, 1 + seed % 3, Round.Seal.BULK if seed % 2 else Round.Seal.NONE, seed)
+		var problems := dungeon.layout.problems()
+		assert_true(problems.is_empty(), "Seed %d: %s" % [seed, problems])
+		assert_not_null(dungeon.keeper, "Seed %d" % seed)
+		var room := dungeon.layout.rooms[dungeon.layout.main_path_length - 1]
+		assert_true(room.has_point(Vector2i(floori(dungeon.keeper.position.x), floori(dungeon.keeper.position.z))), "Seed %d" % seed)
+		dungeon.free()
+
+
+# Rule 5.
+func test_the_exit_opens_once_its_keeper_is_gone() -> void:
+	var dungeon := _round_dungeon(1, 1)
+	var exit: Area3D = dungeon.get_node("Exit")
+	assert_false(exit.monitoring)
+	assert_null(dungeon.guardian(), "no Guardian before the last Dungeon")
+	assert_true(dungeon.keeper.has_node("Wax"), "it is a Registered Enemy")
+	dungeon.keeper.sunk.emit()
+	assert_true(exit.monitoring)
+
+
+# Rules 6 and 15.
+func test_registered_enemies_are_tougher_and_the_guardian_more() -> void:
+	var first := _round_dungeon(1, 1)
+	var usual := first.enemies().filter(func(enemy: Enemy) -> bool: return not enemy.has_node("Wax"))[0] as Enemy
+	assert_almost_eq(first.keeper.health.max_health, usual.health.max_health * 3.0, 0.01)
+	assert_eq(_registered(first).size(), 2, "the keeper and one more")
+	first.free()
+	var last := _round_dungeon(1, 3)
+	var guardian := last.guardian()
+	assert_almost_eq(guardian.health.max_health, 300.0, 0.01)
+	assert_false(guardian.has_node("Stagger"), "never staggered")
+	assert_eq(guardian.title, "The Guardian")
+
+
+func test_every_fifth_depth_has_the_boss_alone_in_the_last_room() -> void:
+	var dungeon := _round_dungeon(5, 3)
+	assert_eq(dungeon.guardian().title, "The Undelivered")
+	assert_almost_eq(dungeon.guardian().health.max_health, 400.0 * 1.8, 0.01)
+	var room := dungeon.layout.rooms[dungeon.layout.main_path_length - 1]
+	var inside := dungeon.enemies().filter(func(enemy: Enemy) -> bool:
+		return room.has_point(Vector2i(floori(enemy.position.x), floori(enemy.position.z))))
+	assert_eq(inside.size(), 1)
+
+
+func test_the_seals_do_what_they_say() -> void:
+	assert_almost_eq(Round.new(2, Round.Seal.EXPRESS).speed_factor(), 1.25, 0.001)
+	assert_lt(Round.new(2, Round.Seal.FRAGILE).health_factor(), 1.0)
+	assert_gt(Round.new(2, Round.Seal.FRAGILE).damage_factor(), 1.3)
+	assert_eq(Round.new(2, Round.Seal.BULK).more_per_pack(), 2)
+	assert_eq(Round.new(2, Round.Seal.REGISTERED).registered(), 3)
+
+
+# Rules 2, 4, 7: from the Depot through the three Dungeons and back.
+func test_a_round_from_the_depot_and_back() -> void:
+	var game := await _start_depot()
+	var depot: Depot = game.world.get_node("Depot")
+	assert_eq((depot.get_node("Next") as RoundStairs).depth, 1)
+	assert_eq((depot.get_node("Easier") as RoundStairs).depth, 0, "nothing easier yet")
+	(depot.get_node("Next") as RoundStairs).entered.emit()
+	for number: int in [1, 2, 3]:
+		await wait_physics_frames(ENTER)
+		var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+		assert_eq(dungeon.round.number, number)
+		assert_eq(game.boss_bar.visible, number == 3)
+		assert_false(game.player.build.can_customise, "nothing changes on a Round")
+		dungeon.exit_reached.emit()
+	await wait_physics_frames(ENTER)
+	assert_eq(game.progress.deepest, 1)
+	assert_eq(game.progress.rounds, 1)
+	depot = game.world.get_node("Depot")
+	assert_eq((depot.get_node("Next") as RoundStairs).depth, 2)
+	assert_eq((depot.get_node("Easier") as RoundStairs).depth, 1)
+	assert_eq(game.player.character_level.kill_factor, 1)
+	assert_true(game.banner.visible, "says how it went")
+
+
+# Rules 9 and 13.
+func test_death_ends_the_round_and_keeps_what_was_earned() -> void:
+	var game := await _start_depot()
+	game.start_round(4)
+	assert_eq(game.player.character_level.kill_factor, 4)
+	game.player.character_level.earn_kill()
+	assert_eq(game.player.character_level.experience, 4)
+	(game.world.get_node("RoundDungeon") as RoundDungeon).exit_reached.emit()
+	game.player.health.damage(1000.0)
+	await wait_physics_frames(ENTER)
+	assert_eq((game.world.get_node("RoundDungeon") as RoundDungeon).round.number, 1, "dying on the way out counts as dying")
+	game._restart_level()
+	assert_true(game.world.has_node("Depot"))
+	assert_eq(game.progress.deepest, 0)
+	assert_eq(game.player.character_level.experience, 4)
+	assert_false(game.player.health.is_dead())
+
+
+# Rule 10.
+func test_the_pause_menu_leads_back_to_the_depot() -> void:
+	var game := await _start_depot()
+	game.start_round(1)
+	game.pause_menu.open()
+	(game.pause_menu.get_node("%Leave") as Button).pressed.emit()
+	assert_false(get_tree().paused)
+	assert_true(game.world.has_node("Depot"))
+	assert_eq(game.progress.rounds, 0)
+
+
+# Rule 3 and the Parcel of the Depot.
+func test_the_depot_is_safe_and_changes_wait_for_its_postbox() -> void:
+	var game := await _start_depot()
+	assert_eq(get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size(), 0)
+	assert_false(game.player.build.can_customise)
+	assert_eq(game.player.build.why_locked, Build.NOT_AT_POSTBOX)
+	game.player.global_position = (game.world.get_node("Depot/Postbox") as Node3D).global_position + Vector3(0.8, 0, 0)
+	await wait_physics_frames(2)
+	assert_true(game.player.build.can_customise)
+
+
+# Rule 21: the Act finished, the Save goes on in the Depot, on a Round too.
+func test_a_finished_act_goes_on_in_the_depot() -> void:
+	var save := SaveGame.new()
+	save.act_finished = true
+	save.deepest = 3
+	SaveGame.current = save
+	SaveGame.path = "user://test_rounds_save.json"
+	var act := FIRST_ACT.instantiate()
+	add_child_autofree(act)
+	await wait_physics_frames(2)
+	var game: Game = act.get_node("Game")
+	assert_eq((game.world.get_node("Depot/Next") as RoundStairs).depth, 4)
+	assert_eq((game.world.get_node("Depot/Easier") as RoundStairs).depth, 2)
+	game.start_round(4)
+	assert_true(SaveGame.read().act_finished)
+	DirAccess.remove_absolute(SaveGame.path)
+	SaveGame.path = "user://save.json"
+
+
+func _start_depot() -> Game:
+	var act := FIRST_ACT.instantiate()
+	add_child_autofree(act)
+	await wait_physics_frames(2)
+	var game: Game = act.get_node("Game")
+	game.change_level((load(Game.DEPOT) as PackedScene).instantiate() as Node3D)
+	await wait_physics_frames(2)
+	return game

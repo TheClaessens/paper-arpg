@@ -4,18 +4,18 @@ Status: ready-for-agent. The developer asked for Dungeons to go into with the sa
 and left every choice below to us. Each has its reason, so it can be overturned. Codex reviewed the first draft; where a
 rule follows from that, its reason says so.
 
-A postman's work is never done: under the garden lies all the post that never arrived. From the **Depot** the player
-walks down into a **Round**: three Dungeons in a row at one **Depth**, with a Guardian at the end. Finish it and the next
-Depth opens.
+A postman's work is never done: the gardens past the Sorting room have had no post for years. From the **Depot** the
+player goes out on a **Round**: three Dungeons in a row at one **Depth**, with a Guardian at the end. Finish it and the
+next Depth opens.
 
 ## The rules
 
 ### The Depot
 
-1. The Depot is a small Level with no Enemies: a Postbox and the stairs down. It comes after the ending of the act.
-   *Why a place: walking down a stair is the game's own way of going somewhere, and the Postbox already makes a safe
+1. The Depot is a small Level with no Enemies: a Postbox, the postmaster bunny and two stairs. It comes after the ending of the act.
+   *Why a place: walking up a stair is the game's own way of going somewhere, and the Postbox already makes a safe
    spot.*
-2. Two stairs lead down. One goes to the next Depth, one past the deepest finished. The other goes two Depths above that,
+2. One of the stairs goes to the next Depth, one past the deepest finished. The other goes two Depths above that,
    never above Depth 1, and isn't there until Depth 1 is finished. Beside each stands its Depth, its Seal and what the
    Seal does.
    *Why only two: "harder" and "easier" is the whole choice, and needs no menu. Why two Depths easier: a lucky Seal can
@@ -73,9 +73,9 @@ Depth opens.
 ### Saving
 
 19. One save, written by itself at every Level change, and when a Postbox is left or the game is closed or sent to the background.
-20. It holds the Class, the Character level and Experience, the points left, the Skills with their points and Supports, the Skill
+20. It holds the Character level and Experience, the points left, the Skills with their points and Supports, the Skill
     bar, the Collection, Gear, the act's Level, the deepest Depth finished and how many Rounds were.
-21. The title screen shows Continue when there is a save. It leads to the start of the act's Level, or to the Depot once
+21. The title screen shows Continue when there is a Save. It leads to the start of the act's Level, or to the Depot once
     the act is finished. Start begins a new game, and asks once before it replaces a save.
 22. A Round isn't saved: closing the game inside one leads back to the Depot.
     *Why: saving inside a Round would need every Enemy's state.*
