@@ -39,3 +39,4 @@ damage = 25.0
 knockback = 0.2
 stagger = 0.15
 super_carrot = SubResource("super_carrot")
+needs_node_for_super_carrot = true

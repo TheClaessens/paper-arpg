@@ -2,8 +2,8 @@
 class_name CarrotRain
 extends Skill
 ## Carrot Rain: carrots fall out of the sky on a spot, each a Hit of its own on whoever is near where it
-## lands. With a Super carrot more of them fall over a wider area. The Rain falls on by itself, reading this
-## activation's Snapshot.
+## lands. With a Super carrot, once a Node lets it use them, more of them fall over a wider area. The Rain
+## falls on by itself, reading this activation's Snapshot.
 
 ## The names of its own numbers, as Modifiers and Snapshots know them.
 const RAIN_RADIUS := &"Rain radius"
