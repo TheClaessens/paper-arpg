@@ -49,33 +49,36 @@ Each is a pull request of its own.
 6. A Level's Exit is closed by a ribbon until every Enemy in it is dead. Then the ribbon tears and the Exit leads to
    the next Level.
 7. The last Level's Exit leads to the ending, which leads back to the title.
-8. Skills, points, Character level and Experience carry over from Level to Level. Health is full again in each.
+8. Kills leave no Drops in the act: every Support there is today is a placeholder. They earn Experience as always.
+9. Skills, points, Character level and Experience carry over from Level to Level. Health is full again in each.
 
 | Level | Enemies | Parcel |
 |---|---|---|
 | Garden gate | 5 zombies, the first alone | |
-| Fallen arch | 6 zombies | Burrow |
-| Long garden | 9 zombies in three clusters | Sprout |
+| Fallen arch | 5 zombies | Burrow |
+| Long garden | 7 zombies in three clusters | Sprout |
 | Sorting room | The Boss | |
 
 ### Parcels
 
-9. A Parcel holds one Skill. Walking over it gives the player that Skill, in the first empty slot in fan order.
-10. With no empty slot, the Skill only goes to the Skill drawer.
-11. A Parcel whose Skill the player already has isn't there. So a Level restarted after death has none if it was
+10. A Parcel holds one Skill. Walking over it gives the player that Skill, in the first empty slot in fan order.
+11. With no empty slot, the Skill only goes to the Skill drawer.
+12. A Parcel whose Skill the player already has isn't there. So a Level restarted after death has none if it was
     picked up, and a Parcel that wasn't still lies there.
 
 ### The Boss
 
-12. It is an Enemy kind, never staggered, with 400 Health. It notices the player from the Entrance.
-13. Its slam: a Wind-up of 0.9 s crouched, with a full circle of 2.6 on the ground, then 25 Damage to everything of the
+13. It is an Enemy kind, never staggered, with 400 Health. It notices the player from the Entrance.
+14. Its slam: a Wind-up of 0.9 s crouched, with a full circle of 2.6 on the ground, then 25 Damage to everything of the
     player's in it.
-14. The Boss bar shows its name and Health at the top of the screen from the moment its Level starts until it dies. It
+15. The Boss bar shows its name and Health at the top of the screen from the moment its Level starts until it dies. It
     has no Health bar over its head.
+16. The camera shows more of the Boss's Level than of any other, 8 world units from top to bottom instead of 6, so the
+    whole Boss is in view while the player stands clear of its slam.
 
 ### Death
 
-15. As anywhere else, the Level restarts 1.5 s after the player has sunk. The Boss is then whole again.
+17. As anywhere else, the Level restarts 1.5 s after the player has sunk. The Boss is then whole again.
 
 ## Left for later, on purpose
 

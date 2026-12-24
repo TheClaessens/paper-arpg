@@ -13,6 +13,8 @@ signal exit_reached
 @export var next: PackedScene
 ## The Boss in it, or null: the game scene shows its Boss bar.
 @export var boss: Enemy
+## How much of it the camera shows from top to bottom, in world units: more where a Boss needs the room.
+@export var view_height := Game.VIEW_HEIGHT
 
 var _enemies_left := 0
 

@@ -12,8 +12,9 @@
 [ext_resource type="PackedScene" uid="uid://q4b1pqomt7jg" path="res://ui/conversation_view.tscn" id="25_conversation_view"]
 [ext_resource type="PackedScene" path="res://ui/boss_bar.tscn" id="26_boss_bar"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "conversation_view", "input_device")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "conversation_view", "input_device")]
 script = ExtResource("22_game")
+camera = NodePath("PixelatedView/SubViewport/World/Player/Camera")
 world = NodePath("PixelatedView/SubViewport/World")
 player = NodePath("PixelatedView/SubViewport/World/Player")
 pause_menu = NodePath("HUD/PauseMenu")

@@ -15,6 +15,9 @@ const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
 const ENDING := "res://ui/ending.tscn"
 ## The Seed of a Level that has none. Handed to change_level(): a random Seed, for a Dungeon.
 const NO_SEED := -1
+## How much of the world the camera shows from top to bottom, in world units. A Level of an Act may ask
+## for more (ActLevel.view_height).
+const VIEW_HEIGHT := 6.0
 
 ## A playable study can start in a particular Level. The Exit still leads to a fresh Dungeon.
 @export var opening_level: PackedScene = DUNGEON
@@ -22,6 +25,8 @@ const NO_SEED := -1
 ## The only Skills the player starts with, as an Act starts them. Empty: those of the player's scene.
 @export var starting_skills: Array[PackedScene] = []
 
+## The camera on the player's Character.
+@export var camera: Camera3D
 ## Holds the player's Character, then the Level and anything a Skill leaves in the world.
 @export var world: Node3D
 @export var player: Player
@@ -68,6 +73,7 @@ func _ready() -> void:
 	conversation_view.ended.connect(_show_hud)
 	if not starting_skills.is_empty():
 		player.start_with(starting_skills)
+		player.drops.chance = 0.0 # every Support there is to drop is still a placeholder
 	change_level(opening_level.instantiate() as Node3D, opening_seed)
 
 
@@ -102,6 +108,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	_level = level
 	_show_device_to_villagers(input_device.device)
 	boss_bar.show_boss(act_level.boss if act_level else null)
+	camera.size = act_level.view_height if act_level else VIEW_HEIGHT
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
 			parcel.queue_free()

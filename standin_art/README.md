@@ -106,3 +106,10 @@ no sheet behind them, for Skills since removed; they stay as icons of Fireball's
 
 Imported at `svg/scale=8` (128 px), so they stay sharp at the 40-70 px the page draws them.
 
+## The first act
+
+`first_act/` holds the stand-ins for the first act, drawn by Codex, with their
+[prompts](../.scratch/first-act/art.md): the title screen's painting (`title.webp`, also behind the ending), the
+Class screen's with its three stands (`class.webp`), the first Boss's four poses (`undelivered.png`, cut out in
+`characters/standee/frames/undelivered.tres`), the Parcel (`parcel.png`) and the ribbon across an Exit, whole and torn
+(`ribbon.png`, `ribbon_torn.png`).

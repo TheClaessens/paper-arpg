@@ -22,18 +22,18 @@ agent_height = 1.0
 agent_radius = 0.3
 agent_max_climb = 0.2
 
-[node name="FallenArch" type="Node3D" unique_id=1565344866]
+[node name="FallenArch" type="Node3D" unique_id=1295286865]
 script = ExtResource("1_885eb")
 torn_ribbon = ExtResource("2_kj6nv")
 next = ExtResource("3_121lb")
 
-[node name="Garden" parent="." unique_id=626312349 node_paths=PackedStringArray("tiles") instance=ExtResource("4_dvv1x")]
+[node name="Garden" parent="." unique_id=1604613134 node_paths=PackedStringArray("tiles") instance=ExtResource("4_dvv1x")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1154767034]
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1592958355]
 navigation_mesh = SubResource("NavigationMesh_o8b0q")
 
-[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=23643890]
+[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=1815810081]
 mesh_library = ExtResource("5_ul57x")
 cell_size = Vector3(1, 1, 1)
 cell_center_y = false
@@ -41,19 +41,19 @@ data = {
 "cells": PackedInt32Array(1, 1, 4, 2, 1, 0, 3, 1, 0, 4, 1, 0, 5, 1, 0, 6, 1, 1, 7, 1, 0, 8, 1, 0, 9, 1, 0, 10, 1, 0, 1, 2, 0, 2, 2, 0, 3, 2, 0, 4, 2, 0, 5, 2, 0, 6, 2, 0, 7, 2, 0, 8, 2, 0, 9, 2, 0, 10, 2, 0, 1, 3, 0, 2, 3, 0, 3, 3, 0, 4, 3, 0, 5, 3, 0, 6, 3, 0, 7, 3, 0, 8, 3, 0, 9, 3, 0, 10, 3, 0, 11, 3, 0, 12, 3, 0, 13, 3, 0, 14, 3, 0, 15, 3, 0, 1, 4, 0, 2, 4, 0, 3, 4, 0, 4, 4, 0, 5, 4, 0, 6, 4, 0, 7, 4, 0, 8, 4, 0, 9, 4, 0, 10, 4, 1, 11, 4, 0, 12, 4, 0, 13, 4, 0, 14, 4, 0, 15, 4, 0, 1, 5, 0, 2, 5, 0, 3, 5, 0, 4, 5, 0, 5, 5, 0, 6, 5, 0, 7, 5, 0, 8, 5, 0, 9, 5, 0, 10, 5, 0, 11, 5, 0, 12, 5, 0, 13, 5, 0, 14, 5, 0, 15, 5, 0, 1, 6, 0, 2, 6, 0, 3, 6, 0, 4, 6, 0, 5, 6, 0, 6, 6, 0, 8, 6, 0, 9, 6, 0, 10, 6, 0, 11, 6, 0, 12, 6, 0, 13, 6, 0, 14, 6, 0, 15, 6, 0, 1, 7, 0, 2, 7, 0, 3, 7, 0, 4, 7, 0, 5, 7, 0, 6, 7, 1, 8, 7, 0, 9, 7, 0, 10, 7, 0, 11, 7, 0, 12, 7, 0, 13, 7, 0, 14, 7, 0, 15, 7, 0, 8, 8, 0, 9, 8, 0, 10, 8, 0, 11, 8, 1, 12, 8, 0, 13, 8, 0, 14, 8, 0, 15, 8, 0, 8, 9, 0, 9, 9, 0, 10, 9, 0, 11, 9, 0, 12, 9, 0, 13, 9, 0, 14, 9, 0, 15, 9, 0, 8, 10, 0, 9, 10, 0, 10, 10, 0, 11, 10, 0, 12, 10, 0, 13, 10, 0, 14, 10, 0, 15, 10, 0, 11, 11, 0, 12, 11, 0, 13, 11, 0, 11, 12, 0, 12, 12, 0, 13, 12, 1, 11, 13, 0, 12, 13, 0, 13, 13, 0, 11, 14, 0, 12, 14, 0, 13, 14, 0, 8, 15, 0, 9, 15, 0, 10, 15, 0, 11, 15, 0, 12, 15, 0, 13, 15, 0, 14, 15, 0, 15, 15, 0, 8, 16, 0, 9, 16, 0, 10, 16, 0, 11, 16, 0, 12, 16, 0, 13, 16, 0, 14, 16, 0, 15, 16, 0, 8, 17, 0, 9, 17, 0, 10, 17, 0, 11, 17, 0, 12, 17, 0, 13, 17, 0, 14, 17, 0, 15, 17, 0, 8, 18, 0, 9, 18, 0, 10, 18, 0, 11, 18, 1, 12, 18, 0, 13, 18, 0, 14, 18, 0, 15, 18, 0, 8, 19, 0, 9, 19, 0, 10, 19, 0, 11, 19, 0, 12, 19, 0, 13, 19, 0, 14, 19, 0, 15, 19, 0, 0, 0, 2, 1, 0, 2, 2, 0, 2, 3, 0, 2, 4, 0, 2, 5, 0, 2, 6, 0, 2, 7, 0, 2, 8, 0, 2, 9, 0, 2, 10, 0, 2, 11, 0, 2, 12, 0, 2, 13, 0, 2, 14, 0, 2, 15, 0, 2, 16, 0, 2, 0, 1, 2, 11, 1, 1048579, 16, 1, 2, 0, 2, 2, 11, 2, 3, 12, 2, 2, 13, 2, 2, 14, 2, 2, 15, 2, 2, 16, 2, 2, 0, 3, 2, 16, 3, 1048579, 0, 4, 2, 16, 4, 1048579, 0, 5, 2, 16, 5, 1048579, 0, 6, 2, 7, 6, 1048579, 16, 6, 1048579, 0, 7, 2, 7, 7, 1048579, 16, 7, 1048579, 0, 8, 2, 1, 8, 3, 2, 8, 3, 3, 8, 3, 4, 8, 3, 5, 8, 3, 6, 8, 3, 7, 8, 1048579, 16, 8, 1048579, 7, 9, 2, 16, 9, 1048579, 7, 10, 2, 16, 10, 1048579, 7, 11, 2, 8, 11, 3, 9, 11, 3, 10, 11, 1048579, 14, 11, 3, 15, 11, 3, 16, 11, 5, 10, 12, 2, 14, 12, 1048579, 10, 13, 2, 14, 13, 1048579, 7, 14, 2, 8, 14, 2, 9, 14, 2, 10, 14, 2, 14, 14, 3, 15, 14, 2, 16, 14, 2, 7, 15, 2, 16, 15, 1048579, 7, 16, 2, 16, 16, 1048579, 7, 17, 2, 16, 17, 1048579, 7, 18, 2, 16, 18, 1048579, 7, 19, 2, 16, 19, 1048579, 7, 20, 2, 8, 20, 3, 9, 20, 3, 10, 20, 3, 11, 20, 3, 12, 20, 3, 13, 20, 3, 14, 20, 3, 15, 20, 3, 16, 20, 5)
 }
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=1449602969]
+[node name="Entrance" type="Marker3D" parent="." unique_id=36845850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 19.5)
 
-[node name="Exit" parent="." unique_id=337435126 instance=ExtResource("6_8s3a3")]
+[node name="Exit" parent="." unique_id=1987062726 instance=ExtResource("6_8s3a3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 1.5)
 
-[node name="Ribbon" type="Sprite3D" parent="." unique_id=64439672]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.62, 1.22)
-pixel_size = 0.00125
+[node name="Ribbon" type="Sprite3D" parent="." unique_id=986720405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, 2.05)
+pixel_size = 0.0015
 alpha_cut = 1
 texture = ExtResource("7_e3xld")
 
-[node name="Props" type="Node3D" parent="." unique_id=421996767]
+[node name="Props" type="Node3D" parent="." unique_id=1660572858]
 
 [node name="Column" parent="Props" unique_id=1045864984 instance=ExtResource("8_4bdew")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 6.5)
@@ -61,23 +61,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 6.5)
 [node name="Rocks" parent="Props" unique_id=1496605383 instance=ExtResource("9_v77m6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 10.5)
 
-[node name="Enemies" type="Node3D" parent="." unique_id=1403878992]
+[node name="Enemies" type="Node3D" parent="." unique_id=137973226]
 
 [node name="Zombie" parent="Enemies" unique_id=1938276001 instance=ExtResource("10_eak0p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 4.5)
 
-[node name="Zombie2" parent="Enemies" unique_id=952642521 instance=ExtResource("10_eak0p")]
+[node name="Zombie2" parent="Enemies" unique_id=1513392129 instance=ExtResource("10_eak0p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 6.5)
 
-[node name="Zombie3" parent="Enemies" unique_id=681380142 instance=ExtResource("10_eak0p")]
+[node name="Zombie3" parent="Enemies" unique_id=9188365 instance=ExtResource("10_eak0p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 8.5)
 
-[node name="Zombie4" parent="Enemies" unique_id=339136136 instance=ExtResource("10_eak0p")]
+[node name="Zombie4" parent="Enemies" unique_id=653389602 instance=ExtResource("10_eak0p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 9.5)
 
-[node name="Zombie5" parent="Enemies" unique_id=1243654775 instance=ExtResource("10_eak0p")]
+[node name="Zombie5" parent="Enemies" unique_id=1416498310 instance=ExtResource("10_eak0p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 16.5)
 
-[node name="Parcel" parent="." unique_id=1367914352 instance=ExtResource("11_baenh")]
+[node name="Parcel" parent="." unique_id=2131479839 instance=ExtResource("11_baenh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 18.5)
 skill = ExtResource("12_qramn")

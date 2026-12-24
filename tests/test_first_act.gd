@@ -19,6 +19,7 @@ func test_the_act_starts_with_carrot_throw_alone() -> void:
 	assert_eq(game.player.skills.size(), 1, "no other Skill, so none in the Skill drawer")
 	assert_true(game.player.knows(CARROT_THROW))
 	assert_eq(game.player.skill_bar.skill_in(0), game.player.skills[0], "in the main slot")
+	assert_eq(game.player.drops.chance, 0.0, "and no Drops (rule 8)")
 	for slot in range(1, SkillBar.SLOTS):
 		assert_null(game.player.skill_bar.skill_in(slot), "Slot %d is empty" % (slot + 1))
 
@@ -57,7 +58,7 @@ func test_every_level_can_be_walked_from_its_entrance() -> void:
 		level.free()
 
 
-# Rules 6 and 8.
+# Rules 6 and 9.
 func test_the_exit_opens_with_the_last_enemy_dead_and_leads_on() -> void:
 	var game := await _start_act()
 	var level := _level(game)
@@ -74,7 +75,7 @@ func test_the_exit_opens_with_the_last_enemy_dead_and_leads_on() -> void:
 	assert_eq(game.player.global_position, (_level(game).get_node("Entrance") as Node3D).global_position)
 
 
-# Rules 9 and 11.
+# Rules 10 and 12.
 func test_a_parcel_gives_its_skill_once() -> void:
 	var game := await _start_act()
 	Console.execute("level " + LEVELS[1])
@@ -90,7 +91,7 @@ func test_a_parcel_gives_its_skill_once() -> void:
 	assert_eq(game.player.skills.size(), 2)
 
 
-# Rule 10.
+# Rule 11.
 func test_a_skill_learned_with_every_slot_full_goes_in_none() -> void:
 	var game := await _start_act()
 	var throw := game.player.skills[0]
@@ -102,12 +103,14 @@ func test_a_skill_learned_with_every_slot_full_goes_in_none() -> void:
 		assert_eq(game.player.skill_bar.skill_in(slot), throw)
 
 
-# Rule 14, and 15's whole Boss after a restart.
+# Rules 15 and 16, and 17's whole Boss after a restart.
 func test_the_boss_bar_follows_the_boss() -> void:
 	var game := await _start_act()
 	assert_false(game.boss_bar.visible, "no Boss at the garden gate")
+	assert_eq(game.camera.size, Game.VIEW_HEIGHT)
 	Console.execute("level " + LEVELS[3])
 	assert_true(game.boss_bar.visible)
+	assert_gt(game.camera.size, Game.VIEW_HEIGHT, "room for the whole Boss")
 	var boss := _level(game).boss
 	boss.health.damage(boss.health.max_health / 4.0)
 	assert_almost_eq(game.boss_bar.fraction, 0.75, 0.001)
@@ -115,9 +118,11 @@ func test_the_boss_bar_follows_the_boss() -> void:
 	assert_eq(game.boss_bar.fraction, 1.0, "a new Boss is whole")
 	_level(game).boss.health.damage(INF)
 	assert_false(game.boss_bar.visible, "gone with the Boss")
+	Console.execute("dungeon 1")
+	assert_eq(game.camera.size, Game.VIEW_HEIGHT, "as before in any other Level")
 
 
-# Rule 13: crouched through the Wind-up, then a Hit all around.
+# Rule 14: crouched through the Wind-up, then a Hit all around.
 func test_the_boss_slams_all_around_after_its_wind_up() -> void:
 	var game := await _start_act()
 	Console.execute("level " + LEVELS[3])
