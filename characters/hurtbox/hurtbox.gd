@@ -88,15 +88,31 @@ static func sees(world: World3D, point: Vector3, at: Vector3) -> bool:
 static func around(world: World3D, centre: Vector3, reach: float, mask: int) -> Array[Hurtbox]:
 	var sphere := SphereShape3D.new()
 	sphere.radius = reach
+	return _touching(world, sphere, Transform3D(Basis.IDENTITY, centre + Vector3.UP * BODY_HEIGHT), mask)
+
+
+## As around(), but within `reach` of any point of the line on the ground from `from` to `to`.
+static func along(world: World3D, from: Vector3, to: Vector3, reach: float, mask: int) -> Array[Hurtbox]:
+	var way := to - from
+	if way.length() < 0.001:
+		return around(world, from, reach, mask)
+	var capsule := CapsuleShape3D.new() # its length is along its y
+	capsule.radius = reach
+	capsule.height = way.length() + 2.0 * reach
+	var lying := Basis(Quaternion(Vector3.UP, way.normalized()))
+	return _touching(world, capsule, Transform3D(lying, (from + to) / 2.0 + Vector3.UP * BODY_HEIGHT), mask)
+
+
+static func _touching(world: World3D, shape: Shape3D, placed: Transform3D, mask: int) -> Array[Hurtbox]:
 	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = sphere
-	query.transform = Transform3D(Basis.IDENTITY, centre + Vector3.UP * BODY_HEIGHT)
+	query.shape = shape
+	query.transform = placed
 	query.collision_mask = mask
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 	var results := world.direct_space_state.intersect_shape(query, MOST_FOUND)
 	if results.size() == MOST_FOUND:
-		push_warning("Hurtbox.around() found its most, %d Hurtboxes: any more were left out." % MOST_FOUND)
+		push_warning("One search for Hurtboxes found its most, %d Hurtboxes: any more were left out." % MOST_FOUND)
 	var hurtboxes: Array[Hurtbox] = []
 	for result in results:
 		var hurtbox := result.collider as Hurtbox

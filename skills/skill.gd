@@ -373,6 +373,12 @@ func target_for(_aim: Vector3) -> Node3D:
 	return null
 
 
+## How far to each side of its way there an activation now would hit, for the aim marker to show; 0 for
+## most Skills. Only for a Skill whose Aim mode holds a spot.
+func path_width() -> float:
+	return 0.0
+
+
 ## The layers of every Faction hostile to its Character's: where its Hits look.
 func hostile_mask() -> int:
 	return Faction.hostile_mask(character.faction)

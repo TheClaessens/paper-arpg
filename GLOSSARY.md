@@ -352,6 +352,10 @@ _Avoid_: Recharge, refresh, timer, global cooldown, use time
 How much Health one activation of a Skill takes from the Character that activates it. A number of every Skill, 0 unless Modifiers or the Skill change it, read from the activation's Snapshot. An activation whose Health cost is not below the Health left is refused, so a cost never kills. It is plain Health loss, not a Hit: nothing staggers, bursts or shows Hit feedback.
 _Avoid_: Life cost, blood cost, price
 
+**Path width**:
+How far to each side of the path it tunnels, and around its two holes, Burrow's Hit reaches. A number of Burrow, 0 until its Node for it holds its point: then nobody is hit. A Hurtbox is within it when any part of it is, and in sight of the path.
+_Avoid_: Trail, tunnel width, Range (Range is how far Burrow goes)
+
 **Snapshot**:
 A Skill with every Modifier that applied when it was activated, fixed from that moment for everything the activation causes, such as a projectile in flight, even after its Skill and Character are gone, or a burn left on an Enemy.
 _Avoid_: Activation, cast, invocation, instance

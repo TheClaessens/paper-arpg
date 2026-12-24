@@ -3,7 +3,8 @@ extends Node3D
 ## Shows on the ground where a Skill would go while it is aimed by hand: a ring at its Range,
 ## then a line for a Skill that goes a direction or a ring for one that lands on a spot, where
 ## it really acts (Skill.spot_for()), and a golden ring on whatever it would pick out, which turns
-## the spot's ring golden too. Grey while the aim is about to be cancelled.
+## the spot's ring golden too. A strip along the way there shows how far a Skill that hits what it passes
+## reaches (Skill.path_width()). Grey while the aim is about to be cancelled.
 
 ## How wide the Range ring's line is.
 const RING_WIDTH := 0.07
@@ -15,6 +16,8 @@ var _shown: Callable # show_aim() with what it was last given
 @onready var _line: Node3D = $Line
 @onready var _spot: Node3D = $Spot
 @onready var _target: Node3D = $Target
+@onready var _strip: MeshInstance3D = $Strip
+@onready var _strip_material: ShaderMaterial = _strip.material_override
 
 
 func _ready() -> void:
@@ -45,8 +48,23 @@ func show_aim(skill: Skill, aim: Vector3, reach: float, cancelling: bool) -> voi
 	elif _line.visible:
 		# Stretched along its own length (scaled() would stretch along the world's axes).
 		_line.basis = Basis.looking_at(flat.normalized()) * Basis.from_scale(Vector3(1.0, 1.0, flat.length()))
+	_show_strip(_spot.position if spot else Vector3.ZERO, skill.path_width() if spot else 0.0, cancelling)
 	var target := null if cancelling else skill.target_for(aim)
 	_target.visible = target != null
 	(_spot as MeshInstance3D).set_instance_shader_parameter(&"golden", target != null)
 	if target:
 		_target.global_position = target.global_position + Vector3.UP * position.y
+
+
+## Lays the strip from the Character to `to`, `width` to each side of that line and around both its ends.
+func _show_strip(to: Vector3, width: float, cancelling: bool) -> void:
+	_strip.visible = width > 0.0
+	if not _strip.visible:
+		return
+	var way := Vector3(to.x, 0.0, to.z)
+	var size := Vector2(2.0 * width, way.length() + 2.0 * width)
+	var facing := Basis.looking_at(way) if way.length() > 0.001 else Basis.IDENTITY
+	_strip.basis = facing * Basis.from_scale(Vector3(size.x, 1.0, size.y)) # its mesh is 1 by 1
+	_strip.position = way / 2.0 + Vector3.DOWN * 0.01 # under the rings
+	_strip_material.set_shader_parameter("size", size)
+	_strip_material.set_shader_parameter("cancelling", cancelling)
