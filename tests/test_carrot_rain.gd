@@ -1,6 +1,7 @@
 extends GutTest
 ## Carrot Rain (.scratch/carrot-rain/spec.md): carrots fall on a spot, each a Hit of its own. A Super
-## carrot makes the zone wider, once a Node lets it use them. On a floor of its own, 20 by 20 around the origin.
+## carrot makes the zone wider, once a Node lets it use them. On a floor of its own, 20 by 20 around the
+## origin.
 
 const Fixture := preload("res://tests/fixture.gd")
 const Floor := preload("res://tests/floor.gd")
