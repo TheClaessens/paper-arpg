@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://d1yadcfd4bn5k"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/trigger.gd" id="3_trigger"]
+[ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="4_carrot"]
+
+[sub_resource type="Resource" id="trigger"]
+script = ExtResource("3_trigger")
+when = 2
+leaves = ExtResource("4_carrot")
+leave_chance = 0.25
+
+[resource]
+script = ExtResource("1_modifier")
+title = "1 in 4 projectiles that hit leaves a carrot behind"
+filter = Array[StringName]([&"Projectile"])
+triggers = Array[ExtResource("3_trigger")]([SubResource("trigger")])

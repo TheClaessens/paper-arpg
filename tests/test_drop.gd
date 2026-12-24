@@ -1,5 +1,5 @@
 extends GutTest
-## A Drop's look (props/drop.tscn): its Support's title, drawn on the window at the Drop's spot on
+## A Drop's look (props/drop.tscn): its title, drawn on the window at the Drop's spot on
 ## the ground, wherever the pixelated view puts the world and however much it shrinks it; and which
 ## titles show when Drops lie close (Q44).
 
@@ -16,7 +16,7 @@ func test_the_look_is_on_the_window_where_the_pixelated_view_shows_the_drop() ->
 	var shown_at := view.position + camera.unproject_position(drop.position) * view.stretch_shrink
 	assert_almost_eq((drop.get_node("Look/Place") as Control).position, shown_at, Vector2.ONE * 0.01)
 	assert_eq((drop.get_node("Look") as CanvasLayer).custom_viewport, get_tree().root, "drawn on the window, outside the pixelated view")
-	assert_eq((drop.get_node("Look/Place/Title/Row/Text") as Label).text, drop.support.title)
+	assert_eq((drop.get_node("Look/Place/Title/Row/Text") as Label).text, (drop.item as Stamp).title)
 
 
 func test_drops_apart_all_show_their_titles() -> void:
@@ -103,7 +103,7 @@ func _pixelated_view() -> SubViewportContainer:
 ## A Drop of Pierce at `at` in `world`.
 func _drop(world: SubViewport, at: Vector3) -> Drop:
 	var drop: Drop = DropScene.instantiate()
-	drop.support = Player.PROOF_MODIFIERS["pierce"]
+	drop.item = Stamp.named(&"needle", 1)
 	drop.position = at
 	world.add_child(drop)
 	return drop

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Stamp" format=3 uid="uid://due1quygwtg1u"]
+
+[ext_resource type="Script" path="res://loot/stamp.gd" id="1_stamp"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="2_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="3_change"]
+[ext_resource type="Texture2D" path="res://standin_art/loot/stamp-pumpkin.png" id="4_texture"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("3_change")
+number = &"Projectile size"
+kind = 1
+amount = 55.0
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("3_change")
+number = &"Burst radius"
+kind = 1
+amount = 55.0
+
+[sub_resource type="Resource" id="change_3"]
+script = ExtResource("3_change")
+number = &"Patch radius"
+kind = 1
+amount = 55.0
+
+[sub_resource type="Resource" id="change_4"]
+script = ExtResource("3_change")
+number = &"Rain radius"
+kind = 1
+amount = 55.0
+
+[sub_resource type="Resource" id="modifier"]
+script = ExtResource("2_modifier")
+title = "Pumpkin stamp: Carrots, bursts and beds 55% bigger"
+number_changes = Array[ExtResource("3_change")]([SubResource("change_1"), SubResource("change_2"), SubResource("change_3"), SubResource("change_4")])
+
+[resource]
+script = ExtResource("1_stamp")
+kind = &"pumpkin"
+grade = 3
+title = "Pumpkin stamp"
+line = "Carrots, bursts and beds 55% bigger"
+texture = ExtResource("4_texture")
+modifier = SubResource("modifier")

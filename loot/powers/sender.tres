@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://d16sgy2vucasw"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="2_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_change")
+number = &"Comes back"
+amount = 1.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Everything comes back once, at half strength"
+number_changes = Array[ExtResource("2_change")]([SubResource("change_1")])

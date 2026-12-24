@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
 [ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/clockwork-tail.png" id="texture"]
 [ext_resource type="Script" path="res://characters/player/gear/join_paper.gd" id="paper"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="modifier"]
+[ext_resource type="Resource" path="res://loot/powers/clockwork.tres" id="power"]
 
 [sub_resource type="Resource" id="paper_0"]
 script = ExtResource("paper")
@@ -32,6 +34,10 @@ shadow = 2
 script = ExtResource("piece")
 area = 2
 word = &"clockwork"
+title = "Clockwork tail"
+description = "A tail of brass and paper, with a winding key at its root."
+power_line = "After you burrow, the next Skill you use is ready again at once."
+power = Array[ExtResource("modifier")]([ExtResource("power")])
 texture = ExtResource("texture")
 pivot = Vector2(744, 588)
 pose_places = PackedVector3Array(-135, -224, -16, -94, -221, -9, -104, -145, -18, -85, -193, -14, -93, -248, -3, -24, -203, -22)

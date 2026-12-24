@@ -18,6 +18,9 @@ extends Resource
 ## How long it lasts, in seconds, when a Character is given it as a Timed Modifier (see
 ## Character.give()). Not a number Modifiers change.
 @export var lasts := 0.0
+## Whether the first of the fox's activations it applies to uses it up, as a Timed Modifier (see
+## Player._use_up()).
+@export var once := false
 ## Its Triggers (see Trigger): what a Skill this applies to does at a moment, such as bursting
 ## where its ball ends or giving a Timed Modifier after a kill.
 @export var triggers: Array[Trigger] = []

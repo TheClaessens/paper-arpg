@@ -322,9 +322,9 @@ func test_the_map_hud_follows_the_level() -> void:
 	assert_gt(map.explored.size(), 0)
 
 
-# Q12: the Map button and `toggle_map` turn the Map overlay on and off while play goes on, and the
-# pause menu's Map tile resumes the game with it on.
-func test_the_map_overlay_turns_on_and_off_in_play_and_from_the_pause_menu() -> void:
+# Q12: the Map button and `toggle_map` (Tab, the controller's Back) turn the Map overlay on and off
+# while play goes on. The pause menu has no Map tile (.scratch/fox-gear-mvp2/spec.md).
+func test_the_map_overlay_turns_on_and_off_in_play() -> void:
 	var game := await _start_game()
 	var overlay: Control = game.get_node("HUD/MapHud/Overlay")
 	var toggles: Array[Callable] = [
@@ -337,11 +337,6 @@ func test_the_map_overlay_turns_on_and_off_in_play_and_from_the_pause_menu() -> 
 		assert_false(get_tree().paused, "the game keeps running")
 		toggle.call()
 		assert_false(overlay.visible, "off")
-	game.pause_menu.open()
-	(game.get_node("HUD/PauseMenu/%MapTile") as Button).pressed.emit()
-	assert_true(overlay.is_visible_in_tree(), "on from the pause menu")
-	assert_false(get_tree().paused, "which resumes the game")
-	assert_false((game.get_node("HUD/PauseMenu/%Menu") as Control).visible)
 
 
 func _action(action: StringName) -> InputEventAction:

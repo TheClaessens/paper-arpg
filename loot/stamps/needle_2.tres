@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Stamp" format=3 uid="uid://sekn6wbw5bvl"]
+
+[ext_resource type="Script" path="res://loot/stamp.gd" id="1_stamp"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="2_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="3_change"]
+[ext_resource type="Texture2D" path="res://standin_art/loot/stamp-needle.png" id="4_texture"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("3_change")
+number = &"Pierce"
+amount = 1.0
+
+[sub_resource type="Resource" id="change_2"]
+script = ExtResource("3_change")
+number = &"Damage"
+kind = 1
+amount = 15.0
+
+[sub_resource type="Resource" id="modifier"]
+script = ExtResource("2_modifier")
+title = "Needle stamp: Pierces 1 more Enemy, 15% increased Damage"
+number_changes = Array[ExtResource("3_change")]([SubResource("change_1"), SubResource("change_2")])
+
+[resource]
+script = ExtResource("1_stamp")
+kind = &"needle"
+grade = 2
+title = "Needle stamp"
+line = "Pierces 1 more Enemy, 15% increased Damage"
+texture = ExtResource("4_texture")
+modifier = SubResource("modifier")

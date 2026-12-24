@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://bxg7r5xnrdxj6"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="2_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_change")
+number = &"Chain"
+amount = 1.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Projectiles chain to 1 more Enemy"
+filter = Array[StringName]([&"Projectile"])
+number_changes = Array[ExtResource("2_change")]([SubResource("change_1")])

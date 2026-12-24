@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Stamp" format=3 uid="uid://cf4tw767aio1n"]
+
+[ext_resource type="Script" path="res://loot/stamp.gd" id="1_stamp"]
+[ext_resource type="Texture2D" path="res://standin_art/loot/stamp-clover.png" id="4_texture"]
+
+[resource]
+script = ExtResource("1_stamp")
+kind = &"clover"
+grade = 2
+title = "Clover stamp"
+line = "Each kill heals 2"
+texture = ExtResource("4_texture")
+heals_on_kill = 2.0

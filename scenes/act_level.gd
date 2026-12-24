@@ -21,6 +21,8 @@ signal exit_reached
 ## Enemy.make_tougher()): the later Levels are harder. Its Boss stays as it is.
 @export var health_factor := 1.0
 @export var damage_factor := 1.0
+## How hard it counts for what drops in it: the higher, the higher the grades of its Stamps (see Drops).
+@export var drop_level := 1
 
 var _made_tougher := false
 var _left := 0 # what still keeps the Exit closed: living Enemies, and a Parcel not taken

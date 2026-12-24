@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DropTable" format=3 uid="uid://hvg4s3ydcsbd"]
+
+[ext_resource type="Script" path="res://loot/drop_table.gd" id="1_table"]
+
+[resource]
+script = ExtResource("1_table")
+rolls = 2
+chance = 1.0
+pieces = 1
+opens_sockets = true
+grade_bonus = 4

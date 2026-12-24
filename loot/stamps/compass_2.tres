@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Stamp" format=3 uid="uid://cgli4102yswl4"]
+
+[ext_resource type="Script" path="res://loot/stamp.gd" id="1_stamp"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="2_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="3_change"]
+[ext_resource type="Texture2D" path="res://standin_art/loot/stamp-compass.png" id="4_texture"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("3_change")
+number = &"Range"
+kind = 1
+amount = 25.0
+
+[sub_resource type="Resource" id="modifier"]
+script = ExtResource("2_modifier")
+title = "Compass stamp: 25% increased Range"
+number_changes = Array[ExtResource("3_change")]([SubResource("change_1")])
+
+[resource]
+script = ExtResource("1_stamp")
+kind = &"compass"
+grade = 2
+title = "Compass stamp"
+line = "25% increased Range"
+texture = ExtResource("4_texture")
+modifier = SubResource("modifier")
