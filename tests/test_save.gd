@@ -216,6 +216,15 @@ func test_scenes_of_the_wrong_kind_and_missing_skills_start_the_act() -> void:
 	assert_eq(game.player.build.points, 2, "the points of the other come back")
 
 
+func test_what_lies_on_the_ground_comes_along_when_the_level_restarts() -> void:
+	var game := await _start_act()
+	game.player.drops.lay([Stamp.named(Stamp.KINDS[0], 1)] as Array[Resource], game.world.get_child(-1), Vector3(50, 0, 50))
+	await get_tree().process_frame
+	assert_eq(game.player.satchel.stamps.size(), 0)
+	game._restart_level()
+	assert_eq(game.player.satchel.stamps.size(), 1)
+
+
 func test_a_level_that_is_gone_starts_the_act_with_what_was_earned() -> void:
 	var save := SaveGame.new()
 	save.level = "res://scenes/first_act/gone.tscn"

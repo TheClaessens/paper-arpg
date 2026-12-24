@@ -62,7 +62,9 @@ func go_on(delta: float) -> bool:
 	character.standee.pose(-drop, _turned, true)
 	if met:
 		var wall := Vector3(met.get_normal().x, 0.0, met.get_normal().z).normalized()
-		if wall.dot(_way) < -0.2: # else it only brushes along it
+		if wall.dot(_way) >= -0.2: # it only brushes along it, and goes on along it
+			_way = _way.slide(wall).normalized()
+		else:
 			Sounds.play(bump_sound)
 			_shake_loose(wall)
 			if _bounces_left == 0:
