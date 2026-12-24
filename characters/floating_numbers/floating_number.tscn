@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cqq4sbhseeucq"]
+
+[ext_resource type="Script" path="res://characters/floating_numbers/floating_number.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="2_font"]
+
+[node name="FloatingNumber" type="Label3D"]
+pixel_size = 0.0062
+billboard = 1
+no_depth_test = true
+texture_filter = 3
+render_priority = 31
+outline_render_priority = 30
+outline_modulate = Color(0.2275, 0.0824, 0.0784, 1)
+text = "15"
+font = ExtResource("2_font")
+font_size = 96
+outline_size = 26
+script = ExtResource("1_script")

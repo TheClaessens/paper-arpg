@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://btum086pawoxw" path="res://characters/chase.gd" id="9_chase"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="10_lost"]
+[ext_resource type="Script" path="res://characters/floating_numbers/floating_numbers.gd" id="11_numbers"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -63,5 +64,11 @@ text = "?"
 font = ExtResource("10_lost")
 font_size = 72
 outline_size = 20
+
+[node name="FloatingNumbers" type="Node3D" parent="." node_paths=PackedStringArray("hurtbox", "health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+script = ExtResource("11_numbers")
+hurtbox = NodePath("../Hurtbox")
+health = NodePath("../Health")
 
 [node name="Skills" type="Node3D" parent="." unique_id=715934242]

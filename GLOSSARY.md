@@ -415,6 +415,10 @@ _Avoid_: Strike, damage event, attack (the Attack is a Skill)
 How the game shows the moment a Hit lands. The Standee rocks on its foot. When the Hit deals Damage the print also flashes and sheds paper scraps. For an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill, except that the Hit of an activation that spent a Super carrot can show heavier: Carrot Throw's freezes the world a little longer, though it is a projectile's, shakes the screen more, and the golden carrot breaks to pieces. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
 _Avoid_: Juice, game feel, impact effects
 
+**Floating number**:
+The number that pops up over a Character for a moment: the Damage of a Hit on it, or, green and with a plus, the Health healing gave it back. It is the whole Hit, also when less Health was left, but only the healing really gained, so none at full Health. Hits that follow each other within 0.3 seconds add up in one number. The player's own Damage is red, and a Super carrot's Hit can stand out, bigger and gold. A Hit with no Damage and a Health cost show none.
+_Avoid_: Damage number (Damage is a number of a Skill), popup, combat text
+
 **Stagger**:
 The short time after a Hit when a Character slides with the knockback and doesn't walk. Another Hit restarts it, but a Hit whose Stagger is 0 doesn't stagger at all. The player, for now, isn't staggered.
 _Avoid_: Stun, hitstun, flinch

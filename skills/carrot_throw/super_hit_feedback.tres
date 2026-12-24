@@ -11,3 +11,4 @@ recoil = 0.6
 shake = 0.26
 shake_time = 0.28
 effect = ExtResource("2_impact")
+big_number = true
