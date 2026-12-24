@@ -17,7 +17,7 @@ A kind of playable Character, with Skills and a resource of its own. The Carrotm
 _Avoid_: Hero type, job, archetype
 
 **Carrotmancer**:
-The first Class: it fights with carrots. Its first Skill is Carrot Throw and its resource is the Super carrot.
+The first Class: it fights with carrots. Its Skills are Carrot Throw and Burrow, and its resource is the Super carrot.
 
 **Super carrot**:
 The Carrotmancer's resource, held as charges. It belongs to the Class, not to one Skill: most of its Skills spend one when they activate, and each says itself what that changes. Only Nodes that generate them give the player any, when a carrot is picked up. The ones held show over the player's Standee, and a Skill slot gets a yellow ring while its Skill's next activation spends one.
@@ -161,8 +161,16 @@ A Skill tag that is also a behaviour: a Pierce projectile passes through the fir
 _Avoid_: Penetrate, pass-through
 
 **Movement**:
-A Skill tag for a Skill that moves its own Character. A movement Skill controls the pose of the Standee during activation. No Skill in the game has this tag yet.
+A Skill tag for a Skill that moves its own Character. A movement Skill, such as Burrow, controls the pose of the Standee during activation and puts its Character on a Landing spot.
 _Avoid_: Mobility, dash, traversal skill
+
+**Landing spot**:
+Where a movement Skill puts its Character: at the spot it is aimed at, within its Range. If that is inside something that blocks walking, the Character lands on whichever side of it is nearer, or before it if there is no floor past it. If it would overlap an Enemy, it lands at the nearest free spot short of it. A Landing spot is always on floor the Character could walk on.
+_Avoid_: Destination, target point, landing (alone)
+
+**Underground**:
+The state of a Character that Burrow has taken into the ground, from digging in until it has popped up. Nothing can hit it or notice it, and it neither walks nor activates a Skill. An Enemy that chased it stops and looks around until shortly after it is up.
+_Avoid_: Burrowed, hidden, invisible, invulnerable, stealth
 
 **Damaging**:
 A Skill tag for a Skill whose activation lands its Hit itself, such as the Attack and Fireball, not only through a Burst. Supports that act where a Hit lands, such as one that bursts on a kill, filter by it.
@@ -421,11 +429,11 @@ Where an activation of a Skill is sent: a direction on the ground, and for a Ski
 _Avoid_: Target, heading, direction
 
 **Aim mode**:
-How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there; no Skill in the game uses it yet. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere; no Skill in the game uses it yet either.
+How a Skill is aimed, shared by every Skill aimed the same way. It says what the Skill's Aim holds (nothing, a direction, or a spot), whether on touch the Skill waits for the thumb to lift so a drag off its slot can aim it, and whether holding its slot repeats it. There are four. Steer: the Skill, such as the Attack, goes off as the thumb lands, repeats while held, and a drag steers it. Line: a drag aims Fireball's direction and the lift activates it. Spot: a drag aims a spot and the lift activates the Skill there, as for Burrow. Around: the Skill goes off from the player with no Aim, along Facing for a Skill that goes somewhere; no Skill in the game uses it yet either.
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
-Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range and near Facing, or straight along Facing when there is none.
+Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range and near Facing, or straight along Facing when there is none. A movement Skill always goes along Facing, its full Range.
 _Avoid_: Aim assist, lock-on, soft target
 
 **Minimap**:

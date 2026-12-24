@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://d0ni0vl8xw2nk"]
+
+[ext_resource type="Script" path="res://skills/burrow/burrow.gd" id="1_burrow"]
+[ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="2_spot"]
+[ext_resource type="Texture2D" path="res://standin_art/burrow/icon.svg" id="3_icon"]
+[ext_resource type="PackedScene" path="res://skills/burrow/hole.tscn" id="4_hole"]
+[ext_resource type="PackedScene" path="res://skills/burrow/mound.tscn" id="5_mound"]
+[ext_resource type="Texture2D" path="res://standin_art/burrow/mound.png" id="6_print"]
+
+[node name="Burrow" type="Node3D"]
+script = ExtResource("1_burrow")
+hole = ExtResource("4_hole")
+mound = ExtResource("5_mound")
+tags = Array[StringName]([&"Movement", &"Spell"])
+title = "Burrow"
+icon = ExtResource("3_icon")
+aim_mode = ExtResource("2_spot")
+cooldown = 4.0
+range = 6.0
+
+[node name="Head" type="Node3D" parent="."]
+editor_description = "The mound that goes along with it, in front of the ears."
+visible = false
+
+[node name="Look" type="Sprite3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.12)
+cast_shadow = 0
+offset = Vector2(0, 192)
+pixel_size = 0.0018
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("6_print")

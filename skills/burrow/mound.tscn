@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://osiel88emcqb"]
+
+[ext_resource type="Script" path="res://skills/burrow/dug_earth.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/burrow/mound.png" id="2_print"]
+
+[node name="Mound" type="Node3D"]
+script = ExtResource("1_script")
+lasts = 0.7
+
+[node name="Look" type="Sprite3D" parent="."]
+editor_description = "The offset stands the print's bottom edge on the ground."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+cast_shadow = 0
+offset = Vector2(0, 192)
+pixel_size = 0.0012
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("2_print")

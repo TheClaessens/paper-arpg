@@ -140,12 +140,12 @@ func numbers() -> Dictionary[StringName, float]:
 
 ## Whether the Skill can be activated now: its Cooldown has run out and its Character can pay the
 ## Health cost of the Snapshot it would make now with the Character's own list (see
-## Character.activation_modifiers()). It asks nothing of the aim. A Skill without a Character fails
-## an assertion.
+## Character.activation_modifiers()), and is not underground. It asks nothing of the aim. A Skill
+## without a Character fails an assertion.
 func can_activate() -> bool:
 	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
 	# The Cooldown first: a Skill on Cooldown makes no Snapshot.
-	return is_ready() and _can_pay(activation_snapshot(character.activation_modifiers()).number(HEALTH_COST))
+	return is_ready() and not character.is_underground and _can_pay(activation_snapshot(character.activation_modifiers()).number(HEALTH_COST))
 
 
 ## Whether its Character can pay a Health cost of `cost`: it is paid only from Health above it, so a
@@ -158,13 +158,14 @@ func _can_pay(cost: float) -> bool:
 ## Snapshot, pays its Health cost from the Character's Health, spends a Super carrot if it uses one
 ## and there is one (see uses_super_carrot()), starts its Cooldown (the
 ## Snapshot's, never shorter than SHORTEST_COOLDOWN), then does what the Skill does. Whether it
-## activated. A Skill still cooling down doesn't, nor does one whose Health cost is not below the
-## Character's Health, so a cost never kills, nor one aimed with no direction on the ground, which
-## also prints an error. A Skill without a Character fails an assertion. Once it has activated, its
-## Character is given what its activation Triggers give (see Trigger.give_all()).
+## activated. A Skill still cooling down doesn't, nor does one of a Character underground, nor one
+## whose Health cost is not below the Character's Health, so a cost never kills, nor one aimed with
+## no direction on the ground, which also prints an error. A Skill without a Character fails an
+## assertion. Once it has activated, its Character is given what its activation Triggers give (see
+## Trigger.give_all()).
 func try_activate(aim: Vector3, modifiers: Array[Modifier]) -> bool:
 	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
-	if not is_ready():
+	if not is_ready() or character.is_underground:
 		return false
 	if Vector3(aim.x, 0.0, aim.z).is_zero_approx(): # every Skill goes where aim.normalized() points
 		push_error("%s: an Aim needs a direction on the ground." % name)

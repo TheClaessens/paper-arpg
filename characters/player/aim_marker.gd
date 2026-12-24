@@ -8,6 +8,8 @@ extends Node3D
 ## How wide the Range ring's line is.
 const RING_WIDTH := 0.07
 
+var _shown: Callable # show_aim() with what it was last given
+
 @onready var _material: ShaderMaterial = ($RangeRing as MeshInstance3D).material_override
 @onready var _ring: TorusMesh = ($RangeRing as MeshInstance3D).mesh
 @onready var _line: Node3D = $Line
@@ -19,10 +21,18 @@ func _ready() -> void:
 	hide()
 
 
+## Shows the same aim again, if it shows one: where the Skill really acts changes as the Character walks
+## and Enemies move, even while the thumb that aims holds still.
+func refresh() -> void:
+	if visible:
+		_shown.call()
+
+
 ## Shows `skill` aimed at `aim`, an offset on the ground from the Character, with its Range
 ## ring at `reach`: its Range as it stands now.
 func show_aim(skill: Skill, aim: Vector3, reach: float, cancelling: bool) -> void:
 	show()
+	_shown = show_aim.bind(skill, aim, reach, cancelling)
 	_material.set_shader_parameter("cancelling", cancelling)
 	_ring.outer_radius = reach
 	_ring.inner_radius = reach - RING_WIDTH

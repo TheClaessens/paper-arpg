@@ -18,6 +18,8 @@ extends CharacterBody3D
 signal sunk
 ## Its Hit killed `victim`. Emitted by the Character killed, on the Hit's dealer (see _on_hit_taken()).
 signal killed(victim: Character)
+## It is no longer underground: it popped up, died or was put elsewhere (see come_up()).
+signal came_up
 
 ## Its Faction: its Hurtbox goes on that Faction's layer, and its Skills hit only Hurtboxes
 ## hostile to it. The Enemies' unless its scene says otherwise, as the player's scene does.
@@ -28,6 +30,14 @@ signal killed(victim: Character)
 ## Its Timed Modifiers (see GLOSSARY.md), each with the seconds it has left. Changed only through
 ## give() and wear_off(), and emptied when it dies.
 var timed: Dictionary[Modifier, float] = {}
+
+## Whether it is underground (see GLOSSARY.md). Changed only through go_underground() and come_up().
+var is_underground := false
+
+## Its Standee, for a movement Skill, which controls its pose while it moves it.
+var standee: Standee:
+	get:
+		return _standee
 
 ## The Skills it has: every Skill under its Skills node.
 var skills: Array[Skill]:
@@ -99,6 +109,30 @@ func wear_off(delta: float) -> void:
 			timed.erase(modifier)
 
 
+## Takes it underground: off every collision layer, so nothing can hit, aim at, notice or bump into it.
+## It can't activate a Skill until it comes up, and a script that extends it doesn't walk it. The
+## Skill that takes it down moves it, and brings it up with come_up().
+func go_underground() -> void:
+	is_underground = true
+	velocity = Vector3.ZERO
+	collision_layer = 0
+	if hurtbox:
+		hurtbox.collision_layer = 0
+
+
+## Brings it up where it is, back on its layers, its Standee standing: at the end of the Skill that took
+## it down, or cutting that short, as death and a Level change do. Nothing if it isn't underground.
+func come_up() -> void:
+	if not is_underground:
+		return
+	is_underground = false
+	collision_layer = _body_layer
+	if hurtbox:
+		hurtbox.collision_layer = Faction.layer(faction)
+	_standee.end_pose()
+	came_up.emit()
+
+
 ## Gives it `skill`: puts it under its Skills node, which stands where it stands and comes before
 ## whatever activates its Skills, and becomes its Character (Skill.character). Before or after it
 ## enters the tree.
@@ -112,6 +146,7 @@ func add_skill(skill: Skill) -> void:
 ## floor where it stood, and loses its Timed Modifiers. A script that extends it adds what else
 ## stops, and what follows the sink.
 func _die() -> void:
+	come_up() # first, as it puts it back on its layers
 	set_physics_process(false) # and no sliding, so the killing Hit doesn't knock it back
 	timed.clear() # death ends every Timed Modifier
 	_standee.play(&"idle") # no walk wobble on top of the sink's

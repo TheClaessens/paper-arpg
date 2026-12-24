@@ -8,16 +8,28 @@ extends Character
 ## and the Skill activates along that Aim when the Wind-up runs out. Without a WindUp it activates
 ## the Skill at once, as it does with a Wind-up of no length. Its Skill is the first under its
 ## Skills node.
+## With the player underground it has lost them: it stands and looks around with a "?" over its head
+## (its LostMark), until shortly after they are up.
 ## Staggered, it slides with the knockback and doesn't chase until the Stagger ends; a Stagger ends
 ## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
 ## sinks through the floor where it stood and is gone.
 
+## How long after the player is up again it finds them, in seconds.
+const FIND_TIME := 0.35
+## How long it looks one way before it turns to look the other, in seconds.
+const LOOK_TIME := 0.22
+
 var _target: Node3D
 var _skill: Skill # its Skill, the first under its Skills node, or null when it has none
+
+var _lost_left := 0.0 # above 0 while it has lost its target; it runs once the target is up
+var _look := Vector3.ZERO # the way it looks around: toward where it lost its target, then the other way
+var _look_left := 0.0 # time left before it turns
 
 @onready var _movement: Movement = $Movement
 @onready var _chase: Chase = $Chase
 @onready var _wind_up: WindUp = get_node_or_null(^"WindUp") # null: activates its Skill at once
+@onready var _lost_mark: Node3D = $LostMark
 
 
 func _ready() -> void:
@@ -32,6 +44,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_lose_or_find_target(delta)
 	if _slide(delta):
 		_end_wind_up()
 		_chase.lose_path() # knocked off its path
@@ -40,6 +53,9 @@ func _physics_process(delta: float) -> void:
 		_stand(_wind_up.aim)
 		if _wind_up.advance(delta) and not _skill.try_activate(_wind_up.aim, activation_modifiers()):
 			_skill.hide_wind_up() # refused: nothing swings, so nothing stays on the ground
+		return
+	if _lost_left > 0.0:
+		_look_around(delta)
 		return
 	# A dead player keeps the Enemy's Aggro, but it stops chasing until the Level restarts.
 	var target_alive := _target != null and not (_target is Character and (_target as Character).health.is_dead())
@@ -60,6 +76,29 @@ func _physics_process(delta: float) -> void:
 		_chase.velocity = next_velocity
 	else:
 		_on_velocity_computed(next_velocity)
+
+
+# Loses its target while that is underground, and finds it again FIND_TIME after it is up.
+func _lose_or_find_target(delta: float) -> void:
+	# A target freed since reads as null, but `is` on it is an error.
+	if _target != null and _target is Character and (_target as Character).is_underground:
+		if _lost_left <= 0.0:
+			_look = _flat(_target.global_position - global_position)
+			_look_left = LOOK_TIME
+			_chase.lose_path()
+		_lost_left = FIND_TIME
+	else:
+		_lost_left = maxf(0.0, _lost_left - delta)
+	_lost_mark.visible = _lost_left > 0.0
+
+
+# Stands and looks one way, then the other.
+func _look_around(delta: float) -> void:
+	_look_left -= delta
+	if _look_left <= 0.0:
+		_look = -_look
+		_look_left = LOOK_TIME
+	_stand(_look)
 
 
 # Whether it can start its Skill on its target: it has one, its Cooldown has run out, and the
@@ -110,8 +149,8 @@ func _slide(delta: float) -> bool:
 
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
-	if _wind_up and _wind_up.is_active():
-		return # it stands through a Wind-up, however avoidance would push it
+	if _lost_left > 0.0 or (_wind_up and _wind_up.is_active()):
+		return # it stands through a Wind-up, and while it looks around, however avoidance would push it
 	velocity = safe_velocity
 	# Standing still skips move_and_slide: it would push the Enemy out of every Enemy pressing
 	# into it, and a pack arriving behind would shove the first ones onto the player.
@@ -130,6 +169,8 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 ## activated, and other Enemies no longer steer around it. Gone once the sink ends.
 func _die() -> void:
 	super()
+	_lost_left = 0.0
+	_lost_mark.hide()
 	_end_wind_up()
 	_chase.avoidance_enabled = false
 
