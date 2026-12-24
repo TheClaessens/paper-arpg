@@ -96,8 +96,74 @@ Each is a pull request of its own.
 22. Death leads back to the Level's Entrance, beside its Postbox, with the Skills and points the player had.
 23. The testing-aid Setting that allows changes inside a Dungeon, on for now, changes nothing in the act.
 
+## The bigger act: choices and reasons
+
+Decided while building it overnight. Each can still be changed; the reason says what it would cost.
+
+| Choice | Why |
+|---|---|
+| Nine Levels instead of four | One new thing per Level: first alone, then together with what came before. |
+| Every new Enemy asks for another answer, not for more Damage | A tougher zombie teaches nothing. Each kind makes one Skill the player already has shine. |
+| The ground shows every Skill of an Enemy before it lands, and most leave it helpless after | On a phone the ground is easier to read than a pose. Being helpless after is what rewards the dodge. |
+| Rollers and poppers hurt other Enemies too | The player's cleverest kills come from the Enemies themselves. Those kills are the player's. |
+| Side rooms never hold the ribbon shut | A hard or hidden fight is a gift, never a wall. |
+| Health is full in every Level | As it was. The challenge climbs inside a Level, and each new one is a breather. |
+
+### Levels
+
+| Level | New here | Enemies | Off the path |
+|---|---|---|---|
+| Garden gate | moving, throwing | zombies, the first alone | |
+| Fallen arch | Burrow | zombies, then rollers | a chest behind rubble |
+| Kitchen garden | the first Stamp and Gear | scraps, the first big hare | a chest behind the pots |
+| Greenhouse | Sprout | plane throwers behind pillars | a big hare guarding a chest |
+| Hedge maze | choosing a way | lid hares, diggers | two dead ends with chests; the Hedge Warden at the end |
+| Mill pond | who to hit first | poppers, bell hares | an island only Burrow reaches; the Heron at the end |
+| Long garden | everything together, tougher | all kinds | a hard fight for the best chest |
+| Sorting hall | a quiet room | none | a Postbox and a chest |
+| Sorting room | the end | The Undelivered | |
+
+## Rules for Enemies
+
+24. An Enemy can have several Skills. Of those it can use now it uses the first, in the order of its scene. How it uses
+    one is its SkillUse: how long the Wind-up is, what the ground shows, how long its Recovery is, from how near and
+    below what share of its Health.
+25. Recovery: after such a Skill the Enemy stands helpless for a while. It doesn't walk, start a Skill or guard.
+26. A Skill can go on after its activation and move its Enemy: a roll, a dig, a leap. Until it ends the Enemy does nothing
+    else and isn't staggered.
+27. A Guard stops a Hit that comes from where it is held: no Damage, no push, and a ball ends there. An Enemy with a
+    lid holds it in front, turns it slowly and drops it in a Wind-up and a Recovery. A rolling one guards all round.
+28. Of Enemies that throw, one at a time winds up.
+29. An Enemy killed by another Enemy counts as killed by the Character that one was after, so by the player.
+
+| Enemy | What it does | The answer |
+|---|---|---|
+| Zombie | swings | step out |
+| Scrap | tiny, in swarms, quick bite | keep moving, one carrot each |
+| Roller | rolls along a lane to a wall, flattens Enemies in it, then is dizzy | step aside or Burrow, line it up |
+| Big hare | smashes the spot where the player stood, then its paws are stuck | walk on, then hit |
+| Plane thrower | keeps away and throws along a line | stand behind a pillar, or a Sprout |
+| Lid hare | a lid stops carrots from the front | make it bash, or come up behind it |
+| Popper | runs up, its fuse burns, it bursts on everybody | shoot it among its friends |
+| Digger | goes under, follows, and comes up where its earth lies still | walk away when the earth stops |
+| Bell hare | never fights; its bell makes the others faster | get to it first |
+
+30. A popper killed before its fuse ran out bursts too, but then only on other Enemies.
+31. The Hedge Warden, a mini-boss, 260 Health: a ring of thorns with gaps, three times, each turned into the gaps
+    of the last. Below 60% it also rolls and bounces off three hedges before it is dizzy.
+32. The Heron, a mini-boss, 300 Health: a long stab along a lane, after which its beak is stuck. Come too near and
+    it leaps away. Below 60% it also throws a fan of feathers.
+33. The Undelivered has 600 Health and three shapes. Whole, it slams. Below 70% it also folds itself into a paper plane
+    and sweeps a broad lane to the wall, where its nose is stuck. Below 35% it also crumples into a ball that bounces
+    and shakes a scrap loose at every wall. The slam stays, so the player never unlearns it.
+34. Its letter is delivered when it dies: it leaves the Skill Carrot Rain and its own Gear.
+
+### Moments that may have a Sound
+
+Shield block, dig, come up, fuse, pop, bell, scurry, secret found, thorns, roll, wall bump, smash, plane thrown, stab, leap,
+fold into a plane, crumple into a ball.
+
 ## Left for later, on purpose
 
 - Gear joins the Postbox with step 5: there is none in the act yet.
 - Leaving for the title from the pause menu comes with saving, step 7.
-- Beating the Boss gives nothing yet: Carrot Rain comes with the letter, step 4.

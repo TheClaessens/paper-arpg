@@ -370,6 +370,18 @@ func _activate(_snapshot: Snapshot, _aim: Vector3) -> void:
 	pass
 
 
+## Goes on with an activation that moves its Enemy, such as a roll, for `delta` seconds, and says whether it
+## still goes on. The Enemy that activated it calls it each physics frame from then on, instead of walking,
+## until it says no. Most Skills are done once activated.
+func go_on(_delta: float) -> bool:
+	return false
+
+
+## Ends at once what go_on() was doing: its Enemy died.
+func cut_short() -> void:
+	pass
+
+
 ## Shows on the ground, building up over `seconds`, what an activation along `aim` with `modifiers`
 ## would reach: an Enemy's Wind-up (see WindUp). Nothing for a Skill that doesn't show one. Kept out
 ## of _activate(), which is the moment of activation itself.

@@ -475,6 +475,18 @@ _Avoid_: Chilled, crippled, snared
 The time between an Enemy starting a Skill and activating it. The Enemy stands still, the Skill's Aim is fixed when the Wind-up starts, and the ground shows what the Skill will reach, so the player can step out of it. A Stagger ends the Wind-up with nothing activated. The bigger Ally has one too, a leap that lands its Skill, and shows nothing on the ground. The player's Skills have none.
 _Avoid_: Telegraph, cast time, charge, anticipation, tell
 
+**Recovery**:
+The time after some Skills of an Enemy in which it stands helpless: it doesn't walk, start a Skill or guard. It is the player's moment to hit it.
+_Avoid_: Vulnerable phase, punish window, stun, cooldown
+
+**Guard**:
+What stops Hits that come from where a Character holds it, such as a lid in front. A stopped Hit does nothing, and a ball ends there. An Enemy's is down during its Wind-up and its Recovery.
+_Avoid_: Shield, block, armour, parry
+
+**Mini-boss**:
+A Boss in the middle of an Act, at the end of a Level that goes on after it. It has the Boss bar as any Boss does.
+_Avoid_: Elite, champion
+
 **Health**:
 How much more Damage a Character can take before it dies. Damage and Health costs lower it, and healing raises it up to its maximum. At 0 a Character dies, once: an Enemy is then gone, and the player is restored when their Level restarts.
 _Avoid_: HP, hit points, life

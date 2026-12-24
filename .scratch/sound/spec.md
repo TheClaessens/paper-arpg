@@ -56,6 +56,9 @@ Claude's, open to change.
 - **When it plays:** the title's on the title screen, the garden's in every Level and in a Dungeon, the Boss's from the
   Boss noticing the player until it dies, then only the Air, and the last one at the ending. A restart brings back the
   garden's.
-- **Waiting for their moment**, made and in `sounds/`: `big_step`, `roll`, `crash`, `plane_throw`, `plane_hit`,
-  `boss_unfold`, `boss_dive`, `boss_bounce`, `shield_block`, `dig`, `fuse`, `bang`, `bell`, `scurry`, `secret`, `quills`,
-  `drop`, `drop_rare`, `drop_special`, `chest`, `take`, `equip`, `socket`.
+- **The act's Enemies:** each Wind-up creaks, but for the popper's, which hisses for its one second, and the scraps', which
+  is silent as they come in swarms. A popper killed while it hisses bangs at once, and the hiss runs out under it. A Guard
+  that stops a Hit has its own Sound, so a throw wasted is heard: a tin clang on the lid, a dull knock on a roll. The
+  mini-bosses and the Boss's folding share the crack of big creases.
+- **Waiting for their moment**, made and in `sounds/`: `secret`, `drop`, `drop_rare`, `drop_special`, `chest`, `take`,
+  `equip`, `socket`.

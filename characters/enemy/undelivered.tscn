@@ -9,6 +9,15 @@
 [ext_resource type="AudioStream" path="res://sounds/boss_step.tres" id="boss_step_sound"]
 [ext_resource type="AudioStream" path="res://sounds/boss_wind_up.tres" id="boss_wind_up_sound"]
 [ext_resource type="AudioStream" path="res://sounds/boss_slam.tres" id="boss_slam_sound"]
+[ext_resource type="Script" path="res://skills/enemy/roll.gd" id="5_roll"]
+[ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="6_use"]
+[ext_resource type="Script" path="res://characters/guard/guard.gd" id="7_guard"]
+[ext_resource type="PackedScene" path="res://characters/enemy/scrap.tscn" id="8_scrap"]
+[ext_resource type="AudioStream" path="res://sounds/boss_bounce.tres" id="boss_bounce_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_unfold.tres" id="boss_unfold_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_dive.tres" id="boss_dive_sound"]
+[ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
+[ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.5
@@ -48,7 +57,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_hurtbox")
 
 [node name="Health" parent="." index="6" unique_id=1938276008]
-max_health = 400.0
+max_health = 600.0
 
 [node name="HealthBar" parent="." index="7" unique_id=1938276009]
 editor_description = "The Boss bar shows its Health, so no camera sees this one."
@@ -60,6 +69,58 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
 [node name="FloatingNumbers" parent="." index="9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
 
+[node name="Crumple" type="Node3D" parent="Skills"]
+script = ExtResource("5_roll")
+speed = 6.5
+half_width = 0.95
+bounces = 4
+damage_to_others = 0.0
+drop = 0.486
+shakes_loose = ExtResource("8_scrap")
+title = "Crumple"
+cooldown = 13.0
+range = 34.0
+damage = 18.0
+sound = ExtResource("boss_bounce_sound")
+bump_sound = ExtResource("boss_bounce_sound")
+
+[node name="SkillUse" type="Node" parent="Skills/Crumple"]
+script = ExtResource("6_use")
+wind_up = 1.1
+recovery = 2.8
+below_health = 0.35
+shows = 1
+width = 1.9
+wind_up_pose = &"crumpled"
+running_pose = &"ball"
+recovery_pose = &"wind_up"
+wind_up_sound = ExtResource("boss_unfold_sound")
+
+[node name="Swoop" type="Node3D" parent="Skills"]
+script = ExtResource("5_roll")
+speed = 11.0
+half_width = 1.3
+damage_to_others = 0.0
+spins = false
+title = "Swoop"
+cooldown = 10.0
+range = 34.0
+damage = 28.0
+sound = ExtResource("boss_dive_sound")
+bump_sound = ExtResource("crash_sound")
+
+[node name="SkillUse" type="Node" parent="Skills/Swoop"]
+script = ExtResource("6_use")
+wind_up = 1.4
+recovery = 2.6
+below_health = 0.7
+shows = 1
+width = 2.6
+wind_up_pose = &"plane"
+running_pose = &"plane"
+recovery_pose = &"plane"
+wind_up_sound = ExtResource("boss_unfold_sound")
+
 [node name="Slam" parent="Skills" instance=ExtResource("3_attack")]
 title = "Slam"
 cooldown = 2.4
@@ -70,9 +131,20 @@ knockback = 0.0
 stagger = 0.0
 sound = ExtResource("boss_slam_sound")
 
+[node name="SkillUse" type="Node" parent="Skills/Slam"]
+script = ExtResource("6_use")
+recovery = 0.6
+recovery_pose = &"strike"
+
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("4_wind_up")
 seconds = 0.9
 sound = ExtResource("boss_wind_up_sound")
+
+[node name="Guard" type="Node" parent="."]
+script = ExtResource("7_guard")
+arc = 360.0
+only_while_running = true
+sound = ExtResource("headbutt_sound")
 
 [editable path="Hurtbox"]

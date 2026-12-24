@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://ergverwdx5mr"]
+
+[ext_resource type="PackedScene" path="res://characters/enemy/enemy.tscn" id="base"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/hedge_warden.tres" id="frames"]
+[ext_resource type="Script" path="res://characters/wind_up/wind_up.gd" id="wind_up"]
+[ext_resource type="Script" path="res://skills/enemy/roll.gd" id="roll"]
+[ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
+[ext_resource type="Script" path="res://skills/enemy/thorns.gd" id="thorns"]
+[ext_resource type="PackedScene" path="res://characters/enemy/thrown/thorn.tscn" id="ball"]
+[ext_resource type="Script" path="res://characters/guard/guard.gd" id="guard"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_unfold.tres" id="boss_unfold_sound"]
+[ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
+[ext_resource type="AudioStream" path="res://sounds/big_step.tres" id="big_step_sound"]
+[ext_resource type="AudioStream" path="res://sounds/roll.tres" id="roll_sound"]
+[ext_resource type="AudioStream" path="res://sounds/quills.tres" id="quills_sound"]
+[ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.5
+height = 1.52
+
+[sub_resource type="CapsuleShape3D" id="hurtbox"]
+radius = 0.7
+height = 1.52
+
+[node name="HedgeWarden" unique_id=1938276001 instance=ExtResource("base")]
+title = "The Hedge Warden"
+notice_sound = ExtResource("boss_unfold_sound")
+death_sound = ExtResource("crash_sound")
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
+shape = SubResource("body")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+
+[node name="Standee" parent="." index="1" unique_id=1938276003]
+frames = ExtResource("frames")
+pixel_size = 0.00225
+foot_colour = Color(0.17, 0.35, 0.22, 1)
+foot_scale = 2.0
+wobble_angle = 6.0
+wobble_speed = 10.0
+step_sound = ExtResource("big_step_sound")
+
+[node name="Movement" parent="." index="2" unique_id=1938276004]
+speed = 2.2
+
+[node name="Chase" parent="." index="3" unique_id=1938276005]
+reach_distance = 2.0
+resume_distance = 2.8
+radius = 0.6
+
+[node name="Aggro" parent="." index="4" unique_id=1938276006]
+radius = 9
+
+[node name="CollisionShape3D" parent="Hurtbox" index="0"]
+shape = SubResource("hurtbox")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+
+[node name="Health" parent="." index="6" unique_id=1938276008]
+max_health = 260.0
+
+[node name="HealthBar" parent="." index="7" unique_id=1938276009]
+editor_description = "The Boss bar shows its Health, so no camera sees this one."
+layers = 0
+
+[node name="LostMark" parent="." index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+
+[node name="FloatingNumbers" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+
+[node name="Roll" type="Node3D" parent="Skills"]
+script = ExtResource("roll")
+title = "Roll"
+cooldown = 9.0
+range = 26.0
+damage = 20.0
+half_width = 0.75
+speed = 7.0
+bounces = 3
+damage_to_others = 2.0
+drop = 0.229
+sound = ExtResource("roll_sound")
+bump_sound = ExtResource("crash_sound")
+
+[node name="SkillUse" type="Node" parent="Skills/Roll"]
+script = ExtResource("skill_use")
+wind_up = 1.1
+recovery = 2.4
+below_health = 0.6
+shows = 1
+width = 1.5
+running_pose = &"ball"
+
+[node name="Thorns" type="Node3D" parent="Skills"]
+script = ExtResource("thorns")
+title = "Thorns"
+ball = ExtResource("ball")
+cooldown = 5.0
+range = 9.0
+damage = 10.0
+sound = ExtResource("quills_sound")
+
+[node name="SkillUse" type="Node" parent="Skills/Thorns"]
+script = ExtResource("skill_use")
+wind_up = 0.9
+recovery = 1.4
+shows = 3
+width = 0.9
+running_pose = &"wind_up"
+
+[node name="WindUp" type="Node" parent="."]
+script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
+
+[node name="Guard" type="Node" parent="."]
+script = ExtResource("guard")
+arc = 360.0
+only_while_running = true
+sound = ExtResource("headbutt_sound")
+
+[editable path="Hurtbox"]

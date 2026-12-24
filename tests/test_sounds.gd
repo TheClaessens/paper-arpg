@@ -191,8 +191,31 @@ func test_walking_sounds_each_step_and_standing_does_not() -> void:
 func test_a_wind_up_sounds_as_it_starts() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3(2, 0, 0), true)
 	var wind_up: WindUp = zombie.get_node("WindUp")
-	wind_up.start(Vector3.LEFT)
+	zombie._start(zombie.skills[0], Vector3.LEFT)
 	assert_eq(heard, [wind_up.sound] as Array[AudioStream])
+
+
+# A Skill's own comes instead of the Enemy's, not on top.
+func test_a_popper_hisses_rather_than_creaks() -> void:
+	var popper: Enemy = add_child_autofree((load("res://characters/enemy/popper.tscn") as PackedScene).instantiate())
+	popper.set_physics_process(false)
+	popper._start(popper.skills[0], Vector3.LEFT)
+	assert_eq(heard, [load("res://sounds/fuse.tres")] as Array[AudioStream])
+
+
+# A tiny scrap comes in swarms: its Wind-up is silent.
+func test_every_enemy_kind_can_be_heard() -> void:
+	for file in ResourceLoader.list_directory("res://characters/enemy"):
+		if not file.ends_with(".tscn") or file == "enemy.tscn":
+			continue
+		var enemy: Enemy = autofree((load("res://characters/enemy/" + file) as PackedScene).instantiate())
+		assert_not_null(enemy.death_sound, file)
+		var wind_up := enemy.get_node_or_null("WindUp") as WindUp
+		for skill: Skill in enemy.get_node("Skills").get_children():
+			var use := SkillUse.of(skill)
+			assert_not_null(skill.sound, "%s: %s" % [file, skill.title])
+			if file != "scrap.tscn":
+				assert_true((use and use.wind_up_sound) or wind_up.sound, "%s: %s winds up" % [file, skill.title])
 
 
 func test_every_sound_has_its_takes() -> void:
