@@ -8,6 +8,9 @@ extends Node
 ## commands over them. The Player hands itself to it (see player) when ready; it finds nothing by
 ## itself.
 
+## The points in a Skill's Nodes changed: invest() or take_back() was done.
+signal points_changed
+
 ## Why a change to a Skill is refused inside a Dungeon, before every other reason.
 const LOCKED := "Changes wait until you are outside a Dungeon"
 ## Why investing is refused without a point to spend, with the Skill's title. The Console names its
@@ -124,6 +127,7 @@ func invest(skill: Skill, node: TreeNode) -> Answer:
 	if not why.is_empty():
 		return Answer.new(why)
 	skill.invest(node)
+	points_changed.emit()
 	return Answer.new()
 
 
@@ -155,6 +159,7 @@ func take_back(skill: Skill, node: TreeNode) -> Answer:
 	var answer := Answer.new()
 	answer.out = skill.take_back(node, answer.cleared)
 	collection.append_array(answer.out)
+	points_changed.emit()
 	return answer
 
 

@@ -34,7 +34,9 @@ and the [offline viewer builder](../tools/art/fox_gear/pack.cjs) share the same 
 `carrotmancer/` holds the stand-ins for the first Class, made for the developer with Codex. In use, for
 Carrot Throw: the thrown carrot (`effects/carrot.svg`), the Skill's icon (`effects/carrot_throw.svg`)
 its Nodes' icons (`skills/sharper_carrots.svg`, `skills/leftover_carrot.svg`) and the left-behind
-carrot (`effects/drop.svg`), with the leaves picking it up shows (`effects/leaf.svg`). Each is set on
+carrot (`effects/drop.svg`), with the leaves picking it up shows (`effects/leaf.svg`). For Super carrots:
+the thrown one (`effects/super_carrot.svg`), the row over the fox (`hud/super_carrot_filled.svg`,
+`hud/super_carrot_empty.svg`) and their Node's icon (`skills/super_carrot_pickup.svg`). Each is set on
 its scene or on the Skill tree's file, so new art replaces it there.
 
 ## Conversation

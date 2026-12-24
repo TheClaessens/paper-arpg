@@ -5,11 +5,13 @@ extends Control
 ## does, and reports where it goes and where it lifts, or that the finger was lost without lifting;
 ## it takes a second finger while the thumb holds the stick. The pause menu's Skill bar tile and the
 ## Skill bar view show it too, only to draw a slot: while the game is paused it takes no finger.
-## It is drawn as a Sticker in its Skill colour, a disc or, for the main slot, a diamond, in one of
-## the states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready; On cooldown, striped dark with
-## the seconds left and a wedge in the Skill colour; Just came off cooldown, lit for a moment with
-## sparks; Held, a small face sunk into its base; and Empty, a faint hatched shape with no face. Held and On
-## cooldown can show together. Its colours come from the Theme (the SkillColour and Sticker types).
+## It is drawn as a Sticker in its Skill colour, a disc or, for the main slot, a diamond, in one of the
+## states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready; On cooldown, striped dark with the
+## seconds left and a wedge in the Skill colour; Just came off cooldown, lit for a moment with sparks;
+## Held, a small face sunk into its base; and Empty, a faint hatched shape with no face. Held and On
+## cooldown can show together. A yellow ring behind the face, in any state, says the next activation
+## spends a Super carrot (see Skill.uses_super_carrot()). Its colours come from the Theme (the
+## SkillColour and Sticker types).
 
 ## A finger landed on the button at `at`, moved to `at`, or lifted at `at` (viewport coordinates).
 signal touch_started(at: Vector2)
@@ -46,6 +48,11 @@ const DIAMOND_SPARKS: Array[float] = [-70.0, -45.0, -20.0]
 const DISC_SPARK_REACH := 41.0 / 88.0
 const DIAMOND_SPARK_REACH := 55.0 / 108.0
 
+## The ring behind the face while the next activation spends a Super carrot: how far it reaches past
+## the face, and the Ink line around it.
+const SUPER_RING := 13.0
+const SUPER_LINE := 3.0
+
 ## The main slot is a diamond; the others are discs.
 @export var diamond := false
 ## Degrees, clockwise: the Sticker's tilt, drawn only, so the icon, the seconds and the touch area
@@ -58,6 +65,13 @@ const DIAMOND_SPARK_REACH := 55.0 / 108.0
 		on_dark = value
 		_look = []
 
+## Whether it shows the yellow ring: the Skill bar HUD sets it each frame. Where the button is drawn small
+## the ring would cover its neighbours, so nothing else does.
+var ringed := false:
+	set(value):
+		if value != ringed:
+			ringed = value
+			queue_redraw()
 ## Whether the slot's controller button or key is down: the Skill bar HUD sets it each frame.
 var button_held := false
 
@@ -107,6 +121,7 @@ func place(at: Vector2, diameter: float, face := diameter) -> void:
 		spark.rotation_degrees = angles[i]
 		spark.position = _face.size / 2.0 + Vector2.UP.rotated(deg_to_rad(angles[i])) * reach - spark.pivot_offset
 	_look = [] # restyle with the new sizes
+	queue_redraw()
 
 
 ## How far this slot's Sticker, `face` across, reaches right of and below the button's centre: its
@@ -259,6 +274,21 @@ func _lose_finger() -> void:
 # drop the position check once Godot on iOS sets `canceled`.
 static func _is_lift(touch: InputEventScreenTouch) -> bool:
 	return not touch.canceled and touch.position.x >= 0.0 and touch.position.y >= 0.0
+
+
+# Behind the face, which is a child: a yellow disc with an Ink line, or a diamond in the main slot.
+func _draw() -> void:
+	if not ringed:
+		return
+	var middle := size / 2.0 + Vector2(0.0, _base() / 2.0) # between the face and its base
+	for ring: Array in [[SUPER_RING + SUPER_LINE, &"ink"], [SUPER_RING, &"yellow"]]:
+		var out: float = ring[0]
+		var colour := get_theme_color(ring[1] as StringName, &"Sticker")
+		if diamond:
+			var tip := _face.size.x / 2.0 * sqrt(2.0) + out
+			draw_colored_polygon([middle + Vector2.UP * tip, middle + Vector2.RIGHT * tip, middle + Vector2.DOWN * tip, middle + Vector2.LEFT * tip], colour)
+		else:
+			draw_circle(middle, _face.size.x / 2.0 + out, colour, true, -1.0, true)
 
 
 func _process(_delta: float) -> void:

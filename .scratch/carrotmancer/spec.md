@@ -1,6 +1,6 @@
 # The Carrotmancer
 
-Status: ready-for-agent. Step 1 is being built. The developer has seen the main defaults and objected
+Status: ready-for-agent. Steps 1 and 2 are merged, step 3 is being built. The developer has seen the main defaults and objected
 to none, but hasn't confirmed them: everything under "Proposed defaults" holds until they change it.
 
 The game's first class, its first Skill, Carrot Throw, with a Skill tree of three Nodes, and its
@@ -25,6 +25,8 @@ class resource, the Super carrot. Code facts were checked against `master` at `c
 9. A player who invests in no Node that generates Super carrots never touches them. The class has no
    other source.
 10. Without A2, picking up a carrot gives a small heal.
+11. The Super carrots held show over the fox, picked from three places in a clickable prototype.
+12. By default, a Super carrot makes Carrot Throw's carrot twice as big, with double the Damage.
 
 The developer called the Node ideas "something like", so their wording and numbers can still move.
 **Everything else here is Claude's proposal.** Every number is a placeholder for the developer to
@@ -89,10 +91,13 @@ in play.
 9. One activation spends one, however many carrots it throws, and all of them are big. A refused
    activation spends none.
 10. A Super carrot gives the throw 100% more Damage and 100% more Projectile size. The size is real:
-    the carrot touches more, not only looks bigger.
+    the carrot touches Characters from farther, not only looks bigger. For walls and props it stays
+    ordinary, or a throw along a wall would end on it at once.
 11. A Super carrot that hits leaves an ordinary carrot behind.
 12. They are kept from Level to Level and lost at death.
-13. The HUD shows Super carrots only while the player's Nodes can generate them, or some are held.
+13. They show over the fox only while the player's Nodes can generate them, or some are held: a row of
+    three, golden for each held and dark for the rest. A Skill slot has a yellow ring while its Skill's
+    next activation spends one. The Skill page's numbers leave a Super carrot out.
 
 **The class**
 
@@ -121,12 +126,13 @@ enough for now. Which pictures and what to change is still to be said.
 - **Super carrots** are a component on the player's Character that holds the count and signals a
   change. It knows no Skill.
 - **What a Super carrot does belongs to the Skill.** `Skill` gains an optional Modifier for it. While
-  the Character holds a charge, that Modifier joins the Skill's Snapshot, and `try_activate()` spends
+  the Character holds a charge, that Modifier joins the activation's Snapshot, and `try_activate()` spends
   the charge. A Modifier changes numbers and tags and carries Triggers, so another Skill can answer
   a Super carrot with a Burst or a wider sweep and need no new code. A Skill without one spends none.
   Not built now, but left room for: a later Node that swaps a Skill's Modifier or turns it off.
-- **Projectile size** scales the ball's look and its touch radius. The ball scene shares its shape
-  between instances, so each ball needs its own copy before it scales.
+- **What gives them** is a Trigger too: its moment is a carrot's pickup, and it says how many. The player's
+  Character adds up those of the Nodes of all its Skills, as Super carrots belong to the Class.
+- **Projectile size** scales the ball's look, and its radius where it looks for Hurtboxes.
 - **The gathered pose** holds Fireball's letter in the paw (`GearBody.fireball`), so Carrot Throw doesn't
   show it while aimed, only turns toward the Aim: `Throw.gathers` says which Skill does. A pose with a carrot in the paw
   (`standin_art/carrotmancer/gather_carrot.png`) is a later step, with the rest of the Carrotmancer's look.

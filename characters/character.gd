@@ -44,6 +44,8 @@ var skills: Array[Skill]:
 @onready var health_bar: HealthBar = get_node_or_null(^"HealthBar")
 ## The part of it that Skills hit, or null: then it can't be hit.
 @onready var hurtbox: Hurtbox = get_node_or_null(^"Hurtbox")
+## Its Super carrots, or null: only the player's Character holds any.
+@onready var super_carrots: SuperCarrots = get_node_or_null(^"SuperCarrots")
 @onready var _stagger: Stagger = get_node_or_null(^"Stagger") # null: never staggered
 @onready var _standee: Standee = $Standee
 @onready var _body_layer := collision_layer # the body's collision layers while alive: the scene's
