@@ -24,6 +24,10 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/carrot_patch.tscn" id="31_carrot_patch"]
 [ext_resource type="Script" path="res://characters/floating_numbers/floating_numbers.gd" id="40_numbers"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/carrot_rain.tscn" id="32_carrot_rain"]
+[ext_resource type="AudioStream" path="res://sounds/hurt.tres" id="hurt_sound"]
+[ext_resource type="AudioStream" path="res://sounds/down.tres" id="down_sound"]
+[ext_resource type="AudioStream" path="res://sounds/level_up.tres" id="level_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/super_gain.tres" id="super_gain_sound"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -62,6 +66,8 @@ motion_mode = 1
 safe_margin = 0.02
 script = ExtResource("1_player")
 faction = 0
+hurt_sound = ExtResource("hurt_sound")
+death_sound = ExtResource("down_sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=656968989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -81,12 +87,14 @@ script = ExtResource("12_health")
 
 [node name="SuperCarrots" type="Node" parent="."]
 script = ExtResource("28_super_carrots")
+gain_sound = ExtResource("super_gain_sound")
 
 [node name="SuperCarrotRow" parent="." instance=ExtResource("29_super_carrot_row")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 
 [node name="CharacterLevel" type="Node" parent="."]
 script = ExtResource("14_character_level")
+gained_sound = ExtResource("level_up_sound")
 
 [node name="Drops" type="Node" parent="."]
 script = ExtResource("15_drops")

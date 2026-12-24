@@ -17,6 +17,8 @@ const GOLDEN_ANGLE := 2.39996
 @export var carrot: PackedScene
 ## What shows where one lands: a scene whose root is a Node3D, which plays and frees itself.
 @export var splash: PackedScene
+## The Sound of each landing.
+@export var land_sound: AudioStream
 
 ## The activation's Hit, and the same one for the last carrot, which freezes the world. Set before it enters
 ## the tree.
@@ -75,6 +77,7 @@ func _pick_spots() -> void:
 func _land(i: int) -> void:
 	var spot := _spots[i]
 	_falling[i].hide()
+	Sounds.play(land_sound)
 	var landing := last_hit if i == _spots.size() - 1 else hit
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	for hurtbox in Hurtbox.in_sight(get_world_3d(), spot, hit.snapshot.number(CarrotRain.HIT_RADIUS), hit.mask):

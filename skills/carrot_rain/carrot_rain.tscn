@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://skills/modifier.gd" id="6_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
 [ext_resource type="Resource" path="res://skills/carrot_rain/carrot_hit_feedback.tres" id="8_feedback"]
+[ext_resource type="AudioStream" path="res://sounds/throw.tres" id="throw_sound"]
+[ext_resource type="AudioStream" path="res://sounds/super_throw.tres" id="super_throw_sound"]
 
 [sub_resource type="Resource" id="super_carrots"]
 script = ExtResource("7_number_change")
@@ -40,3 +42,5 @@ knockback = 0.2
 stagger = 0.15
 super_carrot = SubResource("super_carrot")
 needs_node_for_super_carrot = true
+sound = ExtResource("throw_sound")
+super_sound = ExtResource("super_throw_sound")

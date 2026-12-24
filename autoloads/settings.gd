@@ -20,6 +20,11 @@ const DEFINITIONS: Dictionary[StringName, Dictionary] = {
 		default = true,
 		description = "Testing aid: allow changes to Skills inside a Dungeon.",
 	},
+	&"volume": {
+		type = TYPE_FLOAT,
+		default = 100.0,
+		description = "How loud the Sounds are, in percent. 0 is silent.",
+	},
 }
 
 var _values: Dictionary[StringName, Variant] = {}
@@ -63,7 +68,7 @@ func set_from_text(key: StringName, text: String) -> Error:
 	return set_value(key, parsed)
 
 
-## Returns null when the text doesn't fit the type. Only bool exists so far; add a branch per new type.
+## Returns null when the text doesn't fit the type. Add a branch per new type.
 static func _parse(type: Variant.Type, text: String) -> Variant:
 	match type:
 		TYPE_BOOL:
@@ -72,4 +77,7 @@ static func _parse(type: Variant.Type, text: String) -> Variant:
 					return true
 				"0", "false", "off":
 					return false
+		TYPE_FLOAT:
+			if text.is_valid_float():
+				return text.to_float()
 	return null

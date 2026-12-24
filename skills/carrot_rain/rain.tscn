@@ -3,8 +3,10 @@
 [ext_resource type="Script" path="res://skills/carrot_rain/rain.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/falling_carrot.tscn" id="2_carrot"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/splash.tscn" id="3_splash"]
+[ext_resource type="AudioStream" path="res://sounds/land.tres" id="land_sound"]
 
 [node name="Rain" type="Node3D"]
 script = ExtResource("1_script")
 carrot = ExtResource("2_carrot")
 splash = ExtResource("3_splash")
+land_sound = ExtResource("land_sound")

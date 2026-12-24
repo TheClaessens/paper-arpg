@@ -195,7 +195,7 @@ func test_the_values_an_argument_takes() -> void:
 	assert_eq(console._values_of("on|off"), PackedStringArray(["on", "off"]))
 	assert_eq(console._values_of("follow"), PackedStringArray(["follow"]))
 	assert_eq(console._values_of("<amount>"), PackedStringArray(), "no callback, no values")
-	assert_eq(console._values_of("<setting>"), PackedStringArray(["pixelated", "customise_in_dungeon"]))
+	assert_eq(console._values_of("<setting>"), PackedStringArray(["pixelated", "customise_in_dungeon", "volume"]))
 
 
 func test_suggestions_follow_the_argument_being_typed() -> void:

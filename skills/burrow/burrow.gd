@@ -52,6 +52,8 @@ const PATH_WIDTH := &"Path width"
 @export var hole: PackedScene
 ## One mound of the ridge.
 @export var mound: PackedScene
+## The Sound of popping up. Its activation's (Skill.sound) is the dive.
+@export var pop_sound: AudioStream
 ## How the Hit of a carrot it sets off shows.
 @export var carrot_feedback: HitFeedback
 ## How the Hit on whoever it tunnels past shows.
@@ -214,6 +216,7 @@ func _pop_up(elapsed: float) -> void:
 	character.standee.show()
 	_head.hide()
 	_leave(hole, _to)
+	Sounds.play(pop_sound)
 	_start(Phase.POP, elapsed)
 	if not _made.triggers(Trigger.When.CARROT_SET_OFF).is_empty():
 		var carrot := _carrot_near(_to)

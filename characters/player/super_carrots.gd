@@ -10,6 +10,8 @@ signal changed
 
 ## Placeholder: the most it can hold.
 @export var most := 3
+## The Sound of holding more than before.
+@export var gain_sound: AudioStream
 
 ## How many it holds. Changed only through gain(), spend() and lose_all().
 var held := 0
@@ -33,5 +35,7 @@ func lose_all() -> void:
 func _hold(count: int) -> void:
 	if count == held:
 		return
+	if count > held:
+		Sounds.play(gain_sound)
 	held = count
 	changed.emit()

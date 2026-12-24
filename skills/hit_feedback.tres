@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="HitFeedback" format=3]
 
 [ext_resource type="Script" path="res://skills/hit_feedback.gd" id="1_feedback"]
+[ext_resource type="AudioStream" path="res://sounds/hit.tres" id="hit_sound"]
 
 [resource]
 script = ExtResource("1_feedback")
+sound = ExtResource("hit_sound")

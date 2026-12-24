@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://skills/hit_feedback.gd" id="1_feedback"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/super_hit.tscn" id="2_impact"]
+[ext_resource type="AudioStream" path="res://sounds/super_hit.tres" id="super_hit_sound"]
 
 [resource]
 script = ExtResource("1_feedback")
@@ -12,3 +13,4 @@ shake = 0.26
 shake_time = 0.28
 effect = ExtResource("2_impact")
 big_number = true
+sound = ExtResource("super_hit_sound")
