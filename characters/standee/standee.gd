@@ -46,6 +46,9 @@ var _recoil_angle := 0.0
 var _variation := 0
 var _sink := 0.0 # how far through sink(): 0 standing, 1 below the ground
 var _card_height := 0.0
+var _posed := false # a movement Skill holds the card (see pose())
+var _pose_height := 0.0
+var _pose_turn := 0.0
 var _sink_tween: Tween # the sink under way or done, until stand_up()
 
 @onready var _card: Node3D = $Card
@@ -126,6 +129,24 @@ func recoil(strength: float) -> void:
 	_recoil_left = RECOIL_TIME
 
 
+## Holds the card `height` above the ground, below it for less than 0, turned `turn` radians about its
+## middle, head first the way it faces, until end_pose(). For a movement Skill, which calls it as it
+## goes; the ground hides what is below it. The Blob shadow hides meanwhile.
+func pose(height: float, turn: float) -> void:
+	_posed = true
+	_pose_height = height
+	_pose_turn = turn
+	_blob_shadow.hide()
+
+
+## Lets go of what pose() held: the card stands on the ground again.
+func end_pose() -> void:
+	_posed = false
+	_pose_height = 0.0
+	_pose_turn = 0.0
+	_blob_shadow.show()
+
+
 ## Tips the piece over and sinks it through the floor while its Blob shadow shrinks and fades.
 ## Uses game time so hitstop holds it still and the Hit's flash shows first.
 func sink() -> void:
@@ -173,6 +194,12 @@ func _process(delta: float) -> void:
 	var wobble := _wobble() + _facing * tip * 0.6
 	# Turning slightly exposes the cardboard.
 	_card.global_rotation = Vector3(-tip, camera.global_rotation.y + _facing * 0.15, wobble)
+	if _posed:
+		_card.global_rotation = Vector3(0.0, camera.global_rotation.y + _facing * 0.15, -_facing * _pose_turn)
+		var middle := Vector3.UP * _card_height / 2.0
+		_card.position = middle - _card.basis * middle + Vector3.UP * _pose_height
+		return
+	_card.position = Vector3.ZERO
 	# The rim is a circle in the foot's XZ plane. How far its two axes tilt down gives the lift
 	# needed to keep the lowest point on the ground. Let the piece fall before sinking it.
 	var rim := Vector2(_foot.global_basis.x.y, _foot.global_basis.z.y)

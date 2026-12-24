@@ -92,6 +92,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	_level = level
 	_show_device_to_villagers(input_device.device)
 	_update_can_customise()
+	player.come_up() # a burrow ends with the Level it was in
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
 	player.health.restore() # even from 0, which ends the player's death

@@ -29,7 +29,7 @@ func before_each() -> void:
 	layer.add_child(hud)
 	view = menu.get_node("%SkillBarView")
 	# Stand-ins fill the drawer to ten tiles, two full rows, with Carrot Throw in Slot 2.
-	for n in range(4, 10):
+	for n in range(5, 10):
 		Fixture.stand_in(player, "Skill %d" % n)
 	player.skill_bar.set_skill(1, _skill("Carrot Throw"))
 
@@ -158,7 +158,7 @@ func test_the_empty_tile_comes_first_then_each_skill_with_its_skill_level() -> v
 	var read: Array[String] = []
 	for tile in _tiles():
 		read.append("%s/%s" % [(tile.get_node("Title") as Label).text, (tile.get_node("Level") as Label).text])
-	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Carrot Throw/Skill level 1", "Skill 4/Skill level 1", "Skill 5/Skill level 1", "Skill 6/Skill level 1", "Skill 7/Skill level 1", "Skill 8/Skill level 1", "Skill 9/Skill level 1"] as Array[String])
+	assert_eq(read, ["Empty/", "Attack/Skill level 1", "Fireball/Skill level 2", "Carrot Throw/Skill level 1", "Burrow/Skill level 1", "Skill 5/Skill level 1", "Skill 6/Skill level 1", "Skill 7/Skill level 1", "Skill 8/Skill level 1", "Skill 9/Skill level 1"] as Array[String])
 
 
 func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:

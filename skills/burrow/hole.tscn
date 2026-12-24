@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://ndlbsqwk1e08"]
+
+[ext_resource type="Script" path="res://skills/burrow/dug_earth.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/burrow/hole.png" id="2_print"]
+[ext_resource type="Texture2D" path="res://standin_art/burrow/scrap.png" id="3_scrap"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="printed"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+shading_mode = 0
+albedo_texture = ExtResource("3_scrap")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="scrap"]
+material = SubResource("printed")
+size = Vector2(0.17, 0.17)
+
+[node name="Hole" type="Node3D"]
+script = ExtResource("1_script")
+lasts = 0.5
+sinks = 0.25
+
+[node name="Look" type="Sprite3D" parent="."]
+editor_description = "Flat on the ground, just above it."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+cast_shadow = 0
+pixel_size = 0.0019
+axis = 1
+alpha_cut = 1
+texture_filter = 3
+texture = ExtResource("2_print")
+
+[node name="Dirt" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.95
+fixed_fps = 30
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+mesh = SubResource("scrap")
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, -11, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 3.8
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("shrink")

@@ -39,6 +39,11 @@ the thrown one (`effects/super_carrot.svg`), the row over the fox (`hud/super_ca
 `hud/super_carrot_empty.svg`) and their Node's icon (`skills/super_carrot_pickup.svg`). Each is set on
 its scene or on the Skill tree's file, so new art replaces it there.
 
+`burrow/` holds the stand-ins for Burrow, drawn by Codex in the style of the Briar props: the mound of its
+ridge (`mound.png`, its flat foot on the picture's bottom edge), the hole seen from straight above, as it
+lies flat on the ground (`hole.png`), one clod of the dirt it throws up (`scrap.png`) and the Skill's icon
+(`icon.svg`). They are set on the scenes in `skills/burrow/`.
+
 ## Conversation
 
 The [Conversation spec](../.scratch/dialog/spec.md) uses two stand-ins from the developer.

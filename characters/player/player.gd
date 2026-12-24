@@ -132,10 +132,14 @@ func super_carrots_per_pickup() -> int:
 ## The row over its Standee shows once a Node generates Super carrots, or while it holds any.
 func _show_super_carrots() -> void:
 	_super_carrot_row.show_held(super_carrots.held, super_carrots.most)
-	_super_carrot_row.visible = not health.is_dead() and (super_carrots.held > 0 or super_carrots_per_pickup() > 0)
+	_super_carrot_row.visible = not health.is_dead() and not is_underground and (super_carrots.held > 0 or super_carrots_per_pickup() > 0)
 
 
 func _physics_process(delta: float) -> void:
+	if is_underground: # Burrow moves it
+		_hover_ring.hide()
+		update_reach()
+		return
 	var direction := _controls.move_direction()
 	velocity = _movement.next_velocity(velocity, direction, delta)
 	move_and_slide()
@@ -158,10 +162,10 @@ func _physics_process(delta: float) -> void:
 
 ## Finds the Villager it can talk to from where it stands (Villager.nearest()). When that changes,
 ## the one it left hides its hint and the one it reached shows it, and the Skill bar learns whether
-## the main slot talks. A dead player reaches none.
+## the main slot talks. A player dead or underground reaches none.
 func update_reach() -> void:
 	var villagers: Array[Villager] = []
-	if not health.is_dead():
+	if not health.is_dead() and not is_underground:
 		villagers.assign(get_tree().get_nodes_in_group(Villager.GROUP))
 	var reached := Villager.nearest(villagers, global_position)
 	var left := _reached if _still_here(_reached) else null # one gone with its Level has nothing to hide
@@ -210,6 +214,20 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
 		_standee.release(&"swing" if skill is Attack else &"release")
 	skill_activated.emit(slot)
+
+
+## Goes underground as every Character does, and hides what follows it above the ground.
+func go_underground() -> void:
+	super()
+	_facing_arrow.hide()
+	_show_super_carrots()
+
+
+## Comes up as every Character does, and shows again what follows it.
+func come_up() -> void:
+	super()
+	_facing_arrow.visible = not health.is_dead()
+	_show_super_carrots()
 
 
 ## Dies as every Character does, stops its Controls, Skills and Skill bar, and hides what follows
@@ -262,12 +280,13 @@ func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
 
 func hide_aim() -> void:
 	_aim_marker.hide()
-	_facing_arrow.visible = not health.is_dead()
+	_facing_arrow.visible = not health.is_dead() and not is_underground
 	_standee.gather(Vector3.ZERO)
 
 
 ## Where `skill` goes, as an offset on the ground: exactly at the mouse cursor, along a pushed
-## right stick, or else auto-aimed. A Skill activated around the player ignores it.
+## right stick, or else auto-aimed; a movement Skill goes along Facing instead, not to an Enemy. A Skill
+## activated around the player ignores it.
 func _aim_for(skill: Skill) -> Vector3:
 	var reach := _range_of(skill)
 	if skill.aim_mode.holds == AimMode.Holds.NOTHING:
@@ -279,7 +298,7 @@ func _aim_for(skill: Skill) -> Vector3:
 			offset.y = 0.0
 			if offset.length() > 0.05:
 				return offset
-	if not _controls.aim_direction().is_zero_approx():
+	if not _controls.aim_direction().is_zero_approx() or SkillTag.MOVEMENT in skill.tags:
 		return facing * reach
 	return _auto_aim(reach)
 
@@ -338,6 +357,7 @@ func slotted_skills() -> Array[Skill]:
 func _cmd_tp(args: PackedStringArray) -> String:
 	if args.size() != 2 or not args[0].is_valid_float() or not args[1].is_valid_float():
 		return "Usage: tp <x> <z>"
+	come_up() # or Burrow would move it on
 	global_position = Vector3(args[0].to_float(), 0.0, args[1].to_float())
 	velocity = Vector3.ZERO
 	return "tp %s %s" % [args[0], args[1]]

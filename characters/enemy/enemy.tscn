@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://characters/health_bar/health_bar.tscn" id="8_health_bar"]
 [ext_resource type="Script" uid="uid://btum086pawoxw" path="res://characters/chase.gd" id="9_chase"]
 
+[ext_resource type="FontFile" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="10_lost"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
 height = 1.0
@@ -47,5 +49,19 @@ script = ExtResource("7_health")
 
 [node name="HealthBar" parent="." unique_id=1938276009 instance=ExtResource("8_health_bar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="LostMark" type="Label3D" parent="."]
+editor_description = "Over its head while it has lost the player, who is underground."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+visible = false
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.8274, 0.2039, 1)
+outline_modulate = Color(0.0863, 0.1843, 0.3412, 1)
+text = "?"
+font = ExtResource("10_lost")
+font_size = 72
+outline_size = 20
 
 [node name="Skills" type="Node3D" parent="." unique_id=715934242]
