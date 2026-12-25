@@ -11,6 +11,9 @@ extends Resource
 @export var title := ""
 ## What the player sees of it on the Skill page: a stand-in icon (standin_art/).
 @export var icon: Texture2D
+## Its Preview (see GLOSSARY.md), which plays in its panel on the Skill page, or null for none. Which Nodes
+## have one is set by hand: no rule gives a Node one.
+@export var preview: VideoStream
 ## Where it stands on the Skill page's map, set by hand: its centre, in pixels from the Skill's own.
 @export var position := Vector2.ZERO
 ## How many points it takes at most, 1 or more. A Socket's is 1.

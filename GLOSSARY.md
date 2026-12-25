@@ -442,6 +442,10 @@ One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its tit
 The one colour a Skill owns, such as blue for the Attack. The colour appears on its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the Nodes that hold points and the Connections between them.
 _Avoid_: Element colour, Skill tint, theme colour
 
+**Preview**:
+A short, silent film of a Skill played with one of its Nodes, looping at the top of that Node's panel on the Skill page, so the player can watch what the Node does before a point goes in. The developer decides which Nodes have one, plays it and records it: a rule never picks one and code never stages one. Meant for Nodes that change how a Skill plays, not for Travel nodes.
+_Avoid_: Demo, example, trailer, clip
+
 **Skill page**:
 The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. A refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
