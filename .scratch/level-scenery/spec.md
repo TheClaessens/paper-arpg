@@ -55,6 +55,11 @@ On a Mac at 1600x900, a view as in play, before and after. The iPhone was not me
 
 The Garden gate, which was measured on an iPhone, has 155 draws and 91,000 triangles in its middle.
 
-Bots played every Level of the five to its end, several times over, without a death. What could be walked to before
-can still be walked to. Two of their runs hung on a lamp in the Long garden: it stood between the bot and an Enemy, and
-took every carrot. The lamp moved: what is tall stays out of the openings between rooms.
+Bots played each of the five Levels to its end several times. What could be walked to before can still be walked to.
+Two things came out of it:
+
+- They hung in two places, both since changed: a lamp in an opening of the Long garden took every carrot meant for an
+  Enemy behind it, and a corner of the Mill pond behind the flour sacks hid an Enemy. So what is tall stays out of the
+  openings between rooms, and a piece in a corner fills it.
+- At the Mill pond a bot that starts there at Character level 1 died in 2 of 12 runs, and in none of 8 before. That is
+  too few to tell; watch it when playing.
