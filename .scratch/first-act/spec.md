@@ -194,6 +194,16 @@ scripts, so these are the first numbers to change after somebody has played it.
 | No arrow says which slot to put a Skill in | Following it could cost the player their attack. The Tip only shows where the Skill bar is. |
 | The words follow the device in use | "Press A" is wrong on a phone. Keys are named where the screen can't be touched. |
 
+## Rules for the Level up
+
+42. Each Character level gained shows over the game, which goes on: a paper rosette with the new Character level at the
+    top of the screen, paper scraps from the fox, and "+1 skill point". It takes 2.4 seconds and no presses.
+43. The "+1 skill point" flies to the Points badge, which jumps. *Why: it shows where the point is kept, so the badge
+    means something afterwards.*
+44. Character levels gained together, or before the point has flown, count as one: "+2 skill points".
+45. A Tip waits until it is over. The first one then says how to spend the point.
+46. It never covers the fox. On a device that asks for less motion it only fades in and out.
+
 ### Moments that may have a Sound
 
 Shield block, dig, come up, fuse, pop, bell, scurry, secret found, thorns, roll, wall bump, smash, plane thrown, stab, leap,

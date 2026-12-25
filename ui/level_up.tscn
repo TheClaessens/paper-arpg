@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/level_up.gd" id="script"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/level_up/rosette.png" id="rosette"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/level_up/bits.png" id="bits"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
+
+[node name="LevelUp" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("script")
+scraps = ExtResource("bits")
+
+[node name="Stage" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Rosette" type="TextureRect" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 200.0
+pivot_offset = Vector2(98, 75)
+mouse_filter = 2
+texture = ExtResource("rosette")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Word" type="Label" parent="Stage/Rosette"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 40.0
+offset_right = 148.0
+offset_bottom = 60.0
+theme_type_variation = &"CaptionInk"
+text = "LEVEL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Number" type="Label" parent="Stage/Rosette"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 48.0
+offset_top = 50.0
+offset_right = 148.0
+offset_bottom = 110.0
+theme_type_variation = &"PostalTagWord"
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Chip" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Stage/Chip" instance=ExtResource("sticker")]
+layout_mode = 2
+face = &"yellow"
+corner_radius = 14
+tilt = -2.0
+
+[node name="Margin" type="MarginContainer" parent="Stage/Chip"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Points" type="Label" parent="Stage/Chip/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PaperHeading"
+text = "+1 skill point"
+horizontal_alignment = 1

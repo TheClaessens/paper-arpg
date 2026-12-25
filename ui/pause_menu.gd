@@ -158,7 +158,10 @@ func targets(tip: Tips.Tip) -> Array[Control]:
 	if tip < Tips.Tip.SPEND_POINT:
 		return []
 	if _view == View.PLAY:
-		return [_pause as Control] if _pause.visible else []
+		var way_in: Array[Control] = []
+		if _pause.visible: # hidden with a controller, which has a button for it
+			way_in.append(_pause)
+		return way_in
 	match tip:
 		Tips.Tip.SPEND_POINT:
 			match _view:

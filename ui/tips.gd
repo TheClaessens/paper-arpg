@@ -24,6 +24,8 @@ const BOUNCES_A_SECOND := 1.3
 @export var player: Player
 @export var pause_menu: PauseMenu
 @export var input_device: InputDevice
+## A Tip waits until it is over: it takes the same place at the top.
+@export var level_up: LevelUp
 ## The Sounds of a Tip appearing and of one done.
 @export var appear_sound: AudioStream
 @export var done_sound: AudioStream
@@ -81,7 +83,7 @@ func _process(delta: float) -> void:
 	_notice(delta)
 	var tip := wanted()
 	var in_play := not get_tree().paused
-	_wait = maxf(0.0, _wait - delta)
+	_wait = PAUSE if level_up.is_showing() else maxf(0.0, _wait - delta)
 	if tip != _shown and _plate.visible:
 		_wait = PAUSE
 		if is_done(_shown as Tip) and in_play:

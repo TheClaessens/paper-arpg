@@ -34,3 +34,20 @@ Draw three separate game props, each its own PNG with a truly transparent backgr
 3. ribbon_torn.png, 1536x512: the same ribbon torn open in the middle, both halves hanging down at the left and right, wax seal broken.
 Save them in the current folder.
 ```
+
+## The Level up: the rosette and the scraps
+
+```
+Generate two pictures with your image generation tool for a paper action RPG on a phone. Do not draw SVGs or code shapes.
+Look first at the pictures in ref/: game_screenshot.png is the game, fox_action.png is the hero (a fox courier, the "Briar Post"), props.png the garden props.
+
+STYLE, match ref/fox_action.png exactly: dark brown ink line, flat paint in 2 or 3 values, crumpled-paper fibre, and a cream cut edge (#fff5dc) all round as if cut out with scissors. Not 3D, not glossy, no glow, no gradients.
+
+They are for the moment the hero gains a level. It must read in half a second at about 220 px high on a phone, on top of any part of the game.
+
+1. rosette.png, 1024x1024, truly transparent background. A big festive prize rosette made like a postal seal: a round scalloped wax-red and marigold seal, two swallow-tailed ribbon ends hanging below in deep blue with cream airmail stripes, a small pair of paper envelope wings at the left and right, a laurel of two green garden leaves. The round middle, about 40% of the width, is a plain empty cream disc: a number is drawn on it by the game. No letters, no numbers, no text anywhere. Symmetrical, facing the viewer, centred, filling about 92% of the canvas.
+
+2. bits.png, 1024x256, truly transparent background: a row of exactly four separate small paper scraps for confetti, each centred in its own 256x256 cell and about 170 px large, nothing crossing a cell border: a marigold star, a small folded red-and-cream envelope, a deep blue swallow-tailed ribbon scrap, a green leaf. Same style, cream cut edge.
+
+Generate rosette.png first and use it as the style reference for bits.png. Check that both have real alpha transparency (corner pixels alpha 0) and the exact sizes; fix them with a script if not. Save both in this folder. Then list the files and say what you checked.
+```

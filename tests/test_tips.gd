@@ -62,6 +62,9 @@ func test_the_arrows_lead_to_the_first_point_and_leave_the_choice_open() -> void
 	player.build.points = 1
 	assert_eq(tips.wanted(), Tips.Tip.SPEND_POINT)
 	assert_eq(menu.targets(Tips.Tip.SPEND_POINT), [menu.get_node(^"%Pause")] as Array[Control], "the way in")
+	tips._process(5.0)
+	var pointed_at: Array[Control] = tips.get("_targets")
+	assert_eq(pointed_at, [menu.get_node(^"%Pause")] as Array[Control], "and its arrow points there")
 	menu.open()
 	assert_eq(menu.targets(Tips.Tip.SPEND_POINT), [menu.get_node(^"%SkillBarTag")] as Array[Control])
 	(menu.get_node(^"%SkillBarTag") as Button).pressed.emit()

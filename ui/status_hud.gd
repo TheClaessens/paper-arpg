@@ -74,6 +74,18 @@ func _show_points() -> void:
 	_points.show_points(player.build.points)
 
 
+## The middle of the Points badge, on the HUD: where a point just gained goes.
+func points_at() -> Vector2:
+	return _points.get_global_rect().get_center()
+
+
+## The Points badge jumps and settles: a point landed on it.
+func bounce_points() -> void:
+	_points.pivot_offset = _points.size / 2.0
+	_points.scale = Vector2.ONE * 1.8
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(_points, ^"scale", Vector2.ONE, 0.35)
+
+
 func _show_character_level() -> void:
 	var level := player.character_level
 	_level_number.text = str(level.current)

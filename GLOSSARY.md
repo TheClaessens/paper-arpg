@@ -442,6 +442,10 @@ _Avoid_: Slot, profile, checkpoint
 A few words on a paper plate at the top of the screen for a moment, over the game, which goes on.
 _Avoid_: Toast, notification, popup
 
+**Level up**:
+The moment the player gains a **Character level**, shown over the game, which goes on: a paper rosette with the new Character level at the top of the screen, paper scraps bursting from the fox, and how many points it gave, which fly to the **Points badge**.
+_Avoid_: Ding, toast, popup
+
 **Tip**:
 The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press: the Pause button first, then in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
 _Avoid_: Tutorial (for one of them), hint, quest, popup
@@ -467,7 +471,7 @@ The small badge on a Skill slot that names the controller button which activates
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar Postal tag. No toast, sound or pause comes with it.
+The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar Postal tag. A **Level up** ends in it.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:

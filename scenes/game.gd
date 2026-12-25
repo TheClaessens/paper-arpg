@@ -41,6 +41,7 @@ const VIEW_HEIGHT := 6.0
 @export var map_hud: MapHud
 @export var skill_bar_hud: SkillBarHud
 @export var status_hud: StatusHud
+@export var level_up: LevelUp
 @export var boss_bar: BossBar
 ## A few words over the game for a moment: a Round's Depth and Seal.
 @export var banner: Banner
@@ -265,7 +266,7 @@ func _talk_to(villager: Villager) -> void:
 ## Hides the Skill bar, the Health and Experience and the maps while a Conversation shows. Hiding the
 ## map HUD keeps the Map overlay as it was (edge case 6). The Pause button stays, inert (edge case 7).
 func _hide_hud() -> void:
-	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar, banner, tips]:
+	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar, banner, level_up, tips]:
 		if piece.visible: # the map HUD shows nothing outside a Dungeon, and stays so
 			piece.hide()
 			_hidden_hud.append(piece)
