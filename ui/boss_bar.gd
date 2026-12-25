@@ -25,9 +25,10 @@ func _ready() -> void:
 	hide()
 
 
-## Shows `boss`'s name and Health until it dies, or hides with null. Once `boss` is in the tree.
+## Shows `boss`'s name and Health from when it notices the player until it dies, or nothing with null.
+## Once `boss` is in the tree.
 func show_boss(boss: Enemy) -> void:
-	visible = boss != null
+	hide()
 	if boss == null:
 		return
 	_name.text = boss.title
@@ -35,6 +36,7 @@ func show_boss(boss: Enemy) -> void:
 	lost = 1.0
 	boss.health.changed.connect(_show_health)
 	boss.health.died.connect(hide)
+	boss.noticed.connect(show)
 	_fill.queue_redraw()
 
 

@@ -30,7 +30,7 @@ leaves = ExtResource("s_left_behind")
 
 [sub_resource type="Resource" id="left_behind_1"]
 script = ExtResource("t_modifier")
-title = "50% increased Cooldown, but a carrot that hits leaves one behind the Enemy. Picking it up heals 5"
+title = "+50% cooldown. When a thrown carrot hits, it leaves one behind the enemy. Pick it up to heal 5."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("left_behind_change1")])
 triggers = Array[ExtResource("t_trigger")]([SubResource("left_behind_trigger1")])
 
@@ -59,7 +59,7 @@ amount = -40.0
 
 [sub_resource type="Resource" id="rapid_1"]
 script = ExtResource("t_modifier")
-title = "Throws much faster: 60% less Cooldown, but 40% less Damage"
+title = "60% less cooldown, 40% less damage"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("rapid_change1"), SubResource("rapid_change2")])
 
 [sub_resource type="Resource" id="rapid_in1"]
@@ -75,7 +75,7 @@ modifiers = Array[ExtResource("t_modifier")]([SubResource("rapid_1")])
 
 [sub_resource type="Resource" id="super_throw_1"]
 script = ExtResource("t_modifier")
-title = "Uses Super carrots: spends one to throw a carrot twice as big, for twice the Damage. Picking up a carrot gives one"
+title = "Spend 1 Super carrot to double the size and damage of the carrot you throw. Pick up a carrot to get 1."
 switches_on_super_carrot = true
 
 [sub_resource type="Resource" id="super_throw_in1"]
@@ -102,7 +102,7 @@ amount = -5.0
 
 [sub_resource type="Resource" id="nimble_paws_1"]
 script = ExtResource("t_modifier")
-title = "5% reduced Cooldown"
+title = "-5% cooldown"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("nimble_paws_change1")])
 
 [sub_resource type="Resource" id="nimble_paws_in1"]
@@ -127,7 +127,7 @@ amount = 8.0
 
 [sub_resource type="Resource" id="sharper_carrots_1"]
 script = ExtResource("t_modifier")
-title = "8% increased Damage"
+title = "+8% damage"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("sharper_carrots_change1")])
 
 [sub_resource type="Resource" id="sharper_carrots_in1"]
@@ -157,7 +157,7 @@ amount = -40.0
 
 [sub_resource type="Resource" id="bunch_1"]
 script = ExtResource("t_modifier")
-title = "Throws 2 more carrots, in a fan, for 40% less Damage each"
+title = "Throw 2 more carrots in a fan for 40% less damage each."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("bunch_change1"), SubResource("bunch_change2")])
 
 [sub_resource type="Resource" id="bunch_in1"]
@@ -184,7 +184,7 @@ amount = 8.0
 
 [sub_resource type="Resource" id="long_arm_1"]
 script = ExtResource("t_modifier")
-title = "8% increased Range"
+title = "+8% range"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("long_arm_change1")])
 
 [sub_resource type="Resource" id="long_arm_in1"]
@@ -209,7 +209,7 @@ amount = 10.0
 
 [sub_resource type="Resource" id="fast_carrots_1"]
 script = ExtResource("t_modifier")
-title = "10% increased Projectile speed"
+title = "+10% carrot speed"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("fast_carrots_change1")])
 
 [sub_resource type="Resource" id="fast_carrots_in1"]
@@ -233,7 +233,7 @@ amount = 1.0
 
 [sub_resource type="Resource" id="skewer_1"]
 script = ExtResource("t_modifier")
-title = "Carrots you throw pierce 1 more Enemy"
+title = "Thrown carrots pierce 1 more enemy."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("skewer_change1")])
 
 [sub_resource type="Resource" id="skewer_in1"]

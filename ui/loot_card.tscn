@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://q5k8aqlw5801"]
+
+[ext_resource type="Script" path="res://ui/loot_card.gd" id="script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
+[ext_resource type="Script" path="res://ui/grade_stars.gd" id="stars"]
+[ext_resource type="AudioStream" path="res://sounds/stamp.tres" id="stamp_sound"]
+[ext_resource type="AudioStream" path="res://sounds/gear.tres" id="gear_sound"]
+[ext_resource type="Script" path="res://ui/socket_marks.gd" id="marks"]
+[ext_resource type="Script" path="res://ui/rarity_mark.gd" id="rarity"]
+
+[node name="LootCard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("script")
+gear_sound = ExtResource("gear_sound")
+stamp_sound = ExtResource("stamp_sound")
+
+[node name="Card" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 400.0
+offset_bottom = 76.0
+mouse_filter = 2
+
+[node name="Paper" parent="Card" instance=ExtResource("sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"paper"
+corner_radius = 7
+perforated = true
+
+[node name="Row" type="HBoxContainer" parent="Card"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = -18.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"LootCardRow"
+
+[node name="Art" type="TextureRect" parent="Card/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Card/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"LootCardText"
+
+[node name="Title" type="HBoxContainer" parent="Card/Row/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GearSubtitle"
+
+[node name="Rarity" type="Control" parent="Card/Row/Text/Title"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("rarity")
+
+[node name="Name" type="Label" parent="Card/Row/Text/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GearPower"
+
+[node name="Stars" type="Control" parent="Card/Row/Text/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("stars")
+star = 22.0
+
+[node name="Sockets" type="Control" parent="Card/Row/Text/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("marks")
+mark = 32.0
+
+[node name="Line" type="Label" parent="Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LootCardLine"
+autowrap_mode = 3
+
+[node name="HasSocket" type="Label" parent="Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LootCardLine"
+text = "It has a socket for a stamp"
+autowrap_mode = 3
+
+[node name="Where" type="Label" parent="Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LootCardWhere"
+autowrap_mode = 3

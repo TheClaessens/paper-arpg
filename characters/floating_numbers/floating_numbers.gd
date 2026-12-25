@@ -7,7 +7,8 @@ extends Node3D
 
 const NUMBER := preload("res://characters/floating_numbers/floating_number.tscn")
 const HEALING := Color("a6e05c")
-## The colour of a Hit whose Hit feedback makes it stand out, such as a Super carrot's, and its size.
+## The colour of a Hit whose Hit feedback makes it stand out, such as a Super carrot's, or that is
+## critical, and its size.
 const BIG := Color("ffc21c")
 const BIG_SIZE := 1.4
 
@@ -28,12 +29,12 @@ func _ready() -> void:
 
 
 func _on_hit_taken(hit: Hit, _direction: Vector3) -> void:
-	var damage := hit.snapshot.number(Skill.DAMAGE)
+	var damage := (owner as Character).damage_of(hit.snapshot) if owner is Character else hit.snapshot.number(Skill.DAMAGE)
 	if damage <= 0.0: # it only pushes
 		return
 	if not (is_instance_valid(_hits) and _hits.fresh): # nothing to add to: it frees itself
 		_hits = _make(hit_color)
-	if big_ones and hit.feedback.big_number:
+	if big_ones and (hit.feedback.big_number or hit.is_critical):
 		_hits.stand_out(BIG, BIG_SIZE)
 	_hits.show_amount(damage, global_position)
 

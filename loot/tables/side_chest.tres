@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DropTable" format=3 uid="uid://nao8wxnk2nap"]
+
+[ext_resource type="Script" path="res://loot/drop_table.gd" id="1_table"]
+
+[resource]
+script = ExtResource("1_table")
+chance = 0.4
+gear_share = 0.25
+rare = 0.19
+epic = 0.03
+gold_chance = 1.0
+gold_least = 10
+gold_most = 20

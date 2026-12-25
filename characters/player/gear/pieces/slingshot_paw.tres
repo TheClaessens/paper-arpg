@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="GearPiece" format=3 uid="uid://bhek73n414ln2"]
+
+[ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/slingshot-paw.png" id="texture"]
+[ext_resource type="Script" path="res://characters/player/gear/join_paper.gd" id="paper"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="modifier"]
+[ext_resource type="Resource" path="res://loot/powers/slingshot.tres" id="power"]
+
+[sub_resource type="Resource" id="paper_0"]
+script = ExtResource("paper")
+centre = Vector2(3, 0)
+size = Vector2(67, 27)
+angle = 88
+
+[sub_resource type="Resource" id="paper_1"]
+script = ExtResource("paper")
+kind = 4
+centre = Vector2(4, 0)
+size = Vector2(66, 26)
+angle = -23
+shadow = 2
+
+[resource]
+script = ExtResource("piece")
+area = 1
+word = &"slingshot"
+title = "Slingshot paw"
+description = "A forked stick and a rubber band off a parcel."
+power_line = "Each hit also takes 5% of the enemy's current health."
+power = Array[ExtResource("modifier")]([ExtResource("power")])
+is_dungeon_only = true
+texture = ExtResource("texture")
+pivot = Vector2(134, 430)
+scale = Vector2(0.277, 0.305)
+pose_places = PackedVector3Array(0, 0, 23, 0, 0, 7, 0, 0, -19, 0, 0, 9, 0, 0, 6, 0, 0, 3)
+pose_scales = PackedVector2Array(0.277, 0.305, 0.277, 0.305, 0.277, -0.305, 0.277, 0.305, 0.277, 0.305, 0.277, 0.305)
+fireball_offset = Vector2(136, -108)
+join = Vector4(0, 0, 0, 0)
+join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1")])

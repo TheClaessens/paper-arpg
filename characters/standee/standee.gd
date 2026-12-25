@@ -33,6 +33,8 @@ const SINK_TIME := 0.45
 @export var wobble_animation: StringName = &"walk"
 @export_range(0.0, 20.0, 0.5, "suffix:°") var wobble_angle := 4.5
 @export var wobble_speed := 14.0
+## The Sound of a step, each time the wobble crosses its middle. Null for whoever walks silently.
+@export var step_sound: AudioStream
 
 ## How many of the parts in `wear_map` have come off.
 var wear := 0:
@@ -128,6 +130,12 @@ func release(pose: StringName = &"release") -> void:
 	_release_left = RELEASE_TIME
 
 
+## Where a point of the print it shows lies in the world: `at` in texture pixels from the foot, x
+## toward the way it faces, y down.
+func print_point(at: Vector2) -> Vector3:
+	return _sprite.global_transform * (Vector3(at.x * _facing, -at.y, 0.0) * pixel_size)
+
+
 ## Turns the card white for `duration` seconds.
 func flash(duration: float) -> void:
 	_flash_left = duration
@@ -143,12 +151,14 @@ func recoil(strength: float) -> void:
 
 ## Holds the card `height` above the ground, below it for less than 0, turned `turn` radians about its
 ## middle, head first the way it faces, until end_pose(). For a movement Skill, which calls it as it
-## goes; the ground hides what is below it. The Blob shadow hides meanwhile.
-func pose(height: float, turn: float) -> void:
+## goes; the ground hides what is below it. The Blob shadow hides meanwhile, or for a `rolling` one the
+## foot, which would go round with it.
+func pose(height: float, turn: float, rolling := false) -> void:
 	_posed = true
 	_pose_height = height
 	_pose_turn = turn
-	_blob_shadow.hide()
+	_blob_shadow.visible = rolling
+	_foot.visible = not rolling
 
 
 ## Lets go of what pose() held: the card stands on the ground again.
@@ -157,6 +167,7 @@ func end_pose() -> void:
 	_pose_height = 0.0
 	_pose_turn = 0.0
 	_blob_shadow.show()
+	_foot.show()
 
 
 ## Tips the piece over and sinks it through the floor while its Blob shadow shrinks and fades.
@@ -198,7 +209,7 @@ func _process(delta: float) -> void:
 		_flashing = flashing
 		_material.set_shader_parameter("flash", flashing)
 	_show_frame()
-	_wobble_phase = fmod(_wobble_phase + delta * wobble_speed, TAU)
+	_walk_on(delta)
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
@@ -217,6 +228,14 @@ func _process(delta: float) -> void:
 	var rim := Vector2(_foot.global_basis.x.y, _foot.global_basis.z.y)
 	var lift := (_foot.mesh as CylinderMesh).bottom_radius * rim.length()
 	_card.position.y = lift - _card_height * pow(_sink, 5)
+
+
+# The wobble goes on; where it crosses its middle, a foot comes down.
+func _walk_on(delta: float) -> void:
+	var next := _wobble_phase + delta * wobble_speed
+	if _animation == wobble_animation and not _posed and _sink == 0.0 and floori(next / PI) > floori(_wobble_phase / PI):
+		Sounds.play(step_sound)
+	_wobble_phase = fmod(next, TAU)
 
 
 func _wobble() -> float:

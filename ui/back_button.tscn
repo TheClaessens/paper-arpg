@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow.png" id="1_arrow"]
 
-[node name="Back" type="Button"]
+[node name="Back" type="Button" groups=["own_sound"]]
 custom_minimum_size = Vector2(72, 72)
 offset_right = 72.0
 offset_bottom = 72.0

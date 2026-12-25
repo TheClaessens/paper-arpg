@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://db83us5qlq2d7"]
+
+[ext_resource type="Script" path="res://skills/projectile/projectile.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/foes/plane.png" id="2_print"]
+[ext_resource type="Shader" uid="uid://b36kvvdoly5ui" path="res://skills/projectile/flying_print.gdshader" id="3_shader"]
+[ext_resource type="AudioStream" path="res://sounds/plane_hit.tres" id="plane_hit_sound"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.18
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("3_shader")
+shader_parameter/print_texture = ExtResource("2_print")
+
+[sub_resource type="QuadMesh" id="mesh"]
+material = SubResource("material")
+size = Vector2(0.95, 0.95)
+
+[sub_resource type="Gradient" id="shadow"]
+colors = PackedColorArray(0.24, 0.1, 0.06, 0.4, 0.24, 0.1, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="shadow_texture"]
+gradient = SubResource("shadow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="shadow_material"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("shadow_texture")
+
+[sub_resource type="PlaneMesh" id="shadow_mesh"]
+material = SubResource("shadow_material")
+size = Vector2(0.44, 0.66)
+
+[node name="Projectile" type="Area3D"]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_script")
+end_sound = ExtResource("plane_hit_sound")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 0.75
+mesh = SubResource("mesh")
+
+[node name="Shadow" type="MeshInstance3D" parent="."]
+editor_description = "Projectile.FLIGHT_HEIGHT is 0.5. Keep this just above the ground."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0.08)
+cast_shadow = 0
+mesh = SubResource("shadow_mesh")

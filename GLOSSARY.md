@@ -36,11 +36,66 @@ The light paper left around a printed Standee or outside the ink line of a Stick
 _Avoid_: Outline, stroke, border (alone)
 
 **Gear**:
-The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. Gear changes only the illustration in the first experiment.
+The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. The player finds it in the world, as a **Drop**. Every one found is a piece of its own, with its own **Rarity**, **Prefixes**, **Suffixes** and Stamps, so the player can have several of a kind. Only a legendary one has a power, which changes how the Skills behave while it is worn.
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear tag on Pause. It shows the fox's Appearance, the pieces for the chosen area with the current one first, and the selected piece's details. All three areas share one limit on Gear.
+The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. Under the fox stand its **Stats**, with what the selected piece would change. Pressing one of the piece's Gear Sockets shows the Stamps in place of the pieces. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
+
+**Confirmation stamp**:
+The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
+
+**Spare**:
+A piece of Gear in the **Satchel** that the fox isn't wearing. The fox's natural paw and tail and its bare head are never Spares.
+_Avoid_: Item, loot, inventory slot
+
+**Satchel**:
+All the Gear and Stamps the player has found. Things go into it, are put on and are stuck in Sockets anywhere, at any time, from the pause menu.
+_Avoid_: Inventory, bag, stash
+
+**Loot card**:
+The card that shows for a moment what the player just gained: a **Stamp** with what it does, or a piece of **Gear** with its Stats and where to put it on.
+_Avoid_: Toast, popup, notification
+
+**Reveal**:
+The full screen that shows a legendary piece of **Gear**, such as the one an Act ends with, as it is gained. The player can put it on right there.
+_Avoid_: Loot card (the small one), cutscene
+
+**Rarity**:
+How rare a **Stamp** or a piece of **Gear** is: common, rare, epic or legendary. A Stamp's is its grade. A piece's is rolled as it drops, and says how many **Prefixes** and **Suffixes** it has; a legendary one has a power too. It shows as a colour, and as a **Beam** over a Drop that is rare or better.
+_Avoid_: Quality, tier, grade (that is a Stamp's stars)
+
+**Stat**:
+One of eight numbers of the player's Character that worn Gear raises: damage, critical chance, critical damage, cooldown, health, armour, speed and health per kill. A Character level raises none.
+_Avoid_: Attribute, property, number (that is a Skill's)
+
+**Prefix**:
+A word before a piece of Gear's name that raises one Stat, such as Sharp for damage. A prefix helps the fox hit.
+_Avoid_: Affix (the code's word for both), enchantment
+
+**Suffix**:
+Words after a piece of Gear's name that raise one Stat, such as "of Roots" for health. A suffix helps the fox last.
+_Avoid_: Affix (the code's word for both), enchantment
+
+**Armour**:
+The Stat that takes a share off the Damage of every Hit on the player's Character.
+_Avoid_: Defence, resistance
+
+**Gold**:
+Coins the player finds and keeps. Enemies and Chests leave them on the ground, and they fly to the fox once it is near. It buys nothing yet.
+_Avoid_: Money, coins (alone), currency, Drop (that is a Stamp or Gear)
+
+**Gear Socket**:
+A place on a piece of Gear for one **Stamp**. The Stamp works while the piece is worn, and comes out again for free. About one in ten of the pieces found has one, and every legendary one. It shows as a small stamp's outline wherever the piece does.
+_Avoid_: Socket (alone, where a Skill tree's Socket could be meant), slot, hole
+
+**Stamp**:
+A postage stamp the player finds and puts in a Gear Socket. Its kind says what it changes about how the Skills behave, such as a Needle stamp that lets them pierce, and it does that for every Skill. It never raises a plain Stat. Its **grade**, one to three stars, says how much.
+_Avoid_: Gem, rune, jewel, Support (that changes one Skill), Confirmation stamp (that is ink on the Gear screen)
+
+**Press**:
+To make three loose Stamps of the same kind and grade into one of the next grade.
+_Avoid_: Craft, merge, upgrade
 
 **Headwear**:
 Gear worn above the face. The fox can go bareheaded. Its postal cap is removable.
@@ -137,15 +192,39 @@ One place the player plays through, with its own ground, walls, props, light and
 _Avoid_: Map, stage, zone, scene
 
 **Dungeon**:
-A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon.
+A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon, or on a **Round** leads to the next one of the Round.
 _Avoid_: Floor (a floor is a tile), run, generated map, procedural level
 
 **Act**:
 A chapter of the game: hand-built **Levels** played in a fixed order, the last one holding a **Boss**.
 _Avoid_: Chapter, campaign, world, run
 
+**Depot**:
+The **Level** after the first **Act** that the player goes out on **Rounds** from: a **Postbox**, the postmaster bunny, and stairs to two **Depths**. It has no Enemies.
+_Avoid_: Hub, town, base, lobby
+
+**Round**:
+Three **Dungeons** in a row at one **Depth**, from the **Depot** and back, with the **Guardian** in the last. Death or the pause menu ends it, and then the whole Round is lost, but nothing the player earned.
+_Avoid_: Run, rift, map, expedition
+
+**Depth**:
+How far from the Depot a **Round** goes, from 1 up. Each Depth has tougher Enemies, more Experience and better Drops than the one before, and finishing one opens the next.
+_Avoid_: Tier, difficulty, floor, level
+
+**Seal**:
+What one **Round** has that others don't, from **Depth** 2 on: Express, Fragile, Bulk post or Registered. A Depth keeps its Seal until the player finishes a Round.
+_Avoid_: Affix, mutator, curse, modifier (a Modifier changes Skills)
+
+**Registered Enemy**:
+An Enemy on a **Round** that is bigger and tougher than its kind, with red wax at its feet. One keeps the **Exit** of each Dungeon closed until it is dead.
+_Avoid_: Elite, champion, rare, miniboss
+
+**Guardian**:
+The Registered Enemy that keeps the last **Exit** of a **Round**: never staggered, with its Health on the **Boss bar**. At every fifth **Depth** a **Boss** stands there instead.
+_Avoid_: Final boss, keeper, rift guardian
+
 **Seed**:
-The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon.
+The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon. The pause menu's More page shows it.
 _Avoid_: Map code, dungeon id
 
 **Entrance**:
@@ -157,7 +236,7 @@ The place in a **Dungeon** or a **Level** of an **Act** the player is trying to 
 _Avoid_: Goal, end, portal, finish
 
 **Ribbon**:
-The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead and its Parcel is taken, and the Exit is open. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
+The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead and its Parcel is taken, and the Exit is open. On a **Round** it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
 _Avoid_: Gate, door, barrier, lock
 
 **Pack**:
@@ -225,7 +304,7 @@ A Modifier the player owns and puts in a Socket. It fits a Skill whose tags, wit
 _Avoid_: Gem, rune, augment, mod
 
 **Collection**:
-The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back, and picking up a Drop adds one.
+The Supports the player owns that sit in no Socket, one entry per copy. Socketing a copy takes it out; unsocketing it puts it back. Nothing in play adds one yet.
 _Avoid_: Inventory, stash, bag
 
 **Build**:
@@ -245,7 +324,7 @@ A small Node between the big ones of a Skill tree, never on the way to the first
 _Avoid_: Minor node, filler, passive, stat node
 
 **Rank**:
-How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to the player's points left, for any Skill.
+How many points a Node holds. A point is **invested** in an open Node, anywhere, and can be **taken back**: every Node no longer open then loses its points too, all the way down, and each point returns to the player's points left, for any Skill.
 _Avoid_: Level (that is a place), Skill level, tier, stack
 
 **Connection**:
@@ -257,11 +336,11 @@ How far the player's Character has grown, from 1 up, with no highest. Enough Exp
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
-The part of the pause menu that shows the player's Standee in its current Appearance, its Level badge and the Experience toward the next Character level with five pips.
+The left side of the pause menu: the player's Standee itself, in 3D, in its current Appearance, standing in the courtyard, and under it the Level badge and the Experience toward the next Character level with five pips.
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
-What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
+What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after. On a **Round** each kill earns as many times more as the **Depth**.
 _Avoid_: XP, exp, souls
 
 **Experience bar**:
@@ -273,15 +352,35 @@ The round Sticker that shows the player's Character level, in the HUD beside the
 _Avoid_: Level icon, rank badge, LV
 
 **Drop**:
-A Support lying on the ground where a Character the player killed stood. Walking over it puts a copy in the Collection, inside a Dungeon too. It stays with its Level: changing Levels or restarting one leaves it behind.
+A Stamp or a piece of Gear lying on the ground, where an Enemy the player killed stood or beside a **Chest** they opened. The nearest one shows its name once the player's Character is near it, and the **Pick-up button** then puts it in the Satchel, inside a Dungeon too. What still lies in a Level when the player leaves it comes along, whichever way they leave and also when it restarts.
 _Avoid_: Loot, pickup, item (alone), reward
+
+**Beam**:
+The light that stands over a rare, epic or legendary **Drop**, in the colour of its **Rarity** and taller the rarer it is, so the player sees it from afar.
+_Avoid_: Pillar, glow, ray (a legendary one has those round its foot)
+
+**Pick-up button**:
+The round button between the main Skill slot and the small ones, there only while a **Drop** is near enough to pick up. A press takes the Drop that shows its name. F and the right trigger do the same.
+_Avoid_: Interact button, use button, loot button
+
+**Drop table**:
+What an Enemy or a Chest can leave, rolled in steps: whether something drops, whether it is Gear or a Stamp, its **Rarity**, and which one. A table may name its own **pool** of pieces, list what it always drops, and says how much Gold it leaves. Every ordinary Enemy shares one. After 25 ordinary kills without a Drop, the next always leaves one.
+_Avoid_: Loot table, drop list
+
+**Drop level**:
+How hard a Level counts for its Drops: the higher it is, the likelier a rare or an epic one.
+_Avoid_: Item level, area level
+
+**Chest**:
+A red trunk in a Level that opens as the player's Character walks up to it, and leaves what its Drop table rolls. In an Act it opens once, even if the Level restarts.
+_Avoid_: Crate, box, Parcel (that holds a Skill)
 
 **Parcel**:
 A small package lying in a **Level** that holds one Skill. Walking over it gives the player that Skill, in the first empty Skill slot.
-_Avoid_: Unlock, pickup, chest, Drop (that holds a Support)
+_Avoid_: Unlock, pickup, Chest, Drop (those hold Gear and Stamps)
 
 **Postbox**:
-The red postbox near the **Entrance** of each **Level** of an **Act**, a safe spot. Pressing the main slot within reach of it opens the Skill bar view, and only there can the player invest points, take them back and change Supports.
+The red postbox near the **Entrance** of each **Level** of an **Act**, and the one in the **Depot**. In an Act the player comes back beside it after dying. It does nothing else: Skills and Gear change anywhere.
 _Avoid_: Checkpoint, save point, shrine, waypoint
 
 **Synergy**:
@@ -344,7 +443,7 @@ The one colour a Skill owns, such as blue for the Attack. The colour appears on 
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon, or away from an Act's Postbox, everything can be inspected, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. A refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
@@ -352,7 +451,7 @@ The list of Supports that opens inside a Socket's panel on the Skill page, one r
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while it has something to say: why a change was refused, the Dungeon lock included, and what a change cleared or took out. What a Node or Socket is, its panel says; that changes wait inside a Dungeon, the lock plate in the header says before anything is pressed.
+The plate along the bottom of the Skill page while it has something to say: why a change was refused, and what a change cleared or took out. What a Node or Socket is, its panel says.
 _Avoid_: Tooltip, status bar, caption
 
 **System button**:
@@ -360,16 +459,36 @@ A square Sticker for a game control such as Pause, Map or Back. Its shape distin
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
-A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the Skill bar view and the Skill page.
+A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the More page, the Skill bar view and the Skill page.
 _Avoid_: Overlay, popup, panel, modal
 
 **Title screen**:
 What the game opens on: its name over a painting, and the buttons that start it.
 _Avoid_: Main menu, start screen, home
 
+**Save**:
+What one player keeps between sessions: their Character level, points, Skills, Supports and Skill bar, and how far they are in the **Act** and on **Rounds**. The game writes it by itself; there is one.
+_Avoid_: Slot, profile, checkpoint
+
+**Banner**:
+A few words on a paper plate at the top of the screen for a moment, over the game, which goes on.
+_Avoid_: Toast, notification, popup
+
+**Level up**:
+The moment the player gains a **Character level**, shown over the game, which goes on: a paper rosette with the new Character level at the top of the screen, paper scraps bursting from the fox, and how many points it gave, which fly to the **Points badge**.
+_Avoid_: Ding, toast, popup
+
+**Tip**:
+The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press: the Pause button first, then in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
+_Avoid_: Tutorial (for one of them), hint, quest, popup
+
 **Class screen**:
 Where the player picks a **Class** before an **Act**: a stand for each, the empty ones for Classes still to come.
 _Avoid_: Character select, hero picker
+
+**Postal tag**:
+One of the three paper tags on the pause menu, in order Gear, Skill bar and More, each tied by a short cord through its punched eyelet to the binding beside the Character card. Pressing one opens its Menu screen. "More" here is the tag's word, not the Modifier's More.
+_Avoid_: Tile, menu item, row, More (alone, for the tag)
 
 **Controller hint**:
 A controller button's glyph followed by its word, such as a green A and "Select", in a row at the bottom right of a Menu screen, or in the HUD in place of a button a controller doesn't press. Shown only while a controller is in use.
@@ -384,7 +503,7 @@ The small badge on a Skill slot that names the controller button which activates
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar tile. No toast, sound or pause comes with it.
+The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar Postal tag. A **Level up** ends in it.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:
@@ -440,16 +559,28 @@ The angle a melee swing covers, centred on Facing.
 _Avoid_: Arc, cone, angle
 
 **Hit**:
-What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches.
+What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches, but for a **Critical Hit**: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches.
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
+
+**Critical Hit**:
+A Hit of the player's Character that by luck does more Damage, by default half as much again. Each Character a Hit lands on has its own chance. Its number shows big.
+_Avoid_: Crit
 
 **Hit feedback**:
 How the game shows the moment a Hit lands. The Standee rocks on its foot. When the Hit deals Damage the print also flashes and sheds paper scraps. For an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill, except that the Hit of an activation that spent a Super carrot can show heavier: Carrot Throw's freezes the world a little longer, though it is a projectile's, shakes the screen more, and the golden carrot breaks to pieces. How far the Character hit is knocked back, and its Stagger, belong to the Skill.
 _Avoid_: Juice, game feel, impact effects
 
 **Sound**:
-A short noise the game makes at one moment, such as a carrot thrown, a Hit on an Enemy or a Character level gained. It has up to three takes, played in turns so that a repeated Sound doesn't bore. A Hit's Sound is part of its Hit feedback; the player's own is different, so being hit is told apart from hitting. How loud Sounds are is one setting.
+A short noise the game makes at one moment, such as a carrot thrown, a Hit on an Enemy or a Character level gained. It has up to three takes, played in turns so that a repeated Sound doesn't bore. A Hit's Sound is part of its Hit feedback; the player's own is different, so being hit is told apart from hitting. How loud Sounds are is one setting, on a slider in the pause menu.
 _Avoid_: SFX, sound effect, audio
+
+**Music**:
+What plays on under the game: one theme, "The last round", played differently on the title screen, in the Levels, against the Boss and at the ending. It loops, and gives way slowly when the place changes. The Boss's starts when the Boss notices the player and ends as it dies. How loud Music and Air are is one setting, apart from the Sounds'.
+_Avoid_: soundtrack, song, BGM
+
+**Air**:
+The quiet noise of the place itself, under the Music: wind in a paper hedge, a sheet turning over, card that creaks.
+_Avoid_: ambience, background noise
 
 **Floating number**:
 The number that pops up over a Character for a moment: the Damage of a Hit on it, or, green and with a plus, the Health healing gave it back. It is the whole Hit, also when less Health was left, but only the healing really gained, so none at full Health. Hits that follow each other within 0.3 seconds add up in one number. The player's own Damage is red, and a Super carrot's Hit can stand out, bigger and gold. A Hit with no Damage and a Health cost show none.
@@ -466,6 +597,18 @@ _Avoid_: Chilled, crippled, snared
 **Wind-up**:
 The time between an Enemy starting a Skill and activating it. The Enemy stands still, the Skill's Aim is fixed when the Wind-up starts, and the ground shows what the Skill will reach, so the player can step out of it. A Stagger ends the Wind-up with nothing activated. The bigger Ally has one too, a leap that lands its Skill, and shows nothing on the ground. The player's Skills have none.
 _Avoid_: Telegraph, cast time, charge, anticipation, tell
+
+**Recovery**:
+The time after some Skills of an Enemy in which it stands helpless: it doesn't walk, start a Skill or guard. It is the player's moment to hit it.
+_Avoid_: Vulnerable phase, punish window, stun, cooldown
+
+**Guard**:
+What stops Hits that come from where a Character holds it, such as a lid in front. A stopped Hit does nothing, and a ball ends there. An Enemy's is down during its Wind-up and its Recovery.
+_Avoid_: Shield, block, armour, parry
+
+**Mini-boss**:
+A Boss in the middle of an Act, at the end of a Level that goes on after it. It has the Boss bar as any Boss does.
+_Avoid_: Elite, champion
 
 **Health**:
 How much more Damage a Character can take before it dies. Damage and Health costs lower it, and healing raises it up to its maximum. At 0 a Character dies, once: an Enemy is then gone, and the player is restored when their Level restarts.

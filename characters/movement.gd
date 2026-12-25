@@ -14,6 +14,15 @@ extends Node
 
 # The share of the speed each source takes away, by the source's instance id.
 var _slows: Dictionary[int, float] = {}
+## The share of `speed` it always has on top, such as the 0.1 of Gear that makes it 10% faster.
+var quicker := 0.0
+
+var _haste := 0.0 # the share of the speed added while _haste_left runs, in seconds
+var _haste_left := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_haste_left = maxf(0.0, _haste_left - delta)
 
 
 ## Steps `velocity` toward `direction * top_speed()`. A zero direction brings the Character to rest.
@@ -34,9 +43,20 @@ func slow(source: Object, share: float) -> void:
 		_slows.erase(source.get_instance_id())
 
 
-## Its speed as it is slowed now: all of `speed` when nothing slows it.
+## Adds `share` of the speed for `seconds`. Again while it lasts, it starts over, never adding up.
+func hasten(share: float, seconds: float) -> void:
+	_haste = share
+	_haste_left = seconds
+
+
+## Whether it is hastened now.
+func is_hastened() -> bool:
+	return _haste_left > 0.0
+
+
+## Its speed as it is slowed and hastened now: all of `speed` when nothing changes it.
 func top_speed() -> float:
 	var most := 0.0
 	for source in _slows:
 		most = maxf(most, _slows[source])
-	return speed * (1.0 - most)
+	return speed * (1.0 + quicker) * (1.0 - most) * (1.0 + (_haste if is_hastened() else 0.0))

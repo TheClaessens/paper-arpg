@@ -1,11 +1,11 @@
 class_name SkillBarView
 extends Control
-## The Skill bar view (see GLOSSARY.md): a Menu screen, opened from the pause menu's Skill bar tile,
-## with Back, "SKILL BAR", the five Skill slots in a row on the tray, and under it the Skill drawer,
-## always open for the chosen slot (Q31): its tiles in rows of five with two rows in view, scrolling
-## a row at a time to follow focus (.scratch/skill-drawer-room/spec.md), and the page button at the
-## top right of the screen. The chosen slot sits in a Well with an ivory tag and an ivory pointer
-## joins it to the drawer. It opens with the main slot chosen.
+## The Skill bar view (see GLOSSARY.md): a Menu screen, opened from the pause menu's Skill bar
+## Postal tag, with Back, "SKILL BAR", the five Skill slots in a row on the tray, and under it the
+## Skill drawer, always open for the chosen slot (Q31): its tiles in rows of five with two rows in
+## view, scrolling a row at a time to follow focus (.scratch/skill-drawer-room/spec.md), and the page
+## button at the top right of the screen. The chosen slot sits in a Well with an ivory tag and an
+## ivory pointer joins it to the drawer. It opens with the main slot chosen.
 ## Choosing a slot (a tap, or A) moves the drawer to it, and focus to the tile of what is in it: its
 ## Skill's tile, or the Empty tile for an empty slot. Choosing a tile puts that Skill in the slot,
 ## or empties it, and the drawer stays open. Each Skill's tile shows the points it holds; the tile
@@ -36,6 +36,8 @@ const ROWS_IN_VIEW := 2
 
 ## Seconds the drawer takes to scroll to a row; it jumps when the device asks for less motion.
 @export var scroll_seconds := 0.16
+## The Sound of putting a Skill in the slot, or emptying it.
+@export var slot_sound: AudioStream
 
 ## Whose Skill bar it changes. The pause menu hands it its own.
 var player: Player
@@ -123,6 +125,13 @@ func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
 
 
+## What leads to a Skill page from here: the page button.
+func ways_to_page() -> Array[Control]:
+	if _page.visible:
+		return [_page]
+	return []
+
+
 func _cell(of: int) -> Button:
 	return get_node("%%Content/Tray/Cell%d" % of) as Button
 
@@ -160,6 +169,7 @@ func _pick(skill: Skill) -> void:
 	if _dragging:
 		return
 	player.skill_bar.set_skill(chosen_slot, skill)
+	Sounds.play(slot_sound)
 	_refresh()
 
 

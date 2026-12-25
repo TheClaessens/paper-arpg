@@ -28,7 +28,7 @@ leave_chance = 0.25
 
 [sub_resource type="Resource" id="slinger_1"]
 script = ExtResource("t_modifier")
-title = "Your Sprout throws small carrots from a distance. 1 Hit in 4 leaves a carrot behind"
+title = "Sprout throws small carrots from a distance. On 1 in 4 hits, a carrot drops."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("slinger_change1")])
 triggers = Array[ExtResource("t_trigger")]([SubResource("slinger_trigger1")])
 
@@ -67,7 +67,7 @@ amount = -50.0
 
 [sub_resource type="Resource" id="bodyguard_1"]
 script = ExtResource("t_modifier")
-title = "Enemies near your Sprout go for it first. It has twice the Health and lives 5 s longer, but deals half the Damage"
+title = "Enemies near Sprout target it first. It lives 5 s longer with double health but deals half damage."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("bodyguard_change1"), SubResource("bodyguard_change2"), SubResource("bodyguard_change3"), SubResource("bodyguard_change4")])
 
 [sub_resource type="Resource" id="bodyguard_in1"]
@@ -83,7 +83,7 @@ modifiers = Array[ExtResource("t_modifier")]([SubResource("bodyguard_1")])
 
 [sub_resource type="Resource" id="big_sprout_1"]
 script = ExtResource("t_modifier")
-title = "Uses Super carrots: spends one to grow a big Sprout that hits everyone around it. Picking up a carrot gives one"
+title = "Spend 1 Super carrot to grow a big Sprout that hits everyone around it. Pick up a carrot to get 1."
 switches_on_super_carrot = true
 
 [sub_resource type="Resource" id="big_sprout_in1"]
@@ -110,7 +110,7 @@ amount = -5.0
 
 [sub_resource type="Resource" id="green_paws_1"]
 script = ExtResource("t_modifier")
-title = "5% reduced Cooldown"
+title = "-5% cooldown"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("green_paws_change1")])
 
 [sub_resource type="Resource" id="green_paws_in1"]
@@ -146,7 +146,7 @@ amount = -30.0
 
 [sub_resource type="Resource" id="twins_1"]
 script = ExtResource("t_modifier")
-title = "Grows 2 Sprouts at once, each with 30% less Health and Damage"
+title = "Grow 2 Sprouts at once with 30% less health and damage each."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("twins_change1"), SubResource("twins_change2"), SubResource("twins_change3")])
 
 [sub_resource type="Resource" id="twins_in1"]
@@ -169,7 +169,7 @@ amount = 8.0
 
 [sub_resource type="Resource" id="thick_skin_1"]
 script = ExtResource("t_modifier")
-title = "8% increased Ally Health"
+title = "+8% ally health"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("thick_skin_change1")])
 
 [sub_resource type="Resource" id="thick_skin_in1"]
@@ -193,7 +193,7 @@ amount = 40.0
 
 [sub_resource type="Resource" id="last_crunch_1"]
 script = ExtResource("t_modifier")
-title = "Your Sprout bursts as it dies, for 40 Damage"
+title = "When Sprout dies, it bursts for 40 damage."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("last_crunch_change1")])
 
 [sub_resource type="Resource" id="last_crunch_in1"]

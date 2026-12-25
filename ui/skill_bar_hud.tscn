@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://biip3udvj7gp"]
 
+[ext_resource type="PackedScene" path="res://ui/pick_up_button.tscn" id="pick_up"]
 [ext_resource type="Script" uid="uid://b6bja745np7dp" path="res://ui/skill_bar_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/skill_slot_button.tscn" id="2_slot"]
 [ext_resource type="PackedScene" uid="uid://be5qhuy5m4u6v" path="res://ui/button_badge.tscn" id="3_badge"]
@@ -32,6 +33,15 @@ layout_mode = 0
 
 [node name="Slot4" parent="." unique_id=1813923667 instance=ExtResource("2_slot")]
 layout_mode = 0
+
+[node name="PickUpButton" parent="." instance=ExtResource("pick_up")]
+layout_mode = 0
+
+[node name="PickUpBadge" parent="." instance=ExtResource("3_badge")]
+visible = false
+layout_mode = 0
+custom_minimum_size = Vector2(34, 34)
+action = &"pick_up"
 
 [node name="Badge0" parent="." instance=ExtResource("3_badge")]
 visible = false

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dine7ow8ri7ii"
-path="res://.godot/imported/bunny_smirk.png-cc904ba9391823328f897bf063454558.ctex"
+path.bptc="res://.godot/imported/bunny_smirk.png-cc904ba9391823328f897bf063454558.bptc.ctex"
+path.astc="res://.godot/imported/bunny_smirk.png-cc904ba9391823328f897bf063454558.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/briar/portraits/bunny_smirk.png"
-dest_files=["res://.godot/imported/bunny_smirk.png-cc904ba9391823328f897bf063454558.ctex"]
+dest_files=["res://.godot/imported/bunny_smirk.png-cc904ba9391823328f897bf063454558.bptc.ctex", "res://.godot/imported/bunny_smirk.png-cc904ba9391823328f897bf063454558.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -5,14 +5,16 @@ extends Node
 ## changes, defeat and a new player scene, and only relaunching the game restores the launch one.
 ## The `gear` console command is the only way to change it in this experiment.
 ##
-## It prints the poses of the fox's Standee, its Portraits and the pause menu's crop, and every view
-## shows the same textures: `frames`, `portrait` and `pause_crop`. A change prints them all again,
+## It prints the poses of the fox's Standee and its Portraits, and every view shows the same
+## textures: `frames` and `portrait`. A change prints them all again,
 ## once, in SubViewports, and the next frame copies the new pixels into the same textures on the
 ## GPU, all in one frame, so each view shows them without being told: no pose restarts, no Line
 ## advances, no menu closes.
 
 ## The textures hold the Appearance last chosen.
 signal printed
+## What the fox wears changed: the textures follow a moment later.
+signal chosen
 
 const STRAIGHT_ALPHA := preload("res://characters/player/gear/straight_alpha.tres")
 const AREAS: Dictionary[StringName, GearPiece.Area] = {
@@ -42,7 +44,6 @@ static var _dice := _new_dice()
 # while it prints its own, instead of a blank fox.
 static var _frames: SpriteFrames
 static var _portrait: Portrait
-static var _pause_crop: AtlasTexture
 static var _textures: Array[DrawableTexture2D] = [] # the poses in the body's order, then the Expressions
 var _printing := false # a print is under way
 var _again := false # the Appearance changed during it
@@ -59,12 +60,6 @@ var portrait: Portrait:
 	get:
 		_make_textures()
 		return _portrait
-
-## The part of the Idle print the pause menu shows.
-var pause_crop: AtlasTexture:
-	get:
-		_make_textures()
-		return _pause_crop
 
 
 func _enter_tree() -> void:
@@ -93,6 +88,7 @@ func wear(area: GearPiece.Area, word: StringName) -> bool:
 	if _word_for(area) != word:
 		_chosen[area] = word
 		_print()
+		chosen.emit()
 	return true
 
 
@@ -108,6 +104,7 @@ func reset() -> void:
 	_chosen.clear()
 	if _words() != before:
 		_print()
+		chosen.emit()
 
 
 ## Every Appearance this body can wear, as a word per area. Headwear first, bare head last.
@@ -172,9 +169,6 @@ func _make_textures() -> void:
 		var texture := _blank(body.portrait_size)
 		_portrait.set((Portrait.ExpressionId.find_key(expression) as String).to_lower(), texture)
 		_textures.append(texture)
-	_pause_crop = AtlasTexture.new()
-	_pause_crop.atlas = _frames.get_frame_texture(&"idle", 0)
-	_pause_crop.region = Rect2(body.pause_crop.position * body.resolution, body.pause_crop.size * body.resolution)
 
 
 static func _blank(size: Vector2i) -> DrawableTexture2D:

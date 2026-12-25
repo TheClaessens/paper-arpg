@@ -195,7 +195,7 @@ func test_the_values_an_argument_takes() -> void:
 	assert_eq(console._values_of("on|off"), PackedStringArray(["on", "off"]))
 	assert_eq(console._values_of("follow"), PackedStringArray(["follow"]))
 	assert_eq(console._values_of("<amount>"), PackedStringArray(), "no callback, no values")
-	assert_eq(console._values_of("<setting>"), PackedStringArray(["pixelated", "customise_in_dungeon", "volume"]))
+	assert_eq(console._values_of("<setting>"), PackedStringArray(["pixelated", "volume", "music_volume", "tips"]))
 
 
 func test_suggestions_follow_the_argument_being_typed() -> void:
@@ -223,7 +223,7 @@ func test_a_toggles_dot_follows_its_command() -> void:
 	console.register_toggle(&"flip", owner_node.ping, &"Draw", "Flip.", func() -> bool: return on[0])
 	var pins := console._pinned()
 	assert_eq(pins[0], {label = "collisions", line = "collisions", on = false}, "the Console's own toggles first, by name")
-	assert_eq(pins.map(func(pin: Dictionary) -> String: return pin.label), ["collisions", "flip", "nav", "pixelated", "customise_in_dungeon"])
+	assert_eq(pins.map(func(pin: Dictionary) -> String: return pin.label), ["collisions", "flip", "nav", "pixelated", "tips"])
 	assert_eq(pins[3].line, "set pixelated true", "a bool setting's button sets the opposite")
 	on[0] = true
 	assert_true(console._pinned()[1].on)

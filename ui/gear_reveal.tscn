@@ -1,0 +1,159 @@
+[gd_scene format=3 uid="uid://3pf0ilcgtti6"]
+
+[ext_resource type="Script" path="res://ui/gear_reveal.gd" id="script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
+[ext_resource type="LabelSettings" uid="uid://brg2rxk2ict6t" path="res://ui/theme/screen_title_56.tres" id="title"]
+[ext_resource type="AudioStream" path="res://sounds/equip.tres" id="equip_sound"]
+[ext_resource type="AudioStream" path="res://sounds/reveal.tres" id="reveal_sound"]
+[ext_resource type="Script" path="res://ui/socket_marks.gd" id="marks"]
+
+[node name="GearReveal" type="Control"]
+process_mode = 3
+visible = false
+z_index = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+wear_sound = ExtResource("equip_sound")
+sound = ExtResource("reveal_sound")
+
+[node name="Art" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Inside" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+alignment = 1
+theme_type_variation = &"RevealText"
+
+[node name="Found" type="Label" parent="Inside"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GearCount"
+text = "He kept this for himself"
+autowrap_mode = 3
+
+[node name="Name" type="Label" parent="Inside"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = ExtResource("title")
+autowrap_mode = 3
+uppercase = true
+
+[node name="Power" type="Label" parent="Inside"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"RevealPower"
+autowrap_mode = 3
+
+[node name="Socket" type="HBoxContainer" parent="Inside"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"RevealButtons"
+
+[node name="Sockets" type="Control" parent="Inside/Socket"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("marks")
+mark = 44.0
+
+[node name="Word" type="Label" parent="Inside/Socket"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RevealSocket"
+text = "It has a socket for a stamp"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Inside"]
+layout_mode = 2
+theme_type_variation = &"RevealButtons"
+
+[node name="WearIt" type="Button" parent="Inside/Buttons" groups=["own_sound"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 88)
+layout_mode = 2
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="Inside/Buttons/WearIt" instance=ExtResource("sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"red"
+corner_radius = 12
+base = 6
+hatched = true
+rim = 2
+
+[node name="Word" type="Label" parent="Inside/Buttons/WearIt"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ResumeLabel"
+text = "Wear it"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Later" type="Button" parent="Inside/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 88)
+layout_mode = 2
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="Inside/Buttons/Later" instance=ExtResource("sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"blue"
+corner_radius = 12
+base = 6
+hatched = true
+rim = 2
+
+[node name="Word" type="Label" parent="Inside/Buttons/Later"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ResumeLabel"
+text = "Later"
+horizontal_alignment = 1
+vertical_alignment = 1

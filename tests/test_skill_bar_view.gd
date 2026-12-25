@@ -38,10 +38,10 @@ func after_each() -> void:
 	get_tree().paused = false
 
 
-## Opens the view from the pause menu, as its Skill bar tile does.
+## Opens the view from the pause menu, as its Skill bar Postal tag does.
 func _open() -> void:
 	menu.open()
-	(menu.get_node("%SkillBarTile") as Button).pressed.emit()
+	(menu.get_node("%SkillBarTag") as Button).pressed.emit()
 
 
 func _cell(slot: int) -> Button:

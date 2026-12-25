@@ -13,16 +13,21 @@ const NAMES: Dictionary[JoyButton, String] = {
 	JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
 }
+## The same for each trigger.
+const TRIGGERS: Dictionary[JoyAxis, String] = {JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT"}
 
 
 func _ready() -> void:
 	(%Name as Label).text = button_name(action)
 
 
-## The name of the first controller button bound to `action`, or "" with none.
+## The name of the first controller button or trigger bound to `action`, or "" with none.
 static func button_name(action: StringName) -> String:
 	for event in InputMap.action_get_events(action):
 		var button := event as InputEventJoypadButton
 		if button:
 			return NAMES.get(button.button_index, "?")
+		var trigger := event as InputEventJoypadMotion
+		if trigger and trigger.axis in TRIGGERS:
+			return TRIGGERS[trigger.axis]
 	return ""

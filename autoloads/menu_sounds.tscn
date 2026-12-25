@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://autoloads/menu_sounds.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://sounds/ui_press.tres" id="ui_press_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_focus.tres" id="ui_focus_sound"]
+
+[node name="MenuSounds" type="Node"]
+script = ExtResource("1_script")
+press_sound = ExtResource("ui_press_sound")
+focus_sound = ExtResource("ui_focus_sound")

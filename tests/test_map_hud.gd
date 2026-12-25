@@ -1,8 +1,8 @@
 extends GutTest
 ## The map HUD (.scratch/minimap/spec.md): what becomes Explored, when it starts empty, the
 ## projection both maps share, where the Minimap, the Map button and its hint show by the device in
-## use, and the Map overlay over play (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). The pause
-## menu's Map tile is the game scene's (test_game.gd).
+## use, and the Map overlay over play (.scratch/ui-overhaul/spec.md, Q12 to Q19 and Q41). The Map
+## button and `toggle_map` in the game scene are test_game.gd's.
 
 const Fixture := preload("res://tests/fixture.gd")
 const HudScene := preload("res://ui/map_hud.tscn")
@@ -168,6 +168,23 @@ func _enter_dungeon(seed: int) -> Dungeon:
 	return dungeon
 
 
+# .scratch/performance/spec.md, rule 4: walking on only moves the drawing.
+func test_the_map_is_drawn_anew_only_when_its_cells_change() -> void:
+	_enter_dungeon(7)
+	var lines: Node2D = hud.get_node("Minimap/Floor/Lines")
+	await wait_process_frames(2)
+	var drawn: Array[int] = [0]
+	lines.draw.connect(func() -> void: drawn[0] += 1)
+	var at := lines.position
+	player.global_position += Vector3(0.1, 0.0, 0.0)
+	await wait_process_frames(5)
+	assert_ne(lines.position, at, "moved along")
+	assert_eq(drawn[0], 0, "in the same cell")
+	player.global_position += Vector3(1.0, 0.0, 0.0)
+	await wait_process_frames(5)
+	assert_eq(drawn[0], 1, "in the next cell, once")
+
+
 func test_the_walls_fade_earlier_than_the_floor_so_the_floor_dissolves_last() -> void:
 	var view: MapView = hud.get_node("Minimap")
 	assert_lt(view.wall_fade.x, view.floor_fade.x, "walls start fading first")
@@ -210,10 +227,6 @@ func test_toggle_map_and_the_map_button_switch_the_overlay_only_in_a_dungeon() -
 	assert_true(minimap.visible)
 	assert_true(stamp.visible)
 	assert_eq(face.face, &"indigo")
-	hud.show_map()
-	assert_true(overlay.visible, "the pause menu's Map tile turns it on")
-	hud.show_map()
-	assert_true(overlay.visible, "and never off")
 
 
 # Q12: drawn over play, under the HUD's buttons, see-through; it takes no input and doesn't pause.
@@ -361,7 +374,7 @@ func test_the_overlay_draws_every_explored_cell_alike_outside_its_clear_zone_and
 	var dungeon := _enter_dungeon(7)
 	var map: MapView = hud.get_node("Overlay")
 	map.clear_zone = Rect2()
-	hud.show_map()
+	_press_toggle_map()
 	await wait_process_frames(2)
 	for group: String in ["Floor", "Walls"]:
 		var material := (map.get_node(group) as CanvasItem).material as ShaderMaterial

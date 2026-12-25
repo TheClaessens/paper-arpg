@@ -8,6 +8,7 @@ extends Skill
 ## is its scene's. With its Node for it, its Throw range is above 0 and the Ally throws carrots from that
 ## far, in place of its scene's attack. What the Modifiers do where a projectile ends, that throw does
 ## (see Ally.be_with()). With its last Node, each bursts as it dies, for a Damage of its own.
+## With the Gear for it (Skill.COMES_BACK), each grows back once where it died, for half as long.
 
 ## The names of the Ally's Health, Lifetime and Draw radius (see GLOSSARY.md), and of how far it throws,
 ## among the Skill's numbers.
@@ -66,10 +67,11 @@ func numbers() -> Dictionary[StringName, float]:
 
 
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
-	for ally_there: Variant in _grown: # a freed one can't be read as an Ally
+	var before := _grown.duplicate()
+	_grown.clear() # first: only one that is still among them grows back
+	for ally_there: Variant in before: # a freed one can't be read as an Ally
 		if is_instance_valid(ally_there):
 			(ally_there as Ally).wither()
-	_grown.clear()
 	var middle := character.global_position + spot_for(aim, snapshot.number(RANGE))
 	var count := snapshot.count(SPROUTS, 1)
 	var aside := aim.normalized().cross(Vector3.UP) * APART
@@ -107,13 +109,23 @@ func _grow(snapshot: Snapshot, spot: Vector3) -> void:
 	_grown.append(grown)
 	if snapshot.number(LAST_DAMAGE) > 0.0:
 		grown.health.died.connect(_burst_at.bind(grown, _last_hit(snapshot)))
+	if snapshot.comes_back():
+		grown.sunk.connect(_grow_back.bind(grown, snapshot))
+
+
+## Grows one once more where `dead` has sunk, unless a newer one took its place or its Character is dead.
+func _grow_back(dead: Ally, snapshot: Snapshot) -> void:
+	if dead not in _grown or character.health.is_dead():
+		return
+	_grown.erase(dead)
+	_grow(snapshot.echo([ALLY_HEALTH, LIFETIME, LAST_DAMAGE]), dead.global_position)
 
 
 ## The Hit of an Ally that bursts as it dies: its own Damage, so what changes its attack's doesn't change it.
 func _last_hit(snapshot: Snapshot) -> Hit:
 	var last: Dictionary[StringName, float] = {DAMAGE: snapshot.number(LAST_DAMAGE), KNOCKBACK: LAST_KNOCKBACK,
 			STAGGER: LAST_STAGGER, BURST_RADIUS: snapshot.number(BURST_RADIUS)}
-	return Hit.new(Snapshot.new(snapshot.tags, last, []), character, true, hostile_mask())
+	return Hit.new(Snapshot.new(snapshot.tags, snapshot.with_luck(last), []), character, true, hostile_mask())
 
 
 func _burst_at(dying: Ally, hit: Hit) -> void:

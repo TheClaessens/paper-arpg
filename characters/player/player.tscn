@@ -24,10 +24,14 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/carrot_patch.tscn" id="31_carrot_patch"]
 [ext_resource type="Script" path="res://characters/floating_numbers/floating_numbers.gd" id="40_numbers"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/carrot_rain.tscn" id="32_carrot_rain"]
+[ext_resource type="Script" path="res://characters/player/satchel.gd" id="satchel"]
+[ext_resource type="Script" path="res://characters/player/pick_up.gd" id="pick_up"]
 [ext_resource type="AudioStream" path="res://sounds/hurt.tres" id="hurt_sound"]
 [ext_resource type="AudioStream" path="res://sounds/down.tres" id="down_sound"]
 [ext_resource type="AudioStream" path="res://sounds/level_up.tres" id="level_up_sound"]
 [ext_resource type="AudioStream" path="res://sounds/super_gain.tres" id="super_gain_sound"]
+[ext_resource type="AudioStream" path="res://sounds/step.tres" id="step_sound"]
+[ext_resource type="AudioStream" path="res://sounds/quills.tres" id="quills_sound"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -76,6 +80,7 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Standee" parent="." unique_id=656968990 instance=ExtResource("2_standee")]
 pixel_size = 0.00193
 foot_scale = 0.91
+step_sound = ExtResource("step_sound")
 
 [node name="Movement" type="Node" parent="." unique_id=656968991]
 script = ExtResource("4_movement")
@@ -106,6 +111,10 @@ script = ExtResource("21_build")
 script = ExtResource("25_appearance")
 body = ExtResource("26_fox_gear")
 
+[node name="Satchel" type="Node" parent="."]
+script = ExtResource("satchel")
+quills_sound = ExtResource("quills_sound")
+
 [node name="FloatingNumbers" type="Node3D" parent="." node_paths=PackedStringArray("hurtbox", "health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
 script = ExtResource("40_numbers")
@@ -119,6 +128,9 @@ script = ExtResource("11_controls")
 
 [node name="ControllerAim" type="Node" parent="."]
 script = ExtResource("controller_aim")
+
+[node name="PickUp" type="Node" parent="."]
+script = ExtResource("pick_up")
 
 [node name="FacingArrow" type="Node3D" parent="." unique_id=512963340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)

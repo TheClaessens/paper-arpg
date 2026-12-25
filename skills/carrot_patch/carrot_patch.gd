@@ -62,10 +62,11 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	_planted = (super_patch if super_carrot in snapshot.applied else patch).instantiate()
 	_planted.snapshot = snapshot
 	_planted.mask = hostile_mask()
+	_planted.grew_back.connect(func(again: Patch) -> void: _planted = again)
 	if snapshot.triggers(Trigger.When.POP_UP):
 		_planted.ripe_hit = _hit(snapshot, false, carrot_feedback)
 	if snapshot.number(NETTLE_DAMAGE) > 0.0:
 		var stings: Dictionary[StringName, float] = {DAMAGE: snapshot.number(NETTLE_DAMAGE), KNOCKBACK: 0.0, STAGGER: 0.0}
-		_planted.nettle_hit = Hit.new(Snapshot.new(snapshot.tags, stings, []), character, false, hostile_mask(), nettle_feedback)
+		_planted.nettle_hit = Hit.new(Snapshot.new(snapshot.tags, snapshot.with_luck(stings), []), character, false, hostile_mask(), nettle_feedback)
 	_add_to_world(_planted)
 	_planted.global_position = character.global_position + spot

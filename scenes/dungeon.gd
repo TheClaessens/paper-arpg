@@ -23,6 +23,8 @@ const CORNER_HALF_WALL := 5
 ## For a one-room study, keep the Exit room and its approach from this Seed.
 @export var exit_room_only := false
 
+## The level its Drops roll at, from 1 up. Set it before the Dungeon enters the tree.
+var drop_level := 1
 ## What it is built from: its floor and wall cells, for the maps to read. Set in _ready.
 var layout: DungeonLayout
 

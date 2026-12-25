@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsq2mxgg73j7"
-path="res://.godot/imported/class.webp-514707fa5feb44d7dfabbbf0a27a83d9.ctex"
+path.bptc="res://.godot/imported/class.webp-514707fa5feb44d7dfabbbf0a27a83d9.bptc.ctex"
+path.astc="res://.godot/imported/class.webp-514707fa5feb44d7dfabbbf0a27a83d9.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/first_act/class.webp"
-dest_files=["res://.godot/imported/class.webp-514707fa5feb44d7dfabbbf0a27a83d9.ctex"]
+dest_files=["res://.godot/imported/class.webp-514707fa5feb44d7dfabbbf0a27a83d9.bptc.ctex", "res://.godot/imported/class.webp-514707fa5feb44d7dfabbbf0a27a83d9.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -6,6 +6,10 @@ extends Node3D
 ## it, so they outlive it, unless it sets off those still on it as it ends. It lies beside its
 ## Character and reads its activation's Snapshot, so it outlives both; a Level change frees it.
 
+## Its time ran out and `again` grew in its place: with the Gear for it (Skill.COMES_BACK), once, for half
+## as long.
+signal grew_back(again: Patch)
+
 ## How long it takes to come up and to go again, in seconds.
 const RISES := 0.25
 const SINKS := 0.3
@@ -26,6 +30,9 @@ const CARROTS_OUT := 0.6
 @export var roots: PackedScene
 ## The nettles on it, made for a radius of 1: a scene whose root is a Node3D.
 @export var nettles: PackedScene
+## The Sounds of its roots taking hold of an Enemy, and of a carrot coming up.
+@export var root_sound: AudioStream
+@export var grow_sound: AudioStream
 
 ## Its activation's Snapshot, and the layers of whom it slows. Set before it enters the tree.
 var snapshot: Snapshot
@@ -59,6 +66,8 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	if _left <= 0.0:
 		end()
+		if snapshot.comes_back():
+			_grow_back()
 		return
 	_slow_who_is_here()
 	if _grown.size() < snapshot.count(CarrotPatch.CARROTS_GROWN, 0) and _age >= FIRST_CARROT + NEXT_CARROT * _grown.size():
@@ -84,12 +93,23 @@ func end() -> void:
 	sink.tween_callback(queue_free)
 
 
+func _grow_back() -> void:
+	var again: Patch = (load(scene_file_path) as PackedScene).instantiate()
+	again.snapshot = snapshot.echo([CarrotPatch.PATCH_DURATION])
+	again.mask = mask
+	again.ripe_hit = ripe_hit.echo() if ripe_hit else null
+	again.nettle_hit = nettle_hit.echo() if nettle_hit else null
+	add_sibling(again)
+	again.global_position = global_position
+	grew_back.emit(again)
+
+
 ## Its nettles sting everyone on it once, but nobody behind a wall.
 func _sting() -> void:
 	_stung += 1
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	for hurtbox in Hurtbox.in_sight(get_world_3d(), global_position, snapshot.number(CarrotPatch.PATCH_RADIUS), mask):
-		pushes[hurtbox] = Vector3.RIGHT # it pushes nobody
+		pushes[hurtbox] = Vector3.UP # out of the ground, under a Guard, and it pushes nobody
 	nettle_hit.land(pushes)
 
 
@@ -129,6 +149,7 @@ func _holds(character: Character) -> bool:
 	if id not in _roots:
 		_roots[id] = roots.instantiate()
 		add_child(_roots[id])
+		Sounds.play(root_sound)
 	_roots[id].global_position = character.global_position
 	return true
 
@@ -148,6 +169,7 @@ func _grow_carrot() -> void:
 	var grown: Node3D = carrot.instantiate()
 	grown.position = spot
 	add_sibling(grown)
+	Sounds.play(grow_sound)
 	_grown.append(grown)
 
 

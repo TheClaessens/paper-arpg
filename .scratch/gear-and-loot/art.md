@@ -1,0 +1,32 @@
+# Art for Gear, Stamps and the chest
+
+Drawn by Codex, with these prompts. It got the game's own art as references (`ref/`).
+
+## Hats and backs
+
+Draw replaceable gear for a paper puppet fox in a game. STYLE, match ref/fox_style.png exactly: dark brown ink line, flat paint in 2 or 3 values, crumpled-paper fibre, no glow, no soft shading. Use your built-in image generation. No SVG, no shapes drawn in code. No readable words or letters anywhere. Every file is a PNG with a truly transparent background (check the corners), one object alone, at least 40 px clear on every side, no floor shadow, no border. These are replaceable pieces of a paper puppet: ref/fox_idle.png is the bare fox they go on, facing right. They are shown small on a phone, so the silhouette must say what it is at 60 pixels.
+Match how the existing pieces are painted, framed and sized: hats like ref/postal-cap.png and ref/airmail-hat.png (seen from the front three-quarter, brim or front to the RIGHT, the lower edge drawn full so it can overlap the crown of the head, no head inside, no ears), tails like ref/clockwork-tail.png and ref/fox-tail.png (the root that joins the fox at the RIGHT, the tail going LEFT and up).
+1. return-to-sender.png, 1600x1400: the most special piece in the game, the end boss's trophy. A peacock's tail made of letters that were never delivered: a great fan of 9 to 11 old cream and airmail-striped envelopes spreading to the left and up from a short bound root at the right, each one like a peacock feather, with a big red wax seal as the eye of each feather, gold thread between them, tattered edges, a few golden stamps. Majestic, wide, symmetrical fan, cream, crimson and gold. The root is at the RIGHT edge at about two thirds of the height.
+2. candle-helmet.png, 1100x900: a dented tin miner's helmet with a fat lit candle stuck on the front with wax dripping down, small bold orange flame.
+3. flowerpot.png, 1000x900: a terracotta flowerpot worn upside up as a hat, a cracked rim, dark soil and a small green seedling with two leaves growing out of the top.
+4. hedgehog-coat.png, 1100x850: a back piece in place of the tail: a round bristling bundle of hedgehog quills, dark brown with cream tips, root at the RIGHT, quills pointing left and up.
+Generate 1 first and use it as the reference for the others. Save them in the current folder and write to notes.txt the pixel position in each file of the point where it joins the fox (middle of the lower brim for hats, the root for tails).
+
+## Paws and the basket
+
+Draw replaceable gear for a paper puppet fox in a game. STYLE, match ref/fox_style.png exactly: dark brown ink line, flat paint in 2 or 3 values, crumpled-paper fibre, no glow, no soft shading. Use your built-in image generation. No SVG, no shapes drawn in code. No readable words or letters anywhere. Every file is a PNG with a truly transparent background (check the corners), one object alone, at least 40 px clear on every side, no floor shadow, no border. These are replaceable pieces of a paper puppet: ref/fox_idle.png is the bare fox they go on, facing right. They are shown small on a phone, so the silhouette must say what it is at 60 pixels.
+Match how the existing pieces are painted, framed and sized: paws exactly like ref/zombie-hare-paw.png and ref/fox-paw.png (cuff at the LEFT, hand reaching RIGHT, the same size on the canvas), the back piece like ref/clockwork-tail.png (the root that joins the fox at the RIGHT, the thing itself going LEFT and up).
+1. postmark-paw.png, 970x700: a casting paw replaced by a heavy post-office hand stamp: a chunky wooden handle as the wrist coming from the cuff at the LEFT, a big round iron stamp head with a red inked rubber face at the RIGHT, facing right. Heavy, bold, a bit comical.
+2. slingshot-paw.png, 970x700: a casting paw replaced by a forked wooden slingshot: a rough forked branch growing from a wrapped cuff at the LEFT, the fork at the RIGHT with a red rubber band stretched between its two tips.
+3. carrot-basket.png, 1000x900: a back piece in place of the tail: a woven wicker basket, strapped at its RIGHT side, full of bright orange carrots with green leaves sticking out of the top.
+Save them in the current folder and write to notes.txt the pixel position in each file of the middle of the cuff (paws) or of the strap at the right (basket).
+
+## Stamps, the chest and the postmark
+
+Draw items for a paper game. STYLE, match ref/fox_style.png exactly: dark brown ink line, flat paint in 2 or 3 values, crumpled-paper fibre, no glow, no soft shading. Use your built-in image generation. No SVG, no shapes drawn in code. No readable words or letters anywhere. Every file is a PNG with a truly transparent background (check the corners), one object alone, at least 40 px clear on every side, no floor shadow, no border. These are replaceable pieces of a paper puppet: ref/fox_idle.png is the bare fox they go on, facing right. They are shown small on a phone, so the silhouette must say what it is at 60 pixels.
+A. Seven postage stamps, each its own 512x512 PNG, seen straight from the front, upright, all exactly the same size and shape: a tall rectangular stamp with bold perforated edge (few, large teeth), cream paper border, one flat colour ground and one big simple picture filling it. No numbers, no letters.
+stamp-thorn.png: a curved thorn branch, crimson ground. stamp-swallow.png: a flying swallow, sky blue ground. stamp-compass.png: a compass rose needle, teal ground. stamp-needle.png: a threaded sewing needle going through a heart-shaped leaf, dark violet ground. stamp-pumpkin.png: a fat pumpkin, orange ground. stamp-heart.png: a red heart with a bandage, pale pink ground. stamp-clover.png: a four-leaf clover, bright green ground.
+Generate stamp-thorn.png first and use it as reference for the size, border and teeth of the others.
+B. chest-closed.png and chest-open.png, 1024x1024 each: a travelling postal trunk as a treasure chest: worn red-brown leather, brass corners, two straps, a big brass lock shaped like an envelope. Seen from the front and slightly above, matching how objects in ref/props.png are painted. Closed, then the SAME trunk at the same place and size with the lid thrown open and warm golden paper light and letters inside. The bottom of the trunk 60 px above the lower edge, filling 80 percent of the width.
+C. postmark.png, 512x512: a round red ink postmark, two rings with wavy cancellation lines to the right, no letters.
+Save them all in the current folder.

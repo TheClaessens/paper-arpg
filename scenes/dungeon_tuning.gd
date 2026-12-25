@@ -8,6 +8,8 @@ extends Resource
 @export var side_rooms := Vector2i(2, 5)
 ## A room's floor, in cells a side.
 @export var room_size := Vector2i(5, 9)
+## The Exit room's floor, in cells a side, or zero for the same as any room's.
+@export var exit_room_size := Vector2i.ZERO
 ## How many cells lie between two rooms' floors, at least.
 @export var room_gap := 2
 @export var corridor_width := 2

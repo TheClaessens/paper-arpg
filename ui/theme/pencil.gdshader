@@ -13,12 +13,14 @@ shader_type canvas_item;
 // by the renderer, never written into the material or a scene file. Godot allows 16 per shader, so
 // some come in pairs, each half named by a #define below it.
 instance uniform vec2 face_size;
-instance uniform vec2 plate_sizes;
+instance uniform vec3 plate_sizes;
 #define corner_radius plate_sizes.x
 #define base plate_sizes.y // how far the Ink base shows below the face
-instance uniform vec2 line_widths;
+#define point plate_sizes.z // how far in the left end comes to a point, as on a Postal tag
+instance uniform vec3 line_widths;
 #define ink_line line_widths.x
 #define cut_edge line_widths.y
+#define rim line_widths.z // an Ink line outside the Cut edge
 instance uniform vec2 band_heights;
 #define light_band band_heights.x
 #define dark_band band_heights.y
@@ -93,10 +95,18 @@ vec2 to_face(vec2 p) {
 	return from_centre + face_size / 2.0;
 }
 
-// Signed distance from `p` to the face's outline, the face drawn at `scale` of its size.
+// Signed distance from `p` to the face's outline, the face drawn at `scale` of its size. With a
+// `point`, two straight cuts from the middle of the left side take off its left corners.
 float face_shape(vec2 p, float scale) {
 	vec2 centre = face_size / 2.0;
-	return rounded_box((to_face(p) - centre) / scale + centre, face_size, corner_radius) * scale;
+	vec2 q = (to_face(p) - centre) / scale + centre;
+	float d = rounded_box(q, face_size, corner_radius);
+	if (point > 0.0) {
+		// The lower half folded onto the upper, so one cut serves both corners.
+		vec2 folded = vec2(q.x, centre.y - abs(q.y - centre.y));
+		d = max(d, dot(folded - vec2(0.0, centre.y), normalize(vec2(-centre.y, -point))));
+	}
+	return d * scale;
 }
 
 // How much of the pixel lies inside a shape at distance `d`, `pixel` units being one pixel:
@@ -172,7 +182,10 @@ void fragment() {
 	if (cut_edge > 0.0) {
 		colour = mix(cut_edge_colour, colour, inside(plate - ink_line, pixel));
 	}
-	float edge = plate - ink_line - cut_edge;
+	if (rim > 0.0) {
+		colour = mix(ink, colour, inside(plate - ink_line - cut_edge, pixel));
+	}
+	float edge = plate - ink_line - cut_edge - rim;
 	if (perforated && cut_edge > 0.0) {
 		// Half-round punches every 12 units, centred on each straight edge of the stamp.
 		vec2 p = abs(local - face_size * 0.5);

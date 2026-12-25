@@ -1,7 +1,8 @@
 class_name ActLevel
 extends Node3D
 ## A Level of an Act (see GLOSSARY.md): hand-built, with a ribbon across its Exit that tears once every
-## Enemy under its Enemies node is dead and its Parcel, if it has one, is taken. Then the Exit leads to
+## Enemy under its Enemies node is dead and its Parcel, if it has one, is taken. Those under its Optional
+## node, in side rooms, don't hold it. Then the Exit leads to
 ## `next`, or ends the Act without one. The game scene changes the Level (Game.change_level()); this only
 ## says when.
 
@@ -10,17 +11,40 @@ signal exit_reached
 
 ## The ribbon's print once torn.
 @export var torn_ribbon: Texture2D
-## The Level its Exit leads to, or null in the last Level of the Act.
-@export var next: PackedScene
-## The Boss in it, or null: the game scene shows its Boss bar.
+## The Sound of it tearing.
+@export var tear_sound: AudioStream
+## The file of the Level its Exit leads to, or empty in the last Level of the Act. A path, so that a Level in
+## memory doesn't hold the rest of the Act there too: the game scene loads the next one ahead (LoadAhead).
+@export_file("*.tscn") var next := ""
+## The Boss or mini-boss in it, or null: the game scene shows its Boss bar.
 @export var boss: Enemy
 ## How much of it the camera shows from top to bottom, in world units: more where a Boss needs the room.
 @export var view_height := Game.VIEW_HEIGHT
+## How much more Health than their kind its Enemies have, and how much more Damage they do (see
+## Enemy.make_tougher()): the later Levels are harder. Its Boss stays as it is.
+@export var health_factor := 1.0
+@export var damage_factor := 1.0
+## How hard it counts for what drops in it: the higher, the higher the grades of its Stamps (see Drops).
+@export var drop_level := 1
+## The Music from when its Boss notices the player until it dies, or null.
+@export var boss_music: AudioStream
 
+var _made_tougher := false
 var _left := 0 # what still keeps the Exit closed: living Enemies, and a Parcel not taken
 
 @onready var _exit: Area3D = $Exit
 @onready var _ribbon: Sprite3D = $Ribbon
+
+
+# Before its children enter: that is when an Enemy can be made tougher.
+func _enter_tree() -> void:
+	if _made_tougher:
+		return
+	_made_tougher = true
+	for group: Node in [$Enemies, get_node_or_null(^"Optional")]:
+		for enemy: Enemy in (group.get_children() if group else []):
+			if enemy != boss:
+				enemy.make_tougher(health_factor, damage_factor)
 
 
 func _ready() -> void:
@@ -46,6 +70,7 @@ func is_open() -> bool:
 func _count_down() -> void:
 	_left -= 1
 	if _left == 0:
+		Sounds.play(tear_sound)
 		_open_exit()
 
 

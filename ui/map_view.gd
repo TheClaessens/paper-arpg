@@ -12,9 +12,13 @@ extends Control
 ## Minimap, fades it out into the Fog of war by distance from the Character, sparing the room the
 ## Character is in. The Map overlay draws every Explored cell at `strength`, see-through over play,
 ## and nothing in its `clear_zone` around the Character.
+## The floor and the walls are drawn once for the cells there are, on the Dungeon's ground, and then
+## only moved as the Character walks: they are drawn anew when the cells change (see _cells_drawn).
 
 ## How much the camera's tilt shortens the screen-down axis of the ground.
 const SQUASH := 0.6
+## The corners of an Enemy dot's circle.
+const DOT_CORNERS := 32
 ## How far the clear zone's edge fades in, in viewport units: CLEAR_FADE in ui/map_fade.gdshader.
 const CLEAR_FADE := 8.0
 
@@ -59,69 +63,106 @@ var camera: Camera3D
 var explored: Dictionary[Vector2i, bool] = {}
 var current: Dictionary[Vector2i, bool] = {}
 
-var _origin := Vector3.ZERO # the Character's ground position while drawing
-var _axes: Array[Vector3] = [] # the camera's ground axes for this frame's drawing
-var _frame_cells: Array[Vector2i] = [] # the cells drawn this frame
+var _origin := Vector3.ZERO # the Character's ground position this frame
+var _axes: Array[Vector3] = [] # the camera's ground axes this frame
+var _shown_cells: Array[Vector2i] = [] # the cells the floor and walls are drawn for
+var _cells_drawn: Array = [] # what those were drawn from: when one of these changes, they are drawn anew
+var _dots := PackedVector2Array() # where the Enemy dots are on the map
+var _forward := Vector2.ZERO # where the Character faces on the map
+static var _circle: ArrayMesh # a circle 1 across, for every dot of both maps
 
 @onready var _floor: CanvasGroup = $Floor
 @onready var _walls: CanvasGroup = $Walls
 # What each group holds to draw on (a CanvasGroup's own drawing doesn't show).
-@onready var _floor_lines: Control = $Floor/Lines
-@onready var _wall_lines: Control = $Walls/Lines
+@onready var _floor_lines: Node2D = $Floor/Lines
+@onready var _wall_lines: Node2D = $Walls/Lines
 
 
 func _ready() -> void:
 	_floor_lines.draw.connect(_draw_floor)
 	_wall_lines.draw.connect(_draw_walls)
-	resized.connect(_fit_lines)
-	_fit_lines()
 
 
-# A CanvasGroup is as big as its children's rects: the drawing Controls are as big as the map.
-func _fit_lines() -> void:
-	for lines: Control in [_floor_lines, _wall_lines]:
-		lines.size = size
-
-
+# Follows the Character: moves what is drawn, and draws only what changed since the last frame.
 func _process(_delta: float) -> void:
-	if dungeon and is_visible_in_tree():
+	if not _ready_to_draw() or not is_visible_in_tree():
+		return
+	_origin = Vector3(player.global_position.x, 0.0, player.global_position.z)
+	_axes = Controls.axes_of(camera)
+	for child: CanvasGroup in [_floor, _walls]:
+		var material := child.material as ShaderMaterial
+		material.set_shader_parameter(&"scroll", to_map(_origin))
+		material.set_shader_parameter(&"origin", Vector2(_origin.x, _origin.z))
+	_floor_lines.position = size / 2.0 - to_map(_origin)
+	_wall_lines.position = _floor_lines.position
+	# The room's cells are those of the cell the Character is in, so they need no place of their own here.
+	var drawn_from := [dungeon.get_instance_id(), _cell(), explored.size(), size, _axes]
+	if drawn_from != _cells_drawn:
+		_cells_drawn = drawn_from
+		_shown_cells = _cells()
+		_pencil(_floor, floor_fade, true)
+		_pencil(_walls, wall_fade, false)
+		_floor_lines.queue_redraw()
+		_wall_lines.queue_redraw()
+	_mark()
+
+
+# Where the marks are now. The map draws itself anew only when one of them moved.
+func _mark() -> void:
+	var dots := PackedVector2Array()
+	for enemy in enemies_shown():
+		dots.append((size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
+				Vector2.ONE * dot_inset, size - Vector2.ONE * dot_inset))
+	var forward := to_map(player.facing)
+	if dots != _dots or forward != _forward:
+		_dots = dots
+		_forward = forward
 		queue_redraw()
 
 
 ## Where a ground offset from the Character lands on the map, from its centre: along the camera's
 ## flattened right and back axes (as Controls.ground_axes() reads them), the back axis squashed.
 func to_map(offset: Vector3) -> Vector2:
-	var axes := _axes if not _axes.is_empty() else Controls.axes_of(camera) # this frame's, while drawing
+	var axes := _axes if not _axes.is_empty() else Controls.axes_of(camera)
 	return Vector2(offset.dot(axes[0]), offset.dot(axes[1]) * SQUASH) * units_a_metre
 
 
 func _draw() -> void:
 	if not _ready_to_draw():
 		return
-	_origin = Vector3(player.global_position.x, 0.0, player.global_position.z)
-	_axes = Controls.axes_of(camera)
-	_frame_cells = _cells()
-	_pencil(_floor, floor_fade, true)
-	_pencil(_walls, wall_fade, false)
-	_floor_lines.queue_redraw()
-	_wall_lines.queue_redraw()
 	var ink := get_theme_color(&"ink", &"Sticker")
 	# An Enemy's Red dot, dot_width across, its outer mark_line Ink.
-	for enemy in enemies_shown():
-		var at := (size / 2.0 + to_map(enemy.global_position - _origin)).clamp(
-				Vector2.ONE * dot_inset, size - Vector2.ONE * dot_inset)
-		draw_circle(at, dot_width / 2.0, ink)
-		draw_circle(at, dot_width / 2.0 - mark_line, get_theme_color(&"red", &"Sticker"))
-	_draw_arrow(to_map(player.facing), ink)
+	for at in _dots:
+		_draw_dot(at, dot_width, ink)
+		_draw_dot(at, dot_width - mark_line * 2.0, get_theme_color(&"red", &"Sticker"))
+	_draw_arrow(_forward, ink)
 
 
-# Gives a child's shader where the map is on the Dungeon, for the wobble and the Hatching, and, on
-# the Minimap, where its fade runs: the ellipse reach makes on the map, and the room it spares, with
-# the map-to-ground projection to find it.
+# One mesh for every dot: draw_circle() would make the graphics card a new one for each, each frame.
+func _draw_dot(at: Vector2, width: float, colour: Color) -> void:
+	if _circle == null:
+		var corners := PackedVector3Array()
+		for i in DOT_CORNERS:
+			var corner := Vector2.from_angle(i * TAU / DOT_CORNERS) / 2.0
+			corners.append(Vector3(corner.x, corner.y, 0.0))
+		var indices := PackedInt32Array()
+		for i in range(1, DOT_CORNERS - 1):
+			indices.append_array([0, i, i + 1])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = corners
+		arrays[Mesh.ARRAY_INDEX] = indices
+		_circle = ArrayMesh.new()
+		_circle.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	draw_mesh(_circle, null, Transform2D(0.0, Vector2.ONE * width, 0.0, at), colour)
+
+
+# Gives a child's shader what its wobble and Hatching need and, on the Minimap, where its fade runs:
+# the ellipse reach makes on the map, and the room it spares, with the map-to-ground projection to
+# find it. Where the map is on the Dungeon changes as the Character walks: _process() gives that.
 func _pencil(child: CanvasGroup, fade: Vector2, hatched: bool) -> void:
 	var material := child.material as ShaderMaterial
 	material.set_shader_parameter(&"centre", size / 2.0)
-	material.set_shader_parameter(&"scroll", to_map(_origin))
 	material.set_shader_parameter(&"wobble", wobble)
 	material.set_shader_parameter(&"hatched", hatched)
 	material.set_shader_parameter(&"ink", get_theme_color(&"ink", &"Sticker"))
@@ -138,7 +179,6 @@ func _pencil(child: CanvasGroup, fade: Vector2, hatched: bool) -> void:
 		material.set_shader_parameter(&"right", Vector2(_axes[0].x, _axes[0].z))
 		material.set_shader_parameter(&"back", Vector2(_axes[1].x, _axes[1].z))
 		material.set_shader_parameter(&"per_unit", Vector2(1.0, 1.0 / SQUASH) / units_a_metre)
-		material.set_shader_parameter(&"origin", Vector2(_origin.x, _origin.z))
 
 
 # The floor: one joined piece, the current room's cells drawn after the rest in lighter blue.
@@ -147,11 +187,13 @@ func _draw_floor() -> void:
 	if not _ready_to_draw():
 		return
 	for lighter: bool in [false, true]:
-		var colour := get_theme_color(&"map_room_current" if lighter else &"map_room", &"Sticker")
-		for cell in _frame_cells:
+		var corners := PackedVector2Array()
+		for cell in _shown_cells:
 			if dungeon.layout.is_ground(cell) and current.has(cell) == lighter:
-				_floor_lines.draw_colored_polygon(PackedVector2Array([_at(cell.x, cell.y),
-						_at(cell.x + 1, cell.y), _at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)]), colour)
+				corners.append_array([_at(cell.x, cell.y), _at(cell.x + 1, cell.y),
+						_at(cell.x + 1, cell.y + 1), _at(cell.x, cell.y + 1)])
+		_draw_quads(_floor_lines, corners,
+				get_theme_color(&"map_room_current" if lighter else &"map_room", &"Sticker"))
 
 
 # Walls are the sides of each floor cell that meet a wall cell. They draw behind the floor,
@@ -163,7 +205,7 @@ func _draw_walls() -> void:
 	var edge_line := ink_line + get_theme_constant(&"cut_edge", &"Sticker")
 	var rim_line := edge_line + ink_line / 2.0
 	var walls: Array[PackedVector2Array] = []
-	for cell in _frame_cells:
+	for cell in _shown_cells:
 		if not dungeon.layout.is_ground(cell):
 			continue
 		for side: Vector2i in DungeonLayout.SIDES:
@@ -178,9 +220,23 @@ func _draw_walls() -> void:
 
 
 func _draw_lines(walls: Array[PackedVector2Array], width: float, colour: Color) -> void:
+	var corners := PackedVector2Array()
 	for wall in walls:
 		var cap := (wall[1] - wall[0]).normalized() * width / 2.0 # capped, so corners join
-		_wall_lines.draw_line(wall[0] - cap, wall[1] + cap, colour, width)
+		var side := cap.orthogonal()
+		corners.append_array([wall[0] - cap + side, wall[1] + cap + side, wall[1] + cap - side, wall[0] - cap - side])
+	_draw_quads(_wall_lines, corners, colour)
+
+
+# Draws every four of `corners` as a quad, all in one piece: the graphics card takes a hundred cells as
+# easily as one, but not a hundred pieces.
+static func _draw_quads(on: CanvasItem, corners: PackedVector2Array, colour: Color) -> void:
+	if corners.is_empty():
+		return
+	var indices := PackedInt32Array()
+	for first in range(0, corners.size(), 4):
+		indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), indices, corners, [colour])
 
 
 ## The living Enemies whose centre is within reach of the Character, in a straight line: the ones
@@ -200,8 +256,9 @@ func enemies_in_reach() -> Array[Enemy]:
 ## so a dot never shows off the floor, nor on floor fading out.
 func enemies_shown() -> Array[Enemy]:
 	var shown: Array[Enemy] = []
+	var room := _current_area()
 	for enemy in enemies_in_reach():
-		if floor_strength(Vector2(enemy.global_position.x, enemy.global_position.z)) == 1.0:
+		if floor_strength(Vector2(enemy.global_position.x, enemy.global_position.z), room) == 1.0:
 			shown.append(enemy)
 	return shown
 
@@ -211,8 +268,8 @@ func enemies_shown() -> Array[Enemy]:
 ## cell; on the Minimap, the fade of ui/map_fade.gdshader, copied by hand (the larger of the fade at
 ## reach and the room's). The shader measures reach as an ellipse on the map, which is the same as
 ## ground distance over reach while `_pencil` hands it `radii` and `per_unit` as they are. Keep the
-## two in step.
-func floor_strength(point: Vector2) -> float:
+## two in step. `room` is the ground the current cells cover, for whoever asks for many points.
+func floor_strength(point: Vector2, room := _current_area()) -> float:
 	var cell := Vector2i(floori(point.x), floori(point.y))
 	var from := Vector2(player.global_position.x, player.global_position.z)
 	var on_map := to_map(Vector3(point.x - from.x, 0.0, point.y - from.y))
@@ -221,7 +278,6 @@ func floor_strength(point: Vector2) -> float:
 		return 0.0
 	if all_explored:
 		return 1.0 if explored.has(cell) else 0.0
-	var room := _current_area()
 	var outside := ((point - room.get_center()).abs() - room.size / 2.0).max(Vector2.ZERO)
 	return maxf(1.0 - smoothstep(floor_fade.x, floor_fade.y, point.distance_to(from) / reach),
 			1.0 - smoothstep(room_fade.x, room_fade.y, outside.length()))
@@ -241,28 +297,33 @@ func _draw_arrow(forward: Vector2, ink: Color) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-# A ground point of the layout, on the map.
+# A ground point of the layout, on the floor's and the walls' drawing: the Dungeon's own zero is its zero.
 func _at(x: int, z: int) -> Vector2:
-	return size / 2.0 + to_map(Vector3(x, 0.0, z) - _origin)
+	return to_map(Vector3(x, 0.0, z))
+
+
+# The cell the Character is in.
+func _cell() -> Vector2i:
+	return Vector2i(floori(player.global_position.x), floori(player.global_position.z))
 
 
 ## The cells it draws: every Explored one, or, on the Minimap, the Explored cells and the room the
-## Character is in (which the fade spares) within a ring a cell beyond reach. A cell just beyond
-## reach isn't Explored, but the fade has all but taken the floor there, so leaving it out shows no
-## step.
+## Character is in (which the fade spares) within a ring two cells beyond reach of the Character's
+## cell, so they hold until the Character enters another. A cell just beyond reach isn't Explored, but
+## the fade has all but taken the floor there, so leaving it out shows no step.
 ## shortcut: a corridor leaving the room beyond reach is cut at its cell's edge, half faded; only
 ## when the room's far corner is beyond reach (rooms reach 9 by 9). Draw its cells if it shows.
 func _cells() -> Array[Vector2i]:
 	if all_explored:
 		return explored.keys()
 	var cells: Array[Vector2i] = []
-	var middle := Vector2i(floori(_origin.x), floori(_origin.z))
-	var span := ceili(reach) + 1
+	var middle := _cell()
+	var span := ceili(reach) + 2
 	for x in range(middle.x - span, middle.x + span + 1):
 		for z in range(middle.y - span, middle.y + span + 1):
 			var cell := Vector2i(x, z)
 			if (explored.has(cell) or current.has(cell)) \
-					and Vector2(x + 0.5, z + 0.5).distance_to(Vector2(_origin.x, _origin.z)) <= reach + 1.0:
+					and Vector2(cell).distance_to(Vector2(middle)) <= reach + 2.0:
 				cells.append(cell)
 	return cells
 

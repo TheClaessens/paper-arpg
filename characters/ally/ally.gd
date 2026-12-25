@@ -67,11 +67,26 @@ func be_with(character: Character, made: Snapshot) -> void:
 	attack.stagger = made.number(Skill.STAGGER)
 	attack.burst_radius = made.number(Skill.BURST_RADIUS)
 	draw_radius = made.number(Sprout.DRAW_RADIUS)
+	modifiers = [_from_gear(made)]
 	if attack is Throw:
 		attack.range = made.number(Sprout.THROW_RANGE)
 		var at_its_end := Modifier.new()
 		at_its_end.triggers = made.triggers(Trigger.When.END)
-		modifiers = [at_its_end]
+		modifiers.append(at_its_end)
+
+
+# What its Hits get from what its Character wears: the share of Health they take, the chance of a critical
+# one, and the Burst of a kill.
+static func _from_gear(made: Snapshot) -> Modifier:
+	var worn := Modifier.new()
+	for number: StringName in [Skill.HEALTH_SHARE, Skill.CRITICAL_CHANCE, Skill.CRITICAL_DAMAGE]:
+		var change := NumberChange.new()
+		change.number = number
+		change.kind = NumberChange.Kind.FLAT
+		change.amount = made.numbers.get(number, 0.0)
+		worn.number_changes.append(change)
+	worn.triggers = made.triggers(Trigger.When.KILL).filter(func(trigger: Trigger) -> bool: return trigger.burst)
+	return worn
 
 
 func _ready() -> void:

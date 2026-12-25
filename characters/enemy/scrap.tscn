@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://binu0ngtm11um"]
+
+[ext_resource type="PackedScene" path="res://characters/enemy/enemy.tscn" id="base"]
+[ext_resource type="SpriteFrames" path="res://characters/standee/frames/scrap.tres" id="frames"]
+[ext_resource type="Script" path="res://characters/wind_up/wind_up.gd" id="wind_up"]
+[ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="attack"]
+[ext_resource type="Script" path="res://characters/stagger/stagger.gd" id="stagger"]
+[ext_resource type="AudioStream" path="res://sounds/scurry.tres" id="scurry_sound"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.17
+height = 1
+
+[sub_resource type="CapsuleShape3D" id="hurtbox"]
+radius = 0.3
+height = 1
+
+[node name="Scrap" unique_id=1938276001 instance=ExtResource("base")]
+death_sound = ExtResource("scurry_sound")
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
+shape = SubResource("body")
+
+[node name="Standee" parent="." index="1" unique_id=1938276003]
+frames = ExtResource("frames")
+pixel_size = 0.00123
+foot_colour = Color(0.36, 0.42, 0.55, 1)
+foot_scale = 0.5
+wobble_angle = 9.0
+wobble_speed = 20.0
+
+[node name="Movement" parent="." index="2" unique_id=1938276004]
+speed = 3.4
+
+[node name="Chase" parent="." index="3" unique_id=1938276005]
+reach_distance = 0.7
+resume_distance = 0.9
+radius = 0.2
+
+[node name="Aggro" parent="." index="4" unique_id=1938276006]
+radius = 6.5
+
+[node name="CollisionShape3D" parent="Hurtbox" index="0"]
+shape = SubResource("hurtbox")
+
+[node name="Health" parent="." index="6" unique_id=1938276008]
+max_health = 12.0
+
+[node name="HealthBar" parent="." index="7" unique_id=1938276009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+
+[node name="LostMark" parent="." index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+
+[node name="FloatingNumbers" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Bite" parent="Skills" instance=ExtResource("attack")]
+title = "Bite"
+cooldown = 1.6
+range = 1.0
+sweep = 100.0
+damage = 4.0
+knockback = 0.0
+stagger = 0.0
+
+[node name="WindUp" type="Node" parent="."]
+script = ExtResource("wind_up")
+seconds = 0.45
+
+[node name="Stagger" type="Node" parent="."]
+script = ExtResource("stagger")
+
+[editable path="Hurtbox"]

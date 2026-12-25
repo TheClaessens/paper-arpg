@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://cnjx1bamrvc50"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="2_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_change")
+number = &"Cooldown"
+kind = 2
+amount = -100.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "The next other Skill is ready again at once"
+not_for = Array[StringName]([&"Movement"])
+number_changes = Array[ExtResource("2_change")]([SubResource("change_1")])
+lasts = 2.5
+once = true

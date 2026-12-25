@@ -1,25 +1,41 @@
 class_name Drop
-extends Area3D
-## A Drop (see GLOSSARY.md): a Support lying on the ground. Its scene's mask sees only the player's
-## body, so the player's Character walking over it picks it up: a copy goes into the Collection
-## and the Drop is gone. It lies in its Level and goes with it.
-## It looks like a sealed envelope over a Hatched ellipse, with its Support's title above it.
+extends Node3D
+## A Drop (see GLOSSARY.md): a Stamp or a piece of Gear lying on the ground. The player's PickUp finds the
+## nearest one within reach: that one shows its title, and the Pick-up button takes it. It lies in its Level;
+## what still lies there as the player leaves by the Exit comes along (see Game).
+## It looks like the thing itself over a Hatched ellipse, a piece of Gear larger, with the marks of its
+## Sockets (SocketMarks), and a Beam in the colour of its Rarity when it is rare or better.
 ## Its `Look` is a CanvasLayer drawn on the window so the title stays sharp in pixelated view.
-## Each frame its Controls move to where the Drop's spot on the ground shows.
-## A title shows only where it covers no other Drop (shown_titles()). The whole look fades while a
-## wall or a Character stands between the camera and the Drop, since it draws over the world.
+## Each frame its Controls move to where the Drop's spot on the ground shows. The thing itself fades while a
+## wall or a Character stands between the camera and the Drop, since it draws over the world; its Beam
+## doesn't, so it is seen from afar.
 
 ## How strong the look is while something stands between the camera and the Drop (1 is full).
 const FADED := 0.4
 
-## Every Drop in the tree is in this group, set in its scene, so each can see where the others show.
+## Every Drop in the tree is in this group, set in its scene.
 const GROUP := &"drops"
 
-## The Support it holds. Set before it enters the tree.
-var support: Modifier
+## How large a piece of Gear shows, against a Stamp.
+const GEAR_SCALE := 1.7
+
+## The Sounds of a common Drop landing, of a rare or epic one, and of a legendary one. The Loot card sounds as
+## one is taken.
+@export var common_sound: AudioStream
+@export var rare_sound: AudioStream
+@export var legendary_sound: AudioStream
+
+## The Stamp or the piece of Gear (Gear) it holds. Set before it enters the tree.
+var item: Resource
+
+## Whether it shows its title: the player's PickUp sets it on the one it would take.
+var is_near := false:
+	set(value):
+		is_near = value
+		_title.visible = value
 
 @onready var _place: Control = $Look/Place
-@onready var _token: Control = $Look/Place/Token
+@onready var _token: TextureRect = $Look/Place/Token
 @onready var _title: Control = $Look/Place/Title
 
 
@@ -29,35 +45,34 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	($Look/Place/Title/Row/Text as Label).text = support.title
+	var stamp := item as Stamp
+	var gear := item as Gear
+	var rarity := Rarity.of(item)
+	($Look/Place/Title/Row/Text as Label).text = stamp.title if stamp else gear.title()
+	($Look/Place/Title/Row/Rarity as RarityMark).rarity = rarity
+	($Look/Place/Title/Row/Grade as GradeStars).grade = stamp.grade if stamp else 0
+	($Look/Place/Beam as Beam).rarity = rarity
+	_token.texture = stamp.texture if stamp else gear.piece.texture
+	if gear:
+		($Look/Place/Title/Row/Sockets as SocketMarks).show_sockets(gear.stamps)
+		($Look/Place/Token/Sockets as SocketMarks).show_sockets(gear.stamps)
+		var bottom := _token.offset_bottom
+		_token.offset_left *= GEAR_SCALE
+		_token.offset_right *= GEAR_SCALE
+		_token.offset_top = bottom + (_token.offset_top - bottom) * GEAR_SCALE
+		_title.offset_top = _token.offset_top - 12.0
+		_title.offset_bottom = _title.offset_top
+	Sounds.play(legendary_sound if rarity == Rarity.Tier.LEGENDARY else common_sound if rarity == Rarity.Tier.COMMON else rare_sound)
 	_place.position = _spot()
-	body_entered.connect(_on_body_entered)
 
 
 func _process(_delta: float) -> void:
 	_place.position = _spot()
-	_title.visible = _shows_title()
 
 
 # A ray in the physics space is safe only during the physics step.
 func _physics_process(_delta: float) -> void:
-	_place.modulate.a = FADED if _hidden() else 1.0
-
-
-## Which titles show, for Drops ordered nearest the Character first, given where each one's
-## title and token lie on the window (Q44). In that order, a title shows unless it covers another
-## Drop's token or a title already shown, so no title ever covers another Drop.
-static func shown_titles(titles: Array[Rect2], tokens: Array[Rect2]) -> Array[bool]:
-	var shown: Array[bool] = []
-	for i in titles.size():
-		var covers := false
-		for j in titles.size():
-			if j != i and titles[i].intersects(tokens[j]):
-				covers = true
-			elif j < i and shown[j] and titles[i].intersects(titles[j]):
-				covers = true
-		shown.append(not covers)
-	return shown
+	_token.modulate.a = FADED if _hidden() else 1.0
 
 
 ## Where the Drop's origin shows on the window (PixelatedView.on_window()). Where the look already is,
@@ -67,31 +82,6 @@ func _spot() -> Vector2:
 	if camera == null:
 		return _place.position
 	return PixelatedView.on_window(camera, global_position)
-
-
-## Whether this Drop's title shows, by shown_titles() over every Drop in the tree. Each Drop works
-## it out alike, from where every Drop shows this frame, so they all agree.
-# shortcut: every Drop sorts and checks all Drops each frame; one owner doing it once if piles grow.
-func _shows_title() -> bool:
-	var camera := get_viewport().get_camera_3d()
-	if camera == null:
-		return true
-	# The camera looks at the Character, so the Character stands where its line of sight meets the ground.
-	var hit: Variant = Plane(Vector3.UP).intersects_ray(camera.global_position, -camera.global_basis.z)
-	if hit == null:
-		return true # a camera that doesn't look down at the ground: no Character to measure from
-	var character_at: Vector3 = hit
-	var drops: Array[Drop] = []
-	drops.assign(get_tree().get_nodes_in_group(GROUP))
-	drops.sort_custom(func(a: Drop, b: Drop) -> bool:
-		return a.global_position.distance_squared_to(character_at) < b.global_position.distance_squared_to(character_at))
-	var titles: Array[Rect2] = []
-	var tokens: Array[Rect2] = []
-	for drop in drops:
-		var spot := drop._spot()
-		titles.append(Rect2(spot + drop._title.position, drop._title.size))
-		tokens.append(Rect2(spot + drop._token.position, drop._token.size))
-	return shown_titles(titles, tokens)[drops.find(self)]
 
 
 ## Whether a body stands between the camera and the Drop (a wall, a prop, a living Character; the
@@ -107,9 +97,8 @@ func _hidden() -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
-func _on_body_entered(body: Node3D) -> void:
-	var player := body as Player
-	if player == null:
-		return
-	player.build.add_support(support) # one more copy; allowed inside a Dungeon too
-	queue_free()
+## `player` picks it up, wherever they are; allowed inside a Dungeon too.
+func take(player: Player) -> void:
+	if not is_queued_for_deletion():
+		queue_free()
+		player.satchel.gain(item)

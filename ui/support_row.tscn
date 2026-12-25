@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
 
-[node name="SupportRow" type="Button"]
+[node name="SupportRow" type="Button" groups=["own_sound"]]
 custom_minimum_size = Vector2(0, 64)
 theme_type_variation = &"PageButton"
 script = ExtResource("1_script")

@@ -13,10 +13,12 @@ const SuperGain := preload("res://sounds/super_gain.tres")
 const LevelUp := preload("res://sounds/level_up.tres")
 
 var heard: Array[AudioStream] = []
+@onready var menus: GameMenuSounds = get_node(^"/root/MenuSounds")
 
 
 func before_each() -> void:
 	await wait_physics_frames(GameSounds.APART) # whatever the test before played may play again
+	Settings.set_value(&"volume", 100.0) # the developer's own is read at launch
 	heard.clear()
 	Sounds.played.connect(_on_played)
 
@@ -26,6 +28,7 @@ func after_each() -> void:
 	Settings.set_value(&"volume", 100.0)
 	Fixture.free_thrown(self)
 	Engine.time_scale = 1.0
+	get_tree().paused = false # a test that fails in a menu would leave the next one waiting forever
 
 
 func _on_played(sound: AudioStream) -> void:
@@ -116,6 +119,140 @@ func test_picking_up_a_carrot_sounds() -> void:
 	add_child(carrot)
 	carrot._on_body_entered(player)
 	assert_has(heard, Pickup)
+
+
+func test_a_button_sounds_when_pressed_unless_it_has_its_own() -> void:
+	var button: Button = add_child_autofree(Button.new())
+	button.pressed.emit()
+	assert_has(heard, menus.press_sound)
+	var own := Button.new()
+	own.add_to_group(GameMenuSounds.OWN_SOUND)
+	add_child_autofree(own)
+	own.pressed.emit()
+	assert_eq(heard.size(), 1)
+
+
+func test_the_focus_sounds_only_when_a_press_moves_it() -> void:
+	var box: VBoxContainer = add_child_autofree(VBoxContainer.new())
+	for i in 2:
+		box.add_child(Button.new())
+	await wait_process_frames(2) # laid out, so that down finds the other
+	(box.get_child(0) as Button).grab_focus()
+	assert_eq(heard, [] as Array[AudioStream], "a screen that opens takes the focus in silence")
+	var down := InputEventAction.new()
+	down.action = &"ui_down"
+	down.pressed = true
+	get_viewport().push_input(down)
+	assert_true((box.get_child(1) as Button).has_focus())
+	assert_has(heard, menus.focus_sound)
+
+
+func test_the_pause_menu_opens_steps_back_and_closes() -> void:
+	var menu: PauseMenu = (load("res://ui/pause_menu.tscn") as PackedScene).instantiate()
+	menu.player = Fixture.player(self)
+	menu.hud = (load("res://ui/skill_bar_hud.tscn") as PackedScene).instantiate()
+	menu.hud.player = menu.player
+	add_child_autofree(menu)
+	add_child_autofree(menu.hud)
+	(menu.get_node("%Pause") as Button).pressed.emit()
+	(menu.get_node("%SkillBarTag") as Button).pressed.emit()
+	menu.back()
+	(menu.get_node("%Resume") as Button).pressed.emit()
+	assert_eq(heard, [menu.open_sound, menus.press_sound, menu.back_sound, menu.close_sound] as Array[AudioStream])
+
+
+func test_the_volume_sliders_set_and_remember_their_setting() -> void:
+	var kept := Settings.file
+	Settings.file = "user://test_settings.cfg"
+	var slider := VolumeSlider.new()
+	slider.setting = &"volume"
+	slider.step = 10.0
+	add_child_autofree(slider)
+	assert_eq(slider.value, 100.0)
+	slider.value = 40.0
+	assert_eq(Settings.get_value(&"volume") as float, 40.0)
+	assert_true(FileAccess.file_exists(Settings.file))
+	Settings.set_value(&"volume", 70.0)
+	assert_eq(slider.value, 70.0, "it follows the Console")
+	DirAccess.remove_absolute(Settings.file)
+	Settings.file = kept
+
+
+func test_walking_sounds_each_step_and_standing_does_not() -> void:
+	var player := Fixture.player(self)
+	var step := player.standee.step_sound
+	assert_not_null(step)
+	await wait_seconds(0.3)
+	assert_does_not_have(heard, step)
+	player.standee.play(&"walk")
+	await wait_seconds(1.0)
+	assert_between(heard.count(step), 3, 5)
+
+
+func test_a_wind_up_sounds_as_it_starts() -> void:
+	var zombie := Fixture.zombie_at(self, Vector3(2, 0, 0), true)
+	var wind_up: WindUp = zombie.get_node("WindUp")
+	zombie._start(zombie.skills[0], Vector3.LEFT)
+	assert_eq(heard, [wind_up.sound] as Array[AudioStream])
+
+
+# A Skill's own comes instead of the Enemy's, not on top.
+func test_a_popper_hisses_rather_than_creaks() -> void:
+	var popper: Enemy = add_child_autofree((load("res://characters/enemy/popper.tscn") as PackedScene).instantiate())
+	popper.set_physics_process(false)
+	popper._start(popper.skills[0], Vector3.LEFT)
+	assert_eq(heard, [load("res://sounds/fuse.tres")] as Array[AudioStream])
+
+
+# A tiny scrap comes in swarms: its Wind-up is silent.
+func test_every_enemy_kind_can_be_heard() -> void:
+	for file in ResourceLoader.list_directory("res://characters/enemy"):
+		if not file.ends_with(".tscn") or file == "enemy.tscn":
+			continue
+		var enemy: Enemy = autofree((load("res://characters/enemy/" + file) as PackedScene).instantiate())
+		assert_not_null(enemy.death_sound, file)
+		var wind_up := enemy.get_node_or_null("WindUp") as WindUp
+		for skill: Skill in enemy.get_node("Skills").get_children():
+			var use := SkillUse.of(skill)
+			assert_not_null(skill.sound, "%s: %s" % [file, skill.title])
+			if file != "scrap.tscn":
+				assert_true((use and use.wind_up_sound) or wind_up.sound, "%s: %s winds up" % [file, skill.title])
+
+
+func test_a_drop_sounds_as_it_lands() -> void:
+	var player := Fixture.player(self)
+	var stamp: Drop = Drops.DropScene.instantiate()
+	stamp.item = Stamp.named(&"thorn", 1)
+	stamp.position = Vector3(50, 0, 0) # out of reach
+	add_child_autofree(stamp)
+	var gear: Drop = Drops.DropScene.instantiate()
+	var epic := Gear.plain(player.appearance.body.piece_called(&"candle"))
+	epic.rarity = Rarity.Tier.EPIC
+	gear.item = epic
+	gear.position = Vector3(50, 0, 0)
+	add_child_autofree(gear)
+	assert_eq(heard, [stamp.common_sound, gear.rare_sound] as Array[AudioStream])
+
+
+func test_gear_put_on_and_a_stamp_stuck_in_have_their_own_sounds() -> void:
+	var player := Fixture.player(self)
+	player.satchel.gain(Stamp.named(&"thorn", 1))
+	Fixture.gear(player, &"candle")
+	var screen: GearScreen = (load("res://ui/gear_screen.tscn") as PackedScene).instantiate()
+	screen.player = player
+	screen.show_fox(player.appearance)
+	player.satchel.worn(GearPiece.Area.HEADWEAR).stamps.resize(1)
+	player.satchel.unseen.clear()
+	add_child_autofree(screen)
+	screen.open(true)
+	heard.clear()
+	screen._press_socket(0)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	screen.back()
+	await wait_physics_frames(GameSounds.APART + 1) # the same Sound sooner counts once
+	(screen.get_node("%Tiles").get_child(1) as Button).pressed.emit()
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	assert_eq(heard, [screen.press_sound, screen.stick_sound, screen.press_sound, screen.equip_sound] as Array[AudioStream])
 
 
 func test_every_sound_has_its_takes() -> void:

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="GearPiece" format=3 uid="uid://c48kiokyx38ig"]
+
+[ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/carrot-basket.png" id="texture"]
+[ext_resource type="Script" path="res://characters/player/gear/join_paper.gd" id="paper"]
+[ext_resource type="Script" path="res://skills/modifier.gd" id="modifier"]
+[ext_resource type="Resource" path="res://loot/powers/basket.tres" id="power"]
+
+[sub_resource type="Resource" id="paper_0"]
+script = ExtResource("paper")
+centre = Vector2(0, 0)
+size = Vector2(0, 31)
+share = 1
+
+[sub_resource type="Resource" id="paper_1"]
+script = ExtResource("paper")
+kind = 3
+centre = Vector2(3, 14)
+size = Vector2(0, 39)
+angle = 3
+share = 0.87
+opacity = 0.94
+shadow = 2
+
+[sub_resource type="Resource" id="paper_2"]
+script = ExtResource("paper")
+kind = 4
+centre = Vector2(-18, -2)
+size = Vector2(65, 25)
+angle = 72
+shadow = 2
+
+[resource]
+script = ExtResource("piece")
+area = 2
+word = &"basket"
+title = "Carrot basket"
+description = "Carrots fit better than letters did."
+power_line = "When your throws hit, 1 in 4 carrots stays on the ground. Carrots you pick up fly at the nearest enemy."
+power = Array[ExtResource("modifier")]([ExtResource("power")])
+throws_carrots = true
+texture = ExtResource("texture")
+pivot = Vector2(881, 701)
+pose_places = PackedVector3Array(-135, -224, -12, -94, -221, -9, -104, -145, -10, -85, -193, -10, -93, -248, -3, -24, -203, -14)
+pose_scales = PackedVector2Array(0.560, 0.560, 0.560, 0.560, 0.504, 0.448, 0.560, 0.560, 0.560, 0.560, 0.560, 0.560)
+pose_joins = PackedVector4Array(-164, -239, 106, 130, -109, -218, 115, 116, -190, -111, 139, 145, -161, -155, 140, 145, -143, -204, 133, 164, -65, -182, 105, 145)
+join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1"), SubResource("paper_2")])

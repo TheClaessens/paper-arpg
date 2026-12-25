@@ -24,12 +24,10 @@ script = ExtResource("1_view")
 show_behind_parent = true
 material = SubResource("ShaderMaterial_walls")
 
-[node name="Lines" type="Control" parent="Walls"]
-mouse_filter = 2
+[node name="Lines" type="Node2D" parent="Walls"]
 
 [node name="Floor" type="CanvasGroup" parent="."]
 show_behind_parent = true
 material = SubResource("ShaderMaterial_floor")
 
-[node name="Lines" type="Control" parent="Floor"]
-mouse_filter = 2
+[node name="Lines" type="Node2D" parent="Floor"]

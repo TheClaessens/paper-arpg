@@ -10,6 +10,8 @@ extends Resource
 @export var icon: Texture2D
 ## The Skill tags a Skill needs, all of them, for this to apply. Empty: every Skill.
 @export var filter: Array[StringName] = []
+## The Skill tags that keep this from applying to a Skill that has one of them.
+@export var not_for: Array[StringName] = []
 ## Its effects on the Skill's numbers.
 @export var number_changes: Array[NumberChange] = []
 ## Its effects on the Skill's tags. Its tag changes apply in the tag pass (see TagPass); its number
@@ -18,6 +20,9 @@ extends Resource
 ## How long it lasts, in seconds, when a Character is given it as a Timed Modifier (see
 ## Character.give()). Not a number Modifiers change.
 @export var lasts := 0.0
+## Whether the first of the fox's activations it applies to uses it up, as a Timed Modifier (see
+## Player._use_up()).
+@export var once := false
 ## Its Triggers (see Trigger): what a Skill this applies to does at a moment, such as bursting
 ## where its ball ends or giving a Timed Modifier after a kill.
 @export var triggers: Array[Trigger] = []
@@ -35,3 +40,11 @@ func missing(tags: Array[StringName]) -> Array[StringName]:
 			lacking.append(tag)
 	return lacking
 
+
+## Those of `tags` that keep it from applying.
+func barred_by(tags: Array[StringName]) -> Array[StringName]:
+	var barring: Array[StringName] = []
+	for tag in not_for:
+		if tag in tags:
+			barring.append(tag)
+	return barring

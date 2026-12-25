@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Conversation" format=3 uid="uid://dxc2id3brp6dh"]
+
+[ext_resource type="Script" uid="uid://bimlf50c0p4ff" path="res://characters/villager/conversation.gd" id="1_conversation"]
+[ext_resource type="Script" uid="uid://vlbsvgqj5t8q" path="res://characters/villager/line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = 1
+text = "Knew you'd reach him. Take the Rounds nobody wants."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = 1
+player_expression = 4
+villager_expression = 4
+text = "Three gardens a Round, big brute of a guardian in the third."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+player_expression = 1
+text = "I'll flatten it by lunch. Then?"
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = 1
+villager_expression = 1
+text = "Lunch, love. Then I open the next depth. Harder work, better gear."
+
+[resource]
+script = ExtResource("1_conversation")
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])

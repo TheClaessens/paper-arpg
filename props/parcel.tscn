@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://props/parcel.gd" id="1_parcel"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/parcel.png" id="2_print"]
 [ext_resource type="FontFile" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="3_font"]
+[ext_resource type="AudioStream" path="res://sounds/parcel.tres" id="parcel_sound"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 0.6
@@ -12,6 +13,7 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("1_parcel")
+take_sound = ExtResource("parcel_sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

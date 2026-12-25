@@ -20,6 +20,15 @@ const KNOCKBACK := &"Knockback"
 const STAGGER := &"Stagger"
 const BURST_RADIUS := &"Burst radius"
 const HEALTH_COST := &"Health cost"
+## How much of the Health its target has left a Hit takes besides its Damage, in percent. 0 for every Skill
+## on its own.
+const HEALTH_SHARE := &"Health share"
+## Whether what it sends out comes back once: 1 with the Gear for it (see Snapshot.echo()), else 0.
+const COMES_BACK := &"Comes back"
+## How likely a Hit is critical, in percent, for each Character it lands on, and what its Damage is then, in
+## percent of what it was. Only the player's Gear gives a chance (see Stat).
+const CRITICAL_CHANCE := &"Critical chance"
+const CRITICAL_DAMAGE := &"Critical damage"
 
 ## The shortest a Cooldown runs, in seconds, however short Modifiers make it: a held Skill
 ## activates at most 10 times a second.
@@ -102,6 +111,11 @@ func start_cooldown(seconds: float) -> void:
 	_cooldown_length = cooldown_left
 
 
+## Makes it ready again now, whatever Cooldown its last activation started.
+func make_ready() -> void:
+	start_cooldown(0.0)
+
+
 ## Runs the cooldown on by `delta` seconds, emitting ready_again the moment it runs out.
 func cool_down(delta: float) -> void:
 	if is_ready():
@@ -135,7 +149,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 ## The Skill's numbers by name, for Modifiers to change. A Skill with numbers of its own adds
 ## them to these.
 func numbers() -> Dictionary[StringName, float]:
-	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius, HEALTH_COST: health_cost}
+	return {COOLDOWN: cooldown, RANGE: range, DAMAGE: damage, KNOCKBACK: knockback, STAGGER: stagger, BURST_RADIUS: burst_radius, HEALTH_COST: health_cost,
+			HEALTH_SHARE: 0.0, COMES_BACK: 0.0, CRITICAL_CHANCE: 0.0, CRITICAL_DAMAGE: 0.0}
 
 
 ## Whether the Skill can be activated now: its Cooldown has run out and its Character can pay the
@@ -367,6 +382,18 @@ func shown_numbers(more: Array[Modifier] = []) -> Dictionary[StringName, float]:
 ## Skill reads its numbers from `snapshot`, not from itself.
 ## Each Skill overrides it; try_activate() calls it.
 func _activate(_snapshot: Snapshot, _aim: Vector3) -> void:
+	pass
+
+
+## Goes on with an activation that moves its Enemy, such as a roll, for `delta` seconds, and says whether it
+## still goes on. The Enemy that activated it calls it each physics frame from then on, instead of walking,
+## until it says no. Most Skills are done once activated.
+func go_on(_delta: float) -> bool:
+	return false
+
+
+## Ends at once what go_on() was doing: its Enemy died.
+func cut_short() -> void:
 	pass
 
 

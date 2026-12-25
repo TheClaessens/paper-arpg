@@ -26,10 +26,17 @@ GODOT="${GODOT:-godot}"
 IPA="$HOME/Documents/godot-exports/paper-arpg/PaperARPG.ipa"
 BUNDLE=com.thomasclaessens.paperarpg
 
+# Without Apple's Metal Toolchain the export still works, but the phone compiles the shaders itself: starting
+# a game then freezes for seconds the first time after an install.
+xcrun metal --version >/dev/null 2>&1 \
+	|| echo "!! no Metal Toolchain, so the first start will freeze: xcodebuild -downloadComponent MetalToolchain"
+
 mkdir -p "$(dirname "$IPA")"
 rm -f "$IPA" # so a failed export can't pass with an old build
 rm -rf .godot/exported # a stale cache can scramble scene properties in the build
-"$GODOT" --headless --path . --export-debug iOS "$IPA" 2>&1 | grep -E "EXPORT|^ERROR" || true
+# Not --headless: without a graphics card Godot leaves the ready-made shaders out (shader_baker in the
+# preset), and the phone then compiles each one as it first shows.
+"$GODOT" --path . --export-debug iOS "$IPA" 2>&1 | grep -E "EXPORT|^ERROR" || true
 [[ -f "$IPA" ]] || { echo "!! export failed"; exit 1; }
 
 # The first available physical iPhone; simulators are listed too, as "simulated". Xcode 27 lists

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Modifier" format=3 uid="uid://dd03nnf0hjqoh"]
+
+[ext_resource type="Script" path="res://skills/modifier.gd" id="1_modifier"]
+[ext_resource type="Script" path="res://skills/number_change.gd" id="2_change"]
+
+[sub_resource type="Resource" id="change_1"]
+script = ExtResource("2_change")
+number = &"Health share"
+amount = 5.0
+
+[resource]
+script = ExtResource("1_modifier")
+title = "Every Hit also takes 5% of the Health the Enemy has left"
+number_changes = Array[ExtResource("2_change")]([SubResource("change_1")])

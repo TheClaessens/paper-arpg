@@ -8,17 +8,14 @@ extends Character
 ## ControllerAim).
 ## At 0 Health it dies as every Character does (see Character._die()), and its Controls, Skills
 ## and Skill bar stop, but it stays: restoring its Health ends its death (see _restore()).
-## Each physics frame it looks for something to use within reach, a Villager or a Postbox (see
+## Each physics frame it looks for something to use within reach, a Villager (see
 ## update_reach()): that one shows its hint, and the main slot uses it instead of activating its Skill
 ## (`use_requested`).
 
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
-## The main slot was pressed within reach of `thing`: the game scene starts a Villager's Conversation, or
-## opens the Skill bar view at a Postbox.
+## The main slot was pressed within reach of `thing`: the game scene starts a Villager's Conversation.
 signal use_requested(thing: Reachable)
-## What is within reach changed (see reached()).
-signal reach_changed
 
 ## How near the mouse cursor's spot a hostile Hurtbox must be to be highlighted.
 const HOVER_REACH := 1.0
@@ -43,7 +40,7 @@ const PROOF_MODIFIERS: Dictionary[String, Modifier] = {
 ## The fox's Portrait, beside the ribbon on the left during a Conversation: its Appearance's.
 var portrait: Portrait:
 	get:
-		return ($Appearance as Appearance).portrait
+		return appearance.portrait
 
 ## The player's Facing (see GLOSSARY.md): a unit direction on the ground. It follows the right
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
@@ -69,14 +66,21 @@ var _reached: Reachable # what it can use from where it stands; ask reached(), a
 @onready var drops: Drops = $Drops
 ## Its Build: the collection of Supports and the changes to its Skills' trees and Sockets.
 @onready var build: Build = $Build
-## What the fox wears, which its Standee, its Portrait and the pause menu show.
-@onready var appearance: Appearance = $Appearance
+## The Gear and the Stamps it has found, and the Sockets they sit in.
+@onready var satchel: Satchel = $Satchel
+## The Drop it can pick up from where it stands.
+@onready var pick_up: PickUp = $PickUp
+## What the fox wears, which its Standee, its Portrait and the pause menu's Standee show. Found when
+## asked, not when ready, so the pause menu's Standee can wear it before the Player is ready.
+var appearance: Appearance:
+	get:
+		return $Appearance as Appearance
 
 
 # Registered while in the tree, so a reloaded scene's new Player takes the command over.
 func _enter_tree() -> void:
 	# Before the Standee is ready, as it sizes its card from its frames.
-	($Standee as Standee).frames = ($Appearance as Appearance).frames
+	($Standee as Standee).frames = appearance.frames
 	Console.register(&"tp", _cmd_tp, &"World", "<x> <z>", "Move the player to a spot on the ground.")
 	Console.register(&"bar", _cmd_bar, &"Player", "<1-5> <skill|empty>", "Put a Skill in a slot (1 is the main slot).")
 	Console.register(&"activate", _cmd_activate, &"Player", "<1-5> [<x> <z>]", "Press a Skill slot, auto-aimed or at an offset.")
@@ -99,11 +103,15 @@ func _ready() -> void:
 	_controls.slot_released.connect(_controller_aim.lift)
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
 	_controls.aim_cancelled.connect(_controller_aim.cancel)
+	_controls.pick_up_pressed.connect(pick_up.take)
 	_controller_aim.let_go.connect(_on_controller_aim_let_go)
 	_controller_aim.hidden.connect(hide_aim)
 	skill_bar.changed.connect(_on_slot_changed)
 	killed.connect(_on_killed)
 	build.player = self
+	drops.player = self
+	pick_up.player = self
+	satchel.start(self)
 	build.points_changed.connect(_show_super_carrots)
 	character_level.gained.connect(func() -> void: build.points += 1) # the only source of points in play
 	super_carrots.changed.connect(_show_super_carrots)
@@ -114,7 +122,18 @@ func _ready() -> void:
 ## stands. Each Character level gained gives a point.
 func _on_killed(victim: Character) -> void:
 	character_level.earn_kill()
+	satchel.on_killed(victim)
 	drops.leave(victim)
+
+
+## Makes it `share` faster than it is by itself, such as 0.1 for 10%, until told another.
+func quicken(share: float) -> void:
+	_movement.quicker = share
+
+
+## How much Health a Hit made as `snapshot` takes from it now: less the more armour its Gear gives.
+func damage_of(snapshot: Snapshot) -> float:
+	return super(snapshot) * (1.0 - minf(satchel.stat(Stat.Id.ARMOUR), 100.0) / 100.0)
 
 
 ## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains a
@@ -123,6 +142,7 @@ func pick_up_carrot(heals: float) -> void:
 	health.heal(heals)
 	if can_spend_super_carrots():
 		super_carrots.gain(1)
+	satchel.on_carrot_picked_up()
 
 
 ## Whether one of its Skills can spend Super carrots, slotted or not, as they belong to the Class: then
@@ -169,6 +189,24 @@ func _show_super_carrots() -> void:
 	_super_carrot_row.visible = not health.is_dead() and not is_underground and (super_carrots.held > 0 or can_spend_super_carrots())
 
 
+# Moves by its velocity. A big Enemy that comes to stand on it in a corner pushes it out of its own body,
+# into the wall, where it would stay stuck: then it moves from where it stood, and that Enemy doesn't
+# block it.
+func _slide() -> void:
+	var stood := global_position
+	var going := velocity
+	move_and_slide()
+	var space := get_world_3d().direct_space_state
+	if not LandingSpot.in_obstacle(space, global_position) or LandingSpot.in_obstacle(space, stood):
+		return
+	global_position = stood
+	velocity = going
+	var blocked_by := collision_mask
+	collision_mask &= ~LandingSpot.ENEMIES
+	move_and_slide()
+	collision_mask = blocked_by
+
+
 func _physics_process(delta: float) -> void:
 	if is_underground: # Burrow moves it
 		_hover_ring.hide()
@@ -178,7 +216,7 @@ func _physics_process(delta: float) -> void:
 	var aiming := _controller_aim.showing # stands still, turned to where either stick points
 	var direction := Vector3.ZERO if aiming else _controls.move_direction()
 	velocity = _movement.next_velocity(velocity, direction, delta)
-	move_and_slide()
+	_slide()
 	var aim := _controls.aim_direction()
 	if aiming and aim.is_zero_approx():
 		aim = _controls.move_direction()
@@ -217,7 +255,6 @@ func update_reach() -> void:
 			left.show_hint(false)
 		if found:
 			found.show_hint(true)
-		reach_changed.emit()
 
 
 ## What it can use from where it stood last physics frame, or null. One gone with its Level isn't.
@@ -301,8 +338,10 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	var goes := aim
 	if skill.aim_mode.holds == AimMode.Holds.SPOT:
 		goes = skill.spot_for(aim, skill.number(Skill.RANGE, made_with)) # Burrow's can lie another way
+	var applied := skill.snapshot(made_with).applied
 	if not skill.try_activate(aim, made_with):
 		return
+	_use_up(applied)
 	facing = (aim if goes.is_zero_approx() else goes).normalized() # turn to where it acts, for a moment
 	_standee.face(facing) # now: underground, the next physics frames don't
 	_face_aim_left = FACE_AIM_TIME
@@ -311,6 +350,13 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
 		_standee.release(&"swing" if skill is Attack else &"release")
 	skill_activated.emit(slot)
+
+
+## Ends each of its Timed Modifiers that lasts for one activation, as one it `applied` to went ahead.
+func _use_up(applied: Array[Modifier]) -> void:
+	for modifier in applied:
+		if modifier.once:
+			timed.erase(modifier)
 
 
 ## Goes underground as every Character does, and hides what follows it above the ground.
@@ -438,6 +484,7 @@ func activation_modifiers() -> Array[Modifier]:
 	var all := super()
 	for skill in slotted_skills():
 		all.append_array(skill.synergies())
+	all.append_array(satchel.modifiers())
 	return all
 
 

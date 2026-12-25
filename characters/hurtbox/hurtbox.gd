@@ -13,6 +13,9 @@ signal hit_taken(hit: Hit, direction: Vector3)
 ## The `world` physics layer: walls and props, what blocks walking and sight.
 const WORLD := 1 << 0
 
+## What may stop a Hit before it lands (see Guard), or null. Its Character sets it.
+var guard: Guard
+
 # ponytail: one physics query, capped at MOST_FOUND and in no order. Past that a Skill misses the
 # rest and Auto-aim's nearest is the nearest of those found; around() warns. Ask in rings around
 # the centre, or keep a list of Hurtboxes, if a pack ever gets that big.
@@ -23,15 +26,28 @@ const MOST_FOUND := 128
 const BODY_HEIGHT := 0.5
 
 
-## Takes `hit`, pushing along `direction`, and says whether it landed: off every layer (its
-## Character has died) it misses, so a second Hit in the frame that killed the Character reports
-## nothing. Hit.land() calls it on each Hurtbox; if the Hit landed on an Enemy it then plays the
-## impact.
+## Takes `hit`, pushing along `direction`, and says whether it landed: off every layer (its Character has
+## died) it misses, so a second Hit in the frame that killed the Character reports nothing. Each Hurtbox
+## rolls for itself whether it is a critical one (see Hit.rolled()). Hit.land() calls it on each Hurtbox;
+## if the Hit landed on an Enemy it then plays the impact. A Hit its Guard stops misses too.
 func take_hit(hit: Hit, direction: Vector3) -> bool:
 	if collision_layer == 0:
 		return false
-	hit_taken.emit(hit, direction)
+	if guards(direction):
+		guard.block()
+		return false
+	hit_taken.emit(hit.rolled(), direction)
 	return true
+
+
+## Whether its Guard stops a Hit pushing along `direction`.
+func guards(direction: Vector3) -> bool:
+	return guard != null and guard.stops(direction)
+
+
+## Whether it is on any of the layers in `mask`: off every layer it is on none.
+func is_of_any(mask: int) -> bool:
+	return collision_layer & mask != 0
 
 
 ## Whether it is on `faction`'s layer: its Character is of that Faction and can still be hit.

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://ckcgte2cr8gkd"]
+
+[ext_resource type="Script" path="res://rendering/warm_up.gd" id="1_warm_up"]
+[ext_resource type="Shader" path="res://skills/enemy/ground_mark.gdshader" id="2_ground_mark"]
+
+[node name="WarmUp" type="SubViewport"]
+process_mode = 3
+own_world_3d = true
+size = Vector2i(16, 16)
+render_target_update_mode = 0
+script = ExtResource("1_warm_up")
+also = Array[Shader]([ExtResource("2_ground_mark")])
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+cull_mask = 0

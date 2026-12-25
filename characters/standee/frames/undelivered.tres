@@ -1,6 +1,7 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://dqaii4m6rodja"]
 
 [ext_resource type="Texture2D" path="res://standin_art/first_act/undelivered.png" id="1_print"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/undelivered_shapes.png" id="2_shapes"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
 atlas = ExtResource("1_print")
@@ -17,6 +18,19 @@ region = Rect2(0, 1024, 1024, 964)
 [sub_resource type="AtlasTexture" id="AtlasTexture_strike"]
 atlas = ExtResource("1_print")
 region = Rect2(1024, 1024, 1024, 964)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_plane"]
+atlas = ExtResource("2_shapes")
+region = Rect2(0, 0, 1024, 964)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ball"]
+atlas = ExtResource("2_shapes")
+region = Rect2(1024, 0, 1024, 964)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_crumpled"]
+atlas = ExtResource("2_shapes")
+region = Rect2(1024, 152, 1024, 660)
+margin = Rect2(0, 304, 0, 304)
 
 [resource]
 animations = [{
@@ -53,5 +67,29 @@ animations = [{
 }],
 "loop": 0,
 "name": &"strike",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_plane")
+}],
+"loop": 0,
+"name": &"plane",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ball")
+}],
+"loop": 0,
+"name": &"ball",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_crumpled")
+}],
+"loop": 0,
+"name": &"crumpled",
 "speed": 0.0
 }]

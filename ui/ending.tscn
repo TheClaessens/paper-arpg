@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
 [ext_resource type="LabelSettings" uid="uid://l51ktxl8diqx" path="res://ui/theme/screen_title.tres" id="heading"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/title.webp" id="title_art"]
+[ext_resource type="AudioStream" path="res://music/safe.ogg" id="safe_music"]
+[ext_resource type="PackedScene" uid="uid://ckcgte2cr8gkd" path="res://rendering/warm_up.tscn" id="warm_up"]
 
 [node name="Ending" type="Control"]
 layout_mode = 3
@@ -13,6 +15,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
+music = ExtResource("safe_music")
 
 [node name="Painting" type="TextureRect" parent="."]
 layout_mode = 1
@@ -43,13 +46,51 @@ delivered"
 label_settings = ExtResource("heading")
 uppercase = true
 
-[node name="ToTitle" type="Button" parent="Inside"]
+[node name="GoOn" type="Button" parent="Inside"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 380.0
 offset_bottom = 410.0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="Inside/GoOn" instance=ExtResource("sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_right = 0.0
+offset_bottom = 0.0
+face = &"red"
+corner_radius = 12
+perforated = true
+base = 8
+hatched = true
+tilt = -0.5
+
+[node name="Word" type="Label" parent="Inside/GoOn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MenuTileLabel"
+text = "Go to the depot"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ToTitle" type="Button" parent="Inside"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 442.0
+offset_right = 280.0
+offset_bottom = 514.0
 theme_type_variation = &"MenuTile"
 
 [node name="Sticker" parent="Inside/ToTitle" instance=ExtResource("sticker")]
@@ -62,7 +103,7 @@ grow_horizontal = 2
 grow_vertical = 2
 offset_right = 0.0
 offset_bottom = 0.0
-face = &"red"
+face = &"indigo"
 corner_radius = 12
 perforated = true
 base = 8
@@ -81,3 +122,4 @@ text = "Back to title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="WarmUp" parent="." instance=ExtResource("warm_up")]

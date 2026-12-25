@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bla8vviw2efk7" path="res://ui/conversation_view.gd" id="1_view"]
 [ext_resource type="Texture2D" uid="uid://bjjqkenwk1jrg" path="res://standin_art/briar/ribbon.png" id="2_ribbon"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="3_sticker"]
+[ext_resource type="AudioStream" path="res://sounds/ui_press.tres" id="ui_press_sound"]
 
 [node name="ConversationView" type="Control"]
 process_mode = 3
@@ -15,6 +16,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_view")
+press_sound = ExtResource("ui_press_sound")
 
 [node name="Ribbon" type="TextureRect" parent="."]
 layout_mode = 0

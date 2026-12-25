@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dj8jftvu2n28b"]
+
+[ext_resource type="Script" uid="uid://22wtc1c13at4" path="res://ui/postal_tag.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+
+[node name="PostalTag" type="Button"]
+custom_minimum_size = Vector2(0, 113)
+offset_right = 600.0
+offset_bottom = 113.0
+theme_type_variation = &"PostalTag"
+script = ExtResource("1_script")
+
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"paper"
+corner_radius = 10
+base = 6
+hatched = true
+point = 45.0
+rim = 2
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = -6.0
+offset_right = 172.0
+offset_bottom = 6.0
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Word" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 205.0
+offset_right = 420.0
+grow_vertical = 2
+theme_type_variation = &"PostalTagWord"
+vertical_alignment = 1

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DropTable" format=3 uid="uid://c5dvlof4ap3sv"]
+
+[ext_resource type="Script" path="res://loot/drop_table.gd" id="1_table"]
+[ext_resource type="Resource" path="res://characters/player/gear/pieces/return_to_sender.tres" id="2_item"]
+
+[resource]
+script = ExtResource("1_table")
+always = Array[Resource]([ExtResource("2_item")])
+chance = 1.0
+rare = 0.33
+epic = 0.07
+gold_chance = 1.0
+gold_least = 80
+gold_most = 120

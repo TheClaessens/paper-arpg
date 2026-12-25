@@ -1,0 +1,69 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://ca7hfd3ryhs53"]
+
+[ext_resource type="Texture2D" path="res://standin_art/first_act/foes/big_hare.png" id="1_print"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("1_print")
+region = Rect2(0, 0, 512, 482)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk"]
+atlas = ExtResource("1_print")
+region = Rect2(512, 0, 512, 482)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wind_up"]
+atlas = ExtResource("1_print")
+region = Rect2(0, 512, 512, 482)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_strike"]
+atlas = ExtResource("1_print")
+region = Rect2(512, 512, 512, 482)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tired"]
+atlas = ExtResource("1_print")
+region = Rect2(512, 512, 512, 482)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": 0,
+"name": &"idle",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wind_up")
+}],
+"loop": 0,
+"name": &"wind_up",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_strike")
+}],
+"loop": 0,
+"name": &"strike",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tired")
+}],
+"loop": 0,
+"name": &"tired",
+"speed": 0.0
+}]

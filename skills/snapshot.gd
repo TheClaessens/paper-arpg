@@ -5,6 +5,9 @@ extends RefCounted
 ## the activation causes reads its numbers from it.
 ## Its fields can't be replaced and its lists are read-only, so it never changes after it is made.
 
+## How hard what comes back hits, against the first time.
+const ECHO_STRENGTH := 0.5
+
 ## The Skill's tags, implied ones included.
 var tags: Array[StringName]:
 	get:
@@ -90,6 +93,39 @@ static func _stack(value: float, name: StringName, changes: Array[NumberChange])
 			NumberChange.Kind.MORE:
 				more *= maxf(0.0, 1.0 + change.amount / 100.0)
 	return maxf(0.0, value) * maxf(0.0, 1.0 + increased / 100.0) * more
+
+
+## Whether what it sends out comes back once (see Skill.COMES_BACK).
+func comes_back() -> bool:
+	return numbers.get(Skill.COMES_BACK, 0.0) >= 1.0
+
+
+## The Snapshot of what comes back of this activation: the same, but it doesn't come back again, and its
+## Damage, its share of Health and each number in `weaker` are half of what they were.
+func echo(weaker: Array[StringName] = []) -> Snapshot:
+	var halved := numbers.duplicate()
+	for name: StringName in [Skill.DAMAGE] + weaker:
+		halved[name] = number(name) * ECHO_STRENGTH
+	halved[Skill.HEALTH_SHARE] = numbers.get(Skill.HEALTH_SHARE, 0.0) * ECHO_STRENGTH
+	halved[Skill.COMES_BACK] = 0.0
+	return Snapshot.new(tags.duplicate(), halved, why.duplicate(), applied.duplicate())
+
+
+## `other`, the numbers of a Hit of its own that this activation makes, such as a last crunch, with this
+## one's chance to be critical.
+func with_luck(other: Dictionary[StringName, float]) -> Dictionary[StringName, float]:
+	for name: StringName in [Skill.CRITICAL_CHANCE, Skill.CRITICAL_DAMAGE]:
+		other[name] = numbers.get(name, 0.0)
+	return other
+
+
+## The Snapshot of a critical Hit of this activation: its Damage as much more as it says. What that Hit sets
+## off is not rolled again.
+func critical() -> Snapshot:
+	var harder := numbers.duplicate()
+	harder[Skill.DAMAGE] = number(Skill.DAMAGE) * number(Skill.CRITICAL_DAMAGE) / 100.0
+	harder[Skill.CRITICAL_CHANCE] = 0.0
+	return Snapshot.new(tags.duplicate(), harder, why.duplicate(), applied.duplicate())
 
 
 ## The number called `name`, such as Cooldown or Range. Asking for one the Skill doesn't have

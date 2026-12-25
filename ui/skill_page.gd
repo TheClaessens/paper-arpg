@@ -10,8 +10,7 @@ extends Control
 ## open, and two buttons, Invest and a smaller Take back, each shown while it applies to the Node (rule
 ## 22). A Socket's panel holds the Socket picker once its point is in. The Skill's own panel shows its
 ## numbers as built now in wells (case 1). Pressing another Node switches the panel; dragging the tree,
-## its close button, or Back closes it (rule 24). Inside a Dungeon, or away from an Act's Postbox, a lock
-## plate shows in the header and the panel's buttons are drawn locked (rule 25). The Read-out line says
+## its close button, or Back closes it (rule 24). The Read-out line says
 ## why a change was refused or what it cleared (case 4). On a controller focus starts on the Skill or the
 ## Node last inspected, and a direction moves it to the nearest Node that way, scrolling the tree to keep
 ## it in view; the Controller hints say what A and B do here (case 3).
@@ -39,6 +38,14 @@ const OPENING_MARGIN := 16.0
 const LINE := 5.0
 ## How far a finger or the mouse moves before it drags the tree rather than pressing a Node.
 const DRAG_SLOP := 12.0
+
+## The Sounds of a Node pressed, of a point put in one, of something taken out again, of a Support put in
+## a Socket, and of a change refused.
+@export var press_sound: AudioStream
+@export var invest_sound: AudioStream
+@export var take_back_sound: AudioStream
+@export var socket_sound: AudioStream
+@export var refuse_sound: AudioStream
 
 ## Whose Skills it shows. The pause menu hands it its own.
 var player: Player
@@ -72,8 +79,6 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _needs: Control = %Needs
 @onready var _needs_said: Label = %NeedsSaid
 @onready var _stats: Control = %Stats
-@onready var _locked: Control = %Locked
-@onready var _locked_word: Label = %Locked/Margin/Row/Word
 @onready var _picker: Control = %Picker
 @onready var _rows: Control = %Rows
 @onready var _spacer: Control = %Spacer
@@ -81,15 +86,14 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _invest: Button = %Invest
 @onready var _take_back: Button = %TakeBack
 @onready var _readout: Control = %Readout
-@onready var _lock_icon: Control = %LockIcon
 @onready var _readout_said: Label = %Said
 @onready var _hints: ControllerHints = %Hints
 
 
 func _ready() -> void:
 	(%Back as Button).pressed.connect(_leave) # in one go: the panel has its own close button
-	_invest.pressed.connect(func() -> void: _answer(player.build.invest(_skill, _shown.node)))
-	_take_back.pressed.connect(func() -> void: _answer(player.build.take_back(_skill, _shown.node)))
+	_invest.pressed.connect(func() -> void: _answer(player.build.invest(_skill, _shown.node), invest_sound))
+	_take_back.pressed.connect(func() -> void: _answer(player.build.take_back(_skill, _shown.node), take_back_sound))
 	(%Close as Button).pressed.connect(back)
 	_map.gui_input.connect(_drag)
 	_lines.draw.connect(_draw_lines)
@@ -97,10 +101,8 @@ func _ready() -> void:
 	(%Seal/Icon as TextureRect).self_modulate = get_theme_color(&"text", &"Sticker")
 	_tree.item_rect_changed.connect(_show_labels) # each time the tree moves
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
-	for lock: Control in [_lock_icon, %Locked/Margin/Row/Lock, %Needs/Margin/Row/Lock]:
-		lock.self_modulate = ink
-	for lock: Control in [%Invest/Row/Lock, %TakeBack/Row/Lock]:
-		lock.self_modulate = get_theme_color(&"text", &"Sticker")
+	(%Needs/Margin/Row/Lock as Control).self_modulate = ink
+	(%Invest/Row/Lock as Control).self_modulate = get_theme_color(&"text", &"Sticker")
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -140,6 +142,20 @@ func show_device(device: InputDevice.Device) -> void:
 
 
 ## The header's back arrow leaves the page even with a panel open, closing it first.
+## Where a point can go: Invest once a Node's panel is open and it can, and every Node that can with no
+## panel open.
+func places_for_a_point() -> Array[Control]:
+	var places: Array[Control] = []
+	if _shown:
+		if _shown.node and player.build.why_not_invested(_skill, _shown.node).is_empty():
+			places.append(_invest)
+		return places
+	for node in _buttons:
+		if player.build.why_not_invested(_skill, node).is_empty():
+			places.append(_buttons[node])
+	return places
+
+
 func _leave() -> void:
 	_close_panel()
 	back_pressed.emit()
@@ -210,10 +226,7 @@ func _refresh() -> void:
 	_lines.queue_redraw()
 	if _shown:
 		_show_panel()
-	_locked.visible = not player.build.can_customise
 	_readout_said.text = _said
-	_locked_word.text = "INSIDE A DUNGEON" if player.build.why_locked == Build.LOCKED else "ONLY AT A POSTBOX"
-	_lock_icon.visible = _said in [Build.LOCKED, Build.NOT_AT_POSTBOX]
 	_readout.visible = _said != ""
 	_hints.set_word("A", "Inspect" if not _shown else "Choose" if _shown.node else "") # the Skill's panel has no button
 	_hints.set_word("B", "Close" if _shown else "Back")
@@ -223,6 +236,7 @@ func _refresh() -> void:
 func _press(button: SkillNodeButton) -> void:
 	if _moved > DRAG_SLOP: # the press ended a drag that started on it
 		return
+	Sounds.play(press_sound)
 	if _shown:
 		_shown.inspected = false
 	_shown = button
@@ -290,16 +304,13 @@ func _fill_panel() -> void:
 	if not _skill.is_open(node):
 		_needs_said.text = player.build.why_not_invested(_skill, node)
 	_spacer.visible = not _picker.visible
-	# Invest below the highest Rank, Take back above 0 (rule 22). Drawn locked inside a Dungeon, and
-	# Invest while the Node is not open, and faded while refused; a press still says why (rule 25).
+	# Invest below the highest Rank, Take back above 0 (rule 22). Invest is drawn locked
+	# while the Node is not open, and faded while refused; a press still says why (rule 25).
 	_buttons_row.visible = true
 	_invest.visible = rank < node.highest_rank
 	_take_back.visible = rank > 0
-	var locked := not player.build.can_customise
-	(_invest.get_node(^"Row/Lock") as Control).visible = locked or not _skill.is_open(node)
-	(_take_back.get_node(^"Row/Lock") as Control).visible = locked
-	_invest.modulate = DIM if locked or player.build.why_not_invested(_skill, node) != "" else Color.WHITE
-	_take_back.modulate = DIM if locked else Color.WHITE
+	(_invest.get_node(^"Row/Lock") as Control).visible = not _skill.is_open(node)
+	_invest.modulate = DIM if player.build.why_not_invested(_skill, node) != "" else Color.WHITE
 	# Focus stays in the panel while it is open: up from the buttons reaches the picker's last row.
 	var up: Control = _rows.get_child(-1) if _picker.visible and _rows.get_child_count() > 0 else null
 	for button: Button in [_invest, _take_back]:
@@ -393,7 +404,10 @@ func _add_row(socket: TreeNode, support: Modifier, in_socket: bool, state: Strin
 ## Puts `support` in `socket`, or takes it out when it is the one there. A refusal says why.
 func _choose(socket: TreeNode, support: Modifier) -> void:
 	var taking_out: bool = support == null or _skill.socketed.get(socket) == support
-	_answer(player.build.unsocket_support(_skill, socket) if taking_out else player.build.socket_support(_skill, socket, support))
+	if taking_out:
+		_answer(player.build.unsocket_support(_skill, socket), take_back_sound)
+	else:
+		_answer(player.build.socket_support(_skill, socket, support), socket_sound)
 	for row: SupportRow in _rows.get_children(): # the rows are new: focus stays on the chosen one
 		if row.support == support:
 			row.grab_focus(_by_pointer)
@@ -402,7 +416,8 @@ func _choose(socket: TreeNode, support: Modifier) -> void:
 
 ## Shows the Skill after a change, and on the Read-out line why it was refused, or what it cleared.
 ## Focus on a button the change hid moves to the other, or to the Node.
-func _answer(answer: Build.Answer) -> void:
+func _answer(answer: Build.Answer, sound: AudioStream) -> void:
+	Sounds.play(refuse_sound if answer.refusal != "" else sound)
 	_said = answer.refusal if answer.refusal != "" else Build.took_out(answer)
 	var focused := get_viewport().gui_get_focus_owner() # before: a button that hides loses focus
 	_refresh()

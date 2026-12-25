@@ -1,5 +1,5 @@
 extends GutTest
-## Earning Experience and Supports (.scratch/skill-earning/spec.md): a kill by the player earns
+## Earning Experience and Drops (.scratch/gear-and-loot/spec.md): a kill by the player earns
 ## Experience, which raises the Character level and gives one point for each gained
 ## (.scratch/shared-points/spec.md), and rolls for a Drop, which the player's Character picks up by walking
 ## over it.
@@ -13,7 +13,7 @@ var player: Player
 
 func before_each() -> void:
 	player = Fixture.player(self)
-	player.drops.chance = 0.0 # a test that wants Drops says so
+	player.drops.luck = 0.0 # a test that wants Drops says so
 
 
 func after_each() -> void:
@@ -66,17 +66,6 @@ func test_one_large_gain_gives_a_point_for_each_character_level() -> void:
 	assert_eq([player.character_level.current, player.build.points], [5, 4])
 
 
-func test_a_point_gained_inside_a_dungeon_waits_until_outside() -> void:
-	player.build.can_customise = false
-	player.character_level.earn(5)
-	var carrot_throw: Skill = player.get_node("Skills/CarrotThrow")
-	var node := carrot_throw.tree_nodes()[0]
-	assert_eq([player.build.invest(carrot_throw, node).refusal, player.build.points], [Build.LOCKED, 1])
-	player.build.can_customise = true
-	assert_eq(player.build.invest(carrot_throw, node).refusal, "", "spent once outside")
-	assert_eq(player.build.points, 0)
-
-
 func test_a_kill_by_the_attack_counts() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.current - 1.0) # one Health left
@@ -123,9 +112,9 @@ func test_a_kill_dealt_by_anyone_else_earns_the_player_nothing() -> void:
 
 
 func test_a_kill_can_leave_a_drop_where_the_killed_character_stood() -> void:
-	player.drops.chance = 1.0
+	player.drops.luck = 100.0
 	player.drops.rolls.seed = 3
-	var rolled := player.drops.roll() # what the seed rolls first
+	var rolled := player.drops.roll(Drops.ORDINARY, 1) # what the seed rolls first
 	player.drops.rolls.seed = 3
 	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
 	_kill(zombie, player)
@@ -134,12 +123,12 @@ func test_a_kill_can_leave_a_drop_where_the_killed_character_stood() -> void:
 	var drops := _drops()
 	assert_eq(drops.size(), 1, "beside the killed Character")
 	var drop: Drop = drops[0]
-	assert_eq(drop.position, zombie.position)
-	assert_eq(drop.support, rolled, "the seed decides it")
+	assert_lt(drop.position.distance_to(zombie.position), 1.0)
+	assert_eq(Rarity.of(drop.item), Rarity.of(rolled[0]), "the seed decides it")
 
 
 func test_a_drop_whose_level_is_freed_first_is_never_made() -> void:
-	player.drops.chance = 1.0
+	player.drops.luck = 100.0
 	var level: Node3D = Node3D.new()
 	add_child(level)
 	var zombie: Enemy = Fixture.ZombieScene.instantiate()
@@ -157,37 +146,15 @@ func test_a_kill_leaves_no_drop_at_chance_0() -> void:
 	assert_eq(_drops().size(), 0)
 
 
-func test_the_same_seed_rolls_the_same_supports() -> void:
-	var drops := player.drops
-	drops.chance = 0.5
-	drops.rolls.seed = 7
-	var first: Array[Modifier] = []
-	for roll in 20:
-		first.append(drops.roll())
-	drops.rolls.seed = 7
-	for roll in 20:
-		assert_eq(drops.roll(), first[roll])
-	assert_gt(first.count(null), 0, "some kills leave nothing")
-	assert_lt(first.count(null), 20, "some leave a Support")
-
-
-func test_walking_over_a_drop_puts_a_copy_in_the_collection_even_in_a_dungeon() -> void:
-	player.build.can_customise = false
-	player.build.collection.append(Player.PROOF_MODIFIERS["pierce"]) # a copy already owned
+func test_walking_over_a_drop_leaves_it_until_it_is_picked_up() -> void:
+	var thorn := Stamp.named(&"thorn", 1)
+	player.satchel.gain(thorn) # a copy already owned
 	var drop: Drop = DropScene.instantiate()
-	drop.support = Player.PROOF_MODIFIERS["pierce"]
+	drop.item = thorn
 	add_child(drop)
 	await wait_physics_frames(3)
-	assert_eq(player.build.collection.count(Player.PROOF_MODIFIERS["pierce"]), 2, "one more copy")
+	assert_eq(player.satchel.stamps.count(thorn), 1, "still on the ground")
+	player.pick_up.look()
+	player.pick_up.take()
+	assert_eq(player.satchel.stamps.count(thorn), 2, "one more copy")
 	assert_true(not is_instance_valid(drop) or drop.is_queued_for_deletion(), "picked up")
-
-
-func test_an_enemy_doesnt_pick_up_a_drop() -> void:
-	Fixture.zombie_at(self, Vector3(5.0, 0.0, 0.0), true)
-	var drop: Drop = DropScene.instantiate()
-	drop.support = Player.PROOF_MODIFIERS["chain"]
-	drop.position = Vector3(5.0, 0.0, 0.0) # under the zombie, away from the player
-	add_child(drop)
-	await wait_physics_frames(3)
-	assert_true(is_instance_valid(drop) and not drop.is_queued_for_deletion(), "still on the ground")
-	assert_eq(player.build.collection, [] as Array[Modifier])

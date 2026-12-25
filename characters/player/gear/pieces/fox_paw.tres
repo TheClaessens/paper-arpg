@@ -6,6 +6,8 @@
 [resource]
 script = ExtResource("piece")
 area = 1
+title = "Natural paw"
+description = "Your paw's still warm from throwing carrots."
 texture = ExtResource("texture")
 pivot = Vector2(91, 270)
 scale = Vector2(0.267, 0.305)

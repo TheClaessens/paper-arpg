@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="6_hints"]
 [ext_resource type="PackedScene" path="res://ui/skill_bar_view_slot.tscn" id="7_cell"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow.png" id="8_arrow"]
+[ext_resource type="AudioStream" path="res://sounds/slot_set.tres" id="slot_set_sound"]
 
 [sub_resource type="InputEventJoypadButton" id="y"]
 button_index = 3
@@ -26,6 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+slot_sound = ExtResource("slot_set_sound")
 
 [node name="Ground" type="Control" parent="."]
 layout_mode = 1
@@ -157,7 +159,7 @@ text = "Main slot"
 layout_mode = 2
 size_flags_vertical = 8
 theme_type_variation = &"CaptionInk"
-text = "Pick a Skill for this slot"
+text = "Pick a skill for this slot"
 
 [node name="Scroll" type="ScrollContainer" parent="Content/Drawer"]
 unique_name_in_owner = true

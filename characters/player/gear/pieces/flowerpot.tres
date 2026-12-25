@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="GearPiece" format=3 uid="uid://dhkbumw222m87"]
+
+[ext_resource type="Script" path="res://characters/player/gear/gear_piece.gd" id="piece"]
+[ext_resource type="Texture2D" path="res://standin_art/fox_gear/gear/flowerpot.png" id="texture"]
+[ext_resource type="Script" path="res://characters/player/gear/join_paper.gd" id="paper"]
+
+[sub_resource type="Resource" id="paper_0"]
+script = ExtResource("paper")
+centre = Vector2(-16, -1)
+size = Vector2(208, 32)
+angle = -1
+under = true
+
+[sub_resource type="Resource" id="paper_1"]
+script = ExtResource("paper")
+kind = 1
+centre = Vector2(-16, 0)
+size = Vector2(210, 16)
+angle = -1
+opacity = 0.94
+exaggerated_height = 31
+
+[sub_resource type="Resource" id="paper_2"]
+script = ExtResource("paper")
+kind = 2
+centre = Vector2(-92, -10)
+size = Vector2(83, 47)
+angle = 63
+opacity = 0.89
+shadow = 3
+
+[resource]
+script = ExtResource("piece")
+word = &"flowerpot"
+title = "Flowerpot"
+description = "The plant's fine, thanks. It was my head the pot broke on."
+power_line = "1% more damage per kill, up to 40% more. Resets when the Round ends."
+grows_to = 40.0
+is_dungeon_only = true
+texture = ExtResource("texture")
+pivot = Vector2(525, 820)
+place = Vector3(0, 0, 0)
+scale = Vector2(0.3, 0.3)
+join = Vector4(0, 0, 0, 0)
+join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1"), SubResource("paper_2")])

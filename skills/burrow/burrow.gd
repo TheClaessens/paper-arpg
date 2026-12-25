@@ -12,6 +12,7 @@ extends Skill
 ## brings its Character up early, such as death or a Level change, ends it there.
 ## Deeper in its tree, a Node lets it harvest the left-behind carrots it tunnels under, one leaves the first
 ## hole open for an Enemy to fall in (see Trapdoor), and one lets it burrow once more before its Cooldown.
+## The Gear for it (Skill.COMES_BACK) lets it do that once more too, on top of the Node's.
 
 ## What it is doing now.
 enum Phase { NONE, DIG, TUNNEL, POP }
@@ -42,6 +43,8 @@ const HARVEST_WIDTH := &"Harvest width"
 const TRAPDOOR_DURATION := &"Trapdoor duration"
 const TRAPDOOR_HOLD := &"Trapdoor hold"
 const SECOND_TUNNEL := &"Second tunnel"
+## How long it can burrow once more with the Gear for it, in seconds.
+const COMES_BACK_WITHIN := 2.5
 
 ## Its Path width, in world units: 0, as nobody is hit without the Node for it.
 @export var path_width_number := 0.0
@@ -88,6 +91,7 @@ var _passed: Array[Hurtbox] = [] # that Hit has landed on these
 var _passed_to: Vector3 # it has looked for Hurtboxes this far along its path
 var _ridge_end: Vector3 # where the last mound of the ridge was left
 var _harvest_hit: Hit # what the carrots it tunnels under burst with, or null when it collects them
+var _more := 0 # how many times it can still burrow before its Cooldown
 var _once_more_left := 0.0 # how long it can still burrow once more, in seconds
 var _put_off := 0.0 # the Cooldown that starts once it did or can no more, in seconds; 0 when it has started
 
@@ -116,7 +120,11 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	character.came_up.connect(_stop, CONNECT_ONE_SHOT)
 	_leave_first_hole()
 	_ridge_end = _from
-	_put_off = snapshot.number(COOLDOWN) if snapshot.number(SECOND_TUNNEL) > 0.0 and _once_more_left <= 0.0 else 0.0
+	if _once_more_left > 0.0:
+		_more -= 1
+	else:
+		_more = int(snapshot.number(SECOND_TUNNEL) > 0.0) + int(snapshot.comes_back())
+	_put_off = snapshot.number(COOLDOWN) if _more > 0 else 0.0
 	_once_more_left = 0.0
 	_harvest_hit = _hit(_part_of(_made, false), false, carrot_feedback) if _made.triggers(Trigger.When.POP_UP) else null
 	_path_hit = _hit(_part_of(_made, true), false, path_feedback) if snapshot.number(PATH_WIDTH) > 0.0 else null
@@ -274,8 +282,14 @@ func _stop() -> void:
 	character.standee.show()
 	_head.hide()
 	if _put_off > 0.0 and not character.health.is_dead():
-		_once_more_left = _made.number(SECOND_TUNNEL)
+		_once_more_left = maxf(_made.number(SECOND_TUNNEL), COMES_BACK_WITHIN if _made.comes_back() else 0.0)
 		cool_down(cooldown_left)
+
+
+func make_ready() -> void:
+	super()
+	_put_off = 0.0
+	_once_more_left = 0.0
 
 
 ## Counts down how long it can still burrow once more. When it no longer can, the Cooldown starts after all.

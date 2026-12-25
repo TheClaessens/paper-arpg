@@ -11,6 +11,8 @@ signal slot_pressed(slot: int, on_controller: bool)
 signal slot_released(slot: int)
 ## The player pressed the controller's button that cancels an aim.
 signal aim_cancelled
+## The player pressed what picks up a Drop.
+signal pick_up_pressed
 
 ## The input action that presses each Skill slot, the main slot first.
 const SLOT_ACTIONS: Array[StringName] = [
@@ -19,6 +21,14 @@ const SLOT_ACTIONS: Array[StringName] = [
 
 var _cursor := Vector2.ZERO # mouse position in this viewport
 var _mouse_leads := false
+var _picking_up := false # its key or trigger is down: a trigger reports each step of its way
+
+
+# It hears nothing while the game is paused, such as the release of the press that picked up a legendary
+# piece.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_picking_up = Input.is_action_pressed(&"pick_up")
 
 
 # _input, not _unhandled_input: the full-screen PixelatedView would claim mouse motion as GUI
@@ -47,6 +57,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		slot_released.emit(slot)
 	if event.is_action_pressed(&"cancel_aim"):
 		aim_cancelled.emit()
+	if event.is_action(&"pick_up"):
+		var down := event.is_action_pressed(&"pick_up", true)
+		if down and not _picking_up:
+			pick_up_pressed.emit()
+		_picking_up = down
 
 
 ## Which Skill slot `event` presses (or, with `pressed` false, lets go of): 0 for the main slot,
