@@ -45,7 +45,7 @@ func test_a_dry_spell_of_ordinary_kills_ends_with_a_drop() -> void:
 			found += 1
 			dry = 0
 	assert_eq(longest, Drops.DRY_SPELL)
-	assert_between(found, 260, 360, "about one in 6 or 7 in all")
+	assert_between(found, 420, 500, "about one in 4 or 5 in all")
 
 
 func test_what_each_table_leaves() -> void:

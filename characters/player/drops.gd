@@ -9,7 +9,7 @@ const DropScene := preload("res://props/drop.tscn")
 ## What an Enemy without a table of its own leaves.
 const ORDINARY := preload("res://loot/tables/ordinary.tres")
 ## After this many ordinary kills in a row without a Drop, the next one leaves one.
-const DRY_SPELL := 12
+const DRY_SPELL := 8
 ## How much likelier a piece the player doesn't have is than one that opens a Socket.
 const NEW_PIECE_WEIGHT := 3.0
 ## How far from the spot several Drops spread, in world units.
