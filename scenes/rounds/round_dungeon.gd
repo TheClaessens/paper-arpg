@@ -17,6 +17,7 @@ const ELITE_DROPS := preload("res://loot/tables/elite.tres")
 const BOSS_DROPS := preload("res://loot/tables/boss.tres")
 const GUARDIAN_DROPS := preload("res://loot/tables/guardian.tres")
 const GUARDIAN_DROPS_FROM := 3
+const DEPTHS_PER_LOOK := 2
 ## How far apart Enemies stand that stand together, in metres.
 const TOGETHER := 0.45
 ## How much of the Guardian's Dungeon the camera shows from top to bottom, in world units.
@@ -32,6 +33,9 @@ const WAX := preload("res://scenes/rounds/wax.tscn")
 @export var guardians: Array[RoundKind] = []
 ## The Guardian of every fifth Depth.
 @export var boss_kind: PackedScene
+## The files of what it looks like (each a GardenLook), two Depths each, then from the first again. Paths, so
+## that only the one it shows is in memory.
+@export_file("*.tres") var looks: Array[String] = []
 ## The ribbon's print once torn.
 @export var torn_ribbon: Texture2D
 
@@ -43,6 +47,15 @@ var keeper: Enemy
 var _draw := RandomNumberGenerator.new() # draws the kinds, apart from what lays out the rooms
 
 @onready var _ribbon: Sprite3D = $Ribbon
+
+
+func _enter_tree() -> void:
+	($Garden as Garden).wear(look())
+
+
+## The look of its Depth.
+func look() -> GardenLook:
+	return load(looks[(round.depth - 1) / DEPTHS_PER_LOOK % looks.size()])
 
 
 func _ready() -> void:

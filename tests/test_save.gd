@@ -116,7 +116,7 @@ func test_a_socketed_support_comes_back_in_its_socket() -> void:
 	assert_eq(back.build.collection.size(), 0)
 
 
-# Rule 23.
+# Rule 24.
 func test_points_of_a_node_that_is_gone_come_back() -> void:
 	var player := _player([CARROT_THROW])
 	player.build.points = 2

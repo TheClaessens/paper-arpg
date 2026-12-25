@@ -59,9 +59,17 @@ next Depth opens.
     *Why in a side room: a reason to go there (Codex).*
 16. Drops roll with the Depth as their level.
 
+### Places
+
+17. Every two Depths a Round goes to another place: the garden, the garden snowed in, a rabbit burrow full of mushrooms,
+    and the garden at night with its lanterns still burning. From Depth 9 on they come round again. Only the prints, the
+    paving and the light change, not the rooms.
+    *Why two Depths each: a new place is a reward for going deeper, and nobody waits long for it. Why the floors stay calm
+    and light: carrots, warning shapes and Drops have to be read on them.*
+
 ### Seals
 
-17. From Depth 2 on, each Round carries one Seal, shown as each Dungeon begins:
+18. From Depth 2 on, each Round carries one Seal, shown as each Dungeon begins:
 
 | Seal | What it does |
 |---|---|
@@ -71,19 +79,19 @@ next Depth opens.
 | Registered | Two more Registered Enemies in each Dungeon |
 
     *Why no Seal that only adds Health: it asks for nothing new, only for time (Codex).*
-18. A Depth keeps its Seal until a Round is finished.
+19. A Depth keeps its Seal until a Round is finished.
     *Why: else walking out and in again until an easy one comes is the best way to play (Codex).*
 
 ### Saving
 
-19. One save, written by itself at every Level change, and when a Postbox is left or the game is closed or sent to the background.
-20. It holds the Character level and Experience, the points left, the Skills with their points and Supports, the Skill
+20. One save, written by itself at every Level change, and when a Postbox is left or the game is closed or sent to the background.
+21. It holds the Character level and Experience, the points left, the Skills with their points and Supports, the Skill
     bar, the Collection, Gear, the act's Level, the deepest Depth finished and how many Rounds were.
-21. The title screen shows Continue when there is a Save. It leads to the start of the act's Level, or to the Depot once
+22. The title screen shows Continue when there is a Save. It leads to the start of the act's Level, or to the Depot once
     the act is finished. Start begins a new game, and asks once before it replaces a save.
-22. A Round isn't saved: closing the game inside one leads back to the Depot.
+23. A Round isn't saved: closing the game inside one leads back to the Depot.
     *Why: saving inside a Round would need every Enemy's state.*
-23. A Node that no longer exists gives its points back, and anything else a newer version doesn't know is left out. A save
+24. A Node that no longer exists gives its points back, and anything else a newer version doesn't know is left out. A save
     that can't be read is set aside under another name, never deleted.
 
 ## What the balance was tried with

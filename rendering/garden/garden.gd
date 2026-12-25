@@ -25,6 +25,13 @@ const VIEW := SceneryPrints.VIEW
 ## What the hour does to the scenery's prints and the leaves below, which no light reaches.
 @export var print_tint := Color.WHITE
 
+# The tile library in the paving it was last made in, for the next Level with the same.
+static var _paved: MeshLibrary
+static var _paved_in: Texture2D
+
+var _paving: Texture2D
+var _leaves: Texture2D
+
 @onready var _canopy: MeshInstance3D = $Canopy
 @onready var _plants: SceneryPrints = $Plants
 @onready var _abbey: SceneryPrints = $Abbey
@@ -36,12 +43,30 @@ func _ready() -> void:
 	_plant.call_deferred()
 
 
+## Takes on `look`, all of it. Before it enters the tree.
+func wear(look: GardenLook) -> void:
+	assert(not is_node_ready(), "wear() comes before the Garden is ready")
+	plants_sheet = look.plants_sheet
+	wall_sheet = look.wall_sheet
+	_paving = look.paving
+	_leaves = look.canopy
+	sun_color = look.sun_color
+	sun_energy = look.sun_energy
+	sky_color = look.sky_color
+	sky_energy = look.sky_energy
+	print_tint = look.print_tint
+
+
 # The scene's materials and light are shared by every Garden, so this one changes copies.
 func _light() -> void:
 	_dress(_plants, plants_sheet)
 	_dress(_abbey, wall_sheet)
 	var leaves := _canopy.mesh.surface_get_material(0).duplicate() as ShaderMaterial
 	leaves.set_shader_parameter(&"tint", print_tint)
+	if _leaves:
+		leaves.set_shader_parameter(&"leaves", _leaves)
+	if _paving:
+		tiles.mesh_library = _in_paving(tiles.mesh_library, _paving)
 	_canopy.material_override = leaves
 	var sun := $Sun as DirectionalLight3D
 	sun.light_color = sun_color
@@ -50,6 +75,26 @@ func _light() -> void:
 	environment.environment = environment.environment.duplicate() as Environment
 	environment.environment.ambient_light_color = sky_color
 	environment.environment.ambient_light_energy = sky_energy
+
+
+# `library` with `paving` on every tile. Its meshes are shared by every Level, so this one gets copies.
+static func _in_paving(library: MeshLibrary, paving: Texture2D) -> MeshLibrary:
+	if paving == _paved_in:
+		return _paved
+	var paved := library.duplicate() as MeshLibrary
+	var copies: Dictionary[Material, ShaderMaterial] = {}
+	for item in paved.get_item_list():
+		var mesh := paved.get_item_mesh(item).duplicate() as Mesh
+		for surface in mesh.get_surface_count():
+			var stone := mesh.surface_get_material(surface)
+			if stone not in copies:
+				copies[stone] = stone.duplicate() as ShaderMaterial
+				copies[stone].set_shader_parameter(&"paper", paving)
+			mesh.surface_set_material(surface, copies[stone])
+		paved.set_item_mesh(item, mesh)
+	_paved = paved
+	_paved_in = paving
+	return paved
 
 
 func _dress(prints: SceneryPrints, sheet: Texture2D) -> void:
