@@ -5,7 +5,8 @@ Which models a Level has, from the packs or our own, is in tools/scenery_pieces.
       bends the models and takes a picture of each from the game's camera, <folder>/<piece>/view.png, to be
       painted over as <folder>/<piece>/painted.png: same place, same size, on plain white.
   blender -b --factory-startup -P tools/paint_scenery.py -- lay <level> <folder> <out>
-      writes <out>/<piece>.glb, the bent models, and <out>/paint.png, all paintings on one sheet.
+      writes <out>/<piece>.glb, the bent models, and <out>/paint.png, all paintings on one sheet,
+      and the sheet's two materials, <out>/solid.tres and <out>/fringe.tres, where there are none yet.
 
 The camera never turns, so a piece is painted for one direction: one that faces two ways is two pieces.
 Each .glb has two materials. `solid` is the model with the painting on it. `fringe` is a card through its
@@ -348,6 +349,17 @@ def smaller(pixels, size):
     return out
 
 
+MATERIAL = """[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://rendering/scenery/%s.gdshader" id="1_%s"]
+[ext_resource type="Texture2D" path="res://%s" id="2_paint"]
+
+[resource]
+shader = ExtResource("1_%s")
+shader_parameter/sheet = ExtResource("2_paint")
+"""
+
+
 def lay(folder, out):
     names = list(PIECES)
     missing = [name for name in names if not os.path.exists(os.path.join(folder, name, "painted.png"))]
@@ -370,7 +382,19 @@ def lay(folder, out):
         crop, (left, bottom) = crops[name], places[name]
         _write_model(name, out, lambda u, v: (
             (left + u * crop[4] - crop[0]) / SHEET, (bottom + v * crop[4] - crop[1]) / height), crop)
+    for kind in ("solid", "fringe"):
+        _write_material(kind, out)
     print("SHEET %d x %d, %d pieces" % (SHEET, height, len(names)))
+
+
+def _write_material(kind, out):
+    """The game's material for the sheet, unless there is one: it has a uid that the Level knows it by."""
+    path = os.path.join(out, kind + ".tres")
+    if os.path.exists(path):
+        return
+    sheet = os.path.relpath(os.path.join(out, "paint.png")).replace(os.sep, "/")
+    with open(path, "w") as file:
+        file.write(MATERIAL % (kind, kind, sheet, kind))
 
 
 def _crop(used, metres):

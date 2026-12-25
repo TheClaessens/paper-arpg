@@ -19,22 +19,28 @@ static func fold(pieces: Node3D, path: String) -> bool:
 			failed = true
 			continue
 		for kind in KINDS:
+			var painted := "%s/%s.tres" % [paintings, kind]
+			if not ResourceLoader.exists(painted):
+				push_error("%s is missing: tools/paint_scenery.py lay writes it" % painted)
+				failed = true
+				continue
 			var file := "%s_%s.res" % [folder.path_join(room.name.to_snake_case()), kind]
-			var material := load("%s/%s.tres" % [paintings, kind]) as Material
-			failed = not _save(_folded(room, kind), material, file) or failed
+			failed = not _save(_folded(room, kind), load(painted) as Material, file) or failed
 	return not failed
 
 
 # The folder all pieces of `room` come from. It holds their one sheet of paintings, so a room has one.
 static func _paintings(room: Node) -> String:
 	var folder := ""
-	for piece in room.get_children():
-		var from := piece.scene_file_path.get_base_dir()
+	for part: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		var from := part.owner.scene_file_path.get_base_dir()
 		if folder.is_empty():
 			folder = from
 		if from != folder:
 			push_error("%s mixes pieces of %s and %s: one folder per room" % [room.name, folder, from])
 			return ""
+	if folder.is_empty():
+		push_error("%s holds no painted piece" % room.name)
 	return folder
 
 

@@ -49,16 +49,31 @@ size = Vector3(0.6, 0.9, 2.1)
 size = Vector3(1.1, 0.9, 2.2)
 
 [sub_resource type="BoxShape3D" id="Scenery_9"]
-size = Vector3(0.5, 0.5, 0.5)
+size = Vector3(0.55, 0.5, 0.5)
 
 [sub_resource type="BoxShape3D" id="Scenery_10"]
-size = Vector3(0.3, 1.2, 0.3)
+size = Vector3(0.5, 0.5, 0.5)
 
 [sub_resource type="BoxShape3D" id="Scenery_11"]
-size = Vector3(2.2, 0.9, 1.1)
+size = Vector3(0.3, 1.2, 0.3)
 
 [sub_resource type="BoxShape3D" id="Scenery_12"]
+size = Vector3(2.2, 0.9, 1.1)
+
+[sub_resource type="BoxShape3D" id="Scenery_13"]
 size = Vector3(1.6, 0.9, 0.95)
+
+[sub_resource type="BoxShape3D" id="Scenery_14"]
+size = Vector3(1.2, 0.9, 1.1)
+
+[sub_resource type="BoxShape3D" id="Scenery_15"]
+size = Vector3(0.45, 0.5, 0.45)
+
+[sub_resource type="BoxShape3D" id="Scenery_16"]
+size = Vector3(0.35, 0.4, 0.35)
+
+[sub_resource type="BoxShape3D" id="Scenery_17"]
+size = Vector3(0.45, 0.6, 0.45)
 
 [node name="KitchenGarden" type="Node3D" unique_id=1488531024]
 script = ExtResource("1_l4olm")
@@ -228,21 +243,25 @@ shape = SubResource("Scenery_7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9, 0.45, 6.6)
 shape = SubResource("Scenery_8")
 
+[node name="Stones" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.25, 2.7)
+shape = SubResource("Scenery_9")
+
 [node name="Basket" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 0.25, 3.1)
-shape = SubResource("Scenery_9")
+shape = SubResource("Scenery_10")
 
 [node name="Scarecrow" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0.6, 9.7)
-shape = SubResource("Scenery_10")
+shape = SubResource("Scenery_11")
 
 [node name="Cabbages" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.45, 8.9)
-shape = SubResource("Scenery_11")
+shape = SubResource("Scenery_12")
 
 [node name="Cabbages2" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0.45, 8.9)
-shape = SubResource("Scenery_11")
+shape = SubResource("Scenery_12")
 
 [node name="Beans2" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.45, 14.6)
@@ -254,15 +273,19 @@ shape = SubResource("Scenery_6")
 
 [node name="Basket2" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0.25, 16.3)
-shape = SubResource("Scenery_9")
+shape = SubResource("Scenery_10")
 
 [node name="ColdFrame" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0.45, 17)
-shape = SubResource("Scenery_12")
+shape = SubResource("Scenery_13")
 
 [node name="Leeks2" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.45, 23.7)
 shape = SubResource("Scenery_8")
+
+[node name="Compost" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.45, 20.7)
+shape = SubResource("Scenery_14")
 
 [node name="Crates2" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.45, 25.9)
@@ -275,6 +298,22 @@ shape = SubResource("Scenery_5")
 [node name="Barrel2" type="CollisionShape3D" parent="Scenery/Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.4, 18)
 shape = SubResource("Scenery_3")
+
+[node name="Pumpkin" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, 0.25, 25.7)
+shape = SubResource("Scenery_15")
+
+[node name="PumpkinSmall" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 0.2, 26.1)
+shape = SubResource("Scenery_16")
+
+[node name="PumpkinYellow" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 0.25, 22.5)
+shape = SubResource("Scenery_15")
+
+[node name="Bush" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0.3, 21.4)
+shape = SubResource("Scenery_17")
 
 [node name="Enemies" type="Node3D" parent="." unique_id=566830707]
 

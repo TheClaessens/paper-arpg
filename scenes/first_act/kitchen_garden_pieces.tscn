@@ -262,7 +262,7 @@ transform = Transform3D(0.9999, -0.0157, 0, 0.0148, 1.0611, -0.0056, 0.0001, 0.0
 transform = Transform3D(0.9998, 0, -0.0182, 0, 0.9605, 0, 0.0182, 0, 0.9998, 1.8, 0, 23.7)
 
 [node name="Compost" parent="Beds" instance=ExtResource("26_compost")]
-transform = Transform3D(0.9949, -0.0026, 0.1005, 0.0012, 0.9999, 0.0134, -0.1005, -0.0132, 0.9948, 2.9, 0, 20.7)
+transform = Transform3D(0.9949, -0.0026, 0.1005, 0.0012, 0.9999, 0.0134, -0.1005, -0.0132, 0.9948, 3.75, 0, 20.7)
 
 [node name="Crates" parent="Beds" instance=ExtResource("4_crates")]
 transform = Transform3D(0.9998, -0.0152, 0.0089, 0.0154, 0.9997, -0.0192, -0.0086, 0.0193, 0.9998, 2.9, 0, 25.9)

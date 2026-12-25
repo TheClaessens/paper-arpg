@@ -41,7 +41,7 @@ transform = Transform3D(0.9997, 0, -0.0246, 0, 1.0066, 0, 0.0246, 0, 0.9997, 5.6
 transform = Transform3D(0.9997, 0, -0.0244, 0, 1.0403, 0, 0.0244, 0, 0.9997, 15.6, 0, 1.45)
 
 [node name="RuinedWallWest" parent="Hall" instance=ExtResource("4_ruined_wall_west")]
-transform = Transform3D(0.9998, 0, 0.0215, 0, 0.9689, 0, -0.0215, 0, 0.9998, 1.45, 0, 8.2)
+transform = Transform3D(0.9998, 0, 0.0215, 0, 0.9689, 0, -0.0215, 0, 0.9998, 1.45, 0, 7.6)
 
 [node name="Mosaic" parent="Hall" instance=ExtResource("5_mosaic")]
 transform = Transform3D(1.0235, 0, 0, 0, 1, 0, 0, 0, 1.0235, 7, 0, 5.4)

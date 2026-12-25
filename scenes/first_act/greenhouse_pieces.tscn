@@ -137,7 +137,7 @@ transform = Transform3D(1.0136, 0, 0, 0, 1, 0, 0, 0, 1.0136, 7.4, 0, 20.6)
 transform = Transform3D(0.9699, 0, 0, 0, 1, 0, 0, 0, 0.9699, 7.5, 0, 14.6)
 
 [node name="Palm" parent="Seedlings" instance=ExtResource("5_palm")]
-transform = Transform3D(1.0366, -0.0268, -0.2004, 0.0213, 1.0656, -0.0294, 0.2011, 0.0251, 1.0365, 13.3, 0, 13.6)
+transform = Transform3D(1.0366, -0.0268, -0.2004, 0.0213, 1.0656, -0.0294, 0.2011, 0.0251, 1.0365, 11.3, 0, 12.6)
 
 [node name="BellJars" parent="Seedlings" instance=ExtResource("14_bell_jars")]
 transform = Transform3D(0.998, 0.0117, 0.0623, -0.0101, 0.9996, -0.0266, -0.0626, 0.026, 0.9977, 13.3, 0, 20.8)
