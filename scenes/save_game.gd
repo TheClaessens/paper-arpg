@@ -55,16 +55,16 @@ static func read() -> SaveGame:
 			aside += 1
 		DirAccess.rename_absolute(path, "%s.unreadable-%d" % [path, aside])
 		return null
-	if _whole(data["version"]) < VERSION:
-		_copy_aside(_whole(data["version"]))
+	if SavedValue.whole(data["version"]) < VERSION:
+		_copy_aside(SavedValue.whole(data["version"]))
 	var save := SaveGame.new()
 	save.level = str(data.get("level", ""))
 	save.act_finished = _is_true(data.get("act_finished"))
-	save.deepest = maxi(0, _whole(data.get("deepest")))
-	save.rounds = maxi(0, _whole(data.get("rounds")))
-	for tip: Variant in _array(data.get("tips")):
+	save.deepest = maxi(0, SavedValue.whole(data.get("deepest")))
+	save.rounds = maxi(0, SavedValue.whole(data.get("rounds")))
+	for tip: Variant in SavedValue.array(data.get("tips")):
 		save.tips.append(str(tip))
-	save.character = _dictionary(data.get("character"))
+	save.character = SavedValue.dictionary(data.get("character"))
 	return save
 
 
@@ -136,21 +136,21 @@ func give_to(player: Player) -> void:
 	if character.is_empty():
 		return
 	player.start_with([])
-	player.character_level.current = maxi(1, _whole(character.get("level")))
-	player.character_level.experience = clampi(_whole(character.get("experience")), 0, player.character_level.needed() - 1)
+	player.character_level.current = maxi(1, SavedValue.whole(character.get("level")))
+	player.character_level.experience = clampi(SavedValue.whole(character.get("experience")), 0, player.character_level.needed() - 1)
 	player.character_level.changed.emit()
-	var points := maxi(0, _whole(character.get("points")))
-	player.satchel.load_data(_dictionary(character.get("satchel")))
+	var points := maxi(0, SavedValue.whole(character.get("points")))
+	player.satchel.load_data(SavedValue.dictionary(character.get("satchel")))
 	player.build.collection.clear()
-	for support_path: Variant in _array(character.get("collection")):
+	for support_path: Variant in SavedValue.array(character.get("collection")):
 		var support := _load(support_path) as Modifier
 		if support:
 			player.build.add_support(support)
-	for entry: Variant in _array(character.get("skills")):
-		points += _give_skill(player, _dictionary(entry))
+	for entry: Variant in SavedValue.array(character.get("skills")):
+		points += _give_skill(player, SavedValue.dictionary(entry))
 	player.build.points = points
 	player.build.points_changed.emit()
-	var bar := _array(character.get("bar"))
+	var bar := SavedValue.array(character.get("bar"))
 	for slot in SkillBar.SLOTS:
 		player.skill_bar.set_skill(slot, _skill_of(player, bar[slot]) if slot < bar.size() else null)
 
@@ -158,11 +158,11 @@ func give_to(player: Player) -> void:
 # Gives `player` the Skill of `entry` with its points and Supports. Returns the points that found no Node.
 # Invested one by one, so a tree that changed since holds nothing its own rules refuse.
 static func _give_skill(player: Player, entry: Dictionary) -> int:
-	var wanted := _dictionary(entry.get("ranks"))
+	var wanted := SavedValue.dictionary(entry.get("ranks"))
 	var left := 0
 	for id: String in wanted:
-		left += maxi(0, _whole(wanted[id]))
-	var sockets := _dictionary(entry.get("sockets")).duplicate() # what finds no Socket stays in it
+		left += maxi(0, SavedValue.whole(wanted[id]))
+	var sockets := SavedValue.dictionary(entry.get("sockets")).duplicate() # what finds no Socket stays in it
 	var scene := scene_of(entry.get("scene"), Skill)
 	if scene == null:
 		for id: String in sockets:
@@ -174,7 +174,7 @@ static func _give_skill(player: Player, entry: Dictionary) -> int:
 	while going: # a Node may come before the one that opens it
 		going = false
 		for node in skill.tree_nodes():
-			while skill.rank(node) < _whole(wanted.get(node.resource_scene_unique_id)) and skill.invest(node):
+			while skill.rank(node) < SavedValue.whole(wanted.get(node.resource_scene_unique_id)) and skill.invest(node):
 				left -= 1
 				going = true
 	for node in skill.tree_nodes():
@@ -223,21 +223,5 @@ static func _is_the_games(file: String) -> bool:
 	return file.begins_with("res://") and ResourceLoader.exists(file)
 
 
-# What the file holds may be anything, and what keep() holds has whole numbers that aren't floats yet:
-# each of these gives an empty value for one of another type.
-static func _whole(value: Variant) -> int:
-	if value is int:
-		return value
-	return int(value as float) if value is float else 0
-
-
 static func _is_true(value: Variant) -> bool:
 	return value is bool and value
-
-
-static func _dictionary(value: Variant) -> Dictionary:
-	return value if value is Dictionary else {}
-
-
-static func _array(value: Variant) -> Array:
-	return value if value is Array else []
