@@ -178,8 +178,9 @@ func _show_super_carrots() -> void:
 	_super_carrot_row.visible = not health.is_dead() and not is_underground and (super_carrots.held > 0 or can_spend_super_carrots())
 
 
-# Moves by its velocity. A big Enemy that comes to stand on it in a corner pushes it out of its own body, into the
-# wall, where it would stay stuck: then it moves from where it stood, and that Enemy doesn't block it.
+# Moves by its velocity. A big Enemy that comes to stand on it in a corner pushes it out of its own body,
+# into the wall, where it would stay stuck: then it moves from where it stood, and that Enemy doesn't
+# block it.
 func _slide() -> void:
 	var stood := global_position
 	var going := velocity
