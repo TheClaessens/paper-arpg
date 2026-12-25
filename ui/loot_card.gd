@@ -74,7 +74,7 @@ func _show_item(item: Resource) -> void:
 	(%Name as Label).size_flags_horizontal = Control.SIZE_EXPAND_FILL if gear else Control.SIZE_FILL
 	_whole = STAMP_SECONDS if stamp else GEAR_SECONDS
 	_card.size.x = minf(STAMP_WIDTH if stamp else GEAR_WIDTH, SafeArea.within_margin(self).size.x - SLOTS_WIDTH)
-	_left = STAMP_SECONDS if stamp else GEAR_SECONDS
+	_left = _whole
 	_card.show()
 	_place()
 

@@ -331,7 +331,8 @@ func _show_details() -> void:
 func _show_piece() -> void:
 	var gear := _selected.gear
 	var piece := _piece(gear)
-	var worn := _piece(player.satchel.worn(area))
+	var now := player.satchel.worn(area)
+	var worn := _piece(now)
 	(%Art as TextureRect).texture = _art(gear)
 	(%Rarity as RarityMark).visible = gear != null
 	if gear:
@@ -344,10 +345,9 @@ func _show_piece() -> void:
 	elif _worn():
 		_say(_with_rarity(gear, "equipped"), true)
 	elif worn == piece:
-		_say(_with_rarity(gear, "replaces your %s one" % Rarity.WORDS[player.satchel.worn(area).rarity]), false)
+		_say(_with_rarity(gear, "replaces your %s one" % Rarity.WORDS[now.rarity]), false)
 	else:
 		_say(_with_rarity(gear, "replaces %s" % _title(worn)), false)
-	var now := player.satchel.worn(area)
 	var other := now.piece.power_line if now and now != gear and now.has_power() else ""
 	(%Stats as Label).text = "\n".join(gear.stat_lines()) if gear else ""
 	(%Stats as Label).visible = gear != null and not gear.affixes.is_empty()
