@@ -17,7 +17,7 @@ const GEAR_WIDTH := 560.0
 const SLOTS_WIDTH := 345.0
 const GEAR_ART := 104.0
 const STAMP_ART := 60.0
-const PUT_IT_ON := "Put it on from the pause menu"
+const PUT_IT_ON := "Wear it in the pause menu"
 
 @export var player: Player
 ## What gaining a Stamp and a piece of Gear sound like, at once, whichever card shows.

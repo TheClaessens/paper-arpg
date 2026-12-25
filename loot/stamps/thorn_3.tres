@@ -13,7 +13,7 @@ amount = 80.0
 
 [sub_resource type="Resource" id="modifier"]
 script = ExtResource("2_modifier")
-title = "Thorn stamp: Your hits stop enemies 80% longer"
+title = "Thorn stamp: Enemies you hit stay stunned 80% longer"
 number_changes = Array[ExtResource("3_change")]([SubResource("change_1")])
 
 [resource]
@@ -21,6 +21,6 @@ script = ExtResource("1_stamp")
 kind = &"thorn"
 grade = 3
 title = "Thorn stamp"
-line = "Your hits stop enemies 80% longer"
+line = "Enemies you hit stay stunned 80% longer"
 texture = ExtResource("4_texture")
 modifier = SubResource("modifier")

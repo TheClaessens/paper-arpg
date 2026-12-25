@@ -14,7 +14,7 @@ signal points_changed
 signal points_left_changed
 
 ## Why investing is refused without a point to spend. The Console names its `grant` command after it.
-const _NO_POINTS := "No points left: each Character level gives one"
+const _NO_POINTS := "Out of skill points. Get 1 when you level up"
 ## Why socketing is refused without a copy, with the Support's title. The Console names its
 ## `support` command after it.
 const _NO_COPY := "No copy of %s in the Collection"
@@ -138,7 +138,7 @@ func why_not_invested(skill: Skill, node: TreeNode) -> String:
 	if node not in skill.tree_nodes(): # a mistake only a caller makes: the Console checks first
 		return "%s has no Node %s" % [skill.title, node.title]
 	if skill.rank(node) >= node.highest_rank:
-		return "%s is at its highest Rank, %d" % [node.title, node.highest_rank]
+		return "%s is at max rank (%d)" % [node.title, node.highest_rank]
 	if not skill.is_open(node):
 		return "Needs " + " or ".join(_ways_into(node))
 	if points < 1:

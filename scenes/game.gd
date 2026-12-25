@@ -303,7 +303,7 @@ func _restart_level() -> void:
 	_restart = null
 	_take_what_lies()
 	if _round:
-		_to_depot("Round lost", "You keep what you earned")
+		_to_depot("Round lost", "Experience and loot stay with you")
 		return
 	change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
 	if _level is ActLevel: # beside its Postbox
@@ -349,7 +349,7 @@ func _leave_round_dungeon() -> void:
 		return
 	progress.deepest = maxi(progress.deepest, _round.depth)
 	progress.rounds += 1
-	_to_depot("Depth %d finished" % _round.depth, _round.summary())
+	_to_depot("Depth %d cleared" % _round.depth, _round.summary())
 
 
 ## Back to the Depot, which says `heading` and `line`.
@@ -362,7 +362,7 @@ func _to_depot(heading: String, line: String) -> void:
 func _leave() -> void:
 	_take_what_lies()
 	if _round:
-		_to_depot("Round lost", "You keep what you earned")
+		_to_depot("Round lost", "Experience and loot stay with you")
 		return
 	save()
 	await _show_what_was_special()

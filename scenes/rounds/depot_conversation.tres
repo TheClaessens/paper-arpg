@@ -6,25 +6,25 @@
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = 1
-text = "You got through to him! Then you can take the rounds nobody else will."
+text = "Knew you'd get through to him. Here, take the Rounds nobody wants."
 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("2_line")
 speaker = 1
 player_expression = 4
 villager_expression = 4
-text = "Three gardens each time, and something big sits in the last one."
+text = "Three gardens a Round, big brute of a guardian in the third."
 
 [sub_resource type="Resource" id="Line_3"]
 script = ExtResource("2_line")
 player_expression = 1
-text = "And when I get it out of the way?"
+text = "I'll flatten it by lunch. Then?"
 
 [sub_resource type="Resource" id="Line_4"]
 script = ExtResource("2_line")
 speaker = 1
 villager_expression = 1
-text = "Then I open the next depth. Deeper is worse, and the post is better."
+text = "Lunch, love. Then I open the next depth. Harder work, better gear."
 
 [resource]
 script = ExtResource("1_conversation")

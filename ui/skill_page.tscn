@@ -445,7 +445,7 @@ stretch_mode = 5
 [node name="Word" type="Label" parent="Content/Panel/Body/Buttons/Invest/Row"]
 layout_mode = 2
 theme_type_variation = &"SkillTileTitle"
-text = "Invest 1 point"
+text = "Use 1 skill point"
 uppercase = true
 
 [node name="TakeBack" type="Button" parent="Content/Panel/Body/Buttons" groups=["own_sound"]]

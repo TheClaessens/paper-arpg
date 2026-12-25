@@ -19,7 +19,7 @@ amount = 70.0
 
 [sub_resource type="Resource" id="modifier"]
 script = ExtResource("2_modifier")
-title = "Heart stamp: Your beds and sprouts last 70% longer"
+title = "Heart stamp: Carrot Patch and Sprout last 70% longer"
 number_changes = Array[ExtResource("3_change")]([SubResource("change_1"), SubResource("change_2")])
 
 [resource]
@@ -27,6 +27,6 @@ script = ExtResource("1_stamp")
 kind = &"heart"
 grade = 3
 title = "Heart stamp"
-line = "Your beds and sprouts last 70% longer"
+line = "Carrot Patch and Sprout last 70% longer"
 texture = ExtResource("4_texture")
 modifier = SubResource("modifier")

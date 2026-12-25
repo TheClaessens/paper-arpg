@@ -32,12 +32,12 @@ const TileScene := preload("res://ui/gear_tile.tscn")
 const HEADINGS: Array[String] = ["Headwear", "Casting paw", "Back"]
 ## The bare head is no GearPiece, so the screen keeps its name and line.
 const BARE_HEAD := "Bare head"
-const EMPTY_SOCKET := "Empty Socket"
-const EMPTY_SOCKET_LINE := "A stamp in here helps every Skill, as long as you wear this."
-const NO_STAMPS_LINE := "A stamp in here helps every Skill, as long as you wear this. Enemies and chests leave stamps."
+const EMPTY_SOCKET := "Empty socket"
+const EMPTY_SOCKET_LINE := "A stamp here helps every skill while you wear this."
+const NO_STAMPS_LINE := "A stamp here helps every skill while you wear this. Get stamps from enemies and chests."
 ## The side of a Socket under the piece, in HUD units.
 const SOCKET_SIDE := 76.0
-const BARE_HEAD_LINE := "Nothing but ears, and the wind between them."
+const BARE_HEAD_LINE := "The wind has a clear run between your ears."
 ## The grid's column, as wide as three tiles need; the fox's column takes this share of the rest.
 const GRID_WIDTH := 350.0
 const FOX_SHARE := 180.0 / 395.0
@@ -352,7 +352,7 @@ func _show_piece() -> void:
 	(%Stats as Label).text = "\n".join(gear.stat_lines()) if gear else ""
 	(%Stats as Label).visible = gear != null and not gear.affixes.is_empty()
 	_stats.show_stats(player.satchel, gear)
-	_describe(piece.power_line if gear and gear.has_power() else "", "Instead of: %s" % other if other else "",
+	_describe(piece.power_line if gear and gear.has_power() else "", "Worn now: %s" % other if other else "",
 			piece.description if piece else BARE_HEAD_LINE)
 	(%Press as Control).hide()
 	_hints.set_word("Y", "")
@@ -375,7 +375,7 @@ func _show_stamp() -> void:
 	var presses := stamp != null and not _worn() and player.satchel.can_press(stamp)
 	(%Press as Control).visible = presses
 	if presses:
-		(%Press.get_node(^"Word") as Label).text = "Press %d into 1 better" % Satchel.PRESSED
+		(%Press.get_node(^"Word") as Label).text = "Press %d for an upgrade" % Satchel.PRESSED
 	_hints.set_word("Y", "Press %d" % Satchel.PRESSED if presses else "")
 	(%SocketRow as Control).hide()
 	_hints.set_word("X", "")

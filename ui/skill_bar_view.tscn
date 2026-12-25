@@ -159,7 +159,7 @@ text = "Main slot"
 layout_mode = 2
 size_flags_vertical = 8
 theme_type_variation = &"CaptionInk"
-text = "Pick a Skill for this slot"
+text = "Pick a skill for this slot"
 
 [node name="Scroll" type="ScrollContainer" parent="Content/Drawer"]
 unique_name_in_owner = true

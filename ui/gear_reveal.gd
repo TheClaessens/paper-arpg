@@ -18,8 +18,8 @@ const ANSWERS_AFTER := 1.3
 const GATHERED := 0.5
 const COMES_DOWN := 1.35
 ## What stands over its name: for the piece the end Boss of an Act kept, and for any other.
-const BOSS_LINE := "It kept this for itself:"
-const FOUND_LINE := "Legendary gear"
+const BOSS_LINE := "He kept this for himself"
+const FOUND_LINE := "You found legendary gear"
 ## The rays behind it: how many, and how fast they turn, in radians a second.
 const RAYS := 14
 const TURNS := 0.12
