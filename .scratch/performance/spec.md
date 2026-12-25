@@ -60,7 +60,15 @@ build, as the Mac had no Metal Toolchain. "First run" is the first after an inst
    `--headless`, which would leave them out without a word. It also needs Apple's Metal Toolchain on the Mac;
    without it only half the work is done ahead, and the script says so.
 
+9. What loads ahead is also made ready by the graphics card ahead (`WarmUp`): each kind of material and mesh in
+   those scenes comes into a small world out of sight once, on the title screen and during the Level before.
+   A shader that only a script names goes on the `also` list of `rendering/warm_up.tscn`.
+10. The project's own 3D anti-aliasing setting is the same as that of the views that draw the world (4x).
+   Godot makes the graphics card's programs ready for that setting; with another one it made the wrong ones.
+
 ## Edge cases
+
+- **Setting out before the graphics card is ready:** what isn't ready yet is waited for, as before.
 
 - **Going back to the title and on again quickly:** a load can't be called off. One nothing wants any more
   finishes and is let go; wanted again, it is joined.

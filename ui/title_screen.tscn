@@ -11,6 +11,7 @@
 [ext_resource type="AudioStream" path="res://sounds/set_out.tres" id="set_out_sound"]
 [ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
 [ext_resource type="AudioStream" path="res://music/title.ogg" id="title_music"]
+[ext_resource type="PackedScene" path="res://rendering/warm_up.tscn" id="warm_up"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -419,3 +420,4 @@ text = "Set out"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="WarmUp" parent="." instance=ExtResource("warm_up")]

@@ -42,6 +42,15 @@ static func take(file: String) -> Resource:
 	return _taken[file]
 
 
+## All that is wanted and loaded already.
+static func loaded() -> Array[Resource]:
+	var resources: Array[Resource] = []
+	for file in _wanted:
+		if file in _taken or _is_done(file):
+			resources.append(take(file))
+	return resources
+
+
 ## Whether all that is wanted is loaded, so take() gives it at once.
 static func is_ready() -> bool:
 	for file in _wanted:
