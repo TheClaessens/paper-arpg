@@ -6,8 +6,8 @@ extends Control
 ## the first in the order of Tip that is wanted now. Which were done is kept in the Save. The `tips`
 ## Setting, on the More page, takes them all away.
 
-# The first three are done in play, the others in the pause menu (see PauseMenu.targets()).
-enum Tip { WALK, THROW, BURROW, SPEND_POINT, WEAR_GEAR, STICK_STAMP, SKILL_BAR }
+# The first four are done in play, the others in the pause menu (see PauseMenu.targets()).
+enum Tip { WALK, THROW, BURROW, PICK_UP, SPEND_POINT, WEAR_GEAR, STICK_STAMP, SKILL_BAR }
 
 ## How far the player walks before the first Tip is done, in metres.
 const WALKED_ENOUGH := 2.0
@@ -53,6 +53,7 @@ var _targets: Array[Control] = [] # what the arrows point at
 # Runs while paused (process_mode ALWAYS): the arrows show over the pause menu.
 func _ready() -> void:
 	player.skill_activated.connect(_on_skill_activated)
+	player.pick_up.took.connect(finish.bind(Tip.PICK_UP))
 	_plate.pressed.connect(_skip)
 	_plate.hide()
 
@@ -113,10 +114,10 @@ func _notice(delta: float) -> void:
 			finish(Tip.WALK)
 	if player.skills.any(func(skill: Skill) -> bool: return skill.points_held() > 0):
 		finish(Tip.SPEND_POINT)
-	for piece in player.satchel.pieces():
-		if _is_found(piece) and player.satchel.is_worn(piece):
+	for gear in player.satchel.gear:
+		if _is_found(gear) and player.satchel.is_worn(gear):
 			finish(Tip.WEAR_GEAR)
-		if player.satchel.sockets(piece).any(func(stamp: Stamp) -> bool: return stamp != null):
+		if gear.stamps.any(func(stamp: Stamp) -> bool: return stamp != null):
 			finish(Tip.STICK_STAMP)
 	if _is_wanted(Tip.SKILL_BAR) and pause_menu.shows_skill_bar():
 		finish(Tip.SKILL_BAR)
@@ -128,27 +129,29 @@ func _is_wanted(tip: Tip) -> bool:
 			return true
 		Tip.BURROW:
 			return _burrow_slot() != SkillBar.NONE
+		Tip.PICK_UP:
+			return not get_tree().get_nodes_in_group(Drop.GROUP).is_empty()
 		Tip.SPEND_POINT:
 			return player.build.points > 0
 		Tip.WEAR_GEAR:
-			return player.satchel.pieces().any(_is_found)
+			return player.satchel.gear.any(_is_found)
 		Tip.STICK_STAMP:
-			return socketed_piece() != null and not player.satchel.stamps.is_empty()
+			return socketed_gear() != null and not player.satchel.stamps.is_empty()
 		_: # SKILL_BAR: enough Skills to choose from
 			return player.skills.size() > 2
 
 
 # Not what the fox starts out wearing.
-func _is_found(piece: GearPiece) -> bool:
-	return not piece.is_natural() and piece.word != player.appearance.launch[piece.area]
+func _is_found(gear: Gear) -> bool:
+	return gear.piece.word != player.appearance.launch[gear.piece.area]
 
 
 ## The first piece of Gear with an empty Socket, a worn one before a Spare, or null.
-func socketed_piece() -> GearPiece:
-	var found: GearPiece = null
-	for piece in player.satchel.pieces():
-		if null in player.satchel.sockets(piece) and (found == null or player.satchel.is_worn(piece)):
-			found = piece
+func socketed_gear() -> Gear:
+	var found: Gear = null
+	for gear in player.satchel.gear:
+		if null in gear.stamps and (found == null or player.satchel.is_worn(gear)):
+			found = gear
 	return found
 
 
@@ -160,6 +163,10 @@ func _line(tip: int) -> String:
 			return "%s to throw a carrot" % _press(0)
 		Tip.BURROW:
 			return "%s to dig under walls, water and Enemies" % _press(_burrow_slot())
+		Tip.PICK_UP:
+			if player.pick_up.nearest() == null:
+				return "Walk up to what fell on the ground"
+			return _for_device("Tap the paw to pick it up", "Press %s to pick it up" % ButtonBadge.button_name(&"pick_up"), "Press F to pick it up")
 		Tip.SPEND_POINT:
 			return _pause_to("spend your skill point")
 		Tip.WEAR_GEAR:

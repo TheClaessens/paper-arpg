@@ -315,6 +315,8 @@ func _restart_level() -> void:
 func _take_what_lies() -> void:
 	for drop: Drop in get_tree().get_nodes_in_group(Drop.GROUP):
 		drop.take(player)
+	for gold: Gold in get_tree().get_nodes_in_group(Gold.GROUP):
+		gold.collect(player)
 
 
 func _to_new_dungeon() -> void:

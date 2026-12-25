@@ -2,6 +2,7 @@ extends GutTest
 ## The Save (.scratch/rounds/spec.md, rules 19 to 23): what is kept, what a later version of the game does
 ## with what it no longer has, and what the title screen offers.
 
+const Fixture := preload("res://tests/fixture.gd")
 const FIRST_ACT := preload("res://scenes/first_act/first_act.tscn")
 const PlayerScene := preload("res://characters/player/player.tscn")
 const TITLE_SCREEN := preload("res://ui/title_screen.tscn")
@@ -93,11 +94,11 @@ func test_the_gear_and_its_stamps_come_back() -> void:
 	var paw: GearPiece = load("res://characters/player/gear/pieces/zombie_hare_paw.tres")
 	var thorn: Stamp = load("res://loot/stamps/thorn_1.tres")
 	player.satchel.start_anew()
-	player.satchel.gain(paw)
+	Fixture.gear(player, &"zombie", Rarity.Tier.RARE)
 	player.satchel.gain(thorn)
-	assert_eq(player.satchel.wear(paw), "")
+	assert_eq(player.satchel.wear(player.satchel.first(paw)), "")
 	var back := _through_the_file(player)
-	assert_true(back.satchel.is_worn(paw))
+	assert_true(back.satchel.is_worn(back.satchel.first(paw)))
 	assert_eq(back.satchel.stamps, [thorn] as Array[Stamp])
 
 
@@ -190,8 +191,8 @@ func test_the_game_goes_on_in_the_level_it_was_left_in() -> void:
 func test_the_satchel_comes_back() -> void:
 	SaveGame.current = SaveGame.new()
 	var game := await _start_act()
-	var piece: GearPiece = game.player.appearance.body.pieces.filter(func(each: GearPiece) -> bool: return not game.player.satchel.owns(each))[0]
-	game.player.satchel.gain(piece)
+	var piece: GearPiece = game.player.appearance.body.pieces.filter(func(each: GearPiece) -> bool: return not each.is_natural() and not game.player.satchel.owns(each))[0]
+	Fixture.gear(game.player, piece.word)
 	game.player.satchel.gain(Stamp.named(Stamp.KINDS[0], 2))
 	game.save()
 	game.get_parent().free()
@@ -231,18 +232,21 @@ func test_scenes_of_the_wrong_kind_and_missing_skills_start_the_act() -> void:
 
 func test_what_lies_on_the_ground_comes_along_when_the_level_restarts() -> void:
 	var game := await _start_act()
-	game.player.drops.lay([Stamp.named(Stamp.KINDS[0], 1)] as Array[Resource], game.world.get_child(-1), Vector3(50, 0, 50))
+	var level: WeakRef = weakref(game.world.get_child(-1))
+	game.player.drops._put([Stamp.named(Stamp.KINDS[0], 1)], 9, level, Vector3(50, 0, 50))
 	await get_tree().process_frame
 	assert_eq(game.player.satchel.stamps.size(), 0)
 	game._restart_level()
 	assert_eq(game.player.satchel.stamps.size(), 1)
+	assert_eq(game.player.satchel.gold, 9)
 
 
 func test_leaving_with_the_special_piece_on_the_ground_shows_it_first() -> void:
 	SaveGame.current = SaveGame.new()
 	var game := await _start_act()
 	var special: GearPiece = game.player.appearance.body.pieces.filter(func(each: GearPiece) -> bool: return each.is_special)[0]
-	game.player.drops.lay([special] as Array[Resource], game.world.get_child(-1), Vector3(50, 0, 50))
+	var level: WeakRef = weakref(game.world.get_child(-1))
+	game.player.drops._put([Gear.rolled(special, Rarity.Tier.LEGENDARY, 0, game.player.drops.rolls)], 0, level, Vector3(50, 0, 50))
 	await get_tree().process_frame
 	game._leave()
 	assert_true(game.gear_reveal.is_waiting())

@@ -125,7 +125,7 @@ func _grow_back(dead: Ally, snapshot: Snapshot) -> void:
 func _last_hit(snapshot: Snapshot) -> Hit:
 	var last: Dictionary[StringName, float] = {DAMAGE: snapshot.number(LAST_DAMAGE), KNOCKBACK: LAST_KNOCKBACK,
 			STAGGER: LAST_STAGGER, BURST_RADIUS: snapshot.number(BURST_RADIUS)}
-	return Hit.new(Snapshot.new(snapshot.tags, last, []), character, true, hostile_mask())
+	return Hit.new(Snapshot.new(snapshot.tags, snapshot.with_luck(last), []), character, true, hostile_mask())
 
 
 func _burst_at(dying: Ally, hit: Hit) -> void:

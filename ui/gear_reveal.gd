@@ -1,9 +1,9 @@
 class_name GearReveal
 extends Control
-## The reveal of the one special piece an Act gives (GearPiece.is_special): the game pauses, the piece turns
-## up large before slow gold rays, with its name and what it does, and the player wears it right there or
-## later. It waits until the game runs: for a
-## Conversation, the pause menu or the Console to close. Runs while paused.
+## The Reveal of a legendary piece of Gear, such as the one the end Boss of an Act leaves: the game
+## pauses, the piece turns up large before slow gold rays, with its name, its power and its Stats, and the
+## player wears it right there or later. It waits until the game runs: for a Conversation, the pause menu
+## or the Console to close. Runs while paused.
 
 ## The player answered it, and the game runs again.
 signal answered
@@ -17,6 +17,9 @@ const ANSWERS_AFTER := 1.3
 ## How large it gathers to, and how large it comes down, against its full size.
 const GATHERED := 0.5
 const COMES_DOWN := 1.35
+## What stands over its name: for the piece the end Boss of an Act kept, and for any other.
+const BOSS_LINE := "It kept this for itself:"
+const FOUND_LINE := "Legendary gear"
 ## The rays behind it: how many, and how fast they turn, in radians a second.
 const RAYS := 14
 const TURNS := 0.12
@@ -26,8 +29,8 @@ const TURNS := 0.12
 @export var sound: AudioStream
 @export var wear_sound: AudioStream
 
-var _waiting: Array[GearPiece] = []
-var _piece: GearPiece # the one it shows
+var _waiting: Array[Gear] = []
+var _gear: Gear # the one it shows
 var _age := 0.0 # how long it has shown it, in seconds
 
 @onready var _art: TextureRect = %Art
@@ -48,10 +51,10 @@ func is_waiting() -> bool:
 	return visible or not _waiting.is_empty()
 
 
-func _on_gained(item: Resource, is_new: bool) -> void:
-	var piece := item as GearPiece
-	if piece and piece.is_special and is_new:
-		_waiting.append(piece)
+func _on_gained(item: Resource) -> void:
+	var gear := item as Gear
+	if gear and gear.rarity == Rarity.Tier.LEGENDARY:
+		_waiting.append(gear)
 
 
 func _process(delta: float) -> void:
@@ -61,7 +64,7 @@ func _process(delta: float) -> void:
 		_inside.modulate.a = clampf((_age - LANDS) / SETTLES, 0.0, 1.0)
 		queue_redraw()
 	elif not _waiting.is_empty() and not get_tree().paused:
-		_reveal(_waiting.pop_front() as GearPiece)
+		_reveal(_waiting.pop_front() as Gear)
 
 
 # It gathers, turning, then comes down as a stamp does and stays, swaying a little.
@@ -76,15 +79,16 @@ func _move_piece() -> void:
 		_art.rotation = sin((_age - LANDS) * 1.3) * 0.03
 
 
-func _reveal(piece: GearPiece) -> void:
-	_piece = piece
+func _reveal(gear: Gear) -> void:
+	_gear = gear
 	_age = 0.0
 	_art.scale = Vector2.ZERO
 	_inside.modulate.a = 0.0
-	_art.texture = piece.texture
-	(%Name as Label).text = piece.title
-	(%Power as Label).text = piece.power_line
-	(%Sockets as SocketMarks).show_sockets(player.satchel.sockets(piece))
+	_art.texture = gear.piece.texture
+	(%Found as Label).text = BOSS_LINE if gear.piece.is_special else FOUND_LINE
+	(%Name as Label).text = gear.title()
+	(%Power as Label).text = "%s\n%s" % [gear.piece.power_line, ", ".join(gear.stat_lines())]
+	(%Sockets as SocketMarks).show_sockets(gear.stamps)
 	(%Socket as Control).visible = (%Sockets as SocketMarks).count() > 0
 	get_tree().paused = true
 	show()
@@ -100,8 +104,8 @@ func _answer(wears: bool) -> void:
 	get_tree().paused = false
 	if wears:
 		Sounds.play(wear_sound)
-		player.satchel.wear(_piece)
-		player.satchel.see(_piece)
+		player.satchel.wear(_gear)
+		player.satchel.see(_gear)
 	answered.emit()
 
 

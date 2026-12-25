@@ -12,7 +12,7 @@ const TARGET = {
 	boss_step: -20, boss_unfold: -14, boss_dive: -15, boss_bounce: -14, boss_down: -10, drop: -20, drop_rare: -15,
 	equip: -16,
 	shield_block: -16, dig: -18, fuse: -19, bang: -14, bell: -16, scurry: -24, secret: -13, quills: -19,
-	stamp: -18, gear: -14, chest: -15, stick: -14, reveal: -10,
+	stamp: -18, gear: -14, chest: -15, stick: -14, reveal: -10, gold: -21, gold_lands: -21, drop_legendary: -12.5,
 };
 const KNEE = 0.7, ROOM = 0.14; // no sample passes KNEE + ROOM: -1.5 dBFS
 

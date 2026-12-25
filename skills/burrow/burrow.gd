@@ -286,6 +286,12 @@ func _stop() -> void:
 		cool_down(cooldown_left)
 
 
+func make_ready() -> void:
+	super()
+	_put_off = 0.0
+	_once_more_left = 0.0
+
+
 ## Counts down how long it can still burrow once more. When it no longer can, the Cooldown starts after all.
 func _wait_for_once_more(delta: float) -> void:
 	if _once_more_left <= 0.0:

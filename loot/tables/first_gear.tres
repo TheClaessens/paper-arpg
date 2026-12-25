@@ -7,3 +7,6 @@
 script = ExtResource("1_table")
 rolls = 0
 always = Array[Resource]([ExtResource("2_item")])
+rare = 1.0
+epic = 0.0
+always_with_socket = true

@@ -20,8 +20,8 @@ var player: Player
 func before_each() -> void:
 	player = Fixture.player(self)
 	for word: StringName in [&"airmail", &"zombie", &"clockwork"]:
-		player.satchel.gain(player.appearance.body.piece_called(word))
-	player.satchel.gain(player.appearance.body.piece_called(&"postal")) # another copy opens a Socket on it
+		Fixture.gear(player, word)
+	player.satchel.worn(HAT).stamps.resize(1)
 	player.satchel.unseen.clear()
 	var hud: SkillBarHud = HudScene.instantiate()
 	hud.player = player
@@ -60,7 +60,7 @@ func _tiles() -> Array[GearTile]:
 func _titles() -> Array[String]:
 	var titles: Array[String] = []
 	for tile in _tiles():
-		titles.append(tile.piece.title if tile.piece else "Bare head")
+		titles.append(tile.gear.title() if tile.gear else ["Bare head", "Natural paw", "Natural tail"][screen.area])
 	return titles
 
 
@@ -102,7 +102,7 @@ func test_it_opens_on_the_worn_piece_checked_then_the_spares() -> void:
 	assert_eq(_titles(), ["Postal cap", "Airmail hat"] as Array[String])
 	assert_eq(_checked(), [true, false] as Array[bool])
 	assert_eq(_text("Name"), "Postal cap", "the first tile selected")
-	assert_eq(_text("Words"), "Equipped")
+	assert_eq(_text("Words"), "Common, equipped")
 	assert_true(_shown("Remove"), "worn Gear can come off")
 	assert_false(_shown("Equip"))
 
@@ -112,7 +112,7 @@ func test_selecting_only_browses() -> void:
 	var before := Console.execute("gear")
 	_tiles()[1].grab_focus(true)
 	assert_eq(_text("Name"), "Airmail hat")
-	assert_eq(_text("Words"), "Replaces Postal cap")
+	assert_eq(_text("Words"), "Common, replaces Postal cap")
 	assert_eq(_text("Description"), "A soft flying hat in airmail stripes, for letters that cannot wait.")
 	assert_true(_shown("Equip"))
 	assert_false(_shown("Remove"))
@@ -174,7 +174,7 @@ func test_it_shows_only_what_the_player_has() -> void:
 	_open()
 	assert_eq(_titles(), ["Postal cap"] as Array[String])
 	assert_eq(_text("Count"), "0 stamps")
-	player.satchel.gain(player.appearance.body.piece_called(&"airmail"))
+	Fixture.gear(player, &"airmail")
 	player.satchel.gain(Stamp.named(&"thorn", 1))
 	menu.back()
 	_open()
@@ -408,8 +408,8 @@ func test_a_pressed_socket_shows_the_stamps_and_sticks_the_chosen_one_in() -> vo
 	assert_eq(_tiles().size(), 3, "the empty Socket, two kinds of Stamp")
 	assert_eq(_text("Name"), "Thorn stamp", "the first loose one selected")
 	(screen.get_node("%Equip") as Button).pressed.emit()
-	var cap := player.appearance.worn(HAT)
-	assert_eq(player.satchel.sockets(cap)[0], Stamp.named(&"thorn", 1))
+	var cap := player.satchel.worn(HAT)
+	assert_eq(cap.stamps[0], Stamp.named(&"thorn", 1))
 	assert_true(_shown("Stamp"), "the Confirmation stamp")
 	assert_eq(_tiles()[0].stamp, Stamp.named(&"thorn", 1), "what it holds first")
 	menu.back()
@@ -418,7 +418,7 @@ func test_a_pressed_socket_shows_the_stamps_and_sticks_the_chosen_one_in() -> vo
 	assert_eq(_sockets()[0].stamp, Stamp.named(&"thorn", 1))
 	_sockets()[0].pressed.emit()
 	(screen.get_node("%Remove") as Button).pressed.emit()
-	assert_null(player.satchel.sockets(cap)[0], "taken out")
+	assert_null(cap.stamps[0], "taken out")
 	assert_eq(player.satchel.stamps.size(), 3)
 
 
@@ -438,13 +438,13 @@ func test_on_a_controller_x_opens_a_socket_a_sticks_and_y_presses() -> void:
 	await wait_process_frames(1)
 	_press(&"ui_right")
 	_press(&"ui_accept")
-	assert_eq(player.satchel.sockets(player.appearance.worn(HAT))[0], Stamp.named(&"thorn", 2))
+	assert_eq(player.satchel.worn(HAT).stamps[0], Stamp.named(&"thorn", 2))
 	_press(&"ui_cancel")
 	assert_eq(_text("Heading"), "Headwear")
 
 
 func test_the_arrows_go_from_socket_to_socket() -> void:
-	player.satchel.gain(player.appearance.worn(HAT)) # another copy opens a second one
+	player.satchel.worn(HAT).stamps.resize(2)
 	player.satchel.unseen.clear()
 	_open()
 	assert_eq(_sockets().size(), 2)
@@ -454,8 +454,36 @@ func test_the_arrows_go_from_socket_to_socket() -> void:
 	assert_eq(_text("Heading"), "Socket 2")
 
 
+func test_several_of_a_kind_show_the_rarest_first_and_what_each_would_change() -> void:
+	var better := Fixture.gear(player, &"airmail", Rarity.Tier.EPIC)
+	better.affixes = {Affix.named(&"sharp"): 11, Affix.named(&"brisk"): 5, Affix.named(&"roots"): 17}
+	player.satchel.worn(HAT).affixes = {Affix.named(&"roots"): 20}
+	player.satchel.unseen.clear()
+	_open()
+	assert_eq(_titles(), ["Postal cap of Roots", "Sharp airmail hat of Roots", "Airmail hat"] as Array[String])
+	_tiles()[1].grab_focus(true)
+	assert_eq(_text("Name"), "Sharp airmail hat of Roots")
+	assert_eq(_text("Words"), "Epic, replaces Postal cap")
+	assert_eq(_text("Stats"), "+11% damage\n-5% cooldown\n+17 health")
+	assert_false((screen.get_node("%Power") as Control).visible, "only a legendary one has a power")
+	var stats := screen.get_node("Stats") as StatList
+	assert_eq([Stat.Id.DAMAGE, Stat.Id.COOLDOWN, Stat.Id.HEALTH, Stat.Id.SPEED].map(stats.change_line), ["+11", "-5", "-3", ""])
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	assert_true(player.satchel.is_worn(better))
+	assert_eq(stats.change_line(Stat.Id.DAMAGE), "")
+	_tiles()[2].grab_focus(true)
+	assert_eq(_text("Words"), "Common, replaces your epic one")
+
+
+func test_a_legendary_piece_says_what_its_power_does() -> void:
+	Fixture.gear(player, &"zombie", Rarity.Tier.LEGENDARY, 1)
+	_open()
+	assert_eq(_text("Words"), "Legendary, replaces Natural paw")
+	assert_eq(_text("Power"), player.appearance.body.piece_called(&"zombie").power_line)
+
+
 func test_it_opens_on_a_new_piece_which_is_then_no_longer_new() -> void:
-	player.satchel.gain(player.appearance.body.piece_called(&"postmark"))
+	Fixture.gear(player, &"postmark")
 	_open()
 	assert_eq(_text("Heading"), "Casting paw")
 	assert_eq(_text("Name"), "Postmark paw")

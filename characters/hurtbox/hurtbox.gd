@@ -26,17 +26,17 @@ const MOST_FOUND := 128
 const BODY_HEIGHT := 0.5
 
 
-## Takes `hit`, pushing along `direction`, and says whether it landed: off every layer (its
-## Character has died) it misses, so a second Hit in the frame that killed the Character reports
-## nothing. Hit.land() calls it on each Hurtbox; if the Hit landed on an Enemy it then plays the
-## impact. A Hit its Guard stops misses too.
+## Takes `hit`, pushing along `direction`, and says whether it landed: off every layer (its Character has
+## died) it misses, so a second Hit in the frame that killed the Character reports nothing. Each Hurtbox
+## rolls for itself whether it is a critical one (see Hit.rolled()). Hit.land() calls it on each Hurtbox;
+## if the Hit landed on an Enemy it then plays the impact. A Hit its Guard stops misses too.
 func take_hit(hit: Hit, direction: Vector3) -> bool:
 	if collision_layer == 0:
 		return false
 	if guards(direction):
 		guard.block()
 		return false
-	hit_taken.emit(hit, direction)
+	hit_taken.emit(hit.rolled(), direction)
 	return true
 
 

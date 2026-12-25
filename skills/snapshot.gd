@@ -111,6 +111,23 @@ func echo(weaker: Array[StringName] = []) -> Snapshot:
 	return Snapshot.new(tags.duplicate(), halved, why.duplicate(), applied.duplicate())
 
 
+## `other`, the numbers of a Hit of its own that this activation makes, such as a last crunch, with this
+## one's chance to be critical.
+func with_luck(other: Dictionary[StringName, float]) -> Dictionary[StringName, float]:
+	for name: StringName in [Skill.CRITICAL_CHANCE, Skill.CRITICAL_DAMAGE]:
+		other[name] = numbers.get(name, 0.0)
+	return other
+
+
+## The Snapshot of a critical Hit of this activation: its Damage as much more as it says. What that Hit sets
+## off is not rolled again.
+func critical() -> Snapshot:
+	var harder := numbers.duplicate()
+	harder[Skill.DAMAGE] = number(Skill.DAMAGE) * number(Skill.CRITICAL_DAMAGE) / 100.0
+	harder[Skill.CRITICAL_CHANCE] = 0.0
+	return Snapshot.new(tags.duplicate(), harder, why.duplicate(), applied.duplicate())
+
+
 ## The number called `name`, such as Cooldown or Range. Asking for one the Skill doesn't have
 ## is a bug in that Skill.
 func number(name: StringName) -> float:

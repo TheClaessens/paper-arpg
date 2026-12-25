@@ -6,7 +6,7 @@ extends Control
 ## shows, as a number rounded up and a fill. The chunk just lost shows ivory with a Red edge for a moment
 ## before it drops too, and under a quarter of the maximum the fill blinks, as on a Health bar. The
 ## Experience bar has five pips, each a fifth of the way to the next Character level, filled only when
-## whole.
+## whole. Below them the player's Gold shows once they have any.
 
 ## How many pips the Experience bar has.
 const PIPS := 5
@@ -42,6 +42,7 @@ var _clock := 0.0 # seconds played, for the blink
 @onready var _level_number: Label = %LevelNumber
 @onready var _experience: Label = %ExperienceCount
 @onready var _points: PointsBadge = %Points
+@onready var _gold: Control = %Gold
 
 
 func _ready() -> void:
@@ -52,6 +53,9 @@ func _ready() -> void:
 	player.health.changed.connect(show_health)
 	player.character_level.changed.connect(_show_character_level)
 	player.build.points_left_changed.connect(_show_points)
+	player.satchel.changed.connect(_show_gold)
+	player.satchel.gold_gained.connect(func(_amount: int) -> void: _bounce(_gold, 1.25, 0.2))
+	_show_gold()
 	_show_points()
 	show_health(player.health.current, player.health.max_health)
 	_show_character_level()
@@ -81,9 +85,19 @@ func points_at() -> Vector2:
 
 ## The Points badge jumps and settles: a point landed on it.
 func bounce_points() -> void:
-	_points.pivot_offset = _points.size / 2.0
-	_points.scale = Vector2.ONE * 1.8
-	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(_points, ^"scale", Vector2.ONE, 0.35)
+	_bounce(_points, 1.8, 0.35)
+
+
+# `what` jumps to `to` times its size and settles in `seconds`.
+func _bounce(what: Control, to: float, seconds: float) -> void:
+	what.pivot_offset = what.size / 2.0
+	what.scale = Vector2.ONE * to
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(what, ^"scale", Vector2.ONE, seconds)
+
+
+func _show_gold() -> void:
+	(%GoldCount as Label).text = str(player.satchel.gold)
+	_gold.visible = player.satchel.gold > 0
 
 
 func _show_character_level() -> void:

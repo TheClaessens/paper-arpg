@@ -1,6 +1,6 @@
 extends RefCounted
 ## What test files set up alike: a player, a stand-in Skill, a zombie, the bunny, a wall, a Socket on a
-## Skill, a Node by its title.
+## Skill, a Node by its title, a piece of Gear.
 ## Preload it: `const Fixture := preload("res://tests/fixture.gd")`.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -16,9 +16,19 @@ const FireballTestTree := preload("res://tests/fireball_test_tree.tres")
 static func player(test: GutTest) -> Player:
 	var added: Player = test.add_child_autofree(PlayerScene.instantiate())
 	added.set_physics_process(false)
+	added.satchel.critical_chance = 0.0 # no luck in what a Hit does
 	(added.get_node("Skills/Fireball") as Skill).tree = FireballTestTree
 	added.skill_bar.set_skill(1, added.get_node("Skills/Fireball") as Skill)
 	return added
+
+
+## A piece of Gear called `word` with no Stats and `sockets` empty Sockets, in `for_player`'s Satchel. Its
+## power works only when it is legendary.
+static func gear(for_player: Player, word: StringName, rarity := Rarity.Tier.COMMON, sockets := 0) -> Gear:
+	var made := Gear.plain(for_player.appearance.body.piece_called(word), sockets)
+	made.rarity = rarity
+	for_player.satchel.gain(made)
+	return made
 
 
 ## Frees every ball (Projectile) left in `test`, and every carrot one left behind. They live beside

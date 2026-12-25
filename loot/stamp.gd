@@ -1,7 +1,8 @@
 class_name Stamp
 extends Resource
 ## A Stamp (see GLOSSARY.md): a postage stamp the player finds and puts in a Socket of their Gear. While
-## that piece is worn, its Modifier applies to every Skill, and its Health and healing to the fox. Each
+## that piece is worn, its Modifier applies to every Skill, and what else it does to the fox. It changes how Skills
+## behave; plain numbers are for Stats (Stat). Each
 ## grade of a kind is a file of its own in loot/stamps/, named `<kind>_<grade>.tres`.
 
 ## The highest grade there is.
@@ -19,9 +20,10 @@ const KINDS: Array[StringName] = [&"thorn", &"swallow", &"compass", &"needle", &
 @export var texture: Texture2D
 ## What it changes on Skills, or null.
 @export var modifier: Modifier
-## How much it raises the fox's highest Health, and how much each kill heals.
-@export var health := 0.0
-@export var heals_on_kill := 0.0
+## The share of its speed the fox gains for Satchel.HASTE_SECONDS after each kill, and how likely a Skill is
+## ready again at once, from 0 to 1.
+@export var hastens := 0.0
+@export_range(0.0, 1.0) var ready_chance := 0.0
 
 
 ## The Stamp of `of_kind` and `of_grade`, or null if there is none.

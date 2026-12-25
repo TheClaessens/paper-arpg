@@ -35,6 +35,7 @@ alignment = 1
 theme_type_variation = &"RevealText"
 
 [node name="Found" type="Label" parent="Inside"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"GearCount"
 text = "It kept this for itself:"

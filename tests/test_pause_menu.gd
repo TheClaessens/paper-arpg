@@ -293,7 +293,7 @@ func test_the_gear_tag_counts_what_the_player_gained_and_hasnt_looked_at() -> vo
 	assert_eq(count.text, "")
 	menu.close()
 	player.satchel.gain(Stamp.named(&"thorn", 1))
-	player.satchel.gain(player.appearance.body.piece_called(&"zombie"))
+	Fixture.gear(player, &"zombie")
 	menu.open()
 	assert_eq(count.text, "2 new")
 

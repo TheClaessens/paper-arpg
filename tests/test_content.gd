@@ -66,7 +66,7 @@ static func _stamp_problems(stamp: Stamp, path: String) -> Array[String]:
 		problems.append("its kind isn't one of Stamp.KINDS")
 	if stamp.title.is_empty() or stamp.line.is_empty() or stamp.texture == null:
 		problems.append("lacks a title, a line or a picture")
-	if stamp.modifier == null and stamp.health <= 0.0 and stamp.heals_on_kill <= 0.0:
+	if stamp.modifier == null and stamp.hastens <= 0.0 and stamp.ready_chance <= 0.0:
 		problems.append("does nothing")
 	return problems
 

@@ -1,6 +1,7 @@
 extends GutTest
 ## The Tips: which one is wanted, what ends it, and what its arrows point at in the pause menu.
 
+const Fixture := preload("res://tests/fixture.gd")
 const GameScene := preload("res://scenes/game.tscn")
 const GATE := preload("res://scenes/first_act/garden_gate.tscn")
 const BURROW := preload("res://skills/burrow/burrow.tscn")
@@ -58,7 +59,7 @@ func test_none_outside_the_act() -> void:
 
 
 func test_the_arrows_lead_to_the_first_point_and_leave_the_choice_open() -> void:
-	_finish_first(3)
+	_finish_first(4)
 	player.build.points = 1
 	assert_eq(tips.wanted(), Tips.Tip.SPEND_POINT)
 	assert_eq(menu.targets(Tips.Tip.SPEND_POINT), [menu.get_node(^"%Pause")] as Array[Control], "the way in")
@@ -81,9 +82,8 @@ func test_the_arrows_lead_to_the_first_point_and_leave_the_choice_open() -> void
 
 
 func test_the_arrows_lead_to_the_first_gear_and_its_first_stamp() -> void:
-	_finish_first(4)
-	var piece := player.appearance.body.piece_called(&"postmark")
-	player.satchel.gain(piece, true)
+	_finish_first(5)
+	Fixture.gear(player, &"postmark", Rarity.Tier.COMMON, 1)
 	player.satchel.gain(Stamp.named(&"thorn", 1))
 	assert_eq(tips.wanted(), Tips.Tip.WEAR_GEAR)
 	menu.open()
@@ -106,8 +106,25 @@ func test_burrow_is_taught_as_it_arrives() -> void:
 	assert_true(tips.is_done(Tips.Tip.BURROW))
 
 
-func test_opening_the_skill_bar_ends_its_tip() -> void:
+func test_picking_up_is_taught_once_something_lies_there() -> void:
 	_finish_first(3)
+	assert_eq(tips.wanted(), -1)
+	var drop: Drop = Drops.DropScene.instantiate()
+	drop.item = Stamp.named(&"thorn", 1)
+	drop.position = player.global_position + Vector3(4.0, 0.0, 0.0)
+	add_child_autofree(drop)
+	assert_eq(tips.wanted(), Tips.Tip.PICK_UP)
+	assert_eq(menu.targets(Tips.Tip.PICK_UP), [] as Array[Control], "not near yet")
+	drop.position = player.global_position + Vector3(0.5, 0.0, 0.0)
+	player.pick_up.look()
+	menu.hud.pick_up._process(0.0)
+	assert_eq(menu.targets(Tips.Tip.PICK_UP), [menu.hud.pick_up] as Array[Control])
+	player.pick_up.take()
+	assert_true(tips.is_done(Tips.Tip.PICK_UP))
+
+
+func test_opening_the_skill_bar_ends_its_tip() -> void:
+	_finish_first(4)
 	player.learn(BURROW)
 	player.learn(SPROUT)
 	assert_eq(tips.wanted(), Tips.Tip.SKILL_BAR)

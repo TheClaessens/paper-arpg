@@ -1,19 +1,26 @@
 class_name Drops
 extends Node
-## Which Drops (see GLOSSARY.md) the player's kills and the chests they open leave: it rolls a Drop table
-## (DropTable) into Stamps and pieces of Gear, and lays them on the ground. Two things bend the luck toward
-## the player: a dry spell of ordinary kills ends with a Drop, and Gear they don't have yet is likelier.
+## Which Drops (see GLOSSARY.md) and how much Gold the player's kills and the chests they open leave: it
+## rolls a Drop table (DropTable), step by step, into Stamps and pieces of Gear, and lays them on the
+## ground. Two things bend the luck toward the player: a dry spell of ordinary kills ends with a Drop, and
+## a kind of Gear they don't have yet is likelier.
 ## The rules and their reasons are in .scratch/gear-and-loot/spec.md.
 
 const DropScene := preload("res://props/drop.tscn")
+const GoldScene := preload("res://props/gold.tscn")
 ## What an Enemy without a table of its own leaves.
 const ORDINARY := preload("res://loot/tables/ordinary.tres")
 ## After this many ordinary kills in a row without a Drop, the next one leaves one.
-const DRY_SPELL := 12
-## How much likelier a piece the player doesn't have is than one that opens a Socket.
+const DRY_SPELL := 25
+## How much likelier a kind of Gear the player doesn't have is than one they do.
 const NEW_PIECE_WEIGHT := 3.0
-## How likely a new piece of Gear has a Socket.
-const SOCKET_CHANCE := 1.0 / 3.0
+## How likely a piece of Gear has a Socket, whatever its Rarity.
+const SOCKET_CHANCE := 0.1
+## The drop level at which rare and epic are as likely as a table says, how much each level above or below
+## adds or takes, and the most it can multiply them by.
+const LEVEL_AS_WRITTEN := 5
+const PER_LEVEL := 0.08
+const MOST_FOR_LEVEL := 3.0
 ## How far from the spot several Drops spread, in world units.
 const SPREAD := 0.8
 ## How high the ray that looks for a wall between the spot and a Drop runs.
@@ -41,16 +48,19 @@ func leave(killed: Character) -> void:
 			return
 		enemy.has_dropped = true
 	var table: DropTable = enemy.drops if enemy and enemy.drops else ORDINARY
-	lay(roll(table, level_of(killed)), killed.get_parent(), killed.global_position)
+	leave_from(table, level_of(killed), killed.get_parent(), killed.global_position)
 
 
-## Lays `items` around `at`, a spot in the world, under `parent`, at the end of this step.
-func lay(items: Array[Resource], parent: Node, at: Vector3) -> void:
-	if not items.is_empty():
-		_put.call_deferred(items, weakref(parent), at)
+## Rolls `table` at drop level `level` and lays what it leaves around `at`, a spot in the world, under
+## `parent`, at the end of this step.
+func leave_from(table: DropTable, level: int, parent: Node, at: Vector3) -> void:
+	var items := roll(table, level)
+	var gold := roll_gold(table)
+	if gold > 0 or not items.is_empty():
+		_put.call_deferred(items, gold, weakref(parent), at)
 
 
-## How hard the Level `node` is in counts for the grade of its Stamps: its `drop_level`, or 1.
+## How hard the Level `node` is in counts for how rare its Drops are: its `drop_level`, or 1.
 static func level_of(node: Node) -> int:
 	while node:
 		if &"drop_level" in node:
@@ -59,21 +69,24 @@ static func level_of(node: Node) -> int:
 	return 1
 
 
-## What `table` leaves in a Level of drop level `level`, now.
+## What `table` leaves in a Level of drop level `level`, now: Stamps and pieces of Gear.
 func roll(table: DropTable, level: int) -> Array[Resource]:
 	var found: Array[Resource] = []
 	if luck <= 0.0:
 		return found
-	level += table.grade_bonus
 	for item in table.always:
-		# A piece they already have, as after a death took them back: a Stamp instead.
-		found.append(roll_stamp(level + 2) if item is GearPiece and player.satchel.owns(item as GearPiece) else item)
-	for piece in table.pieces:
-		found.append(roll_piece(found, table.opens_sockets, level, table.dungeon_pieces))
+		var piece := item as GearPiece
+		if piece == null:
+			found.append(item)
+		elif player.satchel.owns(piece) and not piece.is_special:
+			found.append(roll_stamp(table, level)) # it was to teach, and its Enemy came back after a death
+		else:
+			found.append(_made(piece, table, level, table.always_with_socket))
 	for once in table.rolls:
 		var due := table.ends_dry_spells and _dry >= DRY_SPELL
 		if due or rolls.randf() < table.chance * luck:
-			found.append(roll_piece(found, false, level) if rolls.randf() < table.gear_share else roll_stamp(level))
+			var is_gear := rolls.randf() < table.gear_share
+			found.append(roll_gear(table, level) if is_gear else roll_stamp(table, level))
 	if not found.is_empty():
 		_dry = 0
 	elif table.ends_dry_spells:
@@ -81,65 +94,85 @@ func roll(table: DropTable, level: int) -> Array[Resource]:
 	return found
 
 
-## Whether a copy of `piece` found now has a Socket: a piece that always has one, another copy of one the
-## player owns, and any piece while they own none with a Socket. Otherwise it is luck.
-func has_socket(piece: GearPiece) -> bool:
-	var satchel := player.satchel
-	return piece.sockets > 0 or satchel.owns(piece) or not satchel.has_sockets() or rolls.randf() < SOCKET_CHANCE
+## How much Gold `table` leaves now.
+func roll_gold(table: DropTable) -> int:
+	if luck <= 0.0 or rolls.randf() >= table.gold_chance:
+		return 0
+	return rolls.randi_range(table.gold_least, table.gold_most)
 
 
-## A piece of Gear that isn't in `besides`: likelier one the player doesn't have, unless `opens_sockets`
-## asks for one that opens a Socket, a worn one with a power first. In a `dungeon` one found only there and
-## not yet owned comes first. With every piece found and open, a
-## Stamp a grade better.
-func roll_piece(besides: Array[Resource], opens_sockets: bool, level: int, dungeon := false) -> Resource:
-	var satchel := player.satchel
-	var pool: Array[GearPiece] = []
-	for piece in player.appearance.body.pieces:
-		if not (piece.is_natural() or piece.is_special or piece.power_line.is_empty() or piece in besides or (piece.is_dungeon_only and not dungeon)) and (not satchel.owns(piece) or satchel.can_open_socket(piece)):
-			pool.append(piece)
-	if opens_sockets:
-		var owned := pool.filter(func(piece: GearPiece) -> bool: return satchel.owns(piece) and not piece.power.is_empty())
-		var worn := owned.filter(func(piece: GearPiece) -> bool: return satchel.is_worn(piece))
-		if not owned.is_empty():
-			pool.assign(owned if worn.is_empty() else worn)
-	if dungeon and pool.any(func(piece: GearPiece) -> bool: return piece.is_dungeon_only and not satchel.owns(piece)):
-		pool = pool.filter(func(piece: GearPiece) -> bool: return piece.is_dungeon_only and not satchel.owns(piece))
-	if pool.is_empty():
-		var stamp := roll_stamp(level)
-		return stamp.next() if stamp.next() else stamp
+## A piece of Gear from `table`'s pool, likelier one the player doesn't have.
+func roll_gear(table: DropTable, level: int) -> Gear:
+	var pool := pool_of(table)
 	var weights := PackedFloat32Array()
 	for piece in pool:
-		weights.append(1.0 if satchel.owns(piece) else NEW_PIECE_WEIGHT)
-	return pool[rolls.rand_weighted(weights)]
+		weights.append(1.0 if player.satchel.owns(piece) else NEW_PIECE_WEIGHT)
+	return _made(pool[rolls.rand_weighted(weights)], table, level)
 
 
-## A Stamp of any kind, its grade by `level`: the second from level 3 on and the third from 8, likelier
-## the higher.
-func roll_stamp(level: int) -> Stamp:
-	var third := clampf((level - 7) * 0.04, 0.0, 0.35)
-	var second := clampf((level - 2) * 0.07, 0.0, 0.5)
-	var at := rolls.randf()
-	var grade := 3 if at < third else 2 if at < third + second else 1
-	return Stamp.named(Stamp.KINDS[rolls.randi_range(0, Stamp.KINDS.size() - 1)], grade)
+## A Stamp of any kind, its grade by its Rarity.
+func roll_stamp(table: DropTable, level: int) -> Stamp:
+	var kind := Stamp.KINDS[rolls.randi_range(0, Stamp.KINDS.size() - 1)]
+	return Stamp.named(kind, mini(roll_rarity(table, level) + 1, Stamp.HIGHEST_GRADE))
 
 
-# Puts a Drop of each of `items` around `at` under `parent`, unless its Level was freed first: then nothing
-# is made, so nothing is left out of the tree.
-func _put(items: Array[Resource], parent: WeakRef, at: Vector3) -> void:
+## Its Rarity, by `table`'s chances and the drop level. What a table makes certain stays so.
+func roll_rarity(table: DropTable, level: int) -> Rarity.Tier:
+	var by := clampf(1.0 + (level - LEVEL_AS_WRITTEN) * PER_LEVEL, 0.0, MOST_FOR_LEVEL)
+	var epic := table.epic * by if table.epic < 1.0 else 1.0
+	var rare := table.rare * by if table.rare < 1.0 else 1.0
+	var at := rolls.randf() - table.legendary * by
+	if at < 0.0:
+		return Rarity.Tier.LEGENDARY
+	if at < epic:
+		return Rarity.Tier.EPIC
+	return Rarity.Tier.RARE if at < epic + rare else Rarity.Tier.COMMON
+
+
+## The pieces `table` picks from: its own pool, or every piece but the special ones and the fox's own cap.
+## Those found only in Dungeons are for a table that has them, and come first while the player lacks one.
+func pool_of(table: DropTable) -> Array[GearPiece]:
+	if not table.pool.is_empty():
+		return table.pool
+	var pool := player.appearance.body.pieces.filter(func(piece: GearPiece) -> bool:
+		return not (piece.is_natural() or piece.is_special or piece.is_starting) \
+				and (table.dungeon_pieces or not piece.is_dungeon_only))
+	var missing := pool.filter(func(piece: GearPiece) -> bool:
+		return piece.is_dungeon_only and not player.satchel.owns(piece))
+	return pool if missing.is_empty() else missing
+
+
+func _made(piece: GearPiece, table: DropTable, level: int, with_socket := false) -> Gear:
+	var rarity := Rarity.Tier.LEGENDARY if piece.is_special else roll_rarity(table, level)
+	var lucky := rolls.randf() < SOCKET_CHANCE
+	return Gear.rolled(piece, rarity, 1 if with_socket or lucky else 0, rolls)
+
+
+# Puts a Drop of each of `items` around `at` under `parent`, and `gold` on the spot itself, unless its Level
+# was freed first: then nothing is made, so nothing is left out of the tree.
+func _put(items: Array[Resource], gold: int, parent: WeakRef, at: Vector3) -> void:
 	var level := parent.get_ref() as Node
 	if level == null or not level.is_inside_tree():
 		return
+	if gold > 0:
+		var coins: Gold = GoldScene.instantiate()
+		coins.amount = gold
+		coins.position = _inside(level, at)
+		level.add_child(coins)
 	var turn := rolls.randf() * TAU
 	for index in items.size():
 		var drop: Drop = DropScene.instantiate()
 		drop.item = items[index]
-		drop.has_socket = drop.item is GearPiece and has_socket(drop.item as GearPiece)
 		var spot := at
-		if items.size() > 1:
+		if items.size() > 1 or gold > 0:
 			spot = _clear_spot(at, Vector3.RIGHT.rotated(Vector3.UP, turn + TAU * index / items.size()) * SPREAD)
-		drop.position = (level as Node3D).to_local(spot) if level is Node3D else spot # before it enters: a player standing there takes it at once
+		drop.position = _inside(level, spot)
 		level.add_child(drop)
+
+
+# `spot` in the world as a place inside `level`.
+static func _inside(level: Node, spot: Vector3) -> Vector3:
+	return (level as Node3D).to_local(spot) if level is Node3D else spot
 
 
 # `at` moved by `offset`, or `at` itself when a wall stands in between.

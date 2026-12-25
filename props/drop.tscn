@@ -5,22 +5,16 @@
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="3_stars"]
 [ext_resource type="AudioStream" path="res://sounds/drop.tres" id="drop_sound"]
 [ext_resource type="AudioStream" path="res://sounds/drop_rare.tres" id="drop_rare_sound"]
+[ext_resource type="AudioStream" path="res://sounds/drop_legendary.tres" id="drop_legendary_sound"]
 [ext_resource type="Script" path="res://ui/socket_marks.gd" id="marks"]
+[ext_resource type="Script" path="res://ui/rarity_mark.gd" id="rarity"]
+[ext_resource type="Script" path="res://props/beam.gd" id="beam"]
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
-radius = 0.5
-
-[node name="Drop" type="Area3D" groups=["drops"]]
-collision_layer = 0
-collision_mask = 2
-monitorable = false
+[node name="Drop" type="Node3D" groups=["drops"]]
 script = ExtResource("1_drop")
-stamp_sound = ExtResource("drop_sound")
-gear_sound = ExtResource("drop_rare_sound")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("SphereShape3D_reach")
+common_sound = ExtResource("drop_sound")
+rare_sound = ExtResource("drop_rare_sound")
+legendary_sound = ExtResource("drop_legendary_sound")
 
 [node name="Look" type="CanvasLayer" parent="."]
 layer = 0
@@ -29,6 +23,12 @@ layer = 0
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
+
+[node name="Beam" type="Control" parent="Look/Place"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("beam")
 
 [node name="Hatching" parent="Look/Place" instance=ExtResource("2_sticker")]
 editor_description = "Its line takes the stripes' transparent ground: no line."
@@ -65,6 +65,7 @@ script = ExtResource("marks")
 mark = 34.0
 
 [node name="Title" type="PanelContainer" parent="Look/Place"]
+visible = false
 layout_mode = 0
 offset_top = -62.0
 offset_bottom = -62.0
@@ -78,12 +79,12 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"DropTitleRow"
 
-[node name="Dot" type="Panel" parent="Look/Place/Title/Row"]
-custom_minimum_size = Vector2(12, 12)
+[node name="Rarity" type="Control" parent="Look/Place/Title/Row"]
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_type_variation = &"DropDot"
+script = ExtResource("rarity")
 
 [node name="Text" type="Label" parent="Look/Place/Title/Row"]
 layout_mode = 2
