@@ -23,8 +23,6 @@ const PER_LEVEL := 0.08
 const MOST_FOR_LEVEL := 3.0
 ## How far from the spot several Drops spread, in world units.
 const SPREAD := 0.8
-## How high the ray that looks for a wall between the spot and a Drop runs.
-const _WALL_RAY_HEIGHT := 0.5
 
 ## Multiplies the chance of every roll: 0 for no Drops at all.
 @export var luck := 1.0
@@ -175,8 +173,6 @@ static func _inside(level: Node, spot: Vector3) -> Vector3:
 	return (level as Node3D).to_local(spot) if level is Node3D else spot
 
 
-# `at` moved by `offset`, or `at` itself when a wall stands in between.
+# `at` moved by `offset`, or `at` itself when a wall stands in between or just past it.
 func _clear_spot(at: Vector3, offset: Vector3) -> Vector3:
-	var from := at + Vector3.UP * _WALL_RAY_HEIGHT
-	var ray := PhysicsRayQueryParameters3D.create(from, from + offset * 1.5, 1) # the `world` layer
-	return at + offset if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else at
+	return at + offset if Hurtbox.sees(player.get_world_3d(), at, at + offset * 1.5) else at
