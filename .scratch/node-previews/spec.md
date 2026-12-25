@@ -13,8 +13,10 @@ record the Previews in person, and on 25 December 2026 handed the recording over
 2. It starts by itself as the Node's panel opens, loops, and makes no sound.
 3. It takes the place of the Node's icon at the top of the panel. The title, the text, the numbers and the buttons
    stay in view under it, at phone size too. A Node without a Preview looks as it did.
-4. It takes the height the words and the buttons leave it, at least 128 of the panel's units, with the Rank on its
-   corner. The film, 16 wide to 9 high, covers that: what doesn't fit falls off its edges.
+4. It takes the height the words and the buttons leave it, with the Rank on its corner: at least 100 of the panel's
+   units on a phone, less only with a controller's hints under the panel. The film, 16 wide to 9 high, covers that:
+   what doesn't fit falls off its edges, so what matters happens in its middle. The numbers a Node changes stand
+   side by side to leave it that room.
 5. Putting a point in or taking it back lets it play on. Another Node's starts from the beginning.
 6. It costs only while it shows. A closed panel or a left page lets the film go, and the pause menu draws nothing
    again while nothing moves ([performance](../performance/spec.md), rule 6).

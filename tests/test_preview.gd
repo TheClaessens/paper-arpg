@@ -118,12 +118,13 @@ func test_it_covers_its_window_without_squeezing_the_film() -> void:
 	assert_almost_eq(_film().size.aspect(), 784.0 / 440.0, 0.01, "the card's own shape")
 
 
-## The smallest screen is 1280 x 720. Every Node that is neither a Socket nor a Travel node, not open and
-## open, with Controller hints under the panel and without.
+## A phone's screen is 648 units high, less the margins and the strip along its bottom edge. Every Node that
+## is neither a Socket nor a Travel node, not open and open, with Controller hints under the panel and
+## without.
 func test_every_big_nodes_text_and_buttons_fit_under_a_preview() -> void:
 	var panel: Control = page.get_node("%Panel")
 	var body: Control = panel.get_node("Body")
-	(page.get_node("%Content") as Control).size = Vector2(1232, 672)
+	(page.get_node("%Content") as Control).size = Vector2(1232, 566)
 	for skill: Skill in player.get_node("Skills").get_children():
 		page.show_skill(skill)
 		for node: TreeNode in skill.tree_nodes():
@@ -137,3 +138,5 @@ func test_every_big_nodes_text_and_buttons_fit_under_a_preview() -> void:
 				var needs := body.get_combined_minimum_size().y
 				var room := panel.size.y - 40.0
 				assert_lte(needs, room, "%s, %s, device %d" % [skill.title, node.title, device])
+				if device == InputDevice.Device.TOUCH:
+					assert_gte((page.get_node("%Preview") as Control).size.y, 100.0, "room to watch " + node.title)

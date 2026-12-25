@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
 
 [node name="Preview" type="Control"]
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 392.0
