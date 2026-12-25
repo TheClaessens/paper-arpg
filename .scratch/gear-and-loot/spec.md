@@ -31,6 +31,7 @@ Stamps now and then and Gear rarely.
 8. A Save from before rules 2 and 5 keeps every piece with the Sockets and Stamps it had, each as one piece of Gear. It
    is rare, with a prefix and a suffix rolled for the power it loses; the postal cap stays common, and the special piece
    is legendary and keeps its power. So a piece may have up to 3 Sockets, though none is found with more than one.
+   The game first copies the old Save beside it (`save.json.version-1-1`). *Why: the change can't be undone.*
 
 ### Rarity
 

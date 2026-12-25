@@ -188,6 +188,26 @@ func test_the_game_goes_on_in_the_level_it_was_left_in() -> void:
 	assert_eq(game.player.build.points, 2)
 
 
+func test_a_save_of_an_older_version_is_copied_before_it_changes() -> void:
+	var old := JSON.stringify({"version": 1, "character": {"satchel": {"gear": {"zombie": ["thorn_1"]}, "worn": {"paw": "zombie"}}}})
+	for text: String in [old, old, old + " "]: # read twice, then another one
+		var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		SaveGame.read()
+	var player := _player()
+	SaveGame.read().give_to(player)
+	var save := SaveGame.new()
+	save.keep(player)
+	save.write()
+	SaveGame.read() # of this version: no copy
+	var files := Array(DirAccess.get_files_at(FOLDER))
+	files.sort()
+	assert_eq(files, ["save.json", "save.json.version-1-1", "save.json.version-1-2"])
+	assert_eq(FileAccess.get_file_as_string(SaveGame.path + ".version-1-1"), old, "as it was")
+	assert_ne(FileAccess.get_file_as_string(SaveGame.path), old)
+
+
 func test_the_satchel_comes_back() -> void:
 	SaveGame.current = SaveGame.new()
 	var game := await _start_act()
