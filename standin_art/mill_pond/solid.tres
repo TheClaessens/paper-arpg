@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://wsononbbicc"]
+
+[ext_resource type="Shader" path="res://rendering/scenery/solid.gdshader" id="1_solid"]
+[ext_resource type="Texture2D" path="res://standin_art/mill_pond/paint.png" id="2_paint"]
+
+[resource]
+shader = ExtResource("1_solid")
+shader_parameter/sheet = ExtResource("2_paint")

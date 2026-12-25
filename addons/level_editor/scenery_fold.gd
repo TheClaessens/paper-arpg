@@ -14,10 +14,28 @@ static func fold(pieces: Node3D, path: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var failed := false
 	for room in pieces.get_children():
+		var paintings := _paintings(room)
+		if paintings.is_empty():
+			failed = true
+			continue
 		for kind in KINDS:
 			var file := "%s_%s.res" % [folder.path_join(room.name.to_snake_case()), kind]
-			failed = not _save(_folded(room, kind), kind, file) or failed
+			var material := load("%s/%s.tres" % [paintings, kind]) as Material
+			failed = not _save(_folded(room, kind), material, file) or failed
 	return not failed
+
+
+# The folder all pieces of `room` come from. It holds their one sheet of paintings, so a room has one.
+static func _paintings(room: Node) -> String:
+	var folder := ""
+	for piece in room.get_children():
+		var from := piece.scene_file_path.get_base_dir()
+		if folder.is_empty():
+			folder = from
+		if from != folder:
+			push_error("%s mixes pieces of %s and %s: one folder per room" % [room.name, folder, from])
+			return ""
+	return folder
 
 
 static func _folded(room: Node, kind: String) -> SurfaceTool:
@@ -40,13 +58,13 @@ static func _folded(room: Node, kind: String) -> SurfaceTool:
 	return made
 
 
-static func _save(made: SurfaceTool, kind: String, path: String) -> bool:
+static func _save(made: SurfaceTool, material: Material, path: String) -> bool:
 	made.index()
 	# Into the mesh that is loaded, if one is, so an open Level shows it at once.
 	var mesh := load(path) as ArrayMesh if ResourceLoader.exists(path) else ArrayMesh.new()
 	mesh.clear_surfaces()
 	made.commit(mesh)
-	mesh.surface_set_material(0, load("res://rendering/scenery/%s.tres" % kind) as Material)
+	mesh.surface_set_material(0, material)
 	# Keep the file's uid: the Level refers to the mesh by it.
 	var uid := ResourceLoader.get_resource_uid(path) if ResourceLoader.exists(path) else ResourceUID.INVALID_ID
 	var error := ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)

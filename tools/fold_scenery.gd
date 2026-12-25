@@ -8,6 +8,7 @@ extends SceneTree
 ## `Camp` of `garden_gate_pieces.tscn` becomes `garden_gate_scenery/camp_solid.res`, the models, and
 ## `camp_fringe.res`, the cards behind them. The Level shows both, and has its own collision boxes: move
 ## those by hand, then re-bake its navmesh (tools/bake_navmesh.gd).
+## A room's pieces come from one folder, standin_art/<level>, whose paintings are one sheet.
 ## A model is painted for one direction. Turn a copy, tip it or stretch it a little and it looks different
 ## from the others; turn it more than some 20 degrees and an unpainted side shows.
 ## The Level panel's Finish does the same in the editor.

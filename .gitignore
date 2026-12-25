@@ -7,3 +7,6 @@
 
 # Local engine settings (tools/play_check.sh writes one for its run)
 override.cfg
+
+# Python, from the scripts Blender runs
+__pycache__/

@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cxfbdth8mw45c"]
+
+[ext_resource type="Shader" path="res://rendering/scenery/solid.gdshader" id="1_solid"]
+[ext_resource type="Texture2D" path="res://standin_art/kitchen_garden/paint.png" id="2_paint"]
+
+[resource]
+shader = ExtResource("1_solid")
+shader_parameter/sheet = ExtResource("2_paint")

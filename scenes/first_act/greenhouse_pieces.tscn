@@ -1,0 +1,223 @@
+[gd_scene format=3 uid="uid://dn1jye5kmadaf"]
+
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/glass_north.glb" id="1_glass_north"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/glass_west.glb" id="2_glass_west"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/potting_table.glb" id="3_potting_table"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/lemon_tree.glb" id="4_lemon_tree"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/palm.glb" id="5_palm"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/stove.glb" id="6_stove"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/pot_stack.glb" id="7_pot_stack"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/plant_bench.glb" id="8_plant_bench"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/monstera.glb" id="9_monstera"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/paradise.glb" id="10_paradise"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/lily_basin.glb" id="11_lily_basin"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/tiles_long.glb" id="12_tiles_long"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/tiles_short.glb" id="13_tiles_short"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/bell_jars.glb" id="14_bell_jars"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/watering_can.glb" id="15_watering_can"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/grass.glb" id="16_grass"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/plant.glb" id="17_plant"]
+[ext_resource type="PackedScene" path="res://standin_art/greenhouse/stones.glb" id="18_stones"]
+
+[node name="GreenhousePieces" type="Node3D"]
+
+[node name="Palms" type="Node3D" parent="."]
+
+[node name="GlassNorth" parent="Palms" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.6, 0.5)
+
+[node name="GlassNorth2" parent="Palms" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, 0.5)
+
+[node name="GlassNorth3" parent="Palms" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.6, 0.5)
+
+[node name="GlassNorth4" parent="Palms" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.6, 0.5)
+
+[node name="GlassNorth5" parent="Palms" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.6, 0.5)
+
+[node name="GlassNorth6" parent="Palms" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.6, 0.5)
+
+[node name="GlassWest" parent="Palms" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 4)
+
+[node name="GlassWest2" parent="Palms" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 6)
+
+[node name="GlassWest3" parent="Palms" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 8)
+
+[node name="PottingTable" parent="Palms" instance=ExtResource("3_potting_table")]
+transform = Transform3D(1, 0, 0.0071, 0, 1.0416, 0, -0.0071, 0, 1, 6.6, 0, 1.55)
+
+[node name="LemonTree" parent="Palms" instance=ExtResource("4_lemon_tree")]
+transform = Transform3D(0.9851, -0.0478, 0.1448, 0.0518, 0.9482, -0.0069, -0.1442, 0.0137, 0.9863, 9.4, 0, 1.6)
+
+[node name="Palm" parent="Palms" instance=ExtResource("5_palm")]
+transform = Transform3D(1.044, -0.0499, -0.2058, 0.0554, 0.9851, 0.0023, 0.2054, -0.012, 1.0454, 3.4, 0, 1.7)
+
+[node name="Stove" parent="Palms" instance=ExtResource("6_stove")]
+transform = Transform3D(0.9994, 0.0035, 0.0353, -0.0026, 0.9997, -0.0247, -0.0353, 0.0246, 0.9991, 13.5, 0, 1.7)
+
+[node name="PotStack" parent="Palms" instance=ExtResource("7_pot_stack")]
+transform = Transform3D(0.9991, 0.0404, -0.0118, -0.0405, 0.9992, -0.0046, 0.0116, 0.005, 0.9999, 12.1, 0, 1.6)
+
+[node name="PlantBench" parent="Palms" instance=ExtResource("8_plant_bench")]
+transform = Transform3D(1, 0, -0.004, 0, 1.0036, 0, 0.004, 0, 1, 1.75, 0, 6.6)
+
+[node name="Monstera" parent="Palms" instance=ExtResource("9_monstera")]
+transform = Transform3D(0.9994, 0.0133, 0.0317, -0.0142, 0.9994, 0.0308, -0.0313, -0.0312, 0.999, 1.7, 0, 8.9)
+
+[node name="Paradise" parent="Palms" instance=ExtResource("10_paradise")]
+transform = Transform3D(0.9971, 0.026, 0.0721, -0.0271, 0.9995, 0.0144, -0.0717, -0.0163, 0.9973, 14.4, 0, 8.4)
+
+[node name="Palm2" parent="Palms" instance=ExtResource("5_palm")]
+transform = Transform3D(0.9253, 0.0202, 0.1594, -0.0107, 1.0854, -0.0404, -0.1599, 0.044, 0.9246, 13.7, 0, 10.3)
+
+[node name="LilyBasin" parent="Palms" instance=ExtResource("11_lily_basin")]
+transform = Transform3D(0.9809, 0, 0, 0, 1, 0, 0, 0, 0.9809, 8, 0, 11)
+
+[node name="TilesLong" parent="Palms" instance=ExtResource("12_tiles_long")]
+transform = Transform3D(0.9681, 0, 0, 0, 1, 0, 0, 0, 0.9681, 7.6, 0, 4.3)
+
+[node name="TilesShort" parent="Palms" instance=ExtResource("13_tiles_short")]
+transform = Transform3D(0.962, 0, 0, 0, 1, 0, 0, 0, 0.962, 12.6, 0, 6.2)
+
+[node name="Monstera2" parent="Palms" instance=ExtResource("9_monstera")]
+transform = Transform3D(0.9945, -0.0156, 0.1035, 0.0133, 0.9997, 0.0226, -0.1038, -0.0211, 0.9944, 3.55, 0, 12.5)
+
+[node name="BellJars" parent="Palms" instance=ExtResource("14_bell_jars")]
+transform = Transform3D(0.9998, -0.0041, 0.0189, 0.0039, 0.9999, 0.0107, -0.019, -0.0106, 0.9998, 11.9, 0, 10.2)
+
+[node name="WateringCan" parent="Palms" instance=ExtResource("15_watering_can")]
+transform = Transform3D(0.9972, 0.0152, 0.0731, -0.016, 0.9998, 0.0103, -0.0729, -0.0114, 0.9973, 8.1, 0, 2)
+
+[node name="Grass" parent="Palms" instance=ExtResource("16_grass")]
+transform = Transform3D(1.0034, 0, 0, 0, 1, 0, 0, 0, 1.0034, 4.9, 0, 10.3)
+
+[node name="Plant" parent="Palms" instance=ExtResource("17_plant")]
+transform = Transform3D(0.9676, 0.0462, -0.0185, -0.0464, 0.9796, -0.041, 0.0165, 0.0424, 0.9679, 3.2, 0, 10.9)
+
+[node name="Plant2" parent="Palms" instance=ExtResource("17_plant")]
+transform = Transform3D(0.9006, 0.0022, 0.1954, 0.0049, 1.0016, -0.0318, -0.1954, 0.0349, 0.9, 10.5, 0, 1.6)
+
+[node name="Stones" parent="Palms" instance=ExtResource("18_stones")]
+transform = Transform3D(0.9989, -0.0566, 0.2303, 0.0492, 1.1087, 0.0196, -0.231, -0.0086, 1.0001, 12.9, 0, 9.5)
+
+[node name="Seedlings" type="Node3D" parent="."]
+
+[node name="GlassWest" parent="Seedlings" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 15)
+
+[node name="GlassWest2" parent="Seedlings" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 17)
+
+[node name="GlassWest3" parent="Seedlings" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 19)
+
+[node name="GlassWest4" parent="Seedlings" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 21)
+
+[node name="GlassWest5" parent="Seedlings" instance=ExtResource("2_glass_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, 23)
+
+[node name="LemonTree" parent="Seedlings" instance=ExtResource("4_lemon_tree")]
+transform = Transform3D(1.0037, -0.0046, -0.0982, 0.0027, 0.9574, -0.0214, 0.0982, 0.02, 1.0035, 1.7, 0, 14.8)
+
+[node name="PlantBench" parent="Seedlings" instance=ExtResource("8_plant_bench")]
+transform = Transform3D(1, 0, 0.0028, 0, 1.0003, 0, -0.0028, 0, 1, 1.75, 0, 20.6)
+
+[node name="TilesLong" parent="Seedlings" instance=ExtResource("12_tiles_long")]
+transform = Transform3D(1.0136, 0, 0, 0, 1, 0, 0, 0, 1.0136, 7.4, 0, 20.6)
+
+[node name="TilesShort" parent="Seedlings" instance=ExtResource("13_tiles_short")]
+transform = Transform3D(0.9699, 0, 0, 0, 1, 0, 0, 0, 0.9699, 7.5, 0, 14.6)
+
+[node name="Palm" parent="Seedlings" instance=ExtResource("5_palm")]
+transform = Transform3D(1.0366, -0.0268, -0.2004, 0.0213, 1.0656, -0.0294, 0.2011, 0.0251, 1.0365, 13.3, 0, 13.6)
+
+[node name="BellJars" parent="Seedlings" instance=ExtResource("14_bell_jars")]
+transform = Transform3D(0.998, 0.0117, 0.0623, -0.0101, 0.9996, -0.0266, -0.0626, 0.026, 0.9977, 13.3, 0, 20.8)
+
+[node name="PotStack" parent="Seedlings" instance=ExtResource("7_pot_stack")]
+transform = Transform3D(0.9999, -0.0123, 0.0041, 0.0123, 0.9999, 0.01, -0.0043, -0.01, 0.9999, 13.3, 0, 22.9)
+
+[node name="WateringCan" parent="Seedlings" instance=ExtResource("15_watering_can")]
+transform = Transform3D(0.9988, -0.0278, -0.0393, 0.0281, 0.9996, 0.0068, 0.0391, -0.0079, 0.9992, 11.7, 0, 22.5)
+
+[node name="Paradise" parent="Seedlings" instance=ExtResource("10_paradise")]
+transform = Transform3D(0.9983, -0.0249, -0.0531, 0.0241, 0.9996, -0.0151, 0.0534, 0.0138, 0.9985, 1.6, 0, 18.4)
+
+[node name="Monstera" parent="Seedlings" instance=ExtResource("9_monstera")]
+transform = Transform3D(0.9988, -0.0253, -0.0414, 0.0267, 0.999, 0.0347, 0.0404, -0.0358, 0.9985, 2, 0, 23.6)
+
+[node name="LemonTree2" parent="Seedlings" instance=ExtResource("4_lemon_tree")]
+transform = Transform3D(0.9607, -0.0173, 0.1562, 0.0141, 0.9095, 0.0285, -0.1567, -0.0242, 0.9604, 11.9, 0, 24.6)
+
+[node name="Palm2" parent="Seedlings" instance=ExtResource("5_palm")]
+transform = Transform3D(0.9837, -0.0283, 0.1056, 0.032, 1.02, -0.0413, -0.1043, 0.0459, 0.9832, 3.6, 0, 25.3)
+
+[node name="PottingTable" parent="Seedlings" instance=ExtResource("3_potting_table")]
+transform = Transform3D(1, 0, -0.0042, 0, 1.0149, 0, 0.0042, 0, 1, 12.3, 0, 14.6)
+
+[node name="Grass" parent="Seedlings" instance=ExtResource("16_grass")]
+transform = Transform3D(0.976, 0, 0, 0, 1, 0, 0, 0, 0.976, 10.6, 0, 16.3)
+
+[node name="Grass2" parent="Seedlings" instance=ExtResource("16_grass")]
+transform = Transform3D(0.9835, 0, 0, 0, 1, 0, 0, 0, 0.9835, 3.6, 0, 22.6)
+
+[node name="Plant" parent="Seedlings" instance=ExtResource("17_plant")]
+transform = Transform3D(1.0421, 0.0244, -0.096, -0.0224, 1.0563, 0.02, 0.0965, -0.0181, 1.0422, 14.4, 0, 18.9)
+
+[node name="Plant2" parent="Seedlings" instance=ExtResource("17_plant")]
+transform = Transform3D(1.0227, -0.0245, 0.196, 0.0262, 1.0093, -0.0022, -0.1958, 0.0068, 1.0231, 5.2, 0, 24.7)
+
+[node name="Stones" parent="Seedlings" instance=ExtResource("18_stones")]
+transform = Transform3D(1.032, -0.0478, 0.1744, 0.0532, 0.8997, 0.0189, -0.1752, -0.0084, 1.0333, 10.4, 0, 24.7)
+
+[node name="Side" type="Node3D" parent="."]
+
+[node name="GlassNorth" parent="Side" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.6, 0.5)
+
+[node name="GlassNorth2" parent="Side" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0.6, 0.5)
+
+[node name="GlassNorth3" parent="Side" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.6, 0.5)
+
+[node name="GlassNorth4" parent="Side" instance=ExtResource("1_glass_north")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0.6, 0.5)
+
+[node name="PottingTable" parent="Side" instance=ExtResource("3_potting_table")]
+transform = Transform3D(1, 0, -0.009, 0, 0.978, 0, 0.009, 0, 1, 21.4, 0, 1.55)
+
+[node name="LemonTree" parent="Side" instance=ExtResource("4_lemon_tree")]
+transform = Transform3D(0.9726, 0.011, 0.1936, -0.0067, 1.0936, -0.0174, -0.1937, 0.0173, 0.9725, 16.7, 0, 1.7)
+
+[node name="Palm" parent="Side" instance=ExtResource("5_palm")]
+transform = Transform3D(0.9852, 0.0017, 0.1939, -0.0094, 0.9444, 0.0385, -0.1937, -0.0372, 0.9845, 23.2, 0, 1.8)
+
+[node name="Monstera" parent="Side" instance=ExtResource("9_monstera")]
+transform = Transform3D(0.9991, 0.0424, -0.0029, -0.0424, 0.9991, -0.0087, 0.0025, 0.0089, 1, 23.2, 0, 7.2)
+
+[node name="TilesShort" parent="Side" instance=ExtResource("13_tiles_short")]
+transform = Transform3D(1.0289, 0, 0, 0, 1, 0, 0, 0, 1.0289, 19.6, 0, 5)
+
+[node name="Paradise" parent="Side" instance=ExtResource("10_paradise")]
+transform = Transform3D(0.9974, -0.0042, 0.072, 0.0049, 0.9999, -0.009, -0.072, 0.0094, 0.9974, 16.6, 0, 6.8)
+
+[node name="PotStack" parent="Side" instance=ExtResource("7_pot_stack")]
+transform = Transform3D(0.9967, 0.0315, -0.0753, -0.0339, 0.9989, -0.0311, 0.0742, 0.0336, 0.9967, 23.2, 0, 3.4)
+
+[node name="BellJars" parent="Side" instance=ExtResource("14_bell_jars")]
+transform = Transform3D(0.9986, 0.0318, 0.0413, -0.0317, 0.9995, -0.0024, -0.0413, 0.0011, 0.9991, 20.8, 0, 7.6)
+
+[node name="Grass" parent="Side" instance=ExtResource("16_grass")]
+transform = Transform3D(1.0114, 0, 0, 0, 1, 0, 0, 0, 1.0114, 17.6, 0, 7.5)
+
+[node name="Plant" parent="Side" instance=ExtResource("17_plant")]
+transform = Transform3D(0.9328, -0.0474, 0.217, 0.0381, 1.0155, 0.0333, -0.2183, -0.0252, 0.9333, 22.5, 0, 5.9)
