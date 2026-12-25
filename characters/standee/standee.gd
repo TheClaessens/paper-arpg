@@ -161,6 +161,12 @@ func pose(height: float, turn: float, rolling := false) -> void:
 	_foot.visible = not rolling
 
 
+## How high something that pops up out of the ground stands, for pose(), once it is `done` of the way, from 0
+## to 1: from `depth` under the ground to `top` over it halfway, then down onto the ground.
+static func pop_height(done: float, depth: float, top: float) -> float:
+	return lerpf(-depth, top, sin(done * PI)) if done < 0.5 else top * (1.0 - pow(done * 2.0 - 1.0, 2.0))
+
+
 ## Lets go of what pose() held: the card stands on the ground again.
 func end_pose() -> void:
 	_posed = false
