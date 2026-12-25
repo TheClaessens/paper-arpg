@@ -33,11 +33,13 @@ From the Entrance to the Exit:
 
 ## Rules
 
-1. The Level is one open ground, not three closed rooms: the places run into each other through openings eight or
-   more tiles wide, and the walls step in and out. A stone path leads from the garden to the Exit. The Enemies are
-   the same five, a little farther apart; Entrance, Exit, Ribbon and Postbox stand where they stood.
-2. The middle of each place stays free but for one tree and one rock to fight around, so does the right half of the first room, where the Previews are filmed,
-   and so does the way from the Entrance to the first Enemy, where the Tips teach walking and throwing.
+1. The Level is open ground, not three closed rooms. The garden and the camp run into each other through an opening
+   ten tiles wide. A wall with the stone arch in it stands between the camp and the graves, from side to side. The
+   outer walls step in and out, and a stone path leads from the garden to the Exit. The Enemies are the same five, a
+   little farther apart; Entrance, Exit, Ribbon and Postbox stand where they stood.
+2. The middle of each place stays free but for one tree and one rock to fight around. So does the right half of the
+   garden, where the Previews are filmed, and the way from the Entrance to the first Enemy, where the Tips teach
+   walking and throwing.
 3. The camera looks from the south-east, so something tall hides the ground north-west of it. What is tall stands
    against the north and west walls or outside them. No tree stands outside a low wall, where its foot would show.
 4. What looks solid is solid, for Characters and for what they throw. Lawns, paving slabs, flowers, plants and
@@ -81,6 +83,6 @@ On a Mac at 1600x900, 8.5 units of ground from top to bottom, one frame in each 
 | | Before | The trial, model by model | Folded, cream edges | Painted | Now, opened up |
 |---|---|---|---|---|---|
 | Things drawn | 77 to 103 | 184 to 239 | 90 to 120 | 91 to 120 | 100 to 133 |
-| Triangles | 13,000 to 24,000 | 95,000 to 154,000 | 82,000 to 131,000 | 55,000 to 90,000 | 71,000 to 88,000 |
+| Triangles | 13,000 to 24,000 | 95,000 to 154,000 | 82,000 to 131,000 | 55,000 to 90,000 | 71,000 to 91,000 |
 
 Not measured on the iPhone yet.
