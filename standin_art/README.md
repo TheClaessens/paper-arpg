@@ -126,3 +126,10 @@ Class screen's with its three stands (`class.webp`), the first Boss's four poses
 `loot/` holds the seven kinds of Stamp, the chest shut and open, and the postmark an empty Socket shows. The seven newer
 pieces in `fox_gear/gear/` (`return-to-sender`, `candle-helmet`, `flowerpot`, `hedgehog-coat`, `postmark-paw`,
 `slingshot-paw`, `carrot-basket`) are of the same set. Drawn by Codex, with their [prompts](../.scratch/gear-and-loot/art.md).
+
+## Garden gate
+
+`garden_gate/` holds the painted scenery of the first act's first Level: `paint.png`, one sheet, and a `.glb` for each
+piece. The models are from three CC0 packs in `assets/`, bent in Blender; Codex painted them. Don't edit these files:
+`tools/paint_scenery.py` makes them from the paintings. The
+[spec](../.scratch/garden-gate-scenery/spec.md) has the steps and the [prompts](../.scratch/garden-gate-scenery/prompts.md).

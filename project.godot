@@ -40,7 +40,7 @@ window/ios/allow_high_refresh_rate=false
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/skill_tree_editor/plugin.cfg")
+enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/skill_tree_editor/plugin.cfg", "res://addons/level_editor/plugin.cfg")
 
 [gui]
 

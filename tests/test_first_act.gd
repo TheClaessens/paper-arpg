@@ -69,7 +69,8 @@ func test_every_level_can_be_walked_from_its_entrance() -> void:
 		for goal: Node3D in goals:
 			var way := NavigationServer3D.map_get_path(map, from, goal.global_position, true)
 			var short := INF if way.is_empty() else Vector2(way[-1].x - goal.global_position.x, way[-1].z - goal.global_position.z).length()
-			assert_lt(short, 0.5, "%s: %s" % [path, goal.name])
+			# The Exit's middle is on its stairs, and a baked floor ends at their foot.
+			assert_lt(short, 0.6 if goal.name == &"Exit" else 0.5, "%s: %s" % [path, goal.name])
 		remove_child(level)
 		level.free()
 
@@ -238,6 +239,22 @@ func test_the_boss_slams_all_around_after_its_wind_up() -> void:
 	game.player.global_position = boss.global_position + Vector3(-1.6, 0.0, 0.0)
 	await wait_physics_frames(60)
 	assert_eq(game.player.health.current, 75.0, "behind it is no safer")
+
+
+# Rule 21: whoever died beside an Enemy comes back to one that has not noticed them.
+func test_no_enemy_notices_where_the_player_died() -> void:
+	var game := await _start_act()
+	Console.execute("level " + LEVELS[LAST])
+	game.player.global_position = _level(game).boss.global_position + Vector3(0.0, 0.0, 6.0)
+	await wait_physics_frames(3)
+	assert_not_null(_level(game).boss.quarry(), "it noticed the player")
+	game.player.health.damage(INF)
+	game._restart_level()
+	await wait_physics_frames(5)
+	assert_null(_level(game).boss.quarry(), "the new one did not")
+	game.player.global_position = _level(game).boss.global_position + Vector3(0.0, 0.0, 6.0)
+	await wait_physics_frames(3)
+	assert_not_null(_level(game).boss.quarry(), "until the player is near again")
 
 
 func _start_act() -> Game:

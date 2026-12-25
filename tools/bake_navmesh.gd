@@ -2,18 +2,20 @@ extends SceneTree
 ## Bakes every NavigationRegion3D in a scene and saves each navmesh to its resource file:
 ## the editor's Bake NavigationMesh button, from the command line. Run after editing a Level.
 ##
-##   godot --path . --script res://tools/bake_navmesh.gd -- res://scenes/sandbox.tscn
+##   godot --path . --script res://tools/bake_navmesh.gd -- res://scenes/sandbox.tscn [<highest>]
 ##
 ## Needs a window, never --headless: baking reads the visual floor meshes from the GPU, and
-## a headless run bakes no floor at all. Prints the walkable area at each height as a check:
-## the floor shows up at y 0.2 (heights round up to the cell height), the rest are wall and
-## prop tops nothing can reach.
+## a headless run bakes no floor at all. In a flat Level give 0.5 as <highest>, to leave out
+## what lies wholly higher: a wall's or a prop's top would otherwise count as ground, to flee
+## to or land on.
+## Prints the walkable area at each height as a check: the floor shows up at y 0.2 (heights
+## round up to the cell height).
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 1:
-		printerr("Usage: --script res://tools/bake_navmesh.gd -- <scene>")
+	if args.size() not in [1, 2]:
+		printerr("Usage: --script res://tools/bake_navmesh.gd -- <scene> [<highest>]")
 		quit(1)
 		return
 	if DisplayServer.get_name() == "headless":
@@ -23,10 +25,13 @@ func _initialize() -> void:
 	var scene := (load(args[0]) as PackedScene).instantiate()
 	root.add_child(scene)
 	await process_frame
+	var highest := args[1].to_float() if args.size() == 2 else INF
 	var failed := false
 	for region: NavigationRegion3D in scene.find_children("*", "NavigationRegion3D", true, false):
 		region.bake_navigation_mesh(false)
 		var mesh := region.navigation_mesh
+		# Loaded only now, when the autoloads exist (see fold_scenery.gd).
+		load("res://addons/level_editor/level_navmesh.gd").call(&"leave_out_above", highest, mesh)
 		# Saving drops the file's uid, so put it back: scenes may refer to the navmesh by it.
 		var uid := ResourceLoader.get_resource_uid(mesh.resource_path)
 		var error := ResourceSaver.save(mesh, mesh.resource_path)

@@ -18,7 +18,7 @@ The prototype is built one README step at a time, and each step is **perfected b
 
 ### Where code lives
 
-Game code is in `autoloads/ characters/ skills/ ui/ scenes/ props/ rendering/`, tests in `tests/`, scripts in `tools/`. `assets/` and `addons/` are vendored: leave them out of searches. The exception is `addons/skill_tree_editor/`, the editor's Skill tree tab, which is ours: Godot finds editor plugins only under `addons/`.
+Game code is in `autoloads/ characters/ skills/ ui/ scenes/ props/ rendering/`, tests in `tests/`, scripts in `tools/`. `assets/` and `addons/` are vendored: leave them out of searches. The exceptions are `addons/skill_tree_editor/`, the editor's Skill tree tab, and `addons/level_editor/`, its Level panel, which are ours: Godot finds editor plugins only under `addons/`.
 
 ### Godot conventions
 

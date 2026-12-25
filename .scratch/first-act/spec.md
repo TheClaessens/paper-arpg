@@ -123,6 +123,17 @@ Decided while building it overnight. Each can still be changed; the reason says 
 | Sorting hall | a quiet room | none | a Postbox and a chest |
 | Sorting room | the end | The Undelivered | |
 
+### Open ground
+
+The Levels were closed rooms joined by passages three or four tiles wide. The developer asked to open them up, so in
+the Garden gate, the Fallen arch, the Kitchen garden, the Greenhouse, the Mill pond and the Long garden the rooms run
+into each other through broad openings, and the outer walls step in and out. What a Level teaches kept its walls: the
+rubble to burrow under, the chests' side rooms, and the Heron's own place behind its gateway, because the Heron fights
+harder where it notices the player from the pond. The Hedge maze stays narrow, as a maze, and the Sorting hall and the
+Boss's room stay one room each.
+
+A Level's navmesh is a file beside its scene, baked with its stairs as flat floor.
+
 ## Rules for Enemies
 
 24. An Enemy can have several Skills. Of those it can use now it uses the first, in the order of its scene. How it uses

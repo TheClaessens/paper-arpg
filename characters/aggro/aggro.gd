@@ -9,6 +9,9 @@ signal aggroed(target: Node3D)
 
 ## The group every Aggro's ring is in, so the `aggro` command reaches them all at once.
 const RING_GROUP := &"aggro_rings"
+## Wider than the body of the player's Character or its Ally: how far the middle of one that touches the
+## sphere can be outside the radius.
+const BODY := 0.5
 
 ## Shows every Aggro's ring on the ground. Toggled by the `aggro` console command.
 static var rings_visible := false
@@ -49,6 +52,11 @@ static func _rings_shown() -> bool:
 
 
 func _on_body_entered(body: Node3D) -> void:
+	# A body moved this frame is still reported where it was: the player on the Entrance again, after a
+	# death in here. Once that is put right it leaves the sphere, so coming near later reports it again.
+	var away := body.global_position - global_position
+	if Vector2(away.x, away.z).length() > radius + BODY:
+		return
 	# Stop looking, so the player walking out and back in doesn't fire again. Physics is
 	# mid-report here and won't let monitoring change, hence deferred.
 	set_deferred(&"monitoring", false)
