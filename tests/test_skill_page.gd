@@ -187,8 +187,10 @@ func test_pressing_a_node_opens_its_panel_and_changes_nothing() -> void:
 	assert_eq(_text("%Title"), "Longer reach")
 	assert_eq(_text("%Rank/Margin/Text"), "RANK 0 / 5")
 	assert_string_contains(_text("%Does"), "+1 Range")
-	assert_string_contains(_text("%Numbers"), "Range")
-	assert_string_contains(_text("%Numbers"), "→")
+	var numbers := page.get_node("%Numbers").get_children().map(func(said: Label) -> String: return said.text)
+	assert_eq(numbers.size(), 1)
+	assert_string_starts_with(numbers[0] as String, "Range ")
+	assert_string_contains(numbers[0] as String, "→")
 	assert_eq(fireball.rank(_node("Longer reach")), 0, "changes nothing in the Build")
 	assert_eq(player.build.points, 1)
 

@@ -138,5 +138,8 @@ func test_every_big_nodes_text_and_buttons_fit_under_a_preview() -> void:
 				var needs := body.get_combined_minimum_size().y
 				var room := panel.size.y - 40.0
 				assert_lte(needs, room, "%s, %s, device %d" % [skill.title, node.title, device])
+				for said: Label in page.get_node("%Numbers").get_children():
+					assert_eq(said.get_line_count(), 1, said.text)
+					assert_lte(said.size.x, body.size.x, said.text)
 				if device == InputDevice.Device.TOUCH:
 					assert_gte((page.get_node("%Preview") as Control).size.y, 100.0, "room to watch " + node.title)
