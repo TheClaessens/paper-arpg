@@ -131,9 +131,7 @@ func _follow(delta: float) -> void:
 ## The spot `out` away from `middle`, turned by `turn`, or the first open ground nearer the middle.
 func _open_spot(middle: Vector3, turn: float, out: float) -> Vector3:
 	var spot := middle + Vector3.RIGHT.rotated(Vector3.UP, turn) * out
-	while spot != middle and not LandingSpot.on_open_ground(get_world_3d(), spot):
-		spot = spot.move_toward(middle, LandingSpot.STEP)
-	return spot
+	return LandingSpot.open_ground_toward(get_world_3d(), spot, middle)
 
 
 func _land(i: int) -> void:
