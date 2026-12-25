@@ -284,12 +284,12 @@ theme_type_variation = &"ReadoutLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Numbers" type="Label" parent="Content/Panel/Body"]
+[node name="Numbers" type="HFlowContainer" parent="Content/Panel/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CaptionInk"
-horizontal_alignment = 1
-autowrap_mode = 3
+mouse_filter = 2
+theme_type_variation = &"PageFlow"
+alignment = 1
 
 [node name="Needs" type="PanelContainer" parent="Content/Panel/Body"]
 unique_name_in_owner = true
