@@ -161,8 +161,6 @@ func _place(kind: PackedScene, spot: Vector2, keeps: bool, registered := false) 
 	var enemy := kind.instantiate() as Enemy
 	enemy.make_tougher(round.health_factor(), round.damage_factor(), round.speed_factor())
 	enemy.brings_tougher = Vector3(round.health_factor(), round.damage_factor(), round.speed_factor())
-	if keeps and not registered:
-		enemy.make_tougher(GUARDIAN_HEALTH, 1.0)
 	if registered:
 		_register(enemy, keeps and round.is_last())
 		enemy.drops = ELITE_DROPS

@@ -90,7 +90,7 @@ func test_registered_enemies_are_tougher_and_the_guardian_more() -> void:
 func test_every_fifth_depth_has_the_boss_alone_in_the_last_room() -> void:
 	var dungeon := _round_dungeon(5, 3)
 	assert_eq(dungeon.guardian().title, "The Undelivered")
-	assert_almost_eq(dungeon.guardian().health.max_health, _usual_health(dungeon.guardian()) * 1.8 * 2.0, 0.01)
+	assert_almost_eq(dungeon.guardian().health.max_health, _usual_health(dungeon.guardian()) * 1.8, 0.01)
 	var room := dungeon.layout.rooms[dungeon.layout.main_path_length - 1]
 	var inside := dungeon.enemies().filter(func(enemy: Enemy) -> bool:
 		return room.has_point(Vector2i(floori(enemy.position.x), floori(enemy.position.z))))

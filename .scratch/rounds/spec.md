@@ -31,9 +31,11 @@ next Depth opens.
    *Why: otherwise burrowing past everything to the last room is the best way to play (Codex).*
 6. In the third Dungeon that Enemy is the Guardian: never staggered, with a longer Wind-up, twice the Health of a Registered
    one, and its Health on the Boss bar. From Depth 3 on it is the Hedge Warden or the Heron instead, and at every fifth
-   Depth the Undelivered. These stand alone, with twice their Health in the act.
+   Depth the Undelivered. These stand alone, with only the Depth's Health on top of what they have in the act.
    *Why never staggered: a bigger Enemy that can be kept staggered only takes longer to die (Codex). Why the old Boss: the
-   player knows the fight, and sees how much stronger they are now.*
+   player knows the fight, and sees how much stronger they are now. Why no more Health than the Depth's: the act's Bosses
+   have plenty. A scripted player with every Skill beats the Undelivered of Depth 5 in a little over a minute, and with
+   twice the Health it took more than two with one Skill.*
 7. The Guardian leaves the Round's reward. Its stairs lead up to the Depot, and leaving by them finishes the Depth. The
    Depot then says how long the Round took and what it earned.
 8. Health is full again in each Dungeon, as in every Level.
