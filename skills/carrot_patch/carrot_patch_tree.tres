@@ -13,6 +13,10 @@
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/ripe.svg" id="i_ripe"]
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_size.svg" id="i_travel_size"]
 [ext_resource type="Texture2D" path="res://standin_art/carrot_patch/nettles.svg" id="i_nettles"]
+[ext_resource type="VideoStream" path="res://skills/carrot_patch/previews/garden.ogv" id="p_garden"]
+[ext_resource type="VideoStream" path="res://skills/carrot_patch/previews/grabbing_roots.ogv" id="p_grabbing_roots"]
+[ext_resource type="VideoStream" path="res://skills/carrot_patch/previews/nettles.ogv" id="p_nettles"]
+[ext_resource type="VideoStream" path="res://skills/carrot_patch/previews/ripe.ogv" id="p_ripe"]
 
 [sub_resource type="Resource" id="garden_change1"]
 script = ExtResource("t_number_change")
@@ -31,6 +35,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Garden"
 icon = ExtResource("i_garden")
+preview = ExtResource("p_garden")
 position = Vector2(220, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("garden_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("garden_1")])
@@ -52,6 +57,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Grabbing roots"
 icon = ExtResource("i_grabbing_roots")
+preview = ExtResource("p_grabbing_roots")
 position = Vector2(220, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("roots_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("roots_1")])
@@ -136,6 +142,7 @@ from = SubResource("deep_soil")
 script = ExtResource("t_node")
 title = "Ripe"
 icon = ExtResource("i_ripe")
+preview = ExtResource("p_ripe")
 position = Vector2(790, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("ripe_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("ripe_1")])
@@ -183,6 +190,7 @@ from = SubResource("wide_bed")
 script = ExtResource("t_node")
 title = "Nettles"
 icon = ExtResource("i_nettles")
+preview = ExtResource("p_nettles")
 position = Vector2(790, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("nettles_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("nettles_1")])

@@ -14,6 +14,11 @@
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_health.svg" id="i_travel_health"]
 [ext_resource type="Texture2D" path="res://standin_art/sprout/last_crunch.svg" id="i_last_crunch"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
+[ext_resource type="VideoStream" path="res://skills/sprout/previews/big_sprout.ogv" id="p_big_sprout"]
+[ext_resource type="VideoStream" path="res://skills/sprout/previews/bodyguard.ogv" id="p_bodyguard"]
+[ext_resource type="VideoStream" path="res://skills/sprout/previews/last_crunch.ogv" id="p_last_crunch"]
+[ext_resource type="VideoStream" path="res://skills/sprout/previews/slinger.ogv" id="p_slinger"]
+[ext_resource type="VideoStream" path="res://skills/sprout/previews/twins.ogv" id="p_twins"]
 
 [sub_resource type="Resource" id="slinger_change1"]
 script = ExtResource("t_number_change")
@@ -39,6 +44,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Slinger"
 icon = ExtResource("i_slinger")
+preview = ExtResource("p_slinger")
 position = Vector2(220, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("slinger_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("slinger_1")])
@@ -77,6 +83,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Bodyguard"
 icon = ExtResource("i_bodyguard")
+preview = ExtResource("p_bodyguard")
 position = Vector2(220, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("bodyguard_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("bodyguard_1")])
@@ -98,6 +105,7 @@ from = SubResource("bodyguard")
 script = ExtResource("t_node")
 title = "Big Sprout"
 icon = ExtResource("i_big_sprout")
+preview = ExtResource("p_big_sprout")
 position = Vector2(390, 0)
 connections = Array[ExtResource("t_connection")]([SubResource("big_sprout_in1"), SubResource("big_sprout_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("big_sprout_1")])
@@ -157,6 +165,7 @@ from = SubResource("green_paws")
 script = ExtResource("t_node")
 title = "Twins"
 icon = ExtResource("i_twins")
+preview = ExtResource("p_twins")
 position = Vector2(790, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("twins_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("twins_1")])
@@ -204,6 +213,7 @@ from = SubResource("thick_skin")
 script = ExtResource("t_node")
 title = "Last crunch"
 icon = ExtResource("i_last_crunch")
+preview = ExtResource("p_last_crunch")
 position = Vector2(790, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("last_crunch_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("last_crunch_1")])
