@@ -19,6 +19,10 @@ const GROUP := &"drops"
 ## How large a piece of Gear shows, against a Stamp.
 const GEAR_SCALE := 1.7
 
+## The Sounds of a Stamp and of a piece of Gear landing. The Loot card sounds as one is taken.
+@export var stamp_sound: AudioStream
+@export var gear_sound: AudioStream
+
 ## The Stamp or the piece of Gear (GearPiece) it holds. Set before it enters the tree.
 var item: Resource
 
@@ -44,6 +48,7 @@ func _ready() -> void:
 		_token.offset_top = bottom + (_token.offset_top - bottom) * GEAR_SCALE
 		_title.offset_top = _token.offset_top - 12.0
 		_title.offset_bottom = _title.offset_top
+	Sounds.play(stamp_sound if stamp else gear_sound)
 	_place.position = _spot()
 	body_entered.connect(_on_body_entered)
 

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://ui/gear_reveal.gd" id="script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="sticker"]
 [ext_resource type="LabelSettings" uid="uid://brg2rxk2ict6t" path="res://ui/theme/screen_title_56.tres" id="title"]
+[ext_resource type="AudioStream" path="res://sounds/equip.tres" id="equip_sound"]
+[ext_resource type="AudioStream" path="res://sounds/reveal.tres" id="reveal_sound"]
 
 [node name="GearReveal" type="Control"]
 process_mode = 3
@@ -15,6 +17,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
+wear_sound = ExtResource("equip_sound")
+sound = ExtResource("reveal_sound")
 
 [node name="Art" type="TextureRect" parent="."]
 unique_name_in_owner = true
@@ -52,9 +56,9 @@ autowrap_mode = 3
 layout_mode = 2
 theme_type_variation = &"RevealButtons"
 
-[node name="WearIt" type="Button" parent="Inside/Buttons"]
+[node name="WearIt" type="Button" parent="Inside/Buttons" groups=["own_sound"]]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 88)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 theme_type_variation = &"MenuTile"
 
@@ -94,7 +98,7 @@ vertical_alignment = 1
 
 [node name="Later" type="Button" parent="Inside/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 88)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 theme_type_variation = &"MenuTile"
 

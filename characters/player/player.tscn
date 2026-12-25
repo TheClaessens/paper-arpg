@@ -30,6 +30,7 @@
 [ext_resource type="AudioStream" path="res://sounds/level_up.tres" id="level_up_sound"]
 [ext_resource type="AudioStream" path="res://sounds/super_gain.tres" id="super_gain_sound"]
 [ext_resource type="AudioStream" path="res://sounds/step.tres" id="step_sound"]
+[ext_resource type="AudioStream" path="res://sounds/quills.tres" id="quills_sound"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.25
@@ -111,6 +112,7 @@ body = ExtResource("26_fox_gear")
 
 [node name="Satchel" type="Node" parent="."]
 script = ExtResource("satchel")
+quills_sound = ExtResource("quills_sound")
 
 [node name="FloatingNumbers" type="Node3D" parent="." node_paths=PackedStringArray("hurtbox", "health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)

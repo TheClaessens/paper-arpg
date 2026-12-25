@@ -46,6 +46,8 @@ const VIEW_HEIGHT := 6.0
 @export var banner: Banner
 ## Where a Conversation shows.
 @export var conversation_view: ConversationView
+## Shows the special piece of an Act.
+@export var gear_reveal: GearReveal
 ## The device in use, which the game hands to the screens that follow it.
 @export var input_device: InputDevice
 ## How long after the player's Standee has sunk the Level restarts, in seconds.
@@ -186,6 +188,8 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
 			parcel.take_away()
+	if not dungeon: # a Round is Dungeons only, and says itself when it starts
+		player.satchel.start_round()
 	for chest: LootChest in get_tree().get_nodes_in_group(LootChest.GROUP):
 		chest.remember(player.satchel)
 	_update_can_customise()
@@ -385,6 +389,8 @@ func _leave_act_level() -> void:
 	if next:
 		change_level(next.instantiate() as Node3D)
 	else:
+		if gear_reveal.is_waiting(): # it lay there still, and came along just now
+			await gear_reveal.answered
 		progress.act_finished = true
 		save()
 		get_tree().change_scene_to_file(ENDING)

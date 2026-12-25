@@ -219,6 +219,38 @@ func test_every_enemy_kind_can_be_heard() -> void:
 				assert_true((use and use.wind_up_sound) or wind_up.sound, "%s: %s winds up" % [file, skill.title])
 
 
+func test_a_drop_sounds_as_it_lands() -> void:
+	var player := Fixture.player(self)
+	var stamp: Drop = Drops.DropScene.instantiate()
+	stamp.item = Stamp.named(&"thorn", 1)
+	stamp.position = Vector3(50, 0, 0) # out of reach
+	add_child_autofree(stamp)
+	var gear: Drop = Drops.DropScene.instantiate()
+	gear.item = player.appearance.body.piece_called(&"candle")
+	gear.position = Vector3(50, 0, 0)
+	add_child_autofree(gear)
+	assert_eq(heard, [stamp.stamp_sound, gear.gear_sound] as Array[AudioStream])
+
+
+func test_gear_put_on_and_a_stamp_stuck_in_have_their_own_sounds() -> void:
+	var player := Fixture.player(self)
+	player.satchel.gain(Stamp.named(&"thorn", 1))
+	player.satchel.gain(player.appearance.body.piece_called(&"candle"))
+	var screen: GearScreen = (load("res://ui/gear_screen.tscn") as PackedScene).instantiate()
+	screen.player = player
+	screen.show_fox(player.appearance)
+	add_child_autofree(screen)
+	screen.open(true)
+	heard.clear()
+	screen._press_socket(0)
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	screen.back()
+	await wait_physics_frames(GameSounds.APART + 1) # the same Sound sooner counts once
+	(screen.get_node("%Tiles").get_child(1) as Button).pressed.emit()
+	(screen.get_node("%Equip") as Button).pressed.emit()
+	assert_eq(heard, [screen.press_sound, screen.stick_sound, screen.press_sound, screen.equip_sound] as Array[AudioStream])
+
+
 func test_every_sound_has_its_takes() -> void:
 	for file in ResourceLoader.list_directory("res://sounds"):
 		if not file.ends_with(".tres"):

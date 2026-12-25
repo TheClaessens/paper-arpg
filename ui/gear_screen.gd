@@ -48,6 +48,13 @@ const TAP_REACH := 160.0
 ## How long the picture moves after Equip: the Standee's rock and the paper scraps.
 const EQUIP_SECONDS := 0.5
 
+## The Sounds of a tile or a Socket pressed, of a piece put on, of a Stamp stuck in or pressed into a better
+## one, and of either taken off.
+@export var press_sound: AudioStream
+@export var equip_sound: AudioStream
+@export var stick_sound: AudioStream
+@export var take_off_sound: AudioStream
+
 ## Whose Appearance it changes. The pause menu hands it its own.
 var player: Player
 ## The area shown.
@@ -241,8 +248,10 @@ func _press_tile(tile: GearTile) -> void:
 	if tile != _selected:
 		_stamped = false
 		_select(tile)
-	if tile.has_focus(true):
+	if tile.has_focus(true) and _can_act():
 		_act()
+	else:
+		Sounds.play(press_sound)
 
 
 func _select(tile: GearTile) -> void:
@@ -371,6 +380,7 @@ static func _socket_shortcut() -> Shortcut:
 func _press_socket(index: int) -> void:
 	if Console.is_open():
 		return
+	Sounds.play(press_sound)
 	var piece := _selected.piece
 	var empty := player.satchel.sockets(piece)[index] == null
 	_open_socket(piece, index, not _selected.has_focus(true))
@@ -401,11 +411,13 @@ func _act() -> void:
 		return
 	if _worn():
 		if player.satchel.take_off(area).is_empty():
+			Sounds.play(take_off_sound)
 			_show_area(hidden)
 		return
 	var was := player.appearance.worn(area)
 	if not player.satchel.wear(_selected.piece).is_empty():
 		return
+	Sounds.play(equip_sound)
 	_show_area(hidden)
 	_was = was
 	_confirm()
@@ -415,8 +427,10 @@ func _act() -> void:
 func _act_on_stamp(stamp: Stamp, hidden: bool) -> void:
 	if _worn():
 		if player.satchel.take_out(_open, _socket).is_empty():
+			Sounds.play(take_off_sound)
 			_open_socket(_open, _socket, hidden)
 	elif player.satchel.stick(_open, stamp, _socket).is_empty():
+		Sounds.play(stick_sound)
 		_open_socket(_open, _socket, hidden)
 		_confirm()
 		if player.satchel.is_worn(_open):
@@ -435,6 +449,7 @@ func _press_three() -> void:
 		return
 	var better := _selected.stamp.next()
 	if player.satchel.press(_selected.stamp).is_empty():
+		Sounds.play(stick_sound)
 		_open_socket(_open, _socket, not _selected.has_focus(true), better)
 
 

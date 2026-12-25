@@ -4,7 +4,7 @@ The game's Sounds (see `GLOSSARY.md`), made by Codex, an AI, for the developer. 
 its takes in `takes/`. Which moment plays which is set where the moment is: `.scratch/sound/spec.md` lists them.
 
 Codex mixed them from the recordings below, with part of each Sound computed in code: the `make_sounds*.js` files in
-`.scratch/sound/` made the takes, and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
+`.scratch/sound/` made the takes (`loot_sounds.js` those of the loot), and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
 Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for no credit; they get it here anyway.
 
 | Sound | Takes | What it is made of | Recordings |
@@ -57,11 +57,7 @@ Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for n
 | `boss_down` | 1 | Box taps and pulled fibres let paper folds go one by one before a cardboard swing and swishes lift a shower of sheets that falls to a single soft landing. | 387083, 389438, 450043, 463763, 464302, 465450, 523230 |
 | `drop` | 3 | Box taps and fluttering paper give a wrapped parcel a hollow hop, two small knocks and a rustling settle. | 389438, 450043, 465450 |
 | `drop_rare` | 2 | A paper parcel hops on box taps and settles with a larger card strike that sets modelled wood and foil ringing. | 364932, 389438, 450043, 465450 |
-| `drop_special` | 1 | Sliding paper and a reversed card swing lead into a wax crack made from carrot and celery, then five layered box strikes bloom into wood and foil amid fluttering sheets. | 174941, 364932, 389438, 450043, 464302, 465450, 523230, 764585, 862073 |
-| `chest` | 2 | A box tap and carrot snap release a hinge that creaks with sliding paper before a hollow wooden knock and a burst of flapping sheets. | 364932, 389438, 450043, 464302, 465450, 764585 |
-| `take` | 3 | A sliding sheet and a trowel brushing soil mimic a leather swipe as loose paper and a swish meet a muffled box tap. | 389438, 450043, 463763, 464302, 465450, 696531 |
 | `equip` | 3 | Carrot snaps rattle a modelled brass buckle before a trowel brush and sliding sheets pull like cloth and cardboard taps pat the strap flat. | 174941, 389438, 450043, 464302, 465450, 696531, 764585 |
-| `socket` | 2 | A soft box tap, compressed squash and sliding paper yield like warm wax until a box stamp and a tiny carrot snap click into place. | 174941, 364932, 383110, 450043, 464302, 465450 |
 | `shield_block` | 3 | Two carrot snaps and a cardboard knock set a modelled tin lid wobbling with a paper flick on the rebound. | 174941, 389438, 465450, 764585 |
 | `bell` | 2 | Cardboard taps drive a modelled brass bell and its bouncing clapper, with paper flicks and a swish at the handle. | 389438, 463763, 465450 |
 | `dig` | 3 | Three trowel scrapes through dirt and leaves end in a rabbit thump, a shovelful of earth and little clods bouncing off the ground. | 260130, 384362, 386007, 696531 |
@@ -70,6 +66,11 @@ Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for n
 | `scurry` | 4 | A sped-up cork pop squeaks against a sliding sheet as two paper flaps crumple together. | 389438, 450043, 464302, 676000 |
 | `quills` | 3 | A root tug and a celery snap launch swishes edged with sliding paper before tiny carrot snaps prick cardboard. | 174941, 387083, 463763, 464302, 465450, 862073 |
 | `secret` | 1 | Carrot cracks, dirt falls and spade strikes become tumbling stones under a dusty swish of leaves and paper before box taps pluck a wooden spring. | 210867, 260130, 364932, 384362, 450043, 463763, 464302, 504626, 764585 |
+| `stamp` | 3 | A tiny paper flick leads into a soft cardboard tap that rises in pitch as the stamp curls up. | 389438, 450043, 465450 |
+| `gear` | 2 | Sliding paper and snapping root fibres make the parcel tear, followed by two rising box taps with a warm wooden resonance. | 364932, 387083, 389438, 450043, 464302, 465450 |
+| `chest` | 2 | Short cardboard taps, sliding paper and pulled root fibres make the lid creak between the latch knock and a swish of paper scraps. | 364932, 387083, 389438, 450043, 463763, 464302, 465450 |
+| `stick` | 3 | A lip pop, pepper and squash give the paper a wet pat before layered cardboard strikes make the stamp thump against a wooden desk. | 202230, 364932, 383110, 385965, 389438, 450043, 464302, 465450 |
+| `reveal` | 1 | Flapping sheets, swishes and a cardboard swing gather into a broad stamp made from box strikes and a box kick, with modelled wood and foil ringing over the settling paper. | 251648, 364932, 389438, 450043, 463763, 464302, 465450, 523230 |
 
 ## Recordings
 

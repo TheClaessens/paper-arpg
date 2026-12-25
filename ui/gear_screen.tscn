@@ -12,6 +12,10 @@
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="11_hints"]
 [ext_resource type="PackedScene" path="res://ui/new_dot.tscn" id="12_dot"]
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="13_stars"]
+[ext_resource type="AudioStream" path="res://sounds/ui_press.tres" id="ui_press_sound"]
+[ext_resource type="AudioStream" path="res://sounds/equip.tres" id="equip_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
+[ext_resource type="AudioStream" path="res://sounds/stick.tres" id="stick_sound"]
 
 [sub_resource type="InputEventJoypadButton" id="lb"]
 button_index = 9
@@ -47,6 +51,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+press_sound = ExtResource("ui_press_sound")
+equip_sound = ExtResource("equip_sound")
+take_off_sound = ExtResource("ui_back_sound")
+stick_sound = ExtResource("stick_sound")
 
 [node name="Paper" type="Control" parent="."]
 show_behind_parent = true
@@ -396,7 +404,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Press" type="Button" parent="Details"]
+[node name="Press" type="Button" parent="Details" groups=["own_sound"]]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 72)
@@ -447,7 +455,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 
-[node name="Equip" type="Button" parent="Details/Action"]
+[node name="Equip" type="Button" parent="Details/Action" groups=["own_sound"]]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -486,7 +494,7 @@ text = "Equip"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Remove" type="Button" parent="Details/Action"]
+[node name="Remove" type="Button" parent="Details/Action" groups=["own_sound"]]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

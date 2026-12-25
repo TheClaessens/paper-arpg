@@ -27,6 +27,9 @@ const QUILLS_RADIUS := 2.2
 ## How far a picked-up carrot finds an Enemy to fly at, with a piece that throws it.
 const CARROT_REACH := 9.0
 
+## The Sound of a worn piece's quills answering a Hit, or null.
+@export var quills_sound: AudioStream
+
 ## The Player it belongs to, which hands itself over in its _ready().
 var player: Player
 
@@ -215,14 +218,16 @@ func modifiers() -> Array[Modifier]:
 	return all
 
 
-## A new Round starts (see GLOSSARY.md): a piece that grows with each kill starts again.
+## A new Round starts (see GLOSSARY.md), or any Level outside one: a piece that grows with each kill starts
+## again.
 func start_round() -> void:
 	_grown = 0
 
 
 ## The fox killed `victim`: its Clover stamps heal it, and a piece that grows with each kill does.
 func on_killed(_victim: Character) -> void:
-	_grown += 1
+	if _worn_gear().any(func(piece: GearPiece) -> bool: return piece.grows_to > 0.0):
+		_grown += 1
 	var heals := 0.0
 	for stamp in _worn_stamps():
 		heals += stamp.heals_on_kill
@@ -240,8 +245,9 @@ func on_carrot_picked_up() -> void:
 	if nearest < 0:
 		return
 	for skill in player.skills:
-		if skill is Throw:
-			(skill as Throw).throw_one(spots[nearest] - player.global_position, player.activation_modifiers())
+		if skill is Throw and skill.super_carrot: # Carrot Throw: Fireball is a Throw too, but uses no carrots
+			# Deferred: the carrot noticed the fox in the physics step, when no new body may enter.
+			(skill as Throw).throw_one.call_deferred(spots[nearest] - player.global_position, player.activation_modifiers())
 			return
 
 
@@ -267,6 +273,7 @@ func _answer(damage: float) -> void:
 		Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.8, Skill.STAGGER: 0.2, Skill.BURST_RADIUS: QUILLS_RADIUS,
 	}
 	var hit := Hit.new(Snapshot.new([], numbers, [], []), player, false, Faction.hostile_mask(player.faction))
+	Sounds.play(quills_sound)
 	Burst.land(hit, player, player.global_position, Vector3.RIGHT)
 
 
