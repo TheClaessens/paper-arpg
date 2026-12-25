@@ -376,6 +376,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
 
 [node name="Text" type="VBoxContainer" parent="Details/About"]
 layout_mode = 2

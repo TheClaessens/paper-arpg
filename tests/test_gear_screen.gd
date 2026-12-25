@@ -473,3 +473,23 @@ func test_it_opens_on_a_new_piece_which_is_then_no_longer_new() -> void:
 	assert_eq(_text("Name"), "Postmark paw")
 	assert_true(_shown("Equip"), "one press from wearing it")
 	assert_eq(player.satchel.unseen.size(), 0)
+
+
+# A bar that takes room only while it shows narrows the lines, which can hide it again, without end: that
+# filled the engine's message queue and crashed the game on an iPhone.
+func test_the_lines_keep_their_width_whether_the_scroll_bar_shows_or_not() -> void:
+	screen.area = BACK
+	_open()
+	screen._select(_tiles()[1])
+	var about := screen.get_node("%About") as ScrollContainer
+	var lines := about.get_node(^"Text") as Control
+	about.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var widths: Dictionary[float, bool] = {}
+	var shown: Dictionary[bool, bool] = {}
+	for height: float in [600.0, 20.0]:
+		about.custom_minimum_size.y = height
+		await wait_process_frames(3)
+		widths[lines.size.x] = true
+		shown[lines.size.y > about.size.y] = true
+	assert_eq(shown.size(), 2, "once with room to spare, once too long")
+	assert_eq(widths.size(), 1, str(widths))

@@ -418,6 +418,7 @@ layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
 
 [node name="Margin" type="MarginContainer" parent="Content/Panel/Body/Picker"]
 layout_mode = 2
