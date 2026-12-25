@@ -12,6 +12,7 @@ func before_each() -> void:
 	SaveGame.current = null
 	WarmUp._seen.clear()
 	WarmUp._kept.clear()
+	WarmUp._line.clear()
 	warm_up = WARM_UP.instantiate()
 	add_child_autofree(warm_up)
 
@@ -61,3 +62,28 @@ func test_a_scene_is_read_once() -> void:
 	LoadAhead.want([])
 	await _warm([GATE])
 	assert_eq(WarmUp._kept.size(), kept)
+
+
+# Setting out at once: the game's own view goes on where the title screen's stopped.
+func test_what_one_view_did_not_get_to_the_next_does() -> void:
+	warm_up.set_process(false) # it had no time
+	LoadAhead.want([GATE])
+	await wait_until(LoadAhead.is_ready, 10.0)
+	warm_up._queue(LoadAhead.take(GATE))
+	warm_up.free()
+	assert_false(WarmUp._line.is_empty())
+	warm_up = WARM_UP.instantiate()
+	add_child_autofree(warm_up)
+	await wait_until(warm_up.is_done, 10.0)
+	assert_true(warm_up.is_done())
+	assert_gt(WarmUp._kept.size(), 3)
+
+
+# Water of another make than the stand-in's would be made ready in vain.
+func test_the_ponds_stand_in_is_made_as_its_water() -> void:
+	var pond: Pond = (load("res://props/pond.tscn") as PackedScene).instantiate()
+	var water: MeshInstance3D = pond.get_node("Water")
+	var stand_in := water.mesh as ArrayMesh
+	pond.cells = [Vector2i.ZERO]
+	add_child_autofree(pond)
+	assert_eq((water.mesh as ArrayMesh).surface_get_format(0), stand_in.surface_get_format(0))

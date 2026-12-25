@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://skills/enemy/ground_mark.gdshader" id="2_ground_mark"]
 
 [node name="WarmUp" type="SubViewport"]
+process_mode = 3
 own_world_3d = true
 size = Vector2i(16, 16)
 render_target_update_mode = 0

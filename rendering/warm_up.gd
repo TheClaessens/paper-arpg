@@ -15,20 +15,16 @@ const BUDGET := 2000
 @export var also: Array[Shader] = []
 
 static var _seen: Dictionary[String, bool] = {} # what was read or is in line, see _is_new()
+static var _line: Array[Resource] = [] # to read, by this view or by the next screen's
 static var _kept: Array[Resource] = [] # keeps the programs: Godot drops one with the last thing that uses it
 
-var _line: Array[Resource] = [] # to read
 var _shown: Array[Node] = [] # in the world for this frame
 
 
 func _ready() -> void:
 	for shader in also:
 		if _is_new(shader):
-			var material := ShaderMaterial.new()
-			material.shader = shader
-			_show_like(&"MeshInstance3D", {&"material_override": material})
-	if not _shown.is_empty():
-		render_target_update_mode = SubViewport.UPDATE_ONCE
+			_line.append(shader)
 
 
 func _process(_delta: float) -> void:
@@ -70,6 +66,11 @@ func _is_new(resource: Resource) -> bool:
 
 
 func _read(resource: Resource) -> void:
+	if resource is Shader:
+		var material := ShaderMaterial.new()
+		material.shader = resource
+		_show_like(&"MeshInstance3D", {&"material_override": material})
+		return
 	if not resource is PackedScene:
 		for property in resource.get_property_list():
 			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
@@ -98,7 +99,7 @@ func _show_like(type: StringName, properties: Dictionary[StringName, Variant]) -
 		if property != &"script":
 			node.set(property, properties[property])
 	if node is MeshInstance3D and not (node as MeshInstance3D).mesh:
-		(node as MeshInstance3D).mesh = QuadMesh.new() # its script gives it one
+		(node as MeshInstance3D).mesh = QuadMesh.new() # its script gives it one, mostly a flat print
 	_show(node)
 
 

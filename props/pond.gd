@@ -28,7 +28,8 @@ func _ready() -> void:
 		add_child(shape)
 
 
-# One flat mesh. The colour of a corner says how near the bank it is.
+# One flat mesh. The colour of a corner says how near the bank it is. Its corners hold what those of
+# pond_water.tres in the scene hold, which stands in for it so that WarmUp gets the right thing ready.
 func _water() -> ArrayMesh:
 	var maker := SurfaceTool.new()
 	maker.begin(Mesh.PRIMITIVE_TRIANGLES)
