@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://skills/projectile/throw.gd" id="1_throw"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot.tscn" id="2_carrot"]
 [ext_resource type="Resource" uid="uid://h0dl72cs6ogq" path="res://skills/aim_modes/line.tres" id="3_line"]
-[ext_resource type="Texture2D" path="res://standin_art/carrotmancer/effects/carrot_throw.svg" id="4_icon"]
+[ext_resource type="Texture2D" path="res://standin_art/pictures/carrot_throw.png" id="4_icon"]
 [ext_resource type="Resource" path="res://skills/carrot_throw/carrot_throw_tree.tres" id="5_tree"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/super_carrot.tscn" id="6_super_carrot"]
 [ext_resource type="Script" path="res://skills/modifier.gd" id="7_modifier"]

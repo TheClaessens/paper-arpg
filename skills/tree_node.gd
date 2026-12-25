@@ -9,7 +9,8 @@ extends Resource
 
 ## What the player reads.
 @export var title := ""
-## What the player sees of it on the Skill page: a stand-in icon (standin_art/).
+## What the player sees of it on the Skill page: a square picture that fills it, cut to its button by a
+## SkillPicture (standin_art/pictures/). The Rank covers the middle of its lower edge.
 @export var icon: Texture2D
 ## Where it stands on the Skill page's map, set by hand: its centre, in pixels from the Skill's own.
 @export var position := Vector2.ZERO

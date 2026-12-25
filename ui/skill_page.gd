@@ -98,7 +98,6 @@ func _ready() -> void:
 	_map.gui_input.connect(_drag)
 	_lines.draw.connect(_draw_lines)
 	_seal.draw.connect(_draw_tape)
-	(%Seal/Icon as TextureRect).self_modulate = get_theme_color(&"text", &"Sticker")
 	_tree.item_rect_changed.connect(_show_labels) # each time the tree moves
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
 	(%Needs/Margin/Row/Lock as Control).self_modulate = ink
@@ -265,7 +264,7 @@ func _fill_panel() -> void:
 	_panel.visible = true
 	var node := _shown.node
 	(%Seal/Sticker as Sticker).paint_skill(_skill)
-	(%Seal/Icon as TextureRect).texture = node.icon if node and node.icon else _skill.icon
+	(%Seal/Picture as SkillPicture).texture = node.icon if node and node.icon else _skill.icon
 	_picker.visible = false
 	_needs_said.text = ""
 	for well in _stats.get_children():

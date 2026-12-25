@@ -135,6 +135,10 @@ func _count(button: SkillSlotButton) -> String:
 	return label.text if label.visible else ""
 
 
+func _picture(button: SkillSlotButton) -> SkillPicture:
+	return button.get_node("Face/Picture")
+
+
 func _sticker(button: SkillSlotButton) -> Sticker:
 	button._process(0.0) # where the slot restyles itself
 	return button.get_node("Face/Sticker") as Sticker
@@ -174,7 +178,8 @@ func test_ready_is_the_full_face_in_the_skill_colour_on_its_hatched_base() -> vo
 	assert_eq([sticker.face_type, sticker.face], [&"SkillColour", &"fireball"])
 	assert_eq(sticker.base, 7)
 	assert_true(sticker.hatched and sticker.edged)
-	assert_true((button.get_node("Face/Icon") as Control).visible, "the icon shows")
+	assert_eq(_picture(button).look, SkillPicture.Look.FULL, "its picture in full colour")
+	assert_eq(_picture(button).texture, button._skill.icon)
 
 
 func test_a_skill_without_a_colour_is_indigo() -> void:
@@ -198,9 +203,11 @@ func test_on_cooldown_the_face_sinks_striped_with_a_wedge_of_the_cooldown_done()
 	assert_almost_eq(sticker.wedge, 0.25, 0.001, "the share done")
 	assert_eq((button.get_node("Face") as Control).position.y, 4.0, "sunk 4")
 	assert_eq(sticker.base, 3, "the base's bottom stays put")
-	assert_false((button.get_node("Face/Icon") as Control).visible, "the icon hides")
+	assert_eq(_picture(button).look, SkillPicture.Look.PRINTED, "its picture is a dark print")
+	assert_almost_eq(_picture(button).wedge, 0.25, 0.001, "with the share done in its own colours")
 	skill.cool_down(3.0)
 	assert_eq(_sticker(button).wedge, 0.0, "ready again: no wedge")
+	assert_eq(_picture(button).wedge, 0.0)
 
 
 func test_just_off_cooldown_the_face_rises_lit_with_sparks_for_a_moment() -> void:

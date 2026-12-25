@@ -1,9 +1,10 @@
 class_name SkillNodeButton
 extends Button
 ## One piece of the Skill page's tree that the player presses (see SkillPage): a Node, or the Skill
-## itself at the root. A disc with its icon, a pill under it with its Rank, and its title under that.
-## A Node that holds points is in the Skill's colour with a tick; an open one that holds none is in
-## the Sticker colour `tile`; one that is not open is in the darker `well`, with a lock.
+## itself at the root. A disc filled with its picture, a pill under it with its Rank, and its title under
+## that. A Node that holds points is in full colour in a ring of the Skill's colour, with a tick; an open one
+## that holds none is faded, in a ring of the Sticker colour `tile`; one that is not open is a dark print in
+## the darker `well`, with a lock.
 ## A Travel node is a smaller disc, with what a point adds under it in place of its title.
 ## A Socket is a square frame with a yellow swap tab on its top edge (rule 19): the frame is the
 ## tree's, coloured as any Node, and inside it sits the Support, the player's, as a smaller tile with
@@ -18,10 +19,7 @@ const NODE_SIZE := 88.0
 ## How wide a Travel node is. A press counts a little around it too (see _has_point()).
 const TRAVEL_SIZE := 64.0
 const ROOT_SIZE := 120.0
-## A Travel node keeps its icon this much nearer its edges than the scene sets, and moves the icon up,
-## the Rank down and the badge right, so that neither covers the smaller icon.
-const TRAVEL_ICON_GROWS := 8.0
-const TRAVEL_ICON_UP := 6.0
+## A Travel node moves the Rank down and the badge right, so that neither covers its smaller picture.
 const TRAVEL_RANK_DOWN := 10.0
 const TRAVEL_BADGE_RIGHT := 12.0
 ## A Socket's corners.
@@ -40,12 +38,13 @@ var inspected := false:
 		queue_redraw()
 
 var _square := false # a Socket's frame
-var _is_small := false # its icon and Rank are placed for a Travel node
+var _is_small := false # its Rank and badge are placed for a Travel node
 
 @onready var _sticker: Sticker = $Sticker
 @onready var _inner: Control = $Inner
 @onready var _inner_sticker: Sticker = $Inner/Sticker
-@onready var _icon: TextureRect = $Icon
+@onready var _picture: SkillPicture = $Picture
+@onready var _icon: TextureRect = $Icon # a Support's
 @onready var _tab: Control = $Tab
 @onready var _badge: Control = $Badge
 @onready var _badge_icon: TextureRect = $Badge/Icon
@@ -58,6 +57,7 @@ var _is_small := false # its icon and Rank are placed for a Travel node
 func _ready() -> void:
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
 	_badge_icon.self_modulate = ink
+	_icon.self_modulate = ink
 	($Tab/Icon as TextureRect).self_modulate = ink
 
 
@@ -75,11 +75,11 @@ func show_node(skill: Skill, shown: TreeNode) -> void:
 	_tab.visible = shown.is_socket
 	var held: Modifier = skill.socketed.get(shown)
 	_holds.text = held.title if held else ""
-	if not shown.is_socket:
-		_icon.texture = shown.icon
-		return
+	_picture.texture = shown.icon
+	_picture.visible = not shown.is_socket
 	_icon.texture = held.icon if held else null
-	_icon.self_modulate = get_theme_color(&"ink", &"Sticker")
+	if not shown.is_socket:
+		return
 	# The Support as a light tile in the frame, or an empty place.
 	_inner_sticker.paint_support_place(skill, held, "_light")
 
@@ -88,7 +88,9 @@ func show_node(skill: Skill, shown: TreeNode) -> void:
 func show_root(skill: Skill) -> void:
 	node = null
 	_look(skill, ROOT_SIZE, false, true, true)
-	_icon.texture = skill.icon
+	_picture.texture = skill.icon
+	_picture.visible = true
+	_icon.texture = null
 	_inner.visible = false
 	_tab.visible = false
 	_rank.visible = false
@@ -116,13 +118,9 @@ func show_labels(shown: bool) -> void:
 	_holds.visible = shown
 
 
-## Places the icon, the Rank and the badge for a Travel node, once: a button shows the same Node all its life.
+## Places the Rank and the badge for a Travel node, once: a button shows the same Node all its life.
 func _make_small() -> void:
 	_is_small = true
-	_icon.offset_left -= TRAVEL_ICON_GROWS
-	_icon.offset_right += TRAVEL_ICON_GROWS
-	_icon.offset_top -= TRAVEL_ICON_GROWS + TRAVEL_ICON_UP
-	_icon.offset_bottom += TRAVEL_ICON_GROWS - TRAVEL_ICON_UP
 	_rank.offset_top += TRAVEL_RANK_DOWN
 	_rank.offset_bottom += TRAVEL_RANK_DOWN
 	_badge.offset_left += TRAVEL_BADGE_RIGHT
@@ -140,7 +138,7 @@ func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) ->
 	else:
 		_sticker.face_type = &"Sticker"
 		_sticker.face = &"tile" if open else &"well"
-	_icon.self_modulate = get_theme_color(&"text" if held else &"text_muted" if open else &"text_faint", &"Sticker")
+	_picture.look = SkillPicture.Look.FULL if held else SkillPicture.Look.FADED if open else SkillPicture.Look.PRINTED
 	_badge.visible = held or not open
 	_badge_icon.texture = TICK if held else LOCK
 	_rank.visible = true

@@ -64,7 +64,7 @@ func test_the_skill_page_draws_one_smaller_with_its_bonus_under_it() -> void:
 	assert_true(shown[0]._has_point(shown[0].size / 2.0 + Vector2(reach, 0.0)), "a press counts across the touch target")
 	assert_eq((shown[0].get_node("Title") as Label).text, "-5% cooldown")
 	assert_eq((shown[1].get_node("Title") as Label).text, "Leftover carrot")
-	var icon: Control = shown[0].get_node("Icon")
-	var placed := icon.position
+	var rank: Control = shown[0].get_node("Rank")
+	var placed := rank.offset_top
 	shown[0].show_node(carrot_throw, shown[0].node)
-	assert_eq(icon.position, placed, "shown again, its icon stays where it is")
+	assert_eq(rank.offset_top, placed, "shown again, its Rank stays where it is")

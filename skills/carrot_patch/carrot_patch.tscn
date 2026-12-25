@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/patch.tscn" id="2_patch"]
 [ext_resource type="PackedScene" path="res://skills/carrot_patch/super_patch.tscn" id="3_super_patch"]
 [ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="4_spot"]
-[ext_resource type="Texture2D" path="res://standin_art/carrot_patch/icon.svg" id="5_icon"]
+[ext_resource type="Texture2D" path="res://standin_art/pictures/carrot_patch.png" id="5_icon"]
 [ext_resource type="Script" path="res://skills/modifier.gd" id="6_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
 [ext_resource type="AudioStream" path="res://sounds/patch.tres" id="patch_sound"]

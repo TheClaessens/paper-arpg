@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://skills/attack/attack.gd" id="1_attack"]
 [ext_resource type="Resource" uid="uid://l378k54yqy7o" path="res://skills/aim_modes/steer.tres" id="3_steer"]
 [ext_resource type="Shader" path="res://skills/attack/swing.gdshader" id="2_swing"]
-[ext_resource type="Texture2D" uid="uid://bt52gkilcwcyf" path="res://standin_art/briar/effects/attack.svg" id="4_icon"]
+[ext_resource type="Texture2D" path="res://standin_art/pictures/attack.png" id="4_icon"]
 [ext_resource type="AudioStream" path="res://sounds/swing.tres" id="swing_sound"]
 
 [sub_resource type="ShaderMaterial" id="swing_material"]

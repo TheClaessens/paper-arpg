@@ -48,6 +48,23 @@ func test_every_node_but_a_socket_has_an_icon_of_its_own_in_its_skill() -> void:
 	assert_gt(skills_found, 0, "found no Skill scene")
 
 
+func test_a_nodes_picture_is_full_with_points_faded_while_open_and_a_print_while_not() -> void:
+	var skill: Skill = (load("res://skills/carrot_throw/carrot_throw.tscn") as PackedScene).instantiate()
+	add_child_autofree(skill)
+	var button: SkillNodeButton = (load("res://ui/skill_node_button.tscn") as PackedScene).instantiate()
+	add_child_autofree(button)
+	var picture: SkillPicture = button.get_node("Picture")
+	var first := skill.tree_nodes()[0]
+	button.show_node(skill, first)
+	assert_eq(picture.look, SkillPicture.Look.FADED, "open, no points")
+	assert_eq(picture.texture, first.icon)
+	skill.ranks[first] = 1
+	button.show_node(skill, first)
+	assert_eq(picture.look, SkillPicture.Look.FULL, "holds a point")
+	button.show_node(skill, skill.tree_nodes()[-1])
+	assert_eq(picture.look, SkillPicture.Look.PRINTED, "not open")
+
+
 func test_a_missing_and_a_shared_icon_are_reported() -> void:
 	var shared := PlaceholderTexture2D.new()
 	var problems := _icon_problems(["bare", "one", "two"], [null, shared, shared], "Support")
