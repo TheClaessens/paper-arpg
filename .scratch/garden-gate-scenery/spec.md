@@ -85,4 +85,4 @@ On a Mac at 1600x900, 8.5 units of ground from top to bottom, one frame in each 
 | Things drawn | 77 to 103 | 184 to 239 | 90 to 120 | 91 to 120 | 100 to 133 |
 | Triangles | 13,000 to 24,000 | 95,000 to 154,000 | 82,000 to 131,000 | 55,000 to 90,000 | 71,000 to 91,000 |
 
-Not measured on the iPhone yet.
+Measured on an iPhone 17 Pro on 25 December 2026: 9% of the battery an hour at 60 frames a second, as in a Dungeon.
