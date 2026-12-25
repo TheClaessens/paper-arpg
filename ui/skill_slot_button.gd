@@ -6,12 +6,12 @@ extends Control
 ## it takes a second finger while the thumb holds the stick. The Skill bar view shows it too, only
 ## to draw a slot: while the game is paused it takes no finger.
 ## It is drawn as a Sticker in its Skill colour, a disc or, for the main slot, a diamond, in one of the
-## states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready; On cooldown, striped dark with the
-## seconds left and a wedge in the Skill colour; Just came off cooldown, lit for a moment with sparks;
-## Held, a small face sunk into its base; and Empty, a faint hatched shape with no face. Held and On
-## cooldown can show together. A yellow ring behind the face, in any state, says the next activation
-## spends a Super carrot (see Skill.uses_super_carrot()). Its colours come from the Theme (the
-## SkillColour and Sticker types).
+## states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready, filled with the Skill's picture; On
+## cooldown, that picture as a dark print with the seconds left and a wedge in its own colours; Just
+## came off cooldown, lit for a moment with sparks; Held, a small face sunk into its base; and Empty, a
+## faint hatched shape with no face. Held and On cooldown can show together. A yellow ring behind the
+## face, in any state, says the next activation spends a Super carrot (see Skill.uses_super_carrot()).
+## Its colours come from the Theme (the SkillColour and Sticker types).
 
 ## A finger landed on the button at `at`, moved to `at`, or lifted at `at` (viewport coordinates).
 signal touch_started(at: Vector2)
@@ -26,21 +26,19 @@ const NO_FINGER := -1
 ## off cooldown (Q27). In real seconds: neither a hitstop nor a pause stops them.
 const PRESS_TIME := 0.15
 const FLASH_TIME := 0.3
-## Held: the face's share of its size, the icon's, and the tint that darkens its dark tone.
+## Held: the face's and its picture's share of their size, and the tint that darkens them.
 const HELD_SCALE := 0.74
-const HELD_ICON := 0.7
 const HELD_TINT := Color(0.85, 0.85, 0.85)
 ## On cooldown: how far the face sinks into its base, on a disc and on the diamond.
 const COOLDOWN_SINK := 4.0
 const DIAMOND_COOLDOWN_SINK := 5.0
-## Just came off cooldown: how far the face rises, and how much the icon grows.
+## Just came off cooldown: how far the face rises, and how much the picture grows.
 const FRESH_RISE := 5.0
-const FRESH_ICON := 1.12
+const FRESH_PICTURE := 1.06
 ## The diamond's corner radius; a disc's is half its width.
 const DIAMOND_CORNER := 24
-## The icon across, as a share of the face: 46 on an 88 disc, 72 on a 108 diamond.
-const DISC_ICON := 46.0 / 88.0
-const DIAMOND_ICON := 72.0 / 108.0
+## The picture across, as a share of the face: the rest shows around it as a ring in the Skill colour.
+const PICTURE := 0.95
 ## The three sparks: their angles from 12 o'clock, and how far out from the centre they stand, as a
 ## share of the face (41 on an 88 disc, 55 on a 108 diamond).
 const DISC_SPARKS: Array[float] = [-85.0, -55.0, -25.0]
@@ -55,7 +53,7 @@ const SUPER_LINE := 3.0
 
 ## The main slot is a diamond; the others are discs.
 @export var diamond := false
-## Degrees, clockwise: the Sticker's tilt, drawn only, so the icon, the seconds and the touch area
+## Degrees, clockwise: the Sticker's tilt, drawn only, so the picture, the seconds and the touch area
 ## stay upright.
 @export var tilt := 0.0
 
@@ -84,15 +82,13 @@ var _look := [] # the state last drawn, so the Sticker is only restyled when it 
 
 @onready var _face: Control = $Face
 @onready var _sticker: Sticker = $Face/Sticker
-@onready var _icon: TextureRect = $Face/Icon
-@onready var _shadow: TextureRect = $Face/Icon/Shadow
+@onready var _picture: SkillPicture = $Face/Picture
 @onready var _count: Label = $Face/Count
 @onready var _sparks: Control = $Face/Sparks
 
 
 func _ready() -> void:
-	_icon.self_modulate = get_theme_color(&"text", &"Sticker")
-	_shadow.self_modulate = get_theme_color(&"ink", &"Sticker")
+	_picture.diamond = diamond
 	_sticker.diamond = diamond
 	_sticker.perforated = diamond
 	_sticker.tilt = tilt
@@ -110,9 +106,9 @@ func place(at: Vector2, diameter: float, face := diameter) -> void:
 	_face_top = (diameter - face) / 2.0
 	_face.position = Vector2.ONE * _face_top
 	_sticker.corner_radius = DIAMOND_CORNER if diamond else roundi(face / 2.0)
-	_icon.size = _face.size * (DIAMOND_ICON if diamond else DISC_ICON)
-	_icon.position = (_face.size - _icon.size) / 2.0
-	_icon.pivot_offset = _icon.size / 2.0
+	_picture.size = _face.size * PICTURE * (sqrt(2.0) if diamond else 1.0) # a diamond is as wide as its diagonal
+	_picture.position = (_face.size - _picture.size) / 2.0
+	_picture.pivot_offset = _picture.size / 2.0
 	var angles := DIAMOND_SPARKS if diamond else DISC_SPARKS
 	var reach := face * (DIAMOND_SPARK_REACH if diamond else DISC_SPARK_REACH)
 	for i in angles.size():
@@ -161,8 +157,7 @@ func show_skill(skill: Skill) -> void:
 	_skill = skill
 	if skill:
 		skill.ready_again.connect(_freshen)
-	_icon.texture = skill.icon if skill else null
-	_shadow.texture = _icon.texture
+	_picture.texture = skill.icon if skill else null
 	_look = []
 
 
@@ -222,8 +217,9 @@ func _restyle(states: Array[StringName]) -> void:
 	_sticker.line = StringName(faint + "_line") if empty else &"ink"
 	_sticker.self_modulate = HELD_TINT if held else Color.WHITE
 	_sticker.paint_skill(_skill, "_dark" if held else "_light" if fresh else "")
-	_icon.visible = not (empty or cooling)
-	_icon.scale = Vector2.ONE * (HELD_ICON if held else FRESH_ICON if fresh else 1.0)
+	_picture.look = SkillPicture.Look.PRINTED if cooling else SkillPicture.Look.FULL
+	_picture.self_modulate = _sticker.self_modulate
+	_picture.scale = Vector2.ONE * (HELD_SCALE if held else FRESH_PICTURE if fresh else 1.0)
 	_sparks.visible = fresh
 
 
@@ -300,6 +296,7 @@ func _process(_delta: float) -> void:
 	var done := 1.0 - _skill.cooldown_fraction() if _skill and _skill.cooldown_left > 0.0 else 0.0
 	if _sticker.wedge != done:
 		_sticker.wedge = done
+		_picture.wedge = done
 	# The seconds left, rounded up so 2.1 reads 3; under one second the wedge alone.
 	_count.text = str(ceili(_skill.cooldown_left)) if _skill and _skill.cooldown_left >= 1.0 else ""
 	_count.visible = _count.text != ""

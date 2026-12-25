@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow_rotate.png" id="4_swap"]
+[ext_resource type="PackedScene" path="res://ui/skill_picture.tscn" id="5_picture"]
 
 [node name="SkillNodeButton" type="Button" groups=["own_sound"]]
 custom_minimum_size = Vector2(88, 88)
@@ -23,6 +24,18 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 hatched = true
+
+[node name="Picture" parent="." instance=ExtResource("5_picture")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Inner" type="Control" parent="."]
 visible = false

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/rain.tscn" id="2_rain"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/super_rain.tscn" id="3_super_rain"]
 [ext_resource type="Resource" uid="uid://bc0c0ucqudisw" path="res://skills/aim_modes/spot.tres" id="4_spot"]
-[ext_resource type="Texture2D" path="res://standin_art/carrot_rain/icon.svg" id="5_icon"]
+[ext_resource type="Texture2D" path="res://standin_art/pictures/carrot_rain.png" id="5_icon"]
 [ext_resource type="Script" path="res://skills/modifier.gd" id="6_modifier"]
 [ext_resource type="Script" path="res://skills/number_change.gd" id="7_number_change"]
 [ext_resource type="Resource" path="res://skills/carrot_rain/carrot_hit_feedback.tres" id="8_feedback"]

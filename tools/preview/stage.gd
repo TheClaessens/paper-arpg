@@ -26,7 +26,7 @@ const RIGHT := Vector3(0.7071, 0, -0.7071) # the screen's directions on the grou
 const DOWN := Vector3(0.7071, 0, 0.7071)
 const ABOVE := 0.8 # how far the middle of the film is above the ground, in metres: the numbers need room
 const STAMP := 150.0 # the icon's size in the picture
-const STAMP_AT := Vector2(32, 120) # and where: the panel may cut off a strip above it
+const STAMP_AT := Vector2(32, 248) # and where: above the Rank, and in view in the lowest strip a panel shows
 
 var _plan := ConfigFile.new()
 var _folder := ""
@@ -165,12 +165,11 @@ func _show_stamp(skill: Node) -> void:
 	layer.add_child(_stamp)
 	_stamp.size = Vector2.ONE * STAMP
 	_stamp.call("paint_skill", skill)
-	var icon := TextureRect.new()
-	icon.texture = ((skill.call("tree_nodes") as Array)[(_plan.get_value("film", "node") as int) - 1] as Resource).get("icon")
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.position = Vector2.ONE * STAMP * 0.2
-	icon.size = Vector2.ONE * STAMP * 0.6
-	_stamp.add_child(icon)
+	var picture: TextureRect = (load("res://ui/skill_picture.tscn") as PackedScene).instantiate()
+	picture.texture = ((skill.call("tree_nodes") as Array)[(_plan.get_value("film", "node") as int) - 1] as Resource).get("icon")
+	picture.position = Vector2.ONE * STAMP * 0.03
+	picture.size = Vector2.ONE * STAMP * 0.94
+	_stamp.add_child(picture)
 
 
 func _skill_titled(title: String) -> Node:
