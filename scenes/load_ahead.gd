@@ -50,17 +50,21 @@ static func is_ready() -> bool:
 	return true
 
 
-## Changes to the scene in `file` once all that is wanted is loaded. Until then the scene showing goes on.
-## A second call before it changed does nothing: a button pressed twice.
+## Changes to the scene in `file` once all that is wanted is loaded. Until then the scene showing stands still
+## and hears nothing: no other button, no Enemy still fighting. A second call before it changed does nothing.
 static func change_scene(tree: SceneTree, file: String) -> void:
 	if _changing:
 		return
 	_changing = true
+	tree.paused = true
+	tree.root.gui_disable_input = true
 	if not file in _wanted:
 		want([file])
 	while not is_ready():
 		await tree.process_frame
 	_changing = false
+	tree.paused = false
+	tree.root.gui_disable_input = false
 	tree.change_scene_to_packed(take(file) as PackedScene)
 
 

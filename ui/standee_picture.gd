@@ -53,7 +53,9 @@ func play(seconds: float) -> void:
 	await create_tween().tween_interval(seconds).finished
 	_plays -= 1
 	if _plays == 0:
-		_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		# Once more: after a long frame the seconds may be over before any was drawn.
+		_view.render_target_update_mode = (SubViewport.UPDATE_ONCE if is_visible_in_tree()
+				else SubViewport.UPDATE_DISABLED)
 		standee.process_mode = Node.PROCESS_MODE_DISABLED
 
 

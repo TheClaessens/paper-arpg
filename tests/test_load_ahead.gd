@@ -48,3 +48,24 @@ func test_a_level_does_not_hold_the_next() -> void:
 	add_child_autofree(act)
 	await wait_until(LoadAhead.is_ready, 5.0)
 	assert_true(ResourceLoader.has_cached(ARCH), "the game scene loaded it ahead")
+
+
+# Dying: the Level is still here, so it restarts without reading it again.
+func test_the_level_the_player_is_in_is_held_for_a_restart() -> void:
+	var act := FIRST_ACT.instantiate()
+	add_child_autofree(act)
+	var game: Game = act.get_node("Game")
+	game.change_level((load(ARCH) as PackedScene).instantiate() as Node3D)
+	await wait_until(LoadAhead.is_ready, 5.0)
+	assert_true(ResourceLoader.has_cached(ARCH))
+
+
+# A Save is only text: it can't make the title screen load a file that isn't the game's.
+func test_a_save_names_only_the_games_own_files() -> void:
+	var save := SaveGame.new()
+	save.level = "user://not_ours.tscn"
+	assert_eq(save.level_file(), "")
+	save.level = GATE
+	assert_eq(save.level_file(), GATE)
+	save.act_finished = true
+	assert_eq(save.level_file(), Game.DEPOT)

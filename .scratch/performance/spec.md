@@ -29,8 +29,9 @@ Measured on an iPhone 17 Pro and an M5 Pro Mac, on the first act and the Rounds.
 1. What comes next is loaded on another thread while the player looks at what comes before it
    (`LoadAhead`): the title screen loads the Act and the Level the Save goes on in, each Level loads the
    next, the Depot loads the Dungeons its stairs lead to, a Round's Dungeon loads the next one and the Depot.
-2. Pressing a button before that is done waits on the screen showing, which goes on, never on a frozen one.
-3. Only what may come next is held. A Level names the next by its file, so the first Level doesn't hold
+2. Leaving a screen before that is done waits on it, and not in one long frame. It stands still and takes no
+   other press until the next one shows.
+3. Only the Level the player is in, for a restart, and what may come next are held. A Level names the next by its file, so the first Level doesn't hold
    the rest of the Act.
 4. The maps' floor and walls are drawn once for each cell the Character enters, and moved in between.
 5. The painted art is stored in the graphics card's own format, so it needs no decoding. Except the wear maps

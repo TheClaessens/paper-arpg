@@ -28,9 +28,11 @@ var tips: Array[String] = []
 var character := {}
 
 
-## The file of the Level to go on in: the Depot after the Act.
+## The file of the Level to go on in: the Depot after the Act. Empty for one that isn't the game's own.
 func level_file() -> String:
-	return Game.DEPOT if act_finished else level
+	if act_finished:
+		return Game.DEPOT
+	return level if _is_the_games(level) else ""
 
 
 ## Whether there is a Save to go on with.
@@ -212,9 +214,13 @@ static func scene_of(file: Variant, root: Script) -> PackedScene:
 # The resource at `file`, or null for one the game doesn't have. Only the game's own files: a Save is only
 # text.
 static func _load(file: Variant) -> Resource:
-	if not file is String or not (file as String).begins_with("res://") or not ResourceLoader.exists(file as String):
+	if not file is String or not _is_the_games(file as String):
 		return null
 	return load(file as String)
+
+
+static func _is_the_games(file: String) -> bool:
+	return file.begins_with("res://") and ResourceLoader.exists(file)
 
 
 # What the file holds may be anything, and what keep() holds has whole numbers that aren't floats yet:

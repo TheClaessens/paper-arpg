@@ -225,11 +225,11 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	save()
 
 
-## Starts loading what the ways out of the Level lead to.
+## Starts loading what the ways out of the Level lead to, and holds the Level itself, for a restart.
 func _load_ahead() -> void:
 	if _level is ActLevel:
 		var next := (_level as ActLevel).next
-		LoadAhead.want([next if next else ENDING])
+		LoadAhead.want([_level.scene_file_path, next if next else ENDING])
 	elif _level is Depot:
 		var files: PackedStringArray = [ROUND_DUNGEON]
 		for depth in (_level as Depot).depths():
@@ -238,7 +238,7 @@ func _load_ahead() -> void:
 	elif _round:
 		LoadAhead.want([DEPOT, ROUND_DUNGEON, RoundDungeon.look_file(_round.depth)])
 	else:
-		LoadAhead.want([])
+		LoadAhead.want([_level.scene_file_path])
 
 
 func _cmd_level(args: PackedStringArray) -> String:
@@ -334,7 +334,7 @@ func _restart_level() -> void:
 	if _round:
 		_to_depot("Round lost", "Experience and loot stay with you")
 		return
-	change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
+	change_level((LoadAhead.take(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
 	if _level is ActLevel: # beside its Postbox
 		Sounds.play(back_again_sound)
 

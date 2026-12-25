@@ -320,7 +320,7 @@ func test_a_change_of_gear_while_the_menu_shows_updates_the_card() -> void:
 # own timer, which runs while it is paused.
 func _until_it_rests(picture: StandeePicture) -> void:
 	await get_tree().create_timer(StandeePicture.SETTLES + 0.1, true, false, true).timeout
-	assert_eq((picture.get_node("View") as SubViewport).render_target_update_mode, SubViewport.UPDATE_DISABLED)
+	assert_eq((picture.get_node("View") as SubViewport).render_target_update_mode, SubViewport.UPDATE_ONCE)
 	assert_false(picture.standee.can_process())
 
 
