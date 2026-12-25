@@ -122,7 +122,6 @@ script = ExtResource("2_script")
 kinds = Array[ExtResource("3_kind")]([SubResource("Resource_zombie"), SubResource("Resource_scrap"), SubResource("Resource_roller"), SubResource("Resource_lid_hare"), SubResource("Resource_plane_thrower"), SubResource("Resource_big_hare"), SubResource("Resource_digger"), SubResource("Resource_popper"), SubResource("Resource_bell_hare")])
 guardians = Array[ExtResource("3_kind")]([SubResource("Resource_hedge_warden"), SubResource("Resource_heron")])
 boss_kind = ExtResource("6_undelivered")
-looks = Array[String](["res://scenes/rounds/looks/garden.tres", "res://scenes/rounds/looks/snow.tres", "res://scenes/rounds/looks/burrow.tres", "res://scenes/rounds/looks/lantern.tres"])
 torn_ribbon = ExtResource("8_torn")
 tuning = SubResource("Resource_tuning")
 

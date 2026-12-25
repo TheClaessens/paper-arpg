@@ -13,13 +13,15 @@ const TITLE_SCREEN := "res://ui/title_screen.tscn"
 
 
 func _ready() -> void:
-	_to_title.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCREEN))
-	_go_on.pressed.connect(func() -> void: get_tree().change_scene_to_file(TitleScreen.ACT))
+	_to_title.pressed.connect(LoadAhead.change_scene.bind(get_tree(), TITLE_SCREEN))
+	_go_on.pressed.connect(LoadAhead.change_scene.bind(get_tree(), TitleScreen.ACT))
 	_go_on.visible = SaveGame.current != null
 	(_go_on if _go_on.visible else _to_title).grab_focus(Input.get_connected_joypads().is_empty()) # the outline shows for a controller only
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	Music.play(music)
+	OS.low_processor_usage_mode = true # drawn only when something on it changes
+	LoadAhead.want([TITLE_SCREEN, TitleScreen.ACT, Game.DEPOT])
 
 
 func _layout() -> void:

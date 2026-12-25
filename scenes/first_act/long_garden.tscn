@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scenes/act_level.gd" id="1_x64f3"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_icryc"]
 [ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="3_5p34m"]
-[ext_resource type="PackedScene" path="res://scenes/first_act/sorting_hall.tscn" id="4_cjgjk"]
 [ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="5_vtc63"]
 [ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="6_sctts"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="7_g352i"]
@@ -36,7 +35,7 @@ agent_max_climb = 0.2
 script = ExtResource("1_x64f3")
 torn_ribbon = ExtResource("2_icryc")
 tear_sound = ExtResource("3_5p34m")
-next = ExtResource("4_cjgjk")
+next = "res://scenes/first_act/sorting_hall.tscn"
 view_height = 6.5
 health_factor = 1.6
 damage_factor = 1.4

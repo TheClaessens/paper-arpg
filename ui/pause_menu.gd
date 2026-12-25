@@ -20,6 +20,8 @@ extends Control
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
+## The menu was opened: the game stands still, and the menu hides all of it.
+signal opened
 ## The menu was closed: the game runs again.
 signal closed
 ## The leave button was pressed: the game runs again, and the game scene leads out of the Level.
@@ -108,6 +110,7 @@ func open() -> void:
 	get_tree().paused = true
 	Sounds.play(open_sound)
 	_show(View.MENU)
+	opened.emit()
 
 
 ## Lets the game run again.

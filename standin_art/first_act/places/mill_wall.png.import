@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2ky8npbt18ys"
-path="res://.godot/imported/mill_wall.png-332c7c2e1613128b7c2db1c20371fd55.ctex"
+path.bptc="res://.godot/imported/mill_wall.png-332c7c2e1613128b7c2db1c20371fd55.bptc.ctex"
+path.astc="res://.godot/imported/mill_wall.png-332c7c2e1613128b7c2db1c20371fd55.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/first_act/places/mill_wall.png"
-dest_files=["res://.godot/imported/mill_wall.png-332c7c2e1613128b7c2db1c20371fd55.ctex"]
+dest_files=["res://.godot/imported/mill_wall.png-332c7c2e1613128b7c2db1c20371fd55.bptc.ctex", "res://.godot/imported/mill_wall.png-332c7c2e1613128b7c2db1c20371fd55.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

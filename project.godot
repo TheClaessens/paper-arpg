@@ -36,6 +36,7 @@ shapes/collision/shape_color=Color(1, 0.2, 0.6, 1)
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+window/ios/allow_high_refresh_rate=false
 
 [editor_plugins]
 

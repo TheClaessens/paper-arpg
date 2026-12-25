@@ -1,0 +1,55 @@
+# Performance: no freezes, and a cool phone
+
+The first demo froze as a game started and when something appeared for the first time, and the phone grew
+warm. This spec says what was measured, what causes it and the rules the game now keeps. The look does not
+change: pictures from before and after were compared.
+
+## Targets
+
+- No frame longer than 100 ms once the title screen shows, and none longer than 34 ms while a Level goes on.
+- A steady 60 frames a second on an iPhone, for as long as a session lasts, without the phone's thermal state
+  leaving "nominal".
+- Nothing is drawn on a screen where nothing changes.
+
+## What it was
+
+Measured on an iPhone 17 Pro and an M5 Pro Mac, on the first act and the Rounds.
+
+| What | Before |
+| --- | --- |
+| Starting a game, phone | one frame of 885 to 920 ms |
+| Starting a Round's Dungeon, phone | one frame of 183 to 616 ms |
+| Loading the act, Mac | 1040 ms, nearly all of it decoding pictures |
+| Pictures in memory | the whole act's, from its first Level on |
+| Processor, phone | 57% of a core, over half of it drawing the map again each frame |
+| Battery, phone | 17 to 26% an hour at 120 frames a second, 11% at 60 |
+
+## Rules
+
+1. What comes next is loaded on another thread while the player looks at what comes before it
+   (`LoadAhead`): the title screen loads the Act and the Level the Save goes on in, each Level loads the
+   next, the Depot loads the Dungeons its stairs lead to, a Round's Dungeon loads the next one and the Depot.
+2. Pressing a button before that is done waits on the screen showing, which goes on, never on a frozen one.
+3. Only what may come next is held. A Level names the next by its file, so the first Level doesn't hold
+   the rest of the Act.
+4. The maps' floor and walls are drawn once for each cell the Character enters, and moved in between.
+5. The painted art is stored in the graphics card's own format, so it needs no decoding. Except the wear maps
+   (`standin_art/sprout/leaves.png`, `big_leaves.png`), whose pixels are numbers that must stay exact. New art
+   is imported with Compress › Mode "VRAM Compressed" and High Quality on.
+6. Under the pause menu, which hides it, the world isn't drawn. There, on the title screen and on the
+   ending the screen is drawn only when something on it changes. The Standee in the pause menu's pictures stands
+   still once its picture is drawn.
+7. The phone draws 60 frames a second. The world moves in 60 physics steps a second, so at 120 every other
+   frame showed the same world again. More than 60 only makes sense together with physics interpolation.
+8. The iOS build brings its shaders ready made (`shader_baker/enabled`), so the phone doesn't compile them the
+   first time something shows. The export then needs a window: `tools/deploy_ios.sh` runs Godot without
+   `--headless`, which would leave them out without a word.
+
+## Edge cases
+
+- **Going back to the title and on again quickly:** a load can't be called off. One nothing wants any more
+  finishes and is let go; wanted again, it is joined.
+- **A Save that names a Level the game no longer has:** nothing is loaded for it, and the game starts the Act's
+  first Level, as before.
+- **The Console's `level` and `dungeon`:** not known ahead, so they load as they did, in one frame.
+- **The Console over the game:** it pauses the game but doesn't hide it, so the world is still drawn.

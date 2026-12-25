@@ -28,6 +28,11 @@ var tips: Array[String] = []
 var character := {}
 
 
+## The file of the Level to go on in: the Depot after the Act.
+func level_file() -> String:
+	return Game.DEPOT if act_finished else level
+
+
 ## Whether there is a Save to go on with.
 static func exists() -> bool:
 	return FileAccess.file_exists(path)

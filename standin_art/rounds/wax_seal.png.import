@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bq84n36ymj8yb"
-path="res://.godot/imported/wax_seal.png-e418a1331b1cf1adef9bd4cee6e57f04.ctex"
+path.bptc="res://.godot/imported/wax_seal.png-e418a1331b1cf1adef9bd4cee6e57f04.bptc.ctex"
+path.astc="res://.godot/imported/wax_seal.png-e418a1331b1cf1adef9bd4cee6e57f04.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/rounds/wax_seal.png"
-dest_files=["res://.godot/imported/wax_seal.png-e418a1331b1cf1adef9bd4cee6e57f04.ctex"]
+dest_files=["res://.godot/imported/wax_seal.png-e418a1331b1cf1adef9bd4cee6e57f04.bptc.ctex", "res://.godot/imported/wax_seal.png-e418a1331b1cf1adef9bd4cee6e57f04.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

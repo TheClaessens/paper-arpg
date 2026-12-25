@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ekyehyv73jrn"
-path="res://.godot/imported/village.png-0cf09b9261e18a9786b68938abaab93f.ctex"
+path.bptc="res://.godot/imported/village.png-0cf09b9261e18a9786b68938abaab93f.bptc.ctex"
+path.astc="res://.godot/imported/village.png-0cf09b9261e18a9786b68938abaab93f.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/coast/village.png"
-dest_files=["res://.godot/imported/village.png-0cf09b9261e18a9786b68938abaab93f.ctex"]
+dest_files=["res://.godot/imported/village.png-0cf09b9261e18a9786b68938abaab93f.bptc.ctex", "res://.godot/imported/village.png-0cf09b9261e18a9786b68938abaab93f.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

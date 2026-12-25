@@ -22,6 +22,14 @@ func _ready() -> void:
 		stairs.entered.connect(func() -> void: round_chosen.emit(stairs.depth))
 
 
+## The Depths its stairs lead to, each once.
+func depths() -> Array[int]:
+	var both: Array[int] = [_next.depth]
+	if _easier.depth > 0 and _easier.depth != _next.depth:
+		both.append(_easier.depth)
+	return both
+
+
 ## Sets the stairs' Depths for a player who finished `deepest`, 0 for none, and `rounds` Rounds. Before
 ## Depth 1 is finished there is nothing easier, and those stairs stay closed.
 func show_depths(deepest: int, rounds: int) -> void:

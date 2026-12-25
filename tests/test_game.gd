@@ -58,6 +58,19 @@ func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> vo
 
 
 # On a Round and in any Dungeon too: the pause menu is where the player changes their Build, anywhere.
+# .scratch/performance/spec.md, rule 6: the menu hides the world, so the phone needn't draw it.
+func test_the_world_is_not_drawn_under_the_pause_menu() -> void:
+	var game := await _start_game()
+	assert_true(game.view.visible)
+	assert_false(OS.low_processor_usage_mode)
+	game.pause_menu.open()
+	assert_false(game.view.visible)
+	assert_true(OS.low_processor_usage_mode, "drawn only when something on it changes")
+	game.pause_menu.close()
+	assert_true(game.view.visible, "back in play")
+	assert_false(OS.low_processor_usage_mode)
+
+
 func test_skills_change_inside_a_dungeon() -> void:
 	var game := await _start_game()
 	var player := game.player

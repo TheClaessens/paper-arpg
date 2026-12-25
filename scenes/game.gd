@@ -32,6 +32,8 @@ const VIEW_HEIGHT := 6.0
 ## The only Skills the player starts with, as an Act starts them. Empty: those of the player's scene.
 @export var starting_skills: Array[PackedScene] = []
 
+## Shows the world. Hidden under the pause menu.
+@export var view: PixelatedView
 ## The camera on the player's Character.
 @export var camera: Camera3D
 ## Holds the player's Character, then the Level and anything a Skill leaves in the world.
@@ -97,7 +99,10 @@ func _ready() -> void:
 	if not starting_skills.is_empty():
 		player.start_with(starting_skills)
 		player.satchel.start_anew()
+	pause_menu.opened.connect(_rest.bind(true))
+	pause_menu.closed.connect(_rest.bind(false))
 	pause_menu.closed.connect(save)
+	_rest(false)
 	var opening := opening_level
 	progress = SaveGame.current if SaveGame.current else SaveGame.new()
 	if SaveGame.current:
@@ -107,6 +112,13 @@ func _ready() -> void:
 			player.start_with(starting_skills)
 		opening = _level_to_go_on_in()
 	change_level(opening.instantiate() as Node3D, opening_seed)
+
+
+## Saves the phone's battery while the pause menu hides the world: the world isn't drawn, and the screen
+## only when something on it changes.
+func _rest(resting: bool) -> void:
+	view.visible = not resting
+	OS.low_processor_usage_mode = resting
 
 
 # The phone may stop a game it put in the background at any moment, without a word.
@@ -132,7 +144,7 @@ func save() -> void:
 ## Where the Save goes on: the Depot after the Act, or its Level of the Act, or the first one when the game
 ## no longer has it.
 func _level_to_go_on_in() -> PackedScene:
-	var path := DEPOT if progress.act_finished else progress.level
+	var path := progress.level_file()
 	var level := SaveGame.scene_of(path, ActLevel if path != DEPOT else Depot)
 	return level if level else opening_level
 
@@ -209,7 +221,24 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		pause_menu.hide_seed()
 	else:
 		pause_menu.show_seed(_seed)
+	_load_ahead()
 	save()
+
+
+## Starts loading what the ways out of the Level lead to.
+func _load_ahead() -> void:
+	if _level is ActLevel:
+		var next := (_level as ActLevel).next
+		LoadAhead.want([next if next else ENDING])
+	elif _level is Depot:
+		var files: PackedStringArray = [ROUND_DUNGEON]
+		for depth in (_level as Depot).depths():
+			files.append(RoundDungeon.look_file(depth))
+		LoadAhead.want(files)
+	elif _round:
+		LoadAhead.want([DEPOT, ROUND_DUNGEON, RoundDungeon.look_file(_round.depth)])
+	else:
+		LoadAhead.want([])
 
 
 func _cmd_level(args: PackedStringArray) -> String:
@@ -333,7 +362,7 @@ func start_round(depth: int) -> void:
 
 func _to_next_round_dungeon() -> void:
 	_round.number += 1
-	var dungeon := (load(ROUND_DUNGEON) as PackedScene).instantiate() as RoundDungeon
+	var dungeon := (LoadAhead.take(ROUND_DUNGEON) as PackedScene).instantiate() as RoundDungeon
 	dungeon.round = _round
 	change_level(dungeon)
 
@@ -354,7 +383,7 @@ func _leave_round_dungeon() -> void:
 
 ## Back to the Depot, which says `heading` and `line`.
 func _to_depot(heading: String, line: String) -> void:
-	change_level((load(DEPOT) as PackedScene).instantiate() as Node3D)
+	change_level((LoadAhead.take(DEPOT) as PackedScene).instantiate() as Node3D)
 	banner.say(heading, line)
 
 
@@ -366,7 +395,7 @@ func _leave() -> void:
 		return
 	save()
 	await _show_what_was_special()
-	get_tree().change_scene_to_file(TITLE_SCREEN)
+	LoadAhead.change_scene(get_tree(), TITLE_SCREEN)
 
 
 ## Waits for the player's answer to the Act's special piece, if it lay there still and came along just now.
@@ -391,12 +420,12 @@ func _leave_act_level() -> void:
 	_take_what_lies()
 	var next := (_level as ActLevel).next
 	if next:
-		change_level(next.instantiate() as Node3D)
+		change_level((LoadAhead.take(next) as PackedScene).instantiate() as Node3D)
 	else:
 		progress.act_finished = true
 		save()
 		await _show_what_was_special()
-		get_tree().change_scene_to_file(ENDING)
+		LoadAhead.change_scene(get_tree(), ENDING)
 
 
 ## The console's answer after a change: the Level, and its Seed if it has one.

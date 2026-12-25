@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scenes/act_level.gd" id="1_e3xld"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_4bdew"]
 [ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="3_v77m6"]
-[ext_resource type="PackedScene" path="res://scenes/first_act/kitchen_garden.tscn" id="4_eak0p"]
 [ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="5_baenh"]
 [ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="6_qramn"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="7_o8b0q"]
@@ -32,7 +31,7 @@ agent_max_climb = 0.2
 script = ExtResource("1_e3xld")
 torn_ribbon = ExtResource("2_4bdew")
 tear_sound = ExtResource("3_v77m6")
-next = ExtResource("4_eak0p")
+next = "res://scenes/first_act/kitchen_garden.tscn"
 drop_level = 2
 
 [node name="Garden" parent="." unique_id=791675716 node_paths=PackedStringArray("tiles") instance=ExtResource("5_baenh")]

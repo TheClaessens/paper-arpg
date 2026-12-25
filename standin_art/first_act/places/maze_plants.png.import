@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dem6ixgg7upcs"
-path="res://.godot/imported/maze_plants.png-e8de2bdb53625217d208e358c558c755.ctex"
+path.bptc="res://.godot/imported/maze_plants.png-e8de2bdb53625217d208e358c558c755.bptc.ctex"
+path.astc="res://.godot/imported/maze_plants.png-e8de2bdb53625217d208e358c558c755.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/first_act/places/maze_plants.png"
-dest_files=["res://.godot/imported/maze_plants.png-e8de2bdb53625217d208e358c558c755.ctex"]
+dest_files=["res://.godot/imported/maze_plants.png-e8de2bdb53625217d208e358c558c755.bptc.ctex", "res://.godot/imported/maze_plants.png-e8de2bdb53625217d208e358c558c755.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

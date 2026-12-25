@@ -46,13 +46,16 @@ func _ready() -> void:
 	(%Fox as TextureRect).texture = ($Appearance as Appearance).frames.get_frame_texture(&"idle", 0)
 	show_title()
 	Music.play(music)
+	OS.low_processor_usage_mode = true # drawn only when something on it changes
 
 
 ## Shows the title screen.
 func show_title() -> void:
 	_class_page.hide()
 	_title_page.show()
-	var saved := SaveGame.exists()
+	var save := SaveGame.read()
+	var saved := save != null
+	LoadAhead.want([ACT, save.level_file() if saved else ""])
 	_start.visible = not saved
 	_continue.visible = saved
 	_new_game.visible = saved
@@ -107,7 +110,7 @@ func _on_set_out() -> void:
 
 
 func _change_to(scene: String) -> void:
-	get_tree().change_scene_to_file(scene)
+	LoadAhead.change_scene(get_tree(), scene)
 
 
 # The paintings cover the screen, the Class screen's with the fox and the stands' words on it; what is

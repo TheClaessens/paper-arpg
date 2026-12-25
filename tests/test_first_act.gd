@@ -35,16 +35,16 @@ func test_the_act_starts_with_carrot_throw_alone() -> void:
 
 # Rule 4: the order, each Level whole, the Boss in the last one only.
 func test_the_levels_lead_to_each_other_and_end_with_the_boss() -> void:
-	var scene: PackedScene = load(LEVELS[0])
+	var file := LEVELS[0]
 	for i in LEVELS.size():
-		assert_eq(scene.resource_path, LEVELS[i])
-		var level: ActLevel = autofree(scene.instantiate())
+		assert_eq(file, LEVELS[i])
+		var level: ActLevel = autofree((load(file) as PackedScene).instantiate())
 		assert_true(level.has_node("Entrance"), LEVELS[i])
 		assert_eq(level.get_node("Enemies").get_child_count() == 0, i == BREATHER, LEVELS[i])
 		var last := i == LAST
 		assert_eq(level.boss != null, last or i in MINI_BOSSES, LEVELS[i])
-		assert_eq(level.next == null, last, LEVELS[i])
-		scene = level.next
+		assert_eq(level.next == "", last, LEVELS[i])
+		file = level.next
 
 
 # The Entrance, every Enemy, the Parcel and the Exit are joined by one navmesh. Only the fallen arch is cut in
@@ -64,6 +64,8 @@ func test_every_level_can_be_walked_from_its_entrance() -> void:
 			goals.append(level.get_node("Parcel"))
 		var map := level.get_world_3d().navigation_map
 		var from := (level.get_node("Entrance") as Node3D).global_position
+		# The navmesh joins the map on another thread, which on a busy Mac takes more than those three frames.
+		await wait_until(func() -> bool: return NavigationServer3D.map_get_closest_point_owner(map, from).is_valid(), 5.0)
 		for goal: Node3D in goals:
 			var way := NavigationServer3D.map_get_path(map, from, goal.global_position, true)
 			var short := INF if way.is_empty() else Vector2(way[-1].x - goal.global_position.x, way[-1].z - goal.global_position.z).length()

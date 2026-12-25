@@ -168,6 +168,23 @@ func _enter_dungeon(seed: int) -> Dungeon:
 	return dungeon
 
 
+# .scratch/performance/spec.md, rule 4: walking on only moves the drawing.
+func test_the_map_is_drawn_anew_only_when_its_cells_change() -> void:
+	_enter_dungeon(7)
+	var lines: Node2D = hud.get_node("Minimap/Floor/Lines")
+	await wait_process_frames(2)
+	var drawn: Array[int] = [0]
+	lines.draw.connect(func() -> void: drawn[0] += 1)
+	var at := lines.position
+	player.global_position += Vector3(0.1, 0.0, 0.0)
+	await wait_process_frames(5)
+	assert_ne(lines.position, at, "moved along")
+	assert_eq(drawn[0], 0, "in the same cell")
+	player.global_position += Vector3(1.0, 0.0, 0.0)
+	await wait_process_frames(5)
+	assert_eq(drawn[0], 1, "in the next cell, once")
+
+
 func test_the_walls_fade_earlier_than_the_floor_so_the_floor_dissolves_last() -> void:
 	var view: MapView = hud.get_node("Minimap")
 	assert_lt(view.wall_fade.x, view.floor_fade.x, "walls start fading first")
