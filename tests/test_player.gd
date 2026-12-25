@@ -584,3 +584,30 @@ func test_face_toward_turns_the_players_facing_to_the_spot() -> void:
 	player.global_position = Vector3(1.0, 0.0, 1.0)
 	player.face_toward(Vector3(1.0, 5.0, -2.0))
 	assert_almost_eq(player.facing, Vector3.FORWARD, Vector3.ONE * 0.001, "on the ground, toward it")
+
+
+# A Boss that rolls onto it in a corner overlaps it, and the physics engine pushes it out of that body, into the
+# wall behind it.
+func test_a_big_body_on_it_in_a_corner_leaves_it_out_of_the_wall() -> void:
+	for wall: Vector3 in [Vector3(-0.5, 0.5, 0.5), Vector3(0.5, 0.5, -0.5), Vector3(-0.5, 0.5, -0.5)]:
+		Fixture.wall_at(self, wall)
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.5
+	var shape := CollisionShape3D.new()
+	shape.shape = capsule
+	shape.position.y = 1.0
+	var big := StaticBody3D.new()
+	big.collision_layer = LandingSpot.ENEMIES
+	big.add_child(shape)
+	add_child_autofree(big)
+	player.set_physics_process(true)
+	for at: Vector3 in [Vector3(0.3, 0.0, 0.5), Vector3(0.38, 0.0, 0.3), Vector3(0.44, 0.0, 0.5), Vector3(0.6, 0.0, 0.3)]:
+		big.global_position = Vector3(5.0, 0.0, 5.0)
+		player.global_position = Vector3(0.3, 0.0, 0.37)
+		await wait_physics_frames(2)
+		big.global_position = at
+		for i in 15:
+			await wait_physics_frames(1)
+			assert_false(LandingSpot.in_obstacle(player.get_world_3d().direct_space_state, player.global_position),
+					"with it at %s, the player at %s" % [at, player.global_position])
+	assert_eq(player.collision_mask & LandingSpot.ENEMIES, LandingSpot.ENEMIES, "Enemies still block it")
