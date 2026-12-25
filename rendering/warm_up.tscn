@@ -13,6 +13,4 @@ also = Array[Shader]([ExtResource("2_ground_mark")])
 
 [node name="Camera" type="Camera3D" parent="."]
 current = true
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-shadow_enabled = true
+cull_mask = 0

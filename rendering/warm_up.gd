@@ -5,7 +5,8 @@ extends SubViewport
 ## The card needs a program of its own for each kind of material and mesh. Godot makes one on other threads as
 ## something with it comes into a world, but a thing that shows in that same frame then has to wait for it: up
 ## to seconds on a phone, the first time after an install. This view brings everything in the scenes that
-## LoadAhead loaded into a small world of its own, behind its camera, so it is never seen and nothing waits.
+## LoadAhead loaded into a small world of its own. Its camera sees none of it (its cull mask is empty) and it
+## has no light, whose shadows would be drawn: a thing that is drawn is waited for.
 ## It reads those scenes without making their nodes, so no script of theirs runs.
 
 ## How long it may read each frame, in microseconds, so that reading doesn't show.
@@ -119,8 +120,6 @@ func _show_tiles(tiles: MeshLibrary) -> void:
 
 func _show(node: GeometryInstance3D) -> void:
 	node.visible = true
-	node.top_level = true
-	node.transform = Transform3D(Basis(), Vector3(0.0, 0.0, 10000.0)) # behind the camera, and too far to cast a shadow it sees
 	_keep(node.material_override)
 	var mesh: Mesh = null
 	if node is MeshInstance3D:
