@@ -16,6 +16,8 @@
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/travel_speed.svg" id="i_travel_speed"]
 [ext_resource type="Texture2D" path="res://standin_art/carrotmancer/skills/skewer.svg" id="i_skewer"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/left_behind_carrot.tscn" id="s_left_behind"]
+[ext_resource type="VideoStream" path="res://skills/carrot_throw/previews/leftover_carrot.ogv" id="p_leftover_carrot"]
+[ext_resource type="VideoStream" path="res://skills/carrot_throw/previews/rapid_carrots.ogv" id="p_rapid_carrots"]
 
 [sub_resource type="Resource" id="left_behind_change1"]
 script = ExtResource("t_number_change")
@@ -41,6 +43,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Leftover carrot"
 icon = ExtResource("i_leftover_carrot")
+preview = ExtResource("p_leftover_carrot")
 position = Vector2(220, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("left_behind_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("left_behind_1")])
@@ -69,6 +72,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Rapid carrots"
 icon = ExtResource("i_rapid_carrots")
+preview = ExtResource("p_rapid_carrots")
 position = Vector2(220, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("rapid_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("rapid_1")])

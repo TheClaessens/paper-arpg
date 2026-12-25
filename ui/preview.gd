@@ -32,7 +32,7 @@ func _notification(what: int) -> void:
 
 
 ## Plays the film again from its end. VideoStreamPlayer.loop isn't enough: some films that Godot wrote itself
-## (tools/make_preview.sh) never say they are over, and stand still on their last picture.
+## (tools/film_previews.sh) never say they are over, and stand still on their last picture.
 func _process(_delta: float) -> void:
 	if _player.stream and (not _player.is_playing() or _player.stream_position >= _player.get_stream_length()):
 		_player.stop()

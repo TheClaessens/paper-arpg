@@ -1,5 +1,5 @@
 extends SceneTree
-## Shows the pictures in a folder one per frame, for tools/make_preview.sh to film with --write-movie.
+## Shows the pictures in a folder one per frame, for tools/film_previews.sh to film with --write-movie.
 
 var _pictures: PackedStringArray = []
 var _folder := ""

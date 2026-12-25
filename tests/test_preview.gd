@@ -8,7 +8,7 @@ const Card := preload("res://tests/preview/card.ogv") # half a second long
 
 var page: SkillPage
 var player: Player
-var given: Array[TreeNode] = [] # the Nodes a test gave a Preview: the files' own, so they are cleaned
+var had: Dictionary[TreeNode, VideoStream] = {} # what the Nodes a test gave a Preview had: they are the files' own
 
 
 func before_each() -> void:
@@ -21,14 +21,14 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	for node in given:
-		node.preview = null
-	given.clear()
+	for node in had:
+		node.preview = had[node]
+	had.clear()
 
 
 func _give(node: TreeNode, film: VideoStream = Card) -> void:
+	had[node] = node.preview
 	node.preview = film
-	given.append(node)
 
 
 func _press(node: TreeNode) -> void:
