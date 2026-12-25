@@ -105,6 +105,15 @@ func test_a_roll_hits_once_goes_to_the_wall_and_flattens_others() -> void:
 	assert_eq(enemy.collision_layer, 4, "its body is back")
 
 
+func test_a_roll_goes_on_along_a_wall_it_brushes() -> void:
+	Fixture.wall_at(self, Vector3(20.8, 0.5, 5), Vector3(1, 1, 30))
+	var enemy := _enemy("roller", Vector3(19.7, 0, -3))
+	await wait_physics_frames(2)
+	assert_true(_skill(enemy, "Roll").try_activate(Vector3(0.1, 0, 1).normalized(), []))
+	await _run(_skill(enemy, "Roll"))
+	assert_gt(enemy.global_position.z, 7.0, "not stuck where it touched the wall")
+
+
 func test_a_kill_by_a_roll_is_the_players() -> void:
 	var enemy := _enemy("roller", Vector3(0, 0, -3), false)
 	var other := Fixture.zombie_at(self, Vector3(0, 0, -1.5), true)
@@ -209,3 +218,10 @@ func test_the_boss_changes_shape_as_it_loses_health() -> void:
 	assert_false(crumple.allows(boss, Vector3.BACK * 4))
 	boss.health.damage(boss.health.max_health * 0.3)
 	assert_true(crumple.allows(boss, Vector3.BACK * 4))
+
+
+# A Projectile asks its Snapshot for both when it lands.
+func test_thorns_have_every_number_their_projectiles_ask_for() -> void:
+	var thorns: Skill = autofree(Thorns.new())
+	assert_has(thorns.numbers(), Projectile.PIERCE)
+	assert_has(thorns.numbers(), Projectile.CHAIN)

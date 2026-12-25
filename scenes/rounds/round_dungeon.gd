@@ -12,10 +12,15 @@ const REGISTERED_SIZE := 1.25
 const GUARDIAN_HEALTH := 2.0
 const GUARDIAN_WIND_UP := 1.3
 const GUARDIAN_SIZE := 1.25
+## What a Registered Enemy leaves, and the Guardian: from Depth 3 on it may leave Gear found nowhere else.
+const ELITE_DROPS := preload("res://loot/tables/elite.tres")
+const BOSS_DROPS := preload("res://loot/tables/boss.tres")
+const GUARDIAN_DROPS := preload("res://loot/tables/guardian.tres")
+const GUARDIAN_DROPS_FROM := 3
 ## How far apart Enemies stand that stand together, in metres.
 const TOGETHER := 0.45
 ## How much of the Guardian's Dungeon the camera shows from top to bottom, in world units.
-const GUARDIAN_VIEW := 7.5
+const GUARDIAN_VIEW := 8.5
 ## The Exit room's sides in the Guardian's Dungeon, in cells.
 const GUARDIAN_ROOM := Vector2i(9, 11)
 ## The red wax at a Registered Enemy's feet.
@@ -142,12 +147,16 @@ func _drawn(from: Array[RoundKind]) -> RoundKind:
 func _place(kind: PackedScene, spot: Vector2, keeps: bool, registered := false) -> void:
 	var enemy := kind.instantiate() as Enemy
 	enemy.make_tougher(round.health_factor(), round.damage_factor(), round.speed_factor())
+	enemy.brings_tougher = Vector3(round.health_factor(), round.damage_factor(), round.speed_factor())
 	if keeps and not registered:
 		enemy.make_tougher(GUARDIAN_HEALTH, 1.0)
 	if registered:
 		_register(enemy, keeps and round.is_last())
+		enemy.drops = ELITE_DROPS
 	if keeps:
 		keeper = enemy
+		if round.is_last():
+			enemy.drops = GUARDIAN_DROPS if round.depth >= GUARDIAN_DROPS_FROM else BOSS_DROPS
 	enemy.position = _metres(spot)
 	_packs.add_child(enemy)
 
@@ -168,6 +177,8 @@ func _register(enemy: Enemy, as_guardian: bool) -> void:
 		var wind_up := enemy.get_node_or_null("WindUp") as WindUp
 		if wind_up:
 			wind_up.seconds *= GUARDIAN_WIND_UP
+		for use: SkillUse in enemy.find_children("*", "SkillUse", true, false):
+			use.wind_up *= GUARDIAN_WIND_UP # below 0 it has none of its own, and stays so
 	var standee := enemy.get_node("Standee") as Standee
 	standee.pixel_size *= size
 	standee.foot_scale *= size

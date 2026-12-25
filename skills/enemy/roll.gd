@@ -5,6 +5,9 @@ extends Skill
 ## along the Aim until a wall or a prop stops it, or its Range is up. Whoever is within its width is hit once.
 ## Other Enemies in the way are hit too (see Crossfire). It can bounce off walls first.
 
+## What an Enemy it shakes loose leaves.
+const NO_DROPS := preload("res://loot/tables/none.tres")
+
 ## How fast it goes, in world units per second.
 @export var speed := 7.0
 ## How far to each side of its middle it hits.
@@ -59,7 +62,9 @@ func go_on(delta: float) -> bool:
 	character.standee.pose(-drop, _turned, true)
 	if met:
 		var wall := Vector3(met.get_normal().x, 0.0, met.get_normal().z).normalized()
-		if wall.dot(_way) < -0.2: # else it only brushes along it
+		if wall.dot(_way) >= -0.2: # it only brushes along it, and goes on along it
+			_way = _way.slide(wall).normalized()
+		else:
 			Sounds.play(bump_sound)
 			_shake_loose(wall)
 			if _bounces_left == 0:
@@ -99,4 +104,7 @@ func _shake_loose(wall: Vector3) -> void:
 		return
 	var loose := shakes_loose.instantiate() as Enemy
 	loose.position = character.position + wall * 0.8
+	loose.drops = NO_DROPS # else keeping the roller alive would be the way to get rich
+	var tougher := (character as Enemy).brings_tougher if character is Enemy else Vector3.ONE
+	loose.make_tougher(tougher.x, tougher.y, tougher.z)
 	_add_to_world(loose)

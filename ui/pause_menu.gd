@@ -20,7 +20,7 @@ extends Control
 ## Focus shows only after a controller or key press: when a tap or a click opens a screen, the
 ## item it focuses keeps its focus hidden until the next press.
 
-## It closed: the game runs again.
+## The menu was closed: the game runs again.
 signal closed
 ## The leave button was pressed: the game runs again, and the game scene leads out of the Level.
 signal leave_chosen
@@ -53,11 +53,11 @@ var _device := InputDevice.Device.TOUCH
 @onready var _tags: Array[PostalTag] = [%GearTag as PostalTag, %SkillBarTag as PostalTag, %MoreTag as PostalTag]
 @onready var _gear_count: Label = %GearCount
 @onready var _skill_bar_points: PointsBadge = %SkillBarPoints
-@onready var _leave: Button = %Leave
-@onready var _leave_word: Label = %LeaveWord
 @onready var _hints: Control = %Hints
 @onready var _gear: GearScreen = %GearScreen
 @onready var _more: Control = %MorePage
+@onready var _leave: Button = %Leave
+@onready var _leave_word: Label = %LeaveWord
 @onready var _seed: Control = %Seed
 @onready var _seed_number: Label = %SeedNumber
 @onready var _level_number: Label = %LevelNumber
@@ -82,8 +82,8 @@ func _ready() -> void:
 	_gear.player = player
 	_gear.back_pressed.connect(back)
 	(%MoreBack as Button).pressed.connect(back)
-	player.appearance.printed.connect(_show_appearance)
 	_leave.pressed.connect(_on_leave)
+	player.appearance.printed.connect(_show_appearance)
 	_skill_bar.player = player
 	_skill_bar.back_pressed.connect(back)
 	_skill_bar.page_chosen.connect(_open_page)

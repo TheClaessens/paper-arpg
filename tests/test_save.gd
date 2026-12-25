@@ -187,6 +187,57 @@ func test_the_game_goes_on_in_the_level_it_was_left_in() -> void:
 	assert_eq(game.player.build.points, 2)
 
 
+func test_the_satchel_comes_back() -> void:
+	SaveGame.current = SaveGame.new()
+	var game := await _start_act()
+	var piece: GearPiece = game.player.appearance.body.pieces.filter(func(each: GearPiece) -> bool: return not game.player.satchel.owns(each))[0]
+	game.player.satchel.gain(piece)
+	game.player.satchel.gain(Stamp.named(Stamp.KINDS[0], 2))
+	game.save()
+	game.get_parent().free()
+
+	SaveGame.current = SaveGame.read()
+	game = await _start_act()
+	assert_true(game.player.satchel.owns(piece))
+	assert_eq(game.player.satchel.stamps.size(), 1)
+
+
+# The ending goes on with the Save in memory, not the one in the file.
+func test_going_on_without_reading_the_file_keeps_everything() -> void:
+	SaveGame.current = SaveGame.new()
+	var game := await _start_act()
+	game.player.character_level.earn(30)
+	game.player.build.points = 3
+	var level := game.player.character_level.current
+	game.save()
+	game.get_parent().free()
+
+	game = await _start_act()
+	assert_gt(level, 1)
+	assert_eq(game.player.character_level.current, level)
+	assert_eq(game.player.build.points, 3)
+
+
+func test_scenes_of_the_wrong_kind_and_missing_skills_start_the_act() -> void:
+	var save := SaveGame.new()
+	save.level = "res://ui/title_screen.tscn"
+	save.character = {"level": 5.0, "skills": [{"scene": "res://characters/enemy/zombie.tscn", "ranks": {"a": 2.0}}]}
+	SaveGame.current = save
+	var game := await _start_act()
+	assert_true(game.world.has_node("GardenGate"))
+	assert_eq(game.player.skills.size(), 1, "the Act's first Skill")
+	assert_eq(game.player.build.points, 2, "the points of the other come back")
+
+
+func test_what_lies_on_the_ground_comes_along_when_the_level_restarts() -> void:
+	var game := await _start_act()
+	game.player.drops.lay([Stamp.named(Stamp.KINDS[0], 1)] as Array[Resource], game.world.get_child(-1), Vector3(50, 0, 50))
+	await get_tree().process_frame
+	assert_eq(game.player.satchel.stamps.size(), 0)
+	game._restart_level()
+	assert_eq(game.player.satchel.stamps.size(), 1)
+
+
 func test_a_level_that_is_gone_starts_the_act_with_what_was_earned() -> void:
 	var save := SaveGame.new()
 	save.level = "res://scenes/first_act/gone.tscn"
@@ -203,7 +254,7 @@ func test_closing_the_menu_writes_the_save() -> void:
 	var game := await _start_act()
 	game.pause_menu.open()
 	game.player.build.points = 5
-	game.pause_menu.back()
+	game.pause_menu.close()
 	assert_false(get_tree().paused)
 	assert_eq(int(SaveGame.read().character["points"] as float), 5)
 

@@ -99,6 +99,8 @@ func _ready() -> void:
 	progress = SaveGame.current if SaveGame.current else SaveGame.new()
 	if SaveGame.current:
 		SaveGame.current.give_to(player)
+		if player.skills.is_empty(): # none of them is in the game any more
+			player.start_with(starting_skills)
 		opening = _level_to_go_on_in()
 	change_level(opening.instantiate() as Node3D, opening_seed)
 
@@ -106,6 +108,8 @@ func _ready() -> void:
 # The phone may stop a game it put in the background at any moment, without a word.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		if SaveGame.current and _level:
+			_take_what_lies()
 		save()
 
 
@@ -125,9 +129,8 @@ func save() -> void:
 ## no longer has it.
 func _level_to_go_on_in() -> PackedScene:
 	var path := DEPOT if progress.act_finished else progress.level
-	if path.begins_with("res://") and ResourceLoader.exists(path, "PackedScene"):
-		return load(path)
-	return opening_level
+	var level := SaveGame.scene_of(path, ActLevel if path != DEPOT else Depot)
+	return level if level else opening_level
 
 
 ## Changes to `level`, a Level's scene instanced and not yet in the tree. A Dungeon is laid out
@@ -206,14 +209,15 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 
 
 # No changes to Skills in a Level of an Act away from its Postbox, nor on a Round, nor inside any other
-# Dungeon unless the testing-aid Setting lifts that one. The Depot is as an Act's Level.
+# Dungeon unless the testing-aid Setting lifts that one. The Depot is as an Act's Level, and on a Round
+# the Depot's Postbox is the next one.
 func _update_can_customise() -> void:
-	if _level is ActLevel or _level is Depot:
+	if _level is ActLevel or _level is Depot or _round:
 		player.build.why_locked = Build.NOT_AT_POSTBOX
 		player.build.can_customise = player.reached() is Postbox
 	else:
 		player.build.why_locked = Build.LOCKED
-		player.build.can_customise = not _level is Dungeon or _round == null and Settings.get_value(&"customise_in_dungeon")
+		player.build.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
 
 
 func _on_setting_changed(key: StringName, _value: Variant) -> void:
@@ -313,13 +317,15 @@ func _call_off_restart() -> void:
 ## Restarts the Level from its scene file, a Dungeon with its own Seed. A Round is lost: back to the Depot.
 func _restart_level() -> void:
 	_restart = null
+	_take_what_lies()
 	if _round:
 		_to_depot("Round lost", "You keep what you earned")
 		return
 	change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
 
 
-## What still lies on the ground of the Level comes along: leaving by the Exit never costs a Drop.
+## What still lies on the ground of the Level comes along, whichever way the player leaves it: a chest stays
+## open, so what it left would be gone for good.
 func _take_what_lies() -> void:
 	for drop: Drop in get_tree().get_nodes_in_group(Drop.GROUP):
 		drop.take(player)
@@ -349,6 +355,7 @@ func _to_next_round_dungeon() -> void:
 func _leave_round_dungeon() -> void:
 	if player.health.is_dead():
 		return
+	_take_what_lies()
 	if not _round.is_last():
 		_to_next_round_dungeon()
 		return
@@ -365,6 +372,7 @@ func _to_depot(heading: String, line: String) -> void:
 
 ## The pause menu's way out: from a Round to the Depot, from anywhere else to the title, all saved.
 func _leave() -> void:
+	_take_what_lies()
 	if _round:
 		_to_depot("Round lost", "You keep what you earned")
 		return
@@ -389,10 +397,11 @@ func _leave_act_level() -> void:
 	if next:
 		change_level(next.instantiate() as Node3D)
 	else:
-		if gear_reveal.is_waiting(): # it lay there still, and came along just now
-			await gear_reveal.answered
 		progress.act_finished = true
 		save()
+		if gear_reveal.is_waiting(): # it lay there still, and came along just now
+			await gear_reveal.answered
+			save() # with what they answered
 		get_tree().change_scene_to_file(ENDING)
 
 

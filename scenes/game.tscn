@@ -11,9 +11,9 @@
 [ext_resource type="PackedScene" uid="uid://cadoqdcc8aq6v" path="res://ui/status_hud.tscn" id="24_status_hud"]
 [ext_resource type="PackedScene" uid="uid://q4b1pqomt7jg" path="res://ui/conversation_view.tscn" id="25_conversation_view"]
 [ext_resource type="PackedScene" path="res://ui/boss_bar.tscn" id="26_boss_bar"]
+[ext_resource type="PackedScene" path="res://ui/banner.tscn" id="27_banner"]
 [ext_resource type="PackedScene" path="res://ui/loot_card.tscn" id="loot_card"]
 [ext_resource type="PackedScene" path="res://ui/gear_reveal.tscn" id="gear_reveal"]
-[ext_resource type="PackedScene" path="res://ui/banner.tscn" id="27_banner"]
 [ext_resource type="AudioStream" path="res://music/garden.ogg" id="garden_music"]
 [ext_resource type="AudioStream" path="res://music/air.ogg" id="air_music"]
 
@@ -68,10 +68,10 @@ player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
 [node name="BossBar" parent="HUD" instance=ExtResource("26_boss_bar")]
 
+[node name="Banner" parent="HUD" instance=ExtResource("27_banner")]
+
 [node name="LootCard" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("loot_card")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
-
-[node name="Banner" parent="HUD" instance=ExtResource("27_banner")]
 
 [node name="TouchStick" parent="HUD" unique_id=134011763 instance=ExtResource("16_touch_stick")]
 

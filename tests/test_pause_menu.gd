@@ -386,3 +386,14 @@ func test_the_more_page_leads_down_past_both_volumes_to_the_way_out() -> void:
 	_button("Leave").pressed.emit()
 	assert_signal_emitted(menu, "leave_chosen")
 	assert_false(get_tree().paused)
+
+
+func test_the_leave_button_lets_the_game_run_and_says_so() -> void:
+	watch_signals(menu)
+	menu.show_leave("Back to depot")
+	menu.open()
+	_button("MoreTag").pressed.emit()
+	assert_eq(_text("LeaveWord"), "Back to depot")
+	_button("Leave").pressed.emit()
+	assert_signal_emitted(menu, "leave_chosen")
+	assert_false(get_tree().paused)

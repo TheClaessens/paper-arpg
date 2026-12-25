@@ -34,8 +34,8 @@ func _registered(dungeon: RoundDungeon) -> Array[Enemy]:
 func test_each_depth_adds_health_and_less_damage() -> void:
 	assert_eq(Round.new(1, Round.Seal.NONE).health_factor(), 1.0)
 	assert_almost_eq(Round.new(6, Round.Seal.NONE).health_factor(), 2.0, 0.001)
-	assert_almost_eq(Round.new(6, Round.Seal.NONE).damage_factor(), 1.3, 0.001)
-	assert_almost_eq(Round.new(100, Round.Seal.NONE).damage_factor(), 1.6, 0.001, "never more")
+	assert_almost_eq(Round.new(6, Round.Seal.NONE).damage_factor(), 1.4, 0.001)
+	assert_almost_eq(Round.new(100, Round.Seal.NONE).damage_factor(), 2.0, 0.001, "never more")
 
 
 # Rules 17 and 18.
@@ -122,6 +122,13 @@ func test_enemy_kinds_join_by_depth() -> void:
 				for room: Rect2i in rooms:
 					assert_lte(rooms[room] as int, kind.most_in_room, "%s, Seed %d" % [kind.enemy.resource_path, seed])
 		dungeon.free()
+
+
+func test_registered_enemies_and_guardians_leave_better_drops() -> void:
+	var first := _round_dungeon(1, 1, Round.Seal.NONE)
+	assert_eq(first.keeper.drops, RoundDungeon.ELITE_DROPS)
+	assert_eq(_round_dungeon(2, 3, Round.Seal.NONE).guardian().drops, RoundDungeon.BOSS_DROPS)
+	assert_eq(_round_dungeon(5, 3, Round.Seal.NONE).guardian().drops, RoundDungeon.GUARDIAN_DROPS)
 
 
 func test_the_seals_do_what_they_say() -> void:

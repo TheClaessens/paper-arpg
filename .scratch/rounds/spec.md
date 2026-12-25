@@ -30,7 +30,8 @@ next Depth opens.
 5. Every Exit is closed by a ribbon until the Registered Enemy in its room is dead.
    *Why: otherwise burrowing past everything to the last room is the best way to play (Codex).*
 6. In the third Dungeon that Enemy is the Guardian: never staggered, with a longer Wind-up, twice the Health of a Registered
-   one, and its Health on the Boss bar. At Depth 5 and every fifth after it, it is the Undelivered.
+   one, and its Health on the Boss bar. From Depth 3 on it is the Hedge Warden or the Heron instead, and at every fifth
+   Depth the Undelivered. These stand alone, with twice their Health in the act.
    *Why never staggered: a bigger Enemy that can be kept staggered only takes longer to die (Codex). Why the old Boss: the
    player knows the fight, and sees how much stronger they are now.*
 7. The Guardian leaves the Round's reward. Its stairs lead up to the Depot, and leaving by them finishes the Depth. The
@@ -44,13 +45,16 @@ next Depth opens.
 
 ### Depth
 
-12. Each Depth past the first adds 20% of the kind's Health and 6% of its Damage, the Damage up to 60% in all.
+12. Each Depth past the first adds 20% of the kind's Health and 8% of its Damage, the Damage up to twice as much in all.
     *Why added and not multiplied: multiplied, Depth 10 has six times the Health, and fights only get longer (Codex). Why
     Damage slower: the player's Health hardly grows.*
 13. A kill earns as much Experience as at Depth 1 times the Depth.
 14. Enemy kinds join by Depth, each with a weight. Each Pack draws its kinds by the Dungeon's Seed.
+    Scraps stand in twos where another kind has one. A room holds at most one bell ringer, two paper-plane throwers,
+    two big hares, three rollers and three poppers.
+    *Why so few: a room of throwers leaves nowhere to stand, and two bells call the whole Dungeon.*
 15. A Registered Enemy is bigger, with red wax at its feet, three times the Health and half as much Damage again. It
-    leaves better Drops. Besides the one that keeps the Exit, one stands in a side room of each Dungeon, and one more every
+    leaves the Drops of an elite; the Guardian those of a Boss, and from Depth 3 on Gear found nowhere else. Besides the one that keeps the Exit, one stands in a side room of each Dungeon, and one more every
     three Depths, as long as there are Packs to hold them.
     *Why in a side room: a reason to go there (Codex).*
 16. Drops roll with the Depth as their level.
@@ -81,6 +85,21 @@ next Depth opens.
     *Why: saving inside a Round would need every Enemy's state.*
 23. A Node that no longer exists gives its points back, and anything else a newer version doesn't know is left out. A save
     that can't be read is set aside under another name, never deleted.
+
+## What the balance was tried with
+
+A scripted player that walks, keeps its distance and throws, but dodges no Wind-up, played whole Rounds with each Skill on
+its own and with all five, two Seeds each, at Depths 1, 3, 6 and 10, with points and Gear as a player would have by then
+(10, 16, 24 and 36 points). A Round took 2 to 6 minutes, with Burrow alone up to 11.
+
+- Depth 1: nobody died. Depth 3: most died once. Depths 6 and 10: nought to three times, no more at 10 than at 6. So the
+  Damage was raised from 6% to 8% a Depth.
+  Played again with 8%, Depth 10 costs nought to four deaths, Carrot Throw alone the most.
+- Sprout is the safest Skill and finishes among the fastest. Carrot Throw loses the most Health deeper down, and Burrow
+  is the slowest. None of them is stuck.
+- Without Gear, Carrot Throw alone can't get past a lid hare unless it lets itself be attacked first, which is that
+  Enemy's lesson.
+- All five together are clearly stronger than any one, as they should be.
 
 ## Order of building
 

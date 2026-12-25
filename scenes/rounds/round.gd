@@ -13,9 +13,9 @@ const DUNGEONS := 3
 const BOSS_EVERY := 5
 ## What each Depth past the first adds, as a share of what the Enemy kind has.
 const HEALTH_PER_DEPTH := 0.2
-const DAMAGE_PER_DEPTH := 0.06
+const DAMAGE_PER_DEPTH := 0.08
 ## The most Damage the Depths add together, in the same shares.
-const MOST_DAMAGE := 0.6
+const MOST_DAMAGE := 1.0
 ## Each Seal's name, and what it does.
 const SEAL_NAMES: Array[String] = ["", "Express", "Fragile", "Bulk post", "Registered"]
 const SEAL_LINES: Array[String] = ["", "Enemies run faster", "Enemies hit harder, break sooner", "Bigger packs", "More tough enemies"]

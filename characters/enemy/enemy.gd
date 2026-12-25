@@ -41,6 +41,10 @@ const BLOCK_RECOIL := 0.12
 
 ## Whether it has left its Drops, which it does once.
 var has_dropped := false
+## How much tougher than their kind the Enemies are that it brings into the Level, as make_tougher() takes it:
+## the factors of their Health, their Damage and their speed.
+var brings_tougher := Vector3.ONE
+
 var _target: Node3D
 var _aggroed := false
 var _own: Array[Skill] = [] # its Skills, in the order it prefers them
@@ -386,6 +390,8 @@ func _die() -> void:
 
 # What it surely leaves, it leaves even if no Hit of the player's killed it, as when another Enemy's did.
 func _drop_anyway() -> void:
+	if not is_inside_tree(): # its Level went in the same step
+		return
 	for other in get_tree().get_nodes_in_group(Faction.group(Faction.Id.PLAYER)):
 		if other is Player:
 			(other as Player).drops.leave(self)

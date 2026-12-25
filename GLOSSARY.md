@@ -328,7 +328,7 @@ The round Sticker that shows the player's Character level, in the HUD beside the
 _Avoid_: Level icon, rank badge, LV
 
 **Drop**:
-A Stamp or a piece of Gear lying on the ground, where an Enemy the player killed stood or beside a **Chest** they opened. Walking over it puts it in the Satchel, inside a Dungeon too. What still lies in a Level when the player leaves by its Exit comes along; restarting the Level leaves it behind.
+A Stamp or a piece of Gear lying on the ground, where an Enemy the player killed stood or beside a **Chest** they opened. Walking over it puts it in the Satchel, inside a Dungeon too. What still lies in a Level when the player leaves it comes along, whichever way they leave and also when it restarts.
 _Avoid_: Loot, pickup, item (alone), reward
 
 **Drop table**:
