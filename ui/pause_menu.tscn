@@ -611,7 +611,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 80.0
 offset_bottom = 44.0
-theme_type_variation = &"StatLabel"
+theme_type_variation = &"PaperLine"
 text = "Sounds"
 vertical_alignment = 1
 
@@ -638,7 +638,7 @@ offset_left = 428.0
 offset_top = 0.0
 offset_right = 508.0
 offset_bottom = 44.0
-theme_type_variation = &"StatLabel"
+theme_type_variation = &"PaperLine"
 text = "Music"
 vertical_alignment = 1
 
