@@ -305,14 +305,23 @@ func test_a_change_of_gear_while_the_menu_shows_updates_the_card() -> void:
 	assert_same(standee.frames, player.appearance.frames, "the card's Standee wears the fox's own prints")
 	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_DISABLED, "not drawn while the menu is shut")
 	menu.open()
-	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ONCE, "drawn once as it opens")
-	view.render_target_update_mode = SubViewport.UPDATE_DISABLED # as drawing it does: headless draws nothing
+	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "drawn for a moment as it opens")
+	await _until_it_rests(picture)
 	player.appearance.wear(GearPiece.Area.BACK, &"clockwork")
 	# A headless run never finishes a print (the paused tree holds GUT's waits too), so it is announced.
 	player.appearance.printed.emit()
-	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ONCE, "drawn again in the new Gear")
+	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "drawn again in the new Gear")
+	await _until_it_rests(picture)
 	assert_same(standee.frames, player.appearance.frames, "the prints drawn into the same textures")
 	assert_true(get_tree().paused, "the menu stays")
+
+
+# The phone's battery: a picture that nothing moves in isn't drawn, and its Standee stands still. The tree's
+# own timer, which runs while it is paused.
+func _until_it_rests(picture: StandeePicture) -> void:
+	await get_tree().create_timer(StandeePicture.SETTLES + 0.1, true, false, true).timeout
+	assert_eq((picture.get_node("View") as SubViewport).render_target_update_mode, SubViewport.UPDATE_ONCE)
+	assert_false(picture.standee.can_process())
 
 
 func test_gear_opens_the_gear_screen_and_back_returns_to_the_same_appearance() -> void:

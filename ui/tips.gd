@@ -97,10 +97,12 @@ func _process(delta: float) -> void:
 	if shows:
 		_shown = tip
 		_say(_line(tip))
+	var had_arrows := not _targets.is_empty()
 	_targets.clear()
 	if shows or tip >= 0 and not in_play:
 		_targets = pause_menu.targets(tip as Tip)
-	queue_redraw()
+	if had_arrows or not _targets.is_empty(): # they bounce
+		queue_redraw()
 
 
 # What the player did by themselves is done too, so a Tip never asks for it.

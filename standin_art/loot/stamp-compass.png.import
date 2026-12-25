@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://doi2ke2j2ra2b"
-path="res://.godot/imported/stamp-compass.png-7fe21bb0e6a7eeb0a0cbaf9c9a634c6f.ctex"
+path.bptc="res://.godot/imported/stamp-compass.png-7fe21bb0e6a7eeb0a0cbaf9c9a634c6f.bptc.ctex"
+path.astc="res://.godot/imported/stamp-compass.png-7fe21bb0e6a7eeb0a0cbaf9c9a634c6f.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/loot/stamp-compass.png"
-dest_files=["res://.godot/imported/stamp-compass.png-7fe21bb0e6a7eeb0a0cbaf9c9a634c6f.ctex"]
+dest_files=["res://.godot/imported/stamp-compass.png-7fe21bb0e6a7eeb0a0cbaf9c9a634c6f.bptc.ctex", "res://.godot/imported/stamp-compass.png-7fe21bb0e6a7eeb0a0cbaf9c9a634c6f.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

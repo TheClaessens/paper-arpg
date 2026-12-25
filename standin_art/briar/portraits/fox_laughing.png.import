@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://biouhww7uj6mi"
-path="res://.godot/imported/fox_laughing.png-7a8d2b813e81d210de69baba5464bcda.ctex"
+path.bptc="res://.godot/imported/fox_laughing.png-7a8d2b813e81d210de69baba5464bcda.bptc.ctex"
+path.astc="res://.godot/imported/fox_laughing.png-7a8d2b813e81d210de69baba5464bcda.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/briar/portraits/fox_laughing.png"
-dest_files=["res://.godot/imported/fox_laughing.png-7a8d2b813e81d210de69baba5464bcda.ctex"]
+dest_files=["res://.godot/imported/fox_laughing.png-7a8d2b813e81d210de69baba5464bcda.bptc.ctex", "res://.godot/imported/fox_laughing.png-7a8d2b813e81d210de69baba5464bcda.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

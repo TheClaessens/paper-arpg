@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8p68a05fh7q0"
-path="res://.godot/imported/fall.png-edc11a2621cc1ede210f4b78c6c6f95e.ctex"
+path.bptc="res://.godot/imported/fall.png-edc11a2621cc1ede210f4b78c6c6f95e.bptc.ctex"
+path.astc="res://.godot/imported/fall.png-edc11a2621cc1ede210f4b78c6c6f95e.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/carrot_rain/fall.png"
-dest_files=["res://.godot/imported/fall.png-edc11a2621cc1ede210f4b78c6c6f95e.ctex"]
+dest_files=["res://.godot/imported/fall.png-edc11a2621cc1ede210f4b78c6c6f95e.bptc.ctex", "res://.godot/imported/fall.png-edc11a2621cc1ede210f4b78c6c6f95e.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

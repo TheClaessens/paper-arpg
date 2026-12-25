@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://m6vt81jf5hbu"
-path="res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.ctex"
+path.bptc="res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.bptc.ctex"
+path.astc="res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/carrotmancer/hud/super_carrot_empty.png"
-dest_files=["res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.ctex"]
+dest_files=["res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.bptc.ctex", "res://.godot/imported/super_carrot_empty.png-1ab4796f57714512fc35e52a5d725b54.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

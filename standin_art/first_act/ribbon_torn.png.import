@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcxdiiqo76imj"
-path="res://.godot/imported/ribbon_torn.png-28955806549f5343c6565cfa8a069574.ctex"
+path.bptc="res://.godot/imported/ribbon_torn.png-28955806549f5343c6565cfa8a069574.bptc.ctex"
+path.astc="res://.godot/imported/ribbon_torn.png-28955806549f5343c6565cfa8a069574.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/first_act/ribbon_torn.png"
-dest_files=["res://.godot/imported/ribbon_torn.png-28955806549f5343c6565cfa8a069574.ctex"]
+dest_files=["res://.godot/imported/ribbon_torn.png-28955806549f5343c6565cfa8a069574.bptc.ctex", "res://.godot/imported/ribbon_torn.png-28955806549f5343c6565cfa8a069574.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

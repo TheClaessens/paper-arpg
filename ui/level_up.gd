@@ -64,12 +64,13 @@ func _process(delta: float) -> void:
 		_age += delta
 		if _age >= ENDS:
 			_stage.hide()
+			queue_redraw()
 			_gained = 0
 	if _waiting > 0 and (not _stage.visible or _age < FLIES):
 		_show_gained()
 	if _stage.visible:
 		_move()
-	queue_redraw()
+		queue_redraw()
 
 
 # Starts, or with more Character levels gained before the chip flew, counts them in and holds it longer.

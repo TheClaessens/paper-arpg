@@ -36,6 +36,7 @@ shapes/collision/shape_color=Color(1, 0.2, 0.6, 1)
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+window/ios/allow_high_refresh_rate=false
 
 [editor_plugins]
 
@@ -186,3 +187,4 @@ cancel_aim={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2

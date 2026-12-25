@@ -2,13 +2,15 @@ class_name StandeePicture
 extends TextureRect
 ## A picture of the fox's own Standee standing in the courtyard (ui/courtyard.tscn), drawn in 3D by
 ## its View. The pause menu's Character card and the Gear screen each show one. The View draws only
-## when asked: once as the picture shows, again after each print of the Appearance while it shows,
-## and every frame for a moment while something in it moves (play()).
+## when asked: for a moment as the picture shows, again after each print of the Appearance while it
+## shows, and while something in it moves (play()).
 
 ## The most the View is drawn above base size. It is drawn at the screen's resolution, not at base
 ## size and scaled up, so it stays sharp on a phone. shortcut: the Standee fades out once drawn
 ## larger than its print; lift the cap when it holds up magnified.
 const MOST_SCALE := 1.7
+## How long the View is drawn for a new picture, in seconds.
+const SETTLES := 0.05
 
 ## The Standee in the picture.
 var standee: Standee:
@@ -36,22 +38,25 @@ func show_fox(appearance: Appearance) -> void:
 	appearance.printed.connect(refresh)
 
 
-## Draws the View once, if the picture shows and isn't drawn every frame already.
+## Draws the View again, if the picture shows: for a moment, so the Standee has taken its new prints.
 func refresh() -> void:
-	if is_visible_in_tree() and _plays == 0:
-		_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if is_visible_in_tree():
+		play(SETTLES)
 
 
-## Draws the View every frame for `seconds`, while something in it moves; after, once more if the
-## picture shows, else not until it shows again.
+## Draws the View every frame for `seconds`, while something in it moves. After that the picture stays as it
+## is, and the Standee in it stands still, so nothing changes on the screen and the phone can rest.
 func play(seconds: float) -> void:
 	_plays += 1
+	standee.process_mode = Node.PROCESS_MODE_ALWAYS
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	await create_tween().tween_interval(seconds).finished
 	_plays -= 1
 	if _plays == 0:
+		# Once more: after a long frame the seconds may be over before any was drawn.
 		_view.render_target_update_mode = (SubViewport.UPDATE_ONCE if is_visible_in_tree()
 				else SubViewport.UPDATE_DISABLED)
+		standee.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Paper scraps burst from `point` in the courtyard. Seen only while the picture plays.

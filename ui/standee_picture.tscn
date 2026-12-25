@@ -22,7 +22,7 @@ render_target_update_mode = 0
 [node name="Courtyard" parent="View" instance=ExtResource("2_courtyard")]
 
 [node name="Standee" parent="View" instance=ExtResource("3_standee")]
-process_mode = 2
+process_mode = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 4.5)
 pixel_size = 0.00193
 foot_scale = 0.91

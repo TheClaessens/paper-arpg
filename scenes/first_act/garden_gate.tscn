@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scenes/act_level.gd" id="1_xao4h"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_atq6u"]
 [ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="3_5wgo4"]
-[ext_resource type="PackedScene" path="res://scenes/first_act/fallen_arch.tscn" id="4_lac4h"]
 [ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="5_38app"]
 [ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="6_xf0ht"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="7_62cej"]
@@ -26,7 +25,7 @@ agent_max_climb = 0.2
 script = ExtResource("1_xao4h")
 torn_ribbon = ExtResource("2_atq6u")
 tear_sound = ExtResource("3_5wgo4")
-next = ExtResource("4_lac4h")
+next = "res://scenes/first_act/fallen_arch.tscn"
 
 [node name="Garden" parent="." unique_id=1148196418 node_paths=PackedStringArray("tiles") instance=ExtResource("5_38app")]
 tiles = NodePath("../NavigationRegion3D/Tiles")

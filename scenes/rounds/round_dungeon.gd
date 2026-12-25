@@ -18,6 +18,14 @@ const BOSS_DROPS := preload("res://loot/tables/boss.tres")
 const GUARDIAN_DROPS := preload("res://loot/tables/guardian.tres")
 const GUARDIAN_DROPS_FROM := 3
 const DEPTHS_PER_LOOK := 2
+## The files of what it looks like (each a GardenLook), two Depths each, then from the first again. Paths, so
+## that only the one it shows is in memory.
+const LOOKS: Array[String] = [
+	"res://scenes/rounds/looks/garden.tres",
+	"res://scenes/rounds/looks/snow.tres",
+	"res://scenes/rounds/looks/burrow.tres",
+	"res://scenes/rounds/looks/lantern.tres",
+]
 ## How far apart Enemies stand that stand together, in metres.
 const TOGETHER := 0.45
 ## How much of the Guardian's Dungeon the camera shows from top to bottom, in world units.
@@ -33,9 +41,6 @@ const WAX := preload("res://scenes/rounds/wax.tscn")
 @export var guardians: Array[RoundKind] = []
 ## The Guardian of every fifth Depth.
 @export var boss_kind: PackedScene
-## The files of what it looks like (each a GardenLook), two Depths each, then from the first again. Paths, so
-## that only the one it shows is in memory.
-@export_file("*.tres") var looks: Array[String] = []
 ## The ribbon's print once torn.
 @export var torn_ribbon: Texture2D
 
@@ -55,7 +60,12 @@ func _enter_tree() -> void:
 
 ## The look of its Depth.
 func look() -> GardenLook:
-	return load(looks[(round.depth - 1) / DEPTHS_PER_LOOK % looks.size()])
+	return LoadAhead.take(look_file(round.depth)) as GardenLook
+
+
+## The file of the look at `depth`.
+static func look_file(depth: int) -> String:
+	return LOOKS[(depth - 1) / DEPTHS_PER_LOOK % LOOKS.size()]
 
 
 func _ready() -> void:

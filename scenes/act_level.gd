@@ -13,8 +13,9 @@ signal exit_reached
 @export var torn_ribbon: Texture2D
 ## The Sound of it tearing.
 @export var tear_sound: AudioStream
-## The Level its Exit leads to, or null in the last Level of the Act.
-@export var next: PackedScene
+## The file of the Level its Exit leads to, or empty in the last Level of the Act. A path, so that a Level in
+## memory doesn't hold the rest of the Act there too: the game scene loads the next one ahead (LoadAhead).
+@export_file("*.tscn") var next := ""
 ## The Boss or mini-boss in it, or null: the game scene shows its Boss bar.
 @export var boss: Enemy
 ## How much of it the camera shows from top to bottom, in world units: more where a Boss needs the room.

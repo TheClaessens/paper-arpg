@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6sun0uuyqbpx"
-path="res://.godot/imported/shade.png-65e6b82832358687a5a26494fadd8a15.ctex"
+path.bptc="res://.godot/imported/shade.png-65e6b82832358687a5a26494fadd8a15.bptc.ctex"
+path.astc="res://.godot/imported/shade.png-65e6b82832358687a5a26494fadd8a15.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://standin_art/briar/garden/shade.png"
-dest_files=["res://.godot/imported/shade.png-65e6b82832358687a5a26494fadd8a15.ctex"]
+dest_files=["res://.godot/imported/shade.png-65e6b82832358687a5a26494fadd8a15.bptc.ctex", "res://.godot/imported/shade.png-65e6b82832358687a5a26494fadd8a15.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
