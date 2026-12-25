@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = 1
-text = "Knew you'd get through to him. Here, take the Rounds nobody wants."
+text = "Knew you'd reach him. Take the Rounds nobody wants."
 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("2_line")
