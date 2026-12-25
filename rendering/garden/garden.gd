@@ -13,6 +13,8 @@ const VIEW := SceneryPrints.VIEW
 @export var tiles: GridMap
 ## Whether a postbox stands beside each Exit, as scenery. Not where Postboxes are to be used.
 @export var postbox_at_exit := true
+## Cells (x, z) whose walls carry no prints, for where a Level puts scenery of its own there.
+@export var bare: Array[Rect2i] = []
 @export_group("Place and hour")
 ## Sheets laid out as garden.png and abbey.png, for another place in the garden; null keeps those.
 @export var plants_sheet: Texture2D
@@ -130,7 +132,7 @@ func _plant() -> void:
 	for cell in stairs:
 		reserved.append_array(_abbey.frame_exit(tiles, cell, ARCH, _abbey if postbox_at_exit else null))
 	for cell in walls:
-		if cell in reserved:
+		if cell in reserved or _is_bare(cell):
 			continue
 		var centre := tiles.map_to_local(cell)
 		var full := tiles.get_cell_item(cell) == Dungeon.FULL_WALL
@@ -143,6 +145,10 @@ func _plant() -> void:
 			# A small fern grows from the seam beside a chipped tile.
 			var sprig := tiles.map_to_local(cell) + Vector3(0.5, 0.0, 0.5)
 			_plants.place(_crop(4), sprig, VIEW, 0.18 + 0.02 * (hash(cell) % 5))
+
+
+func _is_bare(cell: Vector3i) -> bool:
+	return bare.any(func(area: Rect2i) -> bool: return area.has_point(Vector2i(cell.x, cell.z)))
 
 
 ## Flowers sit on the cap. A second, almost vertical print can hang over an exposed face.

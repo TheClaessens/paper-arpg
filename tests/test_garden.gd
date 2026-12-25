@@ -72,3 +72,16 @@ func test_planting_the_same_walls_twice_repeats_the_prints_and_leaves_the_tiles_
 	for z in 12:
 		assert_eq(tiles.get_cell_item(Vector3i(0, 0, z)), Dungeon.FLOOR)
 		assert_eq(tiles.get_cell_item(Vector3i(-1, 0, z)), Dungeon.FULL_WALL)
+
+
+func test_bare_walls_carry_no_prints() -> void:
+	for x in 12:
+		tiles.set_cell_item(Vector3i(x, 0, 0), Dungeon.FULL_WALL)
+		tiles.set_cell_item(Vector3i(x, 0, 1), Dungeon.FLOOR)
+	garden._plant()
+	assert_gt(plants.visible_instance_count, 0)
+	assert_gt(abbey.visible_instance_count, 0)
+	garden.bare = [Rect2i(0, 0, 6, 1), Rect2i(6, 0, 6, 1)]
+	garden._plant()
+	assert_eq(plants.visible_instance_count, 0)
+	assert_eq(abbey.visible_instance_count, 0)

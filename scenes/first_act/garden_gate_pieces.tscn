@@ -1,0 +1,451 @@
+[gd_scene format=3 uid="uid://cf5yrhgki38nq"]
+
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/hedge_straight.gltf" id="1_hedgestraigh"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_A.gltf" id="2_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_D.gltf" id="3_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_G.gltf" id="4_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_B.gltf" id="5_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_E.gltf" id="6_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_H.gltf" id="7_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_C.gltf" id="8_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_F.gltf" id="9_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/floor_grass_sliced_I.gltf" id="10_floorgrasssl"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/fountain.gltf" id="11_fountain"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/bench.gltf" id="12_bench"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/street_lantern.gltf" id="13_streetlanter"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/tree.gltf" id="14_tree"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/bush_large.gltf" id="15_bushlarge"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/bush.gltf" id="16_bush"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/flower_A.gltf" id="17_flowera"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/flower_B.gltf" id="18_flowerb"]
+[ext_resource type="PackedScene" path="res://assets/tiny_treats/pretty-park/tree_large.gltf" id="19_treelarge"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/rocks-high.glb" id="20_rockshigh"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/rocks-low.glb" id="21_rockslow"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/platform.glb" id="22_platform"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/building-structure.glb" id="23_buildingstru"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/building-platform.glb" id="24_buildingplat"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/building-roof.glb" id="25_buildingroof"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/ladder.glb" id="26_ladder"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/tent.glb" id="27_tent"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/flag.glb" id="28_flag"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/target.glb" id="29_target"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/fence.glb" id="30_fence"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/patch-grass.glb" id="31_patchgrass"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/plant.glb" id="32_plant"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/stones.glb" id="33_stones"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/tree-high.glb" id="34_treehigh"]
+[ext_resource type="PackedScene" path="res://assets/kenney/kenney_mini-forest/Models/GLB format/tree.glb" id="35_tree"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/crypt.gltf" id="36_crypt"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/arch.gltf" id="37_arch"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/fence.gltf" id="38_fence"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/fence_broken.gltf" id="39_fencebroken"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/grave_A.gltf" id="40_gravea"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/grave_B.gltf" id="41_graveb"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/grave_A_destroyed.gltf" id="42_graveadestro"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/gravemarker_A.gltf" id="43_gravemarkera"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/gravemarker_B.gltf" id="44_gravemarkerb"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/gravestone.gltf" id="45_gravestone"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/tree_dead_medium.gltf" id="46_treedeadmedi"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/post_lantern.gltf" id="47_postlantern"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/shrine_candles.gltf" id="48_shrinecandle"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/pumpkin_orange_jackolantern.gltf" id="49_pumpkinorang"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/pumpkin_orange.gltf" id="50_pumpkinorang"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/pumpkin_orange_small.gltf" id="51_pumpkinorang"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/pumpkin_yellow.gltf" id="52_pumpkinyello"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/pumpkin_yellow_small.gltf" id="53_pumpkinyello"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/path_A.gltf" id="54_patha"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/path_B.gltf" id="55_pathb"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/path_C.gltf" id="56_pathc"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/tree_pine_orange_large.gltf" id="57_treepineoran"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/tree_pine_yellow_medium.gltf" id="58_treepineyell"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/tree_pine_orange_medium.gltf" id="59_treepineoran"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/halloween-bits/tree_pine_yellow_large.gltf" id="60_treepineyell"]
+
+[node name="GardenGatePieces" type="Node3D"]
+
+[node name="Garden" type="Node3D" parent="."]
+
+[node name="HedgeStraight" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 0.5, 0.4, 24.5)
+
+[node name="HedgeStraight2" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 1.5, 0.4, 24.5)
+
+[node name="HedgeStraight3" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 2.5, 0.4, 24.5)
+
+[node name="HedgeStraight4" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 3.5, 0.4, 24.5)
+
+[node name="HedgeStraight5" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 7.5, 0.4, 24.5)
+
+[node name="HedgeStraight6" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 8.5, 0.4, 24.5)
+
+[node name="HedgeStraight7" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 9.5, 0.4, 24.5)
+
+[node name="HedgeStraight8" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.65, 0, 0, 0, 0.675, 10.5, 0.4, 24.5)
+
+[node name="HedgeStraight9" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 25.5)
+
+[node name="HedgeStraight10" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 26.5)
+
+[node name="HedgeStraight11" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 27.5)
+
+[node name="HedgeStraight12" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 28.5)
+
+[node name="HedgeStraight13" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 29.5)
+
+[node name="HedgeStraight14" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 30.5)
+
+[node name="HedgeStraight15" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 31.5)
+
+[node name="HedgeStraight16" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 32.5)
+
+[node name="HedgeStraight17" parent="Garden" instance=ExtResource("1_hedgestraigh")]
+transform = Transform3D(0, 0, 0.675, 0, 0.65, 0, -0.5, 0, 0, 0.5, 0.4, 33.5)
+
+[node name="FloorGrassSlicedA" parent="Garden" instance=ExtResource("2_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 25.5)
+
+[node name="FloorGrassSlicedD" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 26.5)
+
+[node name="FloorGrassSlicedD2" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 27.5)
+
+[node name="FloorGrassSlicedD3" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 28.5)
+
+[node name="FloorGrassSlicedD4" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 29.5)
+
+[node name="FloorGrassSlicedD5" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 30.5)
+
+[node name="FloorGrassSlicedG" parent="Garden" instance=ExtResource("4_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 31.5)
+
+[node name="FloorGrassSlicedB" parent="Garden" instance=ExtResource("5_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.5, 0, 25.5)
+
+[node name="FloorGrassSlicedE" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.5, 0, 26.5)
+
+[node name="FloorGrassSlicedE2" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.5, 0, 27.5)
+
+[node name="FloorGrassSlicedE3" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.5, 0, 28.5)
+
+[node name="FloorGrassSlicedE4" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.5, 0, 29.5)
+
+[node name="FloorGrassSlicedE5" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.5, 0, 30.5)
+
+[node name="FloorGrassSlicedH" parent="Garden" instance=ExtResource("7_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.5, 0, 31.5)
+
+[node name="FloorGrassSlicedC" parent="Garden" instance=ExtResource("8_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.5, 0, 25.5)
+
+[node name="FloorGrassSlicedF" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.5, 0, 26.5)
+
+[node name="FloorGrassSlicedF2" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.5, 0, 27.5)
+
+[node name="FloorGrassSlicedF3" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.5, 0, 28.5)
+
+[node name="FloorGrassSlicedF4" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.5, 0, 29.5)
+
+[node name="FloorGrassSlicedF5" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.5, 0, 30.5)
+
+[node name="FloorGrassSlicedI" parent="Garden" instance=ExtResource("10_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.5, 0, 31.5)
+
+[node name="FloorGrassSlicedA2" parent="Garden" instance=ExtResource("2_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 7.5, 0, 25.5)
+
+[node name="FloorGrassSlicedD6" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 7.5, 0, 26.5)
+
+[node name="FloorGrassSlicedD7" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 7.5, 0, 27.5)
+
+[node name="FloorGrassSlicedD8" parent="Garden" instance=ExtResource("3_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 7.5, 0, 28.5)
+
+[node name="FloorGrassSlicedG2" parent="Garden" instance=ExtResource("4_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 7.5, 0, 29.5)
+
+[node name="FloorGrassSlicedB2" parent="Garden" instance=ExtResource("5_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 8.5, 0, 25.5)
+
+[node name="FloorGrassSlicedE6" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 8.5, 0, 26.5)
+
+[node name="FloorGrassSlicedE7" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 8.5, 0, 27.5)
+
+[node name="FloorGrassSlicedE8" parent="Garden" instance=ExtResource("6_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 8.5, 0, 28.5)
+
+[node name="FloorGrassSlicedH2" parent="Garden" instance=ExtResource("7_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 8.5, 0, 29.5)
+
+[node name="FloorGrassSlicedC2" parent="Garden" instance=ExtResource("8_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 9.5, 0, 25.5)
+
+[node name="FloorGrassSlicedF6" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 9.5, 0, 26.5)
+
+[node name="FloorGrassSlicedF7" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 9.5, 0, 27.5)
+
+[node name="FloorGrassSlicedF8" parent="Garden" instance=ExtResource("9_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 9.5, 0, 28.5)
+
+[node name="FloorGrassSlicedI2" parent="Garden" instance=ExtResource("10_floorgrasssl")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 9.5, 0, 29.5)
+
+[node name="Fountain" parent="Garden" instance=ExtResource("11_fountain")]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 2.45, 0, 29.9)
+
+[node name="Bench" parent="Garden" instance=ExtResource("12_bench")]
+transform = Transform3D(0, 0, 0.45, 0, 0.45, 0, -0.45, 0, 0, 1.9, 0, 27.5)
+
+[node name="StreetLantern" parent="Garden" instance=ExtResource("13_streetlanter")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 2.9, 0, 25.6)
+
+[node name="Tree" parent="Garden" instance=ExtResource("14_tree")]
+transform = Transform3D(0.4229, 0, 0.1539, 0, 0.45, 0, -0.1539, 0, 0.4229, 1.75, 0, 25.85)
+
+[node name="BushLarge" parent="Garden" instance=ExtResource("15_bushlarge")]
+transform = Transform3D(-0.4763, 0, 0.275, 0, 0.55, 0, -0.275, 0, -0.4763, 9.5, 0, 27.7)
+
+[node name="Bush" parent="Garden" instance=ExtResource("16_bush")]
+transform = Transform3D(-0.5416, 0, -0.0955, 0, 0.55, 0, 0.0955, 0, -0.5416, 9.5, 0, 28.5)
+
+[node name="Bush2" parent="Garden" instance=ExtResource("16_bush")]
+transform = Transform3D(0.2324, 0, 0.4985, 0, 0.55, 0, -0.4985, 0, 0.2324, 9.55, 0, 26.9)
+
+[node name="Bush3" parent="Garden" instance=ExtResource("16_bush")]
+transform = Transform3D(-0.1881, 0, -0.5168, 0, 0.55, 0, 0.5168, 0, -0.1881, 1.45, 0, 31.4)
+
+[node name="FlowerA" parent="Garden" instance=ExtResource("17_flowera")]
+transform = Transform3D(0.3728, 0, -0.5324, 0, 0.65, 0, 0.5324, 0, 0.3728, 3.3, 0, 28.4)
+
+[node name="FlowerB" parent="Garden" instance=ExtResource("18_flowerb")]
+transform = Transform3D(-0.0567, 0, 0.6475, 0, 0.65, 0, -0.6475, 0, -0.0567, 3.5, 0, 31.2)
+
+[node name="FlowerB2" parent="Garden" instance=ExtResource("18_flowerb")]
+transform = Transform3D(0.3728, 0, 0.5324, 0, 0.65, 0, -0.5324, 0, 0.3728, 1.6, 0, 28.7)
+
+[node name="FlowerA2" parent="Garden" instance=ExtResource("17_flowera")]
+transform = Transform3D(0.4979, 0, 0.4178, 0, 0.65, 0, -0.4178, 0, 0.4979, 7.5, 0, 25.6)
+
+[node name="FlowerB3" parent="Garden" instance=ExtResource("18_flowerb")]
+transform = Transform3D(0.6401, 0, 0.1129, 0, 0.65, 0, -0.1129, 0, 0.6401, 7.4, 0, 28.9)
+
+[node name="FlowerA3" parent="Garden" instance=ExtResource("17_flowera")]
+transform = Transform3D(-0.1682, 0, -0.6279, 0, 0.65, 0, 0.6279, 0, -0.1682, 8.5, 0, 29.4)
+
+[node name="FlowerB4" parent="Garden" instance=ExtResource("18_flowerb")]
+transform = Transform3D(0.6401, 0, -0.1129, 0, 0.65, 0, 0.1129, 0, 0.6401, 8.8, 0, 26)
+
+[node name="TreeLarge" parent="Garden" instance=ExtResource("19_treelarge")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -1, -0.4, 27.5)
+
+[node name="Tree2" parent="Garden" instance=ExtResource("14_tree")]
+transform = Transform3D(0.3, 0, 0.5196, 0, 0.6, 0, -0.5196, 0, 0.3, -1, -0.4, 31)
+
+[node name="TreeLarge2" parent="Garden" instance=ExtResource("19_treelarge")]
+transform = Transform3D(0.383, 0, 0.3214, 0, 0.5, 0, -0.3214, 0, 0.383, 2.2, -1, 23)
+
+[node name="Tree3" parent="Garden" instance=ExtResource("14_tree")]
+transform = Transform3D(0.5416, 0, 0.0955, 0, 0.55, 0, -0.0955, 0, 0.5416, 8.9, -1, 23)
+
+[node name="Camp" type="Node3D" parent="."]
+
+[node name="RocksHigh" parent="Camp" instance=ExtResource("20_rockshigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 14.5)
+
+[node name="RocksLow" parent="Camp" instance=ExtResource("21_rockslow")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.5, 0, 14.5)
+
+[node name="RocksHigh2" parent="Camp" instance=ExtResource("20_rockshigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 14.5)
+
+[node name="RocksLow2" parent="Camp" instance=ExtResource("21_rockslow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 15.5)
+
+[node name="Platform" parent="Camp" instance=ExtResource("22_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, 14.5)
+
+[node name="BuildingStructure" parent="Camp" instance=ExtResource("23_buildingstru")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 16.2)
+
+[node name="BuildingPlatform" parent="Camp" instance=ExtResource("24_buildingplat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 16.2)
+
+[node name="BuildingRoof" parent="Camp" instance=ExtResource("25_buildingroof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.45, 16.2)
+
+[node name="Ladder" parent="Camp" instance=ExtResource("26_ladder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 16.85)
+
+[node name="Tent" parent="Camp" instance=ExtResource("27_tent")]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 8.3, 0, 15.8)
+
+[node name="Flag" parent="Camp" instance=ExtResource("28_flag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.35, 0, 14.5)
+
+[node name="Target" parent="Camp" instance=ExtResource("29_target")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 1.75, 0, 19.6)
+
+[node name="Fence" parent="Camp" instance=ExtResource("30_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 17.1)
+
+[node name="Fence2" parent="Camp" instance=ExtResource("30_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 19.9)
+
+[node name="PatchGrass" parent="Camp" instance=ExtResource("31_patchgrass")]
+transform = Transform3D(1, 0, 0, 0, 0.25, 0, 0, 0, 1, 2.9, 0, 20.2)
+
+[node name="PatchGrass2" parent="Camp" instance=ExtResource("31_patchgrass")]
+transform = Transform3D(0, 0, 1, 0, 0.25, 0, -1, 0, 0, 8.6, 0, 17.6)
+
+[node name="Plant" parent="Camp" instance=ExtResource("32_plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0, 14.5)
+
+[node name="Stones" parent="Camp" instance=ExtResource("33_stones")]
+transform = Transform3D(0.6062, 0, 0.35, 0, 0.7, 0, -0.35, 0, 0.6062, 9.2, 0, 20.5)
+
+[node name="Plant2" parent="Camp" instance=ExtResource("32_plant")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 1.5, 0, 20.6)
+
+[node name="TreeHigh" parent="Camp" instance=ExtResource("34_treehigh")]
+transform = Transform3D(-1.1456, 0, -0.1002, 0, 1.15, 0, 0.1002, 0, -1.1456, -0.8, -0.2, 15)
+
+[node name="Tree" parent="Camp" instance=ExtResource("35_tree")]
+transform = Transform3D(0.942, 0, 0.6596, 0, 1.15, 0, -0.6596, 0, 0.942, -1, -0.2, 18.3)
+
+[node name="TreeHigh2" parent="Camp" instance=ExtResource("34_treehigh")]
+transform = Transform3D(-0.881, 0, 0.7392, 0, 1.15, 0, -0.7392, 0, -0.881, -0.6, -0.2, 20)
+
+[node name="TreeHigh3" parent="Camp" instance=ExtResource("34_treehigh")]
+transform = Transform3D(0.9959, 0, -0.575, 0, 1.15, 0, 0.575, 0, 0.9959, 1.6, -1.1, 12.1)
+
+[node name="TreeHigh4" parent="Camp" instance=ExtResource("34_treehigh")]
+transform = Transform3D(1.0806, 0, -0.3933, 0, 1.15, 0, 0.3933, 0, 1.0806, 9.2, -1.1, 12)
+
+[node name="Tree2" parent="Camp" instance=ExtResource("35_tree")]
+transform = Transform3D(-0.7392, 0, -0.881, 0, 1.15, 0, 0.881, 0, -0.7392, 8.2, -1.1, 11.7)
+
+[node name="Graves" type="Node3D" parent="."]
+
+[node name="Crypt" parent="Graves" instance=ExtResource("36_crypt")]
+transform = Transform3D(0.357, 0, 0, 0, 0.357, 0, 0, 0, 0.357, 2.1, 0, 2.6)
+
+[node name="Arch" parent="Graves" instance=ExtResource("37_arch")]
+transform = Transform3D(0.7056, 0, 0, 0, 0.483, 0, 0, 0, 0.546, 5.5, 0, 10.5)
+
+[node name="Fence" parent="Graves" instance=ExtResource("38_fence")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 7.6, 0, 1.4)
+
+[node name="FenceBroken" parent="Graves" instance=ExtResource("39_fencebroken")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 9.15, 0, 1.4)
+
+[node name="GraveA" parent="Graves" instance=ExtResource("40_gravea")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 8, 0, 3.3)
+
+[node name="GraveB" parent="Graves" instance=ExtResource("41_graveb")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 9.2, 0, 3.3)
+
+[node name="GraveADestroyed" parent="Graves" instance=ExtResource("42_graveadestro")]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 9.2, 0, 5)
+
+[node name="GravemarkerA" parent="Graves" instance=ExtResource("43_gravemarkera")]
+transform = Transform3D(0.3637, 0, 0.21, 0, 0.42, 0, -0.21, 0, 0.3637, 1.7, 0, 7.7)
+
+[node name="GravemarkerB" parent="Graves" instance=ExtResource("44_gravemarkerb")]
+transform = Transform3D(0.4136, 0, 0.0729, 0, 0.42, 0, -0.0729, 0, 0.4136, 2.6, 0, 8.4)
+
+[node name="Gravestone" parent="Graves" instance=ExtResource("45_gravestone")]
+transform = Transform3D(0.3637, 0, 0.21, 0, 0.42, 0, -0.21, 0, 0.3637, 1.6, 0, 9.2)
+
+[node name="TreeDeadMedium" parent="Graves" instance=ExtResource("46_treedeadmedi")]
+transform = Transform3D(0.3947, 0, -0.1436, 0, 0.42, 0, 0.1436, 0, 0.3947, 1.5, 0, 5.3)
+
+[node name="PostLantern" parent="Graves" instance=ExtResource("47_postlantern")]
+transform = Transform3D(0, 0, 0.378, 0, 0.378, 0, -0.378, 0, 0, 3.8, 0, 1.5)
+
+[node name="ShrineCandles" parent="Graves" instance=ExtResource("48_shrinecandle")]
+transform = Transform3D(0, 0, -0.42, 0, 0.42, 0, 0.42, 0, 0, 9.4, 0, 8.2)
+
+[node name="PumpkinOrangeJackolantern" parent="Graves" instance=ExtResource("49_pumpkinorang")]
+transform = Transform3D(0.3637, 0, 0.21, 0, 0.42, 0, -0.21, 0, 0.3637, 3.6, 0, 3.3)
+
+[node name="PumpkinOrange" parent="Graves" instance=ExtResource("50_pumpkinorang")]
+transform = Transform3D(-0.4184, 0, 0.0366, 0, 0.42, 0, -0.0366, 0, -0.4184, 1.5, 0, 4.6)
+
+[node name="PumpkinOrangeSmall" parent="Graves" instance=ExtResource("51_pumpkinorang")]
+transform = Transform3D(-0.1436, 0, 0.3947, 0, 0.42, 0, -0.3947, 0, -0.1436, 1.95, 0, 4.75)
+
+[node name="PumpkinYellow" parent="Graves" instance=ExtResource("52_pumpkinyello")]
+transform = Transform3D(0.1775, 0, 0.3806, 0, 0.42, 0, -0.3806, 0, 0.1775, 8.7, 0, 9.4)
+
+[node name="PumpkinYellowSmall" parent="Graves" instance=ExtResource("53_pumpkinyello")]
+transform = Transform3D(-0.4057, 0, 0.1087, 0, 0.42, 0, -0.1087, 0, -0.4057, 8.3, 0, 9.5)
+
+[node name="PathA" parent="Graves" instance=ExtResource("54_patha")]
+transform = Transform3D(0.504, 0, 0, 0, 0.504, 0, 0, 0, 0.504, 5.5, 0, 3.3)
+
+[node name="PathB" parent="Graves" instance=ExtResource("55_pathb")]
+transform = Transform3D(0.504, 0, 0, 0, 0.504, 0, 0, 0, 0.504, 5.5, 0, 4.3)
+
+[node name="PathC" parent="Graves" instance=ExtResource("56_pathc")]
+transform = Transform3D(0.504, 0, 0, 0, 0.504, 0, 0, 0, 0.504, 5.4, 0, 5.4)
+
+[node name="PathA2" parent="Graves" instance=ExtResource("54_patha")]
+transform = Transform3D(0.504, 0, 0, 0, 0.504, 0, 0, 0, 0.504, 5.6, 0, 6.5)
+
+[node name="PathB2" parent="Graves" instance=ExtResource("55_pathb")]
+transform = Transform3D(0.504, 0, 0, 0, 0.504, 0, 0, 0, 0.504, 5.5, 0, 7.5)
+
+[node name="PathC2" parent="Graves" instance=ExtResource("56_pathc")]
+transform = Transform3D(0.504, 0, 0, 0, 0.504, 0, 0, 0, 0.504, 5.5, 0, 8.6)
+
+[node name="TreePineOrangeLarge" parent="Graves" instance=ExtResource("57_treepineoran")]
+transform = Transform3D(-0.2673, 0, 0.2673, 0, 0.378, 0, -0.2673, 0, -0.2673, -1, -0.3, 3)
+
+[node name="TreePineYellowMedium" parent="Graves" instance=ExtResource("58_treepineyell")]
+transform = Transform3D(0.4057, 0, 0.1087, 0, 0.42, 0, -0.1087, 0, 0.4057, -1.1, -0.3, 6)
+
+[node name="TreePineOrangeMedium" parent="Graves" instance=ExtResource("59_treepineoran")]
+transform = Transform3D(-0.4057, 0, 0.1087, 0, 0.42, 0, -0.1087, 0, -0.4057, -0.8, -0.3, 8.4)
+
+[node name="TreePineYellowLarge" parent="Graves" instance=ExtResource("60_treepineyell")]
+transform = Transform3D(-0.3723, 0, 0.0656, 0, 0.378, 0, -0.0656, 0, -0.3723, 4, -0.3, -1.1)
+
+[node name="TreePineOrangeLarge2" parent="Graves" instance=ExtResource("57_treepineoran")]
+transform = Transform3D(-0.189, 0, 0.3274, 0, 0.378, 0, -0.3274, 0, -0.189, 7.6, -0.3, -1)
+
+[node name="TreePineYellowMedium2" parent="Graves" instance=ExtResource("58_treepineyell")]
+transform = Transform3D(-0.1087, 0, 0.4057, 0, 0.42, 0, -0.4057, 0, -0.1087, 9.6, -0.3, -0.8)
