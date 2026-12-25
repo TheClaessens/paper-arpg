@@ -262,3 +262,10 @@ func test_a_sprouts_kill_bursts_and_its_hits_take_a_share_with_the_gear_for_it()
 	assert_eq(made.triggers(Trigger.When.KILL).size(), 1)
 	ally.free()
 	Fixture.free_thrown(self)
+
+
+func test_a_save_with_wrong_types_keeps_the_rest() -> void:
+	satchel.load_data({"gear": {"zombie": [null, 3]}, "stamps": 5, "opened": ["here:Chest"], "worn": {"paw": 7}})
+	assert_true(satchel.owns(_piece(&"zombie")))
+	assert_eq(satchel.stamps, [] as Array[Stamp])
+	assert_true(satchel.opened.has("here:Chest"))

@@ -225,3 +225,28 @@ func test_thorns_have_every_number_their_projectiles_ask_for() -> void:
 	var thorns: Skill = autofree(Thorns.new())
 	assert_has(thorns.numbers(), Projectile.PIERCE)
 	assert_has(thorns.numbers(), Projectile.CHAIN)
+
+
+func test_a_guard_stops_nothing_that_comes_out_of_the_ground() -> void:
+	var enemy := _enemy("lid_hare", Vector3(0, 0, -3))
+	enemy.hurtbox.guard.is_up = true
+	assert_false(enemy.hurtbox.guards(Vector3.UP))
+
+
+func test_a_popper_killed_as_its_level_goes_does_nothing() -> void:
+	var popper := _enemy("popper", Vector3(0, 0, -1))
+	await wait_physics_frames(2)
+	popper.health.damage(100.0)
+	remove_child(popper)
+	await wait_physics_frames(2)
+	assert_engine_error_count(0)
+	popper.free()
+
+
+func test_a_digger_killed_as_it_comes_up_stands_there() -> void:
+	var enemy := _enemy("digger", Vector3(0, 0, -3))
+	var dig := _skill(enemy, "Dig") as Dig
+	assert_true(dig.try_activate(Vector3.BACK, []))
+	enemy.standee.pose(-1.0, 0.0)
+	dig.cut_short()
+	assert_false(enemy.standee._posed)

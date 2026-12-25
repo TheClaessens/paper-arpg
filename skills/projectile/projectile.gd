@@ -174,8 +174,9 @@ func _touched_along(motion: Vector3, mask: int, areas: bool, exclude: Array[RID]
 func _land_on(hurtbox: Hurtbox) -> void:
 	var guarded := hurtbox.is_of_any(hit.mask) and hurtbox.guards(_direction)
 	if not hit.land({hurtbox: _direction}):
-		if guarded: # a Guard stopped it: it ends there
+		if guarded: # a Guard stopped it: it ends there, and doesn't get behind it on the way back
 			_end()
+			_hurtboxes_hit.append(hurtbox)
 		return # else its Character died earlier in this physics step
 	_hurtboxes_hit.append(hurtbox)
 	if _hurtboxes_hit.size() == 1:
@@ -245,8 +246,9 @@ func _fly_back(delta: float) -> void:
 			exclude.append(hurtbox.get_rid())
 	for found in _touched_along(motion, hit.mask, true, exclude):
 		var hurtbox := found.collider as Hurtbox
-		if hurtbox and hit.land({hurtbox: _direction}):
-			_hurtboxes_hit.append(hurtbox)
+		if hurtbox:
+			_hurtboxes_hit.append(hurtbox) # once, also when a Guard stops it
+			hit.land({hurtbox: _direction})
 	global_position += motion
 
 

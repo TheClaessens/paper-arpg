@@ -38,6 +38,8 @@ func _on_died() -> void:
 
 func _pop(made: Snapshot) -> void:
 	_popped = true
+	if not character.is_inside_tree(): # its Level went in the same step
+		return
 	Sounds.play(sound)
 	Burst.land(Crossfire.hit(character, made, damage_to_others), character, character.global_position, Vector3.BACK,
 			[character.hurtbox])

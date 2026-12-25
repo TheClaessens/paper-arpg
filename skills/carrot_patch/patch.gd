@@ -109,7 +109,7 @@ func _sting() -> void:
 	_stung += 1
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	for hurtbox in Hurtbox.in_sight(get_world_3d(), global_position, snapshot.number(CarrotPatch.PATCH_RADIUS), mask):
-		pushes[hurtbox] = Vector3.RIGHT # it pushes nobody
+		pushes[hurtbox] = Vector3.UP # out of the ground, under a Guard, and it pushes nobody
 	nettle_hit.land(pushes)
 
 

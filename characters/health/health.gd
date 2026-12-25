@@ -23,6 +23,8 @@ signal restored
 ## While true, Damage stops at 1, so the Character never dies. The `immortal` console command.
 var immortal := false
 
+var _owed := 0.0 # what a lower maximum would have taken below 1: a higher one gives that much less
+
 
 ## Whether Health has reached 0.
 func is_dead() -> bool:
@@ -52,20 +54,23 @@ func heal(amount: float) -> void:
 
 
 ## Makes `most` the maximum. What a higher one adds, the Character has at once, and what a lower one takes
-## goes from what it has, down to 1, so going up and down again heals nothing. A dead one stays dead.
+## goes from what it has, down to 1, so going down and up again heals nothing. A dead one stays dead.
 func set_most(most: float) -> void:
 	if most == max_health:
 		return
 	var added := most - max_health
 	max_health = most
 	if not is_dead():
-		current = clampf(current + added, minf(current, 1.0), max_health)
+		var wanted := current + added - _owed
+		current = clampf(wanted, minf(current, 1.0), max_health)
+		_owed = maxf(0.0, current - wanted)
 	changed.emit(current, max_health)
 
 
 ## Brings Health back to full, even from 0, which ends death.
 func restore() -> void:
 	var was_dead := is_dead()
+	_owed = 0.0
 	_set_current(max_health)
 	if was_dead:
 		restored.emit()

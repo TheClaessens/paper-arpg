@@ -102,3 +102,14 @@ func test_immortal_health_never_drops_below_1() -> void:
 	health.immortal = false
 	health.damage(5.0)
 	assert_signal_emit_count(health, "died", 1, "mortal again")
+
+
+func test_a_lower_maximum_and_back_heals_nothing() -> void:
+	health.set_most(85.0) # 35 more, as a stamp gives
+	health.damage(75.0)
+	assert_eq(health.current, 10.0)
+	for again in 2:
+		health.set_most(50.0)
+		assert_eq(health.current, 1.0, "it never kills")
+		health.set_most(85.0)
+		assert_eq(health.current, 10.0)

@@ -114,3 +114,19 @@ func test_burrow_goes_once_more_before_its_cooldown() -> void:
 	_use("Burrow", Vector3.LEFT)
 	await wait_physics_frames(70)
 	assert_false(burrow.is_ready(), "then its Cooldown")
+
+
+# A lid stops it once: it doesn't get behind it as it turns, nor bump into it again on the way.
+func test_a_guard_stops_a_carrot_on_its_way_back_too() -> void:
+	var hare: Enemy = add_child_autofree((load("res://characters/enemy/lid_hare.tscn") as PackedScene).instantiate())
+	hare.global_position = Vector3(3.0, 0.0, 0.0)
+	hare.set_physics_process(false)
+	hare.hurtbox.guard.is_up = true
+	hare.hurtbox.guard.held = Vector3.LEFT
+	watch_signals(hare.hurtbox.guard)
+	await wait_physics_frames(2)
+	_use("Carrot Throw", Vector3.RIGHT)
+	await wait_physics_frames(90)
+	assert_eq(hare.health.current, hare.health.max_health)
+	assert_signal_emit_count(hare.hurtbox.guard, "blocked", 1)
+	assert_eq(_of("Projectile").size(), 0)

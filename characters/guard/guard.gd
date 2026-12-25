@@ -32,8 +32,11 @@ func turn(direction: Vector3, delta: float) -> void:
 	held = held.rotated(Vector3.UP, clampf(angle, -most, most)).normalized()
 
 
-## Whether it stops a Hit pushing along `direction` (a unit vector on the ground).
+## Whether it stops a Hit pushing along `direction` (a unit vector on the ground). One that comes up out of
+## the ground it never does.
 func stops(direction: Vector3) -> bool:
+	if Vector3(direction.x, 0.0, direction.z).is_zero_approx():
+		return false
 	return is_up and (arc >= 360.0 or rad_to_deg(held.angle_to(-direction)) <= arc / 2.0)
 
 

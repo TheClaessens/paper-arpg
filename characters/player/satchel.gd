@@ -306,37 +306,47 @@ func save_data() -> Dictionary:
 	}
 
 
-## Puts back what save_data() gave. A piece or a Stamp the game no longer has is left out.
+## Puts back what save_data() gave. A piece or a Stamp the game no longer has is left out, and so is what
+## isn't of its type.
 func load_data(data: Dictionary) -> void:
 	start_anew()
-	var gear: Dictionary = data.get("gear", {})
+	var gear := _dictionary(data.get("gear"))
 	if not gear.is_empty():
 		_sockets.clear()
 	for word: String in gear:
 		var piece := player.appearance.body.piece_called(StringName(word))
 		if piece == null:
 			continue
-		var held: Array = (gear[word] as Array).slice(0, MOST_SOCKETS).map(_stamp_called)
+		var held: Array = _array(gear[word]).slice(0, MOST_SOCKETS).map(_stamp_called)
 		_sockets[piece] = held
-	for word: String in data.get("stamps", []):
+	for word: Variant in _array(data.get("stamps")):
 		var stamp := _stamp_called(word)
 		if stamp:
 			stamps.append(stamp)
-	for place: String in data.get("opened", []):
-		opened[place] = true
-	var worn: Dictionary = data.get("worn", {})
+	for place: Variant in _array(data.get("opened")):
+		opened[str(place)] = true
+	var worn := _dictionary(data.get("worn"))
 	for area_name: String in worn:
 		if not Appearance.AREAS.has(StringName(area_name)):
 			continue
-		var word := StringName(worn[area_name] as String)
+		var word := StringName(str(worn[area_name]))
 		var piece := player.appearance.body.piece_called(word)
 		if word == &"none" or (piece and piece in _sockets):
 			player.appearance.wear(Appearance.AREAS[StringName(area_name)], word)
 	_tell(worn_changed)
 
 
-## The Stamp a save calls `word`, or null: a Socket saved empty, or a Stamp that is gone.
-static func _stamp_called(word: String) -> Stamp:
+static func _dictionary(value: Variant) -> Dictionary:
+	return value if value is Dictionary else {}
+
+
+static func _array(value: Variant) -> Array:
+	return value if value is Array else []
+
+
+## The Stamp a save calls `saved`, or null: a Socket saved empty, or a Stamp that is gone.
+static func _stamp_called(saved: Variant) -> Stamp:
+	var word := str(saved)
 	var grade := word.get_slice("_", 1)
 	return Stamp.named(StringName(word.get_slice("_", 0)), grade.to_int()) if grade.is_valid_int() else null
 

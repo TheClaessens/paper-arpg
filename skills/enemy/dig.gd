@@ -76,6 +76,7 @@ func go_on(delta: float) -> bool:
 func cut_short() -> void:
 	_mark.hide()
 	character.standee.show()
+	character.standee.end_pose()
 	_phase = Phase.NONE
 
 
