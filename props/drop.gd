@@ -4,6 +4,7 @@ extends Area3D
 ## player's body, so the player's Character walking over it picks it up: it goes into their Satchel and the
 ## Drop is gone. It lies in its Level; what still lies there as the player leaves by the Exit comes along
 ## (see Game).
+## A piece of Gear that comes with a Socket shows its mark (SocketMarks) on the piece and in the title.
 ## It looks like the thing itself over a Hatched ellipse, a piece of Gear larger, with its title above it.
 ## Its `Look` is a CanvasLayer drawn on the window so the title stays sharp in pixelated view.
 ## Each frame its Controls move to where the Drop's spot on the ground shows.
@@ -25,6 +26,8 @@ const GEAR_SCALE := 1.7
 
 ## The Stamp or the piece of Gear (GearPiece) it holds. Set before it enters the tree.
 var item: Resource
+## Whether that piece of Gear comes with a Socket. Set before it enters the tree.
+var has_socket := false
 
 @onready var _place: Control = $Look/Place
 @onready var _token: TextureRect = $Look/Place/Token
@@ -41,6 +44,10 @@ func _ready() -> void:
 	($Look/Place/Title/Row/Text as Label).text = stamp.title if stamp else (item as GearPiece).title
 	($Look/Place/Title/Row/Grade as GradeStars).grade = stamp.grade if stamp else 0
 	_token.texture = stamp.texture if stamp else (item as GearPiece).texture
+	if has_socket:
+		var one: Array[Stamp] = [null]
+		($Look/Place/Title/Row/Sockets as SocketMarks).show_sockets(one)
+		($Look/Place/Token/Sockets as SocketMarks).show_sockets(one)
 	if stamp == null:
 		var bottom := _token.offset_bottom
 		_token.offset_left *= GEAR_SCALE
@@ -130,7 +137,7 @@ func _hidden() -> bool:
 func take(player: Player) -> void:
 	if not is_queued_for_deletion():
 		queue_free()
-		player.satchel.gain(item)
+		player.satchel.gain(item, has_socket)
 
 
 func _on_body_entered(body: Node3D) -> void:

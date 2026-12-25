@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_table")
-chance = 0.2
+chance = 0.12
 gear_share = 0.08
 ends_dry_spells = true

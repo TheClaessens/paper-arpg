@@ -21,6 +21,7 @@ func before_each() -> void:
 	player = Fixture.player(self)
 	for word: StringName in [&"airmail", &"zombie", &"clockwork"]:
 		player.satchel.gain(player.appearance.body.piece_called(word))
+	player.satchel.gain(player.appearance.body.piece_called(&"postal")) # another copy opens a Socket on it
 	player.satchel.unseen.clear()
 	var hud: SkillBarHud = HudScene.instantiate()
 	hud.player = player
@@ -399,6 +400,8 @@ func test_a_pressed_socket_shows_the_stamps_and_sticks_the_chosen_one_in() -> vo
 	_gain_stamps(["thorn_1", "thorn_1", "heart_2"])
 	_open()
 	assert_eq(_sockets().size(), 1, "the cap's one Socket")
+	assert_eq((_tiles()[0].get_node("Sockets") as SocketMarks).count(), 1, "on its tile too")
+	assert_false((_tiles()[1].get_node("Sockets") as Control).visible, "the airmail hat has none")
 	assert_true((_sockets()[0].get_node("New") as Control).visible, "a loose Stamp waits for it")
 	_sockets()[0].pressed.emit()
 	assert_eq(_text("Heading"), "Socket")
@@ -462,6 +465,7 @@ func test_away_from_a_postbox_it_says_why_nothing_changes() -> void:
 	assert_false(_shown("Equip"))
 	_press(&"ui_accept")
 	assert_eq(player.appearance.worn(HAT).word, &"postal")
+	_tiles()[0].grab_focus(false)
 	_sockets()[0].pressed.emit()
 	assert_false(_shown("Equip"))
 

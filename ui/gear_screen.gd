@@ -213,7 +213,7 @@ func _new_tile() -> GearTile:
 
 func _add_tile(piece: GearPiece, worn: bool) -> void:
 	var tile := _new_tile()
-	tile.show_piece(piece, _art(piece), worn)
+	tile.show_piece(piece, _art(piece), worn, player.satchel.sockets(piece))
 	tile.mark(piece != null and piece in player.satchel.unseen)
 
 
@@ -349,7 +349,7 @@ func _show_stamp() -> void:
 	if presses:
 		(%Press.get_node(^"Word") as Label).text = "Press %d into 1 better" % Satchel.PRESSED
 	_hints.set_word("Y", "Press %d" % Satchel.PRESSED if presses else "")
-	(%Sockets as Control).hide()
+	(%SocketRow as Control).hide()
 	_hints.set_word("X", "")
 
 
@@ -383,7 +383,8 @@ func _show_sockets(piece: GearPiece) -> void:
 		if index == maxi(first_empty, 0):
 			socket.shortcut = _socket_shortcut()
 			socket.shortcut_in_tooltip = false
-	(%Sockets as Control).visible = not held.is_empty()
+	(%SocketRow as Control).visible = not held.is_empty()
+	(%EmptySocket as Control).visible = held.size() == 1 and first_empty == 0
 	_hints.set_word("X", "Stamps" if held else "")
 
 

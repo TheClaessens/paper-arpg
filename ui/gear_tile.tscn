@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bc77avv8c0tfn" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png" id="3_check"]
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="4_stars"]
 [ext_resource type="PackedScene" path="res://ui/new_dot.tscn" id="5_dot"]
+[ext_resource type="Script" path="res://ui/socket_marks.gd" id="marks"]
 
 [node name="GearTile" type="Button" groups=["own_sound"]]
 custom_minimum_size = Vector2(90, 90)
@@ -99,6 +100,19 @@ grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("4_stars")
 star = 18.0
+
+[node name="Sockets" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -28.0
+offset_bottom = -1.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("marks")
+mark = 27.0
 
 [node name="Copies" type="Label" parent="."]
 visible = false

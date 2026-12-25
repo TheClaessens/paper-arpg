@@ -107,3 +107,20 @@ func _drop(world: SubViewport, at: Vector3) -> Drop:
 	drop.position = at
 	world.add_child(drop)
 	return drop
+
+
+func test_a_piece_with_a_socket_shows_it_and_brings_it() -> void:
+	Appearance.forget_session()
+	var player := Fixture.player(self)
+	var piece := player.appearance.body.piece_called(&"zombie")
+	for has_one: bool in [true, false]:
+		var drop: Drop = DropScene.instantiate()
+		drop.item = piece if has_one else player.appearance.body.piece_called(&"airmail")
+		drop.has_socket = has_one
+		drop.position = Vector3(9.0, 0.0, 9.0)
+		add_child_autofree(drop)
+		assert_eq((drop.get_node("Look/Place/Token/Sockets") as Control).visible, has_one)
+		assert_eq((drop.get_node("Look/Place/Title/Row/Sockets") as Control).visible, has_one)
+		drop.take(player)
+		assert_eq(player.satchel.sockets(drop.item as GearPiece).size(), int(has_one))
+	Appearance.forget_session()

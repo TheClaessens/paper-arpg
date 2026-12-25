@@ -5,6 +5,7 @@
 [ext_resource type="LabelSettings" uid="uid://brg2rxk2ict6t" path="res://ui/theme/screen_title_56.tres" id="title"]
 [ext_resource type="AudioStream" path="res://sounds/equip.tres" id="equip_sound"]
 [ext_resource type="AudioStream" path="res://sounds/reveal.tres" id="reveal_sound"]
+[ext_resource type="Script" path="res://ui/socket_marks.gd" id="marks"]
 
 [node name="GearReveal" type="Control"]
 process_mode = 3
@@ -50,6 +51,26 @@ uppercase = true
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"RevealPower"
+autowrap_mode = 3
+
+[node name="Socket" type="HBoxContainer" parent="Inside"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"RevealButtons"
+
+[node name="Sockets" type="Control" parent="Inside/Socket"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("marks")
+mark = 44.0
+
+[node name="Word" type="Label" parent="Inside/Socket"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RevealSocket"
+text = "It has a socket for a stamp"
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Inside"]

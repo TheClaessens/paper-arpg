@@ -24,9 +24,10 @@ func _piece(word: StringName) -> GearPiece:
 	return player.appearance.body.piece_called(word)
 
 
-func test_the_fox_starts_with_the_postal_cap_and_one_empty_socket() -> void:
+func test_the_fox_starts_with_the_postal_cap_and_no_socket() -> void:
 	assert_eq(satchel.pieces(), [_piece(&"postal")] as Array[GearPiece])
-	assert_eq(satchel.sockets(_piece(&"postal")), [null] as Array[Stamp])
+	assert_eq(satchel.sockets(_piece(&"postal")), [] as Array[Stamp])
+	assert_false(satchel.has_sockets())
 	assert_eq(satchel.modifiers(), [] as Array[Modifier])
 
 
@@ -53,6 +54,7 @@ func test_worn_gear_changes_what_the_skills_do() -> void:
 
 
 func test_a_stamp_in_a_socket_changes_every_skill_and_comes_out_again() -> void:
+	satchel.gain(_piece(&"postal")) # another copy, which opens a Socket
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	var before := fireball.number(Skill.DAMAGE, player.activation_modifiers())
 	satchel.gain(thorn)
@@ -71,6 +73,7 @@ func test_a_stamp_in_a_socket_changes_every_skill_and_comes_out_again() -> void:
 
 
 func test_a_heart_stamp_raises_the_highest_health_while_its_piece_is_worn() -> void:
+	satchel.gain(_piece(&"postal")) # another copy, which opens a Socket
 	var most := player.health.max_health
 	satchel.gain(heart)
 	satchel.stick(_piece(&"postal"), heart)
@@ -80,6 +83,7 @@ func test_a_heart_stamp_raises_the_highest_health_while_its_piece_is_worn() -> v
 
 
 func test_a_clover_stamp_heals_on_a_kill() -> void:
+	satchel.gain(_piece(&"postal")) # another copy, which opens a Socket
 	satchel.gain(Stamp.named(&"clover", 2))
 	satchel.stick(_piece(&"postal"), Stamp.named(&"clover", 2))
 	player.health.damage(10.0)
@@ -89,6 +93,8 @@ func test_a_clover_stamp_heals_on_a_kill() -> void:
 
 func test_another_copy_of_a_piece_opens_a_socket_up_to_three() -> void:
 	var paw := _piece(&"zombie")
+	satchel.gain(paw)
+	assert_eq(satchel.sockets(paw).size(), 0)
 	for copy in 3:
 		satchel.gain(paw)
 	assert_eq(satchel.sockets(paw).size(), 3)
@@ -108,8 +114,9 @@ func test_three_alike_are_pressed_into_the_next_grade() -> void:
 
 
 func test_a_save_brings_everything_back_and_passes_over_what_is_gone() -> void:
+	satchel.gain(_piece(&"zombie"), true)
 	satchel.gain(_piece(&"zombie"))
-	satchel.gain(_piece(&"zombie"))
+	satchel.gain(_piece(&"airmail"))
 	satchel.wear(_piece(&"zombie"))
 	satchel.gain(thorn)
 	satchel.gain(heart)
@@ -124,10 +131,18 @@ func test_a_save_brings_everything_back_and_passes_over_what_is_gone() -> void:
 	satchel.load_data(data)
 	assert_true(satchel.is_worn(_piece(&"zombie")))
 	assert_eq(satchel.sockets(_piece(&"zombie")), [null, thorn] as Array[Stamp])
+	assert_true(satchel.owns(_piece(&"airmail")))
+	assert_eq(satchel.sockets(_piece(&"airmail")), [] as Array[Stamp], "still without a Socket")
 	assert_eq(satchel.stamps, [heart] as Array[Stamp])
 	assert_true(satchel.opened.has("somewhere:Chest"))
 	satchel.load_data({})
 	assert_eq(satchel.pieces(), [_piece(&"postal")] as Array[GearPiece], "an empty save is a new start")
+
+
+func test_a_save_from_when_every_piece_had_a_socket_keeps_them() -> void:
+	satchel.load_data({"gear": {"postal": ["heart_1"], "zombie": [""]}, "worn": {"headwear": "postal"}, "stamps": []})
+	assert_eq(satchel.sockets(_piece(&"postal")), [heart] as Array[Stamp])
+	assert_eq(satchel.sockets(_piece(&"zombie")), [null] as Array[Stamp])
 
 
 # The pieces' powers.

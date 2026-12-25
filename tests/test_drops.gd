@@ -45,7 +45,7 @@ func test_a_dry_spell_of_ordinary_kills_ends_with_a_drop() -> void:
 			found += 1
 			dry = 0
 	assert_eq(longest, Drops.DRY_SPELL)
-	assert_between(found, 420, 500, "about one in 4 or 5 in all")
+	assert_between(found, 260, 360, "about one in 6 or 7 in all")
 
 
 func test_what_each_table_leaves() -> void:
@@ -88,6 +88,27 @@ func test_a_table_that_opens_sockets_picks_a_worn_piece_with_a_power() -> void:
 	player.satchel.wear(paw)
 	for turn in 10:
 		assert_eq(_gear(drops.roll(BOSS_SECOND, 1)), [paw] as Array[Resource])
+
+
+func test_a_third_of_new_pieces_have_a_socket_but_the_first_and_the_special_one_always() -> void:
+	var body := player.appearance.body
+	var found := body.piece_called(&"zombie")
+	for turn in 20:
+		assert_true(drops.has_socket(found), "while the player has no Socket at all")
+	player.satchel.gain(body.piece_called(&"airmail"), true)
+	var with_one := 0
+	for turn in 1200:
+		with_one += int(drops.has_socket(found))
+	assert_between(with_one, 340, 460)
+	assert_true(drops.has_socket(body.piece_called(&"sender")))
+	player.satchel.gain(found)
+	for turn in 20:
+		assert_true(drops.has_socket(found), "another copy opens one")
+
+
+func test_the_postal_cap_has_no_power_so_it_never_drops() -> void:
+	for turn in 300:
+		assert_ne(drops.roll_piece([], false, 1), player.appearance.body.piece_called(&"postal"))
 
 
 func test_with_every_piece_open_a_better_stamp_comes_instead() -> void:

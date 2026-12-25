@@ -48,9 +48,9 @@ func is_waiting() -> bool:
 	return visible or not _waiting.is_empty()
 
 
-func _on_gained(item: Resource) -> void:
+func _on_gained(item: Resource, is_new: bool) -> void:
 	var piece := item as GearPiece
-	if piece and piece.is_special and player.satchel.sockets(piece).size() <= piece.sockets:
+	if piece and piece.is_special and is_new:
 		_waiting.append(piece)
 
 
@@ -84,6 +84,8 @@ func _reveal(piece: GearPiece) -> void:
 	_art.texture = piece.texture
 	(%Name as Label).text = piece.title
 	(%Power as Label).text = piece.power_line
+	(%Sockets as SocketMarks).show_sockets(player.satchel.sockets(piece))
+	(%Socket as Control).visible = (%Sockets as SocketMarks).count() > 0
 	get_tree().paused = true
 	show()
 	_layout()
