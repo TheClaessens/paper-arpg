@@ -27,8 +27,9 @@ enum Area { HEADWEAR, CASTING_PAW, BACK }
 @export var quills := 0.0
 ## Whether a carrot picked up flies at the nearest Enemy.
 @export var throws_carrots := false
-## How many Sockets it is found with. Another copy of it opens one more, up to Satchel.MOST_SOCKETS.
-@export var sockets := 1
+## How many Sockets every copy is found with. With 0 it is luck whether it has one (Drops.SOCKET_CHANCE).
+## Another copy opens one more, up to Satchel.MOST_SOCKETS.
+@export var sockets := 0
 ## Whether only a table that names it leaves it: the one piece an Act ends with.
 @export var is_special := false
 ## Whether only a table with `dungeon_pieces` rolls it.

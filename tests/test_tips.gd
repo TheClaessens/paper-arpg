@@ -80,7 +80,7 @@ func test_the_arrows_lead_to_the_first_point_and_leave_the_choice_open() -> void
 func test_the_arrows_lead_to_the_first_gear_and_its_first_stamp() -> void:
 	_finish_first(4)
 	var piece := player.appearance.body.piece_called(&"postmark")
-	player.satchel.gain(piece)
+	player.satchel.gain(piece, true)
 	player.satchel.gain(Stamp.named(&"thorn", 1))
 	assert_eq(tips.wanted(), Tips.Tip.WEAR_GEAR)
 	menu.open()

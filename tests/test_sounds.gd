@@ -239,6 +239,8 @@ func test_gear_put_on_and_a_stamp_stuck_in_have_their_own_sounds() -> void:
 	var screen: GearScreen = (load("res://ui/gear_screen.tscn") as PackedScene).instantiate()
 	screen.player = player
 	screen.show_fox(player.appearance)
+	player.satchel.gain(player.appearance.body.piece_called(&"postal")) # opens a Socket on it
+	player.satchel.unseen.clear()
 	add_child_autofree(screen)
 	screen.open(true)
 	heard.clear()

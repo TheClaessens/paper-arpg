@@ -36,7 +36,7 @@ The light paper left around a printed Standee or outside the ink line of a Stick
 _Avoid_: Outline, stroke, border (alone)
 
 **Gear**:
-The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. The player finds it in the world, as a **Drop**. Most pieces have a power, which changes how the Skills behave while the piece is worn, and one to three **Gear Sockets** for **Stamps**. Finding a piece again opens one more Socket on it.
+The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. The player finds it in the world, as a **Drop**. Most pieces have a power, which changes how the Skills behave while the piece is worn. Some have a **Gear Socket** for a **Stamp**; finding a piece again opens one more on it, up to three.
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
@@ -62,7 +62,7 @@ The full screen that shows the one special piece of **Gear** an Act gives, as it
 _Avoid_: Loot card (the small one), cutscene
 
 **Gear Socket**:
-A place on a piece of Gear for one **Stamp**. The Stamp works while the piece is worn, and comes out again for free.
+A place on a piece of Gear for one **Stamp**. The Stamp works while the piece is worn, and comes out again for free. About a third of the pieces found have one. It shows as a small stamp's outline wherever the piece does.
 _Avoid_: Socket (alone, where a Skill tree's Socket could be meant), slot, hole
 
 **Stamp**:

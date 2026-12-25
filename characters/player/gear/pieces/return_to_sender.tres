@@ -39,6 +39,7 @@ description = "Every letter that was never delivered, bound into one great tail.
 power_line = "Everything you send out comes back once, at half strength."
 power = Array[ExtResource("modifier")]([ExtResource("power")])
 is_special = true
+sockets = 1
 texture = ExtResource("texture")
 pivot = Vector2(1440, 935)
 pose_places = PackedVector3Array(-135, -224, 10, -94, -221, 9, -104, -145, 0, -85, -193, 8, -93, -248, 11, -24, -203, 8)

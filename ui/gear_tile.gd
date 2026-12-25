@@ -2,7 +2,8 @@ class_name GearTile
 extends Button
 ## A tile on the Gear screen: a piece's or a Stamp's illustration on a pale blue plate, mint with a green
 ## check for what the fox wears or the Socket holds, gold while it is the selected one. A Stamp shows its
-## grade in stars and how many copies there are. A Socket under a piece is such a tile too.
+## grade in stars and how many copies there are. A piece's Sockets show as
+## small marks in its corner (SocketMarks). A Socket under a piece is such a tile too.
 
 ## What an empty Socket shows, faintly: a postmark waiting for its Stamp.
 const EMPTY := preload("res://standin_art/loot/postmark.png")
@@ -14,11 +15,12 @@ var piece: GearPiece
 var stamp: Stamp
 
 
-## Shows `art` for `shown` (null: the bare head), with the check if the fox wears it.
-func show_piece(shown: GearPiece, art: Texture2D, worn: bool) -> void:
+## Shows `art` for `shown` (null: the bare head), what its Sockets hold, and the check if the fox wears it.
+func show_piece(shown: GearPiece, art: Texture2D, worn: bool, sockets: Array[Stamp] = []) -> void:
 	piece = shown
 	($Art as TextureRect).texture = art
 	($Check as Control).visible = worn
+	($Sockets as SocketMarks).show_sockets(sockets)
 	select(false)
 
 

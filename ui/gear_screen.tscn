@@ -401,9 +401,22 @@ theme_type_variation = &"GearDescription"
 text = "The Briar Post's own cap."
 autowrap_mode = 3
 
-[node name="Sockets" type="HBoxContainer" parent="Details"]
+[node name="SocketRow" type="HBoxContainer" parent="Details"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"GearSubtitle"
+
+[node name="Sockets" type="HBoxContainer" parent="Details/SocketRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EmptySocket" type="Label" parent="Details/SocketRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GearReplaces"
+text = "Socket for a stamp"
+autowrap_mode = 3
 
 [node name="Press" type="Button" parent="Details" groups=["own_sound"]]
 unique_name_in_owner = true

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="3_stars"]
 [ext_resource type="AudioStream" path="res://sounds/drop.tres" id="drop_sound"]
 [ext_resource type="AudioStream" path="res://sounds/drop_rare.tres" id="drop_rare_sound"]
+[ext_resource type="Script" path="res://ui/socket_marks.gd" id="marks"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 0.5
@@ -50,6 +51,19 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Sockets" type="Control" parent="Look/Place/Token"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -34.0
+offset_bottom = 0.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("marks")
+mark = 34.0
+
 [node name="Title" type="PanelContainer" parent="Look/Place"]
 layout_mode = 0
 offset_top = -62.0
@@ -80,3 +94,10 @@ layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_stars")
+
+[node name="Sockets" type="Control" parent="Look/Place/Title/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("marks")
+mark = 22.0

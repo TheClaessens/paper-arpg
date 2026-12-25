@@ -7,9 +7,9 @@ extends Node
 ## done. Worn Gear's own power and the Stamps on it join every activation (see modifiers()).
 ## The Player hands itself over when ready (see player).
 
-## The player gained `item`: a Stamp, or a piece of Gear (GearPiece). A piece they already had opened
-## another Socket on it instead.
-signal gained(item: Resource)
+## The player gained `item`: a Stamp, or a piece of Gear (GearPiece). Not `is_new`: they already had the
+## piece, and this copy opened a Socket on it.
+signal gained(item: Resource, is_new: bool)
 ## The fox wears something else.
 signal worn_changed
 ## `stamp` was put in a Socket of `piece`.
@@ -98,27 +98,37 @@ func is_worn(piece: GearPiece) -> bool:
 	return player.appearance.worn(piece.area) == piece
 
 
+## Whether any piece the player owns has a Socket.
+func has_sockets() -> bool:
+	return _sockets.values().any(func(held: Array) -> bool: return not held.is_empty())
+
+
 ## Whether another copy of `piece` would open a Socket on it: they own it, and it can have more.
 func can_open_socket(piece: GearPiece) -> bool:
 	return piece in _sockets and _sockets[piece].size() < MOST_SOCKETS
 
 
-## Puts `item`, a Stamp or a piece of Gear, in the Satchel. Allowed anywhere. Another copy of a piece opens
-## a Socket on the one they have, and one with every Socket open brings a Stamp of the second grade.
-func gain(item: Resource) -> void:
+## Puts `item`, a Stamp or a piece of Gear, in the Satchel. Allowed anywhere. A new piece comes `with_socket`
+## or without (see Drops.has_socket()). Another copy of a piece opens a Socket on the one they have, and one
+## with every Socket open brings a Stamp of the second grade.
+func gain(item: Resource, with_socket := false) -> void:
 	var piece := item as GearPiece
+	var is_new := piece == null or piece not in _sockets
 	if piece:
 		if piece not in _sockets:
 			_own(piece)
+			if with_socket and _sockets[piece].is_empty():
+				_sockets[piece].append(null)
 		elif can_open_socket(piece):
 			_sockets[piece].append(null)
 		else:
 			item = Stamp.named(Stamp.KINDS.pick_random() as StringName, 2)
+			is_new = true
 	if item is Stamp:
 		stamps.append(item as Stamp)
 	if item not in unseen:
 		unseen.append(item)
-	gained.emit(item)
+	gained.emit(item, is_new)
 	changed.emit()
 
 
@@ -340,7 +350,7 @@ static func _stamp_called(saved: Variant) -> Stamp:
 	return Stamp.named(StringName(word.get_slice("_", 0)), grade.to_int()) if grade.is_valid_int() else null
 
 
-# Owns `piece`, with the Sockets it is found with. Nothing for a bare head or a natural part.
+# Owns `piece`, with the Sockets every copy has. Nothing for a bare head or a natural part.
 func _own(piece: GearPiece) -> void:
 	if piece == null or piece.is_natural() or piece in _sockets:
 		return

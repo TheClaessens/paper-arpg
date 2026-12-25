@@ -50,7 +50,21 @@ func test_a_stamp_and_a_piece_show_one_after_the_other() -> void:
 func test_another_copy_says_it_opened_a_socket() -> void:
 	player.satchel.gain(_piece(&"postal"))
 	card._process(0.0)
-	assert_string_contains(_text(card, "Line"), "another Socket")
+	assert_string_contains(_text(card, "Line"), "opened a socket")
+	assert_eq((card.get_node("%Sockets") as SocketMarks).count(), 1)
+	assert_false((card.get_node("%HasSocket") as Control).visible, "said already")
+
+
+func test_a_new_piece_shows_whether_it_has_a_socket() -> void:
+	player.satchel.gain(_piece(&"zombie"), true)
+	player.satchel.gain(_piece(&"airmail"))
+	card._process(0.0)
+	assert_true((card.get_node("%HasSocket") as Control).visible)
+	assert_eq((card.get_node("%Sockets") as SocketMarks).count(), 1)
+	card._process(LootCard.GEAR_SECONDS + 0.1)
+	assert_eq(_text(card, "Name"), "Airmail hat")
+	assert_false((card.get_node("%HasSocket") as Control).visible)
+	assert_false((card.get_node("%Sockets") as Control).visible)
 
 
 func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
@@ -87,3 +101,12 @@ func test_what_the_player_has_looked_at_meanwhile_shows_no_card() -> void:
 	player.satchel.see(Stamp.named(&"thorn", 1))
 	card._process(0.0)
 	assert_false((card.get_node("Card") as Control).visible)
+
+
+func test_a_new_piece_and_its_copy_at_once_each_say_their_own() -> void:
+	player.satchel.gain(_piece(&"zombie"))
+	player.satchel.gain(_piece(&"zombie"))
+	card._process(0.0)
+	assert_eq(_text(card, "Line"), _piece(&"zombie").power_line)
+	card._process(LootCard.GEAR_SECONDS + 0.1)
+	assert_string_contains(_text(card, "Line"), "opened a socket")

@@ -9,9 +9,11 @@ const DropScene := preload("res://props/drop.tscn")
 ## What an Enemy without a table of its own leaves.
 const ORDINARY := preload("res://loot/tables/ordinary.tres")
 ## After this many ordinary kills in a row without a Drop, the next one leaves one.
-const DRY_SPELL := 8
+const DRY_SPELL := 12
 ## How much likelier a piece the player doesn't have is than one that opens a Socket.
 const NEW_PIECE_WEIGHT := 3.0
+## How likely a new piece of Gear has a Socket.
+const SOCKET_CHANCE := 1.0 / 3.0
 ## How far from the spot several Drops spread, in world units.
 const SPREAD := 0.8
 ## How high the ray that looks for a wall between the spot and a Drop runs.
@@ -79,6 +81,13 @@ func roll(table: DropTable, level: int) -> Array[Resource]:
 	return found
 
 
+## Whether a copy of `piece` found now has a Socket: a piece that always has one, another copy of one the
+## player owns, and any piece while they own none with a Socket. Otherwise it is luck.
+func has_socket(piece: GearPiece) -> bool:
+	var satchel := player.satchel
+	return piece.sockets > 0 or satchel.owns(piece) or not satchel.has_sockets() or rolls.randf() < SOCKET_CHANCE
+
+
 ## A piece of Gear that isn't in `besides`: likelier one the player doesn't have, unless `opens_sockets`
 ## asks for one that opens a Socket, a worn one with a power first. In a `dungeon` one found only there and
 ## not yet owned comes first. With every piece found and open, a
@@ -87,7 +96,7 @@ func roll_piece(besides: Array[Resource], opens_sockets: bool, level: int, dunge
 	var satchel := player.satchel
 	var pool: Array[GearPiece] = []
 	for piece in player.appearance.body.pieces:
-		if not (piece.is_natural() or piece.is_special or piece in besides or (piece.is_dungeon_only and not dungeon)) and (not satchel.owns(piece) or satchel.can_open_socket(piece)):
+		if not (piece.is_natural() or piece.is_special or piece.power_line.is_empty() or piece in besides or (piece.is_dungeon_only and not dungeon)) and (not satchel.owns(piece) or satchel.can_open_socket(piece)):
 			pool.append(piece)
 	if opens_sockets:
 		var owned := pool.filter(func(piece: GearPiece) -> bool: return satchel.owns(piece) and not piece.power.is_empty())
@@ -125,6 +134,7 @@ func _put(items: Array[Resource], parent: WeakRef, at: Vector3) -> void:
 	for index in items.size():
 		var drop: Drop = DropScene.instantiate()
 		drop.item = items[index]
+		drop.has_socket = drop.item is GearPiece and has_socket(drop.item as GearPiece)
 		var spot := at
 		if items.size() > 1:
 			spot = _clear_spot(at, Vector3.RIGHT.rotated(Vector3.UP, turn + TAU * index / items.size()) * SPREAD)
