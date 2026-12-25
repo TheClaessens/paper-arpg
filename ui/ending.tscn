@@ -5,6 +5,7 @@
 [ext_resource type="LabelSettings" uid="uid://l51ktxl8diqx" path="res://ui/theme/screen_title.tres" id="heading"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/title.webp" id="title_art"]
 [ext_resource type="AudioStream" path="res://music/safe.ogg" id="safe_music"]
+[ext_resource type="PackedScene" uid="uid://ckcgte2cr8gkd" path="res://rendering/warm_up.tscn" id="warm_up"]
 
 [node name="Ending" type="Control"]
 layout_mode = 3
@@ -121,3 +122,4 @@ text = "Back to title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="WarmUp" parent="." instance=ExtResource("warm_up")]

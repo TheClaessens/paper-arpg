@@ -26,6 +26,11 @@ GODOT="${GODOT:-godot}"
 IPA="$HOME/Documents/godot-exports/paper-arpg/PaperARPG.ipa"
 BUNDLE=com.thomasclaessens.paperarpg
 
+# Without Apple's Metal Toolchain the export still works, but the phone compiles the shaders itself: starting
+# a game then freezes for seconds the first time after an install.
+xcrun metal --version >/dev/null 2>&1 \
+	|| echo "!! no Metal Toolchain, so the first start will freeze: xcodebuild -downloadComponent MetalToolchain"
+
 mkdir -p "$(dirname "$IPA")"
 rm -f "$IPA" # so a failed export can't pass with an old build
 rm -rf .godot/exported # a stale cache can scramble scene properties in the build

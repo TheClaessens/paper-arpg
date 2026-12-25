@@ -19,6 +19,7 @@
 [ext_resource type="AudioStream" path="res://music/air.ogg" id="air_music"]
 [ext_resource type="AudioStream" path="res://sounds/postbox.tres" id="postbox_sound"]
 [ext_resource type="PackedScene" path="res://ui/level_up.tscn" id="level_up"]
+[ext_resource type="PackedScene" path="res://rendering/warm_up.tscn" id="warm_up"]
 
 [node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("view", "camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "tips", "conversation_view", "gear_reveal", "input_device", "level_up")]
 script = ExtResource("22_game")
@@ -108,3 +109,5 @@ player = NodePath("../../PixelatedView/SubViewport/World/Player")
 [node name="InputDevice" type="Node" parent="HUD"]
 process_mode = 3
 script = ExtResource("23_input_device")
+
+[node name="WarmUp" parent="." instance=ExtResource("warm_up")]

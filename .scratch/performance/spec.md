@@ -24,6 +24,19 @@ Measured on an iPhone 17 Pro and an M5 Pro Mac, on the first act and the Rounds.
 | Processor, phone | 57% of a core, over half of it drawing the map again each frame |
 | Battery, phone | 17 to 26% an hour at 120 frames a second, 11% at 60 |
 
+## What it is now
+
+Measured on the same iPhone with the same script, before and after. The shaders were not ready made in either
+build, as the Mac had no Metal Toolchain. "First run" is the first after an install.
+
+| What | Before | After |
+| --- | --- | --- |
+| Battery an hour: Dungeon, mill pond, pause menu | 26%, 18%, 19% | 10%, 10%, 6% |
+| Graphics memory at the end of the script | 916 MB | 684 MB |
+| Starting a Round's Dungeon, first run | 476, 177, 185 ms | 116, 86, 83 ms |
+| Starting a game, first run | 3621 ms | 3439 ms, not solved yet |
+| The first Burrow and Sprout, first run | 503, 425 ms | 508, 428 ms, not solved yet |
+
 ## Rules
 
 1. What comes next is loaded on another thread while the player looks at what comes before it
@@ -44,9 +57,19 @@ Measured on an iPhone 17 Pro and an M5 Pro Mac, on the first act and the Rounds.
    frame showed the same world again. More than 60 only makes sense together with physics interpolation.
 8. The iOS build brings its shaders ready made (`shader_baker/enabled`), so the phone doesn't compile them the
    first time something shows. The export then needs a window: `tools/deploy_ios.sh` runs Godot without
-   `--headless`, which would leave them out without a word.
+   `--headless`, which would leave them out without a word. It also needs Apple's Metal Toolchain on the Mac;
+   without it only half the work is done ahead, and the script says so.
+
+9. What loads ahead is also made ready by the graphics card ahead (`WarmUp`): each kind of material and mesh in
+   those scenes comes into a small world out of sight once, on the title screen, on the ending and during the Level before.
+   A shader that only a script names goes on the `also` list of `rendering/warm_up.tscn`.
+10. The project's own 3D anti-aliasing setting is the same as that of the views that draw the world (4x).
+   Godot makes the graphics card's programs ready for that setting; with another one it made the wrong ones.
 
 ## Edge cases
+
+- **Setting out before the graphics card is ready:** the next screen's `WarmUp` goes on where the title's stopped, and what
+  shows before its turn is waited for, as before.
 
 - **Going back to the title and on again quickly:** a load can't be called off. One nothing wants any more
   finishes and is let go; wanted again, it is joined.
