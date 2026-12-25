@@ -178,6 +178,24 @@ func _show_super_carrots() -> void:
 	_super_carrot_row.visible = not health.is_dead() and not is_underground and (super_carrots.held > 0 or can_spend_super_carrots())
 
 
+# Moves by its velocity. A big Enemy that comes to stand on it in a corner pushes it out of its own body,
+# into the wall, where it would stay stuck: then it moves from where it stood, and that Enemy doesn't
+# block it.
+func _slide() -> void:
+	var stood := global_position
+	var going := velocity
+	move_and_slide()
+	var space := get_world_3d().direct_space_state
+	if not LandingSpot.in_obstacle(space, global_position) or LandingSpot.in_obstacle(space, stood):
+		return
+	global_position = stood
+	velocity = going
+	var blocked_by := collision_mask
+	collision_mask &= ~LandingSpot.ENEMIES
+	move_and_slide()
+	collision_mask = blocked_by
+
+
 func _physics_process(delta: float) -> void:
 	if is_underground: # Burrow moves it
 		_hover_ring.hide()
@@ -187,7 +205,7 @@ func _physics_process(delta: float) -> void:
 	var aiming := _controller_aim.showing # stands still, turned to where either stick points
 	var direction := Vector3.ZERO if aiming else _controls.move_direction()
 	velocity = _movement.next_velocity(velocity, direction, delta)
-	move_and_slide()
+	_slide()
 	var aim := _controls.aim_direction()
 	if aiming and aim.is_zero_approx():
 		aim = _controls.move_direction()
