@@ -176,13 +176,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		# Deferred to the end of the physics step that noticed it: the physics engine is still
 		# reporting, and a Level's colliders can't leave the tree then.
 		dungeon.exit_reached.connect(_leave_round_dungeon if round_dungeon else _to_new_dungeon, CONNECT_DEFERRED)
-	if _level:
-		world.remove_child(_level) # now, so two Levels' navmeshes and colliders never overlap for a frame
-		_level.queue_free()
-	for child in world.get_children():
-		if child != player: # anything of the player's still in flight
-			world.remove_child(child)
-			child.queue_free()
+	_clear_world()
 	world.add_child(level) # last, after the player's Character, so the player takes their physics step first
 	_level = level
 	_show_device_to_reachables(input_device.device)
@@ -223,6 +217,22 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		pause_menu.show_seed(_seed)
 	_load_ahead()
 	save()
+
+
+## Takes the old Level out of the world, with anything of the player's still in flight.
+func _clear_world() -> void:
+	if _level:
+		world.remove_child(_level) # now, so two Levels' navmeshes and colliders never overlap for a frame
+		_level.queue_free()
+	for child in world.get_children():
+		if child != player:
+			world.remove_child(child)
+			child.queue_free()
+
+
+## A new Level from the scene in `file`, for change_level().
+func _new_level(file: String) -> Node3D:
+	return (LoadAhead.take(file) as PackedScene).instantiate() as Node3D
 
 
 ## Starts loading what the ways out of the Level lead to, and holds the Level itself, for a restart.
@@ -332,9 +342,9 @@ func _restart_level() -> void:
 	_restart = null
 	_take_what_lies()
 	if _round:
-		_to_depot("Round lost", "Experience and loot stay with you")
+		_lose_round()
 		return
-	change_level((LoadAhead.take(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
+	change_level(_new_level(_level.scene_file_path), _seed)
 	if _level is ActLevel: # beside its Postbox
 		Sounds.play(back_again_sound)
 
@@ -362,7 +372,7 @@ func start_round(depth: int) -> void:
 
 func _to_next_round_dungeon() -> void:
 	_round.number += 1
-	var dungeon := (LoadAhead.take(ROUND_DUNGEON) as PackedScene).instantiate() as RoundDungeon
+	var dungeon := _new_level(ROUND_DUNGEON) as RoundDungeon
 	dungeon.round = _round
 	change_level(dungeon)
 
@@ -381,9 +391,14 @@ func _leave_round_dungeon() -> void:
 	_to_depot("Depth %d cleared" % _round.depth, _round.summary())
 
 
+## Back to the Depot with the Round lost: the player died in it, or left it.
+func _lose_round() -> void:
+	_to_depot("Round lost", "Experience and loot stay with you")
+
+
 ## Back to the Depot, which says `heading` and `line`.
 func _to_depot(heading: String, line: String) -> void:
-	change_level((LoadAhead.take(DEPOT) as PackedScene).instantiate() as Node3D)
+	change_level(_new_level(DEPOT))
 	banner.say(heading, line)
 
 
@@ -391,7 +406,7 @@ func _to_depot(heading: String, line: String) -> void:
 func _leave() -> void:
 	_take_what_lies()
 	if _round:
-		_to_depot("Round lost", "Experience and loot stay with you")
+		_lose_round()
 		return
 	save()
 	await _show_what_was_special()
@@ -420,7 +435,7 @@ func _leave_act_level() -> void:
 	_take_what_lies()
 	var next := (_level as ActLevel).next
 	if next:
-		change_level((LoadAhead.take(next) as PackedScene).instantiate() as Node3D)
+		change_level(_new_level(next))
 	else:
 		progress.act_finished = true
 		save()
