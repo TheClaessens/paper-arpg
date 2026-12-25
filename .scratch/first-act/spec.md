@@ -147,7 +147,7 @@ Decided while building it overnight. Each can still be changed; the reason says 
 | Lid hare | a lid stops carrots from the front | make it bash, or come up behind it |
 | Popper | runs up, its fuse burns, it bursts on everybody | shoot it among its friends |
 | Digger | goes under, follows, and comes up where its earth lies still | walk away when the earth stops |
-| Bell hare | never fights; its bell makes the others faster | get to it first |
+| Bell hare | never fights; its bell makes the others faster, with » over their heads | get to it first |
 
 30. A popper killed before its fuse ran out bursts too, but then only on other Enemies.
 31. The Hedge Warden, a mini-boss, 420 Health: a ring of thorns with gaps, three times, each turned into the gaps

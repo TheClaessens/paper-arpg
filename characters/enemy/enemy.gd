@@ -63,6 +63,7 @@ var _look_left := 0.0 # time left before it turns
 @onready var _chase: Chase = $Chase
 @onready var _wind_up: WindUp = get_node_or_null(^"WindUp") # null: activates its Skill at once
 @onready var _lost_mark: Node3D = $LostMark
+@onready var _haste_mark: Node3D = $HasteMark
 @onready var _guard: Guard = get_node_or_null(^"Guard") # null: every Hit lands
 
 
@@ -115,6 +116,7 @@ func _on_aggroed(target: Node3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_haste_mark.visible = _movement != null and _movement.is_hastened() and not _lost_mark.visible
 	if _aggroed:
 		_choose_target(delta)
 	_hold_guard(delta)
@@ -378,6 +380,7 @@ func _die() -> void:
 	super()
 	_lost_left = 0.0
 	_lost_mark.hide()
+	_haste_mark.hide()
 	_end_wind_up()
 	_recovery_left = 0.0
 	if _going_on:

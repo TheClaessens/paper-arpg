@@ -160,6 +160,8 @@ func test_a_bell_makes_the_others_faster_for_a_while() -> void:
 	assert_true(_skill(bell, "RingBell").try_activate(Vector3.BACK, []))
 	assert_gt(movement.top_speed(), before)
 	assert_eq((bell.get_node("Movement") as Movement).top_speed(), 2.4, "not itself")
+	other._physics_process(0.0)
+	assert_true((other.get_node("HasteMark") as Label3D).visible, "a mark over its head says so")
 	movement._physics_process(60.0)
 	assert_eq(movement.top_speed(), before)
 
