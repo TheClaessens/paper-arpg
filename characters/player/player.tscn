@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://characters/floating_numbers/floating_numbers.gd" id="40_numbers"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/carrot_rain.tscn" id="32_carrot_rain"]
 [ext_resource type="Script" path="res://characters/player/satchel.gd" id="satchel"]
+[ext_resource type="Script" path="res://characters/player/pick_up.gd" id="pick_up"]
 [ext_resource type="AudioStream" path="res://sounds/hurt.tres" id="hurt_sound"]
 [ext_resource type="AudioStream" path="res://sounds/down.tres" id="down_sound"]
 [ext_resource type="AudioStream" path="res://sounds/level_up.tres" id="level_up_sound"]
@@ -127,6 +128,9 @@ script = ExtResource("11_controls")
 
 [node name="ControllerAim" type="Node" parent="."]
 script = ExtResource("controller_aim")
+
+[node name="PickUp" type="Node" parent="."]
+script = ExtResource("pick_up")
 
 [node name="FacingArrow" type="Node3D" parent="." unique_id=512963340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)

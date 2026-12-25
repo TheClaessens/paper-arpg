@@ -54,3 +54,4 @@ place = Vector3(0, 0, -3)
 scale = Vector2(0.32, 0.32)
 join = Vector4(0, 0, -3, 0)
 join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1"), SubResource("paper_2"), SubResource("paper_3"), SubResource("paper_4")])
+is_starting = true

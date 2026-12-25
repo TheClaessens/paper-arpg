@@ -36,11 +36,11 @@ The light paper left around a printed Standee or outside the ink line of a Stick
 _Avoid_: Outline, stroke, border (alone)
 
 **Gear**:
-The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. The player finds it in the world, as a **Drop**. Most pieces have a power, which changes how the Skills behave while the piece is worn. Some have a **Gear Socket** for a **Stamp**; finding a piece again opens one more on it, up to three.
+The interchangeable pieces of paper a playable Character wears. The fox can wear Headwear, replace its casting paw or attach a piece to its Back. Its natural paw and tail belong to the fox and return when the replacement comes off. The player finds it in the world, as a **Drop**. Every one found is a piece of its own, with its own **Rarity**, **Prefixes**, **Suffixes** and Stamps, so the player can have several of a kind. Only a legendary one has a power, which changes how the Skills behave while it is worn.
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. Pressing one of the piece's Gear Sockets shows the Stamps in place of the pieces. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
+The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. Under the fox stand its **Stats**, with what the selected piece would change. Pressing one of the piece's Gear Sockets shows the Stamps in place of the pieces. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
 
 **Confirmation stamp**:
 The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
@@ -54,19 +54,43 @@ All the Gear and Stamps the player has found. Things go into it, are put on and 
 _Avoid_: Inventory, bag, stash
 
 **Loot card**:
-The card that shows for a moment what the player just gained: a **Stamp**, or a piece of **Gear** with what it does and where to put it on.
+The card that shows for a moment what the player just gained: a **Stamp** with what it does, or a piece of **Gear** with its Stats and where to put it on.
 _Avoid_: Toast, popup, notification
 
 **Reveal**:
-The full screen that shows the one special piece of **Gear** an Act gives, as it is gained. The player can put it on right there.
+The full screen that shows a legendary piece of **Gear**, such as the one an Act ends with, as it is gained. The player can put it on right there.
 _Avoid_: Loot card (the small one), cutscene
 
+**Rarity**:
+How rare a **Stamp** or a piece of **Gear** is: common, rare, epic or legendary. A Stamp's is its grade. A piece's is rolled as it drops, and says how many **Prefixes** and **Suffixes** it has; a legendary one has a power too. It shows as a colour, and as a **Beam** over a Drop that is rare or better.
+_Avoid_: Quality, tier, grade (that is a Stamp's stars)
+
+**Stat**:
+One of eight numbers of the player's Character that worn Gear raises: damage, critical chance, critical damage, cooldown, health, armour, speed and health per kill. A Character level raises none.
+_Avoid_: Attribute, property, number (that is a Skill's)
+
+**Prefix**:
+A word before a piece of Gear's name that raises one Stat, such as Sharp for damage. A prefix helps the fox hit.
+_Avoid_: Affix (the code's word for both), enchantment
+
+**Suffix**:
+Words after a piece of Gear's name that raise one Stat, such as "of Roots" for health. A suffix helps the fox last.
+_Avoid_: Affix (the code's word for both), enchantment
+
+**Armour**:
+The Stat that takes a share off the Damage of every Hit on the player's Character.
+_Avoid_: Defence, resistance
+
+**Gold**:
+Coins the player finds and keeps. Enemies and Chests leave them on the ground, and they fly to the fox once it is near. It buys nothing yet.
+_Avoid_: Money, coins (alone), currency, Drop (that is a Stamp or Gear)
+
 **Gear Socket**:
-A place on a piece of Gear for one **Stamp**. The Stamp works while the piece is worn, and comes out again for free. About a third of the pieces found have one. It shows as a small stamp's outline wherever the piece does.
+A place on a piece of Gear for one **Stamp**. The Stamp works while the piece is worn, and comes out again for free. About one in ten of the pieces found has one, and every legendary one. It shows as a small stamp's outline wherever the piece does.
 _Avoid_: Socket (alone, where a Skill tree's Socket could be meant), slot, hole
 
 **Stamp**:
-A postage stamp the player finds and puts in a Gear Socket. Its kind says what it does, such as a Thorn stamp for more Damage or a Heart stamp for more Health, and it does that for every Skill. Its **grade**, one to three stars, says how much.
+A postage stamp the player finds and puts in a Gear Socket. Its kind says what it changes about how the Skills behave, such as a Needle stamp that lets them pierce, and it does that for every Skill. It never raises a plain Stat. Its **grade**, one to three stars, says how much.
 _Avoid_: Gem, rune, jewel, Support (that changes one Skill), Confirmation stamp (that is ink on the Gear screen)
 
 **Press**:
@@ -328,15 +352,23 @@ The round Sticker that shows the player's Character level, in the HUD beside the
 _Avoid_: Level icon, rank badge, LV
 
 **Drop**:
-A Stamp or a piece of Gear lying on the ground, where an Enemy the player killed stood or beside a **Chest** they opened. Walking over it puts it in the Satchel, inside a Dungeon too. What still lies in a Level when the player leaves it comes along, whichever way they leave and also when it restarts.
+A Stamp or a piece of Gear lying on the ground, where an Enemy the player killed stood or beside a **Chest** they opened. The nearest one shows its name once the player's Character is near it, and the **Pick-up button** then puts it in the Satchel, inside a Dungeon too. What still lies in a Level when the player leaves it comes along, whichever way they leave and also when it restarts.
 _Avoid_: Loot, pickup, item (alone), reward
 
+**Beam**:
+The light that stands over a rare, epic or legendary **Drop**, in the colour of its **Rarity** and taller the rarer it is, so the player sees it from afar.
+_Avoid_: Pillar, glow, ray (a legendary one has those round its foot)
+
+**Pick-up button**:
+The round button between the main Skill slot and the small ones, there only while a **Drop** is near enough to pick up. A press takes the Drop that shows its name. F and the right trigger do the same.
+_Avoid_: Interact button, use button, loot button
+
 **Drop table**:
-What an Enemy or a Chest can leave: how many times it rolls and how likely each roll drops something, how much of that is Gear, and what it always drops. Every ordinary Enemy shares one. After twelve ordinary kills without a Drop, the next always leaves one.
+What an Enemy or a Chest can leave, rolled in steps: whether something drops, whether it is Gear or a Stamp, its **Rarity**, and which one. A table may name its own **pool** of pieces, list what it always drops, and says how much Gold it leaves. Every ordinary Enemy shares one. After 25 ordinary kills without a Drop, the next always leaves one.
 _Avoid_: Loot table, drop list
 
 **Drop level**:
-How hard a Level counts for its Drops: the higher it is, the likelier a Stamp of a higher grade.
+How hard a Level counts for its Drops: the higher it is, the likelier a rare or an epic one.
 _Avoid_: Item level, area level
 
 **Chest**:
@@ -527,8 +559,12 @@ The angle a melee swing covers, centred on Facing.
 _Avoid_: Arc, cone, angle
 
 **Hit**:
-What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches.
+What one activation of a Skill does to each Hurtbox it reaches. It carries the activation's Snapshot and the Character that dealt it, and lands unchanged on every Hurtbox the activation reaches, but for a **Critical Hit**: each Character hit works out what it does to them. A projectile carries its Hit and lands it itself, even after the Skill and the Character that dealt it are gone. Every projectile of an activation carries the same Hit. A Burst lands it again on what it reaches.
 _Avoid_: Strike, damage event, attack (the Attack is a Skill)
+
+**Critical Hit**:
+A Hit of the player's Character that by luck does more Damage, by default half as much again. Each Character a Hit lands on has its own chance. Its number shows big.
+_Avoid_: Crit
 
 **Hit feedback**:
 How the game shows the moment a Hit lands. The Standee rocks on its foot. When the Hit deals Damage the print also flashes and sheds paper scraps. For an Enemy, the world freezes for an instant and the screen shakes. A projectile's Hit doesn't freeze the world, so a ball flying on through Enemies doesn't stutter, and a Hit on the player shows only on the player's Standee, so the game keeps running however many Enemies hit them. A Burst plays its own impact, as any landing does. It is the same for every Skill, except that the Hit of an activation that spent a Super carrot can show heavier: Carrot Throw's freezes the world a little longer, though it is a projectile's, shakes the screen more, and the golden carrot breaks to pieces. How far the Character hit is knocked back, and its Stagger, belong to the Skill.

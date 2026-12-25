@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_table")
-chance = 1.0
+chance = 0.4
 gear_share = 0.25
-grade_bonus = 1
+rare = 0.19
+epic = 0.03
+gold_chance = 1.0
+gold_least = 10
+gold_most = 20

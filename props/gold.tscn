@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/gold.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://standin_art/loot/gold-few.png" id="2_print"]
+[ext_resource type="AudioStream" path="res://sounds/gold.tres" id="gained"]
+[ext_resource type="AudioStream" path="res://sounds/gold_lands.tres" id="lands"]
+
+[sub_resource type="SphereShape3D" id="near"]
+radius = 1.8
+
+[node name="Gold" type="Area3D" groups=["gold"]]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+gained_sound = ExtResource("gained")
+lands_sound = ExtResource("lands")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("near")
+
+[node name="Look" type="Sprite3D" parent="."]
+editor_description = "The offset stands the print's coins on the ground."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+offset = Vector2(0, 120)
+pixel_size = 0.0018
+billboard = 1
+texture_filter = 3
+texture = ExtResource("2_print")

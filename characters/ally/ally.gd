@@ -75,14 +75,16 @@ func be_with(character: Character, made: Snapshot) -> void:
 		modifiers.append(at_its_end)
 
 
-# What its Hits get from what its Character wears: the share of Health they take, and the Burst of a kill.
+# What its Hits get from what its Character wears: the share of Health they take, the chance of a critical
+# one, and the Burst of a kill.
 static func _from_gear(made: Snapshot) -> Modifier:
-	var share := NumberChange.new()
-	share.number = Skill.HEALTH_SHARE
-	share.kind = NumberChange.Kind.FLAT
-	share.amount = made.numbers.get(Skill.HEALTH_SHARE, 0.0)
 	var worn := Modifier.new()
-	worn.number_changes = [share]
+	for number: StringName in [Skill.HEALTH_SHARE, Skill.CRITICAL_CHANCE, Skill.CRITICAL_DAMAGE]:
+		var change := NumberChange.new()
+		change.number = number
+		change.kind = NumberChange.Kind.FLAT
+		change.amount = made.numbers.get(number, 0.0)
+		worn.number_changes.append(change)
 	worn.triggers = made.triggers(Trigger.When.KILL).filter(func(trigger: Trigger) -> bool: return trigger.burst)
 	return worn
 

@@ -1,10 +1,10 @@
 class_name LootCard
 extends Control
 ## The Loot card (see GLOSSARY.md): what the player just gained, for a moment, at the bottom of the screen
-## between the thumbs. A Stamp shows small, a piece of Gear larger, with its Sockets by its name, what it does
-## and where to put it on; a piece they already had says that it opened a Socket. Several wait for each other,
+## between the thumbs. A Stamp shows small, a piece of Gear larger, with its Rarity and its Sockets by its
+## name, what it does and where to put it on. Several wait for each other,
 ## and one the player has looked at on the Gear screen meanwhile is left out. It takes no input, and waits
-## while the game is paused. The one special piece an Act gives shows as a GearReveal instead.
+## while the game is paused. A legendary piece shows as a GearReveal instead.
 
 ## How long a Stamp's card and a piece of Gear's stay, in seconds, and how long one takes to come and to go.
 const STAMP_SECONDS := 1.6
@@ -13,6 +13,8 @@ const SLIDE := 0.18
 ## How wide the two are, in HUD units.
 const STAMP_WIDTH := 380.0
 const GEAR_WIDTH := 560.0
+## How much the Skill slots take at the right: on a narrow screen the card stays left of them.
+const SLOTS_WIDTH := 345.0
 const GEAR_ART := 104.0
 const STAMP_ART := 60.0
 const PUT_IT_ON := "Wear it in the pause menu"
@@ -23,7 +25,7 @@ const PUT_IT_ON := "Wear it in the pause menu"
 @export var gear_sound: AudioStream
 
 var _waiting: Array[Resource] = []
-var _are_new: Array[bool] = [] # for each waiting: false for a piece the player already had
+var _whole := 0.0 # how long the card stays in all, in seconds
 var _left := 0.0 # how long the card still stays, in seconds
 
 @onready var _card: Control = $Card
@@ -33,13 +35,12 @@ func _ready() -> void:
 	player.satchel.gained.connect(_on_gained)
 
 
-func _on_gained(item: Resource, is_new: bool) -> void:
-	var piece := item as GearPiece
-	if piece and piece.is_special and is_new:
+func _on_gained(item: Resource) -> void:
+	var gear := item as Gear
+	if gear and gear.rarity == Rarity.Tier.LEGENDARY:
 		return # the GearReveal's
-	Sounds.play(gear_sound if piece else stamp_sound)
+	Sounds.play(gear_sound if gear else stamp_sound)
 	_waiting.append(item)
-	_are_new.append(is_new)
 
 
 func _process(delta: float) -> void:
@@ -50,25 +51,29 @@ func _process(delta: float) -> void:
 			_card.hide()
 	while not _card.visible and not _waiting.is_empty():
 		var next := _waiting.pop_front() as Resource
-		var is_new := _are_new.pop_front() as bool
 		if next in player.satchel.unseen:
-			_show_item(next, is_new)
+			_show_item(next)
 
 
-func _show_item(item: Resource, is_new: bool) -> void:
+func _show_item(item: Resource) -> void:
 	var stamp := item as Stamp
-	var piece := item as GearPiece
-	(%Art as TextureRect).texture = stamp.texture if stamp else piece.texture
+	var gear := item as Gear
+	(%Art as TextureRect).texture = stamp.texture if stamp else gear.piece.texture
 	(%Art as TextureRect).custom_minimum_size = Vector2.ONE * (STAMP_ART if stamp else GEAR_ART)
-	(%Name as Label).text = stamp.title if stamp else piece.title
+	(%Name as Label).text = stamp.title if stamp else gear.title()
+	(%Rarity as RarityMark).rarity = Rarity.of(item)
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
-	(%Line as Label).text = stamp.line if stamp else piece.power_line if is_new else "The spare became a socket on your gear."
+	(%Line as Label).text = stamp.line if stamp else ", ".join(gear.stat_lines())
 	(%Where as Label).text = PUT_IT_ON
-	(%Where as Label).visible = piece != null and is_new
+	(%Where as Label).visible = gear != null
 	var held: Array[Stamp] = []
-	(%Sockets as SocketMarks).show_sockets(player.satchel.sockets(piece) if piece else held)
-	(%HasSocket as Label).visible = piece != null and is_new and (%Sockets as SocketMarks).count() > 0
-	_card.size.x = STAMP_WIDTH if stamp else GEAR_WIDTH
+	(%Sockets as SocketMarks).show_sockets(gear.stamps if gear else held)
+	(%HasSocket as Label).visible = gear != null and (%Sockets as SocketMarks).count() > 0
+	# A long name wraps, while a Stamp's has its stars right behind it.
+	(%Name as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if gear else TextServer.AUTOWRAP_OFF
+	(%Name as Label).size_flags_horizontal = Control.SIZE_EXPAND_FILL if gear else Control.SIZE_FILL
+	_whole = STAMP_SECONDS if stamp else GEAR_SECONDS
+	_card.size.x = minf(STAMP_WIDTH if stamp else GEAR_WIDTH, SafeArea.within_margin(self).size.x - SLOTS_WIDTH)
 	_left = STAMP_SECONDS if stamp else GEAR_SECONDS
 	_card.show()
 	_place()
@@ -77,8 +82,8 @@ func _show_item(item: Resource, is_new: bool) -> void:
 # At the bottom of the safe area, sliding in from below and out again, as high as its text needs.
 func _place() -> void:
 	var inside := SafeArea.within_margin(self)
-	var whole := STAMP_SECONDS if _card.size.x == STAMP_WIDTH else GEAR_SECONDS
 	_card.size.y = ($Card/Row as Control).get_combined_minimum_size().y + 20.0
-	var shown := clampf(minf(whole - _left, _left) / SLIDE, 0.0, 1.0)
+	var shown := clampf(minf(_whole - _left, _left) / SLIDE, 0.0, 1.0)
 	var below := (1.0 - ease(shown, 0.4)) * (_card.size.y + size.y - inside.end.y)
-	_card.position = Vector2(inside.get_center().x - _card.size.x / 2.0, inside.end.y - _card.size.y + below)
+	var left := minf(inside.get_center().x - _card.size.x / 2.0, inside.end.x - SLOTS_WIDTH - _card.size.x)
+	_card.position = Vector2(maxf(left, inside.position.x), inside.end.y - _card.size.y + below)

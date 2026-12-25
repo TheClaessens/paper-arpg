@@ -68,6 +68,8 @@ var _reached: Reachable # what it can use from where it stands; ask reached(), a
 @onready var build: Build = $Build
 ## The Gear and the Stamps it has found, and the Sockets they sit in.
 @onready var satchel: Satchel = $Satchel
+## The Drop it can pick up from where it stands.
+@onready var pick_up: PickUp = $PickUp
 ## What the fox wears, which its Standee, its Portrait and the pause menu's Standee show. Found when
 ## asked, not when ready, so the pause menu's Standee can wear it before the Player is ready.
 var appearance: Appearance:
@@ -101,12 +103,14 @@ func _ready() -> void:
 	_controls.slot_released.connect(_controller_aim.lift)
 	_controls.slot_released.connect(skill_bar.set_held.bind(false))
 	_controls.aim_cancelled.connect(_controller_aim.cancel)
+	_controls.pick_up_pressed.connect(pick_up.take)
 	_controller_aim.let_go.connect(_on_controller_aim_let_go)
 	_controller_aim.hidden.connect(hide_aim)
 	skill_bar.changed.connect(_on_slot_changed)
 	killed.connect(_on_killed)
 	build.player = self
 	drops.player = self
+	pick_up.player = self
 	satchel.start(self)
 	build.points_changed.connect(_show_super_carrots)
 	character_level.gained.connect(func() -> void: build.points += 1) # the only source of points in play
@@ -120,6 +124,16 @@ func _on_killed(victim: Character) -> void:
 	character_level.earn_kill()
 	satchel.on_killed(victim)
 	drops.leave(victim)
+
+
+## Makes it `share` faster than it is by itself, such as 0.1 for 10%, until told another.
+func quicken(share: float) -> void:
+	_movement.quicker = share
+
+
+## How much Health a Hit made as `snapshot` takes from it now: less the more armour its Gear gives.
+func damage_of(snapshot: Snapshot) -> float:
+	return super(snapshot) * (1.0 - minf(satchel.stat(Stat.Id.ARMOUR), 100.0) / 100.0)
 
 
 ## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains a

@@ -226,20 +226,22 @@ func test_a_drop_sounds_as_it_lands() -> void:
 	stamp.position = Vector3(50, 0, 0) # out of reach
 	add_child_autofree(stamp)
 	var gear: Drop = Drops.DropScene.instantiate()
-	gear.item = player.appearance.body.piece_called(&"candle")
+	var epic := Gear.plain(player.appearance.body.piece_called(&"candle"))
+	epic.rarity = Rarity.Tier.EPIC
+	gear.item = epic
 	gear.position = Vector3(50, 0, 0)
 	add_child_autofree(gear)
-	assert_eq(heard, [stamp.stamp_sound, gear.gear_sound] as Array[AudioStream])
+	assert_eq(heard, [stamp.common_sound, gear.rare_sound] as Array[AudioStream])
 
 
 func test_gear_put_on_and_a_stamp_stuck_in_have_their_own_sounds() -> void:
 	var player := Fixture.player(self)
 	player.satchel.gain(Stamp.named(&"thorn", 1))
-	player.satchel.gain(player.appearance.body.piece_called(&"candle"))
+	Fixture.gear(player, &"candle")
 	var screen: GearScreen = (load("res://ui/gear_screen.tscn") as PackedScene).instantiate()
 	screen.player = player
 	screen.show_fox(player.appearance)
-	player.satchel.gain(player.appearance.body.piece_called(&"postal")) # opens a Socket on it
+	player.satchel.worn(GearPiece.Area.HEADWEAR).stamps.resize(1)
 	player.satchel.unseen.clear()
 	add_child_autofree(screen)
 	screen.open(true)

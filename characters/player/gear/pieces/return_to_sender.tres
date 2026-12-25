@@ -39,7 +39,6 @@ description = "Every undelivered letter is tied into this tail, birthday money a
 power_line = "Your thrown carrots fly back and your other skills repeat once, all at half strength."
 power = Array[ExtResource("modifier")]([ExtResource("power")])
 is_special = true
-sockets = 1
 texture = ExtResource("texture")
 pivot = Vector2(1440, 935)
 pose_places = PackedVector3Array(-135, -224, 10, -94, -221, 9, -104, -145, 0, -85, -193, 8, -93, -248, 11, -24, -203, 8)

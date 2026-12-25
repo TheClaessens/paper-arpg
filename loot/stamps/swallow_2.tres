@@ -1,26 +1,13 @@
 [gd_resource type="Resource" script_class="Stamp" format=3 uid="uid://bdpp4nxt6bfxe"]
 
 [ext_resource type="Script" path="res://loot/stamp.gd" id="1_stamp"]
-[ext_resource type="Script" path="res://skills/modifier.gd" id="2_modifier"]
-[ext_resource type="Script" path="res://skills/number_change.gd" id="3_change"]
 [ext_resource type="Texture2D" path="res://standin_art/loot/stamp-swallow.png" id="4_texture"]
-
-[sub_resource type="Resource" id="change_1"]
-script = ExtResource("3_change")
-number = &"Cooldown"
-kind = 2
-amount = -12.0
-
-[sub_resource type="Resource" id="modifier"]
-script = ExtResource("2_modifier")
-title = "Swallow stamp: 12% less cooldown"
-number_changes = Array[ExtResource("3_change")]([SubResource("change_1")])
 
 [resource]
 script = ExtResource("1_stamp")
 kind = &"swallow"
 grade = 2
 title = "Swallow stamp"
-line = "12% less cooldown"
+line = "Each kill makes you walk 22% faster for 3 s"
 texture = ExtResource("4_texture")
-modifier = SubResource("modifier")
+hastens = 0.22

@@ -123,8 +123,8 @@ func test_a_kill_can_leave_a_drop_where_the_killed_character_stood() -> void:
 	var drops := _drops()
 	assert_eq(drops.size(), 1, "beside the killed Character")
 	var drop: Drop = drops[0]
-	assert_eq(drop.position, zombie.position)
-	assert_eq(drop.item, rolled[0], "the seed decides it")
+	assert_lt(drop.position.distance_to(zombie.position), 1.0)
+	assert_eq(Rarity.of(drop.item), Rarity.of(rolled[0]), "the seed decides it")
 
 
 func test_a_drop_whose_level_is_freed_first_is_never_made() -> void:
@@ -146,23 +146,15 @@ func test_a_kill_leaves_no_drop_at_chance_0() -> void:
 	assert_eq(_drops().size(), 0)
 
 
-func test_walking_over_a_drop_puts_it_in_the_satchel() -> void:
+func test_walking_over_a_drop_leaves_it_until_it_is_picked_up() -> void:
 	var thorn := Stamp.named(&"thorn", 1)
 	player.satchel.gain(thorn) # a copy already owned
 	var drop: Drop = DropScene.instantiate()
 	drop.item = thorn
 	add_child(drop)
 	await wait_physics_frames(3)
+	assert_eq(player.satchel.stamps.count(thorn), 1, "still on the ground")
+	player.pick_up.look()
+	player.pick_up.take()
 	assert_eq(player.satchel.stamps.count(thorn), 2, "one more copy")
 	assert_true(not is_instance_valid(drop) or drop.is_queued_for_deletion(), "picked up")
-
-
-func test_an_enemy_doesnt_pick_up_a_drop() -> void:
-	Fixture.zombie_at(self, Vector3(5.0, 0.0, 0.0), true)
-	var drop: Drop = DropScene.instantiate()
-	drop.item = Stamp.named(&"heart", 1)
-	drop.position = Vector3(5.0, 0.0, 0.0) # under the zombie, away from the player
-	add_child(drop)
-	await wait_physics_frames(3)
-	assert_true(is_instance_valid(drop) and not drop.is_queued_for_deletion(), "still on the ground")
-	assert_eq(player.satchel.stamps, [] as Array[Stamp])

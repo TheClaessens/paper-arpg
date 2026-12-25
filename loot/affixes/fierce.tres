@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Affix" format=3]
+
+[ext_resource type="Script" path="res://loot/affix.gd" id="1_affix"]
+
+[resource]
+script = ExtResource("1_affix")
+id = &"fierce"
+word = "Fierce"
+stat = 2
+least = 10
+most = 25

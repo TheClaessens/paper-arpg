@@ -10,9 +10,7 @@ var player: Player
 func before_each() -> void:
 	Appearance.forget_session()
 	player = Fixture.player(self)
-	var tail := player.appearance.body.piece_called(&"sender")
-	player.satchel.gain(tail)
-	player.satchel.wear(tail)
+	player.satchel.wear(Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY, 1))
 
 
 func after_each() -> void:

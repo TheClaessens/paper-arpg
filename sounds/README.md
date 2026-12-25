@@ -4,7 +4,7 @@ The game's Sounds (see `GLOSSARY.md`), made by Codex, an AI, for the developer. 
 its takes in `takes/`. Which moment plays which is set where the moment is: `.scratch/sound/spec.md` lists them.
 
 Codex mixed them from the recordings below, with part of each Sound computed in code: the `make_sounds*.js` files in
-`.scratch/sound/` made the takes (`loot_sounds.js` those of the loot), and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
+`.scratch/sound/` made the takes (`loot_sounds.js` and `gold_sounds.js` those of the loot), and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
 Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for no credit; they get it here anyway.
 
 | Sound | Takes | What it is made of | Recordings |
@@ -57,6 +57,9 @@ Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for n
 | `boss_down` | 1 | Box taps and pulled fibres let paper folds go one by one before a cardboard swing and swishes lift a shower of sheets that falls to a single soft landing. | 387083, 389438, 450043, 463763, 464302, 465450, 523230 |
 | `drop` | 3 | Box taps and fluttering paper give a wrapped parcel a hollow hop, two small knocks and a rustling settle. | 389438, 450043, 465450 |
 | `drop_rare` | 2 | A paper parcel hops on box taps and settles with a larger card strike that sets modelled wood and foil ringing. | 364932, 389438, 450043, 465450 |
+| `drop_legendary` | 1 | A box hits the dirt, a cardboard swing sends paper scraps flying up, and box taps and paper flicks set a wood and foil chord ringing. | 251648, 364932, 389438, 450043, 464302, 465450, 504626, 523230 |
+| `gold` | 4 | Cardboard taps give two or three short brass clinks as a sheet slides and folds around the coins. | 364932, 389438, 450043, 464302, 465450 |
+| `gold_lands` | 2 | Cardboard taps with a muffled brass ring patter over rustling paper, dry leaves and soft soil. | 260130, 364932, 389438, 450043, 465450, 696531 |
 | `equip` | 3 | Carrot snaps rattle a modelled brass buckle before a trowel brush and sliding sheets pull like cloth and cardboard taps pat the strap flat. | 174941, 389438, 450043, 464302, 465450, 696531, 764585 |
 | `shield_block` | 3 | Two carrot snaps and a cardboard knock set a modelled tin lid wobbling with a paper flick on the rebound. | 174941, 389438, 465450, 764585 |
 | `bell` | 2 | Cardboard taps drive a modelled brass bell and its bouncing clapper, with paper flicks and a swish at the handle. | 389438, 463763, 465450 |

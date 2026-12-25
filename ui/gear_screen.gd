@@ -2,15 +2,17 @@ class_name GearScreen
 extends Control
 ## The Gear screen (see GLOSSARY.md), opened from the pause menu's Gear Postal tag, as approved in
 ## .scratch/fox-gear-mvp2/spec.md. Three columns under a navy header:
-## - left, the fox's own Standee in the courtyard, wearing what it wears. A tap on its head, casting
-##   paw or tail opens that area;
+## - left, the fox's own Standee in the courtyard, wearing what it wears, over its Stats and what the
+##   selected piece would change about them (StatList). A tap on its head, casting paw or tail opens that
+##   area;
 ## - middle, the area between its arrows (the shoulder buttons too), and the area's pieces three
 ##   across in one scrolling grid: first the piece the fox wears, checked (the bare head or a
-##   natural part too), then the area's Spares. Gold marks the selected tile. The count of Spares
-##   over 30 stays below;
-## - right, the selected piece: its art in a stamp, its name, "Equipped" or what it replaces, its
-##   power, what the worn piece does instead and its line, which scroll when long, its Sockets, and its
-##   action: Equip for a Spare, Remove for worn Gear, none for the bare head or a natural part.
+##   natural part too), then the area's Spares, pieces of the same kind together, the rarest first.
+##   Yellow marks the selected tile. The count of loose Stamps and the player's Gold stay below;
+## - right, the selected piece: its art in a stamp, its name, its Rarity with "equipped" or what it
+##   replaces, its Stats, a legendary one's power, what the worn piece does instead and its line, which
+##   scroll when long, its Sockets, and its action: Equip for a Spare, Remove for worn Gear, none for the
+##   bare head or a natural part.
 ## Pressing a Socket (X for the first empty one) opens it: the grid then shows Stamps, first what the
 ## Socket holds, then the loose ones, and the arrows go from Socket to Socket. The action sticks a Stamp
 ## in or takes it out, and three loose ones alike can be pressed (Y). Back returns to the pieces.
@@ -61,7 +63,7 @@ var player: Player
 var area := GearPiece.Area.HEADWEAR
 
 var _selected: GearTile
-var _open: GearPiece # the piece whose Socket is open: the grid shows Stamps; null: it shows pieces
+var _open: Gear # the piece whose Socket is open: the grid shows Stamps; null: it shows pieces
 var _socket := 0 # which Socket of that piece
 var _was: GearPiece # what the fox wore before the last Equip, while the Confirmation stamp shows
 var _stamped := false # the Confirmation stamp shows
@@ -69,6 +71,7 @@ var _dragging := false # a finger drags the grid
 var _focus_before_press: Control # what had focus before the last touch or click landed
 
 @onready var _fox: StandeePicture = $Fox
+@onready var _stats: StatList = $Stats
 @onready var _tray: ScrollContainer = %Tray
 @onready var _tiles: GridContainer = %Tiles
 @onready var _hints: ControllerHints = %Hints
@@ -105,11 +108,11 @@ func show_fox(appearance: Appearance) -> void:
 func open(hidden: bool) -> void:
 	_dragging = false
 	for item in player.satchel.unseen:
-		if item is GearPiece:
-			area = (item as GearPiece).area
+		if item is Gear:
+			area = (item as Gear).piece.area
 	_show_area(hidden)
 	for tile: GearTile in _tiles.get_children():
-		if tile.piece and tile.piece in player.satchel.unseen:
+		if tile.gear and tile.gear in player.satchel.unseen:
 			tile.grab_focus(hidden)
 			_select(tile)
 			break
@@ -143,31 +146,34 @@ func ways_to_wear() -> Array[Control]:
 func ways_to_stick() -> Array[Control]:
 	if _open:
 		return [%Equip as Control if not _worn() else _tiles.get_child(-1) as Control]
-	var empty := player.satchel.sockets(_selected.piece).find(null) if _selected.piece else -1
+	var empty := _selected.gear.stamps.find(null) if _selected.gear else -1
 	return [%Sockets.get_child(empty) as Control if empty >= 0 else $AreaBar/Next as Control]
 
 
-# The area's tiles afresh, the worn piece first, then its Spares in the body's order; `chosen` or else the
-# first selected, the grid at its top.
-func _show_area(hidden: bool, chosen: GearPiece = null) -> void:
+# The area's tiles afresh, the worn piece first, then its Spares in the body's order, the rarest of a kind
+# first and then the one with the most Sockets; `chosen` or else the first selected, the grid at its top.
+func _show_area(hidden: bool, chosen: Gear = null) -> void:
 	_open = null
 	(%Heading as Label).text = HEADINGS[area]
 	_clear()
 	_show_arrows()
-	var worn := player.appearance.worn(area)
-	_add_tile(worn, true)
+	_add_tile(player.satchel.worn(area), true)
 	for piece in player.appearance.body.pieces_for(area):
-		if not piece.is_natural() and piece != worn and player.satchel.owns(piece):
-			_add_tile(piece, false)
-	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.piece == chosen, hidden)
+		var spares := player.satchel.gear.filter(func(gear: Gear) -> bool:
+			return gear.piece == piece and not player.satchel.is_worn(gear))
+		spares.sort_custom(func(a: Gear, b: Gear) -> bool:
+			return a.rarity > b.rarity or (a.rarity == b.rarity and a.stamps.size() > b.stamps.size()))
+		for gear: Gear in spares:
+			_add_tile(gear, false)
+	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.gear == chosen, hidden)
 
 
-# The Stamps for Socket `socket` of `piece`: first what it holds, then each kind of loose one, higher
+# The Stamps for Socket `socket` of `gear`: first what it holds, then each kind of loose one, higher
 # grades first. `chosen`, or else the first, selected.
-func _open_socket(piece: GearPiece, socket: int, hidden: bool, chosen: Stamp = null) -> void:
-	_open = piece
+func _open_socket(gear: Gear, socket: int, hidden: bool, chosen: Stamp = null) -> void:
+	_open = gear
 	_socket = socket
-	var held := player.satchel.sockets(piece)
+	var held := gear.stamps
 	(%Heading as Label).text = "Socket %d" % (socket + 1) if held.size() > 1 else "Socket"
 	_clear()
 	_show_arrows()
@@ -211,10 +217,10 @@ func _new_tile() -> GearTile:
 	return tile
 
 
-func _add_tile(piece: GearPiece, worn: bool) -> void:
+func _add_tile(gear: Gear, worn: bool) -> void:
 	var tile := _new_tile()
-	tile.show_piece(piece, _art(piece), worn, player.satchel.sockets(piece))
-	tile.mark(piece != null and piece in player.satchel.unseen)
+	tile.show_gear(gear, _art(gear), worn)
+	tile.mark(gear != null and gear in player.satchel.unseen)
 
 
 # The arrows go to the next area, with a dot when something new is there, or to the next Socket.
@@ -223,22 +229,35 @@ func _show_arrows() -> void:
 		var arrow := $AreaBar/Previous if by < 0 else $AreaBar/Next as Button
 		var there := posmod(area + by, HEADINGS.size())
 		(arrow.get_node(^"New") as Control).visible = _open == null and player.satchel.unseen.any(
-				func(item: Resource) -> bool: return item is GearPiece and (item as GearPiece).area == there)
-		var leads := _open == null or player.satchel.sockets(_open).size() > 1
+				func(item: Resource) -> bool: return item is Gear and (item as Gear).piece.area == there)
+		var leads := _open == null or _open.stamps.size() > 1
 		arrow.disabled = not leads
 		arrow.modulate.a = 1.0 if leads else 0.0
-	_hints.set_word("RB", "Area" if _open == null else "Socket" if player.satchel.sockets(_open).size() > 1 else "")
+	_hints.set_word("RB", "Area" if _open == null else "Socket" if _open.stamps.size() > 1 else "")
 
 
-# A piece's illustration; the bare head's is the fox's own head, from its Portrait.
-func _art(piece: GearPiece) -> Texture2D:
+# A piece's illustration. Without Gear that of the area's natural part, or for the bare head the fox's own
+# head, from its Portrait.
+func _art(gear: Gear) -> Texture2D:
+	var piece := _piece(gear)
 	return piece.texture if piece else player.appearance.body.portrait.neutral
 
 
-# How many Stamps sit in no Socket, under the grid.
+# What `gear` is, or without it the area's natural part, or null for the bare head.
+func _piece(gear: Gear) -> GearPiece:
+	if gear:
+		return gear.piece
+	for piece in player.appearance.body.pieces_for(area):
+		if piece.is_natural():
+			return piece
+	return null
+
+
+# How many Stamps sit in no Socket and how much Gold there is, under the grid.
 func _show_count() -> void:
 	var loose := player.satchel.stamps.size()
 	(%Count as Label).text = "1 stamp" if loose == 1 else "%d stamps" % loose
+	(%Gold as Label).text = str(player.satchel.gold)
 
 
 # A worn piece changed while the screen shows, not by it: the area afresh. The count follows any
@@ -248,7 +267,7 @@ func _follow_appearance() -> void:
 	if not is_visible_in_tree():
 		return
 	_show_count()
-	if _open == null and (_tiles.get_child(0) as GearTile).piece != player.appearance.worn(area):
+	if _open == null and (_tiles.get_child(0) as GearTile).gear != player.satchel.worn(area):
 		_show_area(not _selected.has_focus(true))
 
 
@@ -280,8 +299,8 @@ func _select(tile: GearTile) -> void:
 	for each: GearTile in _tiles.get_children():
 		each.select(each == tile)
 	tile.mark(false)
-	if tile.piece:
-		player.satchel.see(tile.piece)
+	if tile.gear:
+		player.satchel.see(tile.gear)
 	if tile.stamp:
 		player.satchel.see(tile.stamp)
 	_show_details()
@@ -310,24 +329,34 @@ func _show_details() -> void:
 
 
 func _show_piece() -> void:
-	var piece := _selected.piece
-	var worn := player.appearance.worn(area)
-	(%Art as TextureRect).texture = _art(piece)
-	(%Name as Label).text = _title(piece)
+	var gear := _selected.gear
+	var piece := _piece(gear)
+	var worn := _piece(player.satchel.worn(area))
+	(%Art as TextureRect).texture = _art(gear)
+	(%Rarity as RarityMark).visible = gear != null
+	if gear:
+		(%Rarity as RarityMark).rarity = gear.rarity
+	(%Name as Label).text = gear.title() if gear else _title(piece)
 	(%Stars as GradeStars).grade = 0
 	(%Tick as Control).visible = _worn() and not _stamped
 	if _stamped:
 		_say("Was %s" % _title(_was), true)
 	elif _worn():
-		_say("Equipped", true)
+		_say(_with_rarity(gear, "equipped"), true)
+	elif worn == piece:
+		_say(_with_rarity(gear, "replaces your %s one" % Rarity.WORDS[player.satchel.worn(area).rarity]), false)
 	else:
-		_say("Replaces %s" % _title(worn), false)
-	var other := worn.power_line if worn and not _worn() else ""
-	_describe(piece.power_line if piece else "", "Worn now: %s" % other if other else "",
+		_say(_with_rarity(gear, "replaces %s" % _title(worn)), false)
+	var now := player.satchel.worn(area)
+	var other := now.piece.power_line if now and now != gear and now.has_power() else ""
+	(%Stats as Label).text = "\n".join(gear.stat_lines()) if gear else ""
+	(%Stats as Label).visible = gear != null and not gear.affixes.is_empty()
+	_stats.show_stats(player.satchel, gear)
+	_describe(piece.power_line if gear and gear.has_power() else "", "Worn now: %s" % other if other else "",
 			piece.description if piece else BARE_HEAD_LINE)
 	(%Press as Control).hide()
 	_hints.set_word("Y", "")
-	_show_sockets(piece)
+	_show_sockets(gear)
 
 
 func _show_stamp() -> void:
@@ -337,7 +366,10 @@ func _show_stamp() -> void:
 	(%Name as Label).text = stamp.title if stamp else EMPTY_SOCKET
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
 	(%Tick as Control).visible = false
-	_say("In %s" % _open.title if _worn() else "%d loose" % loose, _worn())
+	(%Rarity as Control).visible = false
+	(%Stats as Label).visible = false
+	_stats.show_stats(player.satchel, null)
+	_say("In %s" % _open.title() if _worn() else "%d loose" % loose, _worn())
 	var hint := EMPTY_SOCKET_LINE if player.satchel.stamps else NO_STAMPS_LINE
 	_describe(stamp.line if stamp else "", "", "" if stamp else hint)
 	var presses := stamp != null and not _worn() and player.satchel.can_press(stamp)
@@ -347,6 +379,11 @@ func _show_stamp() -> void:
 	_hints.set_word("Y", "Press %d" % Satchel.PRESSED if presses else "")
 	(%SocketRow as Control).hide()
 	_hints.set_word("X", "")
+
+
+# `words` after the Rarity of `gear`: "Epic, equipped". Without Gear just the words.
+func _with_rarity(gear: Gear, words: String) -> String:
+	return "%s, %s" % [Rarity.word(gear.rarity), words] if gear else words[0].to_upper() + words.substr(1)
 
 
 func _say(words: String, worn: bool) -> void:
@@ -361,12 +398,14 @@ func _describe(power: String, instead: String, line: String) -> void:
 		(each[0] as Label).visible = not (each[1] as String).is_empty()
 
 
-# `piece`'s Sockets under it. The first empty one has a dot while there is a loose Stamp for it.
-func _show_sockets(piece: GearPiece) -> void:
+# `gear`'s Sockets under it. The first empty one has a dot while there is a loose Stamp for it.
+func _show_sockets(gear: Gear) -> void:
 	for old in %Sockets.get_children():
 		%Sockets.remove_child(old)
 		old.queue_free()
-	var held := player.satchel.sockets(piece)
+	var held: Array[Stamp] = []
+	if gear:
+		held = gear.stamps
 	var first_empty := held.find(null)
 	for index in held.size():
 		var socket: GearTile = TileScene.instantiate()
@@ -397,9 +436,9 @@ func _press_socket(index: int) -> void:
 	if Console.is_open():
 		return
 	Sounds.play(press_sound)
-	var piece := _selected.piece
-	var empty := player.satchel.sockets(piece)[index] == null
-	_open_socket(piece, index, not _selected.has_focus(true))
+	var gear := _selected.gear
+	var empty := gear.stamps[index] == null
+	_open_socket(gear, index, not _selected.has_focus(true))
 	if empty and _tiles.get_child_count() > 1:
 		(_tiles.get_child(1) as GearTile).grab_focus(not _selected.has_focus(true))
 		_select(_tiles.get_child(1) as GearTile)
@@ -410,7 +449,7 @@ func _press_socket(index: int) -> void:
 func _can_act() -> bool:
 	if _stamped:
 		return false
-	return _selected.stamp != null if _open else _selected.piece != null and not _selected.piece.is_natural()
+	return _selected.stamp != null if _open else _selected.gear != null
 
 
 func _title(piece: GearPiece) -> String:
@@ -430,8 +469,8 @@ func _act() -> void:
 			Sounds.play(take_off_sound)
 			_show_area(hidden)
 		return
-	var was := player.appearance.worn(area)
-	if not player.satchel.wear(_selected.piece).is_empty():
+	var was := _piece(player.satchel.worn(area))
+	if not player.satchel.wear(_selected.gear).is_empty():
 		return
 	Sounds.play(equip_sound)
 	_show_area(hidden)
@@ -488,7 +527,7 @@ func _step(by: int) -> void:
 	if Console.is_open(): # LB and RB would take focus from its field
 		return
 	if _open:
-		_open_socket(_open, posmod(_socket + by, player.satchel.sockets(_open).size()), not _selected.has_focus(true))
+		_open_socket(_open, posmod(_socket + by, _open.stamps.size()), not _selected.has_focus(true))
 		return
 	area = posmod(area + by, HEADINGS.size()) as GearPiece.Area
 	_show_area(not _selected.has_focus(true))
@@ -551,8 +590,11 @@ func _layout() -> void:
 	var paper := $Paper as Control
 	paper.position = Vector2(details, 0)
 	paper.size = Vector2(size.x - details, size.y)
+	var stats := StatList.height_for(grid)
 	_fox.position = Vector2(0, header + 10.0)
-	_fox.size = Vector2(grid, size.y - header - 10.0)
+	_fox.size = Vector2(grid, size.y - header - 10.0 - stats)
+	_stats.position = Vector2(0, size.y - stats)
+	_stats.size = Vector2(grid, stats)
 	($Back as Control).position = inside.position
 	($Title as Control).position = inside.position + Vector2(92, -4)
 	var bar := $AreaBar as Control

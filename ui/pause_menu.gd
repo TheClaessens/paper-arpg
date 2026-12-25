@@ -155,6 +155,8 @@ func shows_skill_bar() -> bool:
 ## thing on each screen on the way there, and every Node a point can go in on a Skill page. Nothing on a
 ## screen that doesn't lead there, or for a Tip that is done in play.
 func targets(tip: Tips.Tip) -> Array[Control]:
+	if tip == Tips.Tip.PICK_UP and _view == View.PLAY and hud.pick_up.visible:
+		return [hud.pick_up]
 	if tip < Tips.Tip.SPEND_POINT:
 		return []
 	if _view == View.PLAY:

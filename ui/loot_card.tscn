@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://sounds/stamp.tres" id="stamp_sound"]
 [ext_resource type="AudioStream" path="res://sounds/gear.tres" id="gear_sound"]
 [ext_resource type="Script" path="res://ui/socket_marks.gd" id="marks"]
+[ext_resource type="Script" path="res://ui/rarity_mark.gd" id="rarity"]
 
 [node name="LootCard" type="Control"]
 layout_mode = 3
@@ -74,6 +75,14 @@ theme_type_variation = &"LootCardText"
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"GearSubtitle"
+
+[node name="Rarity" type="Control" parent="Card/Row/Text/Title"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("rarity")
 
 [node name="Name" type="Label" parent="Card/Row/Text/Title"]
 unique_name_in_owner = true

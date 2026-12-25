@@ -6,7 +6,8 @@ extends RefCounted
 ## It names Skills, Nodes and Supports by their files and ids, so a later version of the game leaves out
 ## what it no longer has, and the points of a Node that is gone come back to the player.
 
-const VERSION := 1
+## Version 2 has Gear with Stats, and powers on legendary Gear only.
+const VERSION := 2
 
 ## The file. A test puts it elsewhere.
 static var path := "user://save.json"
@@ -33,7 +34,7 @@ static func exists() -> bool:
 
 
 ## The Save in the file, or null without one that can be read. One that can't be read is set aside under
-## another name, never deleted.
+## another name, never deleted. One of an older version is copied first, since playing on changes it.
 static func read() -> SaveGame:
 	if not exists():
 		return null
@@ -47,6 +48,8 @@ static func read() -> SaveGame:
 			aside += 1
 		DirAccess.rename_absolute(path, "%s.unreadable-%d" % [path, aside])
 		return null
+	if _whole(data["version"]) < VERSION:
+		_copy_aside(_whole(data["version"]))
 	var save := SaveGame.new()
 	save.level = str(data.get("level", ""))
 	save.act_finished = _is_true(data.get("act_finished"))
@@ -56,6 +59,21 @@ static func read() -> SaveGame:
 		save.tips.append(str(tip))
 	save.character = _dictionary(data.get("character"))
 	return save
+
+
+# Copies the file, of version `version`, to a name beside it that holds nothing else. Once: not again while
+# the file is still the same.
+static func _copy_aside(version: int) -> void:
+	var text := FileAccess.get_file_as_string(path)
+	var number := 1
+	var copy := "%s.version-%d-%d" % [path, version, number]
+	while FileAccess.file_exists(copy):
+		if FileAccess.get_file_as_string(copy) == text:
+			return
+		number += 1
+		copy = "%s.version-%d-%d" % [path, version, number]
+	if DirAccess.copy_absolute(path, copy) != OK:
+		push_error("Couldn't copy the old Save to %s" % copy)
 
 
 ## Writes it to the file: whole to another file first, so a game stopped halfway leaves the old one.

@@ -4,7 +4,10 @@
 
 [resource]
 script = ExtResource("1_table")
-rolls = 2
 chance = 1.0
-pieces = 1
-grade_bonus = 4
+gear_share = 0.5
+rare = 0.33
+epic = 0.07
+gold_chance = 1.0
+gold_least = 30
+gold_most = 50

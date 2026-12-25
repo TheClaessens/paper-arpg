@@ -17,6 +17,7 @@ extends Control
 ## its lift does nothing, before or after the Conversation.
 ## While a Skill is aimed by holding its button on a controller, the hint that says how to cancel shows
 ## left of the bar.
+## The Pick-up button shows between the main slot and the small ones while a Drop is near (PickUpButton).
 ## Sizes are in viewport units: on an iPhone 17 Pro, 1 pt is about 1.6 of them.
 
 @export var player: Player
@@ -46,6 +47,15 @@ var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are
 var _thumb: Array[Vector2] = [] # where each slot's thumb is now
 var _was_paused := false # the tree was paused last frame
 
+## Where the Pick-up button sits: this far from the main slot's centre, up and left, and this wide.
+@export var pick_up_radius := 118.0
+@export var pick_up_size := 68.0
+
+var _on_controller := false
+
+## The Pick-up button.
+@onready var pick_up: PickUpButton = $PickUpButton
+@onready var _pick_up_badge: ButtonBadge = $PickUpBadge
 @onready var _cancel_hint: Control = $CancelHint
 
 
@@ -67,6 +77,7 @@ func _ready() -> void:
 		button.show_skill(player.skill_bar.skill_in(slot))
 		_buttons.append(button)
 		_badges.append(get_node("Badge%d" % slot) as ButtonBadge)
+	pick_up.player = player
 	player.skill_bar.changed.connect(_on_slot_changed)
 	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].show_held())
 	get_viewport().size_changed.connect(_layout)
@@ -85,6 +96,7 @@ func _process(_delta: float) -> void:
 				_steer(slot, _thumb[slot])
 	_was_paused = paused
 	_cancel_hint.visible = player.aims_on_controller()
+	_pick_up_badge.visible = _on_controller and pick_up.visible
 	for slot in _buttons.size():
 		_buttons[slot].button_held = Input.is_action_pressed(_badges[slot].action)
 		var skill := player.skill_bar.skill_in(slot)
@@ -94,8 +106,9 @@ func _process(_delta: float) -> void:
 ## Shows each slot's Button badge while a controller is the device in use, none on touch (the
 ## start). Handed by the game scene.
 func show_device(device: InputDevice.Device) -> void:
+	_on_controller = device == InputDevice.Device.CONTROLLER
 	for badge in _badges:
-		badge.visible = device == InputDevice.Device.CONTROLLER
+		badge.visible = _on_controller
 
 
 func _on_slot_changed(slot: int, skill: Skill) -> void:
@@ -224,12 +237,19 @@ func _layout() -> void:
 		_buttons[i + 1].place(centre + fan[i], small_size)
 		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
 
+	var pick_up_at := centre - Vector2.ONE * sqrt(0.5) * pick_up_radius
+	pick_up.place(pick_up_at, pick_up_size)
+	_put_badge(_pick_up_badge, pick_up_at + Vector2(-1.0, 1.0) * pick_up_size / 2.0 * sqrt(0.5))
+
 	# Its lower right on the bottom margin, clear of the fan's leftmost slot.
 	var left := centre.x + fan[0].x - small_size / 2.0
 	_cancel_hint.position = Vector2(left - small_size / 4.0, SafeArea.within_margin(self).end.y) - _cancel_hint.size
 
 
 func _place_badge(slot: int, at: Vector2) -> void:
-	var badge := _badges[slot]
+	_put_badge(_badges[slot], at)
+
+
+func _put_badge(badge: ButtonBadge, at: Vector2) -> void:
 	badge.size = badge.get_combined_minimum_size()
 	badge.position = at - badge.size / 2.0

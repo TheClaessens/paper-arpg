@@ -17,8 +17,8 @@ enum Area { HEADWEAR, CASTING_PAW, BACK }
 ## Its name and one line about it, as the Gear screen shows them.
 @export var title := ""
 @export_multiline var description := ""
-## What it does while worn, as one line on the Gear screen, and the Modifiers that do it: they join every
-## activation of the fox's Skills. Both empty for a piece with no power.
+## What a legendary one of it does while worn, as one line on the Gear screen, and the Modifiers that do it:
+## they join every activation of the fox's Skills. Both empty for a piece with no power.
 @export_multiline var power_line := ""
 @export var power: Array[Modifier] = []
 ## Powers no Modifier can say. How many percent more Damage it grows to, 1 for each kill of a Round.
@@ -27,13 +27,12 @@ enum Area { HEADWEAR, CASTING_PAW, BACK }
 @export var quills := 0.0
 ## Whether a carrot picked up flies at the nearest Enemy.
 @export var throws_carrots := false
-## How many Sockets every copy is found with. With 0 it is luck whether it has one (Drops.SOCKET_CHANCE).
-## Another copy opens one more, up to Satchel.MOST_SOCKETS.
-@export var sockets := 0
-## Whether only a table that names it leaves it: the one piece an Act ends with.
+## Whether only a table that names it leaves it, always legendary: the one piece an Act ends with.
 @export var is_special := false
 ## Whether only a table with `dungeon_pieces` rolls it.
 @export var is_dungeon_only := false
+## Whether it is what the fox starts with, which never drops.
+@export var is_starting := false
 @export var texture: Texture2D
 ## The point of the illustration, in its own pixels, that lands on its place.
 @export var pivot := Vector2.ZERO

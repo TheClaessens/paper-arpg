@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/status_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="3_points"]
+[ext_resource type="Texture2D" path="res://standin_art/loot/gold-coin.png" id="4_coin"]
 
 [node name="StatusHud" type="Control"]
 layout_mode = 3
@@ -121,3 +122,28 @@ offset_right = 131.0
 offset_bottom = 63.0
 grow_horizontal = 2
 words = false
+
+[node name="Gold" type="HBoxContainer" parent="Group"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 100.0
+offset_top = 78.0
+offset_right = 200.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_type_variation = &"HudHintRow"
+
+[node name="Coin" type="TextureRect" parent="Group/Gold"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldCount" type="Label" parent="Group/Gold"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldCount"
+text = "0"

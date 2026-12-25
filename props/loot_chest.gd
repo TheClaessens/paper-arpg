@@ -36,7 +36,7 @@ func open(player: Player) -> void:
 	Sounds.play(sound)
 	var toward := player.global_position - global_position
 	toward.y = 0.0
-	player.drops.lay(player.drops.roll(table, Drops.level_of(self)), get_parent(), global_position + toward.limit_length(1.0))
+	player.drops.leave_from(table, Drops.level_of(self), get_parent(), global_position + toward.limit_length(1.0))
 	opened.emit()
 
 

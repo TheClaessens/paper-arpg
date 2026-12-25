@@ -1,5 +1,5 @@
 extends GutTest
-## The Loot card and the reveal of the Act's special piece (.scratch/gear-and-loot/spec.md).
+## The Loot card and the Reveal of a legendary one (.scratch/gear-and-loot/spec.md).
 
 const Fixture := preload("res://tests/fixture.gd")
 
@@ -35,7 +35,7 @@ func _text(of: Control, unique: String) -> String:
 
 func test_a_stamp_and_a_piece_show_one_after_the_other() -> void:
 	player.satchel.gain(Stamp.named(&"thorn", 2))
-	player.satchel.gain(_piece(&"zombie"))
+	Fixture.gear(player, &"zombie")
 	card._process(0.0)
 	assert_eq(_text(card, "Name"), "Thorn stamp")
 	assert_eq((card.get_node("%Stars") as GradeStars).grade, 2)
@@ -47,17 +47,9 @@ func test_a_stamp_and_a_piece_show_one_after_the_other() -> void:
 	assert_false((card.get_node("Card") as Control).visible)
 
 
-func test_another_copy_says_it_opened_a_socket() -> void:
-	player.satchel.gain(_piece(&"postal"))
-	card._process(0.0)
-	assert_string_contains(_text(card, "Line"), "became a socket")
-	assert_eq((card.get_node("%Sockets") as SocketMarks).count(), 1)
-	assert_false((card.get_node("%HasSocket") as Control).visible, "said already")
-
-
 func test_a_new_piece_shows_whether_it_has_a_socket() -> void:
-	player.satchel.gain(_piece(&"zombie"), true)
-	player.satchel.gain(_piece(&"airmail"))
+	Fixture.gear(player, &"zombie", Rarity.Tier.COMMON, 1)
+	Fixture.gear(player, &"airmail")
 	card._process(0.0)
 	assert_true((card.get_node("%HasSocket") as Control).visible)
 	assert_eq((card.get_node("%Sockets") as SocketMarks).count(), 1)
@@ -68,7 +60,7 @@ func test_a_new_piece_shows_whether_it_has_a_socket() -> void:
 
 
 func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
-	player.satchel.gain(_piece(&"sender"))
+	Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY, 1)
 	reveal._process(0.0)
 	assert_true(reveal.visible)
 	assert_true(get_tree().paused)
@@ -85,7 +77,7 @@ func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
 
 func test_the_reveal_waits_while_the_game_is_paused_and_later_leaves_it_off() -> void:
 	get_tree().paused = true
-	player.satchel.gain(_piece(&"sender"))
+	Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY, 1)
 	reveal._process(0.1)
 	assert_false(reveal.visible)
 	get_tree().paused = false
@@ -103,10 +95,12 @@ func test_what_the_player_has_looked_at_meanwhile_shows_no_card() -> void:
 	assert_false((card.get_node("Card") as Control).visible)
 
 
-func test_a_new_piece_and_its_copy_at_once_each_say_their_own() -> void:
-	player.satchel.gain(_piece(&"zombie"))
-	player.satchel.gain(_piece(&"zombie"))
+func test_a_piece_shows_its_rarity_and_its_stats() -> void:
+	var gear := Gear.plain(_piece(&"zombie"))
+	gear.rarity = Rarity.Tier.RARE
+	gear.affixes = {Affix.named(&"sharp"): 8, Affix.named(&"roots"): 12}
+	player.satchel.gain(gear)
 	card._process(0.0)
-	assert_eq(_text(card, "Line"), _piece(&"zombie").power_line)
-	card._process(LootCard.GEAR_SECONDS + 0.1)
-	assert_string_contains(_text(card, "Line"), "became a socket")
+	assert_eq(_text(card, "Name"), "Sharp zombie hare paw of Roots")
+	assert_eq(_text(card, "Line"), "+8% damage, +12 health")
+	assert_eq((card.get_node("%Rarity") as RarityMark).rarity, Rarity.Tier.RARE)

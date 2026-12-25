@@ -1,23 +1,26 @@
 class_name Satchel
 extends Node
-## The player's Satchel (see GLOSSARY.md): the Gear and the Stamps they have found, which Stamp sits in
-## which Socket of which piece, and what all that changes. The Appearance knows what is worn and draws it;
-## the Satchel is the one thing that changes it for the player, anywhere, as the
+## The player's Satchel (see GLOSSARY.md): the Gear, the Stamps and the Gold they have found, which piece of
+## Gear is worn, and what all that changes. Each piece of Gear found is a Gear of its own, so the player can
+## have several of the same. The Appearance draws what is worn and knows it only by its word; the Satchel
+## knows which of the pieces it is, and is the one thing that changes it for the player, anywhere, as the
 ## Build changes. Each change says why it was refused, or nothing when it is
-## done. Worn Gear's own power and the Stamps on it join every activation (see modifiers()).
+## done. The Stats of worn Gear, the power of a legendary piece and the Stamps join every
+## activation (see modifiers()).
 ## The Player hands itself over when ready (see player).
 
-## The player gained `item`: a Stamp, or a piece of Gear (GearPiece). Not `is_new`: they already had the
-## piece, and this copy opened a Socket on it.
-signal gained(item: Resource, is_new: bool)
+## The player gained `item`: a Stamp, or a piece of Gear (Gear).
+signal gained(item: Resource)
+## The player gained `amount` of Gold.
+signal gold_gained(amount: int)
 ## The fox wears something else.
 signal worn_changed
-## `stamp` was put in a Socket of `piece`.
-signal stamped(piece: GearPiece, stamp: Stamp)
-## Anything in it changed, those three included.
+## `stamp` was put in a Socket of `gear`.
+signal stamped(gear: Gear, stamp: Stamp)
+## Anything in it changed, those four included.
 signal changed
 
-## The most Sockets one piece can have.
+## The most Sockets one piece keeps from a save: before each piece found was its own, copies opened them.
 const MOST_SOCKETS := 3
 ## How many Stamps of one kind and grade are pressed into one of the next grade.
 const PRESSED := 3
@@ -26,13 +29,23 @@ const QUILLS_REST := 1.0
 const QUILLS_RADIUS := 2.2
 ## How far a picked-up carrot finds an Enemy to fly at, with a piece that throws it.
 const CARROT_REACH := 9.0
+## How long a kill makes the fox faster, with a Stamp for it, in seconds.
+const HASTE_SECONDS := 3.0
+## Every number of a Skill that is a Damage.
+const DAMAGES: Array[StringName] = [Skill.DAMAGE, CarrotPatch.NETTLE_DAMAGE, Sprout.LAST_DAMAGE]
 
+## How likely the fox's Hits are critical without any Gear, in percent.
+@export var critical_chance := Stat.STARTS[Stat.Id.CRITICAL_CHANCE]
 ## The Sound of a worn piece's quills answering a Hit, or null.
 @export var quills_sound: AudioStream
 
 ## The Player it belongs to, which hands itself over in its _ready().
 var player: Player
 
+## Every piece of Gear the player has, in the order they got them.
+var gear: Array[Gear] = []
+## How much Gold they have.
+var gold := 0
 ## The Stamps in no Socket, one entry per copy.
 var stamps: Array[Stamp] = []
 ## What the player gained and hasn't looked at on the Gear screen yet.
@@ -40,15 +53,14 @@ var unseen: Array[Resource] = []
 ## The chests opened, by Level and place: they stay open when their Level restarts.
 var opened: Dictionary[String, bool] = {}
 
-# Each piece the player owns, with its Sockets: the Stamp in each, or null for an empty one.
-var _sockets: Dictionary[GearPiece, Array] = {}
+var _worn: Dictionary[GearPiece.Area, Gear] = {} # which of them is on; a bare head or a natural part has none
 var _grown := 0 # kills since the Round started, for a piece that grows with them
 var _quills_left := 0.0 # until quills can answer again
 var _base_health := 0.0 # the fox's highest Health without any Gear
 
 
 func _enter_tree() -> void:
-	Console.register(&"loot", _cmd_loot, &"Player", "all|stamp|gear [<stamp|piece>]", "Gain a Stamp, a piece of Gear, or all of it.")
+	Console.register(&"loot", _cmd_loot, &"Player", "all|gold|stamp|gear [<amount|stamp|piece>] [<rarity>]", "Gain Gold, a Stamp, a piece of Gear, or all of it.")
 	Console.register_values(&"stamp", _stamp_words)
 
 
@@ -56,11 +68,11 @@ func _enter_tree() -> void:
 func start(for_player: Player) -> void:
 	player = for_player
 	_base_health = player.health.max_health
-	for area: GearPiece.Area in GearPiece.Area.values():
-		_own(player.appearance.worn(area))
+	_follow_appearance()
 	player.appearance.chosen.connect(_on_chosen)
 	player.hurtbox.hit_taken.connect(_on_player_hit)
-	_update_health()
+	player.skill_activated.connect(_on_skill_activated)
+	_update_fox()
 
 
 ## Empties it, back to the launch Appearance: how an Act starts.
@@ -68,75 +80,64 @@ func start_anew() -> void:
 	stamps.clear()
 	unseen.clear()
 	opened.clear()
-	_sockets.clear()
+	gear.clear()
+	_worn.clear()
+	gold = 0
 	_grown = 0
 	player.appearance.reset()
-	for area: GearPiece.Area in GearPiece.Area.values():
-		_own(player.appearance.worn(area))
+	_follow_appearance()
 	_tell(worn_changed)
 
 
-## Whether the player has `piece`. The fox's own paw and tail are always there.
+## Whether the player has a `piece`, one or several.
 func owns(piece: GearPiece) -> bool:
-	return piece.is_natural() or piece in _sockets
+	return first(piece) != null
 
 
-## Every piece of Gear the player owns, in the order they got them.
-func pieces() -> Array[GearPiece]:
-	return _sockets.keys()
+## The first `piece` they got, or null.
+func first(piece: GearPiece) -> Gear:
+	for each in gear:
+		if each.piece == piece:
+			return each
+	return null
 
 
-## What sits in each Socket of `piece`, null for an empty one. Empty for a piece the player doesn't own.
-func sockets(piece: GearPiece) -> Array[Stamp]:
-	var found: Array[Stamp] = []
-	if piece in _sockets:
-		found.assign(_sockets[piece])
-	return found
+## The piece of Gear worn in `area`, or null for a bare head or the fox's own paw or tail.
+func worn(area: GearPiece.Area) -> Gear:
+	return _worn.get(area)
 
 
-func is_worn(piece: GearPiece) -> bool:
-	return player.appearance.worn(piece.area) == piece
+func is_worn(which: Gear) -> bool:
+	return which != null and worn(which.piece.area) == which
 
 
-## Whether any piece the player owns has a Socket.
-func has_sockets() -> bool:
-	return _sockets.values().any(func(held: Array) -> bool: return not held.is_empty())
-
-
-## Whether another copy of `piece` would open a Socket on it: they own it, and it can have more.
-func can_open_socket(piece: GearPiece) -> bool:
-	return piece in _sockets and _sockets[piece].size() < MOST_SOCKETS
-
-
-## Puts `item`, a Stamp or a piece of Gear, in the Satchel. Allowed anywhere. A new piece comes `with_socket`
-## or without (see Drops.has_socket()). Another copy of a piece opens a Socket on the one they have, and one
-## with every Socket open brings a Stamp of the second grade.
-func gain(item: Resource, with_socket := false) -> void:
-	var piece := item as GearPiece
-	var is_new := piece == null or piece not in _sockets
-	if piece:
-		if piece not in _sockets:
-			_own(piece)
-			if with_socket and _sockets[piece].is_empty():
-				_sockets[piece].append(null)
-		elif can_open_socket(piece):
-			_sockets[piece].append(null)
-		else:
-			item = Stamp.named(Stamp.KINDS.pick_random() as StringName, 2)
-			is_new = true
+## Puts `item`, a Stamp or a piece of Gear, in the Satchel. Allowed anywhere.
+func gain(item: Resource) -> void:
 	if item is Stamp:
 		stamps.append(item as Stamp)
+	else:
+		gear.append(item as Gear)
 	if item not in unseen:
 		unseen.append(item)
-	gained.emit(item, is_new)
+	gained.emit(item)
 	changed.emit()
 
 
-## Puts `piece` on in its area.
-func wear(piece: GearPiece) -> String:
-	if not owns(piece):
-		return "You don't have the %s" % piece.title
-	player.appearance.wear(piece.area, &"none" if piece.is_natural() else piece.word)
+func gain_gold(amount: int) -> void:
+	gold += amount
+	gold_gained.emit(amount)
+	changed.emit()
+
+
+## Puts `which` on in its area.
+func wear(which: Gear) -> String:
+	if which not in gear:
+		return "You don't have the %s" % which.title()
+	_worn[which.piece.area] = which
+	if player.appearance.worn(which.piece.area) == which.piece:
+		_tell(worn_changed) # another of the same: the Appearance sees no change
+	else:
+		player.appearance.wear(which.piece.area, which.piece.word)
 	return ""
 
 
@@ -146,36 +147,35 @@ func take_off(area: GearPiece.Area) -> String:
 	return ""
 
 
-## Puts a copy of `stamp` in `piece`'s Socket `socket`, or in its first empty one with -1. What sat there goes
+## Puts a copy of `stamp` in `which`'s Socket `socket`, or in its first empty one with -1. What sat there goes
 ## back in the Satchel. Nothing is ever used up: any Stamp comes out again for free.
-func stick(piece: GearPiece, stamp: Stamp, socket := -1) -> String:
-	if piece not in _sockets:
-		return "You don't have the %s" % piece.title
-	var held := _sockets[piece]
+func stick(which: Gear, stamp: Stamp, socket := -1) -> String:
+	if which not in gear:
+		return "You don't have the %s" % which.title()
+	var held := which.stamps
 	if socket < 0:
 		socket = held.find(null)
 	if socket < 0 or socket >= held.size():
-		return "No empty Socket on the %s" % piece.title
+		return "No empty Socket on the %s" % which.title()
 	if stamp not in stamps:
 		return "You don't have a loose %s" % stamp.title
 	stamps.erase(stamp)
 	if held[socket] != null:
-		stamps.append(held[socket] as Stamp)
+		stamps.append(held[socket])
 	held[socket] = stamp
-	stamped.emit(piece, stamp)
-	_update_health()
+	stamped.emit(which, stamp)
+	_update_fox()
 	changed.emit()
 	return ""
 
 
-## Takes the Stamp out of `piece`'s Socket `socket`, back into the Satchel.
-func take_out(piece: GearPiece, socket: int) -> String:
-	var held: Array = _sockets.get(piece, [])
-	if socket < 0 or socket >= held.size() or held[socket] == null:
+## Takes the Stamp out of `which`'s Socket `socket`, back into the Satchel.
+func take_out(which: Gear, socket: int) -> String:
+	if socket < 0 or socket >= which.stamps.size() or which.stamps[socket] == null:
 		return "That Socket is empty"
-	stamps.append(held[socket] as Stamp)
-	held[socket] = null
-	_update_health()
+	stamps.append(which.stamps[socket])
+	which.stamps[socket] = null
+	_update_fox()
 	changed.emit()
 	return ""
 
@@ -203,11 +203,30 @@ func see(item: Resource) -> void:
 		changed.emit()
 
 
-## What the Gear worn adds to every activation of the fox's Skills: each piece's power, then the Stamps
-## in its Sockets, the areas in order.
+## How much Stat `id` is now, with what worn Gear gives.
+func stat(id: Stat.Id) -> float:
+	var worn_now: Array[Gear] = []
+	worn_now.assign(_worn.values())
+	return stat_with(id, worn_now)
+
+
+## How much Stat `id` would be with `on` worn. A Cooldown's gets smaller.
+func stat_with(id: Stat.Id, on: Array[Gear]) -> float:
+	var start := _base_health if id == Stat.Id.HEALTH else critical_chance if id == Stat.Id.CRITICAL_CHANCE else Stat.STARTS[id]
+	var given := 0
+	for each in on:
+		given += each.stat(id)
+	return start - given if id == Stat.Id.COOLDOWN else start + given
+
+
+## What the Gear worn adds to every activation of the fox's Skills: its Stats, each legendary piece's power,
+## then the Stamps in its Sockets, the areas in order.
 func modifiers() -> Array[Modifier]:
 	var all: Array[Modifier] = []
-	for piece in _worn_gear():
+	var stats := _stats_modifier()
+	if not stats.number_changes.is_empty():
+		all.append(stats)
+	for piece in _powers():
 		all.append_array(piece.power)
 		if piece.grows_to > 0.0 and _grown > 0:
 			all.append(_growth(minf(_grown, piece.grows_to)))
@@ -217,25 +236,63 @@ func modifiers() -> Array[Modifier]:
 	return all
 
 
+# The Stats that change what a Skill does, as one Modifier.
+func _stats_modifier() -> Modifier:
+	var stats := Modifier.new()
+	stats.title = "Stats"
+	var damage := stat(Stat.Id.DAMAGE) - 100.0
+	if damage > 0.0:
+		for number in DAMAGES:
+			stats.number_changes.append(_change(number, NumberChange.Kind.INCREASED, damage))
+	var cooldown := stat(Stat.Id.COOLDOWN) - 100.0
+	if cooldown < 0.0:
+		stats.number_changes.append(_change(Skill.COOLDOWN, NumberChange.Kind.MORE, cooldown))
+	var chance := stat(Stat.Id.CRITICAL_CHANCE)
+	if chance > 0.0:
+		stats.number_changes.append(_change(Skill.CRITICAL_CHANCE, NumberChange.Kind.FLAT, chance))
+		stats.number_changes.append(_change(Skill.CRITICAL_DAMAGE, NumberChange.Kind.FLAT, stat(Stat.Id.CRITICAL_DAMAGE)))
+	return stats
+
+
+static func _change(number: StringName, kind: NumberChange.Kind, amount: float) -> NumberChange:
+	var change := NumberChange.new()
+	change.number = number
+	change.kind = kind
+	change.amount = amount
+	return change
+
+
 ## A new Round starts (see GLOSSARY.md), or any Level outside one: a piece that grows with each kill starts
 ## again.
 func start_round() -> void:
 	_grown = 0
 
 
-## The fox killed `victim`: its Clover stamps heal it, and a piece that grows with each kill does.
+## The fox killed `victim`: it heals by its Stat, a Stamp for it makes it faster for a moment, and a piece
+## that grows with each kill does.
 func on_killed(_victim: Character) -> void:
-	if _worn_gear().any(func(piece: GearPiece) -> bool: return piece.grows_to > 0.0):
+	if _powers().any(func(piece: GearPiece) -> bool: return piece.grows_to > 0.0):
 		_grown += 1
-	var heals := 0.0
+	player.health.heal(stat(Stat.Id.HEALTH_PER_KILL))
+	var share := 0.0
 	for stamp in _worn_stamps():
-		heals += stamp.heals_on_kill
-	player.health.heal(heals)
+		share += stamp.hastens
+	if share > 0.0:
+		player.hasten(share, HASTE_SECONDS)
+
+
+# A Skill in `slot` was activated: with a Stamp for it, it may be ready again at once.
+func _on_skill_activated(slot: int) -> void:
+	var chance := 0.0
+	for stamp in _worn_stamps():
+		chance += stamp.ready_chance
+	if chance > 0.0 and randf() < chance:
+		player.skill_bar.skill_in(slot).make_ready()
 
 
 ## The fox picked up a carrot: with a piece for it, that one flies at the nearest Enemy, as one it throws.
 func on_carrot_picked_up() -> void:
-	if not _worn_gear().any(func(piece: GearPiece) -> bool: return piece.throws_carrots):
+	if not _powers().any(func(piece: GearPiece) -> bool: return piece.throws_carrots):
 		return
 	var spots: Array[Vector3] = []
 	for hurtbox in Hurtbox.in_sight(player.get_world_3d(), player.global_position, CARROT_REACH, Faction.hostile_mask(player.faction)):
@@ -258,7 +315,7 @@ func _physics_process(delta: float) -> void:
 # as another Burst may be landing right now.
 func _on_player_hit(_hit: Hit, _direction: Vector3) -> void:
 	var damage := 0.0
-	for piece in _worn_gear():
+	for piece in _powers():
 		damage += piece.quills
 	if damage > 0.0 and _quills_left <= 0.0:
 		_quills_left = QUILLS_REST
@@ -278,61 +335,104 @@ func _answer(damage: float) -> void:
 
 # What `kills` add to every Hit: 1% more Damage each.
 static func _growth(kills: float) -> Modifier:
-	var change := NumberChange.new()
-	change.number = Skill.DAMAGE
-	change.kind = NumberChange.Kind.MORE
-	change.amount = kills
 	var grown := Modifier.new()
 	grown.title = "%d%% more Damage from kills" % int(kills)
-	grown.number_changes = [change]
+	grown.number_changes = [_change(Skill.DAMAGE, NumberChange.Kind.MORE, kills)]
 	return grown
 
 
-## Everything in it as plain values, for a save.
+## Everything in it as plain values, for a save. `worn` holds places in `pieces`, or -1 for none.
 func save_data() -> Dictionary:
-	var gear := {}
-	for piece in _sockets:
-		gear[String(piece.word)] = _sockets[piece].map(func(stamp: Stamp) -> String: return stamp.word() if stamp else "")
-	var worn := {}
+	var on := {}
 	for area_name: StringName in Appearance.AREAS:
-		var piece := player.appearance.worn(Appearance.AREAS[area_name])
-		worn[String(area_name)] = String(piece.word) if piece and not piece.is_natural() else "none"
+		on[String(area_name)] = gear.find(worn(Appearance.AREAS[area_name]))
 	return {
-		"gear": gear,
-		"worn": worn,
+		"pieces": gear.map(func(each: Gear) -> Dictionary: return each.save_data()),
+		"worn": on,
 		"stamps": stamps.map(func(stamp: Stamp) -> String: return stamp.word()),
+		"gold": gold,
 		"opened": opened.keys(),
 	}
 
 
 ## Puts back what save_data() gave. A piece or a Stamp the game no longer has is left out, and so is what
-## isn't of its type.
+## isn't of its type. A save from before every piece found was its own has `gear` in place of `pieces`:
+## the Stamps in its Sockets by a piece's word, and that word in `worn`. Those come back rare, with Stats
+## rolled now for the power they had, and the special one legendary.
 func load_data(data: Dictionary) -> void:
 	start_anew()
-	var gear := _dictionary(data.get("gear"))
-	if not gear.is_empty():
-		_sockets.clear()
-	for word: String in gear:
-		var piece := player.appearance.body.piece_called(StringName(word))
-		if piece == null:
-			continue
-		var held: Array = _array(gear[word]).slice(0, MOST_SOCKETS).map(_stamp_called)
-		_sockets[piece] = held
+	var saved: Array = _array(data.get("pieces")).duplicate()
+	var old := _dictionary(data.get("gear"))
+	for word: String in old:
+		saved.append({"piece": word, "stamps": old[word]})
+	var found: Array[Gear] = [] # as saved, null for one that is gone, so the places in `worn` hold
+	for each: Variant in saved:
+		found.append(_gear_from(_dictionary(each)))
+	if not saved.is_empty():
+		gear.assign(found.filter(func(each: Gear) -> bool: return each != null))
 	for word: Variant in _array(data.get("stamps")):
 		var stamp := _stamp_called(word)
 		if stamp:
 			stamps.append(stamp)
+	gold = maxi(0, _whole(data.get("gold")))
 	for place: Variant in _array(data.get("opened")):
 		opened[str(place)] = true
-	var worn := _dictionary(data.get("worn"))
-	for area_name: String in worn:
-		if not Appearance.AREAS.has(StringName(area_name)):
-			continue
-		var word := StringName(str(worn[area_name]))
-		var piece := player.appearance.body.piece_called(word)
-		if word == &"none" or (piece and piece in _sockets):
-			player.appearance.wear(Appearance.AREAS[StringName(area_name)], word)
+	var on := _dictionary(data.get("worn"))
+	for area_name: String in on:
+		if Appearance.AREAS.has(StringName(area_name)):
+			_wear_saved(Appearance.AREAS[StringName(area_name)], on[area_name], found)
+	_follow_appearance() # what a broken save left on: that is owned
 	_tell(worn_changed)
+
+
+# Wears in `area` what a save has there: a place in `found`, or in an old save a piece's word.
+func _wear_saved(area: GearPiece.Area, saved: Variant, found: Array[Gear]) -> void:
+	var which: Gear = null
+	if saved is String:
+		which = first(player.appearance.body.piece_called(StringName(saved as String)))
+		if which == null and saved != "none":
+			return
+	elif saved is float or saved is int:
+		var place := _whole(saved)
+		if place >= found.size():
+			return
+		which = found[place] if place >= 0 else null
+	else:
+		return
+	if which and which.piece.area == area:
+		wear(which)
+	elif which == null:
+		take_off(area)
+
+
+# The piece of Gear a save has as `saved`, or null if the game no longer has it.
+func _gear_from(saved: Dictionary) -> Gear:
+	var word := StringName(str(saved.get("piece")))
+	var piece := player.appearance.body.piece_called(word) if word != &"" else null
+	if piece == null:
+		return null
+	var found := Gear.plain(piece)
+	if saved.has("rarity"):
+		found.rarity = maxi(0, Rarity.WORDS.find(StringName(str(saved["rarity"])))) as Rarity.Tier
+		var stats := _dictionary(saved.get("stats"))
+		for id: String in stats:
+			var affix := Affix.named(StringName(id))
+			if affix:
+				found.affixes[affix] = clampi(_whole(stats[id]), affix.least, affix.most)
+	elif not piece.is_starting:
+		found = Gear.rolled(piece, Rarity.Tier.LEGENDARY if piece.is_special else Rarity.Tier.RARE, 0, player.drops.rolls)
+	var held := _array(saved.get("stamps")).slice(0, MOST_SOCKETS).map(_stamp_called)
+	if not held.is_empty():
+		found.stamps.assign(held)
+	return found
+
+
+# A number as a save has it, which reads back as a float.
+static func _whole(value: Variant) -> int:
+	if value is float or value is int:
+		var number: float = value
+		return int(number)
+	return 0
 
 
 static func _dictionary(value: Variant) -> Dictionary:
@@ -350,52 +450,51 @@ static func _stamp_called(saved: Variant) -> Stamp:
 	return Stamp.named(StringName(word.get_slice("_", 0)), grade.to_int()) if grade.is_valid_int() else null
 
 
-# Owns `piece`, with the Sockets every copy has. Nothing for a bare head or a natural part.
-func _own(piece: GearPiece) -> void:
-	if piece == null or piece.is_natural() or piece in _sockets:
-		return
-	var empty: Array = []
-	empty.resize(piece.sockets)
-	_sockets[piece] = empty
-
-
-func _worn_gear() -> Array[GearPiece]:
+# The worn pieces whose power works.
+func _powers() -> Array[GearPiece]:
 	var found: Array[GearPiece] = []
 	for area: GearPiece.Area in GearPiece.Area.values():
-		var piece := player.appearance.worn(area)
-		if piece and not piece.is_natural():
-			found.append(piece)
+		if worn(area) and worn(area).has_power():
+			found.append(worn(area).piece)
 	return found
 
 
 func _worn_stamps() -> Array[Stamp]:
 	var found: Array[Stamp] = []
-	for piece in _worn_gear():
-		for stamp in sockets(piece):
-			if stamp:
-				found.append(stamp)
+	for area: GearPiece.Area in GearPiece.Area.values():
+		if worn(area):
+			found.append_array(worn(area).stamps.filter(func(stamp: Stamp) -> bool: return stamp != null))
 	return found
 
 
-# The Appearance changed, by the player or by the `gear` console command, which wears what isn't owned:
-# that is owned from then on.
 func _on_chosen() -> void:
-	for piece in _worn_gear():
-		_own(piece)
+	_follow_appearance()
 	_tell(worn_changed)
 
 
+# Takes over what the Appearance shows: what it starts with, and what the `gear` console command puts on,
+# which wears what isn't owned. That is owned from then on.
+func _follow_appearance() -> void:
+	for area: GearPiece.Area in GearPiece.Area.values():
+		var piece := player.appearance.worn(area)
+		if piece == null or piece.is_natural():
+			_worn.erase(area)
+		elif worn(area) == null or worn(area).piece != piece:
+			if not owns(piece):
+				gear.append(Gear.plain(piece))
+			_worn[area] = first(piece)
+
+
 func _tell(what: Signal) -> void:
-	_update_health()
+	_update_fox()
 	what.emit()
 	changed.emit()
 
 
-func _update_health() -> void:
-	var most := _base_health
-	for stamp in _worn_stamps():
-		most += stamp.health
-	player.health.set_most(most)
+# What worn Gear changes on the fox itself.
+func _update_fox() -> void:
+	player.health.set_most(stat(Stat.Id.HEALTH))
+	player.quicken(stat(Stat.Id.SPEED) / 100.0 - 1.0)
 
 
 func _stamp_words() -> PackedStringArray:
@@ -410,25 +509,31 @@ func _cmd_loot(args: PackedStringArray) -> String:
 	if args.size() == 1 and args[0] == "all":
 		own_everything()
 		return "Every piece of Gear, and three of each Stamp"
-	if args.size() == 2:
+	if args.size() == 2 and args[0] == "gold" and args[1].is_valid_int() and args[1].to_int() > 0:
+		gain_gold(args[1].to_int())
+		return "%d Gold" % gold
+	var rarity := Rarity.WORDS.find(StringName(args[2])) if args.size() == 3 else 0
+	if args.size() in [2, 3] and rarity >= 0:
 		var item: Resource = null
 		if args[0] == "stamp":
 			item = _stamp_called(args[1])
-		elif args[0] == "gear":
-			item = player.appearance.body.piece_called(StringName(args[1]))
+		elif args[0] == "gear" and not args[1].is_empty():
+			var piece := player.appearance.body.piece_called(StringName(args[1]))
+			item = Gear.rolled(piece, rarity as Rarity.Tier, 1, player.drops.rolls) if piece else null
 		if item:
 			gain(item)
-			return "Gained %s" % item.get(&"title")
-	return "Usage: loot all | loot stamp <%s> | loot gear <piece>" % "|".join(_stamp_words())
+			return "Gained %s" % ((item as Gear).title() if item is Gear else (item as Stamp).title)
+	return "Usage: loot all | loot gold <amount> | loot stamp <%s> | loot gear <piece> [<%s>]" % ["|".join(_stamp_words()), "|".join(Rarity.WORDS)]
 
 
-## Every piece of Gear with every Socket open, and three of each Stamp of the first grade: for trying things
-## out.
+## Every piece of Gear the player lacks, legendary, all with three Sockets, and three of each Stamp of the
+## first grade: for trying things out.
 func own_everything() -> void:
 	for piece in player.appearance.body.pieces:
-		_own(piece)
-	for piece in _sockets:
-		_sockets[piece].resize(MOST_SOCKETS)
+		if not piece.is_natural() and not owns(piece):
+			gear.append(Gear.rolled(piece, Rarity.Tier.LEGENDARY, MOST_SOCKETS, player.drops.rolls))
+	for each in gear:
+		each.stamps.resize(MOST_SOCKETS)
 	for kind in Stamp.KINDS:
 		for copy in PRESSED:
 			stamps.append(Stamp.named(kind, 1))

@@ -38,6 +38,9 @@ var mask: int:
 	set(_value):
 		assert(false, "A Hit never changes")
 
+## Whether it is a critical Hit (see rolled()).
+var is_critical := false
+
 var _snapshot: Snapshot
 # The dealer can be freed while a Hit naming it lives on (an Enemy dying before its ball lands). A
 # plain reference would hold a freed object, an error to read through a typed property; this reads null.
@@ -61,6 +64,16 @@ func _init(hit_snapshot: Snapshot, hit_dealer: Character, hit_freezes: bool, hit
 ## The Hit of what comes back of this one's activation (see Snapshot.echo()).
 func echo() -> Hit:
 	return Hit.new(_snapshot.echo(), dealer, false, _mask, _feedback)
+
+
+## This Hit as it lands on one Character: itself, or by its critical chance a critical one.
+func rolled() -> Hit:
+	var chance: float = _snapshot.numbers.get(Skill.CRITICAL_CHANCE, 0.0)
+	if chance <= 0.0 or randf() * 100.0 >= chance:
+		return self
+	var critical := Hit.new(_snapshot.critical(), dealer, _freezes, _mask, _feedback)
+	critical.is_critical = true
+	return critical
 
 
 ## Lands it on each Hurtbox in `pushes`, pushing each along its direction (a unit vector on the
