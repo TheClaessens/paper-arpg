@@ -131,6 +131,27 @@ func test_registered_enemies_and_guardians_leave_better_drops() -> void:
 	assert_eq(_round_dungeon(5, 3, Round.Seal.NONE).guardian().drops, RoundDungeon.GUARDIAN_DROPS)
 
 
+func test_every_two_depths_look_like_another_place() -> void:
+	var seen: Array[GardenLook] = []
+	for depth: int in [1, 3, 5, 7]:
+		var dungeon := _round_dungeon(depth, 1, Round.Seal.NONE)
+		assert_does_not_have(seen, dungeon.look())
+		seen.append(dungeon.look())
+		assert_eq(_round_dungeon(depth + 1, 2, Round.Seal.NONE).look(), dungeon.look(), "the next Depth's too")
+	assert_eq(_round_dungeon(9, 1, Round.Seal.NONE).look(), seen[0], "from the first again")
+
+
+# The tile library is every Level's: another paving must not stay behind in it.
+func test_a_look_leaves_the_other_levels_paving_alone() -> void:
+	var own := (load("res://scenes/dungeon_tiles.tres") as MeshLibrary).get_item_mesh(Dungeon.FLOOR)
+	var before := (own.surface_get_material(0) as ShaderMaterial).get_shader_parameter(&"paper") as Texture2D
+	var dungeon := _round_dungeon(3, 1, Round.Seal.NONE)
+	var tiles := dungeon.get_node("NavigationRegion3D/Tiles") as GridMap
+	var paved := tiles.mesh_library.get_item_mesh(Dungeon.FLOOR).surface_get_material(0) as ShaderMaterial
+	assert_eq(paved.get_shader_parameter(&"paper") as Texture2D, dungeon.look().paving)
+	assert_eq((own.surface_get_material(0) as ShaderMaterial).get_shader_parameter(&"paper") as Texture2D, before)
+
+
 func test_the_seals_do_what_they_say() -> void:
 	assert_almost_eq(Round.new(2, Round.Seal.EXPRESS).speed_factor(), 1.25, 0.001)
 	assert_lt(Round.new(2, Round.Seal.FRAGILE).health_factor(), 1.0)
@@ -204,7 +225,7 @@ func test_the_depot_is_safe_and_changes_wait_for_its_postbox() -> void:
 	assert_true(game.player.build.can_customise)
 
 
-# Rule 21: the Act finished, the Save goes on in the Depot, on a Round too.
+# Rule 22: the Act finished, the Save goes on in the Depot, on a Round too.
 func test_a_finished_act_goes_on_in_the_depot() -> void:
 	var save := SaveGame.new()
 	save.act_finished = true

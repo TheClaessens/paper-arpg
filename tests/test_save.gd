@@ -116,7 +116,7 @@ func test_a_socketed_support_comes_back_in_its_socket() -> void:
 	assert_eq(back.build.collection.size(), 0)
 
 
-# Rule 23.
+# Rule 24.
 func test_points_of_a_node_that_is_gone_come_back() -> void:
 	var player := _player([CARROT_THROW])
 	player.build.points = 2
@@ -236,6 +236,18 @@ func test_what_lies_on_the_ground_comes_along_when_the_level_restarts() -> void:
 	assert_eq(game.player.satchel.stamps.size(), 0)
 	game._restart_level()
 	assert_eq(game.player.satchel.stamps.size(), 1)
+
+
+func test_leaving_with_the_special_piece_on_the_ground_shows_it_first() -> void:
+	SaveGame.current = SaveGame.new()
+	var game := await _start_act()
+	var special: GearPiece = game.player.appearance.body.pieces.filter(func(each: GearPiece) -> bool: return each.is_special)[0]
+	game.player.drops.lay([special] as Array[Resource], game.world.get_child(-1), Vector3(50, 0, 50))
+	await get_tree().process_frame
+	game._leave()
+	assert_true(game.gear_reveal.is_waiting())
+	assert_true(game.is_inside_tree(), "the title waits")
+	assert_true(game.player.satchel.owns(special))
 
 
 func test_a_level_that_is_gone_starts_the_act_with_what_was_earned() -> void:

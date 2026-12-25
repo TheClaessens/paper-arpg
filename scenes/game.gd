@@ -381,7 +381,15 @@ func _leave() -> void:
 		_to_depot("Round lost", "You keep what you earned")
 		return
 	save()
+	await _show_what_was_special()
 	get_tree().change_scene_to_file(TITLE_SCREEN)
+
+
+## Waits for the player's answer to the Act's special piece, if it lay there still and came along just now.
+func _show_what_was_special() -> void:
+	if gear_reveal.is_waiting():
+		await gear_reveal.answered
+		save() # with what they answered
 
 
 func _count_kill(_victim: Character) -> void:
@@ -403,9 +411,7 @@ func _leave_act_level() -> void:
 	else:
 		progress.act_finished = true
 		save()
-		if gear_reveal.is_waiting(): # it lay there still, and came along just now
-			await gear_reveal.answered
-			save() # with what they answered
+		await _show_what_was_special()
 		get_tree().change_scene_to_file(ENDING)
 
 
