@@ -8,6 +8,6 @@ script = ExtResource("1_stamp")
 kind = &"clover"
 grade = 3
 title = "Clover stamp"
-line = "Each kill heals 3"
+line = "Heal 3 per kill"
 texture = ExtResource("4_texture")
 heals_on_kill = 3.0

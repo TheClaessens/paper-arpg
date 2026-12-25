@@ -37,7 +37,7 @@ theme_type_variation = &"RevealText"
 [node name="Found" type="Label" parent="Inside"]
 layout_mode = 2
 theme_type_variation = &"GearCount"
-text = "It kept this for itself:"
+text = "He kept this for himself"
 autowrap_mode = 3
 
 [node name="Name" type="Label" parent="Inside"]

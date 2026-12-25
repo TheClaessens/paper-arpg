@@ -322,7 +322,7 @@ func test_socket_refuses_what_it_cant_do() -> void:
 # Nodes, `invest` puts a point in one and `takeback` takes one back.
 
 func test_grant_invest_and_takeback_move_points() -> void:
-	assert_eq(Console.execute("invest fireball 1"), "No points left: each Character level gives one. Grant some with `grant <n>`")
+	assert_eq(Console.execute("invest fireball 1"), "Out of skill points. Get 1 when you level up. Grant some with `grant <n>`")
 	assert_eq(Console.execute("grant 2"), "Points left: 2")
 	assert_eq(Console.execute("invest fireball 1"), "Longer reach: 1/5. Points left: 1")
 	assert_eq(Console.execute("invest fireball 5"), "Quick ember: 1/3. Points left: 0")

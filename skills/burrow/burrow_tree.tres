@@ -36,7 +36,7 @@ burst = true
 
 [sub_resource type="Resource" id="popping_carrot_1"]
 script = ExtResource("t_modifier")
-title = "Popping up bursts for 30 Damage, and so does every carrot it reaches. Those still heal, but give no Super carrot"
+title = "Pop up in a burst for 30 damage. Each carrot it hits bursts for 30 and heals you, but gives no Super carrot."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("popping_carrot_change1"), SubResource("popping_carrot_change2"), SubResource("popping_carrot_change3")])
 triggers = Array[ExtResource("t_trigger")]([SubResource("popping_carrot_trigger1")])
 
@@ -73,7 +73,7 @@ amount = 0.3
 
 [sub_resource type="Resource" id="plough_1"]
 script = ExtResource("t_modifier")
-title = "Burrowing hits each Enemy in your path for 15 Damage and pushes it to the side"
+title = "Burrow hits each enemy in your path for 15 damage and shoves them aside."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("plough_change1"), SubResource("plough_change2"), SubResource("plough_change3"), SubResource("plough_change4")])
 
 [sub_resource type="Resource" id="plough_in1"]
@@ -94,7 +94,7 @@ amount = 1.0
 
 [sub_resource type="Resource" id="harvest_1"]
 script = ExtResource("t_modifier")
-title = "Burrowing takes every carrot near your path with you. With Popping carrot they burst instead"
+title = "Carry every carrot near your path as you burrow. With Popping carrot, they burst instead."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("harvest_change1")])
 
 [sub_resource type="Resource" id="harvest_in1"]
@@ -121,7 +121,7 @@ amount = -5.0
 
 [sub_resource type="Resource" id="quick_paws_1"]
 script = ExtResource("t_modifier")
-title = "5% reduced Cooldown"
+title = "-5% cooldown"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("quick_paws_change1")])
 
 [sub_resource type="Resource" id="quick_paws_in1"]
@@ -150,7 +150,7 @@ amount = 2.0
 
 [sub_resource type="Resource" id="trapdoor_1"]
 script = ExtResource("t_modifier")
-title = "The hole you dig in at stays open for 4 s. The first Enemy on it is stuck there for 2 s"
+title = "Your tunnel entrance stays open for 4 s, trapping the first enemy on it for 2 s."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("trapdoor_change1"), SubResource("trapdoor_change2")])
 
 [sub_resource type="Resource" id="trapdoor_in1"]
@@ -173,7 +173,7 @@ amount = 8.0
 
 [sub_resource type="Resource" id="long_tunnel_1"]
 script = ExtResource("t_modifier")
-title = "8% increased Range"
+title = "+8% range"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("long_tunnel_change1")])
 
 [sub_resource type="Resource" id="long_tunnel_in1"]
@@ -197,7 +197,7 @@ amount = 2.0
 
 [sub_resource type="Resource" id="second_tunnel_1"]
 script = ExtResource("t_modifier")
-title = "After popping up you have 2 s to burrow once more before the Cooldown starts"
+title = "Pop up and you have 2 s to burrow once more before the cooldown starts."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("second_tunnel_change1")])
 
 [sub_resource type="Resource" id="second_tunnel_in1"]

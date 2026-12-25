@@ -20,7 +20,7 @@ amount = 2.0
 
 [sub_resource type="Resource" id="planted_rain_1"]
 script = ExtResource("t_modifier")
-title = "2 of the carrots that fall stay in the ground for you to pick up. Each heals 5"
+title = "The rain leaves 2 carrots in the ground. Pick them up to heal 5 each."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("planted_rain_change1")])
 
 [sub_resource type="Resource" id="planted_rain_in1"]
@@ -56,7 +56,7 @@ amount = 0.45
 
 [sub_resource type="Resource" id="big_one_1"]
 script = ExtResource("t_modifier")
-title = "One giant carrot falls in place of 6, a little later. It hits the whole zone for 120 Damage and staggers"
+title = "1 giant carrot replaces 6 and lands a bit later. All enemies in the area stagger and take 120 damage."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("big_one_change1"), SubResource("big_one_change2"), SubResource("big_one_change3"), SubResource("big_one_change4")])
 
 [sub_resource type="Resource" id="big_one_in1"]
@@ -72,7 +72,7 @@ modifiers = Array[ExtResource("t_modifier")]([SubResource("big_one_1")])
 
 [sub_resource type="Resource" id="golden_rain_1"]
 script = ExtResource("t_modifier")
-title = "Uses Super carrots: spends one for a wider zone and twice the carrots. Picking up a carrot gives one"
+title = "Spend 1 Super carrot for twice as many carrots over a wider area. Pick up a carrot to get 1."
 switches_on_super_carrot = true
 
 [sub_resource type="Resource" id="golden_rain_in1"]
@@ -99,7 +99,7 @@ amount = -5.0
 
 [sub_resource type="Resource" id="dark_clouds_1"]
 script = ExtResource("t_modifier")
-title = "5% reduced Cooldown"
+title = "-5% cooldown"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("dark_clouds_change1")])
 
 [sub_resource type="Resource" id="dark_clouds_in1"]
@@ -123,7 +123,7 @@ amount = 6.0
 
 [sub_resource type="Resource" id="storm_cloud_1"]
 script = ExtResource("t_modifier")
-title = "The rain follows the nearest Enemy"
+title = "Rain follows the nearest enemy."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("storm_cloud_change1")])
 
 [sub_resource type="Resource" id="storm_cloud_in1"]
@@ -146,7 +146,7 @@ amount = 8.0
 
 [sub_resource type="Resource" id="pointy_tips_1"]
 script = ExtResource("t_modifier")
-title = "8% increased Damage"
+title = "+8% damage"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("pointy_tips_change1")])
 
 [sub_resource type="Resource" id="pointy_tips_in1"]
@@ -175,7 +175,7 @@ amount = 40.0
 
 [sub_resource type="Resource" id="crater_1"]
 script = ExtResource("t_modifier")
-title = "Where a carrot lands, the ground slows Enemies by 40% for 3 s"
+title = "Where carrots land, the ground slows enemies by 40% for 3 s."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("crater_change1"), SubResource("crater_change2")])
 
 [sub_resource type="Resource" id="crater_in1"]

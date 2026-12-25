@@ -70,7 +70,7 @@ func _invest(nodes: Array[TreeNode]) -> void:
 
 func test_investing_at_the_highest_rank_says_so_before_anything_else() -> void:
 	_invest([arc, arc])
-	assert_eq(build.invest(bolt, arc).refusal, "Arc is at its highest Rank, 2", "without a point left too")
+	assert_eq(build.invest(bolt, arc).refusal, "Arc is at max rank (2)", "without a point left too")
 
 
 func test_a_node_not_open_names_the_connection_before_no_points() -> void:
@@ -90,7 +90,7 @@ func test_a_node_with_several_ways_in_names_each() -> void:
 
 func test_investing_without_a_point_says_so_and_changes_nothing() -> void:
 	var before := _state()
-	assert_eq(build.invest(bolt, arc).refusal, "No points left: each Character level gives one")
+	assert_eq(build.invest(bolt, arc).refusal, "Out of skill points. Get 1 when you level up")
 	assert_eq(_state(), before)
 
 

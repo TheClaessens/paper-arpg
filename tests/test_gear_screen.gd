@@ -113,7 +113,7 @@ func test_selecting_only_browses() -> void:
 	_tiles()[1].grab_focus(true)
 	assert_eq(_text("Name"), "Airmail hat")
 	assert_eq(_text("Words"), "Replaces Postal cap")
-	assert_eq(_text("Description"), "A soft flying hat in airmail stripes, for letters that cannot wait.")
+	assert_eq(_text("Description"), "Soft flying hat in airmail stripes for letters in a hurry.")
 	assert_true(_shown("Equip"))
 	assert_false(_shown("Remove"))
 	assert_eq(Console.execute("gear"), before, "the fox is unchanged")

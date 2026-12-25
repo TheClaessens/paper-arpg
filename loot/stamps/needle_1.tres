@@ -12,7 +12,7 @@ amount = 1.0
 
 [sub_resource type="Resource" id="modifier"]
 script = ExtResource("2_modifier")
-title = "Needle stamp: Pierces 1 more Enemy"
+title = "Needle stamp: Pierce 1 more enemy"
 number_changes = Array[ExtResource("3_change")]([SubResource("change_1")])
 
 [resource]
@@ -20,6 +20,6 @@ script = ExtResource("1_stamp")
 kind = &"needle"
 grade = 1
 title = "Needle stamp"
-line = "Pierces 1 more Enemy"
+line = "Pierce 1 more enemy"
 texture = ExtResource("4_texture")
 modifier = SubResource("modifier")

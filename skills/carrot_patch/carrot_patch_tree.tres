@@ -21,7 +21,7 @@ amount = 3.0
 
 [sub_resource type="Resource" id="garden_1"]
 script = ExtResource("t_modifier")
-title = "3 carrots grow on the bed for you to pick up. Each heals 5"
+title = "The bed grows 3 carrots. Pick them up to heal 5 each."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("garden_change1")])
 
 [sub_resource type="Resource" id="garden_in1"]
@@ -42,7 +42,7 @@ amount = 1.5
 
 [sub_resource type="Resource" id="roots_1"]
 script = ExtResource("t_modifier")
-title = "An Enemy that steps on the bed is held in place for 1.5 s, once per bed"
+title = "Enemies that step on the bed get stuck for 1.5 s, once per bed."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("roots_change1")])
 
 [sub_resource type="Resource" id="roots_in1"]
@@ -58,7 +58,7 @@ modifiers = Array[ExtResource("t_modifier")]([SubResource("roots_1")])
 
 [sub_resource type="Resource" id="golden_bed_1"]
 script = ExtResource("t_modifier")
-title = "Uses Super carrots: spends one for a bed that slows by 75%. Picking up a carrot gives one"
+title = "Spend 1 Super carrot for a bed that slows enemies by 75%. Pick up a carrot to get 1."
 switches_on_super_carrot = true
 
 [sub_resource type="Resource" id="golden_bed_in1"]
@@ -85,7 +85,7 @@ amount = 10.0
 
 [sub_resource type="Resource" id="deep_soil_1"]
 script = ExtResource("t_modifier")
-title = "10% increased Patch duration"
+title = "+10% patch duration"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("deep_soil_change1")])
 
 [sub_resource type="Resource" id="deep_soil_in1"]
@@ -124,7 +124,7 @@ burst = true
 
 [sub_resource type="Resource" id="ripe_1"]
 script = ExtResource("t_modifier")
-title = "Each carrot still on the bed as it ends bursts for 20 Damage, and still heals you"
+title = "When the bed ends, each carrot left on it bursts for 20 damage and heals you."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("ripe_change1"), SubResource("ripe_change2"), SubResource("ripe_change3")])
 triggers = Array[ExtResource("t_trigger")]([SubResource("ripe_trigger1")])
 
@@ -148,7 +148,7 @@ amount = 8.0
 
 [sub_resource type="Resource" id="wide_bed_1"]
 script = ExtResource("t_modifier")
-title = "8% increased Patch radius"
+title = "+8% patch radius"
 number_changes = Array[ExtResource("t_number_change")]([SubResource("wide_bed_change1")])
 
 [sub_resource type="Resource" id="wide_bed_in1"]
@@ -172,7 +172,7 @@ amount = 8.0
 
 [sub_resource type="Resource" id="nettles_1"]
 script = ExtResource("t_modifier")
-title = "Nettles on the bed sting each Enemy on it for 8 Damage a second"
+title = "Nettles deal 8 damage a second to each enemy on the bed."
 number_changes = Array[ExtResource("t_number_change")]([SubResource("nettles_change1")])
 
 [sub_resource type="Resource" id="nettles_in1"]

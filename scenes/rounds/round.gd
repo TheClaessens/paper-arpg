@@ -18,7 +18,7 @@ const DAMAGE_PER_DEPTH := 0.08
 const MOST_DAMAGE := 1.0
 ## Each Seal's name, and what it does.
 const SEAL_NAMES: Array[String] = ["", "Express", "Fragile", "Bulk post", "Registered"]
-const SEAL_LINES: Array[String] = ["", "Enemies run faster", "Enemies hit harder, break sooner", "Bigger packs", "More tough enemies"]
+const SEAL_LINES: Array[String] = ["", "Enemies run faster", "Enemies trade health for more damage", "2 more per group, all a bit weaker", "Each dungeon adds 2 tough enemies"]
 
 ## How deep it goes, from 1 up.
 var depth := 1

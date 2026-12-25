@@ -15,7 +15,7 @@ const STAMP_WIDTH := 380.0
 const GEAR_WIDTH := 560.0
 const GEAR_ART := 104.0
 const STAMP_ART := 60.0
-const PUT_IT_ON := "Put it on from the pause menu"
+const PUT_IT_ON := "Wear it in the pause menu"
 
 @export var player: Player
 ## What gaining a Stamp and a piece of Gear sound like, at once, whichever card shows.
@@ -62,7 +62,7 @@ func _show_item(item: Resource, is_new: bool) -> void:
 	(%Art as TextureRect).custom_minimum_size = Vector2.ONE * (STAMP_ART if stamp else GEAR_ART)
 	(%Name as Label).text = stamp.title if stamp else piece.title
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
-	(%Line as Label).text = stamp.line if stamp else piece.power_line if is_new else "It opened a socket on yours."
+	(%Line as Label).text = stamp.line if stamp else piece.power_line if is_new else "The spare became a socket on your gear."
 	(%Where as Label).text = PUT_IT_ON
 	(%Where as Label).visible = piece != null and is_new
 	var held: Array[Stamp] = []

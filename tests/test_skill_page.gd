@@ -239,7 +239,7 @@ func test_without_points_its_button_is_faded_and_says_why() -> void:
 	_button("Piercing flame").pressed.emit()
 	assert_eq(_invest_button().modulate, SkillPage.DIM)
 	_invest_button().pressed.emit()
-	assert_eq(_readout(), "No points left: each Character level gives one")
+	assert_eq(_readout(), "Out of skill points. Get 1 when you level up")
 
 
 func test_a_node_not_open_names_its_connection() -> void:

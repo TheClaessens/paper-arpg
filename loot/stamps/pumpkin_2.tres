@@ -31,7 +31,7 @@ amount = 35.0
 
 [sub_resource type="Resource" id="modifier"]
 script = ExtResource("2_modifier")
-title = "Pumpkin stamp: Carrots, bursts and beds 35% bigger"
+title = "Pumpkin stamp: 35% bigger carrots, bursts and beds"
 number_changes = Array[ExtResource("3_change")]([SubResource("change_1"), SubResource("change_2"), SubResource("change_3"), SubResource("change_4")])
 
 [resource]
@@ -39,6 +39,6 @@ script = ExtResource("1_stamp")
 kind = &"pumpkin"
 grade = 2
 title = "Pumpkin stamp"
-line = "Carrots, bursts and beds 35% bigger"
+line = "35% bigger carrots, bursts and beds"
 texture = ExtResource("4_texture")
 modifier = SubResource("modifier")

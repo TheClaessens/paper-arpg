@@ -13,7 +13,7 @@ amount = -12.0
 
 [sub_resource type="Resource" id="modifier"]
 script = ExtResource("2_modifier")
-title = "Swallow stamp: 12% less Cooldown"
+title = "Swallow stamp: 12% less cooldown"
 number_changes = Array[ExtResource("3_change")]([SubResource("change_1")])
 
 [resource]
@@ -21,6 +21,6 @@ script = ExtResource("1_stamp")
 kind = &"swallow"
 grade = 2
 title = "Swallow stamp"
-line = "12% less Cooldown"
+line = "12% less cooldown"
 texture = ExtResource("4_texture")
 modifier = SubResource("modifier")

@@ -50,7 +50,7 @@ func test_a_stamp_and_a_piece_show_one_after_the_other() -> void:
 func test_another_copy_says_it_opened_a_socket() -> void:
 	player.satchel.gain(_piece(&"postal"))
 	card._process(0.0)
-	assert_string_contains(_text(card, "Line"), "opened a socket")
+	assert_string_contains(_text(card, "Line"), "became a socket")
 	assert_eq((card.get_node("%Sockets") as SocketMarks).count(), 1)
 	assert_false((card.get_node("%HasSocket") as Control).visible, "said already")
 
@@ -109,4 +109,4 @@ func test_a_new_piece_and_its_copy_at_once_each_say_their_own() -> void:
 	card._process(0.0)
 	assert_eq(_text(card, "Line"), _piece(&"zombie").power_line)
 	card._process(LootCard.GEAR_SECONDS + 0.1)
-	assert_string_contains(_text(card, "Line"), "opened a socket")
+	assert_string_contains(_text(card, "Line"), "became a socket")

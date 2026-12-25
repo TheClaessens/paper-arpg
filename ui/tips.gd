@@ -155,11 +155,11 @@ func socketed_piece() -> GearPiece:
 func _line(tip: int) -> String:
 	match tip:
 		Tip.WALK:
-			return _for_device("Slide your left thumb to walk", "Walk with the left stick", "Walk with W, A, S and D")
+			return _for_device("Slide your left thumb to walk", "Walk with the left stick", "Walk with WASD")
 		Tip.THROW:
 			return "%s to throw a carrot" % _press(0)
 		Tip.BURROW:
-			return "%s to dig under walls, water and Enemies" % _press(_burrow_slot())
+			return "%s to dig under walls, water and enemies" % _press(_burrow_slot())
 		Tip.SPEND_POINT:
 			return _pause_to("spend your skill point")
 		Tip.WEAR_GEAR:

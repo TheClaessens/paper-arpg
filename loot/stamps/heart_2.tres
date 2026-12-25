@@ -8,6 +8,6 @@ script = ExtResource("1_stamp")
 kind = &"heart"
 grade = 2
 title = "Heart stamp"
-line = "22 more Health"
+line = "+22 max health"
 texture = ExtResource("4_texture")
 health = 22.0
