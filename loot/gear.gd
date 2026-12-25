@@ -78,11 +78,12 @@ func stat_lines() -> PackedStringArray:
 	return lines
 
 
-## Everything in it as plain values, for a Save.
+## Everything in it as plain values, for a Save. Its Stats are pairs in a list: JSON sorts a Dictionary, and
+## their order makes the name.
 func save_data() -> Dictionary:
-	var rolled_stats := {}
+	var rolled_stats: Array[Array] = []
 	for affix in affixes:
-		rolled_stats[String(affix.id)] = affixes[affix]
+		rolled_stats.append([String(affix.id), affixes[affix]])
 	return {
 		"piece": String(piece.word),
 		"rarity": String(Rarity.WORDS[rarity]),

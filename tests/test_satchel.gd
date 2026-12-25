@@ -196,6 +196,7 @@ func test_three_alike_are_pressed_into_the_next_grade() -> void:
 func test_a_save_brings_everything_back_and_passes_over_what_is_gone() -> void:
 	var gone := _gear(&"candle")
 	var paw := _gear(&"zombie", Rarity.Tier.EPIC, 2)
+	_affix(paw, &"sharp", 11)
 	_affix(paw, &"keen", 4)
 	_affix(paw, &"dew", 2)
 	_gear(&"zombie")
@@ -209,7 +210,7 @@ func test_a_save_brings_everything_back_and_passes_over_what_is_gone() -> void:
 	satchel.start_anew()
 	assert_eq(satchel.gear.size(), 1, "a new start has only the cap")
 	((data["pieces"] as Array)[satchel.gear.size()] as Dictionary)["piece"] = "melted" # the candle helmet
-	((data["pieces"] as Array)[2] as Dictionary)["stats"]["wooden"] = 3
+	(((data["pieces"] as Array)[2] as Dictionary)["stats"] as Array).append_array([["wooden", 3], ["keen"], 7])
 	(data["stamps"] as Array).append("moon_9")
 	satchel.load_data(data)
 	assert_false(satchel.owns(gone.piece))
@@ -217,6 +218,7 @@ func test_a_save_brings_everything_back_and_passes_over_what_is_gone() -> void:
 	var back := satchel.worn(GearPiece.Area.CASTING_PAW)
 	assert_eq([back.piece, back.rarity, back.stamps], [paw.piece, Rarity.Tier.EPIC, [null, thorn] as Array[Stamp]])
 	assert_eq(back.affixes, paw.affixes)
+	assert_eq(back.title(), "Sharp zombie hare paw of Dew", "the same name, by the order they were rolled in")
 	assert_eq(satchel.stamps, [heart] as Array[Stamp])
 	assert_eq(satchel.gold, 77)
 	assert_true(satchel.opened.has("somewhere:Chest"))

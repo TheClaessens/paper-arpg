@@ -414,11 +414,11 @@ func _gear_from(saved: Dictionary) -> Gear:
 	var found := Gear.plain(piece)
 	if saved.has("rarity"):
 		found.rarity = maxi(0, Rarity.WORDS.find(StringName(str(saved["rarity"])))) as Rarity.Tier
-		var stats := _dictionary(saved.get("stats"))
-		for id: String in stats:
-			var affix := Affix.named(StringName(id))
+		for each: Variant in _array(saved.get("stats")):
+			var pair := _array(each)
+			var affix := Affix.named(StringName(str(pair[0]))) if pair.size() == 2 else null
 			if affix:
-				found.affixes[affix] = clampi(_whole(stats[id]), affix.least, affix.most)
+				found.affixes[affix] = clampi(_whole(pair[1]), affix.least, affix.most)
 	elif not piece.is_starting:
 		found = Gear.rolled(piece, Rarity.Tier.LEGENDARY if piece.is_special else Rarity.Tier.RARE, 0, player.drops.rolls)
 	var held := _array(saved.get("stamps")).slice(0, MOST_SOCKETS).map(_stamp_called)
