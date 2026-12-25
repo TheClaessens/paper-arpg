@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" stroke-linejoin="round">
-  <g transform="scale(.2)">
-    <path fill="#fff" transform="translate(41 25) scale(1.71 .75) translate(-58 -34)" d="M50 32L40 13 52 18 58 3 62 19 77 13 65 34Z"/>
-    <path fill="#fff" transform="translate(41 26) scale(2.08 1.37) translate(-55 -35)" d="M49 38Q59 35 65 40L54 64 48 52 53 49 47 48 45 42Z"/>
-    <path fill="#fff" d="M3 19L16 39 16 54ZM77 18L65 40 65 54Z"/>
-    <path fill="#fff" d="M3 62L16 64 20 57 28 56 23 62 39 70 57 62 52 56 62 58 66 64 78 61 69 73 48 76 52 71 45 73 41 78 13 74Z"/>
-  </g>
-</svg>

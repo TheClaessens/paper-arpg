@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bqtik7kn2ogjq" path="res://ui/skill_slot_button.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="PackedScene" path="res://ui/skill_picture.tscn" id="3_picture"]
 
 [node name="SkillSlotButton" type="Control" unique_id=190596966]
 layout_mode = 3
@@ -31,29 +32,10 @@ base = 7
 hatched = true
 wobble = 4.0
 
-[node name="Icon" type="TextureRect" parent="Face" unique_id=683760034]
+[node name="Picture" parent="Face" instance=ExtResource("3_picture")]
 layout_mode = 0
-offset_right = 46.0
-offset_bottom = 46.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Shadow" type="TextureRect" parent="Face/Icon"]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -3.0
-offset_top = -1.0
-offset_right = 3.0
-offset_bottom = 5.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+offset_right = 84.0
+offset_bottom = 84.0
 
 [node name="Count" type="Label" parent="Face" unique_id=122293566]
 visible = false
