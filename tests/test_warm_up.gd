@@ -57,7 +57,7 @@ func test_it_shows_the_looks_of_a_scene_and_runs_none_of_its_scripts() -> void:
 # Coming back to a Level reads nothing again, and nothing stays in its world.
 func test_a_scene_is_read_once() -> void:
 	await _warm([GATE])
-	assert_eq(warm_up.get_child_count(), 2, "only its Camera and its Sun")
+	assert_eq(warm_up.get_child_count(), 1, "only its Camera")
 	var kept := WarmUp._kept.size()
 	LoadAhead.want([])
 	await _warm([GATE])

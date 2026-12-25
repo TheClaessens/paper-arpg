@@ -26,16 +26,22 @@ Measured on an iPhone 17 Pro and an M5 Pro Mac, on the first act and the Rounds.
 
 ## What it is now
 
-Measured on the same iPhone with the same script, before and after. The shaders were not ready made in either
-build, as the Mac had no Metal Toolchain. "First run" is the first after an install.
+Measured on the same iPhone with the same script. "First run" is the first after an install, with every shader
+cache cleared.
 
-| What | Before | After |
+| Longest frame, or as named | Before | After |
 | --- | --- | --- |
+| Starting a game, first run | 3621 ms | 51 ms |
+| Starting a game, later runs | 865 ms | 61 ms |
+| The first Burrow and Sprout, first run | 503, 425 ms | 22, 23 ms |
+| Changing to the next Level, first run | 25 to 450 ms | 24 to 67 ms |
+| Starting a Round's Dungeon, first run | 476, 177, 185 ms | 85, 102, 100 ms |
+| Opening the pause menu, first run | 74 ms | 99 ms |
+| Graphics memory at the end of the script | 916 MB | 693 MB |
 | Battery an hour: Dungeon, mill pond, pause menu | 26%, 18%, 19% | 10%, 10%, 6% |
-| Graphics memory at the end of the script | 916 MB | 684 MB |
-| Starting a Round's Dungeon, first run | 476, 177, 185 ms | 116, 86, 83 ms |
-| Starting a game, first run | 3621 ms | 3439 ms, not solved yet |
-| The first Burrow and Sprout, first run | 503, 425 ms | 508, 428 ms, not solved yet |
+
+The battery was measured before rule 9 was added. The 34 ms target isn't met as a Level changes: one frame of
+up to about 100 ms is left there, for making the Level's nodes.
 
 ## Rules
 
@@ -68,7 +74,7 @@ build, as the Mac had no Metal Toolchain. "First run" is the first after an inst
 
 ## Edge cases
 
-- **Setting out before the graphics card is ready:** the next screen's `WarmUp` goes on where the title's stopped, and what
+- **Setting out before the graphics card is ready**, in the first seconds after an install: the next screen's `WarmUp` goes on where the title's stopped, and what
   shows before its turn is waited for, as before.
 
 - **Going back to the title and on again quickly:** a load can't be called off. One nothing wants any more
