@@ -442,6 +442,10 @@ _Avoid_: Slot, profile, checkpoint
 A few words on a paper plate at the top of the screen for a moment, over the game, which goes on.
 _Avoid_: Toast, notification, popup
 
+**Tip**:
+The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
+_Avoid_: Tutorial (for one of them), hint, quest, popup
+
 **Class screen**:
 Where the player picks a **Class** before an **Act**: a stand for each, the empty ones for Classes still to come.
 _Avoid_: Character select, hero picker

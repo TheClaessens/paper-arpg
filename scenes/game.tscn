@@ -11,13 +11,14 @@
 [ext_resource type="PackedScene" uid="uid://cadoqdcc8aq6v" path="res://ui/status_hud.tscn" id="24_status_hud"]
 [ext_resource type="PackedScene" uid="uid://q4b1pqomt7jg" path="res://ui/conversation_view.tscn" id="25_conversation_view"]
 [ext_resource type="PackedScene" path="res://ui/boss_bar.tscn" id="26_boss_bar"]
+[ext_resource type="PackedScene" path="res://ui/tips.tscn" id="28_tips"]
 [ext_resource type="PackedScene" path="res://ui/banner.tscn" id="27_banner"]
 [ext_resource type="PackedScene" path="res://ui/loot_card.tscn" id="loot_card"]
 [ext_resource type="PackedScene" path="res://ui/gear_reveal.tscn" id="gear_reveal"]
 [ext_resource type="AudioStream" path="res://music/garden.ogg" id="garden_music"]
 [ext_resource type="AudioStream" path="res://music/air.ogg" id="air_music"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "conversation_view", "gear_reveal", "input_device")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "tips", "conversation_view", "gear_reveal", "input_device")]
 script = ExtResource("22_game")
 camera = NodePath("PixelatedView/SubViewport/World/Player/Camera")
 world = NodePath("PixelatedView/SubViewport/World")
@@ -28,6 +29,7 @@ skill_bar_hud = NodePath("HUD/SkillBarHud")
 status_hud = NodePath("HUD/StatusHud")
 boss_bar = NodePath("HUD/BossBar")
 banner = NodePath("HUD/Banner")
+tips = NodePath("HUD/Tips")
 conversation_view = NodePath("HUD/ConversationView")
 gear_reveal = NodePath("HUD/GearReveal")
 input_device = NodePath("HUD/InputDevice")
@@ -81,6 +83,11 @@ hud = NodePath("../SkillBarHud")
 
 [node name="SkillBarHud" parent="HUD" unique_id=1041981244 node_paths=PackedStringArray("player") instance=ExtResource("17_skill_bar_hud")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
+
+[node name="Tips" parent="HUD" node_paths=PackedStringArray("player", "pause_menu", "input_device") instance=ExtResource("28_tips")]
+player = NodePath("../../PixelatedView/SubViewport/World/Player")
+pause_menu = NodePath("../PauseMenu")
+input_device = NodePath("../InputDevice")
 
 [node name="ConversationView" parent="HUD" instance=ExtResource("25_conversation_view")]
 

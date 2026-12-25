@@ -128,6 +128,25 @@ func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
 
 
+## What leads to a Spare being worn: its tile, and Equip once it is selected; or the arrow to the next area
+## when none is shown.
+func ways_to_wear() -> Array[Control]:
+	if _open or _stamped:
+		return []
+	if not _worn():
+		return [%Equip as Control]
+	return [_tiles.get_child(1) as Control if _tiles.get_child_count() > 1 else $AreaBar/Next as Control]
+
+
+## What leads to a Stamp in a Socket: a piece's first empty Socket, then a loose Stamp, then Stick in; or the
+## arrow to the next area when the selected piece has no empty Socket.
+func ways_to_stick() -> Array[Control]:
+	if _open:
+		return [%Equip as Control if not _worn() else _tiles.get_child(-1) as Control]
+	var empty := player.satchel.sockets(_selected.piece).find(null) if _selected.piece else -1
+	return [%Sockets.get_child(empty) as Control if empty >= 0 else $AreaBar/Next as Control]
+
+
 # The area's tiles afresh, the worn piece first, then its Spares in the body's order; `chosen` or else the
 # first selected, the grid at its top.
 func _show_area(hidden: bool, chosen: GearPiece = null) -> void:

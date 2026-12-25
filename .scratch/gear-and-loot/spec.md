@@ -92,15 +92,15 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
 
 | Table | For | What it drops |
 |---|---|---|
-| ordinary | most Enemies | 12% chance of a Drop, 1 in 12 of those is Gear |
+| ordinary | most Enemies | 20% chance of a Drop, 1 in 12 of those is Gear |
 | elite | tougher Enemies, chests | always one Drop, 1 in 3 is Gear |
 | boss | mini-bosses | a piece of Gear and two Stamps |
 | none | what a Boss calls up | nothing |
 
 14. A table can also list what it always drops: teaching moments and the end Boss use that. A piece the player already
     has, after a death, comes as a Stamp instead. Such a Drop comes however the Enemy died.
-15. **No dry spell**: after 12 kills of ordinary Enemies without a Drop, the next one drops. *Why: at 12% one player in
-    five would otherwise go 12 kills without.*
+15. **No dry spell**: after 8 kills of ordinary Enemies without a Drop, the next one drops. *Why: at 20% one player in
+    six would otherwise go 8 kills without.*
 16. A rolled piece is one the player doesn't own, three times as often as one that opens a Socket. With every piece
     owned and every Socket open, a Stamp one grade higher drops in its place.
 17. Each Level says how good its Drops are, its **drop level**. Up to 2 every Stamp is grade 1. Each one above adds 7% of
@@ -110,9 +110,9 @@ biggest change of silhouette the fox has, and one rule changes all five Skills, 
 19. A **chest** opens as the player walks into it, and what is in it jumps out. It asks its own table. In an Act it stays
     open when the Level restarts. *Why: dying would otherwise fill the Satchel.*
 
-Rolled 200 times over, an act of 108 ordinary kills, six elites or chests, two mini-bosses and the end Boss gives 22
-Stamps on average (16 at the least), 18 of them of the first grade, and 6 of the 11 pieces (4 at the least). After three
-Rounds of three Dungeons it is 63 Stamps, 2 of them of the third grade, and nearly every piece.
+Rolled 200 times over, an act of 40 ordinary kills, nine elites or chests, two mini-bosses and the end Boss gives 18
+Stamps on average (11 at the least), 15 of them of the first grade, and 6 of the 11 pieces (4 at the least). After three
+Rounds of three Dungeons with 25 ordinary kills each it is 76 Stamps, 2 of them of the third grade, and every piece.
 
 ### Changing Gear
 

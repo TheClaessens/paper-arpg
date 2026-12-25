@@ -148,6 +148,20 @@ func show_device(device: InputDevice.Device) -> void:
 
 
 ## The header's back arrow leaves the page even with a panel open, closing it first.
+## Where a point can go: Invest once a Node's panel is open and it can, and every Node that can with no
+## panel open.
+func places_for_a_point() -> Array[Control]:
+	var places: Array[Control] = []
+	if _shown:
+		if _shown.node and player.build.why_not_invested(_skill, _shown.node).is_empty():
+			places.append(_invest)
+		return places
+	for node in _buttons:
+		if player.build.why_not_invested(_skill, node).is_empty():
+			places.append(_buttons[node])
+	return places
+
+
 func _leave() -> void:
 	_close_panel()
 	back_pressed.emit()

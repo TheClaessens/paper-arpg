@@ -35,6 +35,12 @@ const DEFINITIONS: Dictionary[StringName, Dictionary] = {
 		saved = true,
 		description = "How loud the Music is, in percent. 0 is silent.",
 	},
+	&"tips": {
+		type = TYPE_BOOL,
+		default = true,
+		saved = true,
+		description = "Show what to try next: a line at the top, and arrows in the menus.",
+	},
 }
 
 ## Where the saved ones are kept. A test points it elsewhere, so it never touches the player's.

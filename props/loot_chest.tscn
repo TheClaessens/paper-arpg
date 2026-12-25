@@ -15,7 +15,6 @@ monitorable = false
 script = ExtResource("1_chest")
 sound = ExtResource("chest_sound")
 table = ExtResource("3_table")
-sound = ExtResource("chest_sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

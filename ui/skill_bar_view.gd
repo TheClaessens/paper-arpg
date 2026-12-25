@@ -125,6 +125,13 @@ func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
 
 
+## What leads to a Skill page from here: the page button.
+func ways_to_page() -> Array[Control]:
+	if _page.visible:
+		return [_page]
+	return []
+
+
 func _cell(of: int) -> Button:
 	return get_node("%%Content/Tray/Cell%d" % of) as Button
 

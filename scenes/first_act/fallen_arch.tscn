@@ -1,24 +1,25 @@
 [gd_scene format=3 uid="uid://byxureve424lk"]
 
-[ext_resource type="Script" path="res://scenes/act_level.gd" id="1_8s3a3"]
-[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_e3xld"]
-[ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="3_4bdew"]
-[ext_resource type="PackedScene" path="res://scenes/first_act/kitchen_garden.tscn" id="4_v77m6"]
-[ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="5_eak0p"]
-[ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="6_baenh"]
-[ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="7_qramn"]
-[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="8_o8b0q"]
-[ext_resource type="PackedScene" path="res://props/column.tscn" id="9_hoetn"]
-[ext_resource type="PackedScene" path="res://props/rocks.tscn" id="10_1p523"]
-[ext_resource type="PackedScene" path="res://characters/enemy/roller.tscn" id="11_wt4u4"]
-[ext_resource type="PackedScene" path="res://characters/enemy/zombie.tscn" id="12_wv6k1"]
-[ext_resource type="PackedScene" path="res://props/loot_chest.tscn" id="13_djbhk"]
-[ext_resource type="Resource" path="res://loot/tables/side_chest.tres" id="14_qhkt8"]
-[ext_resource type="PackedScene" path="res://props/parcel.tscn" id="15_hdp4b"]
-[ext_resource type="PackedScene" path="res://skills/burrow/burrow.tscn" id="16_3fftr"]
-[ext_resource type="PackedScene" path="res://props/postbox.tscn" id="17_vyrhh"]
+[ext_resource type="Script" path="res://scenes/act_level.gd" id="1_e3xld"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_4bdew"]
+[ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="3_v77m6"]
+[ext_resource type="PackedScene" path="res://scenes/first_act/kitchen_garden.tscn" id="4_eak0p"]
+[ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="5_baenh"]
+[ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="6_qramn"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="7_o8b0q"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="8_hoetn"]
+[ext_resource type="PackedScene" path="res://props/column.tscn" id="9_1p523"]
+[ext_resource type="PackedScene" path="res://props/rocks.tscn" id="10_wt4u4"]
+[ext_resource type="PackedScene" path="res://characters/enemy/roller.tscn" id="11_wv6k1"]
+[ext_resource type="PackedScene" path="res://characters/enemy/zombie.tscn" id="12_djbhk"]
+[ext_resource type="PackedScene" path="res://props/loot_chest.tscn" id="13_qhkt8"]
+[ext_resource type="Resource" path="res://loot/tables/side_chest.tres" id="14_hdp4b"]
+[ext_resource type="AudioStream" path="res://sounds/secret.tres" id="15_3fftr"]
+[ext_resource type="PackedScene" path="res://props/parcel.tscn" id="16_vyrhh"]
+[ext_resource type="PackedScene" path="res://skills/burrow/burrow.tscn" id="17_batn6"]
+[ext_resource type="PackedScene" path="res://props/postbox.tscn" id="18_gy1wt"]
 
-[sub_resource type="NavigationMesh" id="NavigationMesh_batn6"]
+[sub_resource type="NavigationMesh" id="NavigationMesh_c2mpw"]
 vertices = PackedVector3Array(2.1, 0.2, 6.3, 1.3, 0.2, 6.3, 1.3, 0.2, 8.700001, 2.3000002, 0.2, 6.1, 7, 0.2, 8.700001, 8.9, 0.2, 4.7, 9.5, 0.2, 4.7, 9.5, 0.2, 1.3, 1.3, 0.2, 1.3, 1.3, 0.2, 4.7, 2.1, 0.2, 4.7, 8.700001, 0.2, 4.9, 2.3000002, 0.2, 4.9, 8.700001, 0.2, 6, 10.1, 0.2, 4.7, 15.900001, 0.2, 4.7, 16.7, 0.2, 4.7, 16.7, 0.2, 1.3, 10.3, 0.2, 4.9, 15.7, 0.2, 4.9, 10.3, 0.2, 5.7000003, 15.7, 0.2, 5.7000003, 16.7, 0.2, 8.700001, 16.7, 0.2, 6.3, 15.900001, 0.2, 6.3, 10.3, 0.2, 6.1, 10, 0.2, 6.3, 10.1, 0.2, 8.700001, 7.3, 0.2, 8.9, 7.3, 0.2, 9.7, 9.7, 0.2, 9.7, 9.7, 0.2, 8.9, 8.9, 0.2, 6.3, 7.3, 0.2, 12.7, 9.7, 0.2, 12.7, 1.3, 0.2, 10.3, 1.3, 0.2, 12.7, 4.7, 0.2, 12.7, 4.7, 0.2, 10.3, 12.3, 0.2, 24.9, 12.3, 0.2, 25.7, 13.7, 0.2, 25.7, 12.1, 0.2, 24.7, 13.7, 0.2, 16.3, 9.7, 0.2, 16.1, 9.7, 0.2, 14.3, 7.3, 0.2, 14.3, 7.3, 0.2, 16.1, 5.3, 0.2, 21.1, 5, 0.2, 21.300001, 11, 0.2, 24.7, 9.900001, 0.2, 16.3, 7.1, 0.2, 16.3, 5.3, 0.2, 19.9, 4.3, 0.2, 16.3, 4.3, 0.2, 19.7, 5.1, 0.2, 19.7, 12.1, 0.2, 26.300001, 13.7, 0.2, 26.7, 4.3, 0.2, 26.7, 10.900001, 0.2, 26.300001, 10.7, 0.2, 26.1, 4.3, 0.2, 21.300001, 10.7, 0.2, 24.9)
 polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(0, 3, 2), PackedInt32Array(2, 3, 4), PackedInt32Array(7, 6, 5), PackedInt32Array(10, 9, 8), PackedInt32Array(7, 5, 11), PackedInt32Array(10, 8, 12), PackedInt32Array(12, 8, 4), PackedInt32Array(4, 8, 11), PackedInt32Array(11, 8, 7), PackedInt32Array(4, 11, 13), PackedInt32Array(4, 3, 12), PackedInt32Array(7, 14, 6), PackedInt32Array(15, 17, 16), PackedInt32Array(14, 7, 18), PackedInt32Array(18, 7, 19), PackedInt32Array(19, 7, 15), PackedInt32Array(15, 7, 17), PackedInt32Array(19, 21, 18), PackedInt32Array(18, 21, 20), PackedInt32Array(24, 23, 22), PackedInt32Array(26, 25, 27), PackedInt32Array(27, 25, 24), PackedInt32Array(27, 24, 22), PackedInt32Array(20, 21, 25), PackedInt32Array(25, 21, 24), PackedInt32Array(31, 30, 28), PackedInt32Array(28, 30, 29), PackedInt32Array(28, 4, 31), PackedInt32Array(31, 4, 32), PackedInt32Array(32, 4, 13), PackedInt32Array(27, 31, 26), PackedInt32Array(26, 31, 32), PackedInt32Array(34, 33, 30), PackedInt32Array(30, 33, 29), PackedInt32Array(38, 37, 35), PackedInt32Array(35, 37, 36), PackedInt32Array(41, 40, 39), PackedInt32Array(39, 42, 41), PackedInt32Array(41, 42, 43), PackedInt32Array(47, 46, 44), PackedInt32Array(44, 46, 45), PackedInt32Array(50, 49, 48), PackedInt32Array(47, 44, 52), PackedInt32Array(52, 44, 51), PackedInt32Array(52, 51, 53), PackedInt32Array(53, 51, 48), PackedInt32Array(50, 48, 42), PackedInt32Array(42, 48, 51), PackedInt32Array(42, 51, 43), PackedInt32Array(56, 55, 54), PackedInt32Array(56, 54, 53), PackedInt32Array(53, 54, 52), PackedInt32Array(40, 41, 57), PackedInt32Array(57, 41, 58), PackedInt32Array(61, 60, 59), PackedInt32Array(57, 58, 60), PackedInt32Array(60, 58, 59), PackedInt32Array(62, 49, 59), PackedInt32Array(59, 49, 63), PackedInt32Array(63, 49, 50), PackedInt32Array(63, 61, 59)]
 cell_size = 0.1
@@ -27,92 +28,93 @@ agent_height = 1.0
 agent_radius = 0.3
 agent_max_climb = 0.2
 
-[node name="FallenArch" type="Node3D" unique_id=128116836]
-script = ExtResource("1_8s3a3")
-torn_ribbon = ExtResource("2_e3xld")
-tear_sound = ExtResource("3_4bdew")
-next = ExtResource("4_v77m6")
+[node name="FallenArch" type="Node3D" unique_id=764460749]
+script = ExtResource("1_e3xld")
+torn_ribbon = ExtResource("2_4bdew")
+tear_sound = ExtResource("3_v77m6")
+next = ExtResource("4_eak0p")
 drop_level = 2
 
-[node name="Garden" parent="." unique_id=1209261742 node_paths=PackedStringArray("tiles") instance=ExtResource("5_eak0p")]
+[node name="Garden" parent="." unique_id=791675716 node_paths=PackedStringArray("tiles") instance=ExtResource("5_baenh")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 postbox_at_exit = false
 sun_color = Color(1, 0.9529412, 0.8392157, 1)
 sun_energy = 0.95
 sky_color = Color(0.85882354, 0.8784314, 1, 1)
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=435441544]
-navigation_mesh = SubResource("NavigationMesh_batn6")
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=360869217]
+navigation_mesh = SubResource("NavigationMesh_c2mpw")
 
-[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=1153724514]
-mesh_library = ExtResource("6_baenh")
+[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=2095310705]
+mesh_library = ExtResource("6_qramn")
 cell_size = Vector3(1, 1, 1)
 cell_center_y = false
 data = {
 "cells": PackedInt32Array(1, 1, 4, 2, 1, 0, 3, 1, 0, 4, 1, 0, 5, 1, 0, 6, 1, 0, 7, 1, 0, 8, 1, 0, 9, 1, 1, 10, 1, 0, 11, 1, 0, 12, 1, 0, 13, 1, 0, 14, 1, 0, 15, 1, 0, 16, 1, 0, 1, 2, 0, 2, 2, 0, 3, 2, 0, 4, 2, 0, 5, 2, 0, 6, 2, 0, 7, 2, 0, 8, 2, 0, 9, 2, 0, 10, 2, 0, 11, 2, 0, 12, 2, 0, 13, 2, 0, 14, 2, 0, 15, 2, 0, 16, 2, 0, 1, 3, 0, 2, 3, 0, 3, 3, 0, 4, 3, 0, 5, 3, 0, 6, 3, 0, 7, 3, 0, 8, 3, 0, 9, 3, 0, 10, 3, 0, 11, 3, 0, 12, 3, 0, 13, 3, 0, 14, 3, 0, 15, 3, 0, 16, 3, 0, 1, 4, 0, 2, 4, 0, 3, 4, 0, 4, 4, 0, 5, 4, 0, 6, 4, 0, 7, 4, 0, 8, 4, 0, 9, 4, 0, 10, 4, 0, 11, 4, 0, 12, 4, 0, 13, 4, 0, 14, 4, 0, 15, 4, 0, 16, 4, 0, 1, 5, 0, 2, 5, 0, 3, 5, 0, 4, 5, 0, 5, 5, 0, 6, 5, 0, 7, 5, 0, 8, 5, 0, 9, 5, 0, 10, 5, 0, 11, 5, 0, 12, 5, 0, 13, 5, 0, 14, 5, 0, 15, 5, 0, 16, 5, 0, 1, 6, 0, 2, 6, 0, 3, 6, 0, 4, 6, 0, 5, 6, 0, 6, 6, 0, 7, 6, 0, 8, 6, 0, 9, 6, 0, 10, 6, 0, 11, 6, 0, 12, 6, 0, 13, 6, 0, 14, 6, 0, 15, 6, 0, 16, 6, 0, 1, 7, 0, 2, 7, 0, 3, 7, 0, 4, 7, 0, 5, 7, 0, 6, 7, 0, 7, 7, 0, 8, 7, 0, 9, 7, 0, 10, 7, 0, 11, 7, 0, 12, 7, 1, 13, 7, 0, 14, 7, 0, 15, 7, 0, 16, 7, 0, 1, 8, 0, 2, 8, 0, 3, 8, 0, 4, 8, 0, 5, 8, 0, 6, 8, 0, 7, 8, 0, 8, 8, 0, 9, 8, 0, 10, 8, 0, 11, 8, 0, 12, 8, 0, 13, 8, 0, 14, 8, 0, 15, 8, 0, 16, 8, 0, 7, 9, 0, 8, 9, 0, 9, 9, 0, 1, 10, 0, 2, 10, 0, 3, 10, 0, 4, 10, 0, 7, 10, 0, 8, 10, 1, 9, 10, 0, 1, 11, 0, 2, 11, 0, 3, 11, 0, 4, 11, 0, 7, 11, 0, 8, 11, 0, 9, 11, 0, 1, 12, 0, 2, 12, 0, 3, 12, 0, 4, 12, 0, 7, 12, 0, 8, 12, 0, 9, 12, 0, 7, 13, 0, 8, 13, 0, 9, 13, 0, 7, 14, 0, 8, 14, 0, 9, 14, 0, 7, 15, 0, 8, 15, 0, 9, 15, 0, 4, 16, 0, 5, 16, 0, 6, 16, 0, 7, 16, 0, 8, 16, 0, 9, 16, 0, 10, 16, 0, 11, 16, 0, 12, 16, 0, 13, 16, 0, 4, 17, 0, 5, 17, 0, 6, 17, 0, 7, 17, 0, 8, 17, 0, 9, 17, 0, 10, 17, 1, 11, 17, 0, 12, 17, 0, 13, 17, 0, 4, 18, 0, 5, 18, 0, 6, 18, 0, 7, 18, 0, 8, 18, 0, 9, 18, 0, 10, 18, 0, 11, 18, 0, 12, 18, 0, 13, 18, 0, 4, 19, 0, 5, 19, 0, 6, 19, 0, 7, 19, 0, 8, 19, 0, 9, 19, 0, 10, 19, 0, 11, 19, 0, 12, 19, 0, 13, 19, 0, 4, 20, 0, 5, 20, 0, 6, 20, 0, 7, 20, 0, 8, 20, 0, 9, 20, 0, 10, 20, 0, 11, 20, 0, 12, 20, 0, 13, 20, 0, 4, 21, 0, 5, 21, 0, 6, 21, 0, 7, 21, 0, 8, 21, 0, 9, 21, 0, 10, 21, 0, 11, 21, 0, 12, 21, 0, 13, 21, 0, 4, 22, 0, 5, 22, 0, 6, 22, 0, 7, 22, 0, 8, 22, 0, 9, 22, 0, 10, 22, 0, 11, 22, 0, 12, 22, 0, 13, 22, 0, 4, 23, 0, 5, 23, 0, 6, 23, 1, 7, 23, 0, 8, 23, 0, 9, 23, 0, 10, 23, 0, 11, 23, 0, 12, 23, 0, 13, 23, 0, 4, 24, 0, 5, 24, 0, 6, 24, 0, 7, 24, 0, 8, 24, 0, 9, 24, 0, 10, 24, 0, 11, 24, 0, 12, 24, 0, 13, 24, 0, 4, 25, 0, 5, 25, 0, 6, 25, 0, 7, 25, 0, 8, 25, 0, 9, 25, 0, 10, 25, 0, 11, 25, 0, 12, 25, 0, 13, 25, 0, 4, 26, 0, 5, 26, 0, 6, 26, 0, 7, 26, 0, 8, 26, 0, 9, 26, 0, 10, 26, 0, 11, 26, 0, 12, 26, 0, 13, 26, 0, 0, 0, 2, 1, 0, 2, 2, 0, 2, 3, 0, 2, 4, 0, 2, 5, 0, 2, 6, 0, 2, 7, 0, 2, 8, 0, 2, 9, 0, 2, 10, 0, 2, 11, 0, 2, 12, 0, 2, 13, 0, 2, 14, 0, 2, 15, 0, 2, 16, 0, 2, 17, 0, 2, 0, 1, 2, 17, 1, 1048579, 0, 2, 2, 17, 2, 1048579, 0, 3, 2, 17, 3, 1048579, 0, 4, 2, 17, 4, 1048579, 0, 5, 2, 17, 5, 1048579, 0, 6, 2, 17, 6, 1048579, 0, 7, 2, 17, 7, 1048579, 0, 8, 2, 17, 8, 1048579, 0, 9, 2, 1, 9, 3, 2, 9, 3, 3, 9, 3, 4, 9, 3, 5, 9, 3, 6, 9, 1048579, 10, 9, 3, 11, 9, 3, 12, 9, 3, 13, 9, 3, 14, 9, 3, 15, 9, 3, 16, 9, 3, 17, 9, 5, 0, 10, 2, 5, 10, 3, 6, 10, 2, 10, 10, 3, 11, 10, 2, 0, 11, 2, 5, 11, 3, 6, 11, 2, 10, 11, 3, 11, 11, 2, 0, 12, 2, 5, 12, 3, 6, 12, 2, 10, 12, 3, 11, 12, 2, 0, 13, 2, 1, 13, 3, 2, 13, 3, 3, 13, 3, 4, 13, 3, 5, 13, 3, 6, 13, 2, 10, 13, 3, 11, 13, 2, 6, 14, 2, 10, 14, 3, 11, 14, 2, 3, 15, 2, 4, 15, 2, 5, 15, 2, 6, 15, 2, 10, 15, 3, 11, 15, 2, 12, 15, 2, 13, 15, 2, 14, 15, 2, 3, 16, 2, 14, 16, 1048579, 3, 17, 2, 14, 17, 1048579, 3, 18, 2, 14, 18, 1048579, 3, 19, 2, 14, 19, 1048579, 3, 20, 2, 14, 20, 1048579, 3, 21, 2, 14, 21, 1048579, 3, 22, 2, 14, 22, 1048579, 3, 23, 2, 14, 23, 1048579, 3, 24, 2, 14, 24, 1048579, 3, 25, 2, 14, 25, 1048579, 3, 26, 2, 14, 26, 1048579, 3, 27, 2, 4, 27, 3, 5, 27, 3, 6, 27, 3, 7, 27, 3, 8, 27, 3, 9, 27, 3, 10, 27, 3, 11, 27, 3, 12, 27, 3, 13, 27, 3, 14, 27, 5)
 }
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=660326387]
+[node name="Entrance" type="Marker3D" parent="." unique_id=1457832183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 26.5)
 
-[node name="Exit" parent="." unique_id=517895726 instance=ExtResource("7_qramn")]
+[node name="Exit" parent="." unique_id=834886829 instance=ExtResource("7_o8b0q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 1.5)
 
-[node name="Ribbon" type="Sprite3D" parent="." unique_id=391368429]
+[node name="Ribbon" type="Sprite3D" parent="." unique_id=227279194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, 2.05)
 pixel_size = 0.0015
 alpha_cut = 1
-texture = ExtResource("8_o8b0q")
+texture = ExtResource("8_hoetn")
 
-[node name="Props" type="Node3D" parent="." unique_id=393974201]
+[node name="Props" type="Node3D" parent="." unique_id=833216930]
 
-[node name="Column" parent="Props" unique_id=1045864984 instance=ExtResource("9_hoetn")]
+[node name="Column" parent="Props" unique_id=1045864984 instance=ExtResource("9_1p523")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 5.5)
 
-[node name="Column2" parent="Props" unique_id=989567076 instance=ExtResource("9_hoetn")]
+[node name="Column2" parent="Props" unique_id=1575161418 instance=ExtResource("9_1p523")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 5.5)
 
-[node name="Column3" parent="Props" unique_id=1942059597 instance=ExtResource("9_hoetn")]
+[node name="Column3" parent="Props" unique_id=2083107898 instance=ExtResource("9_1p523")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 5.5)
 
-[node name="Rocks" parent="Props" unique_id=1496605383 instance=ExtResource("10_1p523")]
+[node name="Rocks" parent="Props" unique_id=1496605383 instance=ExtResource("10_wt4u4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 13.5)
 
-[node name="Rocks2" parent="Props" unique_id=1981470219 instance=ExtResource("10_1p523")]
+[node name="Rocks2" parent="Props" unique_id=204977407 instance=ExtResource("10_wt4u4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 13.5)
 
-[node name="Rocks3" parent="Props" unique_id=261903012 instance=ExtResource("10_1p523")]
+[node name="Rocks3" parent="Props" unique_id=1593719441 instance=ExtResource("10_wt4u4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 13.5)
 
-[node name="Column4" parent="Props" unique_id=1233461389 instance=ExtResource("9_hoetn")]
+[node name="Column4" parent="Props" unique_id=894193964 instance=ExtResource("9_1p523")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 20.5)
 
-[node name="Enemies" type="Node3D" parent="." unique_id=399526315]
+[node name="Enemies" type="Node3D" parent="." unique_id=2055637067]
 
-[node name="Roller" parent="Enemies" unique_id=1938276001 instance=ExtResource("11_wt4u4")]
+[node name="Roller" parent="Enemies" unique_id=1938276001 instance=ExtResource("11_wv6k1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 3.5)
 
-[node name="Zombie" parent="Enemies" unique_id=475004778 instance=ExtResource("12_wv6k1")]
+[node name="Zombie" parent="Enemies" unique_id=545241414 instance=ExtResource("12_djbhk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 4.5)
 
-[node name="Zombie2" parent="Enemies" unique_id=1050489588 instance=ExtResource("12_wv6k1")]
+[node name="Zombie2" parent="Enemies" unique_id=774036781 instance=ExtResource("12_djbhk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 7.5)
 
-[node name="Zombie3" parent="Enemies" unique_id=1185753229 instance=ExtResource("12_wv6k1")]
+[node name="Zombie3" parent="Enemies" unique_id=760333515 instance=ExtResource("12_djbhk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 17.5)
 
-[node name="Zombie4" parent="Enemies" unique_id=220587614 instance=ExtResource("12_wv6k1")]
+[node name="Zombie4" parent="Enemies" unique_id=1407669190 instance=ExtResource("12_djbhk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 17.5)
 
-[node name="Chests" type="Node3D" parent="." unique_id=1982870412]
+[node name="Chests" type="Node3D" parent="." unique_id=1783035670]
 
-[node name="LootChest" parent="Chests" unique_id=1816900479 instance=ExtResource("13_djbhk")]
+[node name="LootChest" parent="Chests" unique_id=454059194 instance=ExtResource("13_qhkt8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 11.5)
-table = ExtResource("14_qhkt8")
+table = ExtResource("14_hdp4b")
+sound = ExtResource("15_3fftr")
 
-[node name="Parcel" parent="." unique_id=1398297920 instance=ExtResource("15_hdp4b")]
+[node name="Parcel" parent="." unique_id=2013753671 instance=ExtResource("16_vyrhh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 21.5)
-skill = ExtResource("16_3fftr")
+skill = ExtResource("17_batn6")
 
-[node name="Postbox" parent="." unique_id=1703165032 instance=ExtResource("17_vyrhh")]
+[node name="Postbox" parent="." unique_id=419647373 instance=ExtResource("18_gy1wt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 25.5)

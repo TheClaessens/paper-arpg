@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://dhx4frvk6yo5u"]
+
+[ext_resource type="Script" path="res://ui/tips.gd" id="1_tips"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="AudioStream" path="res://sounds/ui_focus.tres" id="3_appear"]
+[ext_resource type="AudioStream" path="res://sounds/slot_set.tres" id="4_done"]
+
+[node name="Tips" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_tips")
+appear_sound = ExtResource("3_appear")
+done_sound = ExtResource("4_done")
+
+[node name="Plate" type="Button" parent="."]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 52.0
+focus_mode = 0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="Plate" instance=ExtResource("2_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"paper"
+corner_radius = 8
+perforated = true
+
+[node name="Margin" type="MarginContainer" parent="Plate"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Row" type="HBoxContainer" parent="Plate/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Words" type="Label" parent="Plate/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TipWords"
+text = "Walk with the left stick"
+vertical_alignment = 1
+
+[node name="Skip" type="Label" parent="Plate/Margin/Row"]
+layout_mode = 2
+theme_type_variation = &"PaperHeading"
+text = " ×"
+vertical_alignment = 1
