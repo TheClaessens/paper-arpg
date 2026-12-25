@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/preview.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
+
+[node name="Preview" type="Control"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 392.0
+offset_bottom = 220.0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+corner_radius = 4
+
+[node name="Window" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Player" type="VideoStreamPlayer" parent="Window"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+volume = 0.0
+expand = true
+
+[node name="Rank" parent="." instance=ExtResource("3_pill")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -40.0
+offset_bottom = -12.0
+grow_vertical = 0

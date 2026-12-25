@@ -12,6 +12,9 @@ extends Resource
 ## What the player sees of it on the Skill page: a square picture that fills it, cut to its button by a
 ## SkillPicture (standin_art/pictures/). The Rank covers the middle of its lower edge.
 @export var icon: Texture2D
+## Its Preview (see GLOSSARY.md), which plays in its panel on the Skill page, or null for none
+## (see tools/film_previews.sh).
+@export var preview: VideoStream
 ## Where it stands on the Skill page's map, set by hand: its centre, in pixels from the Skill's own.
 @export var position := Vector2.ZERO
 ## How many points it takes at most, 1 or more. A Socket's is 1.

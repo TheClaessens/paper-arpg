@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="7_pill"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png" id="8_lock"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_cross.png" id="9_cross"]
+[ext_resource type="PackedScene" path="res://ui/preview.tscn" id="10_preview"]
 [ext_resource type="AudioStream" path="res://sounds/ui_press.tres" id="ui_press_sound"]
 [ext_resource type="AudioStream" path="res://sounds/point_spent.tres" id="point_spent_sound"]
 [ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
@@ -221,23 +222,20 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PagePanel"
 
-[node name="TitleRow" type="HBoxContainer" parent="Content/Panel/Body"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-
-[node name="Space" type="Control" parent="Content/Panel/Body/TitleRow"]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Seal" type="Control" parent="Content/Panel/Body/TitleRow"]
+[node name="Preview" parent="Content/Panel/Body" instance=ExtResource("10_preview")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Seal" type="Control" parent="Content/Panel/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(248, 64)
+layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
 
-[node name="Sticker" parent="Content/Panel/Body/TitleRow/Seal" instance=ExtResource("5_sticker")]
+[node name="Sticker" parent="Content/Panel/Body/Seal" instance=ExtResource("5_sticker")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -253,7 +251,7 @@ grow_vertical = 2
 corner_radius = 31
 hatched = true
 
-[node name="Picture" parent="Content/Panel/Body/TitleRow/Seal" instance=ExtResource("20_picture")]
+[node name="Picture" parent="Content/Panel/Body/Seal" instance=ExtResource("20_picture")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -266,31 +264,6 @@ offset_right = 29.0
 offset_bottom = 29.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Close" type="Button" parent="Content/Panel/Body/TitleRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 0
-tooltip_text = "Close"
-focus_mode = 0
-theme_type_variation = &"SystemButton"
-
-[node name="Cross" type="TextureRect" parent="Content/Panel/Body/TitleRow/Close"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 18.0
-offset_right = -18.0
-offset_bottom = -18.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("9_cross")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Title" type="Label" parent="Content/Panel/Body"]
 unique_name_in_owner = true
@@ -386,6 +359,7 @@ theme_type_variation = &"PageGroup"
 
 [node name="Spacer" type="Control" parent="Content/Panel/Body"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
@@ -539,3 +513,35 @@ hints = Dictionary[String, String]({
 "A": "Inspect",
 "B": "Back"
 })
+
+[node name="Close" type="Button" parent="Content/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 84.0
+grow_horizontal = 0
+tooltip_text = "Close"
+focus_mode = 0
+theme_type_variation = &"SystemButton"
+
+[node name="Cross" type="TextureRect" parent="Content/Panel/Close"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_cross")
+expand_mode = 1
+stretch_mode = 5

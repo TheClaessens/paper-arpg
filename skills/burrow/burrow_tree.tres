@@ -13,6 +13,11 @@
 [ext_resource type="Texture2D" path="res://standin_art/pictures/burrow/trapdoor.png" id="i_trapdoor"]
 [ext_resource type="Texture2D" path="res://standin_art/pictures/travel_range.png" id="i_travel_range"]
 [ext_resource type="Texture2D" path="res://standin_art/pictures/burrow/second_tunnel.png" id="i_second_tunnel"]
+[ext_resource type="VideoStream" path="res://skills/burrow/previews/harvest.ogv" id="p_harvest"]
+[ext_resource type="VideoStream" path="res://skills/burrow/previews/plough.ogv" id="p_plough"]
+[ext_resource type="VideoStream" path="res://skills/burrow/previews/popping_carrot.ogv" id="p_popping_carrot"]
+[ext_resource type="VideoStream" path="res://skills/burrow/previews/second_tunnel.ogv" id="p_second_tunnel"]
+[ext_resource type="VideoStream" path="res://skills/burrow/previews/trapdoor.ogv" id="p_trapdoor"]
 
 [sub_resource type="Resource" id="popping_carrot_change1"]
 script = ExtResource("t_number_change")
@@ -47,6 +52,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Popping carrot"
 icon = ExtResource("i_popping_carrot")
+preview = ExtResource("p_popping_carrot")
 position = Vector2(220, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("popping_carrot_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("popping_carrot_1")])
@@ -83,6 +89,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Plough"
 icon = ExtResource("i_plough")
+preview = ExtResource("p_plough")
 position = Vector2(220, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("plough_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("plough_1")])
@@ -109,6 +116,7 @@ from = SubResource("plough")
 script = ExtResource("t_node")
 title = "Harvest"
 icon = ExtResource("i_harvest")
+preview = ExtResource("p_harvest")
 position = Vector2(410, 0)
 connections = Array[ExtResource("t_connection")]([SubResource("harvest_in1"), SubResource("harvest_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("harvest_1")])
@@ -161,6 +169,7 @@ from = SubResource("quick_paws")
 script = ExtResource("t_node")
 title = "Trapdoor"
 icon = ExtResource("i_trapdoor")
+preview = ExtResource("p_trapdoor")
 position = Vector2(790, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("trapdoor_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("trapdoor_1")])
@@ -208,6 +217,7 @@ from = SubResource("long_tunnel")
 script = ExtResource("t_node")
 title = "Second tunnel"
 icon = ExtResource("i_second_tunnel")
+preview = ExtResource("p_second_tunnel")
 position = Vector2(790, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("second_tunnel_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("second_tunnel_1")])

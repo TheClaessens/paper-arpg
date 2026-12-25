@@ -9,15 +9,16 @@ extends Control
 ## what it does, its Rank, its numbers before and after the next point, what it needs while it is not
 ## open, and two buttons, Invest and a smaller Take back, each shown while it applies to the Node (rule
 ## 22). A Socket's panel holds the Socket picker once its point is in. The Skill's own panel shows its
-## numbers as built now in wells (case 1). Pressing another Node switches the panel; dragging the tree,
-## its close button, or Back closes it (rule 24). The Read-out line says
-## why a change was refused or what it cleared (case 4). On a controller focus starts on the Skill or the
-## Node last inspected, and a direction moves it to the nearest Node that way, scrolling the tree to keep
-## it in view; the Controller hints say what A and B do here (case 3).
+## numbers as built now in wells (case 1). A Node with a Preview shows it in place of its icon. Pressing
+## another Node switches the panel; dragging the tree, its close button, or Back closes it (rule 24). The
+## Read-out line says why a change was refused or what it cleared (case 4). On a controller focus starts on
+## the Skill or the Node last inspected, and a direction moves it to the nearest Node that way, scrolling
+## the tree to keep it in view; the Controller hints say what A and B do here (case 3).
 
 ## Back was pressed.
 signal back_pressed
 
+const NO_BREAK := "\u00a0" # a space that no line breaks at
 const NodeScene := preload("res://ui/skill_node_button.tscn")
 const PillScene := preload("res://ui/pill.tscn")
 const RowScene := preload("res://ui/support_row.tscn")
@@ -72,6 +73,7 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _points: Label = %Points
 @onready var _seal: Control = %Seal
 @onready var _panel: Control = %Panel
+@onready var _preview: Preview = %Preview
 @onready var _title: Label = %Title
 @onready var _rank: Label = %Rank/Margin/Text
 @onready var _does: Label = %Does
@@ -253,7 +255,11 @@ func _press(button: SkillNodeButton) -> void:
 ## (rule 22), with the needed Connection named while it is not open (case 2).
 func _show_panel() -> void:
 	_fill_panel()
-	(%Rank as Control).visible = _rank.text != "" # a Skill without Nodes holds no points
+	_preview.show_film(_shown.node.preview if _shown.node else null, _rank.text)
+	_seal.visible = not _preview.visible # the panel hasn't room for both
+	# The Preview takes the room left over, but for what the focus ring around the buttons needs.
+	_spacer.size_flags_vertical = SIZE_FILL if _preview.visible else SIZE_EXPAND_FILL
+	(%Rank as Control).visible = _rank.text != "" and not _preview.visible # a Skill without Nodes holds no points
 	_does.visible = _does.text != ""
 	_numbers.visible = _numbers.text != ""
 	_needs.visible = _needs_said.text != ""
@@ -299,7 +305,8 @@ func _fill_panel() -> void:
 		if synergy:
 			does.append("Synergy: " + synergy.title)
 		_does.text = "\n".join(does)
-		_numbers.text = "\n".join(_numbers_after(effect)) if rank < node.highest_rank else ""
+		# Side by side, wrapping only between two numbers: a line each leaves a Preview no room on a phone.
+		_numbers.text = "    ".join(_numbers_after(effect)).strip_edges() if rank < node.highest_rank else ""
 	if not _skill.is_open(node):
 		_needs_said.text = player.build.why_not_invested(_skill, node)
 	_spacer.visible = not _picker.visible
@@ -340,7 +347,7 @@ func _add_wells() -> void:
 		_stats.add_child(well)
 
 
-## Each number `effect` changes, before and after it: "Range 12 → 13".
+## Each number `effect` changes, before and after it: "Range 12 → 13". Its spaces don't break.
 func _numbers_after(effect: Modifier) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if not effect:
@@ -350,7 +357,7 @@ func _numbers_after(effect: Modifier) -> PackedStringArray:
 	for name in after:
 		var was: float = before.get(name, 0.0)
 		if not is_equal_approx(was, after[name]):
-			lines.append("%s %s → %s" % [name, _number(was), _number(after[name])])
+			lines.append(("%s %s → %s" % [name, _number(was), _number(after[name])]).replace(" ", NO_BREAK))
 	return lines
 
 

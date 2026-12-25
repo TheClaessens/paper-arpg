@@ -12,6 +12,11 @@
 [ext_resource type="Texture2D" path="res://standin_art/pictures/carrot_rain/storm_cloud.png" id="i_storm_cloud"]
 [ext_resource type="Texture2D" path="res://standin_art/pictures/travel_damage.png" id="i_travel_damage"]
 [ext_resource type="Texture2D" path="res://standin_art/pictures/carrot_rain/crater.png" id="i_crater"]
+[ext_resource type="VideoStream" path="res://skills/carrot_rain/previews/crater.ogv" id="p_crater"]
+[ext_resource type="VideoStream" path="res://skills/carrot_rain/previews/golden_rain.ogv" id="p_golden_rain"]
+[ext_resource type="VideoStream" path="res://skills/carrot_rain/previews/planted_rain.ogv" id="p_planted_rain"]
+[ext_resource type="VideoStream" path="res://skills/carrot_rain/previews/storm_cloud.ogv" id="p_storm_cloud"]
+[ext_resource type="VideoStream" path="res://skills/carrot_rain/previews/the_big_one.ogv" id="p_the_big_one"]
 
 [sub_resource type="Resource" id="planted_rain_change1"]
 script = ExtResource("t_number_change")
@@ -30,6 +35,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Planted rain"
 icon = ExtResource("i_planted_rain")
+preview = ExtResource("p_planted_rain")
 position = Vector2(220, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("planted_rain_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("planted_rain_1")])
@@ -66,6 +72,7 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "The big one"
 icon = ExtResource("i_big_one")
+preview = ExtResource("p_the_big_one")
 position = Vector2(220, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("big_one_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("big_one_1")])
@@ -87,6 +94,7 @@ from = SubResource("big_one")
 script = ExtResource("t_node")
 title = "Golden rain"
 icon = ExtResource("i_golden_rain")
+preview = ExtResource("p_golden_rain")
 position = Vector2(390, 0)
 connections = Array[ExtResource("t_connection")]([SubResource("golden_rain_in1"), SubResource("golden_rain_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("golden_rain_1")])
@@ -134,6 +142,7 @@ from = SubResource("dark_clouds")
 script = ExtResource("t_node")
 title = "Storm cloud"
 icon = ExtResource("i_storm_cloud")
+preview = ExtResource("p_storm_cloud")
 position = Vector2(790, -112)
 connections = Array[ExtResource("t_connection")]([SubResource("storm_cloud_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("storm_cloud_1")])
@@ -186,6 +195,7 @@ from = SubResource("pointy_tips")
 script = ExtResource("t_node")
 title = "Crater"
 icon = ExtResource("i_crater")
+preview = ExtResource("p_crater")
 position = Vector2(790, 112)
 connections = Array[ExtResource("t_connection")]([SubResource("crater_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("crater_1")])
