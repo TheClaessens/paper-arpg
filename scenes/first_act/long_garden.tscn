@@ -183,7 +183,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.45, 5.2)
 shape = SubResource("Scenery_3")
 
 [node name="Lamp" type="CollisionShape3D" parent="Scenery/Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.95, 8.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.95, 9.3)
 shape = SubResource("Scenery_4")
 
 [node name="Gazebo" type="CollisionShape3D" parent="Scenery/Solid"]

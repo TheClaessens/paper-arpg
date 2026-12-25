@@ -55,5 +55,6 @@ On a Mac at 1600x900, a view as in play, before and after. The iPhone was not me
 
 The Garden gate, which was measured on an iPhone, has 155 draws and 91,000 triangles in its middle.
 
-A bot played the whole act before and after: every Level can be finished, without a death. What could be walked to
-before can still be walked to.
+Bots played every Level of the five to its end, several times over, without a death. What could be walked to before
+can still be walked to. Two of their runs hung on a lamp in the Long garden: it stood between the bot and an Enemy, and
+took every carrot. The lamp moved: what is tall stays out of the openings between rooms.
