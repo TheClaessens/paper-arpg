@@ -12,12 +12,12 @@
 [ext_resource type="PackedScene" path="res://characters/enemy/zombie.tscn" id="11_r7xby"]
 [ext_resource type="PackedScene" path="res://props/postbox.tscn" id="12_3mfhs"]
 [ext_resource type="NavigationMesh" path="res://scenes/first_act/garden_gate_navmesh.tres" id="13_navmesh"]
-[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/garden_cards.res" id="14_garden_cards"]
-[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/garden_edges.res" id="15_garden_edges"]
-[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/camp_cards.res" id="16_camp_cards"]
-[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/camp_edges.res" id="17_camp_edges"]
-[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/graves_cards.res" id="18_graves_cards"]
-[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/graves_edges.res" id="19_graves_edges"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/garden_solid.res" id="14_garden_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/garden_fringe.res" id="15_garden_fringe"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/camp_solid.res" id="16_camp_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/camp_fringe.res" id="17_camp_fringe"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/graves_solid.res" id="18_graves_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/garden_gate_scenery/graves_fringe.res" id="19_graves_fringe"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_Fountain"]
 size = Vector3(1.4, 0.9, 1.4)
@@ -135,26 +135,26 @@ texture = ExtResource("8_6fs2w")
 
 [node name="Scenery" type="Node3D" parent="."]
 
-[node name="GardenCards" type="MeshInstance3D" parent="Scenery"]
-mesh = ExtResource("14_garden_cards")
+[node name="GardenSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("14_garden_solid")
 
-[node name="GardenEdges" type="MeshInstance3D" parent="Scenery"]
+[node name="GardenFringe" type="MeshInstance3D" parent="Scenery"]
 cast_shadow = 0
-mesh = ExtResource("15_garden_edges")
+mesh = ExtResource("15_garden_fringe")
 
-[node name="CampCards" type="MeshInstance3D" parent="Scenery"]
-mesh = ExtResource("16_camp_cards")
+[node name="CampSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("16_camp_solid")
 
-[node name="CampEdges" type="MeshInstance3D" parent="Scenery"]
+[node name="CampFringe" type="MeshInstance3D" parent="Scenery"]
 cast_shadow = 0
-mesh = ExtResource("17_camp_edges")
+mesh = ExtResource("17_camp_fringe")
 
-[node name="GravesCards" type="MeshInstance3D" parent="Scenery"]
-mesh = ExtResource("18_graves_cards")
+[node name="GravesSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("18_graves_solid")
 
-[node name="GravesEdges" type="MeshInstance3D" parent="Scenery"]
+[node name="GravesFringe" type="MeshInstance3D" parent="Scenery"]
 cast_shadow = 0
-mesh = ExtResource("19_graves_edges")
+mesh = ExtResource("19_graves_fringe")
 
 [node name="Solid" type="StaticBody3D" parent="Scenery" groups=["walked_around"]]
 

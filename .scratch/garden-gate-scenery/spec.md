@@ -4,6 +4,10 @@ Status: ready-for-human. The developer chose the three packs on 25 December 2026
 of a trial in the Garden gate, and asked for the Level to be rebuilt with them. Where each model stands, and
 everything under "Rules", is Claude's own choice, to be judged by playing.
 
+The developer liked the models but found that "they don't fit the world" (25 December 2026). Of three directions
+shown in the game they picked painted models, "a bit more 'imperfect'". How that is done, under "The look", is
+Claude's reading of it.
+
 The Levels look alike: all are made of the same six floor and wall models, and only the drawings and the light
 differ. Models from three free packs give the first Level's three rooms a place each.
 
@@ -37,27 +41,45 @@ From the Entrance to the Exit:
    against the north and west walls or outside them. Trees in the gaps between rooms stand lower than the floor.
 4. What looks solid is solid, for Characters and for what they throw. Lawns, paving slabs, flowers, plants and
    patches of grass can be walked on. The navmesh goes around all that is solid.
-5. The models are printed card like the rest: grey stone becomes the garden's limestone and the greens its teal and
-   olive, with the grain of the paving, the shadow of the leaves and a Cut edge.
+5. The models look painted and made by hand, as under "The look".
 6. Marks on the ground (where a Skill lands, an Enemy's warning) show over a lawn or a paving slab.
 7. A room's scenery draws in two goes, whatever is in it, and once more for its shadows. The packs' models and
-   pictures don't go into the app.
+   the single pieces don't go into the app.
+
+## The look
+
+1. Every model carries a painting in the style of the garden's prints: limestone in chipped blocks, brown wood with
+   grain, teal, olive and lime leaves, moss and a few small flowers. No bare flat faces, no grey, no purple.
+2. No cream Cut edge: only the fox, the Enemies and what they throw are cut out like that.
+3. Nothing is straight. Posts lean, roofs sag, tiles have slipped, corners are chipped. It stays readable on a phone.
+4. The outline is uneven: leaf tips and chips stick out past the model.
+5. No two copies are alike: each is turned, tipped and stretched a little in the pieces scene. The hedges mix three
+   paintings, and are mirrored for the other wall.
+6. Orange things (pumpkins, autumn trees) are duller than the fox.
 
 ## How it is built
 
-`scenes/first_act/garden_gate_pieces.tscn` holds the models, one node per room, to be moved in the editor.
-`tools/fold_scenery.gd` makes them into two meshes per room, in `garden_gate_scenery/`, which the Level shows. The
-boxes that make them solid are in the Level, under `Scenery/Solid`. After moving something: fold, move its box, and
-bake the navmesh (`tools/bake_navmesh.gd`, with 0.5 as the highest ground). A box wide enough to stand on or in
+1. `blender -b --factory-startup -P tools/paint_scenery.py -- views <folder>` bends the packs' models and takes a
+   picture of each from the game's camera, `<folder>/<piece>/view.png`.
+2. Codex paints over each picture and keeps its outline (`prompts.md`). The result is `<folder>/<piece>/painted.png`.
+   The paintings of this Level are in `paintings/`, made smaller.
+3. `... -- lay <folder> standin_art/garden_gate` lays the paintings back on the models: `paint.png`, one sheet, and a
+   `.glb` for each piece. The camera never turns, so one side of a piece is enough.
+4. `scenes/first_act/garden_gate_pieces.tscn` places the pieces, one node per room, to be moved in the editor.
+5. `tools/fold_scenery.gd` makes them into two meshes per room, in `garden_gate_scenery/`, which the Level shows: the
+   models, and the fringe, cards that show what is painted past an outline and what lies flat on the ground.
+
+The boxes that make things solid are in the Level, under `Scenery/Solid`. After moving something: fold, move its box,
+and bake the navmesh (`tools/bake_navmesh.gd`, with 0.5 as the highest ground). A box wide enough to stand on or in
 is 0.9 high, which leaves no ground on it or inside it.
 
 ## Measured
 
 On a Mac at 1600x900, 8.5 units of ground from top to bottom, one frame in each room:
 
-| | Before | The trial, model by model | Now |
-|---|---|---|---|
-| Things drawn | 77 to 103 | 184 to 239 | 90 to 120 |
-| Triangles | 13,000 to 24,000 | 95,000 to 154,000 | 82,000 to 131,000 |
+| | Before | The trial, model by model | Folded, cream edges | Now, painted |
+|---|---|---|---|---|
+| Things drawn | 77 to 103 | 184 to 239 | 90 to 120 | 91 to 120 |
+| Triangles | 13,000 to 24,000 | 95,000 to 154,000 | 82,000 to 131,000 | 55,000 to 90,000 |
 
 Not measured on the iPhone yet.
