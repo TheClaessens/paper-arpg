@@ -32,10 +32,6 @@ func _finish_first(count: int) -> void:
 		tips.finish(tip)
 
 
-func _at_postbox() -> void:
-	player.build.can_customise = true
-
-
 func test_it_starts_with_walking_and_goes_on_to_throwing() -> void:
 	assert_eq(tips.wanted(), Tips.Tip.WALK)
 	tips.finish(Tips.Tip.WALK)
@@ -65,9 +61,8 @@ func test_the_arrows_lead_to_the_first_point_and_leave_the_choice_open() -> void
 	_finish_first(3)
 	player.build.points = 1
 	assert_eq(tips.wanted(), Tips.Tip.SPEND_POINT)
+	assert_eq(menu.targets(Tips.Tip.SPEND_POINT), [menu.get_node(^"%Pause")] as Array[Control], "the way in")
 	menu.open()
-	assert_eq(menu.targets(Tips.Tip.SPEND_POINT), [] as Array[Control], "not away from a Postbox")
-	_at_postbox()
 	assert_eq(menu.targets(Tips.Tip.SPEND_POINT), [menu.get_node(^"%SkillBarTag")] as Array[Control])
 	(menu.get_node(^"%SkillBarTag") as Button).pressed.emit()
 	var ways := menu.targets(Tips.Tip.SPEND_POINT)
@@ -88,7 +83,6 @@ func test_the_arrows_lead_to_the_first_gear_and_its_first_stamp() -> void:
 	player.satchel.gain(piece)
 	player.satchel.gain(Stamp.named(&"thorn", 1))
 	assert_eq(tips.wanted(), Tips.Tip.WEAR_GEAR)
-	_at_postbox()
 	menu.open()
 	(menu.targets(Tips.Tip.WEAR_GEAR)[0] as Button).pressed.emit()
 	(menu.targets(Tips.Tip.WEAR_GEAR)[0] as Button).pressed.emit()

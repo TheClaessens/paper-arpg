@@ -12,7 +12,8 @@ Level teaches one thing by letting the player do it, and the Boss asks for all o
    delivered.
 2. The player starts with Carrot Throw alone. Burrow, then Sprout, arrive by post. Carrot Rain is the Boss's reward.
    Carrot Patch waits for the second act.
-3. The red postboxes are the safe spots: death leads back there, and points are spent and Gear is changed there.
+3. The red postboxes are where death leads back to. Points are spent and Gear is changed anywhere (changed on
+   2026-12-25, after the developer played the act).
 4. The Class screen shows the Carrotmancer alone, beside two empty stands.
 5. Codex makes the art of the whole act, and its sounds.
 
@@ -24,7 +25,7 @@ Each is a pull request of its own.
 
 1. **The rough act**: title, Class screen, four plain Levels, Burrow and Sprout by post, the Boss with only its slam,
    its bar, and an ending. This file's rules are for this step.
-2. The postboxes: safe spots, points and Gear only there.
+2. The postboxes: where death leads back to.
 3. The teaching Levels, up to ten, with new Enemy kinds.
 4. The whole Boss: its plane and ball forms, and the letter.
 5. The first Gear, on the approved Gear screen.
@@ -86,16 +87,14 @@ Each is a pull request of its own.
 
 18. Each Level of the act has one red Postbox, a few steps from its Entrance. The one that stands beside every other
     Exit as scenery isn't there in the act, so a red postbox always works.
-19. Within 1.2 of it, a hint says "Gear & Skills" and the main slot opens the pause menu instead of activating its Skill
-    (`.scratch/gear-and-loot/spec.md`, rule 21). The game stops, as for any menu. Back, Esc, Start or B there lets it run again.
-20. In the act, points are spent and taken back, and Supports, Gear and Stamps changed, only within reach of a Postbox. Elsewhere everything
-    can be looked at, and a refused change says why, as inside a Dungeon. Which Skill sits in which slot can change
-    anywhere, also as inside a Dungeon.
-21. It is a safe spot: from anywhere within its reach, no Enemy that hasn't noticed the player does. An Enemy that has
-    can follow there. While one is within 6 of the Postbox, it can't be used and the main slot activates its Skill, so the
-    player can defend themselves.
-22. Death leads back to the Level's Entrance, beside its Postbox, with the Skills and points the player had.
-23. The testing-aid Setting that allows changes inside a Dungeon, on for now, changes nothing in the act.
+19. It is a landmark: it has no hint and takes no press, and the main slot always activates its Skill beside it.
+20. Points are spent and taken back, and Supports, Gear, Stamps and the Skill bar changed, anywhere and at any time from
+    the pause menu, on a Round and in a fight too. *Why: the developer played the act and didn't like having to go to a
+    postbox. The game stops while the menu is open, so a change is never a race.*
+21. No Enemy notices the player at the Entrance, so coming back is safe.
+22. Death leads back to the Level's Entrance, beside its Postbox, with the Skills and points the player had. Its flap
+    rattles as they do.
+23. (Gone: the testing-aid Setting that allowed changes inside a Dungeon went with the lock.)
 
 ## The bigger act: choices and reasons
 
@@ -184,7 +183,8 @@ scripts, so these are the first numbers to change after somebody has played it.
     spend the first point, put on the first Gear, stick in the first Stamp, open the Skill bar with three Skills.
 37. What the player did by themselves counts, so somebody who knows the game sees few of them.
 38. A tap on the line skips that one. "Tips" on the More page turns them all off, and on again.
-39. Away from a red postbox the line says to go to one, and there are no arrows, as nothing can be changed there.
+39. A Tip that is done in the menus comes the moment it can be done, wherever the player is. Its line says how to pause
+    and what for, and on a touch screen an arrow points at the Pause button. The menu's own arrows lead on from there.
 40. Which were done is saved. They show in the act and the Depot only.
 41. On a Skill page every Node the point can go in has an arrow: the opening choice stays the player's.
 
@@ -201,5 +201,4 @@ fold into a plane, crumple into a ball.
 
 ## Left for later, on purpose
 
-- Gear joins the Postbox with step 5: there is none in the act yet.
 - Leaving for the title from the pause menu comes with saving, step 7.

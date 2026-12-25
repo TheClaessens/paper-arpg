@@ -1,9 +1,6 @@
 [gd_scene format=3 uid="uid://c34v8hxdtc0f5"]
 
-[ext_resource type="Script" path="res://props/postbox.gd" id="1_postbox"]
 [ext_resource type="Texture2D" path="res://standin_art/briar/garden/abbey.png" id="2_abbey"]
-[ext_resource type="PackedScene" path="res://ui/reach_hint.tscn" id="3_hint"]
-[ext_resource type="AudioStream" path="res://sounds/postbox.tres" id="postbox_sound"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
 radius = 0.3
@@ -14,9 +11,7 @@ atlas = ExtResource("2_abbey")
 region = Rect2(1620, 60, 420, 618)
 
 [node name="Postbox" type="StaticBody3D"]
-script = ExtResource("1_postbox")
-reach = 1.2
-use_sound = ExtResource("postbox_sound")
+editor_description = "The red one beside the Entrance: where the player comes back after dying (see GLOSSARY.md). Only a landmark."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
@@ -30,6 +25,3 @@ alpha_cut = 1
 texture_filter = 3
 texture = SubResource("AtlasTexture_postbox")
 
-[node name="Hint" parent="." instance=ExtResource("3_hint")]
-word = "Gear & Skills"
-height = 1.3

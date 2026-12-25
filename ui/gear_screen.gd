@@ -14,7 +14,7 @@ extends Control
 ## Pressing a Socket (X for the first empty one) opens it: the grid then shows Stamps, first what the
 ## Socket holds, then the loose ones, and the arrows go from Socket to Socket. The action sticks a Stamp
 ## in or takes it out, and three loose ones alike can be pressed (Y). Back returns to the pieces.
-## A red dot marks what is new. Away from a Postbox there is no action, but why not.
+## A red dot marks what is new.
 ## Selecting only browses. Equip puts the piece on: the Standee rocks, paper scraps fly from the
 ## part, the grid goes back to its top with the new piece checked, and the Confirmation stamp
 ## holds the result until another tile is selected. Remove puts the bare head or the natural part
@@ -298,14 +298,10 @@ func _show_details() -> void:
 	else:
 		_show_piece()
 	(%About as ScrollContainer).scroll_vertical = 0
-	var free := player.build.can_customise
 	var acts := _can_act()
 	(%Equip as Control).visible = acts and not _worn()
 	(%Remove as Control).visible = acts and _worn()
 	(%Stamp as Control).visible = _stamped
-	(%Action as Control).visible = free
-	(%Locked as Label).text = player.build.why_locked
-	(%Locked as Control).visible = not free
 	var does := "" if not acts else ("Take out" if _worn() else "Stick in") if _open else "Remove" if _worn() else "Equip"
 	(%Equip.get_node(^"Word") as Label).text = "Stick in" if _open else "Equip"
 	(%Remove.get_node(^"Word") as Label).text = "Take out" if _open else "Remove"
@@ -344,7 +340,7 @@ func _show_stamp() -> void:
 	_say("In %s" % _open.title if _worn() else "%d loose" % loose, _worn())
 	var hint := EMPTY_SOCKET_LINE if player.satchel.stamps else NO_STAMPS_LINE
 	_describe(stamp.line if stamp else "", "", "" if stamp else hint)
-	var presses := stamp != null and not _worn() and player.build.can_customise and player.satchel.can_press(stamp)
+	var presses := stamp != null and not _worn() and player.satchel.can_press(stamp)
 	(%Press as Control).visible = presses
 	if presses:
 		(%Press.get_node(^"Word") as Label).text = "Press %d into 1 better" % Satchel.PRESSED
@@ -378,7 +374,7 @@ func _show_sockets(piece: GearPiece) -> void:
 		socket.focus_mode = Control.FOCUS_NONE
 		%Sockets.add_child(socket)
 		socket.show_stamp(held[index])
-		socket.mark(index == first_empty and player.satchel.stamps and player.build.can_customise)
+		socket.mark(index == first_empty and not player.satchel.stamps.is_empty())
 		socket.pressed.connect(_press_socket.bind(index))
 		if index == maxi(first_empty, 0):
 			socket.shortcut = _socket_shortcut()
@@ -408,10 +404,10 @@ func _press_socket(index: int) -> void:
 		_select(_tiles.get_child(1) as GearTile)
 
 
-# Whether the selected tile has an action now: not away from a Postbox, for a natural part, a bare head
-# or an empty Socket, or while the Confirmation stamp holds the last result.
+# Whether the selected tile has an action now: not for a natural part, a bare head or an empty Socket,
+# nor while the Confirmation stamp holds the last result.
 func _can_act() -> bool:
-	if _stamped or not player.build.can_customise:
+	if _stamped:
 		return false
 	return _selected.stamp != null if _open else _selected.piece != null and not _selected.piece.is_natural()
 

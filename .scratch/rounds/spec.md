@@ -13,14 +13,13 @@ next Depth opens.
 ### The Depot
 
 1. The Depot is a small Level with no Enemies: a Postbox, the postmaster bunny and two stairs. It comes after the ending of the act.
-   *Why a place: walking up a stair is the game's own way of going somewhere, and the Postbox already makes a safe
-   spot.*
+   *Why a place: walking up a stair is the game's own way of going somewhere.*
 2. One of the stairs goes to the next Depth, one past the deepest finished. The other goes two Depths above that,
    never above Depth 1, and isn't there until Depth 1 is finished. Beside each stands its Depth, its Seal and what the
    Seal does.
    *Why only two: "harder" and "easier" is the whole choice, and needs no menu. Why two Depths easier: a lucky Seal can
    carry a player deeper than they can hold, and one Depth easier would not free them (Codex).*
-3. Points, Supports and Gear are changed here, as at any Postbox, and not inside a Round, as in any Dungeon.
+3. Points, Supports and Gear change here and on a Round, as anywhere (`.scratch/first-act/spec.md`, rule 20).
 
 ### A Round
 
@@ -86,7 +85,7 @@ next Depth opens.
 
 ### Saving
 
-20. One save, written by itself at every Level change, and when a Postbox is left or the game is closed or sent to the background.
+20. One save, written by itself at every Level change, and when the pause menu closes or the game is closed or sent to the background.
 21. It holds the Character level and Experience, the points left, the Skills with their points and Supports, the Skill
     bar, the Collection, Gear, the act's Level, the deepest Depth finished and how many Rounds were.
 22. The title screen shows Continue when there is a Save. It leads to the start of the act's Level, or to the Depot once

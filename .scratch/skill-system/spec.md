@@ -37,7 +37,8 @@ Rules 1–7 come with step 1, rules 8–14 with step 2.
    - A Support that is also switched on as a Character Modifier counts twice, because each entry counts (ADR 0003).
    - Fitting only allows socketing; whether the Support applies to an activation is the Snapshot's to say. A Support that fits can still miss if a Character Modifier removes its tag, and its why line then says so.
    - The why list keeps one line per entry, with titles only, so a Support's line reads like any Modifier's.
-7. **Changes are allowed only outside a Dungeon.**
+7. **Changes are allowed only outside a Dungeon.** (Changed on 2026-12-25: allowed anywhere, see
+   `.scratch/first-act/spec.md`, rule 20.)
    - While the current Level is a Dungeon, socketing and unsocketing are refused. From step 2, so are choosing a Branch and raising or lowering a Skill level.
    - A change takes effect from the next activation: a Snapshot already made, such as a ball in flight, keeps what it had.
    - Filling Skill slots stays allowed everywhere, as today.

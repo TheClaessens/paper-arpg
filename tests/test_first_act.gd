@@ -132,23 +132,20 @@ func test_a_small_sprout_can_hit_the_boss() -> void:
 	assert_lt(boss.health.current, boss.health.max_health)
 
 
-# Rules 18 and 21: from anywhere within the Postbox's reach, every Enemy is farther than it notices.
+# Rule 18: the player comes back beside it, where nothing notices them.
 func test_every_level_has_one_postbox_near_its_entrance_that_no_enemy_watches() -> void:
 	for path in LEVELS:
 		var level: ActLevel = (load(path) as PackedScene).instantiate()
 		add_child(level)
-		var boxes := level.find_children("*", "Postbox", true, false)
+		var boxes := level.find_children("Postbox*", "StaticBody3D", true, false)
 		assert_eq(boxes.size(), 1, path)
-		var box := boxes[0] as Postbox
-		var from_entrance := (level.get_node("Entrance") as Node3D).global_position.distance_to(box.global_position)
-		assert_between(from_entrance, box.reach, 4.0, "%s: near, but the first press still throws" % path)
-		assert_false((level.get_node("Garden") as Garden).postbox_at_exit, "%s: no red postbox that does nothing" % path)
+		var box := boxes[0] as StaticBody3D
+		var entrance := (level.get_node("Entrance") as Node3D).global_position
+		assert_between(entrance.distance_to(box.global_position), 1.0, 4.0, "%s: near" % path)
+		assert_false((level.get_node("Garden") as Garden).postbox_at_exit, "%s: no second one" % path)
 		for enemy: Enemy in level.get_node("Enemies").get_children():
 			var notices := (enemy.get_node("Aggro") as Aggro).radius
-			var away := enemy.global_position.distance_to(box.global_position)
-			assert_gt(away, notices + box.reach, "%s: %s" % [path, enemy.name])
-			away = enemy.global_position.distance_to((level.get_node("Entrance") as Node3D).global_position)
-			assert_gt(away, notices, "%s: %s from the Entrance" % [path, enemy.name])
+			assert_gt(enemy.global_position.distance_to(entrance), notices, "%s: %s" % [path, enemy.name])
 		remove_child(level)
 		level.free()
 
@@ -163,43 +160,19 @@ func test_the_boss_notices_from_farther_than_a_carrot_flies() -> void:
 	assert_gt((level.boss.get_node("Aggro") as Aggro).radius, reaches)
 
 
-# Rule 21.
-func test_an_enemy_after_the_player_closes_the_postbox() -> void:
-	var game := await _start_act()
-	var box := _level(game).get_node("Postbox") as Postbox
-	game.player.global_position = box.global_position + Vector3(0, 0, 1)
-	await wait_physics_frames(2)
-	assert_eq(game.player.reached(), box as Reachable)
-	var enemy := _level(game).get_node("Enemies").get_child(0) as Enemy
-	enemy.global_position = box.global_position + Vector3(0, 0, -2)
-	await wait_physics_frames(5)
-	assert_null(game.player.reached(), "the main slot is for fighting now")
-	enemy.free()
-	await wait_physics_frames(2)
-	assert_eq(game.player.reached(), box as Reachable)
-
-
-# Rules 19, 20 and 23.
-func test_points_are_spent_at_the_postbox_only() -> void:
+# Rules 19 and 20.
+func test_the_main_slot_throws_beside_a_postbox_and_points_go_in_anywhere() -> void:
 	var game := await _start_act()
 	var skill := game.player.skills[0]
 	var node := skill.tree_nodes()[0]
 	game.player.build.points = 1
-	await wait_physics_frames(2)
-	assert_eq(game.player.build.invest(skill, node).refusal, Build.NOT_AT_POSTBOX)
 	game.player.global_position = (_level(game).get_node("Postbox") as Node3D).global_position + Vector3(0, 0, 1)
 	await wait_physics_frames(2)
-	game.player.skill_bar.press(0)
-	assert_true(get_tree().paused, "the main slot opened the pause menu")
-	assert_true((game.pause_menu.get_node("%Menu") as Control).visible)
-	assert_eq(game.player.build.invest(skill, node).refusal, "")
-	game.pause_menu.back()
-	assert_false(get_tree().paused, "Back leads straight to the game")
-	game.player.global_position = (_level(game).get_node("Entrance") as Node3D).global_position
+	assert_null(game.player.reached(), "the main slot is for fighting")
+	game.player.global_position += Vector3(0, 0, 4)
 	await wait_physics_frames(2)
-	assert_eq(game.player.build.take_back(skill, node).refusal, Build.NOT_AT_POSTBOX)
-	var testing_aid: bool = Settings.get_value(&"customise_in_dungeon")
-	assert_true(testing_aid, "the testing aid is on, and changes nothing here (rule 23)")
+	assert_eq(game.player.build.invest(skill, node).refusal, "")
+	assert_eq(game.player.build.take_back(skill, node).refusal, "")
 
 
 # Rules 10 and 12.

@@ -401,20 +401,6 @@ func test_on_a_controller_back_closes_the_panel_then_leaves_the_page() -> void:
 	assert_eq(_shown_skill(), "")
 
 
-func test_inside_a_dungeon_the_lock_shows_before_and_a_press_is_refused() -> void:
-	player.build.points = 1
-	player.build.can_customise = false
-	_open_fireball()
-	assert_true((page.get_node("%Locked") as Control).visible, "the lock shows before pressing")
-	assert_eq(_readout(), "")
-	_button("Piercing flame").pressed.emit()
-	assert_eq(_text("%Title"), "Piercing flame", "can be inspected")
-	assert_true((page.get_node("%Invest/Row/Lock") as Control).visible, "its button drawn locked")
-	_invest_button().pressed.emit()
-	assert_eq(fireball.rank(_node("Piercing flame")), 0)
-	assert_eq(_readout(), Build.LOCKED)
-
-
 func test_a_change_says_what_it_cleared() -> void:
 	_invest("Piercing flame")
 	_invest("Searing line")

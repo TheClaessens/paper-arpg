@@ -451,21 +451,6 @@ func test_the_arrows_go_from_socket_to_socket() -> void:
 	assert_eq(_text("Heading"), "Socket 2")
 
 
-func test_away_from_a_postbox_it_says_why_nothing_changes() -> void:
-	_gain_stamps(["thorn_1"])
-	player.build.can_customise = false
-	player.build.why_locked = Build.NOT_AT_POSTBOX
-	_open()
-	_tiles()[1].grab_focus(false)
-	assert_eq(_text("Locked"), Build.NOT_AT_POSTBOX)
-	assert_true(_shown("Locked"))
-	assert_false(_shown("Equip"))
-	_press(&"ui_accept")
-	assert_eq(player.appearance.worn(HAT).word, &"postal")
-	_sockets()[0].pressed.emit()
-	assert_false(_shown("Equip"))
-
-
 func test_it_opens_on_a_new_piece_which_is_then_no_longer_new() -> void:
 	player.satchel.gain(player.appearance.body.piece_called(&"postmark"))
 	_open()

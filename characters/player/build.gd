@@ -1,22 +1,18 @@
 class_name Build
 extends Node
-## The player's Build (see GLOSSARY.md): the part that isn't a Skill's own, the Collection of Supports and
-## whether changes are allowed now, and the four changes to the player's Skills' trees and Sockets. It
-## keeps the points left too, one pool for every Skill (see points). Each Skill keeps its own part and its
-## own rules (Skill.invest(), Skill.take_back(), Skill.socket()); the Build is the one thing that changes
-## them for the player. Each change answers the same way (see Answer), and each refusal is worded here
-## once. It registers the Console commands over them. The Player hands itself to it (see player) when
-## ready; it finds nothing by itself.
+## The player's Build (see GLOSSARY.md): the part that isn't a Skill's own, the Collection of Supports,
+## and the four changes to the player's Skills' trees and Sockets. It keeps the points left too, one pool
+## for every Skill (see points). Each Skill keeps its own part and its own rules (Skill.invest(),
+## Skill.take_back(), Skill.socket()); the Build is the one thing that changes them for the player. Each
+## change answers the same way (see Answer), and each refusal is worded here once. It registers the
+## Console commands over them. The Player hands itself to it (see player) when ready; it finds nothing by
+## itself.
 
 ## The points in a Skill's Nodes changed: invest() or take_back() was done.
 signal points_changed
 ## The points left changed: one was given, invested or taken back.
 signal points_left_changed
 
-## Why a change to a Skill is refused inside a Dungeon, before every other reason.
-const LOCKED := "Changes wait until you are outside a Dungeon"
-## Why it is refused in a Level of an Act, away from its Postbox.
-const NOT_AT_POSTBOX := "Changes wait until you are at a red postbox"
 ## Why investing is refused without a point to spend. The Console names its `grant` command after it.
 const _NO_POINTS := "No points left: each Character level gives one"
 ## Why socketing is refused without a copy, with the Support's title. The Console names its
@@ -48,11 +44,6 @@ var points := 0:
 	set(value):
 		points = value
 		points_left_changed.emit()
-## Whether the player's Skills' trees and Sockets can change: false in a Dungeon, and in a Level of an Act
-## away from its Postbox, which the game scene says.
-var can_customise := true
-## Why not, while can_customise is false: LOCKED or NOT_AT_POSTBOX. The game scene says that too.
-var why_locked := LOCKED
 ## The Player, whose Skills it changes. It hands itself over in its _ready(). The four changes
 ## don't need it.
 var player: Player
@@ -77,12 +68,10 @@ func add_support(support: Modifier) -> void:
 ## Puts a copy of `support` in `skill`'s Socket `node`: from the Collection, or moved from the
 ## Skill's other Socket, where it already sits (see Skill.socket()). Whatever the Socket held goes
 ## back to the Collection: that is what it took out. The Socket's point, and every Node past it,
-## stay as they are. Refused while can_customise is false, then for a Socket without its point, then
+## stay as they are. Refused for a Socket without its point, then
 ## for a Support that doesn't fit the Skill (see Skill.fits()), then without a copy in the
 ## Collection or on the Skill.
 func socket_support(skill: Skill, node: TreeNode, support: Modifier) -> Answer:
-	if not can_customise:
-		return Answer.new(why_locked)
 	if node not in skill.tree_nodes() or not node.is_socket: # a mistake only a caller makes: the Console checks first
 		return Answer.new(_not_a_socket(skill, node))
 	if skill.rank(node) < 1:
@@ -119,10 +108,8 @@ func socketed_elsewhere(skill: Skill) -> Dictionary[Skill, Array]:
 
 
 ## Empties `skill`'s Socket `node`, putting what it held back in the Collection: what it took out,
-## none for an empty Socket. Its point stays. Refused only while can_customise is false.
+## none for an empty Socket. Its point stays.
 func unsocket_support(skill: Skill, node: TreeNode) -> Answer:
-	if not can_customise:
-		return Answer.new(why_locked)
 	var answer := Answer.new()
 	var out := skill.unsocket(node)
 	if out:
@@ -132,10 +119,10 @@ func unsocket_support(skill: Skill, node: TreeNode) -> Answer:
 
 
 ## Puts one of the points left in `skill`'s Node `node` (see Skill.invest()), on any of the player's
-## Skills, slotted or not. Refused while can_customise is false, then for a reason of its own (see
+## Skills, slotted or not. Refused for a reason of its own (see
 ## why_not_invested()). It takes nothing out.
 func invest(skill: Skill, node: TreeNode) -> Answer:
-	var why := why_locked if not can_customise else why_not_invested(skill, node)
+	var why := why_not_invested(skill, node)
 	if not why.is_empty():
 		return Answer.new(why)
 	skill.invest(node)
@@ -144,7 +131,7 @@ func invest(skill: Skill, node: TreeNode) -> Answer:
 	return Answer.new()
 
 
-## Why invest() refuses `node` of `skill` for a reason of its own, the Dungeon lock left aside, or
+## Why invest() refuses `node` of `skill`, or
 ## empty when it has none: a Node not in its tree, then at its highest Rank, then not open (naming
 ## its first Connection, none of which is met), then without a point.
 func why_not_invested(skill: Skill, node: TreeNode) -> String:
@@ -175,11 +162,9 @@ func _ways_into(node: TreeNode) -> PackedStringArray:
 ## Takes one point back from `skill`'s Node `node` (see Skill.take_back()). It returns to the points
 ## left, with those of each Node it cleared. What it took out: the
 ## Nodes no longer open, cleared of their points, and the Supports of Sockets that lost their point
-## or that no longer fit, back in the Collection. Refused while can_customise is false, then for a
+## or that no longer fit, back in the Collection. Refused for a
 ## Node that holds no points.
 func take_back(skill: Skill, node: TreeNode) -> Answer:
-	if not can_customise:
-		return Answer.new(why_locked)
 	if skill.rank(node) < 1:
 		return Answer.new("%s holds no points" % node.title)
 	var answer := Answer.new()

@@ -50,7 +50,7 @@ A piece of Gear in the **Satchel** that the fox isn't wearing. The fox's natural
 _Avoid_: Item, loot, inventory slot
 
 **Satchel**:
-All the Gear and Stamps the player has found. Things go into it anywhere; what is worn, and what sits in a Gear Socket, changes only where Skills can change too: at a **Postbox** in an Act, and outside a Dungeon.
+All the Gear and Stamps the player has found. Things go into it, are put on and are stuck in Sockets anywhere, at any time, from the pause menu.
 _Avoid_: Inventory, bag, stash
 
 **Loot card**:
@@ -58,7 +58,7 @@ The card that shows for a moment what the player just gained: a **Stamp**, or a 
 _Avoid_: Toast, popup, notification
 
 **Reveal**:
-The full screen that shows the one special piece of **Gear** an Act gives, as it is gained. The player can put it on right there, away from any Postbox.
+The full screen that shows the one special piece of **Gear** an Act gives, as it is gained. The player can put it on right there.
 _Avoid_: Loot card (the small one), cutscene
 
 **Gear Socket**:
@@ -300,7 +300,7 @@ A small Node between the big ones of a Skill tree, never on the way to the first
 _Avoid_: Minor node, filler, passive, stat node
 
 **Rank**:
-How many points a Node holds. A point is **invested** in an open Node outside a Dungeon, and can be **taken back** there: every Node no longer open then loses its points too, all the way down, and each point returns to the player's points left, for any Skill.
+How many points a Node holds. A point is **invested** in an open Node, anywhere, and can be **taken back**: every Node no longer open then loses its points too, all the way down, and each point returns to the player's points left, for any Skill.
 _Avoid_: Level (that is a place), Skill level, tier, stack
 
 **Connection**:
@@ -348,7 +348,7 @@ A small package lying in a **Level** that holds one Skill. Walking over it gives
 _Avoid_: Unlock, pickup, Chest, Drop (those hold Gear and Stamps)
 
 **Postbox**:
-The red postbox near the **Entrance** of each **Level** of an **Act**, and the one in the **Depot**: a safe spot. Pressing the main slot within reach of it opens the pause menu, and only there can the player invest points, take them back and change their Gear and its Stamps.
+The red postbox near the **Entrance** of each **Level** of an **Act**, and the one in the **Depot**. In an Act the player comes back beside it after dying. It does nothing else: Skills and Gear change anywhere.
 _Avoid_: Checkpoint, save point, shrine, waypoint
 
 **Synergy**:
@@ -411,7 +411,7 @@ The one colour a Skill owns, such as blue for the Attack. The colour appears on 
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. Inside a Dungeon, or away from an Act's Postbox, everything can be inspected, and a refused change says why.
+The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. A refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
@@ -419,7 +419,7 @@ The list of Supports that opens inside a Socket's panel on the Skill page, one r
 _Avoid_: Tray, Collection (that is the Supports in no Socket), inventory
 
 **Read-out line**:
-The plate along the bottom of the Skill page while it has something to say: why a change was refused, the Dungeon lock included, and what a change cleared or took out. What a Node or Socket is, its panel says; that changes wait inside a Dungeon, the lock plate in the header says before anything is pressed.
+The plate along the bottom of the Skill page while it has something to say: why a change was refused, and what a change cleared or took out. What a Node or Socket is, its panel says.
 _Avoid_: Tooltip, status bar, caption
 
 **System button**:
@@ -443,7 +443,7 @@ A few words on a paper plate at the top of the screen for a moment, over the gam
 _Avoid_: Toast, notification, popup
 
 **Tip**:
-The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
+The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press: the Pause button first, then in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
 _Avoid_: Tutorial (for one of them), hint, quest, popup
 
 **Class screen**:

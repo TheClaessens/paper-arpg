@@ -101,7 +101,7 @@ func _ready() -> void:
 
 
 ## Pauses the game and shows the pause menu. Not while the Console is open: it has paused the
-## game and restores the pause it found, so open() and close() both wait for it. A Postbox opens it too.
+## game and restores the pause it found, so open() and close() both wait for it.
 func open() -> void:
 	if Console.is_open():
 		return
@@ -151,16 +151,14 @@ func shows_skill_bar() -> bool:
 	return _view == View.SKILL_BAR
 
 
-## What to press now to do what `tip` says, for its arrows: one thing on each screen on the way there, and
-## every Node a point can go in on a Skill page. Nothing for what can't be done here, away from a Postbox,
-## or on a screen that doesn't lead there.
+## What to press now to do what `tip` says, for its arrows: the Pause button while the game runs, then one
+## thing on each screen on the way there, and every Node a point can go in on a Skill page. Nothing on a
+## screen that doesn't lead there, or for a Tip that is done in play.
 func targets(tip: Tips.Tip) -> Array[Control]:
-	if tip == Tips.Tip.SKILL_BAR:
-		if _view == View.MENU:
-			return [%SkillBarTag as Control]
+	if tip < Tips.Tip.SPEND_POINT:
 		return []
-	if not player.build.can_customise:
-		return []
+	if _view == View.PLAY:
+		return [_pause as Control] if _pause.visible else []
 	match tip:
 		Tips.Tip.SPEND_POINT:
 			match _view:
@@ -175,6 +173,9 @@ func targets(tip: Tips.Tip) -> Array[Control]:
 				return [%GearTag as Control]
 			if _view == View.GEAR:
 				return _gear.ways_to_wear() if tip == Tips.Tip.WEAR_GEAR else _gear.ways_to_stick()
+		Tips.Tip.SKILL_BAR:
+			if _view == View.MENU:
+				return [%SkillBarTag as Control]
 	return []
 
 

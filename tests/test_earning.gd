@@ -66,17 +66,6 @@ func test_one_large_gain_gives_a_point_for_each_character_level() -> void:
 	assert_eq([player.character_level.current, player.build.points], [5, 4])
 
 
-func test_a_point_gained_inside_a_dungeon_waits_until_outside() -> void:
-	player.build.can_customise = false
-	player.character_level.earn(5)
-	var carrot_throw: Skill = player.get_node("Skills/CarrotThrow")
-	var node := carrot_throw.tree_nodes()[0]
-	assert_eq([player.build.invest(carrot_throw, node).refusal, player.build.points], [Build.LOCKED, 1])
-	player.build.can_customise = true
-	assert_eq(player.build.invest(carrot_throw, node).refusal, "", "spent once outside")
-	assert_eq(player.build.points, 0)
-
-
 func test_a_kill_by_the_attack_counts() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.current - 1.0) # one Health left
@@ -157,8 +146,7 @@ func test_a_kill_leaves_no_drop_at_chance_0() -> void:
 	assert_eq(_drops().size(), 0)
 
 
-func test_walking_over_a_drop_puts_it_in_the_satchel_even_in_a_dungeon() -> void:
-	player.build.can_customise = false
+func test_walking_over_a_drop_puts_it_in_the_satchel() -> void:
 	var thorn := Stamp.named(&"thorn", 1)
 	player.satchel.gain(thorn) # a copy already owned
 	var drop: Drop = DropScene.instantiate()

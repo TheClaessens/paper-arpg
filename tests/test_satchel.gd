@@ -30,14 +30,10 @@ func test_the_fox_starts_with_the_postal_cap_and_one_empty_socket() -> void:
 	assert_eq(satchel.modifiers(), [] as Array[Modifier])
 
 
-func test_gear_goes_on_only_where_the_build_may_change() -> void:
+func test_gear_goes_on_once_it_is_found() -> void:
 	satchel.gain(_piece(&"zombie"))
-	player.build.can_customise = false
-	player.build.why_locked = Build.NOT_AT_POSTBOX
-	assert_eq(satchel.wear(_piece(&"zombie")), Build.NOT_AT_POSTBOX)
-	assert_false(satchel.is_worn(_piece(&"zombie")))
-	assert_eq(satchel.wear(_piece(&"zombie"), true), "", "but for the piece the end of an Act gives")
-	player.build.can_customise = true
+	assert_eq(satchel.wear(_piece(&"zombie")), "")
+	assert_true(satchel.is_worn(_piece(&"zombie")))
 	assert_ne(satchel.wear(_piece(&"clockwork")), "", "not without having it")
 	assert_eq(satchel.take_off(GearPiece.Area.CASTING_PAW), "")
 	assert_false(satchel.is_worn(_piece(&"zombie")))

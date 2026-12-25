@@ -15,7 +15,6 @@ const STAMP_WIDTH := 380.0
 const GEAR_WIDTH := 560.0
 const GEAR_ART := 104.0
 const STAMP_ART := 60.0
-const AT_POSTBOX := "Put it on at a red postbox"
 const PUT_IT_ON := "Put it on from the pause menu"
 
 @export var player: Player
@@ -61,8 +60,7 @@ func _show_item(item: Resource) -> void:
 	(%Name as Label).text = stamp.title if stamp else piece.title
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
 	(%Line as Label).text = stamp.line if stamp else piece.power_line if _is_new(piece) else "It opened another Socket on yours."
-	var where := AT_POSTBOX if player.build.why_locked == Build.NOT_AT_POSTBOX else PUT_IT_ON
-	(%Where as Label).text = where
+	(%Where as Label).text = PUT_IT_ON
 	(%Where as Label).visible = piece != null and _is_new(piece)
 	_card.size.x = STAMP_WIDTH if stamp else GEAR_WIDTH
 	_left = STAMP_SECONDS if stamp else GEAR_SECONDS

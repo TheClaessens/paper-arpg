@@ -441,16 +441,6 @@ theme_type_variation = &"GearPower"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Locked" type="Label" parent="Details"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 96)
-layout_mode = 2
-theme_type_variation = &"GearReplaces"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
 [node name="Action" type="Control" parent="Details"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)

@@ -2,8 +2,8 @@ class_name Satchel
 extends Node
 ## The player's Satchel (see GLOSSARY.md): the Gear and the Stamps they have found, which Stamp sits in
 ## which Socket of which piece, and what all that changes. The Appearance knows what is worn and draws it;
-## the Satchel is the one thing that changes it for the player, by the same rule as the Build: only where
-## the Build may change (Build.can_customise). Each change says why it was refused, or nothing when it is
+## the Satchel is the one thing that changes it for the player, anywhere, as the
+## Build changes. Each change says why it was refused, or nothing when it is
 ## done. Worn Gear's own power and the Stamps on it join every activation (see modifiers()).
 ## The Player hands itself over when ready (see player).
 
@@ -122,11 +122,8 @@ func gain(item: Resource) -> void:
 	changed.emit()
 
 
-## Puts `piece` on in its area. `anywhere` leaves the Postbox rule aside: the one piece the end of an Act
-## gives goes on where it was found.
-func wear(piece: GearPiece, anywhere := false) -> String:
-	if not (anywhere or player.build.can_customise):
-		return player.build.why_locked
+## Puts `piece` on in its area.
+func wear(piece: GearPiece) -> String:
 	if not owns(piece):
 		return "You don't have the %s" % piece.title
 	player.appearance.wear(piece.area, &"none" if piece.is_natural() else piece.word)
@@ -135,8 +132,6 @@ func wear(piece: GearPiece, anywhere := false) -> String:
 
 ## Takes off whatever Gear is worn in `area`: the fox's own paw or tail again, or a bare head.
 func take_off(area: GearPiece.Area) -> String:
-	if not player.build.can_customise:
-		return player.build.why_locked
 	player.appearance.wear(area, &"none")
 	return ""
 
@@ -144,8 +139,6 @@ func take_off(area: GearPiece.Area) -> String:
 ## Puts a copy of `stamp` in `piece`'s Socket `socket`, or in its first empty one with -1. What sat there goes
 ## back in the Satchel. Nothing is ever used up: any Stamp comes out again for free.
 func stick(piece: GearPiece, stamp: Stamp, socket := -1) -> String:
-	if not player.build.can_customise:
-		return player.build.why_locked
 	if piece not in _sockets:
 		return "You don't have the %s" % piece.title
 	var held := _sockets[piece]
@@ -167,8 +160,6 @@ func stick(piece: GearPiece, stamp: Stamp, socket := -1) -> String:
 
 ## Takes the Stamp out of `piece`'s Socket `socket`, back into the Satchel.
 func take_out(piece: GearPiece, socket: int) -> String:
-	if not player.build.can_customise:
-		return player.build.why_locked
 	var held: Array = _sockets.get(piece, [])
 	if socket < 0 or socket >= held.size() or held[socket] == null:
 		return "That Socket is empty"
@@ -186,8 +177,6 @@ func can_press(stamp: Stamp) -> bool:
 
 ## Presses PRESSED loose copies of `stamp` into one of the next grade.
 func press(stamp: Stamp) -> String:
-	if not player.build.can_customise:
-		return player.build.why_locked
 	if not can_press(stamp):
 		return "Pressing takes %d loose Stamps that are alike" % PRESSED
 	for copy in PRESSED:

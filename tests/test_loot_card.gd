@@ -54,7 +54,6 @@ func test_another_copy_says_it_opened_a_socket() -> void:
 
 
 func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
-	player.build.can_customise = false
 	player.satchel.gain(_piece(&"sender"))
 	reveal._process(0.0)
 	assert_true(reveal.visible)

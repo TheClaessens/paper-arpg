@@ -1,7 +1,7 @@
 class_name Reachable
 extends StaticBody3D
 ## Something in a Level the player uses by pressing the main slot within reach of it: a Villager, which
-## talks, or a Postbox. Its body stands on the `world` layer, as a pot's does: Characters walk around it,
+## talks. Its body stands on the `world` layer, as a pot's does: Characters walk around it,
 ## and a ball stops on it with no Hit.
 ## The player's Character finds them all by their group, asks which one it can use (nearest()) and shows
 ## that one's hint (see ReachHint), hiding it again when it leaves reach (show_hint()).
@@ -11,8 +11,6 @@ const GROUP := &"reachables"
 
 ## How near the player's centre must come to its centre, on the ground, to use it, in metres.
 @export var reach := 1.6
-## The Sound of using it, which the game scene plays, or null.
-@export var use_sound: AudioStream
 
 @onready var _hint: ReachHint = $Hint
 

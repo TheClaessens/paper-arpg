@@ -6,6 +6,7 @@ extends Control
 ## the first in the order of Tip that is wanted now. Which were done is kept in the Save. The `tips`
 ## Setting, on the More page, takes them all away.
 
+# The first three are done in play, the others in the pause menu (see PauseMenu.targets()).
 enum Tip { WALK, THROW, BURROW, SPEND_POINT, WEAR_GEAR, STICK_STAMP, SKILL_BAR }
 
 ## How far the player walks before the first Tip is done, in metres.
@@ -94,7 +95,7 @@ func _process(delta: float) -> void:
 		_shown = tip
 		_say(_line(tip))
 	_targets.clear()
-	if tip >= 0 and not in_play:
+	if shows or tip >= 0 and not in_play:
 		_targets = pause_menu.targets(tip as Tip)
 	queue_redraw()
 
@@ -150,7 +151,6 @@ func socketed_piece() -> GearPiece:
 
 
 func _line(tip: int) -> String:
-	var here := player.build.can_customise
 	match tip:
 		Tip.WALK:
 			return _for_device("Slide your left thumb to walk", "Walk with the left stick", "Walk with W, A, S and D")
@@ -159,13 +159,18 @@ func _line(tip: int) -> String:
 		Tip.BURROW:
 			return "%s to dig under walls, water and Enemies" % _press(_burrow_slot())
 		Tip.SPEND_POINT:
-			return "You have a point to spend. Open Gear & Skills" if here else "You have a point to spend, at a red postbox"
+			return _pause_to("spend your skill point")
 		Tip.WEAR_GEAR:
-			return "Put on what you found. Open Gear & Skills" if here else "Put on what you found, at a red postbox"
+			return _pause_to("wear your new gear")
 		Tip.STICK_STAMP:
-			return "Stick a stamp in your Gear. Open Gear & Skills" if here else "Stick a stamp in your Gear, at a red postbox"
+			return _pause_to("stick a stamp in your gear")
 		_:
-			return "Any Skill fits any button. Pause to move them"
+			return _pause_to("put any skill on any button")
+
+
+# How to open the pause menu on the device in use, and what for.
+func _pause_to(do: String) -> String:
+	return "%s to %s" % [_for_device("Tap pause", "Press START", "Press Esc"), do]
 
 
 # How to press Skill slot `slot` on the device in use.

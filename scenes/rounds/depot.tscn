@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://scenes/rounds/round_stairs.tscn" id="5_fu6y6"]
 [ext_resource type="Script" path="res://scenes/rounds/round_stairs.gd" id="6_nv7ik"]
 [ext_resource type="PackedScene" path="res://props/postbox.tscn" id="7_ms7dr"]
-[ext_resource type="Script" path="res://props/postbox.gd" id="8_dyrpc"]
 [ext_resource type="PackedScene" path="res://scenes/rounds/postmaster.tscn" id="9_cpmum"]
 [ext_resource type="Script" path="res://characters/villager/villager.gd" id="10_16cq2"]
 [ext_resource type="Resource" path="res://characters/villager/bunny_portrait.tres" id="11_f0uxs"]
@@ -59,8 +58,6 @@ script = ExtResource("6_nv7ik")
 
 [node name="Postbox" type="StaticBody3D" parent="." unique_id=220418098 instance=ExtResource("7_ms7dr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 5.4)
-script = ExtResource("8_dyrpc")
-reach = 1.2
 
 [node name="Postmaster" type="StaticBody3D" parent="." unique_id=1628624609 instance=ExtResource("9_cpmum")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 4.4)

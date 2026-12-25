@@ -66,24 +66,6 @@ func _invest(nodes: Array[TreeNode]) -> void:
 		assert_eq(build.invest(bolt, node).refusal, "", node.title)
 
 
-# The Dungeon lock, before every other reason.
-
-func test_inside_a_dungeon_every_change_says_the_lock_first_and_changes_nothing() -> void:
-	_invest([arc, arc, near_socket])
-	build.collection.append(plain_support)
-	build.socket_support(bolt, near_socket, plain_support)
-	build.can_customise = false
-	var before := _state()
-	# Each of these also has a reason of its own, which the lock comes before.
-	assert_eq(build.invest(bolt, arc).refusal, Build.LOCKED, "investing, at its highest Rank")
-	assert_eq(build.invest(bolt, beam).refusal, Build.LOCKED, "a Node not open")
-	assert_eq(build.take_back(bolt, coil).refusal, Build.LOCKED, "taking back from a Node with none")
-	assert_eq(build.take_back(bolt, arc).refusal, Build.LOCKED, "taking back")
-	assert_eq(build.socket_support(bolt, socket, spell_support).refusal, Build.LOCKED, "a Socket without its point")
-	assert_eq(build.unsocket_support(bolt, near_socket).refusal, Build.LOCKED, "emptying a Socket")
-	assert_eq(_state(), before, "nothing changed")
-
-
 # Investing.
 
 func test_investing_at_the_highest_rank_says_so_before_anything_else() -> void:

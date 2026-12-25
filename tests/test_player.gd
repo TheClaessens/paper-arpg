@@ -321,25 +321,6 @@ func test_socket_refuses_what_it_cant_do() -> void:
 # The Skill tree: `grant` gives points (the stand-in for Character levels), `tree` lists its
 # Nodes, `invest` puts a point in one and `takeback` takes one back.
 
-func test_no_changes_inside_a_dungeon() -> void:
-	_open_first_socket()
-	var fireball: Skill = player.get_node("Skills/Fireball")
-	var socket := fireball.tree_nodes()[1]
-	player.build.collection.append_array([PIERCE, SPELL_COOLDOWN])
-	player.build.socket_support(fireball, socket, PIERCE)
-	Console.execute("grant 1")
-	player.build.can_customise = false
-	assert_eq(player.build.socket_support(fireball, socket, SPELL_COOLDOWN).refusal, Build.LOCKED, "socketing is refused")
-	assert_eq(player.build.unsocket_support(fireball, socket).refusal, Build.LOCKED, "and so is unsocketing")
-	assert_eq(player.build.invest(fireball, fireball.tree_nodes()[0]).refusal, Build.LOCKED, "and investing")
-	assert_eq(player.build.take_back(fireball, fireball.tree_nodes()[0]).refusal, Build.LOCKED, "and taking back")
-	assert_eq(fireball.socketed, {socket: PIERCE} as Dictionary[TreeNode, Modifier], "nothing moved")
-	assert_eq([fireball.rank(fireball.tree_nodes()[0]), player.build.points], [2, 1])
-	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier])
-	for command: String in ["socket fireball 2 spell-cooldown", "socket fireball 2 empty", "invest fireball 1", "takeback fireball 1"]:
-		assert_eq(Console.execute(command), "Changes wait until you are outside a Dungeon", command)
-
-
 func test_grant_invest_and_takeback_move_points() -> void:
 	assert_eq(Console.execute("invest fireball 1"), "No points left: each Character level gives one. Grant some with `grant <n>`")
 	assert_eq(Console.execute("grant 2"), "Points left: 2")

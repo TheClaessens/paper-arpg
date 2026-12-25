@@ -2,7 +2,7 @@ class_name GearReveal
 extends Control
 ## The reveal of the one special piece an Act gives (GearPiece.is_special): the game pauses, the piece turns
 ## up large before slow gold rays, with its name and what it does, and the player wears it right there or
-## later. It is the only Gear that goes on away from a Postbox. It waits until the game runs: for a
+## later. It waits until the game runs: for a
 ## Conversation, the pause menu or the Console to close. Runs while paused.
 
 ## The player answered it, and the game runs again.
@@ -98,7 +98,7 @@ func _answer(wears: bool) -> void:
 	get_tree().paused = false
 	if wears:
 		Sounds.play(wear_sound)
-		player.satchel.wear(_piece, true)
+		player.satchel.wear(_piece)
 		player.satchel.see(_piece)
 	answered.emit()
 

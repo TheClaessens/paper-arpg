@@ -8,17 +8,14 @@ extends Character
 ## ControllerAim).
 ## At 0 Health it dies as every Character does (see Character._die()), and its Controls, Skills
 ## and Skill bar stop, but it stays: restoring its Health ends its death (see _restore()).
-## Each physics frame it looks for something to use within reach, a Villager or a Postbox (see
+## Each physics frame it looks for something to use within reach, a Villager (see
 ## update_reach()): that one shows its hint, and the main slot uses it instead of activating its Skill
 ## (`use_requested`).
 
 ## A Skill in `slot` was activated (the HUD presses its button in).
 signal skill_activated(slot: int)
-## The main slot was pressed within reach of `thing`: the game scene starts a Villager's Conversation, or
-## opens the pause menu at a Postbox.
+## The main slot was pressed within reach of `thing`: the game scene starts a Villager's Conversation.
 signal use_requested(thing: Reachable)
-## What is within reach changed (see reached()).
-signal reach_changed
 
 ## How near the mouse cursor's spot a hostile Hurtbox must be to be highlighted.
 const HOVER_REACH := 1.0
@@ -244,7 +241,6 @@ func update_reach() -> void:
 			left.show_hint(false)
 		if found:
 			found.show_hint(true)
-		reach_changed.emit()
 
 
 ## What it can use from where it stood last physics frame, or null. One gone with its Level isn't.

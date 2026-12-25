@@ -179,52 +179,6 @@ layout_mode = 2
 theme_type_variation = &"LevelBadgeNumber"
 text = "0"
 
-[node name="Locked" type="PanelContainer" parent="Content"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -172.0
-offset_top = 10.0
-offset_right = -172.0
-offset_bottom = 58.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_type_variation = &"Plate"
-
-[node name="Sticker" parent="Content/Locked" instance=ExtResource("5_sticker")]
-layout_mode = 2
-face = &"yellow"
-corner_radius = 14
-hatched = true
-tilt = -2.0
-
-[node name="Margin" type="MarginContainer" parent="Content/Locked"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PlateMargin"
-
-[node name="Row" type="HBoxContainer" parent="Content/Locked/Margin"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-
-[node name="Lock" type="TextureRect" parent="Content/Locked/Margin/Row"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("8_lock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Word" type="Label" parent="Content/Locked/Margin/Row"]
-layout_mode = 2
-theme_type_variation = &"TagInk"
-text = "INSIDE A DUNGEON"
-
 [node name="Panel" type="Control" parent="Content"]
 unique_name_in_owner = true
 visible = false
@@ -528,15 +482,6 @@ mouse_filter = 2
 theme_type_variation = &"HudHintRow"
 alignment = 1
 
-[node name="Lock" type="TextureRect" parent="Content/Panel/Body/Buttons/TakeBack/Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("8_lock")
-expand_mode = 1
-stretch_mode = 5
-
 [node name="Word" type="Label" parent="Content/Panel/Body/Buttons/TakeBack/Row"]
 layout_mode = 2
 theme_type_variation = &"SkillTileTitle"
@@ -571,16 +516,6 @@ theme_type_variation = &"PlateMargin"
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudHintRow"
-
-[node name="LockIcon" type="TextureRect" parent="Content/Readout/Margin/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("8_lock")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Said" type="Label" parent="Content/Readout/Margin/Row"]
 unique_name_in_owner = true

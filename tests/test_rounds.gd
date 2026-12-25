@@ -173,7 +173,6 @@ func test_a_round_from_the_depot_and_back() -> void:
 		assert_eq(dungeon.round.number, number)
 		dungeon.keeper.noticed.emit() # the Boss bar shows from then on
 		assert_eq(game.boss_bar.visible, number == 3)
-		assert_false(game.player.build.can_customise, "nothing changes on a Round")
 		dungeon.exit_reached.emit()
 	await wait_physics_frames(ENTER)
 	assert_eq(game.progress.deepest, 1)
@@ -215,14 +214,9 @@ func test_the_pause_menu_leads_back_to_the_depot() -> void:
 
 
 # Rule 3 and the Parcel of the Depot.
-func test_the_depot_is_safe_and_changes_wait_for_its_postbox() -> void:
+func test_the_depot_is_safe() -> void:
 	var game := await _start_depot()
 	assert_eq(get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size(), 0)
-	assert_false(game.player.build.can_customise)
-	assert_eq(game.player.build.why_locked, Build.NOT_AT_POSTBOX)
-	game.player.global_position = (game.world.get_node("Depot/Postbox") as Node3D).global_position + Vector3(0.8, 0, 0)
-	await wait_physics_frames(2)
-	assert_true(game.player.build.can_customise)
 
 
 # Rule 22: the Act finished, the Save goes on in the Depot, on a Round too.

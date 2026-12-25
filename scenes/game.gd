@@ -5,10 +5,10 @@ extends Node
 ## dies, it restarts the Level they died in.
 ## When the player's Character asks to talk to a Villager, it starts that Villager's Conversation on
 ## the ConversationView and turns the two Standees toward each other; while the Conversation shows,
-## the Skill bar, the Health and Experience and the maps hide. At a Postbox it opens the pause menu.
+## the Skill bar, the Health and Experience and the maps hide.
 ## After the Act it holds the Depot, and the Rounds the player goes out on from there (see Round): it leads
 ## from one Dungeon of a Round to the next, and back to the Depot when the Round is finished or lost.
-## It hands each Villager and Postbox (the `reachables` group) the device in use, for its hint, as it
+## It hands each Villager (the `reachables` group) the device in use, for its hint, as it
 ## hands it to the HUD.
 
 const DUNGEON := preload("res://scenes/dungeon.tscn")
@@ -57,6 +57,8 @@ const VIEW_HEIGHT := 6.0
 ## The Music and the Air in every Level (see GLOSSARY.md).
 @export var music: AudioStream
 @export var air: AudioStream
+## The Sound of coming back beside the Postbox after dying in the Act.
+@export var back_again_sound: AudioStream
 
 ## Where random Seeds come from: a generator randomized as it is made. A test seeds it before
 ## the game enters the tree to pin the Seeds it gets, the first Dungeon's included.
@@ -80,7 +82,6 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	Settings.changed.connect(_on_setting_changed)
 	player.sunk.connect(_on_player_sunk)
 	player.health.restored.connect(_call_off_restart)
 	input_device.changed.connect(pause_menu.show_device)
@@ -88,7 +89,6 @@ func _ready() -> void:
 	input_device.changed.connect(skill_bar_hud.show_device)
 	input_device.changed.connect(_show_device_to_reachables)
 	player.use_requested.connect(_use)
-	player.reach_changed.connect(_update_can_customise)
 	pause_menu.leave_chosen.connect(_leave)
 	player.killed.connect(_count_kill)
 	conversation_view.started.connect(_hide_hud)
@@ -199,7 +199,6 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	for chest: LootChest in get_tree().get_nodes_in_group(LootChest.GROUP):
 		chest.remember(player.satchel)
 	tips.teaches = act_level != null or depot != null
-	_update_can_customise()
 	player.come_up() # a burrow ends with the Level it was in
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
 	player.velocity = Vector3.ZERO
@@ -210,23 +209,6 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	else:
 		pause_menu.show_seed(_seed)
 	save()
-
-
-# No changes to Skills in a Level of an Act away from its Postbox, nor on a Round, nor inside any other
-# Dungeon unless the testing-aid Setting lifts that one. The Depot is as an Act's Level, and on a Round
-# the Depot's Postbox is the next one.
-func _update_can_customise() -> void:
-	if _level is ActLevel or _level is Depot or _round:
-		player.build.why_locked = Build.NOT_AT_POSTBOX
-		player.build.can_customise = player.reached() is Postbox
-	else:
-		player.build.why_locked = Build.LOCKED
-		player.build.can_customise = not _level is Dungeon or Settings.get_value(&"customise_in_dungeon")
-
-
-func _on_setting_changed(key: StringName, _value: Variant) -> void:
-	if key == &"customise_in_dungeon":
-		_update_can_customise()
 
 
 func _cmd_level(args: PackedStringArray) -> String:
@@ -257,7 +239,7 @@ func _cmd_round(args: PackedStringArray) -> String:
 	return "%s, %s, %s" % [_changed_to(), _round.heading(), _round.seal_line()]
 
 
-## Hands `device`, the device in use, to every Villager and Postbox in the tree, for its hint: the
+## Hands `device`, the device in use, to every Villager in the tree, for its hint: the
 ## Level's, as the old Level has left the tree. It finds them by their group, as the player's Character
 ## does (Player.update_reach()).
 func _show_device_to_reachables(device: InputDevice.Device) -> void:
@@ -265,13 +247,10 @@ func _show_device_to_reachables(device: InputDevice.Device) -> void:
 		thing.show_device(device)
 
 
-## Uses `thing`, within the player's reach: talks to a Villager, or opens the pause menu at a Postbox.
+## Uses `thing`, within the player's reach: talks to a Villager.
 func _use(thing: Reachable) -> void:
-	Sounds.play(thing.use_sound)
 	if thing is Villager:
 		_talk_to(thing as Villager)
-	else:
-		pause_menu.open()
 
 
 ## Starts `villager`'s Conversation, the fox on the left, and turns the player's Standee and the
@@ -326,6 +305,8 @@ func _restart_level() -> void:
 		_to_depot("Round lost", "You keep what you earned")
 		return
 	change_level((load(_level.scene_file_path) as PackedScene).instantiate() as Node3D, _seed)
+	if _level is ActLevel: # beside its Postbox
+		Sounds.play(back_again_sound)
 
 
 ## What still lies on the ground of the Level comes along, whichever way the player leaves it: a chest stays

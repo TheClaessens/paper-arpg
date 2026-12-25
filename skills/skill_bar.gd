@@ -11,9 +11,9 @@ extends Node
 ## while held is asked for again whenever it can activate, aimed where the hold steers it.
 ## Pausing, or the app losing focus, lets go of every slot. Disabled (its player is dead), it drops
 ## every press and hold and takes no new ones. The Character connects `activation_requested`.
-## While the player is within reach of a Villager or a Postbox (see main_slot_uses), a press of the main
+## While the player is within reach of a Villager (see main_slot_uses), a press of the main
 ## slot asks to use that instead (`use_requested`): even with its Skill on Cooldown or the slot empty,
-## and it takes no new hold, so nothing swings once the Conversation or the menu closes.
+## and it takes no new hold, so nothing swings once the Conversation closes.
 
 ## `slot` asks to activate its Skill, which can activate. `aim` is the press's own aim, or NO_AIM to
 ## let the Character aim it.

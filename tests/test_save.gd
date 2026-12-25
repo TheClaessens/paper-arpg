@@ -95,7 +95,7 @@ func test_the_gear_and_its_stamps_come_back() -> void:
 	player.satchel.start_anew()
 	player.satchel.gain(paw)
 	player.satchel.gain(thorn)
-	assert_eq(player.satchel.wear(paw, true), "")
+	assert_eq(player.satchel.wear(paw), "")
 	var back := _through_the_file(player)
 	assert_true(back.satchel.is_worn(paw))
 	assert_eq(back.satchel.stamps, [thorn] as Array[Stamp])
