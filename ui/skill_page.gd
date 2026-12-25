@@ -18,7 +18,6 @@ extends Control
 ## Back was pressed.
 signal back_pressed
 
-const NO_BREAK := "\u00a0" # a space that no line breaks at
 const NodeScene := preload("res://ui/skill_node_button.tscn")
 const PillScene := preload("res://ui/pill.tscn")
 const RowScene := preload("res://ui/support_row.tscn")
@@ -77,7 +76,7 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _title: Label = %Title
 @onready var _rank: Label = %Rank/Margin/Text
 @onready var _does: Label = %Does
-@onready var _numbers: Label = %Numbers
+@onready var _numbers: HFlowContainer = %Numbers
 @onready var _needs: Control = %Needs
 @onready var _needs_said: Label = %NeedsSaid
 @onready var _stats: Control = %Stats
@@ -261,7 +260,7 @@ func _show_panel() -> void:
 	_spacer.size_flags_vertical = SIZE_FILL if _preview.visible else SIZE_EXPAND_FILL
 	(%Rank as Control).visible = _rank.text != "" and not _preview.visible # a Skill without Nodes holds no points
 	_does.visible = _does.text != ""
-	_numbers.visible = _numbers.text != ""
+	_numbers.visible = _numbers.get_child_count() > 0
 	_needs.visible = _needs_said.text != ""
 	_stats.visible = _stats.get_child_count() > 0
 
@@ -273,14 +272,13 @@ func _fill_panel() -> void:
 	(%Seal/Picture as SkillPicture).texture = node.icon if node and node.icon else _skill.icon
 	_picker.visible = false
 	_needs_said.text = ""
-	for well in _stats.get_children():
-		_stats.remove_child(well)
-		well.queue_free()
+	for old: Control in _stats.get_children() + _numbers.get_children():
+		old.get_parent().remove_child(old)
+		old.queue_free()
 	if not node:
 		_title.text = _skill.title
 		_rank.text = SkillTile.held(_skill).to_upper()
 		_does.text = ""
-		_numbers.text = ""
 		_add_wells()
 		_buttons_row.visible = false
 		_spacer.visible = true
@@ -291,7 +289,6 @@ func _fill_panel() -> void:
 	if node.is_socket:
 		var held: Modifier = _skill.socketed.get(node)
 		_does.text = "" if rank > 0 else "Empty" # with its point in, the picker shows what it holds
-		_numbers.text = ""
 		_picker.visible = rank > 0
 		if rank > 0:
 			_fill_picker(node)
@@ -305,8 +302,8 @@ func _fill_panel() -> void:
 		if synergy:
 			does.append("Synergy: " + synergy.title)
 		_does.text = "\n".join(does)
-		# Side by side, wrapping only between two numbers: a line each leaves a Preview no room on a phone.
-		_numbers.text = "    ".join(_numbers_after(effect)).strip_edges() if rank < node.highest_rank else ""
+		if rank < node.highest_rank:
+			_add_numbers(effect)
 	if not _skill.is_open(node):
 		_needs_said.text = player.build.why_not_invested(_skill, node)
 	_spacer.visible = not _picker.visible
@@ -347,18 +344,21 @@ func _add_wells() -> void:
 		_stats.add_child(well)
 
 
-## Each number `effect` changes, before and after it: "Range 12 → 13". Its spaces don't break.
-func _numbers_after(effect: Modifier) -> PackedStringArray:
-	var lines: PackedStringArray = []
+## Each number `effect` changes, before and after it: "Range 12 → 13". They stand side by side, as a line each
+## leaves a Preview no room on a phone. Each is a Label of its own: in one text, the phone broke a line inside
+## a number, even at spaces made not to break.
+func _add_numbers(effect: Modifier) -> void:
 	if not effect:
-		return lines
+		return
 	var before := _skill.shown_numbers()
 	var after := _skill.shown_numbers([effect])
 	for name in after:
 		var was: float = before.get(name, 0.0)
 		if not is_equal_approx(was, after[name]):
-			lines.append(("%s %s → %s" % [name, _number(was), _number(after[name])]).replace(" ", NO_BREAK))
-	return lines
+			var said := Label.new()
+			said.theme_type_variation = &"CaptionInk"
+			said.text = "%s %s → %s" % [name, _number(was), _number(after[name])]
+			_numbers.add_child(said)
 
 
 ## `value` with at most two decimals and none trailing: "25", "0.5".
