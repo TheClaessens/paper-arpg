@@ -241,6 +241,22 @@ func test_the_boss_slams_all_around_after_its_wind_up() -> void:
 	assert_eq(game.player.health.current, 75.0, "behind it is no safer")
 
 
+# Rule 21: whoever died beside an Enemy comes back to one that has not noticed them.
+func test_no_enemy_notices_where_the_player_died() -> void:
+	var game := await _start_act()
+	Console.execute("level " + LEVELS[LAST])
+	game.player.global_position = _level(game).boss.global_position + Vector3(0.0, 0.0, 6.0)
+	await wait_physics_frames(3)
+	assert_not_null(_level(game).boss.quarry(), "it noticed the player")
+	game.player.health.damage(INF)
+	game._restart_level()
+	await wait_physics_frames(5)
+	assert_null(_level(game).boss.quarry(), "the new one did not")
+	game.player.global_position = _level(game).boss.global_position + Vector3(0.0, 0.0, 6.0)
+	await wait_physics_frames(3)
+	assert_not_null(_level(game).boss.quarry(), "until the player is near again")
+
+
 func _start_act() -> Game:
 	var act := FIRST_ACT.instantiate()
 	add_child_autofree(act)
