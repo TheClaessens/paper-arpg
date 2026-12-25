@@ -586,8 +586,8 @@ func test_face_toward_turns_the_players_facing_to_the_spot() -> void:
 	assert_almost_eq(player.facing, Vector3.FORWARD, Vector3.ONE * 0.001, "on the ground, toward it")
 
 
-# A Boss that rolls onto it in a corner overlaps it, and the physics engine pushes it out of that body, into the
-# wall behind it.
+# A Boss that rolls onto it in a corner overlaps it, and the physics engine pushes it out of that body,
+# into the wall behind it.
 func test_a_big_body_on_it_in_a_corner_leaves_it_out_of_the_wall() -> void:
 	for wall: Vector3 in [Vector3(-0.5, 0.5, 0.5), Vector3(0.5, 0.5, -0.5), Vector3(-0.5, 0.5, -0.5)]:
 		Fixture.wall_at(self, wall)
