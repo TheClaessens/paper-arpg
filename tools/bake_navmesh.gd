@@ -30,7 +30,8 @@ func _initialize() -> void:
 	for region: NavigationRegion3D in scene.find_children("*", "NavigationRegion3D", true, false):
 		region.bake_navigation_mesh(false)
 		var mesh := region.navigation_mesh
-		_leave_out_above(highest, mesh)
+		# Loaded only now, when the autoloads exist (see fold_scenery.gd).
+		load("res://addons/level_editor/level_navmesh.gd").call(&"leave_out_above", highest, mesh)
 		# Saving drops the file's uid, so put it back: scenes may refer to the navmesh by it.
 		var uid := ResourceLoader.get_resource_uid(mesh.resource_path)
 		var error := ResourceSaver.save(mesh, mesh.resource_path)
@@ -40,20 +41,6 @@ func _initialize() -> void:
 		print("%s -> %s: %s" % [region.name, mesh.resource_path, error_string(error)])
 		print("  walkable area by height: ", _area_by_height(mesh))
 	quit(1 if failed else 0)
-
-
-func _leave_out_above(highest: float, mesh: NavigationMesh) -> void:
-	var vertices := mesh.get_vertices()
-	var kept: Array[PackedInt32Array] = []
-	for i in mesh.get_polygon_count():
-		var foot := INF # its lowest corner, so the stairs of an Exit stay
-		for index in mesh.get_polygon(i):
-			foot = minf(foot, vertices[index].y)
-		if foot < highest + 0.01:
-			kept.append(mesh.get_polygon(i))
-	mesh.clear_polygons()
-	for polygon in kept:
-		mesh.add_polygon(polygon)
 
 
 func _area_by_height(mesh: NavigationMesh) -> Dictionary[float, float]:
