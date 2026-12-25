@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="3_pill"]
 [ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow_rotate.png" id="4_swap"]
 
-[node name="SkillNodeButton" type="Button"]
+[node name="SkillNodeButton" type="Button" groups=["own_sound"]]
 custom_minimum_size = Vector2(88, 88)
 offset_right = 88.0
 offset_bottom = 88.0

@@ -186,6 +186,14 @@ func test_thorns_leave_gaps_and_the_next_ring_fills_them() -> void:
 	assert_almost_eq(apart, 180.0 / thorns.in_ring, 0.1)
 
 
+func test_a_thorn_hurts_the_player_and_ends_there() -> void:
+	var warden := _enemy("hedge_warden", Vector3(0, 0, -2))
+	var thorns := _skill(warden, "Thorns")
+	thorns.try_activate(Vector3.BACK, [])
+	await wait_seconds(0.8)
+	assert_eq(_player.health.current, _player.health.max_health - thorns.damage)
+
+
 func test_a_stab_stops_at_a_wall() -> void:
 	var heron := _enemy("heron", Vector3(0, 0, -4))
 	var wall := Fixture.wall_at(self, Vector3(0, 0.5, -2))

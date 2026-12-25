@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://ci86tmdkbkjmw" path="res://props/drop.gd" id="1_drop"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
 [ext_resource type="Script" path="res://ui/grade_stars.gd" id="3_stars"]
+[ext_resource type="AudioStream" path="res://sounds/drop.tres" id="drop_sound"]
+[ext_resource type="AudioStream" path="res://sounds/drop_rare.tres" id="drop_rare_sound"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 0.5
@@ -12,6 +14,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("1_drop")
+stamp_sound = ExtResource("drop_sound")
+gear_sound = ExtResource("drop_rare_sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

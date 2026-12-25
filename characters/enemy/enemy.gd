@@ -19,6 +19,9 @@ extends Character
 ## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
 ## sinks through the floor where it stood and is gone.
 
+## It noticed the player's Character or its Ally: its Aggro began.
+signal noticed
+
 ## How long after the player is up again it finds them, in seconds.
 const FIND_TIME := 0.35
 ## How much nearer another target must be before it leaves the one it chases, in world units: two at
@@ -29,13 +32,13 @@ const LOOK_TIME := 0.22
 ## How far its Standee rocks when its Guard stops a Hit, in radians.
 const BLOCK_RECOIL := 0.12
 
-## It noticed the player's Character or its Ally. Emitted once.
-signal noticed
-
 ## Its name, for a Boss: what its Boss bar says. Empty for any other Enemy.
 @export var title := ""
 ## What it leaves when the player kills it. Null: what every ordinary Enemy does (Drops.ORDINARY).
 @export var drops: DropTable
+## The Sound of it noticing the player, or null.
+@export var notice_sound: AudioStream
+
 ## Whether it has left its Drops, which it does once.
 var has_dropped := false
 ## How much tougher than their kind the Enemies are that it brings into the Level, as make_tougher() takes it:
@@ -107,6 +110,7 @@ func quarry() -> Character:
 func _on_aggroed(target: Node3D) -> void:
 	_target = target
 	_aggroed = true
+	Sounds.play(notice_sound)
 	noticed.emit()
 
 
@@ -240,9 +244,9 @@ func _start(skill: Skill, aim: Vector3) -> void:
 	_wind_up.start(aim, seconds)
 	_stand(aim, _wind_up_pose())
 	skill.show_wind_up(aim, seconds, activation_modifiers())
+	Sounds.play(use.wind_up_sound if use and use.wind_up_sound else _wind_up.sound)
 	if use == null:
 		return
-	Sounds.play(use.wind_up_sound)
 	if use.takes_turns:
 		add_to_group(SkillUse.TURN)
 	match use.shows:

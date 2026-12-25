@@ -1,24 +1,27 @@
 [gd_scene format=3 uid="uid://cehqpkwrce5k4"]
 
-[ext_resource type="Script" path="res://scenes/act_level.gd" id="1_2jp0e"]
-[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_nx3u2"]
-[ext_resource type="PackedScene" path="res://scenes/first_act/mill_pond.tscn" id="3_7nn0l"]
-[ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="4_ni7ny"]
-[ext_resource type="Texture2D" path="res://standin_art/first_act/places/maze_plants.png" id="5_7rvys"]
-[ext_resource type="Texture2D" path="res://standin_art/first_act/places/maze_wall.png" id="6_he0fq"]
-[ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="7_vqbad"]
-[ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="8_4bwdv"]
-[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="9_yqnpq"]
-[ext_resource type="PackedScene" path="res://props/column.tscn" id="10_x751h"]
-[ext_resource type="PackedScene" path="res://characters/enemy/hedge_warden.tscn" id="11_f5q5i"]
-[ext_resource type="Resource" path="res://loot/tables/boss.tres" id="12_u0egt"]
-[ext_resource type="PackedScene" path="res://characters/enemy/lid_hare.tscn" id="13_koso4"]
-[ext_resource type="PackedScene" path="res://characters/enemy/digger.tscn" id="14_wov6o"]
-[ext_resource type="PackedScene" path="res://props/loot_chest.tscn" id="15_0ahjm"]
-[ext_resource type="Resource" path="res://loot/tables/side_chest.tres" id="16_2o4ij"]
-[ext_resource type="PackedScene" path="res://props/postbox.tscn" id="17_16hs4"]
+[ext_resource type="Script" path="res://scenes/act_level.gd" id="1_ni7ny"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_7rvys"]
+[ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="3_he0fq"]
+[ext_resource type="PackedScene" path="res://scenes/first_act/mill_pond.tscn" id="4_vqbad"]
+[ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="5_4bwdv"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/places/maze_plants.png" id="6_yqnpq"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/places/maze_wall.png" id="7_x751h"]
+[ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="8_f5q5i"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="9_u0egt"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="10_koso4"]
+[ext_resource type="PackedScene" path="res://props/column.tscn" id="11_wov6o"]
+[ext_resource type="PackedScene" path="res://characters/enemy/hedge_warden.tscn" id="12_0ahjm"]
+[ext_resource type="Resource" path="res://loot/tables/boss.tres" id="13_2o4ij"]
+[ext_resource type="PackedScene" path="res://characters/enemy/lid_hare.tscn" id="14_16hs4"]
+[ext_resource type="PackedScene" path="res://characters/enemy/plane_thrower.tscn" id="15_15isp"]
+[ext_resource type="PackedScene" path="res://characters/enemy/digger.tscn" id="16_tgnk1"]
+[ext_resource type="PackedScene" path="res://characters/enemy/bell_hare.tscn" id="17_tu4dx"]
+[ext_resource type="PackedScene" path="res://props/loot_chest.tscn" id="18_3lflq"]
+[ext_resource type="Resource" path="res://loot/tables/side_chest.tres" id="19_7xys6"]
+[ext_resource type="PackedScene" path="res://props/postbox.tscn" id="20_2vw34"]
 
-[sub_resource type="NavigationMesh" id="NavigationMesh_15isp"]
+[sub_resource type="NavigationMesh" id="NavigationMesh_v3n66"]
 vertices = PackedVector3Array(8.3, 0.2, 5.5, 9.7, 0.2, 5.5, 9.7, 0.2, 4.9, 10.3, 0.2, 4.7, 10.3, 0.2, 1.3, 8.3, 0.2, 1.3, 17.9, 0.2, 4.7, 18.7, 0.2, 4.7, 18.7, 0.2, 1.3, 11.1, 0.2, 4.7, 11.3, 0.2, 4.9, 17.7, 0.2, 4.9, 11.3, 0.2, 5.5, 17.7, 0.2, 5.5, 19.300001, 0.2, 4.9, 19.300001, 0.2, 5.5, 20.7, 0.2, 5.5, 20.7, 0.2, 1.3, 9.7, 0.2, 6.1, 10.3, 0.2, 9.7, 10.3, 0.2, 6.3, 8.3, 0.2, 9.7, 13.3, 0.2, 9.900001, 13.3, 0.2, 10.7, 15.7, 0.2, 10.7, 15.7, 0.2, 9.900001, 11.3, 0.2, 6.1, 11.1, 0.2, 6.3, 13.1, 0.2, 9.7, 15.900001, 0.2, 9.7, 17.7, 0.2, 6.1, 18.7, 0.2, 9.7, 18.7, 0.2, 6.3, 17.9, 0.2, 6.3, 19.300001, 0.2, 6.1, 20.7, 0.2, 9.7, 13.3, 0.2, 15.3, 15.7, 0.2, 15.3, 13.1, 0.2, 16.3, 12.3, 0.2, 16.3, 12.3, 0.2, 17.7, 13.1, 0.2, 17.7, 13.3, 0.2, 17.9, 13.3, 0.2, 18.7, 15.7, 0.2, 18.7, 15.7, 0.2, 17.9, 13.3, 0.2, 16.1, 15.900001, 0.2, 17.7, 16.7, 0.2, 17.7, 16.7, 0.2, 16.3, 15.900001, 0.2, 16.3, 15.7, 0.2, 16.1, 7.7000003, 0.2, 17.7, 7.7000003, 0.2, 16.3, 6.9, 0.2, 16.3, 6.9, 0.2, 17.7, 1.3, 0.2, 19.7, 6.7000003, 0.2, 19.7, 6.7000003, 0.2, 17.9, 6.7000003, 0.2, 16.1, 1.3, 0.2, 15.3, 6.7000003, 0.2, 15.3, 21.300001, 0.2, 16.3, 21.300001, 0.2, 17.7, 22.1, 0.2, 17.7, 22.1, 0.2, 16.3, 22.300001, 0.2, 17.9, 22.300001, 0.2, 19.7, 27.7, 0.2, 19.7, 22.300001, 0.2, 16.1, 27.7, 0.2, 15.3, 22.300001, 0.2, 15.3, 13.3, 0.2, 21.300001, 15.7, 0.2, 21.300001, 16.7, 0.2, 24.7, 16.7, 0.2, 22.300001, 15.900001, 0.2, 22.300001, 15.7, 0.2, 22.1, 13.3, 0.2, 22.1, 13.1, 0.2, 22.300001, 11.7, 0.2, 22.300001, 11.7, 0.2, 24.7, 10.900001, 0.2, 24.7, 10.7, 0.2, 24.9, 7.3, 0.2, 22.300001, 7.3, 0.2, 25.7, 10.7, 0.2, 25.7, 19.1, 0.2, 24.7, 19.300001, 0.2, 25, 21.7, 0.2, 25, 21.7, 0.2, 22.300001, 19.1, 0.2, 29.300001, 18.300001, 0.2, 29.300001, 18.300001, 0.2, 30.7, 19.300001, 0.2, 29.1, 21.7, 0.2, 30.7, 11.7, 0.2, 30.7, 11.7, 0.2, 29.300001, 10.900001, 0.2, 29.300001, 10.7, 0.2, 29.1, 7.3, 0.2, 30.7, 13.1, 0.2, 30.7, 13.3, 0.2, 30.9, 13.3, 0.2, 31.7, 15.7, 0.2, 31.7, 15.7, 0.2, 30.9, 15.900001, 0.2, 30.7, 13.3, 0.2, 34.3, 15.7, 0.2, 34.3, 16.7, 0.2, 35.9, 16.7, 0.2, 35.3, 15.900001, 0.2, 35.3, 16.7, 0.2, 37.100002, 15.7, 0.2, 35.100002, 13.1, 0.2, 35.3, 12.3, 0.2, 35.3, 12.3, 0.2, 37.7, 13.3, 0.2, 35.100002, 16.7, 0.2, 37.7, 10.3, 0.2, 35.3, 10.3, 0.2, 37.7, 16.900002, 0.2, 37.3, 16.900002, 0.2, 35.7, 18.1, 0.2, 37.3, 18.7, 0.2, 37.7, 18.300001, 0.2, 35.9, 18.300001, 0.2, 37.100002, 18.7, 0.2, 35.3, 18.1, 0.2, 35.7)
 polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(4, 3, 2), PackedInt32Array(4, 2, 5), PackedInt32Array(5, 2, 0), PackedInt32Array(8, 7, 6), PackedInt32Array(4, 9, 3), PackedInt32Array(9, 4, 10), PackedInt32Array(10, 4, 11), PackedInt32Array(11, 4, 6), PackedInt32Array(6, 4, 8), PackedInt32Array(11, 13, 10), PackedInt32Array(10, 13, 12), PackedInt32Array(16, 15, 14), PackedInt32Array(14, 7, 8), PackedInt32Array(8, 17, 14), PackedInt32Array(14, 17, 16), PackedInt32Array(0, 1, 18), PackedInt32Array(19, 18, 20), PackedInt32Array(19, 21, 18), PackedInt32Array(18, 21, 0), PackedInt32Array(25, 24, 22), PackedInt32Array(22, 24, 23), PackedInt32Array(27, 26, 19), PackedInt32Array(19, 26, 28), PackedInt32Array(22, 28, 25), PackedInt32Array(25, 28, 29), PackedInt32Array(26, 12, 28), PackedInt32Array(28, 12, 29), PackedInt32Array(29, 12, 30), PackedInt32Array(30, 12, 13), PackedInt32Array(33, 32, 31), PackedInt32Array(19, 20, 27), PackedInt32Array(33, 31, 30), PackedInt32Array(30, 31, 29), PackedInt32Array(34, 15, 16), PackedInt32Array(31, 32, 34), PackedInt32Array(31, 34, 35), PackedInt32Array(35, 34, 16), PackedInt32Array(23, 24, 36), PackedInt32Array(36, 24, 37), PackedInt32Array(41, 40, 38), PackedInt32Array(38, 40, 39), PackedInt32Array(45, 44, 42), PackedInt32Array(42, 44, 43), PackedInt32Array(38, 46, 41), PackedInt32Array(50, 49, 47), PackedInt32Array(47, 49, 48), PackedInt32Array(46, 36, 51), PackedInt32Array(51, 36, 37), PackedInt32Array(50, 47, 45), PackedInt32Array(41, 46, 42), PackedInt32Array(42, 46, 51), PackedInt32Array(42, 51, 50), PackedInt32Array(42, 50, 45), PackedInt32Array(55, 54, 52), PackedInt32Array(52, 54, 53), PackedInt32Array(58, 57, 56), PackedInt32Array(55, 58, 54), PackedInt32Array(54, 58, 59), PackedInt32Array(59, 58, 60), PackedInt32Array(60, 58, 56), PackedInt32Array(59, 60, 61), PackedInt32Array(65, 64, 62), PackedInt32Array(62, 64, 63), PackedInt32Array(68, 67, 66), PackedInt32Array(64, 65, 66), PackedInt32Array(66, 65, 69), PackedInt32Array(66, 69, 70), PackedInt32Array(66, 70, 68), PackedInt32Array(70, 69, 71), PackedInt32Array(53, 39, 52), PackedInt32Array(52, 39, 40), PackedInt32Array(49, 62, 48), PackedInt32Array(48, 62, 63), PackedInt32Array(43, 44, 72), PackedInt32Array(72, 44, 73), PackedInt32Array(76, 75, 74), PackedInt32Array(78, 72, 77), PackedInt32Array(77, 72, 73), PackedInt32Array(81, 80, 79), PackedInt32Array(78, 77, 79), PackedInt32Array(79, 77, 76), PackedInt32Array(79, 76, 74), PackedInt32Array(79, 74, 81), PackedInt32Array(80, 81, 82), PackedInt32Array(82, 83, 80), PackedInt32Array(80, 83, 84), PackedInt32Array(84, 83, 85), PackedInt32Array(83, 86, 85), PackedInt32Array(89, 88, 87), PackedInt32Array(87, 74, 75), PackedInt32Array(89, 87, 90), PackedInt32Array(90, 87, 75), PackedInt32Array(93, 92, 91), PackedInt32Array(91, 94, 93), PackedInt32Array(93, 94, 95), PackedInt32Array(88, 89, 94), PackedInt32Array(94, 89, 95), PackedInt32Array(98, 97, 96), PackedInt32Array(98, 96, 99), PackedInt32Array(99, 96, 100), PackedInt32Array(86, 99, 85), PackedInt32Array(85, 99, 100), PackedInt32Array(101, 96, 97), PackedInt32Array(105, 104, 102), PackedInt32Array(102, 104, 103), PackedInt32Array(101, 97, 106), PackedInt32Array(106, 97, 92), PackedInt32Array(102, 101, 105), PackedInt32Array(105, 101, 106), PackedInt32Array(92, 93, 106), PackedInt32Array(103, 104, 107), PackedInt32Array(107, 104, 108), PackedInt32Array(111, 110, 109), PackedInt32Array(111, 109, 112), PackedInt32Array(113, 111, 112), PackedInt32Array(116, 115, 114), PackedInt32Array(117, 107, 113), PackedInt32Array(113, 107, 108), PackedInt32Array(117, 113, 114), PackedInt32Array(114, 113, 112), PackedInt32Array(114, 112, 118), PackedInt32Array(114, 118, 116), PackedInt32Array(120, 119, 116), PackedInt32Array(116, 119, 115), PackedInt32Array(118, 112, 121), PackedInt32Array(122, 109, 110), PackedInt32Array(121, 123, 118), PackedInt32Array(118, 123, 124), PackedInt32Array(126, 125, 124), PackedInt32Array(124, 125, 127), PackedInt32Array(123, 126, 124), PackedInt32Array(122, 110, 128), PackedInt32Array(128, 110, 127), PackedInt32Array(125, 128, 127)]
 cell_size = 0.1
@@ -27,92 +30,99 @@ agent_height = 1.0
 agent_radius = 0.3
 agent_max_climb = 0.2
 
-[node name="HedgeMaze" type="Node3D" unique_id=1168305296 node_paths=PackedStringArray("boss")]
-script = ExtResource("1_2jp0e")
-torn_ribbon = ExtResource("2_nx3u2")
-next = ExtResource("3_7nn0l")
+[node name="HedgeMaze" type="Node3D" unique_id=818581154 node_paths=PackedStringArray("boss")]
+script = ExtResource("1_ni7ny")
+torn_ribbon = ExtResource("2_7rvys")
+tear_sound = ExtResource("3_he0fq")
+next = ExtResource("4_vqbad")
 boss = NodePath("Enemies/HedgeWarden")
 view_height = 7.0
-health_factor = 1.1
-damage_factor = 1.1
+health_factor = 1.25
+damage_factor = 1.2
 drop_level = 5
 
-[node name="Garden" parent="." unique_id=1648467892 node_paths=PackedStringArray("tiles") instance=ExtResource("4_ni7ny")]
+[node name="Garden" parent="." unique_id=2016045325 node_paths=PackedStringArray("tiles") instance=ExtResource("5_4bwdv")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 postbox_at_exit = false
-plants_sheet = ExtResource("5_7rvys")
-wall_sheet = ExtResource("6_he0fq")
+plants_sheet = ExtResource("6_yqnpq")
+wall_sheet = ExtResource("7_x751h")
 sun_color = Color(1, 0.7529412, 0.47058824, 1)
 sun_energy = 0.95
 sky_color = Color(0.6901961, 0.7372549, 0.9098039, 1)
 sky_energy = 0.55
 print_tint = Color(0.95686275, 0.8627451, 0.8156863, 1)
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=463882933]
-navigation_mesh = SubResource("NavigationMesh_15isp")
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1382233964]
+navigation_mesh = SubResource("NavigationMesh_v3n66")
 
-[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=1202388065]
-mesh_library = ExtResource("7_vqbad")
+[node name="Tiles" type="GridMap" parent="NavigationRegion3D" unique_id=1374850804]
+mesh_library = ExtResource("8_f5q5i")
 cell_size = Vector3(1, 1, 1)
 cell_center_y = false
 data = {
 "cells": PackedInt32Array(8, 1, 4, 9, 1, 0, 10, 1, 0, 11, 1, 0, 12, 1, 0, 13, 1, 0, 14, 1, 0, 15, 1, 0, 16, 1, 0, 17, 1, 0, 18, 1, 0, 19, 1, 0, 20, 1, 0, 8, 2, 0, 9, 2, 0, 10, 2, 0, 11, 2, 0, 12, 2, 0, 13, 2, 0, 14, 2, 0, 15, 2, 0, 16, 2, 0, 17, 2, 0, 18, 2, 0, 19, 2, 0, 20, 2, 0, 8, 3, 0, 9, 3, 0, 10, 3, 0, 11, 3, 0, 12, 3, 0, 13, 3, 0, 14, 3, 0, 15, 3, 0, 16, 3, 0, 17, 3, 0, 18, 3, 0, 19, 3, 0, 20, 3, 0, 8, 4, 0, 9, 4, 0, 10, 4, 0, 11, 4, 0, 12, 4, 0, 13, 4, 0, 14, 4, 0, 15, 4, 0, 16, 4, 0, 17, 4, 0, 18, 4, 0, 19, 4, 0, 20, 4, 0, 8, 5, 0, 9, 5, 0, 10, 5, 0, 11, 5, 0, 12, 5, 0, 13, 5, 0, 14, 5, 0, 15, 5, 0, 16, 5, 0, 17, 5, 0, 18, 5, 0, 19, 5, 0, 20, 5, 0, 8, 6, 0, 9, 6, 0, 10, 6, 0, 11, 6, 0, 12, 6, 0, 13, 6, 0, 14, 6, 0, 15, 6, 0, 16, 6, 0, 17, 6, 0, 18, 6, 0, 19, 6, 0, 20, 6, 0, 8, 7, 0, 9, 7, 0, 10, 7, 0, 11, 7, 0, 12, 7, 0, 13, 7, 0, 14, 7, 0, 15, 7, 0, 16, 7, 0, 17, 7, 0, 18, 7, 0, 19, 7, 0, 20, 7, 0, 8, 8, 0, 9, 8, 0, 10, 8, 0, 11, 8, 0, 12, 8, 0, 13, 8, 0, 14, 8, 1, 15, 8, 0, 16, 8, 0, 17, 8, 0, 18, 8, 0, 19, 8, 0, 20, 8, 0, 8, 9, 0, 9, 9, 0, 10, 9, 0, 11, 9, 0, 12, 9, 0, 13, 9, 0, 14, 9, 0, 15, 9, 0, 16, 9, 0, 17, 9, 0, 18, 9, 0, 19, 9, 0, 20, 9, 0, 13, 10, 0, 14, 10, 0, 15, 10, 0, 13, 11, 0, 14, 11, 0, 15, 11, 0, 13, 12, 0, 14, 12, 1, 15, 12, 0, 13, 13, 0, 14, 13, 0, 15, 13, 0, 13, 14, 0, 14, 14, 0, 15, 14, 0, 1, 15, 0, 2, 15, 0, 3, 15, 0, 4, 15, 0, 5, 15, 0, 6, 15, 0, 13, 15, 0, 14, 15, 0, 15, 15, 0, 22, 15, 0, 23, 15, 0, 24, 15, 0, 25, 15, 0, 26, 15, 0, 27, 15, 0, 1, 16, 0, 2, 16, 0, 3, 16, 0, 4, 16, 0, 5, 16, 0, 6, 16, 0, 7, 16, 0, 8, 16, 0, 9, 16, 0, 10, 16, 0, 11, 16, 0, 12, 16, 0, 13, 16, 0, 14, 16, 0, 15, 16, 0, 16, 16, 0, 17, 16, 0, 18, 16, 0, 19, 16, 0, 20, 16, 1, 21, 16, 0, 22, 16, 0, 23, 16, 0, 24, 16, 0, 25, 16, 0, 26, 16, 0, 27, 16, 0, 1, 17, 0, 2, 17, 0, 3, 17, 0, 4, 17, 0, 5, 17, 0, 6, 17, 0, 7, 17, 0, 8, 17, 1, 9, 17, 0, 10, 17, 0, 11, 17, 0, 12, 17, 0, 13, 17, 0, 14, 17, 0, 15, 17, 0, 16, 17, 0, 17, 17, 0, 18, 17, 0, 19, 17, 0, 20, 17, 0, 21, 17, 0, 22, 17, 0, 23, 17, 0, 24, 17, 0, 25, 17, 0, 26, 17, 0, 27, 17, 0, 1, 18, 0, 2, 18, 0, 3, 18, 0, 4, 18, 0, 5, 18, 0, 6, 18, 0, 13, 18, 0, 14, 18, 0, 15, 18, 0, 22, 18, 0, 23, 18, 0, 24, 18, 0, 25, 18, 0, 26, 18, 0, 27, 18, 0, 1, 19, 0, 2, 19, 0, 3, 19, 0, 4, 19, 0, 5, 19, 0, 6, 19, 0, 13, 19, 0, 14, 19, 0, 15, 19, 0, 22, 19, 0, 23, 19, 0, 24, 19, 0, 25, 19, 0, 26, 19, 0, 27, 19, 0, 13, 20, 0, 14, 20, 0, 15, 20, 0, 13, 21, 0, 14, 21, 0, 15, 21, 0, 7, 22, 0, 8, 22, 0, 9, 22, 0, 10, 22, 0, 11, 22, 0, 12, 22, 0, 13, 22, 0, 14, 22, 0, 15, 22, 0, 16, 22, 0, 17, 22, 0, 18, 22, 0, 19, 22, 0, 20, 22, 0, 21, 22, 0, 7, 23, 0, 8, 23, 0, 9, 23, 0, 10, 23, 0, 11, 23, 0, 12, 23, 0, 13, 23, 0, 14, 23, 0, 15, 23, 0, 16, 23, 0, 17, 23, 0, 18, 23, 0, 19, 23, 0, 20, 23, 0, 21, 23, 0, 7, 24, 0, 8, 24, 0, 9, 24, 0, 10, 24, 0, 11, 24, 0, 12, 24, 0, 13, 24, 0, 14, 24, 1, 15, 24, 0, 16, 24, 0, 17, 24, 0, 18, 24, 0, 19, 24, 0, 20, 24, 0, 21, 24, 0, 7, 25, 0, 8, 25, 0, 9, 25, 0, 10, 25, 0, 19, 25, 0, 20, 25, 0, 21, 25, 0, 7, 26, 0, 8, 26, 0, 9, 26, 0, 10, 26, 0, 19, 26, 0, 20, 26, 0, 21, 26, 0, 7, 27, 0, 8, 27, 0, 9, 27, 0, 10, 27, 0, 19, 27, 0, 20, 27, 0, 21, 27, 0, 7, 28, 0, 8, 28, 0, 9, 28, 0, 10, 28, 0, 19, 28, 0, 20, 28, 0, 21, 28, 0, 7, 29, 0, 8, 29, 0, 9, 29, 0, 10, 29, 0, 11, 29, 0, 12, 29, 0, 13, 29, 0, 14, 29, 1, 15, 29, 0, 16, 29, 0, 17, 29, 0, 18, 29, 0, 19, 29, 0, 20, 29, 0, 21, 29, 0, 7, 30, 0, 8, 30, 0, 9, 30, 0, 10, 30, 0, 11, 30, 0, 12, 30, 0, 13, 30, 0, 14, 30, 0, 15, 30, 0, 16, 30, 0, 17, 30, 0, 18, 30, 0, 19, 30, 0, 20, 30, 0, 21, 30, 0, 13, 31, 0, 14, 31, 0, 15, 31, 0, 13, 32, 0, 14, 32, 0, 15, 32, 0, 13, 33, 0, 14, 33, 1, 15, 33, 0, 13, 34, 0, 14, 34, 0, 15, 34, 0, 10, 35, 0, 11, 35, 0, 12, 35, 0, 13, 35, 0, 14, 35, 0, 15, 35, 0, 16, 35, 0, 17, 35, 0, 18, 35, 0, 10, 36, 0, 11, 36, 0, 12, 36, 0, 13, 36, 0, 14, 36, 0, 15, 36, 0, 16, 36, 0, 17, 36, 0, 18, 36, 0, 10, 37, 0, 11, 37, 0, 12, 37, 0, 13, 37, 0, 14, 37, 0, 15, 37, 0, 16, 37, 0, 17, 37, 0, 18, 37, 0, 7, 0, 2, 8, 0, 2, 9, 0, 2, 10, 0, 2, 11, 0, 2, 12, 0, 2, 13, 0, 2, 14, 0, 2, 15, 0, 2, 16, 0, 2, 17, 0, 2, 18, 0, 2, 19, 0, 2, 20, 0, 2, 21, 0, 2, 7, 1, 2, 21, 1, 1048579, 7, 2, 2, 21, 2, 1048579, 7, 3, 2, 21, 3, 1048579, 7, 4, 2, 21, 4, 1048579, 7, 5, 2, 21, 5, 1048579, 7, 6, 2, 21, 6, 1048579, 7, 7, 2, 21, 7, 1048579, 7, 8, 2, 21, 8, 1048579, 7, 9, 2, 21, 9, 1048579, 7, 10, 2, 8, 10, 3, 9, 10, 3, 10, 10, 3, 11, 10, 3, 12, 10, 1048579, 16, 10, 3, 17, 10, 3, 18, 10, 3, 19, 10, 3, 20, 10, 3, 21, 10, 5, 12, 11, 2, 16, 11, 1048579, 12, 12, 2, 16, 12, 1048579, 12, 13, 2, 16, 13, 1048579, 0, 14, 2, 1, 14, 2, 2, 14, 2, 3, 14, 2, 4, 14, 2, 5, 14, 2, 6, 14, 2, 7, 14, 2, 12, 14, 2, 16, 14, 1048579, 21, 14, 2, 22, 14, 2, 23, 14, 2, 24, 14, 2, 25, 14, 2, 26, 14, 2, 27, 14, 2, 28, 14, 2, 0, 15, 2, 7, 15, 3, 8, 15, 2, 9, 15, 2, 10, 15, 2, 11, 15, 2, 12, 15, 2, 16, 15, 3, 17, 15, 2, 18, 15, 2, 19, 15, 2, 20, 15, 2, 21, 15, 2, 28, 15, 1048579, 0, 16, 2, 28, 16, 1048579, 0, 17, 2, 28, 17, 1048579, 0, 18, 2, 7, 18, 3, 8, 18, 3, 9, 18, 3, 10, 18, 3, 11, 18, 3, 12, 18, 1048579, 16, 18, 3, 17, 18, 3, 18, 18, 3, 19, 18, 3, 20, 18, 3, 21, 18, 1048579, 28, 18, 1048579, 0, 19, 2, 7, 19, 1048579, 12, 19, 2, 16, 19, 1048579, 21, 19, 2, 28, 19, 1048579, 0, 20, 2, 1, 20, 3, 2, 20, 3, 3, 20, 3, 4, 20, 3, 5, 20, 3, 6, 20, 3, 7, 20, 1048579, 12, 20, 2, 16, 20, 1048579, 21, 20, 2, 22, 20, 3, 23, 20, 3, 24, 20, 3, 25, 20, 3, 26, 20, 3, 27, 20, 3, 28, 20, 5, 6, 21, 2, 7, 21, 2, 8, 21, 2, 9, 21, 2, 10, 21, 2, 11, 21, 2, 12, 21, 2, 16, 21, 3, 17, 21, 2, 18, 21, 2, 19, 21, 2, 20, 21, 2, 21, 21, 2, 22, 21, 2, 6, 22, 2, 22, 22, 1048579, 6, 23, 2, 22, 23, 1048579, 6, 24, 2, 22, 24, 1048579, 6, 25, 2, 11, 25, 3, 12, 25, 3, 13, 25, 3, 14, 25, 3, 15, 25, 3, 16, 25, 3, 17, 25, 3, 18, 25, 1048579, 22, 25, 1048579, 6, 26, 2, 11, 26, 1048579, 18, 26, 2, 22, 26, 1048579, 6, 27, 2, 11, 27, 1048579, 18, 27, 2, 22, 27, 1048579, 6, 28, 2, 11, 28, 3, 12, 28, 2, 13, 28, 2, 14, 28, 2, 15, 28, 2, 16, 28, 2, 17, 28, 2, 18, 28, 2, 22, 28, 1048579, 6, 29, 2, 22, 29, 1048579, 6, 30, 2, 22, 30, 1048579, 6, 31, 2, 7, 31, 3, 8, 31, 3, 9, 31, 3, 10, 31, 3, 11, 31, 3, 12, 31, 1048579, 16, 31, 3, 17, 31, 3, 18, 31, 3, 19, 31, 3, 20, 31, 3, 21, 31, 3, 22, 31, 5, 12, 32, 2, 16, 32, 1048579, 12, 33, 2, 16, 33, 1048579, 9, 34, 2, 10, 34, 2, 11, 34, 2, 12, 34, 2, 16, 34, 3, 17, 34, 2, 18, 34, 2, 19, 34, 2, 9, 35, 2, 19, 35, 1048579, 9, 36, 2, 19, 36, 1048579, 9, 37, 2, 19, 37, 1048579, 9, 38, 2, 10, 38, 3, 11, 38, 3, 12, 38, 3, 13, 38, 3, 14, 38, 3, 15, 38, 3, 16, 38, 3, 17, 38, 3, 18, 38, 3, 19, 38, 5)
 }
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=169272983]
+[node name="Entrance" type="Marker3D" parent="." unique_id=1627664497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 37.5)
 
-[node name="Exit" parent="." unique_id=906414042 instance=ExtResource("8_4bwdv")]
+[node name="Exit" parent="." unique_id=1487535536 instance=ExtResource("9_u0egt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 1.5)
 
-[node name="Ribbon" type="Sprite3D" parent="." unique_id=723971164]
+[node name="Ribbon" type="Sprite3D" parent="." unique_id=938398659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.5, 2.05)
 pixel_size = 0.0015
 alpha_cut = 1
-texture = ExtResource("9_yqnpq")
+texture = ExtResource("10_koso4")
 
-[node name="Props" type="Node3D" parent="." unique_id=1487491602]
+[node name="Props" type="Node3D" parent="." unique_id=1398095780]
 
-[node name="Column" parent="Props" unique_id=1045864984 instance=ExtResource("10_x751h")]
+[node name="Column" parent="Props" unique_id=1045864984 instance=ExtResource("11_wov6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 5.5)
 
-[node name="Column2" parent="Props" unique_id=1195238661 instance=ExtResource("10_x751h")]
+[node name="Column2" parent="Props" unique_id=811019143 instance=ExtResource("11_wov6o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 5.5)
 
-[node name="Enemies" type="Node3D" parent="." unique_id=671069048]
+[node name="Enemies" type="Node3D" parent="." unique_id=2082512746]
 
-[node name="HedgeWarden" parent="Enemies" unique_id=1938276001 instance=ExtResource("11_f5q5i")]
+[node name="HedgeWarden" parent="Enemies" unique_id=1938276001 instance=ExtResource("12_0ahjm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 3.5)
-drops = ExtResource("12_u0egt")
+drops = ExtResource("13_2o4ij")
 
-[node name="LidHare" parent="Enemies" unique_id=1878656010 instance=ExtResource("13_koso4")]
+[node name="LidHare" parent="Enemies" unique_id=23622927 instance=ExtResource("14_16hs4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 17.5)
 
-[node name="Digger" parent="Enemies" unique_id=1076184461 instance=ExtResource("14_wov6o")]
+[node name="PlaneThrower" parent="Enemies" unique_id=14199316 instance=ExtResource("15_15isp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 17.5)
+
+[node name="Digger" parent="Enemies" unique_id=666756907 instance=ExtResource("16_tgnk1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 23.5)
 
-[node name="LidHare2" parent="Enemies" unique_id=533644610 instance=ExtResource("13_koso4")]
+[node name="BellHare" parent="Enemies" unique_id=372638091 instance=ExtResource("17_tu4dx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 23.5)
+
+[node name="LidHare2" parent="Enemies" unique_id=1193623416 instance=ExtResource("14_16hs4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 23.5)
 
-[node name="Optional" type="Node3D" parent="." unique_id=362659002]
+[node name="Optional" type="Node3D" parent="." unique_id=1904984508]
 
-[node name="Digger" parent="Optional" unique_id=927781909 instance=ExtResource("14_wov6o")]
+[node name="Digger" parent="Optional" unique_id=1223487692 instance=ExtResource("16_tgnk1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 17.5)
 
-[node name="LidHare" parent="Optional" unique_id=650121624 instance=ExtResource("13_koso4")]
+[node name="LidHare" parent="Optional" unique_id=1651317208 instance=ExtResource("14_16hs4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 17.5)
 
-[node name="LidHare2" parent="Optional" unique_id=1310513474 instance=ExtResource("13_koso4")]
+[node name="LidHare2" parent="Optional" unique_id=2112582774 instance=ExtResource("14_16hs4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, 17.5)
 
-[node name="Chests" type="Node3D" parent="." unique_id=2079843177]
+[node name="Chests" type="Node3D" parent="." unique_id=1675308256]
 
-[node name="LootChest" parent="Chests" unique_id=1223183468 instance=ExtResource("15_0ahjm")]
+[node name="LootChest" parent="Chests" unique_id=476133297 instance=ExtResource("18_3lflq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 16.5)
-table = ExtResource("16_2o4ij")
+table = ExtResource("19_7xys6")
 
-[node name="LootChest2" parent="Chests" unique_id=1829656039 instance=ExtResource("15_0ahjm")]
+[node name="LootChest2" parent="Chests" unique_id=2068830521 instance=ExtResource("18_3lflq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 16.5)
 
-[node name="Postbox" parent="." unique_id=1039996167 instance=ExtResource("17_16hs4")]
+[node name="Postbox" parent="." unique_id=396047644 instance=ExtResource("20_2vw34")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 36.5)

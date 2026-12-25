@@ -9,11 +9,11 @@ extends Control
 ## right three Postal tags, Gear, Skill bar and More, and below them Resume, which lets the game run
 ## again. The tags and Resume are one column for focus, and focus starts on Resume (Q10). On a
 ## controller its Controller hints show: A "Select", B "Resume".
-## The Gear tag opens the Gear screen (see GearScreen), which changes what the fox wears; the More
-## tag the More page, which shows the Level's Seed (see show_seed()) and a button that leaves the
-## Level; the Skill bar tag, which carries the Points badge of the slotted Skills, the Skill bar
-## view (see SkillBarView), which changes what is in each slot, and whose page button opens the
-## Skill page (see SkillPage).
+## The Gear tag opens the Gear screen (see GearScreen), which changes what the fox wears; the More tag
+## the More page, which has the two volumes, the Level's Seed (see show_seed()) and a way out of the Level;
+## the Skill bar tag, which carries the Points badge of the slotted Skills, the Skill bar view (see
+## SkillBarView), which changes what is in each slot, and whose page button opens the Skill page (see
+## SkillPage).
 ## Back, Esc, Start and the controller's B step out one level: an open Socket, the page's list for one, the
 ## page (back to the Skill bar view), then the view, the Gear screen or the More page, then the
 ## menu.
@@ -35,6 +35,10 @@ const SETTLE_STEP := 0.08
 @export var player: Player
 ## The HUD's Skill bar, kept under the Menu screens' ground.
 @export var hud: SkillBarHud
+## The Sounds of the menu opening, of it closing, and of one step back.
+@export var open_sound: AudioStream
+@export var close_sound: AudioStream
+@export var back_sound: AudioStream
 
 var _view := View.PLAY
 var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
@@ -54,6 +58,8 @@ var _device := InputDevice.Device.TOUCH
 @onready var _more: Control = %MorePage
 @onready var _leave: Button = %Leave
 @onready var _leave_word: Label = %LeaveWord
+@onready var _tips: Button = %TipsSwitch
+@onready var _tips_word: Label = %TipsWord
 @onready var _seed: Control = %Seed
 @onready var _seed_number: Label = %SeedNumber
 @onready var _level_number: Label = %LevelNumber
@@ -79,6 +85,9 @@ func _ready() -> void:
 	_gear.back_pressed.connect(back)
 	(%MoreBack as Button).pressed.connect(back)
 	_leave.pressed.connect(_on_leave)
+	_tips.pressed.connect(_switch_tips)
+	Settings.changed.connect(_show_tips_setting)
+	_show_tips_setting(&"tips", Settings.get_value(&"tips"))
 	player.appearance.printed.connect(_show_appearance)
 	_skill_bar.player = player
 	_skill_bar.back_pressed.connect(back)
@@ -97,6 +106,7 @@ func open() -> void:
 	if Console.is_open():
 		return
 	get_tree().paused = true
+	Sounds.play(open_sound)
 	_show(View.MENU)
 
 
@@ -105,6 +115,7 @@ func close() -> void:
 	if Console.is_open():
 		return
 	get_tree().paused = false
+	Sounds.play(close_sound)
 	_show(View.PLAY)
 	closed.emit()
 
@@ -135,6 +146,50 @@ func show_leave(words: String) -> void:
 	_leave_word.text = words
 
 
+## Whether the Skill bar view is open.
+func shows_skill_bar() -> bool:
+	return _view == View.SKILL_BAR
+
+
+## What to press now to do what `tip` says, for its arrows: one thing on each screen on the way there, and
+## every Node a point can go in on a Skill page. Nothing for what can't be done here, away from a Postbox,
+## or on a screen that doesn't lead there.
+func targets(tip: Tips.Tip) -> Array[Control]:
+	if tip == Tips.Tip.SKILL_BAR:
+		if _view == View.MENU:
+			return [%SkillBarTag as Control]
+		return []
+	if not player.build.can_customise:
+		return []
+	match tip:
+		Tips.Tip.SPEND_POINT:
+			match _view:
+				View.MENU:
+					return [%SkillBarTag as Control]
+				View.SKILL_BAR:
+					return _skill_bar.ways_to_page()
+				View.SKILL_PAGE:
+					return _page.places_for_a_point()
+		Tips.Tip.WEAR_GEAR, Tips.Tip.STICK_STAMP:
+			if _view == View.MENU:
+				return [%GearTag as Control]
+			if _view == View.GEAR:
+				return _gear.ways_to_wear() if tip == Tips.Tip.WEAR_GEAR else _gear.ways_to_stick()
+	return []
+
+
+func _switch_tips() -> void:
+	if Console.is_open():
+		return
+	Settings.set_value(&"tips", not Settings.get_value(&"tips"))
+	Settings.save(&"tips")
+
+
+func _show_tips_setting(key: StringName, now: Variant) -> void:
+	if key == &"tips":
+		_tips_word.text = "Tips: on" if now else "Tips: off"
+
+
 func _on_leave() -> void:
 	if Console.is_open():
 		return
@@ -146,11 +201,13 @@ func _on_leave() -> void:
 ## then the view, the Gear screen or the More page, then the pause menu (Q31).
 func back() -> void:
 	if _view == View.SKILL_PAGE:
+		Sounds.play(back_sound)
 		if not _page.back():
 			_show(View.SKILL_BAR)
 	elif _view == View.GEAR and _gear.back():
-		pass # it closed a Socket
+		Sounds.play(back_sound) # it closed a Socket
 	elif _view in [View.SKILL_BAR, View.GEAR, View.MORE]:
+		Sounds.play(back_sound)
 		_show(View.MENU)
 	else:
 		close()

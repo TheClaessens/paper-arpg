@@ -115,9 +115,9 @@ func test_a_level_makes_its_enemies_tougher_but_not_its_boss() -> void:
 	var game := await _start_act()
 	Console.execute("level " + LEVELS[5])
 	var level := _level(game)
-	assert_eq(level.boss.health.max_health, 300.0)
+	assert_eq(level.boss.health.max_health, 480.0)
 	var zombie: Enemy = level.get_node("Enemies/Zombie")
-	assert_almost_eq(zombie.health.max_health, 60.0, 0.1, "50 and a fifth")
+	assert_almost_eq(zombie.health.max_health, 67.5, 0.1, "50 and a third")
 
 
 # Its body would keep an Ally with a short Range off.
@@ -161,6 +161,22 @@ func test_the_boss_notices_from_farther_than_a_carrot_flies() -> void:
 	var hurtbox := level.boss.get_node("Hurtbox/CollisionShape3D") as CollisionShape3D
 	var reaches := throw.range * 1.16 + (hurtbox.shape as CapsuleShape3D).radius
 	assert_gt((level.boss.get_node("Aggro") as Aggro).radius, reaches)
+
+
+# Rule 21.
+func test_an_enemy_after_the_player_closes_the_postbox() -> void:
+	var game := await _start_act()
+	var box := _level(game).get_node("Postbox") as Postbox
+	game.player.global_position = box.global_position + Vector3(0, 0, 1)
+	await wait_physics_frames(2)
+	assert_eq(game.player.reached(), box as Reachable)
+	var enemy := _level(game).get_node("Enemies").get_child(0) as Enemy
+	enemy.global_position = box.global_position + Vector3(0, 0, -2)
+	await wait_physics_frames(5)
+	assert_null(game.player.reached(), "the main slot is for fighting now")
+	enemy.free()
+	await wait_physics_frames(2)
+	assert_eq(game.player.reached(), box as Reachable)
 
 
 # Rules 19, 20 and 23.

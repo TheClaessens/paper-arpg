@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
 [ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="attack"]
 [ext_resource type="Script" path="res://characters/stagger/stagger.gd" id="stagger"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/dig.tres" id="dig_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.25
@@ -61,6 +63,8 @@ damage = 14.0
 burst_radius = 1.0
 hole = ExtResource("hole")
 mound = ExtResource("mound")
+sound = ExtResource("dig_sound")
+up_sound = ExtResource("dig_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Dig"]
 script = ExtResource("skill_use")
@@ -84,6 +88,7 @@ wind_up = 0.55
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
 
 [node name="Stagger" type="Node" parent="."]
 script = ExtResource("stagger")

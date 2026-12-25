@@ -442,6 +442,10 @@ _Avoid_: Slot, profile, checkpoint
 A few words on a paper plate at the top of the screen for a moment, over the game, which goes on.
 _Avoid_: Toast, notification, popup
 
+**Tip**:
+The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
+_Avoid_: Tutorial (for one of them), hint, quest, popup
+
 **Class screen**:
 Where the player picks a **Class** before an **Act**: a stand for each, the empty ones for Classes still to come.
 _Avoid_: Character select, hero picker
@@ -527,8 +531,16 @@ How the game shows the moment a Hit lands. The Standee rocks on its foot. When t
 _Avoid_: Juice, game feel, impact effects
 
 **Sound**:
-A short noise the game makes at one moment, such as a carrot thrown, a Hit on an Enemy or a Character level gained. It has up to three takes, played in turns so that a repeated Sound doesn't bore. A Hit's Sound is part of its Hit feedback; the player's own is different, so being hit is told apart from hitting. How loud Sounds are is one setting.
+A short noise the game makes at one moment, such as a carrot thrown, a Hit on an Enemy or a Character level gained. It has up to three takes, played in turns so that a repeated Sound doesn't bore. A Hit's Sound is part of its Hit feedback; the player's own is different, so being hit is told apart from hitting. How loud Sounds are is one setting, on a slider in the pause menu.
 _Avoid_: SFX, sound effect, audio
+
+**Music**:
+What plays on under the game: one theme, "The last round", played differently on the title screen, in the Levels, against the Boss and at the ending. It loops, and gives way slowly when the place changes. The Boss's starts when the Boss notices the player and ends as it dies. How loud Music and Air are is one setting, apart from the Sounds'.
+_Avoid_: soundtrack, song, BGM
+
+**Air**:
+The quiet noise of the place itself, under the Music: wind in a paper hedge, a sheet turning over, card that creaks.
+_Avoid_: ambience, background noise
 
 **Floating number**:
 The number that pops up over a Character for a moment: the Damage of a Hit on it, or, green and with a plus, the Health healing gave it back. It is the whole Hit, also when less Health was left, but only the healing really gained, so none at full Health. Hits that follow each other within 0.3 seconds add up in one number. The player's own Damage is red, and a Super carrot's Hit can stand out, bigger and gold. A Hit with no Damage and a Health cost show none.

@@ -21,6 +21,8 @@ var act_finished := false
 var deepest := 0
 ## How many Rounds were finished.
 var rounds := 0
+## The Tips done or skipped (see Tips).
+var tips: Array[String] = []
 ## What the player's Character has (see keep()). Empty until it was first kept.
 var character := {}
 
@@ -50,6 +52,8 @@ static func read() -> SaveGame:
 	save.act_finished = _is_true(data.get("act_finished"))
 	save.deepest = maxi(0, _whole(data.get("deepest")))
 	save.rounds = maxi(0, _whole(data.get("rounds")))
+	for tip: Variant in _array(data.get("tips")):
+		save.tips.append(str(tip))
 	save.character = _dictionary(data.get("character"))
 	return save
 
@@ -62,6 +66,7 @@ func write() -> Error:
 		"act_finished": act_finished,
 		"deepest": deepest,
 		"rounds": rounds,
+		"tips": tips,
 		"character": character,
 	}
 	var fresh := path + ".new"

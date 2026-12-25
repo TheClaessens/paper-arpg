@@ -22,8 +22,9 @@ const RAYS := 14
 const TURNS := 0.12
 
 @export var player: Player
-## What it sounds like.
+## The Sounds of it turning up, and of the piece put on.
 @export var sound: AudioStream
+@export var wear_sound: AudioStream
 
 var _waiting: Array[GearPiece] = []
 var _piece: GearPiece # the one it shows
@@ -87,8 +88,7 @@ func _reveal(piece: GearPiece) -> void:
 	show()
 	_layout()
 	(%WearIt as Button).grab_focus()
-	if sound:
-		Sounds.play(sound)
+	Sounds.play(sound)
 
 
 func _answer(wears: bool) -> void:
@@ -97,6 +97,7 @@ func _answer(wears: bool) -> void:
 	hide()
 	get_tree().paused = false
 	if wears:
+		Sounds.play(wear_sound)
 		player.satchel.wear(_piece, true)
 		player.satchel.see(_piece)
 	answered.emit()

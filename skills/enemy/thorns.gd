@@ -43,6 +43,8 @@ func go_on(delta: float) -> bool:
 
 
 func _shoot() -> void:
+	if _done > 0: # the first ring has the activation's
+		Sounds.play(sound)
 	for i in in_ring:
 		var thorn: Projectile = ball.instantiate()
 		_add_to_world(thorn)

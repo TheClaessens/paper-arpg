@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="attack"]
 [ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
 [ext_resource type="Script" path="res://characters/guard/guard.gd" id="guard"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/shield_block.tres" id="shield_block_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.27
@@ -65,10 +67,12 @@ recovery = 1.1
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
 
 [node name="Guard" type="Node" parent="."]
 script = ExtResource("guard")
 arc = 170.0
 turn_speed = 110.0
+sound = ExtResource("shield_block_sound")
 
 [editable path="Hurtbox"]

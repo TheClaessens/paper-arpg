@@ -92,7 +92,8 @@ Each is a pull request of its own.
     can be looked at, and a refused change says why, as inside a Dungeon. Which Skill sits in which slot can change
     anywhere, also as inside a Dungeon.
 21. It is a safe spot: from anywhere within its reach, no Enemy that hasn't noticed the player does. An Enemy that has
-    can follow there.
+    can follow there. While one is within 6 of the Postbox, it can't be used and the main slot activates its Skill, so the
+    player can defend themselves.
 22. Death leads back to the Level's Entrance, beside its Postbox, with the Skills and points the player had.
 23. The testing-aid Setting that allows changes inside a Dungeon, on for now, changes nothing in the act.
 
@@ -149,14 +150,49 @@ Decided while building it overnight. Each can still be changed; the reason says 
 | Bell hare | never fights; its bell makes the others faster | get to it first |
 
 30. A popper killed before its fuse ran out bursts too, but then only on other Enemies.
-31. The Hedge Warden, a mini-boss, 260 Health: a ring of thorns with gaps, three times, each turned into the gaps
+31. The Hedge Warden, a mini-boss, 420 Health: a ring of thorns with gaps, three times, each turned into the gaps
     of the last. Below 60% it also rolls and bounces off three hedges before it is dizzy.
-32. The Heron, a mini-boss, 300 Health: a long stab along a lane, after which its beak is stuck. Come too near and
+32. The Heron, a mini-boss, 480 Health: a long stab along a lane, after which its beak is stuck. Come too near and
     it leaps away. Below 60% it also throws a fan of feathers.
-33. The Undelivered has 600 Health and three shapes. Whole, it slams. Below 70% it also folds itself into a paper plane
+33. The Undelivered has 1300 Health and three shapes. Whole, it slams. Below 70% it also folds itself into a paper plane
     and sweeps a broad lane to the wall, where its nose is stuck. Below 35% it also crumples into a ball that bounces
     and shakes a scrap loose at every wall. The slam stays, so the player never unlearns it.
-34. Its letter is delivered when it dies: it leaves the Skill Carrot Rain and its own Gear.
+34. Its letter is delivered when it dies: it leaves its own Gear, Return to sender. Carrot Rain waits by post at the
+    Depot, so the way on starts with something new to try.
+
+### How hard it is
+
+Three scripted players went through the act with what they found on the way, three times each: a careful one, one that
+misses and dawdles, and one that walks into things, skips the side rooms and dodges less than half. In the first
+version even the last one never died and the Boss fell in half a minute. Now:
+
+| Player | Deaths in the act | The Boss takes |
+|---|---|---|
+| Careful | 0 | 65 to 85 s |
+| Average | 0 or 1 | 75 to 110 s |
+| Clumsy | 1 to 6, spread over the act | about 125 s |
+
+The Hedge Warden has 420 Health for that, the Heron 480 and the Undelivered 1300, and from the Greenhouse on each Level
+has more Enemies and makes them tougher: Health times 1.15 to 1.6, Damage times 1.1 to 1.4. People are slower than
+scripts, so these are the first numbers to change after somebody has played it.
+
+## Rules for Tips
+
+35. A Tip is one line at the top of the screen, and arrows in the pause menu on what to press next. It never stops
+    the game, takes no button away and has no Next to press: doing the thing is what ends it.
+36. One shows at a time, the first of these that can be done now: walk, throw a carrot, Burrow once it came by post,
+    spend the first point, put on the first Gear, stick in the first Stamp, open the Skill bar with three Skills.
+37. What the player did by themselves counts, so somebody who knows the game sees few of them.
+38. A tap on the line skips that one. "Tips" on the More page turns them all off, and on again.
+39. Away from a red postbox the line says to go to one, and there are no arrows, as nothing can be changed there.
+40. Which were done is saved. They show in the act and the Depot only.
+41. On a Skill page every Node the point can go in has an arrow: the opening choice stays the player's.
+
+| Choice | Why |
+|---|---|
+| Arrows instead of texts in the menus | The menus are full on a phone, and an arrow needs no reading. |
+| No arrow says which slot to put a Skill in | Following it could cost the player their attack. The Tip only shows where the Skill bar is. |
+| The words follow the device in use | "Press A" is wrong on a phone. Keys are named where the screen can't be touched. |
 
 ### Moments that may have a Sound
 

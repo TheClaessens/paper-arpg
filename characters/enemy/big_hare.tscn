@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://characters/wind_up/wind_up.gd" id="wind_up"]
 [ext_resource type="Script" path="res://skills/enemy/smash.gd" id="smash"]
 [ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/big_step.tres" id="big_step_sound"]
+[ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.4
@@ -27,6 +30,7 @@ foot_colour = Color(0.359, 0.119, 0.23, 1)
 foot_scale = 1.5
 wobble_angle = 6.0
 wobble_speed = 10.0
+step_sound = ExtResource("big_step_sound")
 
 [node name="Movement" parent="." index="2" unique_id=1938276004]
 speed = 1.8
@@ -62,6 +66,7 @@ cooldown = 2.6
 range = 2.4
 damage = 20.0
 burst_radius = 1.15
+sound = ExtResource("crash_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Smash"]
 script = ExtResource("skill_use")
@@ -72,5 +77,6 @@ width = 1.15
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
 
 [editable path="Hurtbox"]

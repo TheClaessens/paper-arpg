@@ -36,6 +36,8 @@ const ROWS_IN_VIEW := 2
 
 ## Seconds the drawer takes to scroll to a row; it jumps when the device asks for less motion.
 @export var scroll_seconds := 0.16
+## The Sound of putting a Skill in the slot, or emptying it.
+@export var slot_sound: AudioStream
 
 ## Whose Skill bar it changes. The pause menu hands it its own.
 var player: Player
@@ -123,6 +125,13 @@ func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
 
 
+## What leads to a Skill page from here: the page button.
+func ways_to_page() -> Array[Control]:
+	if _page.visible:
+		return [_page]
+	return []
+
+
 func _cell(of: int) -> Button:
 	return get_node("%%Content/Tray/Cell%d" % of) as Button
 
@@ -160,6 +169,7 @@ func _pick(skill: Skill) -> void:
 	if _dragging:
 		return
 	player.skill_bar.set_skill(chosen_slot, skill)
+	Sounds.play(slot_sound)
 	_refresh()
 
 

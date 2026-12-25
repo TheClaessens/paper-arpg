@@ -60,6 +60,8 @@ const MARK_BOB_TIME := 1.0
 
 ## How fast a Line types out.
 @export var letters_per_second := 40.0
+## The Sound of a press on it.
+@export var press_sound: AudioStream
 
 @export_group("Ribbon")
 ## Its left and right edges, as shares of the stage's width from the stage's left edge.
@@ -256,6 +258,7 @@ static func _presses(event: InputEvent) -> bool:
 
 ## A press: the whole Line while it types, else the next Line, and after the last the end.
 func _press() -> void:
+	Sounds.play(press_sound)
 	if not _whole:
 		_show_whole()
 	elif _index + 1 < _conversation.lines.size():

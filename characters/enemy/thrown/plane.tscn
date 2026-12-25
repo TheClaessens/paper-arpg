@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://skills/projectile/projectile.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/foes/plane.png" id="2_print"]
 [ext_resource type="Shader" uid="uid://b36kvvdoly5ui" path="res://skills/projectile/flying_print.gdshader" id="3_shader"]
+[ext_resource type="AudioStream" path="res://sounds/plane_hit.tres" id="plane_hit_sound"]
 
 [sub_resource type="SphereShape3D" id="shape"]
 radius = 0.18
@@ -38,6 +39,7 @@ collision_layer = 0
 collision_mask = 1
 monitorable = false
 script = ExtResource("1_script")
+end_sound = ExtResource("plane_hit_sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("shape")

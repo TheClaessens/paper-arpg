@@ -33,6 +33,8 @@ const SINK_TIME := 0.45
 @export var wobble_animation: StringName = &"walk"
 @export_range(0.0, 20.0, 0.5, "suffix:°") var wobble_angle := 4.5
 @export var wobble_speed := 14.0
+## The Sound of a step, each time the wobble crosses its middle. Null for whoever walks silently.
+@export var step_sound: AudioStream
 
 ## How many of the parts in `wear_map` have come off.
 var wear := 0:
@@ -207,7 +209,7 @@ func _process(delta: float) -> void:
 		_flashing = flashing
 		_material.set_shader_parameter("flash", flashing)
 	_show_frame()
-	_wobble_phase = fmod(_wobble_phase + delta * wobble_speed, TAU)
+	_walk_on(delta)
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
@@ -226,6 +228,14 @@ func _process(delta: float) -> void:
 	var rim := Vector2(_foot.global_basis.x.y, _foot.global_basis.z.y)
 	var lift := (_foot.mesh as CylinderMesh).bottom_radius * rim.length()
 	_card.position.y = lift - _card_height * pow(_sink, 5)
+
+
+# The wobble goes on; where it crosses its middle, a foot comes down.
+func _walk_on(delta: float) -> void:
+	var next := _wobble_phase + delta * wobble_speed
+	if _animation == wobble_animation and not _posed and _sink == 0.0 and floori(next / PI) > floori(_wobble_phase / PI):
+		Sounds.play(step_sound)
+	_wobble_phase = fmod(next, TAU)
 
 
 func _wobble() -> float:

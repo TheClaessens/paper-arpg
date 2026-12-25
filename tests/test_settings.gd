@@ -57,3 +57,34 @@ func test_set_from_text_parses_numbers() -> void:
 func test_set_from_text_rejects_garbage() -> void:
 	assert_eq(settings.set_from_text(&"pixelated", "maybe"), ERR_PARSE_ERROR)
 	assert_eq(settings.get_value(&"pixelated"), false)
+
+
+func test_only_what_was_saved_is_remembered() -> void:
+	settings.file = "user://test_settings.cfg"
+	settings.set_value(&"volume", 30.0)
+	settings.set_value(&"music_volume", 0.0) # as the Console does: never saved
+	assert_eq(settings.save(&"volume"), OK)
+	var next: GameSettings = autofree(GameSettings.new())
+	next.file = settings.file
+	next.load_saved()
+	assert_eq(next.get_value(&"volume"), 30.0)
+	assert_eq(next.get_value(&"music_volume"), 100.0)
+	next.set_value(&"music_volume", 60.0)
+	next.save(&"music_volume")
+	next.set_value(&"volume", 100.0)
+	next.load_saved()
+	assert_eq(next.get_value(&"volume"), 30.0, "saving the one leaves the other")
+	DirAccess.remove_absolute(settings.file)
+
+
+func test_a_missing_or_spoiled_file_changes_nothing() -> void:
+	settings.file = "user://no_such_settings.cfg"
+	settings.load_saved()
+	assert_eq(settings.get_value(&"volume"), 100.0)
+	settings.file = "user://test_settings.cfg"
+	var spoiled := ConfigFile.new()
+	spoiled.set_value(GameSettings.SECTION, "volume", "loud")
+	spoiled.save(settings.file)
+	settings.load_saved()
+	assert_eq(settings.get_value(&"volume"), 100.0)
+	DirAccess.remove_absolute(settings.file)

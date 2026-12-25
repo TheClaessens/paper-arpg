@@ -6,6 +6,12 @@ const RATE = 48000;
 const TARGET = {
 	throw: -21, hit: -14, super_throw: -19, super_hit: -9.5, dive: -15, pop: -13, sprout: -14, swing: -24, headbutt: -18,
 	land: -21, hurt: -12.5, down: -19, patch: -16, pickup: -17, super_gain: -15, level_up: -12,
+	ui_focus: -30, ui_press: -24, ui_back: -25, ui_open: -22, ui_close: -23, ui_refuse: -21, point_spent: -16, slot_set: -19, set_out: -13,
+	step: -32, postbox: -16, parcel: -14, ribbon_tear: -15, roots: -20, grow: -24, sting: -26,
+	wind_up: -24, big_step: -22, roll: -18, crash: -15, plane_throw: -21, plane_hit: -18, boss_wake: -12, boss_wind_up: -15, boss_slam: -9,
+	boss_step: -20, boss_unfold: -14, boss_dive: -15, boss_bounce: -14, boss_down: -10, drop: -20, drop_rare: -15,
+	equip: -16,
+	shield_block: -16, dig: -18, fuse: -19, bang: -14, bell: -16, scurry: -24, secret: -13, quills: -19,
 	stamp: -18, gear: -14, chest: -15, stick: -14, reveal: -10,
 };
 const KNEE = 0.7, ROOM = 0.14; // no sample passes KNEE + ROOM: -1.5 dBFS

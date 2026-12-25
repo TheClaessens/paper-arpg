@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://db81flkprq1lo" path="res://characters/stagger/stagger.gd" id="9_stagger"]
 [ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="10_attack"]
 [ext_resource type="Script" uid="uid://mg6vf5741rqa" path="res://characters/wind_up/wind_up.gd" id="11_wind_up"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
 
 [node name="Zombie" unique_id=1938276001 instance=ExtResource("1_base")]
 
@@ -35,3 +36,4 @@ stagger = 0.0
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("11_wind_up")
+sound = ExtResource("wind_up_sound")

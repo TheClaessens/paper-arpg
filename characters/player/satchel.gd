@@ -27,6 +27,9 @@ const QUILLS_RADIUS := 2.2
 ## How far a picked-up carrot finds an Enemy to fly at, with a piece that throws it.
 const CARROT_REACH := 9.0
 
+## The Sound of a worn piece's quills answering a Hit, or null.
+@export var quills_sound: AudioStream
+
 ## The Player it belongs to, which hands itself over in its _ready().
 var player: Player
 
@@ -270,6 +273,7 @@ func _answer(damage: float) -> void:
 		Skill.DAMAGE: damage, Skill.KNOCKBACK: 0.8, Skill.STAGGER: 0.2, Skill.BURST_RADIUS: QUILLS_RADIUS,
 	}
 	var hit := Hit.new(Snapshot.new([], numbers, [], []), player, false, Faction.hostile_mask(player.faction))
+	Sounds.play(quills_sound)
 	Burst.land(hit, player, player.global_position, Vector3.RIGHT)
 
 

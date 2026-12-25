@@ -8,6 +8,8 @@ extends Node
 
 ## How long this Character's Wind-up lasts, in seconds.
 @export var seconds := 0.5
+## Its Sound, which an Enemy plays as it starts, or null. A SkillUse with one of its own has that instead.
+@export var sound: AudioStream
 
 ## The Aim, fixed when the Wind-up starts.
 var aim: Vector3

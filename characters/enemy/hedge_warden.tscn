@@ -8,6 +8,13 @@
 [ext_resource type="Script" path="res://skills/enemy/thorns.gd" id="thorns"]
 [ext_resource type="PackedScene" path="res://characters/enemy/thrown/thorn.tscn" id="ball"]
 [ext_resource type="Script" path="res://characters/guard/guard.gd" id="guard"]
+[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/boss_unfold.tres" id="boss_unfold_sound"]
+[ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
+[ext_resource type="AudioStream" path="res://sounds/big_step.tres" id="big_step_sound"]
+[ext_resource type="AudioStream" path="res://sounds/roll.tres" id="roll_sound"]
+[ext_resource type="AudioStream" path="res://sounds/quills.tres" id="quills_sound"]
+[ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.5
@@ -19,6 +26,8 @@ height = 1.52
 
 [node name="HedgeWarden" unique_id=1938276001 instance=ExtResource("base")]
 title = "The Hedge Warden"
+notice_sound = ExtResource("boss_unfold_sound")
+death_sound = ExtResource("crash_sound")
 
 [node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
 shape = SubResource("body")
@@ -31,6 +40,7 @@ foot_colour = Color(0.17, 0.35, 0.22, 1)
 foot_scale = 2.0
 wobble_angle = 6.0
 wobble_speed = 10.0
+step_sound = ExtResource("big_step_sound")
 
 [node name="Movement" parent="." index="2" unique_id=1938276004]
 speed = 2.2
@@ -48,7 +58,7 @@ shape = SubResource("hurtbox")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 
 [node name="Health" parent="." index="6" unique_id=1938276008]
-max_health = 260.0
+max_health = 420.0
 
 [node name="HealthBar" parent="." index="7" unique_id=1938276009]
 editor_description = "The Boss bar shows its Health, so no camera sees this one."
@@ -71,6 +81,8 @@ speed = 7.0
 bounces = 3
 damage_to_others = 2.0
 drop = 0.229
+sound = ExtResource("roll_sound")
+bump_sound = ExtResource("crash_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Roll"]
 script = ExtResource("skill_use")
@@ -88,6 +100,7 @@ ball = ExtResource("ball")
 cooldown = 5.0
 range = 9.0
 damage = 10.0
+sound = ExtResource("quills_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Thorns"]
 script = ExtResource("skill_use")
@@ -99,10 +112,12 @@ running_pose = &"wind_up"
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
+sound = ExtResource("wind_up_sound")
 
 [node name="Guard" type="Node" parent="."]
 script = ExtResource("guard")
 arc = 360.0
 only_while_running = true
+sound = ExtResource("headbutt_sound")
 
 [editable path="Hurtbox"]

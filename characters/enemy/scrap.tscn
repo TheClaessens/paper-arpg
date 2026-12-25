@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://characters/wind_up/wind_up.gd" id="wind_up"]
 [ext_resource type="PackedScene" path="res://skills/attack/attack.tscn" id="attack"]
 [ext_resource type="Script" path="res://characters/stagger/stagger.gd" id="stagger"]
+[ext_resource type="AudioStream" path="res://sounds/scurry.tres" id="scurry_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.17
@@ -15,6 +16,7 @@ radius = 0.3
 height = 1
 
 [node name="Scrap" unique_id=1938276001 instance=ExtResource("base")]
+death_sound = ExtResource("scurry_sound")
 
 [node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
 shape = SubResource("body")

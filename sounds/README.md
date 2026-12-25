@@ -3,8 +3,8 @@
 The game's Sounds (see `GLOSSARY.md`), made by Codex, an AI, for the developer. Each `.tres` is one Sound and picks one of
 its takes in `takes/`. Which moment plays which is set where the moment is: `.scratch/sound/spec.md` lists them.
 
-Codex mixed them from the recordings below, with part of each Sound computed in code: `.scratch/sound/make_sounds.js` made
-the takes (`loot_sounds.js` those of the loot), and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
+Codex mixed them from the recordings below, with part of each Sound computed in code: the `make_sounds*.js` files in
+`.scratch/sound/` made the takes (`loot_sounds.js` those of the loot), and `.scratch/sound/level.js` set how loud each is. The recordings are the MP3 previews of CC0 sounds on
 Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for no credit; they get it here anyway.
 
 | Sound | Takes | What it is made of | Recordings |
@@ -25,6 +25,47 @@ Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for n
 | `pickup` | 3 | A carrot snap and bite, a second crispy bite and a celery fleck surround a short rising lip pop with a springy resonance. | 106392, 174941, 202230, 718593, 862073 |
 | `super_gain` | 1 | A carrot snap, two bites, a lip pop and a celery fleck lead into box taps and paper flicks with modelled wood and foil resonances. | 106392, 174941, 202230, 364932, 389438, 450043, 465450, 718593, 862073 |
 | `level_up` | 1 | Paper flicks, a cardboard swing, box strikes, carrot snaps and celery build to a broad stamp with modelled wood and foil resonances. | 174941, 364932, 389438, 450043, 465450, 523230, 764585, 862073 |
+| `ui_focus` | 3 | A soft tap on a box flexes a modelled card under a faint brush of sliding and rustling paper. | 450043, 464302, 465450 |
+| `ui_press` | 3 | A hand tap on a box bends the card while a paper flap, a rustle and tiny squash crackles seal the sticker. | 364932, 383110, 389438, 450043 |
+| `ui_back` | 2 | Tiny tears from a squash give sliding and rustling paper a sticky pull before the last corner flicks free. | 383110, 389438, 450043, 464302 |
+| `ui_open` | 2 | Two flapping sheets spring open along a bending crease over the sound of paper sliding and rustling. | 389438, 450043, 464302 |
+| `ui_close` | 2 | A sliding sheet and two flaps fold against a muted cardboard tap that resonates through the spine. | 389438, 450043, 464302, 465450 |
+| `ui_refuse` | 2 | Two pairs of muted box taps make the hollow sides vibrate, with the second knock a little lower. | 364932, 465450 |
+| `point_spent` | 2 | Box strikes and a paper flap drive a rubber stamp with a rising lip pop and a bright paper lift. | 202230, 364932, 389438, 450043, 465450 |
+| `slot_set` | 2 | Paper slides into a cardboard groove and a carrot snap locks it against a springy box tap. | 174941, 450043, 464302, 465450 |
+| `set_out` | 1 | A box stamp and lip pop lead into paper and squash pulling taut, carrot snaps, a cardboard swish and a satchel thud with rising foil shimmer. | 174941, 202230, 251648, 364932, 383110, 389438, 450043, 463763, 464302, 465450, 523230, 764585 |
+| `step` | 6 | Each box tap sets cardboard and stone vibrating briefly while sliding paper and loose soil make the scuff. | 464302, 465450, 696531 |
+| `postbox` | 2 | A modelled iron flap rattles on a sticky spring hinge with muted box impacts at the stops and loose paper sliding and fluttering inside. | 389438, 450043, 464302, 465450 |
+| `parcel` | 1 | Carrot and celery snaps twang like string as paper, pepper and squash rip apart to reveal a card with a box tap and ringing foil. | 383110, 385965, 389438, 450043, 464302, 465450, 764585, 862073 |
+| `ribbon_tear` | 2 | Paper, pepper, squash and pulled plant fibres stretch over a vibrating ribbon until two carrot snaps release the ends. | 174941, 383110, 385965, 387083, 389438, 450043, 464302, 764585 |
+| `roots` | 3 | Pulled plant fibres, soil and snapping celery drive a woody creak before a rabbit thump and a box strike land together. | 386007, 387083, 465450, 696531, 862073 |
+| `grow` | 3 | Trowelled soil and a pulled root squeak into a tiny lip pop with a springy centre and a fleck of leaf. | 202230, 260130, 387083, 696531 |
+| `sting` | 3 | Slivers of snapping celery and torn squash set tiny thorns vibrating over a crackle of dry leaves. | 260130, 383110, 862073 |
+| `wind_up` | 3 | Sliding sheets and flapping paper drive a rising card creak with little catches of pulled root fibre and a final paper tick. | 387083, 389438, 450043, 464302 |
+| `big_step` | 3 | A rabbit thump and two box taps drive a heavy card sole as a loose paper cuff scuffs the ground. | 364932, 386007, 389438, 450043, 465450 |
+| `roll` | 3 | Rippling sheets and a low passing swish wrap around repeated box taps that rattle like a paper tube over tile joints. | 389438, 463763, 464302, 465450 |
+| `crash` | 3 | A box kick and a stiff box slap meet a dry carrot snap as flapping paper and pulled root fibres buckle together. | 174941, 251648, 387083, 389438, 450043, 465450 |
+| `plane_throw` | 3 | A paper flick launches a swish and a sliding sheet through a whistling fold with little flaps along the trailing edge. | 389438, 450043, 463763, 464302 |
+| `plane_hit` | 3 | A pinched carrot tip and a small cardboard tap jab together before two paper corners fold shut. | 174941, 389438, 450043, 465450 |
+| `boss_wake` | 1 | Sliding and flapping sheets gather over a hollow swish and a card swing until box strikes and a carrot snap lock the last deep fold. | 251648, 364932, 389438, 450043, 463763, 464302, 465450, 523230, 764585 |
+| `boss_wind_up` | 2 | A box flex, sliding sheets, pulled root fibres and a low swish feed a rising card creak that tightens right up to the slam. | 364932, 387083, 389438, 450043, 463763, 464302, 465450 |
+| `boss_slam` | 3 | A box kick, cardboard strikes and a heavy fall set a modelled stone floor ringing as a swing and a swish scatter flapping sheets. | 251648, 364932, 389438, 450043, 463763, 464302, 465450, 504626, 523230 |
+| `boss_step` | 3 | A rabbit thump, heavy box strikes and a box kick bring a stack of flapping and sliding letters down in layers. | 251648, 364932, 386007, 389438, 450043, 464302, 465450 |
+| `boss_unfold` | 2 | Three box slaps and dry carrot snaps close giant folds with a sliding sheet and a rush of flapping paper between them. | 364932, 389438, 450043, 464302, 465450, 764585 |
+| `boss_dive` | 2 | A cardboard swing and two swishes sweep past with air resonating in the folds as a sliding sheet and loose wing edges flutter. | 389438, 450043, 463763, 464302, 523230 |
+| `boss_bounce` | 3 | A muffled box impact, a rabbit foot and a box strike compress a hollow ball as crushed pepper and layers of paper crunch and spring back. | 385965, 386007, 389438, 450043, 465450, 487999 |
+| `boss_down` | 1 | Box taps and pulled fibres let paper folds go one by one before a cardboard swing and swishes lift a shower of sheets that falls to a single soft landing. | 387083, 389438, 450043, 463763, 464302, 465450, 523230 |
+| `drop` | 3 | Box taps and fluttering paper give a wrapped parcel a hollow hop, two small knocks and a rustling settle. | 389438, 450043, 465450 |
+| `drop_rare` | 2 | A paper parcel hops on box taps and settles with a larger card strike that sets modelled wood and foil ringing. | 364932, 389438, 450043, 465450 |
+| `equip` | 3 | Carrot snaps rattle a modelled brass buckle before a trowel brush and sliding sheets pull like cloth and cardboard taps pat the strap flat. | 174941, 389438, 450043, 464302, 465450, 696531, 764585 |
+| `shield_block` | 3 | Two carrot snaps and a cardboard knock set a modelled tin lid wobbling with a paper flick on the rebound. | 174941, 389438, 465450, 764585 |
+| `bell` | 2 | Cardboard taps drive a modelled brass bell and its bouncing clapper, with paper flicks and a swish at the handle. | 389438, 463763, 465450 |
+| `dig` | 3 | Three trowel scrapes through dirt and leaves end in a rabbit thump, a shovelful of earth and little clods bouncing off the ground. | 260130, 384362, 386007, 696531 |
+| `fuse` | 1 | Sliding paper and rustling leaves hiss under a quickening spray of pepper and celery cracks with little puffs of air. | 260130, 385965, 464302, 862073 |
+| `bang` | 3 | A carrot snap and a box slap burst through flapping paper with a pressure thump, a sliding swish and a patter of paper scraps. | 364932, 389438, 450043, 463763, 464302, 542556 |
+| `scurry` | 4 | A sped-up cork pop squeaks against a sliding sheet as two paper flaps crumple together. | 389438, 450043, 464302, 676000 |
+| `quills` | 3 | A root tug and a celery snap launch swishes edged with sliding paper before tiny carrot snaps prick cardboard. | 174941, 387083, 463763, 464302, 465450, 862073 |
+| `secret` | 1 | Carrot cracks, dirt falls and spade strikes become tumbling stones under a dusty swish of leaves and paper before box taps pluck a wooden spring. | 210867, 260130, 364932, 384362, 450043, 463763, 464302, 504626, 764585 |
 | `stamp` | 3 | A tiny paper flick leads into a soft cardboard tap that rises in pitch as the stamp curls up. | 389438, 450043, 465450 |
 | `gear` | 2 | Sliding paper and snapping root fibres make the parcel tear, followed by two rising box taps with a warm wooden resonance. | 364932, 387083, 389438, 450043, 464302, 465450 |
 | `chest` | 2 | Short cardboard taps, sliding paper and pulled root fibres make the lid creak between the latch knock and a swish of paper scraps. | 364932, 387083, 389438, 450043, 463763, 464302, 465450 |

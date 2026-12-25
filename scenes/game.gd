@@ -44,6 +44,8 @@ const VIEW_HEIGHT := 6.0
 @export var boss_bar: BossBar
 ## A few words over the game for a moment: a Round's Depth and Seal.
 @export var banner: Banner
+## What to try next, in the act and the Depot.
+@export var tips: Tips
 ## Where a Conversation shows.
 @export var conversation_view: ConversationView
 ## Shows the special piece of an Act.
@@ -52,6 +54,9 @@ const VIEW_HEIGHT := 6.0
 @export var input_device: InputDevice
 ## How long after the player's Standee has sunk the Level restarts, in seconds.
 @export var restart_delay := 1.5
+## The Music and the Air in every Level (see GLOSSARY.md).
+@export var music: AudioStream
+@export var air: AudioStream
 
 ## Where random Seeds come from: a generator randomized as it is made. A test seeds it before
 ## the game enters the tree to pin the Seeds it gets, the first Dungeon's included.
@@ -96,6 +101,7 @@ func _ready() -> void:
 	progress = SaveGame.current if SaveGame.current else SaveGame.new()
 	if SaveGame.current:
 		SaveGame.current.give_to(player)
+		tips.done = progress.tips # one list: what it adds is kept with the Save
 		if player.skills.is_empty(): # none of them is in the game any more
 			player.start_with(starting_skills)
 		opening = _level_to_go_on_in()
@@ -181,6 +187,10 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		boss_bar.show_boss(null)
 		camera.size = Depot.VIEW_HEIGHT if depot else VIEW_HEIGHT
 	pause_menu.show_leave("Back to depot" if _round else "Back to title")
+	Music.play(music, air)
+	if act_level and act_level.boss and act_level.boss_music:
+		act_level.boss.noticed.connect(Music.play.bind(act_level.boss_music, air))
+		act_level.boss.health.died.connect(Music.play.bind(null, air)) # until the next Level
 	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
 		if player.knows(parcel.skill):
 			parcel.take_away()
@@ -188,6 +198,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		player.satchel.start_round()
 	for chest: LootChest in get_tree().get_nodes_in_group(LootChest.GROUP):
 		chest.remember(player.satchel)
+	tips.teaches = act_level != null or depot != null
 	_update_can_customise()
 	player.come_up() # a burrow ends with the Level it was in
 	player.global_position = (level.get_node("Entrance") as Node3D).global_position
@@ -256,6 +267,7 @@ func _show_device_to_reachables(device: InputDevice.Device) -> void:
 
 ## Uses `thing`, within the player's reach: talks to a Villager, or opens the pause menu at a Postbox.
 func _use(thing: Reachable) -> void:
+	Sounds.play(thing.use_sound)
 	if thing is Villager:
 		_talk_to(thing as Villager)
 	else:
@@ -274,7 +286,7 @@ func _talk_to(villager: Villager) -> void:
 ## Hides the Skill bar, the Health and Experience and the maps while a Conversation shows. Hiding the
 ## map HUD keeps the Map overlay as it was (edge case 6). The Pause button stays, inert (edge case 7).
 func _hide_hud() -> void:
-	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar, banner]:
+	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar, banner, tips]:
 		if piece.visible: # the map HUD shows nothing outside a Dungeon, and stays so
 			piece.hide()
 			_hidden_hud.append(piece)
