@@ -162,8 +162,7 @@ func _physics_process(delta: float) -> void:
 # has, or loses one that is underground. One it chased that is up again it leaves alone for FIND_TIME,
 # whomever it went for meanwhile.
 func _choose_target(delta: float) -> void:
-	# A target freed since reads as null, but `is` on it is an error.
-	if _target != null and _target is Character and (_target as Character).is_underground:
+	if _target_is_underground():
 		_hidden = _target
 	if is_instance_valid(_hidden) and _hidden.is_underground:
 		_hidden_left = FIND_TIME
@@ -195,8 +194,7 @@ func _choose_target(delta: float) -> void:
 
 # Loses its target while that is underground, and finds it again FIND_TIME after it is up.
 func _lose_or_find_target(delta: float) -> void:
-	# A target freed since reads as null, but `is` on it is an error.
-	if _target != null and _target is Character and (_target as Character).is_underground:
+	if _target_is_underground():
 		if _lost_left <= 0.0:
 			_look = _flat(_target.global_position - global_position)
 			_look_left = LOOK_TIME
@@ -205,6 +203,11 @@ func _lose_or_find_target(delta: float) -> void:
 	else:
 		_lost_left = maxf(0.0, _lost_left - delta)
 	_lost_mark.visible = _lost_left > 0.0
+
+
+# A target freed since reads as null, but `is` on it is an error.
+func _target_is_underground() -> bool:
+	return _target != null and _target is Character and (_target as Character).is_underground
 
 
 # Stands and looks one way, then the other.

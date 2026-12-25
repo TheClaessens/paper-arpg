@@ -108,10 +108,7 @@ func _physics_process(delta: float) -> void:
 	var wall_at := _first_touch(motion, Hurtbox.WORLD, false, [])
 	if wall_at >= 0.0:
 		motion *= wall_at
-	var exclude: Array[RID] = []
-	for hurtbox in _hurtboxes_hit: # touching it again after knocking it ahead
-		if is_instance_valid(hurtbox): # not freed with its Character: the list keeps it, as it counts landings
-			exclude.append(hurtbox.get_rid())
+	var exclude := _rids_hit() # it may touch one again after knocking it ahead
 	var touched: Array[Hurtbox] = []
 	var hurtbox_at := _first_touch(motion, hit.mask, true, exclude)
 	while hurtbox_at >= 0.0:
@@ -240,16 +237,22 @@ func _fly_back(delta: float) -> void:
 	_direction = way.normalized()
 	global_basis = Basis.looking_at(_direction)
 	var motion := way.limit_length(hit.snapshot.number(PROJECTILE_SPEED) * delta)
-	var exclude: Array[RID] = []
-	for hurtbox in _hurtboxes_hit:
-		if is_instance_valid(hurtbox):
-			exclude.append(hurtbox.get_rid())
-	for found in _touched_along(motion, hit.mask, true, exclude):
+	for found in _touched_along(motion, hit.mask, true, _rids_hit()):
 		var hurtbox := found.collider as Hurtbox
 		if hurtbox:
 			_hurtboxes_hit.append(hurtbox) # once, also when a Guard stops it
 			hit.land({hurtbox: _direction})
 	global_position += motion
+
+
+## The Hurtboxes its Hit landed on, for a search to leave out. One freed with its Character is not among
+## them, though `_hurtboxes_hit` keeps it, as that counts landings.
+func _rids_hit() -> Array[RID]:
+	var rids: Array[RID] = []
+	for hurtbox in _hurtboxes_hit:
+		if is_instance_valid(hurtbox):
+			rids.append(hurtbox.get_rid())
+	return rids
 
 
 ## The Hurtbox to chain to from `landed_on`: of those on its layers with any part within its Range
