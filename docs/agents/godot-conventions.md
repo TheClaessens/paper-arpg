@@ -91,7 +91,7 @@ To check a change visually, `tools/screenshot.gd` opens a scene, runs console co
 
 Reach for these before writing a one-off check script.
 
-To film play, run a script with a window, `--resolution 1560x720 --fixed-fps 30 --script <script>`, that awaits `RenderingServer.frame_post_draw` and saves each frame with `root.get_texture().get_image().save_jpg("<folder>/%05d.jpg" % number, 0.9)`. Then `swift tools/video.swift <folder> <out.mp4>` makes a video that plays on a phone. Save JPGs and never PNGs: a PNG of that size takes about 200 ms to save and a JPG under 10 ms, and `--write-movie` with a `.png` is as slow.
+To film play, run a script with a window, `--resolution 1560x720 --fixed-fps 30 --script <script>`, that awaits `RenderingServer.frame_post_draw` and saves each frame with `root.get_texture().get_image().save_jpg("<folder>/%05d.jpg" % number, 0.9)`. Give each take a new folder: what an earlier one left would end up in the film. Then `swift tools/video.swift <folder> <out.mp4>` makes a video that plays on a phone. Save JPGs and never PNGs: a PNG of that size takes about 200 ms to save and a JPG under 10 ms, and `--write-movie` with a `.png` is as slow.
 
 A test that keeps a node's `_physics_process` from running calls `set_physics_process(false)` after `add_child`: a node whose script has `_physics_process` turns it back on when it becomes ready.
 
