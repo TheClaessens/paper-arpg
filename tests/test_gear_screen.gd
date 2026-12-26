@@ -277,7 +277,6 @@ func test_the_grid_scrolls_to_keep_the_focused_tile_in_view_with_many_spares() -
 	assert_eq(screen._pieces.size(), 44, "the worn cap and 43 Spares")
 	var tray := screen.get_node("%Tray") as ScrollContainer
 	await wait_process_frames(2)
-	screen._fill_grid(43) # the last one's tile, which is there only near the view
 	_tiles()[-1].grab_focus(false)
 	await wait_process_frames(3)
 	assert_gt(tray.scroll_vertical, 0, "scrolled down")
@@ -380,6 +379,45 @@ func test_scrolled_far_away_the_selected_piece_stays_and_focus_goes_on_from_it()
 	await wait_process_frames(2)
 	assert_eq(screen._selected.position, Vector2(0, 8 * 106), "the row under it")
 	assert_true(tray.get_global_rect().grow(1.0).encloses(screen._selected.get_global_rect()), "in view")
+
+
+func test_tab_goes_through_a_full_satchel_piece_by_piece_wherever_it_was_scrolled() -> void:
+	_with_a_full_satchel()
+	_open()
+	await wait_process_frames(2)
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	for to: int in [9000, 300, 5000]:
+		tray.scroll_vertical = to
+		await wait_process_frames(2)
+	screen._go_to(_in_view()[0], false)
+	var from := roundi(screen._selected.position.y / 106.0) * 3 + roundi(screen._selected.position.x / 106.0)
+	for key: StringName in [&"ui_focus_next", &"ui_focus_prev"]:
+		for i in 40:
+			_press(key)
+			await wait_process_frames(1)
+			from += 1 if key == &"ui_focus_next" else -1
+			assert_eq(screen._selected.position, Vector2(from % 3, from / 3) * 106.0, "%s %d" % [key, i])
+	screen._go_to(_tiles()[0], false)
+	await wait_process_frames(1)
+	_press(&"ui_focus_prev")
+	assert_eq(screen._selected.gear, screen._pieces[-1], "around from the first to the last")
+	await wait_process_frames(1)
+	_press(&"ui_focus_next")
+	assert_eq(screen._selected.gear, screen._pieces[0], "and back")
+
+
+func test_a_new_height_of_the_window_leaves_the_grid_where_it_was_scrolled() -> void:
+	_with_a_full_satchel()
+	_open()
+	await wait_process_frames(2)
+	(screen.get_node("Back") as Button).focus_mode = Control.FOCUS_ALL
+	(screen.get_node("Back") as Button).grab_focus() # no tile: that is fine too
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	tray.scroll_vertical = 5000
+	await wait_process_frames(2)
+	tray.size.y -= 60.0
+	await wait_process_frames(2)
+	assert_eq(tray.scroll_vertical, 5000)
 
 
 func test_it_opens_on_a_new_piece_far_down_and_marks_the_others() -> void:

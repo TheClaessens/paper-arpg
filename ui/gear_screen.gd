@@ -40,6 +40,7 @@ const SOCKET_SIDE := 76.0
 const BARE_HEAD_LINE := "The wind has a clear run between your ears."
 ## The grid's column, as wide as three tiles need; the fox's column takes this share of the rest.
 const GRID_WIDTH := 350.0
+const FOX_SHARE := 180.0 / 395.0
 ## The grid's tiles across, how far one tile's place is from the next, both ways, and the gap in that, in HUD
 ## units.
 const COLUMNS := 3
@@ -47,7 +48,6 @@ const TILE_STEP := 106.0
 const TILE_GAP := 16.0
 ## How many rows above and below those in view have their tiles too.
 const ROWS_READY := 3
-const FOX_SHARE := 180.0 / 395.0
 ## The navy header, down from the safe area's margin, and the count's footer, up from it.
 const HEADER := 73.0
 const FOOTER := 83.0
@@ -72,6 +72,7 @@ var area := GearPiece.Area.HEADWEAR
 var _selected: GearTile
 var _pieces: Array[Gear] = [] # the area's, in the grid's order: null first for a bare head or a natural part
 var _shown: Dictionary[int, GearTile] = {} # the tiles there are, by their piece's place in _pieces
+var _settling := false # the grid has yet to get its new length, and then scrolls to the selected tile
 var _open: Gear # the piece whose Socket is open: the grid shows Stamps; null: it shows pieces
 var _socket := 0 # which Socket of that piece
 var _was: GearPiece # what the fox wore before the last Equip, while the Confirmation stamp shows
@@ -100,7 +101,9 @@ func _ready() -> void:
 	_tray.scroll_started.connect(_start_drag)
 	_tray.scroll_ended.connect(func() -> void: _dragging = false)
 	track.value_changed.connect(func(_to: float) -> void: _fill_grid())
-	track.changed.connect(_show_selected)
+	track.changed.connect(func() -> void:
+		if _settling:
+			_show_selected())
 	get_viewport().size_changed.connect(_layout)
 	# A wrapping Label is tall until it has its width, and the column keeps that height: fit again.
 	($Details as Control).minimum_size_changed.connect(_layout)
@@ -225,16 +228,20 @@ func _make_room(count: int) -> void:
 
 # Gives a tile to each piece in and near the view, and to those around the selected tile, the focused one
 # and the piece at `near`, so focus finds its next tile there. Tiles far from all of these move to where one
-# is missing, so there are never many, however full the Satchel. The top row's come first and stay: they are
-# always the first children.
+# is missing, so there are never many, however full the Satchel. The Tab key goes by the children's order and
+# around from the first to the last: they stay in the grid's order, and both ends always have their tiles.
 func _fill_grid(near := 0) -> void:
+	var focused := get_viewport().gui_get_focus_owner() as GearTile
 	var wanted: Dictionary[int, bool] = {}
 	_want_rows(wanted, 0, 1)
+	_want_rows(wanted, (_pieces.size() - 1) / COLUMNS, _pieces.size() / COLUMNS)
 	_want_rows(wanted, floori(_tray.scroll_vertical / TILE_STEP) - ROWS_READY,
 			ceili((_tray.scroll_vertical + _tray.size.y) / TILE_STEP) + ROWS_READY)
-	for index: Variant in [near, _shown.find_key(_selected), _shown.find_key(get_viewport().gui_get_focus_owner())]:
+	for index: Variant in [near, _shown.find_key(_selected), _shown.find_key(focused)]:
 		if index != null:
 			_want_rows(wanted, (index as int) / COLUMNS - 1, (index as int) / COLUMNS + 1)
+	if _shown.has_all(wanted.keys()):
+		return
 	var free := _shown.keys().filter(func(index: int) -> bool: return index not in wanted)
 	for index in wanted:
 		if index in _shown:
@@ -250,6 +257,10 @@ func _fill_grid(near := 0) -> void:
 		_place(tile, index)
 		tile.show_gear(gear, _art(gear), index == 0)
 		tile.mark(gear != null and gear in player.satchel.unseen)
+	_shown.sort()
+	var tiles := _shown.values()
+	for index in tiles.size():
+		_tiles.move_child(tiles[index] as GearTile, index)
 
 
 # Adds to `wanted` the places of the pieces in rows `from` to `to`.
@@ -279,11 +290,11 @@ func _go_to(tile: GearTile, hidden: bool) -> void:
 	_show_selected()
 
 
-# Scrolls down as far as shows the selected tile. The tray does that for the focus by itself, but as another
-# area opens it still goes by the last one's length, so this runs again once the scroll bar has the new one.
+# Scrolls down as far as shows the selected tile. The tray does that for the focus by itself, but as a longer
+# area opens it still has the last one's length, so this runs again until the scroll bar has the new one.
 func _show_selected() -> void:
-	if _selected:
-		_tray.scroll_vertical = maxi(0, ceili(_selected.position.y + TILE_STEP - _tray.size.y))
+	_tray.scroll_vertical = maxi(0, ceili(_selected.position.y + TILE_STEP - _tray.size.y))
+	_settling = _tray.get_v_scroll_bar().max_value < _tiles.custom_minimum_size.y
 
 
 func _new_tile() -> GearTile:
