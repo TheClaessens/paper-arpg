@@ -5,19 +5,51 @@ extends GutTest
 const FIRST_ACT := preload("res://scenes/first_act/first_act.tscn")
 const ROUND_DUNGEON := preload("res://scenes/rounds/round_dungeon.tscn")
 const ENTER := 2 # physics frames for a deferred Level change
+const Fixture := preload("res://tests/fixture.gd")
 
 
 func after_each() -> void:
+	get_tree().paused = false
 	SaveGame.current = null
 
 
-func _round_dungeon(depth: int, number: int, seal := Round.Seal.NONE, seed := 1) -> RoundDungeon:
+# With `later`, its far Enemies are made after it enters the tree, as in the game.
+func _round_dungeon(depth: int, number: int, seal := Round.Seal.NONE, seed := 1, later := false) -> RoundDungeon:
 	var round := Round.new(depth, seal)
 	round.number = number
 	var dungeon: RoundDungeon = ROUND_DUNGEON.instantiate()
 	dungeon.round = round
 	dungeon.seed = seed
+	dungeon.makes_far_later = later
 	return add_child_autofree(dungeon)
+
+
+# Notes where an Enemy is put, before it walks off.
+func _note_spot(node: Node) -> void:
+	if node is Enemy:
+		node.set_meta(&"spot", (node as Enemy).position)
+
+
+# Everything a Round decides about each of its Enemies, in an order of its own. Those that came in while
+# _note_spot() listened.
+func _enemies_of(dungeon: RoundDungeon) -> Array[String]:
+	var all: Array[String] = []
+	for enemy in dungeon.enemies():
+		var walks := enemy.get_node("Movement") as Movement
+		all.append("%s at %s, %s Health, speed %s, brings %s, leaves %s, wax %s, keeps %s" % [enemy.scene_file_path,
+				enemy.get_meta(&"spot"), enemy.health.max_health, walks.speed, enemy.brings_tougher,
+				enemy.drops.resource_path if enemy.drops else "", enemy.has_node("Wax"), enemy == dungeon.keeper])
+	all.sort()
+	return all
+
+
+# How far each of its Enemies there now stands from `spot`.
+func _distances(dungeon: RoundDungeon, spot: Vector3) -> Array[float]:
+	var all: Array[float] = []
+	for enemy in dungeon.enemies():
+		if enemy != dungeon.keeper:
+			all.append(enemy.position.distance_to(spot))
+	return all
 
 
 # The Health of `enemy`'s kind.
@@ -61,6 +93,89 @@ func test_round_dungeons_lay_out_with_a_keeper() -> void:
 		var room := dungeon.layout.rooms[dungeon.layout.main_path_length - 1]
 		assert_true(room.has_point(Vector2i(floori(dungeon.keeper.position.x), floori(dungeon.keeper.position.z))), "Seed %d" % seed)
 		dungeon.free()
+
+
+func test_enemies_made_later_are_the_ones_made_at_once() -> void:
+	var player := Fixture.player(self)
+	get_tree().node_added.connect(_note_spot)
+	var waited := 0
+	for seed in 12:
+		var depth: int = [1, 4, 10, 100][seed % 4]
+		var seal := Round.seal_for(depth, seed)
+		var at_once := _round_dungeon(depth, 1 + seed % 3, seal, seed)
+		var expected := _enemies_of(at_once)
+		at_once.free()
+		var dungeon := _round_dungeon(depth, 1 + seed % 3, seal, seed, true)
+		player.global_position = (dungeon.get_node("Entrance") as Node3D).global_position
+		waited += expected.size() - dungeon.enemies().size()
+		await wait_process_frames(60)
+		assert_eq(_enemies_of(dungeon), expected, "Depth %d, Seed %d" % [depth, seed])
+		dungeon.free()
+	get_tree().node_added.disconnect(_note_spot)
+	assert_gt(waited, 100, "many were made later")
+
+
+func test_the_keeper_and_every_enemy_near_the_player_are_there_at_once() -> void:
+	for number: int in [1, 3]:
+		var at_once := _round_dungeon(10, number, Round.Seal.BULK, 7)
+		var entrance := (at_once.get_node("Entrance") as Node3D).position
+		var near := _distances(at_once, entrance).filter(func(away: float) -> bool: return away <= RoundDungeon.NEAR)
+		at_once.free()
+		var dungeon := _round_dungeon(10, number, Round.Seal.BULK, 7, true)
+		assert_not_null(dungeon.keeper)
+		assert_true(dungeon.keeper.is_inside_tree())
+		assert_eq(dungeon.guardian(), dungeon.keeper if number == 3 else null)
+		assert_eq(_distances(dungeon, entrance), near, "the near ones, and no other")
+		dungeon.free()
+
+
+func test_a_player_who_gets_far_at_once_finds_the_enemies_there() -> void:
+	var player := Fixture.player(self)
+	var dungeon := _round_dungeon(10, 1, Round.Seal.BULK, 7, true)
+	var before := dungeon.enemies().size()
+	player.global_position = dungeon.keeper.position
+	await wait_process_frames(2)
+	var there := _distances(dungeon, player.global_position)
+	var all := _distances(_round_dungeon(10, 1, Round.Seal.BULK, 7), player.global_position)
+	var is_near := func(away: float) -> bool: return away <= RoundDungeon.NEAR
+	assert_gt(all.filter(is_near).size(), 4, "enough of them to tell")
+	assert_eq(there.filter(is_near).size(), all.filter(is_near).size())
+	assert_gt(there.size() + 1, before)
+	assert_lt(there.size(), all.size(), "others still wait")
+
+
+func test_a_pause_holds_the_enemies_still_to_be_made() -> void:
+	var player := Fixture.player(self)
+	var dungeon := _round_dungeon(10, 1, Round.Seal.BULK, 7, true)
+	player.global_position = (dungeon.get_node("Entrance") as Node3D).global_position
+	var before := dungeon.enemies().size()
+	get_tree().paused = true
+	await wait_process_frames(5)
+	assert_eq(dungeon.enemies().size(), before)
+	get_tree().paused = false
+	await wait_process_frames(60)
+	assert_eq(dungeon.enemies().size(), _round_dungeon(10, 1, Round.Seal.BULK, 7).enemies().size())
+
+
+# An Enemy as tall as 2 metres, with its shadow, never shows as it is made, on any screen: an iPad's, an
+# iPhone's or a wide window, in the Dungeon that shows most.
+func test_an_enemy_made_later_is_out_of_the_cameras_view() -> void:
+	var game := await _start_depot()
+	var sun := (game.world.get_node("Depot/Garden/Sun") as Node3D).global_basis * Vector3.FORWARD
+	var from_player := game.camera.global_transform.translated(-game.player.global_position).affine_inverse()
+	for aspect: float in [4.0 / 3.0, 16.0 / 9.0, 2622.0 / 1206.0, 21.0 / 9.0]:
+		var half := Vector2(aspect, 1.0) * RoundDungeon.GUARDIAN_VIEW / 2.0
+		var view := Rect2(-half, half * 2.0).grow(0.4) # half a card to each side
+		for turn in 90:
+			var foot := Vector3.RIGHT.rotated(Vector3.UP, turn * TAU / 90.0) * RoundDungeon.NEAR
+			for height: float in [0.0, 0.5, 1.0, 1.5, 2.0]:
+				var top := foot + Vector3.UP * height
+				var shadow := top + sun * (height / -sun.y)
+				for point: Vector3 in [from_player * top, from_player * shadow]:
+					if view.has_point(Vector2(point.x, point.y)):
+						fail_test("shows at %s, %.2f high, aspect %.2f" % [foot, height, aspect])
+						return
+	assert_gt(RoundDungeon.NEAR, game.map_hud.reach + 1.0, "nor on the maps")
 
 
 # Rule 5.
@@ -184,6 +299,56 @@ func test_a_round_from_the_depot_and_back() -> void:
 	assert_true(game.banner.visible, "says how it went")
 
 
+# The Dungeon the game made on another thread is the one its Seed gives, and what is made ahead draws no Seed.
+func test_a_dungeon_planned_ahead_is_the_one_of_its_seed() -> void:
+	var game := await _start_depot()
+	var expected := RandomNumberGenerator.new()
+	expected.seed = 5
+	game.seeds.seed = 5
+	for depth: int in [1, 10]:
+		game.start_round(depth)
+		for number: int in [1, 2, 3]:
+			var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+			assert_eq(dungeon.seed, expected.randi_range(0, 999_999), "the Seeds come as ever")
+			assert_eq(game._next_plan == null, number == 3, "none after a Round's last Dungeon")
+			var alone := _round_dungeon(depth, number, dungeon.round.seal, dungeon.seed)
+			assert_eq(_plan_of(dungeon), _plan_of(alone))
+			alone.free()
+			if number < 3:
+				var ahead := game._next_plan
+				game._to_next_round_dungeon()
+				assert_eq((game.world.get_node("RoundDungeon") as RoundDungeon).plan, ahead, "it is used")
+		game._lose_round()
+		assert_null(game._next_plan, "none in the Depot")
+
+
+func test_a_plan_of_another_seed_or_round_isnt_used() -> void:
+	var game := await _start_depot()
+	game.start_round(1)
+	var ahead := game._next_plan
+	game.start_round(10) # the Console can, in a Round
+	assert_ne((game.world.get_node("RoundDungeon") as RoundDungeon).plan, ahead)
+	ahead = game._next_plan
+	game.seeds.seed = 99
+	game._to_next_round_dungeon()
+	var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+	assert_ne(dungeon.plan, ahead)
+	assert_eq(_plan_of(dungeon), _plan_of(_round_dungeon(10, 2, dungeon.round.seal, dungeon.seed)))
+
+
+# All a Dungeon's plan says: its cells, its Packs' spots and its navmesh, the one its region has.
+func _plan_of(dungeon: RoundDungeon) -> Array:
+	var layout := dungeon.layout
+	var navmesh := (dungeon.get_node("NavigationRegion3D") as NavigationRegion3D).navigation_mesh
+	var all := [layout.floor_cells, layout.wall_cells, layout.rooms, layout.entrance, layout.stairs, navmesh.get_vertices()]
+	assert_gt(navmesh.get_polygon_count(), 0)
+	for polygon in navmesh.get_polygon_count():
+		all.append(navmesh.get_polygon(polygon))
+	for pack in layout.packs:
+		all.append(pack.spots)
+	return all
+
+
 # Rules 9 and 13.
 func test_death_ends_the_round_and_keeps_what_was_earned() -> void:
 	var game := await _start_depot()
@@ -211,6 +376,52 @@ func test_the_pause_menu_leads_back_to_the_depot() -> void:
 	assert_false(get_tree().paused)
 	assert_true(game.world.has_node("Depot"))
 	assert_eq(game.progress.rounds, 0)
+
+
+# Left while its Enemies are still being made: none of them turns up in the next Level, and those of the
+# Dungeon left are out of the tree at once and freed soon after.
+func test_leaving_a_dungeon_at_once_leaves_none_of_its_enemies() -> void:
+	var game := await _start_depot()
+	game.seeds.seed = 3 # a Dungeon with 44 Enemies far from its Entrance
+	game.start_round(10)
+	var left: RoundDungeon = game.world.get_node("RoundDungeon")
+	await wait_physics_frames(5) # avoidance pushes them apart by now, and still answers once they left
+	var its := left.enemies()
+	var whole := _round_dungeon(10, 1, left.round.seal, left.seed)
+	assert_lt(its.size(), whole.enemies().size(), "some still to be made")
+	whole.free()
+	game._to_next_round_dungeon()
+	for enemy in its:
+		assert_false(enemy.is_inside_tree())
+	var group := Faction.group(Faction.Id.ENEMIES)
+	var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+	assert_eq(get_tree().get_nodes_in_group(group).size(), dungeon.enemies().size())
+	game._lose_round()
+	await wait_process_frames(80)
+	assert_eq(get_tree().get_nodes_in_group(group).size(), 0)
+	assert_false(is_instance_valid(left))
+	for i in its.size():
+		assert_false(is_instance_valid(its[i]))
+
+
+func test_the_game_frees_what_it_left_behind_when_it_goes() -> void:
+	var game := await _start_depot()
+	game.start_round(10)
+	var enemy := (game.world.get_node("RoundDungeon") as RoundDungeon).enemies()[0]
+	game._lose_round()
+	game.get_parent().free()
+	assert_false(is_instance_valid(enemy))
+
+
+func test_dying_while_enemies_are_still_made_ends_the_round_as_ever() -> void:
+	var game := await _start_depot()
+	game.start_round(10)
+	game.player.health.damage(100000.0)
+	await wait_process_frames(60)
+	var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+	assert_eq(dungeon.enemies().size(), get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size())
+	game._restart_level()
+	assert_true(game.world.has_node("Depot"))
 
 
 # Rule 3.
