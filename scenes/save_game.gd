@@ -71,19 +71,19 @@ static func read() -> SaveGame:
 # Copies the file, of version `version`, to a name beside it that holds nothing else. Once: not again while
 # the file is still the same.
 static func _copy_aside(version: int) -> void:
-	var text := FileAccess.get_file_as_string(path)
+	var old := FileAccess.get_file_as_bytes(path)
 	var number := 1
 	var copy := "%s.version-%d-%d" % [path, version, number]
 	while FileAccess.file_exists(copy):
-		if FileAccess.get_file_as_string(copy) == text:
+		if FileAccess.get_file_as_bytes(copy) == old:
 			return
 		number += 1
 		copy = "%s.version-%d-%d" % [path, version, number]
-	if DirAccess.copy_absolute(path, copy) != OK:
+	if WholeFile.write(copy, old) != OK:
 		push_error("Couldn't copy the old Save to %s" % copy)
 
 
-## Writes it to the file: whole to another file first, so a game stopped halfway leaves the old one.
+## Writes it to the file. A game stopped halfway, or a full disk, leaves the old one (see WholeFile).
 func write() -> Error:
 	var data := {
 		"version": VERSION,
@@ -94,14 +94,7 @@ func write() -> Error:
 		"tips": tips,
 		"character": character,
 	}
-	var fresh := path + ".new"
-	var file := FileAccess.open(fresh, FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(data, "\t"))
-	var error := file.get_error()
-	file.close()
-	return error if error != OK else DirAccess.rename_absolute(fresh, path)
+	return WholeFile.write(path, JSON.stringify(data, "\t").to_utf8_buffer())
 
 
 ## Keeps what `player` has now: Character level, Experience, points left, Skills with their points and
