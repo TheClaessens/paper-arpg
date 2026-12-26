@@ -208,6 +208,32 @@ func test_a_save_of_an_older_version_is_copied_before_it_changes() -> void:
 	assert_ne(FileAccess.get_file_as_string(SaveGame.path), old)
 
 
+func test_a_copy_that_cannot_be_written_leaves_the_older_save() -> void:
+	var old := JSON.stringify({"version": 1, "level": FALLEN_ARCH})
+	var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	file.store_string(old)
+	file.close()
+	var in_the_way := SaveGame.path + ".version-1-1.new"
+	DirAccess.make_dir_absolute(in_the_way) # a folder can't be opened as a file
+	assert_eq(SaveGame.read().level, FALLEN_ARCH)
+	assert_push_error("Couldn't copy the old Save")
+	DirAccess.remove_absolute(in_the_way)
+	assert_eq(FileAccess.get_file_as_string(SaveGame.path), old)
+	assert_eq(DirAccess.get_files_at(FOLDER), PackedStringArray(["save.json"]))
+
+
+func test_a_save_that_cannot_be_written_leaves_the_old_one() -> void:
+	var save := SaveGame.new()
+	save.rounds = 1
+	assert_eq(save.write(), OK)
+	var in_the_way := SaveGame.path + ".new"
+	DirAccess.make_dir_absolute(in_the_way) # a folder can't be opened as a file
+	save.rounds = 2
+	assert_ne(save.write(), OK)
+	DirAccess.remove_absolute(in_the_way)
+	assert_eq(SaveGame.read().rounds, 1)
+
+
 func test_the_satchel_comes_back() -> void:
 	SaveGame.current = SaveGame.new()
 	var game := await _start_act()
