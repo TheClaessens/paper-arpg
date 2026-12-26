@@ -36,6 +36,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	get_tree().paused = false
+	Input.emulate_touch_from_mouse = false
 
 
 ## Opens the view from the pause menu, as its Skill bar Postal tag does.
@@ -521,6 +522,21 @@ func test_a_drag_that_starts_on_a_tile_leaves_focus_where_it_was() -> void:
 	assert_eq(_text("PageTitle"), "Attack page")
 	press.pressed = false
 	get_viewport().push_input(press, true)
+
+
+func test_a_drag_ends_once_when_the_drawer_jumps_to_its_row() -> void:
+	Input.emulate_touch_from_mouse = true
+	await _open_with_sixteen_skills() # its scroll_seconds are 0, as for a device that asks for less motion
+	var at := _tile("Attack").get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	for i in 10:
+		Fixture.finger_moves(self, at - Vector2(0.0, 10.0 * (i + 1)), Vector2(0.0, -10.0))
+	await wait_process_frames(12) # at rest under the finger, so it doesn't roll on
+	Fixture.finger(self, at - Vector2(0.0, 100.0), false)
+	await wait_process_frames(90)
+	assert_false(view._dragging)
+	assert_eq(_in_view().size(), 10 if view._top_row < 2 else 7, "whole rows in view")
+	assert_gt(view._top_row, 0, "further down")
 
 
 func test_down_from_the_slots_lands_on_the_top_row_in_view_in_the_slots_column() -> void:

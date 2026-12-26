@@ -290,8 +290,11 @@ func _start_drag() -> void:
 	_show_rows(true)
 
 
-# The finger lifted: the drawer settles on the nearest whole row.
+# The finger lifted: the drawer settles on the nearest whole row. When it jumps there, that ends the drag once
+# more, which would go on without end.
 func _end_drag() -> void:
+	if not _dragging:
+		return
 	_dragging = false
 	_scroll_to(roundi(_scroll.scroll_vertical / _row_pitch()), true)
 
