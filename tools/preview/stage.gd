@@ -53,6 +53,7 @@ func _initialize() -> void:
 			await _film(part)
 	for picture in _saving:
 		WorkerThreadPool.wait_for_task_completion(picture)
+	await process_frame # _save() hands in what it couldn't save a frame later
 	print("%d pictures" % _written)
 	if not _unsaved.is_empty():
 		printerr("Not saved: ", ", ".join(_unsaved))

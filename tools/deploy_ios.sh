@@ -44,6 +44,9 @@ rm -rf .godot/exported # a stale cache can scramble scene properties in the buil
 device=$(xcrun devicectl list devices 2>/dev/null | grep -E "(available|connected).*iPhone.*physical" | grep -oE "[0-9A-F]{8}-[0-9A-F]{16}" | head -1 || true)
 [[ -n "$device" ]] || { echo "!! no available paired iPhone (connect it, or unlock it once)"; exit 1; }
 
-xcrun devicectl device install app --device "$device" "$IPA" 2>&1 | grep -E "App installed|ERROR|NSLocalizedRecoverySuggestion" || true
+failed=0
+installing=$(xcrun devicectl device install app --device "$device" "$IPA" 2>&1) || failed=$?
+grep -E "App installed|ERROR|NSLocalizedRecoverySuggestion" <<<"$installing" || true
+((failed == 0)) || { echo "!! install failed: the phone still has the old build"; exit 1; }
 xcrun devicectl device process launch --terminate-existing --device "$device" "$BUNDLE" 2>&1 \
 	| grep -E "Launched|ERROR|NSLocalizedFailureReason" || true

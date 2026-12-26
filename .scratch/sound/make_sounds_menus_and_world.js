@@ -582,7 +582,7 @@ function twang(x,t,p,g,d){
   body(x,t,d,g,tune([0,1.31,13,1.1,38,.96,84,.81,d,.71],p),
     [[432,d*.174,0],[871,d*.138,-.8],[1339,d*.11,-3],[1846,d*.085,-4],[2480,d*.064,-7]],13);
 }
-family('parcel',1,'Carrot and celery snaps twang like string as paper, pepper and squash rip apart to reveal a card with a box tap and ringing foil.',()=>{
+family('learn',1,'Carrot and celery snaps twang like string as paper, pepper and squash rip apart to reveal a card with a box tap and ringing foil.',()=>{
   begin(1220);
   // Pinch and snap the string, let the knot land on the wrapper.
   cut(450043,3663,0,124,.81,-7,417,8950,1.8,66);

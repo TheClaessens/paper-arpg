@@ -73,7 +73,7 @@ From the Entrance to the Exit:
    models, and the fringe, cards that show what is painted past an outline and what lies flat on the ground.
 
 The boxes that make things solid are in the Level, under `Scenery/Solid`. After moving something: fold, move its box,
-and bake the navmesh (`tools/bake_navmesh.gd`, with 0.5 as the highest ground). A box wide enough to stand on or in
+and bake the navmesh (`tools/bake_navmesh.gd`, with `flat`). A box wide enough to stand on or in
 is 0.9 high, which leaves no ground on it or inside it.
 
 ## Measured

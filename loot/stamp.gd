@@ -1,9 +1,9 @@
 class_name Stamp
 extends Resource
 ## A Stamp (see GLOSSARY.md): a postage stamp the player finds and puts in a Socket of their Gear. While
-## that piece is worn, its Modifier applies to every Skill, and what else it does to the fox. It changes how Skills
-## behave; plain numbers are for Stats (Stat). Each
-## grade of a kind is a file of its own in loot/stamps/, named `<kind>_<grade>.tres`.
+## that piece is worn, its Modifier applies to every Skill, and what else it does to the fox. It changes how
+## Skills behave; plain numbers are for Stats (Stat). Each grade of a kind is a file of its own in
+## loot/stamps/, named `<kind>_<grade>.tres`.
 
 ## The highest grade there is.
 const HIGHEST_GRADE := 3

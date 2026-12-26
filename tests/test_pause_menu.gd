@@ -175,11 +175,13 @@ func test_the_pause_key_opens_the_menu_with_its_focus_shown() -> void:
 
 
 func test_the_system_buttons_are_a_touch_target_across() -> void:
-	var target := ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker")
-	assert_true(_button("Pause").size >= Vector2.ONE * target, "Pause")
+	var target := float(ThemeDB.get_project_theme().get_constant(&"touch_target", &"Sticker"))
+	var pause := _button("Pause").size
+	assert_gte(minf(pause.x, pause.y), target, "Pause")
 	menu.open()
 	_button("SkillBarTag").pressed.emit()
-	assert_true(_button("Back").size >= Vector2.ONE * target, "Back")
+	var back := _button("Back").size
+	assert_gte(minf(back.x, back.y), target, "Back")
 
 
 func test_the_more_page_shows_the_seed_it_is_handed_and_hides_it_for_none() -> void:

@@ -43,7 +43,8 @@ echo "== comment lines"
 # A line that is only a comment is at most 110 characters (tabs count as one). Characters, not bytes:
 # comments here hold `é`, `›` and `°`, and macOS's awk counts bytes whatever the locale, so perl counts.
 # The inner read needs a newline separator: -0 made NUL the outer one, for the NUL-separated names.
-long=$(git ls-files -z autoloads characters skills ui scenes props rendering tests tools |
+long=$(git ls-files -z autoloads characters loot skills ui scenes props rendering tests tools \
+	addons/level_editor addons/skill_tree_editor |
 	perl -0ne 'chomp; next unless /\.gd$/; my $file = $_;
 		open(my $in, "<:encoding(UTF-8)", $file) or next;
 		local $/ = "\n";

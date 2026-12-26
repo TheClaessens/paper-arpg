@@ -1,7 +1,8 @@
 @tool
 class_name LevelPanel
 extends VBoxContainer
-## The Level panel (.scratch/level-panel/spec.md): finishes the Level that is open in the editor, and plays it.
+## The Level panel (.scratch/level-panel/spec.md): finishes the Level that is open in the editor, and plays
+## it.
 
 const PLAYER := "res://addons/level_editor/play_level.tscn"
 const PIECES := "_pieces.tscn"
