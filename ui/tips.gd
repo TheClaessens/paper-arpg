@@ -46,6 +46,11 @@ var _walked := 0.0
 var _was_at := Vector3.INF
 var _age := 0.0
 var _targets: Array[Control] = [] # what the arrows point at
+var _satchel_changed := true # since _look_in_satchel(), which finds the four below
+var _has_found_gear := false
+var _wears_found_gear := false
+var _has_empty_socket := false
+var _has_stuck_stamp := false
 
 @onready var _plate: Button = $Plate
 @onready var _words: Label = %Words
@@ -55,6 +60,7 @@ var _targets: Array[Control] = [] # what the arrows point at
 func _ready() -> void:
 	player.skill_activated.connect(_on_skill_activated)
 	player.pick_up.took.connect(finish.bind(Tip.PICK_UP))
+	player.satchel.changed.connect(func() -> void: _satchel_changed = true)
 	_plate.pressed.connect(_skip)
 	_plate.hide()
 
@@ -119,11 +125,11 @@ func _notice(delta: float) -> void:
 		finish(Tip.LEARN)
 	if player.skills.any(func(skill: Skill) -> bool: return skill.points_held() > 0):
 		finish(Tip.SPEND_POINT)
-	for gear in player.satchel.gear:
-		if _is_found(gear) and player.satchel.is_worn(gear):
-			finish(Tip.WEAR_GEAR)
-		if gear.stamps.any(func(stamp: Stamp) -> bool: return stamp != null):
-			finish(Tip.STICK_STAMP)
+	_look_in_satchel()
+	if _wears_found_gear:
+		finish(Tip.WEAR_GEAR)
+	if _has_stuck_stamp:
+		finish(Tip.STICK_STAMP)
 	if _is_wanted(Tip.SKILL_BAR) and pause_menu.shows_skill_bar():
 		finish(Tip.SKILL_BAR)
 
@@ -141,9 +147,11 @@ func _is_wanted(tip: Tip) -> bool:
 		Tip.SPEND_POINT:
 			return player.build.points > 0
 		Tip.WEAR_GEAR:
-			return player.satchel.gear.any(_is_found)
+			_look_in_satchel()
+			return _has_found_gear
 		Tip.STICK_STAMP:
-			return socketed_gear() != null and not player.satchel.stamps.is_empty()
+			_look_in_satchel()
+			return _has_empty_socket and not player.satchel.stamps.is_empty()
 		_: # SKILL_BAR: enough Skills to choose from
 			return player.skills.size() > 2
 
@@ -153,13 +161,26 @@ func _is_found(gear: Gear) -> bool:
 	return gear.piece.word != player.appearance.launch[gear.piece.area]
 
 
-## The first piece of Gear with an empty Socket, a worn one before a Spare, or null.
-func socketed_gear() -> Gear:
-	var found: Gear = null
+# Looks through the Gear for what the two Gear Tips ask. Nothing limits how many pieces a player has, so only
+# once after the Satchel changed, never every frame, and not at all with both Tips done.
+func _look_in_satchel() -> void:
+	if not _satchel_changed or is_done(Tip.WEAR_GEAR) and is_done(Tip.STICK_STAMP):
+		return
+	_satchel_changed = false
+	_has_found_gear = false
+	_wears_found_gear = false
+	_has_empty_socket = false
+	_has_stuck_stamp = false
 	for gear in player.satchel.gear:
-		if null in gear.stamps and (found == null or player.satchel.is_worn(gear)):
-			found = gear
-	return found
+		if _is_found(gear):
+			_has_found_gear = true
+			if player.satchel.is_worn(gear):
+				_wears_found_gear = true
+		var empty := gear.stamps.count(null)
+		if empty > 0:
+			_has_empty_socket = true
+		if empty < gear.stamps.size():
+			_has_stuck_stamp = true
 
 
 func _line(tip: int) -> String:
