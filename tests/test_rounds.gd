@@ -213,7 +213,7 @@ func test_the_pause_menu_leads_back_to_the_depot() -> void:
 	assert_eq(game.progress.rounds, 0)
 
 
-# Rule 3 and the Parcel of the Depot.
+# Rule 3.
 func test_the_depot_is_safe() -> void:
 	var game := await _start_depot()
 	assert_eq(get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size(), 0)

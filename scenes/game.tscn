@@ -20,8 +20,10 @@
 [ext_resource type="AudioStream" path="res://sounds/postbox.tres" id="postbox_sound"]
 [ext_resource type="PackedScene" path="res://ui/level_up.tscn" id="level_up"]
 [ext_resource type="PackedScene" path="res://rendering/warm_up.tscn" id="warm_up"]
+[ext_resource type="PackedScene" path="res://ui/learn_button.tscn" id="learn_button"]
+[ext_resource type="PackedScene" path="res://ui/learn_screen.tscn" id="learn_screen"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("view", "camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "tips", "conversation_view", "gear_reveal", "input_device", "level_up")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("view", "camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "tips", "conversation_view", "gear_reveal", "input_device", "level_up", "learn_button", "learn_screen")]
 script = ExtResource("22_game")
 view = NodePath("PixelatedView")
 camera = NodePath("PixelatedView/SubViewport/World/Player/Camera")
@@ -41,6 +43,8 @@ music = ExtResource("garden_music")
 air = ExtResource("air_music")
 back_again_sound = ExtResource("postbox_sound")
 level_up = NodePath("HUD/LevelUp")
+learn_button = NodePath("HUD/LearnButton")
+learn_screen = NodePath("HUD/LearnScreen")
 
 [node name="PixelatedView" type="SubViewportContainer" parent="." unique_id=1689867640]
 offset_right = 1152.0
@@ -81,10 +85,14 @@ player = NodePath("../../PixelatedView/SubViewport/World/Player")
 [node name="LootCard" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("loot_card")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
-[node name="LevelUp" parent="HUD" node_paths=PackedStringArray("player", "camera", "status_hud") instance=ExtResource("level_up")]
+[node name="LearnButton" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("learn_button")]
+player = NodePath("../../PixelatedView/SubViewport/World/Player")
+
+[node name="LevelUp" parent="HUD" node_paths=PackedStringArray("player", "camera", "status_hud", "learn_button") instance=ExtResource("level_up")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
 camera = NodePath("../../PixelatedView/SubViewport/World/Player/Camera")
 status_hud = NodePath("../StatusHud")
+learn_button = NodePath("../LearnButton")
 
 [node name="TouchStick" parent="HUD" unique_id=134011763 instance=ExtResource("16_touch_stick")]
 
@@ -95,11 +103,15 @@ hud = NodePath("../SkillBarHud")
 [node name="SkillBarHud" parent="HUD" unique_id=1041981244 node_paths=PackedStringArray("player") instance=ExtResource("17_skill_bar_hud")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
-[node name="Tips" parent="HUD" node_paths=PackedStringArray("player", "pause_menu", "input_device", "level_up") instance=ExtResource("28_tips")]
+[node name="Tips" parent="HUD" node_paths=PackedStringArray("player", "pause_menu", "learn_button", "input_device", "level_up") instance=ExtResource("28_tips")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
 pause_menu = NodePath("../PauseMenu")
+learn_button = NodePath("../LearnButton")
 input_device = NodePath("../InputDevice")
 level_up = NodePath("../LevelUp")
+
+[node name="LearnScreen" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("learn_screen")]
+player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
 [node name="ConversationView" parent="HUD" instance=ExtResource("25_conversation_view")]
 

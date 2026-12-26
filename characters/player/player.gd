@@ -68,6 +68,7 @@ var _reached: Reachable # what it can use from where it stands; ask reached(), a
 @onready var build: Build = $Build
 ## The Gear and the Stamps it has found, and the Sockets they sit in.
 @onready var satchel: Satchel = $Satchel
+@onready var learning: Learning = $Learning
 ## The Drop it can pick up from where it stands.
 @onready var pick_up: PickUp = $PickUp
 ## What the fox wears, which its Standee, its Portrait and the pause menu's Standee show. Found when
@@ -112,6 +113,7 @@ func _ready() -> void:
 	drops.player = self
 	pick_up.player = self
 	satchel.start(self)
+	learning.player = self
 	build.points_changed.connect(_show_super_carrots)
 	character_level.gained.connect(func() -> void: build.points += 1) # the only source of points in play
 	super_carrots.changed.connect(_show_super_carrots)

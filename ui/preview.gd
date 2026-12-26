@@ -1,6 +1,7 @@
 class_name Preview
 extends Control
-## A Node's Preview (see GLOSSARY.md) at the top of its panel on the Skill page: it starts by itself, loops
+## A Preview (see GLOSSARY.md) at the top of a Node's panel on the Skill page, or of a Skill's card on the
+## Learn screen: it starts by itself, loops
 ## and is silent. It takes the height the panel's words leave it, with the Node's Rank on its corner. The film
 ## covers that: what doesn't fit falls off its edges, and it is never squeezed.
 ## Only a Preview in view plays: out of view its film is let go, and it costs nothing.
@@ -15,10 +16,11 @@ func _ready() -> void:
 	_window.resized.connect(_cover)
 
 
-## Shows `film` from its start with `rank` on its corner, or hides for null. The film it already shows plays
-## on.
+## Shows `film` from its start with `rank` on its corner, if any, or hides for null. The film it already shows
+## plays on.
 func show_film(film: VideoStream, rank: String) -> void:
 	(%Rank/Margin/Text as Label).text = rank
+	(%Rank as Control).visible = rank != ""
 	if film != _film:
 		_let_go()
 	_film = film

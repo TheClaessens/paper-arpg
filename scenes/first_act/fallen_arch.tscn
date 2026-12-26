@@ -14,8 +14,6 @@
 [ext_resource type="PackedScene" path="res://props/loot_chest.tscn" id="13_qhkt8"]
 [ext_resource type="Resource" path="res://loot/tables/side_chest.tres" id="14_hdp4b"]
 [ext_resource type="AudioStream" path="res://sounds/secret.tres" id="15_3fftr"]
-[ext_resource type="PackedScene" path="res://props/parcel.tscn" id="16_vyrhh"]
-[ext_resource type="PackedScene" path="res://skills/burrow/burrow.tscn" id="17_batn6"]
 [ext_resource type="PackedScene" path="res://props/postbox.tscn" id="18_gy1wt"]
 [ext_resource type="NavigationMesh" uid="uid://bwd62cut05fbv" path="res://scenes/first_act/fallen_arch_navmesh.tres" id="navmesh"]
 [ext_resource type="ArrayMesh" path="res://scenes/first_act/fallen_arch_scenery/hall_solid.res" id="scenery_hall_solid"]
@@ -64,6 +62,9 @@ size = Vector3(0.88, 0.9, 0.88)
 
 [sub_resource type="BoxShape3D" id="Scenery_14"]
 size = Vector3(1, 0.9, 1)
+
+[sub_resource type="BoxShape3D" id="rocks_area"]
+size = Vector3(5, 1, 2)
 
 [node name="FallenArch" type="Node3D" unique_id=764460749]
 script = ExtResource("1_e3xld")
@@ -283,9 +284,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 11.5)
 table = ExtResource("14_hdp4b")
 sound = ExtResource("15_3fftr")
 
-[node name="Parcel" parent="." unique_id=2013753671 instance=ExtResource("16_vyrhh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 21.5)
-skill = ExtResource("17_batn6")
-
 [node name="Postbox" parent="." unique_id=419647373 groups=["walked_around"] instance=ExtResource("18_gy1wt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 25.5)
+
+[node name="AtRocks" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.5, 15.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AtRocks"]
+shape = SubResource("rocks_area")

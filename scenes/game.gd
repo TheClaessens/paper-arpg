@@ -44,6 +44,9 @@ const VIEW_HEIGHT := 6.0
 @export var skill_bar_hud: SkillBarHud
 @export var status_hud: StatusHud
 @export var level_up: LevelUp
+## The way to the Learn screen, while a Skill waits to be learned.
+@export var learn_button: LearnButton
+@export var learn_screen: LearnScreen
 @export var boss_bar: BossBar
 ## A few words over the game for a moment: a Round's Depth and Seal.
 @export var banner: Banner
@@ -90,6 +93,8 @@ func _ready() -> void:
 	input_device.changed.connect(pause_menu.show_device)
 	input_device.changed.connect(map_hud.show_device)
 	input_device.changed.connect(skill_bar_hud.show_device)
+	input_device.changed.connect(learn_button.show_device)
+	input_device.changed.connect(learn_screen.show_device)
 	input_device.changed.connect(_show_device_to_reachables)
 	player.use_requested.connect(_use)
 	pause_menu.leave_chosen.connect(_leave)
@@ -102,6 +107,10 @@ func _ready() -> void:
 	pause_menu.opened.connect(_rest.bind(true))
 	pause_menu.closed.connect(_rest.bind(false))
 	pause_menu.closed.connect(save)
+	learn_button.pressed.connect(learn_screen.open)
+	learn_screen.opened.connect(_rest.bind(true))
+	learn_screen.closed.connect(_rest.bind(false))
+	learn_screen.learned.connect(_on_learned)
 	_rest(false)
 	var opening := opening_level
 	progress = SaveGame.current if SaveGame.current else SaveGame.new()
@@ -114,8 +123,8 @@ func _ready() -> void:
 	change_level(opening.instantiate() as Node3D, opening_seed)
 
 
-## Saves the phone's battery while the pause menu hides the world: the world isn't drawn, and the screen
-## only when something on it changes.
+## Saves the phone's battery while the pause menu or the Learn screen hides the world: the world isn't drawn,
+## and the screen only when something on it changes.
 func _rest(resting: bool) -> void:
 	view.visible = not resting
 	OS.low_processor_usage_mode = resting
@@ -160,6 +169,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	var act_level := level as ActLevel
 	if act_level:
 		act_level.exit_reached.connect(_leave_act_level, CONNECT_DEFERRED) # deferred as a Dungeon's is
+		act_level.rocks_reached.connect(_at_rocks)
 	var depot := level as Depot
 	if depot:
 		depot.round_chosen.connect(start_round, CONNECT_DEFERRED)
@@ -198,9 +208,6 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	if act_level and act_level.boss and act_level.boss_music:
 		act_level.boss.noticed.connect(Music.play.bind(act_level.boss_music, air))
 		act_level.boss.health.died.connect(Music.play.bind(null, air)) # until the next Level
-	for parcel: Parcel in get_tree().get_nodes_in_group(Parcel.GROUP):
-		if player.knows(parcel.skill):
-			parcel.take_away()
 	if not dungeon: # a Round is Dungeons only, and says itself when it starts
 		player.satchel.start_round()
 	for chest: LootChest in get_tree().get_nodes_in_group(LootChest.GROUP):
@@ -305,7 +312,7 @@ func _talk_to(villager: Villager) -> void:
 ## Hides the Skill bar, the Health and Experience and the maps while a Conversation shows. Hiding the
 ## map HUD keeps the Map overlay as it was (edge case 6). The Pause button stays, inert (edge case 7).
 func _hide_hud() -> void:
-	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar, banner, level_up, tips]:
+	for piece: Control in [skill_bar_hud, status_hud, map_hud, boss_bar, banner, level_up, learn_button, tips]:
 		if piece.visible: # the map HUD shows nothing outside a Dungeon, and stays so
 			piece.hide()
 			_hidden_hud.append(piece)
@@ -428,6 +435,19 @@ func _count_kill(_victim: Character) -> void:
 func _physics_process(delta: float) -> void:
 	if _round:
 		_round.seconds += delta
+
+
+## The player stands before the rocks that only Burrow leads past: they can learn it now, and see where.
+func _at_rocks() -> void:
+	if not player.learning.has_learned():
+		player.learning.top_up()
+		learn_button.jump()
+
+
+## A Skill was learned and put in `slot`, on the Learn screen at `from`.
+func _on_learned(slot: int, from: Vector2) -> void:
+	skill_bar_hud.welcome(slot, from)
+	save()
 
 
 ## On to the next Level of the Act, or to the ending after its last.

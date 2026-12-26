@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://skills/carrot_patch/carrot_patch_tree.tres" id="8_tree"]
 [ext_resource type="Resource" path="res://skills/carrot_patch/nettle_hit_feedback.tres" id="9_nettle_feedback"]
 [ext_resource type="Resource" path="res://skills/burrow/carrot_hit_feedback.tres" id="10_carrot_feedback"]
+[ext_resource type="VideoStream" path="res://skills/carrot_patch/previews/carrot_patch.ogv" id="preview"]
 
 [sub_resource type="Resource" id="super_slow"]
 script = ExtResource("7_number_change")
@@ -30,6 +31,8 @@ nettle_feedback = ExtResource("9_nettle_feedback")
 carrot_feedback = ExtResource("10_carrot_feedback")
 tags = Array[StringName]([&"Spell"])
 title = "Carrot Patch"
+description = "Lay down a bed for 8 s. Enemies on it walk at half speed. No damage."
+preview = ExtResource("preview")
 icon = ExtResource("5_icon")
 aim_mode = ExtResource("4_spot")
 cooldown = 10.0

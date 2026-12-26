@@ -16,8 +16,6 @@
 [ext_resource type="PackedScene" path="res://characters/enemy/big_hare.tscn" id="15_iqyco"]
 [ext_resource type="Resource" path="res://loot/tables/elite.tres" id="16_f1vik"]
 [ext_resource type="PackedScene" path="res://props/loot_chest.tscn" id="17_xn603"]
-[ext_resource type="PackedScene" path="res://props/parcel.tscn" id="18_g0la8"]
-[ext_resource type="PackedScene" path="res://skills/sprout/sprout.tscn" id="19_osbog"]
 [ext_resource type="PackedScene" path="res://props/postbox.tscn" id="20_1bm7i"]
 [ext_resource type="NavigationMesh" uid="uid://dj0vtjc4jx17d" path="res://scenes/first_act/greenhouse_navmesh.tres" id="navmesh"]
 [ext_resource type="ArrayMesh" path="res://scenes/first_act/greenhouse_scenery/palms_solid.res" id="scenery_palms_solid"]
@@ -329,10 +327,6 @@ drops = ExtResource("16_f1vik")
 
 [node name="LootChest" parent="Chests" unique_id=1370150302 instance=ExtResource("17_xn603")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, 4.5)
-
-[node name="Parcel" parent="." unique_id=919445206 instance=ExtResource("18_g0la8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 20.5)
-skill = ExtResource("19_osbog")
 
 [node name="Postbox" parent="." unique_id=134815186 groups=["walked_around"] instance=ExtResource("20_1bm7i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 25.5)

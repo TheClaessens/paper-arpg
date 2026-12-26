@@ -53,7 +53,7 @@ Claude's, open to change.
   patter without end. The Boss's steps are heard.
 - **The Wind-up** of an Enemy creaks, so an attack can be heard coming. An Ally's is silent.
 - **The Boss** sounds as it notices the player, winds up (exactly its 0.9 s), slams, steps and is beaten.
-- **Places:** a Postbox opening, a Parcel taken, the ribbon tearing.
+- **Places:** a Postbox opening, a Skill learned, the ribbon tearing.
 - **Carrot Patch:** its roots taking hold, each carrot coming up, its nettles stinging.
 - **Music:** Codex made the Air but can't compose, so Claude wrote the theme and computed its instruments
   (`make_music.js`). It was judged by measurements only: tuning within 4 cents, loudness, balance, the join of the loop.

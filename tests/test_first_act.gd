@@ -1,6 +1,6 @@
 extends GutTest
 ## The first act (.scratch/first-act/spec.md, step 1), run as the title screen starts it: the Skills the
-## player starts with, the Levels in their order, the ribbon, the Parcels, the Boss and its bar.
+## player starts with, the Levels in their order, the ribbon, the Boss and its bar.
 
 const FIRST_ACT := preload("res://scenes/first_act/first_act.tscn")
 const CARROT_THROW := preload("res://skills/carrot_throw/carrot_throw.tscn")
@@ -47,8 +47,8 @@ func test_the_levels_lead_to_each_other_and_end_with_the_boss() -> void:
 		file = level.next
 
 
-# The Entrance, every Enemy, the Parcel and the Exit are joined by one navmesh. Only the fallen arch is cut in
-# two, by rocks to burrow under: its Parcel lies on the near side.
+# The Entrance, every Enemy and the Exit are joined by one navmesh. Only the fallen arch is cut in two, by
+# rocks to burrow under: where the player learns Burrow lies on the near side.
 func test_every_level_can_be_walked_from_its_entrance() -> void:
 	for path in LEVELS:
 		var level: ActLevel = (load(path) as PackedScene).instantiate()
@@ -59,9 +59,7 @@ func test_every_level_can_be_walked_from_its_entrance() -> void:
 		if level.has_node("Optional"):
 			goals.append_array(level.get_node("Optional").get_children())
 		if path == LEVELS[1]:
-			goals.clear()
-		if level.has_node("Parcel"):
-			goals.append(level.get_node("Parcel"))
+			goals.assign([level.get_node("AtRocks")])
 		var map := level.get_world_3d().navigation_map
 		var from := (level.get_node("Entrance") as Node3D).global_position
 		# The navmesh joins the map on another thread, which on a busy Mac takes more than those three frames.
@@ -90,17 +88,6 @@ func test_the_exit_opens_with_the_last_enemy_dead_and_leads_on() -> void:
 	assert_eq(_level(game).scene_file_path, LEVELS[1], "on to the next, though the player stood there already")
 	assert_eq(game.player.build.points, 2, "points carry over")
 	assert_eq(game.player.global_position, (_level(game).get_node("Entrance") as Node3D).global_position)
-
-
-# Rule 6: a Skill can't be left behind.
-func test_the_exit_waits_for_the_parcel() -> void:
-	var game := await _start_act()
-	Console.execute("level " + LEVELS[1])
-	var level := _level(game)
-	await _kill_all(level)
-	assert_false(level.is_open(), "its Parcel still lies there")
-	(level.get_node("Parcel") as Parcel).take_away()
-	assert_true(level.is_open())
 
 
 # Side rooms are the player's choice.
@@ -178,23 +165,6 @@ func test_the_main_slot_throws_beside_a_postbox_and_points_go_in_anywhere() -> v
 	assert_eq(game.player.build.take_back(skill, node).refusal, "")
 
 
-# Rules 10 and 12.
-func test_a_parcel_gives_its_skill_once() -> void:
-	var game := await _start_act()
-	Console.execute("level " + LEVELS[1])
-	var parcel: Parcel = _level(game).get_node("Parcel")
-	game.player.global_position = parcel.global_position
-	await wait_physics_frames(4)
-	assert_false(is_instance_valid(parcel), "picked up")
-	assert_true(game.player.knows(BURROW))
-	assert_eq(game.player.skill_bar.skill_in(1).title, "Burrow", "in the first empty slot")
-	Console.execute("level " + LEVELS[1])
-	await wait_physics_frames(1)
-	assert_false(_level(game).has_node("Parcel"), "none for a Skill the player has")
-	assert_eq(game.player.skills.size(), 2)
-
-
-# Rule 11.
 func test_a_skill_learned_with_every_slot_full_goes_in_none() -> void:
 	var game := await _start_act()
 	var throw := game.player.skills[0]

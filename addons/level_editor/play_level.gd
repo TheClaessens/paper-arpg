@@ -4,6 +4,7 @@ extends Node
 
 const GAME := preload("res://scenes/game.tscn")
 const FIRST_LEVEL := "res://scenes/first_act/garden_gate.tscn"
+const PLAYER := preload("res://characters/player/player.tscn")
 const CARROT_THROW := preload("res://skills/carrot_throw/carrot_throw.tscn")
 
 
@@ -16,16 +17,25 @@ func _ready() -> void:
 	add_child(game)
 
 
-## The Skills the player has when the act gets to the Level at `path`: Carrot Throw and those that came by post
-## in the Levels before it. All of the act's when it never gets there.
+## The Skills the player can have when the act gets to the Level at `path`: Carrot Throw and one for each
+## Checkpoint the Enemies of the Levels before it lead to, in the order of the Checkpoints. All of the act's when
+## it never gets there.
 static func skills_before(path: String) -> Array[PackedScene]:
-	var skills: Array[PackedScene] = [CARROT_THROW]
+	var player := PLAYER.instantiate() as Player # only to read from
+	var level := player.get_node(^"CharacterLevel") as CharacterLevel
 	var at := FIRST_LEVEL
 	while at != path and at != "":
-		var level := (load(at) as PackedScene).instantiate() as ActLevel
-		var parcel := level.get_node_or_null(^"Parcel") as Parcel
-		if parcel:
-			skills.append(parcel.skill)
-		at = level.next
-		level.free()
+		var before := (load(at) as PackedScene).instantiate() as ActLevel
+		level.earn(before.get_node(^"Enemies").get_child_count() * level.experience_per_kill)
+		at = before.next
+		before.free()
+	var skills: Array[PackedScene] = [CARROT_THROW]
+	var picks := 0
+	var opened: Array[PackedScene] = []
+	for checkpoint in (player.get_node(^"Learning") as Learning).checkpoints:
+		if checkpoint.level <= level.current:
+			picks += 1
+			opened.append_array(checkpoint.skills)
+	player.free()
+	skills.append_array(opened.slice(0, picks))
 	return skills

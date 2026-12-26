@@ -1,0 +1,239 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/learn_screen.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://tw5dvntr3y0e" path="res://ui/menu_ground.gd" id="2_ground"]
+[ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="3_back"]
+[ext_resource type="LabelSettings" path="res://ui/theme/screen_title_56.tres" id="4_title"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="5_sticker"]
+[ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="6_hints"]
+[ext_resource type="PackedScene" path="res://ui/skill_bar_view_slot.tscn" id="7_cell"]
+[ext_resource type="AudioStream" path="res://sounds/ui_open.tres" id="open_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="back_sound"]
+[ext_resource type="AudioStream" path="res://sounds/learn.tres" id="learn_sound"]
+
+[node name="LearnScreen" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+open_sound = ExtResource("open_sound")
+back_sound = ExtResource("back_sound")
+learn_sound = ExtResource("learn_sound")
+
+[node name="Ground" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_ground")
+header_height = 64.0
+
+[node name="Content" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 1104.0
+offset_bottom = 600.0
+mouse_filter = 2
+
+[node name="Back" parent="Content" instance=ExtResource("3_back")]
+unique_name_in_owner = true
+layout_mode = 0
+focus_mode = 0
+
+[node name="Title" type="Label" parent="Content"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = -4.0
+text = "Pick a skill"
+label_settings = ExtResource("4_title")
+uppercase = true
+
+[node name="Pick" type="Control" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Content/Pick"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 84.0
+offset_bottom = 480.0
+grow_horizontal = 2
+theme_type_variation = &"DrawerScroll"
+follow_focus = true
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+scroll_deadzone = 8
+
+[node name="Margin" type="MarginContainer" parent="Content/Pick/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"DrawerMargin"
+
+[node name="Cards" type="HBoxContainer" parent="Content/Pick/Scroll/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 6
+mouse_filter = 2
+theme_type_variation = &"LearnCards"
+
+[node name="Learn" type="Button" parent="Content/Pick"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -92.0
+offset_right = 150.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"MenuTile"
+
+[node name="Sticker" parent="Content/Pick/Learn" instance=ExtResource("5_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"red"
+corner_radius = 12
+base = 6
+hatched = true
+
+[node name="Word" type="Label" parent="Content/Pick/Learn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ResumeLabel"
+text = "Learn it"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Place" type="Control" parent="Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ask" type="Label" parent="Content/Place"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 116.0
+offset_bottom = 166.0
+grow_horizontal = 2
+theme_type_variation = &"CardName"
+text = "Tap a button for Burrow"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tray" type="Control" parent="Content/Place"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -549.0
+offset_top = 190.0
+offset_right = 549.0
+offset_bottom = 384.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Sticker" parent="Content/Place/Tray" instance=ExtResource("5_sticker")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"tray"
+
+[node name="Cell0" parent="Content/Place/Tray" instance=ExtResource("7_cell")]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 4.0
+offset_right = 227.0
+offset_bottom = 190.0
+
+[node name="Cell1" parent="Content/Place/Tray" instance=ExtResource("7_cell")]
+layout_mode = 0
+offset_left = 243.0
+offset_top = 4.0
+offset_right = 443.0
+offset_bottom = 190.0
+
+[node name="Cell2" parent="Content/Place/Tray" instance=ExtResource("7_cell")]
+layout_mode = 0
+offset_left = 459.0
+offset_top = 4.0
+offset_right = 659.0
+offset_bottom = 190.0
+
+[node name="Cell3" parent="Content/Place/Tray" instance=ExtResource("7_cell")]
+layout_mode = 0
+offset_left = 675.0
+offset_top = 4.0
+offset_right = 875.0
+offset_bottom = 190.0
+
+[node name="Cell4" parent="Content/Place/Tray" instance=ExtResource("7_cell")]
+layout_mode = 0
+offset_left = 891.0
+offset_top = 4.0
+offset_right = 1091.0
+offset_bottom = 190.0
+
+[node name="Hints" parent="Content" instance=ExtResource("6_hints")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+hints = Dictionary[String, String]({
+"A": "Pick",
+"B": "Back"
+})
+
+[node name="Slot" parent="Content/Place/Tray/Cell0" index="2"]
+diamond = true
+
+[editable path="Content/Place/Tray/Cell0"]

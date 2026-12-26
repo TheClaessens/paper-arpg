@@ -83,3 +83,27 @@ layout_mode = 2
 theme_type_variation = &"PaperHeading"
 text = "+1 skill point"
 horizontal_alignment = 1
+
+[node name="SkillChip" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Sticker" parent="Stage/SkillChip" instance=ExtResource("sticker")]
+layout_mode = 2
+face = &"cut_edge"
+corner_radius = 14
+tilt = 2.0
+
+[node name="Margin" type="MarginContainer" parent="Stage/SkillChip"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Skills" type="Label" parent="Stage/SkillChip/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PaperHeading"
+text = "New skill"
+horizontal_alignment = 1

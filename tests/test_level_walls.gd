@@ -63,9 +63,9 @@ func test_the_levels_of_the_act_have_the_walls_their_floor_asks_for() -> void:
 
 # Rule 8.
 func test_a_level_is_played_with_the_skills_the_act_gave_before_it() -> void:
-	assert_eq(PlayLevel.skills_before(ACT + "fallen_arch.tscn").size(), 1)
+	assert_eq(PlayLevel.skills_before(ACT + "fallen_arch.tscn").size(), 2)
 	assert_eq(PlayLevel.skills_before(ACT + "kitchen_garden.tscn").size(), 2)
-	assert_eq(PlayLevel.skills_before("res://scenes/one_of_mine.tscn").size(), 3)
+	assert_eq(PlayLevel.skills_before("res://scenes/one_of_mine.tscn").size(), 4)
 
 
 func _build() -> void:

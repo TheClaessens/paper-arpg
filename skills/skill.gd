@@ -39,6 +39,10 @@ const SHORTEST_COOLDOWN := 0.1
 @export var tags: Array[StringName] = []
 ## The Skill's name, as the player sees it.
 @export var title := ""
+## What it does, in one line on its card on the Learn screen, and the film above it (see Preview). Only the
+## Skills of the Checkpoints need them.
+@export_multiline var description := ""
+@export var preview: VideoStream
 ## The Skill's picture on its Skill slot's button and in the Skill drawer.
 @export var icon: Texture2D
 ## The Skill's Aim mode (see GLOSSARY.md): how the player aims it. A Skill in a Skill slot

@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/learn_card.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="2_sticker"]
+[ext_resource type="PackedScene" path="res://ui/preview.tscn" id="3_preview"]
+[ext_resource type="PackedScene" path="res://ui/skill_picture.tscn" id="4_picture"]
+[ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="5_pill"]
+
+[node name="LearnCard" type="Button"]
+custom_minimum_size = Vector2(256, 356)
+mouse_filter = 1
+theme_type_variation = &"MenuTile"
+script = ExtResource("1_script")
+
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"tile"
+corner_radius = 10
+base = 8
+
+[node name="Preview" parent="." instance=ExtResource("3_preview")]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 150.0
+grow_horizontal = 2
+
+[node name="Picture" parent="." instance=ExtResource("4_picture")]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 16.0
+offset_right = 192.0
+offset_bottom = 144.0
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 158.0
+offset_right = -12.0
+offset_bottom = 198.0
+grow_horizontal = 2
+theme_type_variation = &"LearnTitle"
+text = "Burrow"
+vertical_alignment = 1
+
+[node name="Line" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 200.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"LearnLine"
+autowrap_mode = 2
+
+[node name="Tag" parent="." instance=ExtResource("5_pill")]
+visible = false
+layout_mode = 0
+offset_left = -6.0
+offset_top = -8.0

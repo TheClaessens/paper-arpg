@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://sounds/takes/parcel_1.wav" id="1"]
+[ext_resource type="AudioStream" path="res://sounds/takes/learn_1.wav" id="1"]
 
 [resource]
 random_pitch_semitones = 0.6
