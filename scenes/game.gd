@@ -25,6 +25,8 @@ const NO_SEED := -1
 ## How much of the world the camera shows from top to bottom, in world units. A Level of an Act may ask
 ## for more (ActLevel.view_height).
 const VIEW_HEIGHT := 6.0
+## How many Enemies of a Dungeon left behind are freed each frame.
+const FREED_A_FRAME := 3
 
 ## A playable study can start in a particular Level. The Exit still leads to a fresh Dungeon.
 @export var opening_level: PackedScene = DUNGEON
@@ -75,7 +77,9 @@ var progress: SaveGame
 var _round: Round # the Round the player is on, or null
 var _level: Node3D # the Level the game is in
 var _seed := NO_SEED # its Seed
+var _next_plan: DungeonPlan # of the Round's next Dungeon, made ahead on another thread, or null
 var _restart: SceneTreeTimer # the restart the player's death set going, or null
+var _left_behind: Array[Node] = [] # Enemies of a Dungeon left, out of the tree and still to be freed
 var _hidden_hud: Array[Control] = [] # the HUD pieces a Conversation hid, to show again as it ends
 
 
@@ -85,6 +89,20 @@ func _enter_tree() -> void:
 	Console.register(&"dungeon", _cmd_dungeon, &"World", "[<seed>]", "Change to a new Dungeon, random Seed if none.")
 	Console.register(&"round", _cmd_round, &"World", "<depth>", "Start a Round at a Depth.")
 	Console.register(&"talk", _cmd_talk, &"World", "", "Go to the villager garden, to talk to the bunny.")
+
+
+# Out of the tree, nothing else frees them.
+func _exit_tree() -> void:
+	for enemy in _left_behind:
+		enemy.free()
+	_left_behind.clear()
+	_plan_next(null)
+
+
+# Freed all at once, a Dungeon's Enemies make the frame that changes Levels a long one.
+func _process(_delta: float) -> void:
+	for i in mini(FREED_A_FRAME, _left_behind.size()):
+		(_left_behind.pop_back() as Node).free()
 
 
 func _ready() -> void:
@@ -180,8 +198,7 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 	player.character_level.kill_factor = _round.depth if _round else 1
 	_seed = NO_SEED
 	if dungeon:
-		# A random Seed runs from 0 to 999 999, so it's short to read and type.
-		_seed = seed if seed != NO_SEED else seeds.randi_range(0, 999_999)
+		_seed = seed if seed != NO_SEED else _random_seed(seeds)
 		dungeon.seed = _seed
 		# Deferred to the end of the physics step that noticed it: the physics engine is still
 		# reporting, and a Level's colliders can't leave the tree then.
@@ -222,14 +239,35 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 		pause_menu.hide_seed()
 	else:
 		pause_menu.show_seed(_seed)
+	_plan_next(round_dungeon)
 	_load_ahead()
 	save()
+
+
+## Has `dungeon` start on the plan of the Dungeon after it, or drops the one there is: with null, or in a
+## Round's last Dungeon.
+func _plan_next(dungeon: RoundDungeon) -> void:
+	if _next_plan:
+		_next_plan.finish()
+	_next_plan = null
+	if dungeon and not _round.is_last():
+		var peek := RandomNumberGenerator.new() # a copy, so `seeds` still draws the same Seeds in the same order
+		peek.seed = seeds.seed
+		peek.state = seeds.state
+		_next_plan = dungeon.plan_next(_random_seed(peek))
+
+
+## A random Seed runs from 0 to 999 999, so it's short to read and type.
+static func _random_seed(from: RandomNumberGenerator) -> int:
+	return from.randi_range(0, 999_999)
 
 
 ## Takes the old Level out of the world, with anything of the player's still in flight.
 func _clear_world() -> void:
 	if _level:
 		world.remove_child(_level) # now, so two Levels' navmeshes and colliders never overlap for a frame
+		if _level is Dungeon:
+			_left_behind.append_array((_level as Dungeon).give_up_packs())
 		_level.queue_free()
 	for child in world.get_children():
 		if child != player:
@@ -372,6 +410,7 @@ func _to_new_dungeon() -> void:
 
 ## Starts a Round at `depth`, with the Seal that Depth has now.
 func start_round(depth: int) -> void:
+	_plan_next(null) # it was of the Round before
 	player.satchel.start_round()
 	_round = Round.new(depth, Round.seal_for(depth, progress.rounds))
 	_to_next_round_dungeon()
@@ -381,6 +420,8 @@ func _to_next_round_dungeon() -> void:
 	_round.number += 1
 	var dungeon := _new_level(ROUND_DUNGEON) as RoundDungeon
 	dungeon.round = _round
+	dungeon.makes_far_later = true
+	dungeon.plan = _next_plan
 	change_level(dungeon)
 
 
