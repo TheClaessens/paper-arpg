@@ -131,7 +131,6 @@ func _draw() -> void:
 	if not _ready_to_draw():
 		return
 	var ink := get_theme_color(&"ink", &"Sticker")
-	# An Enemy's Red dot, dot_width across, its outer mark_line Ink.
 	for at in _dots:
 		_draw_dot(at, dot_width, ink)
 		_draw_dot(at, dot_width - mark_line * 2.0, get_theme_color(&"red", &"Sticker"))

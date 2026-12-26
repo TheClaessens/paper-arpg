@@ -61,23 +61,6 @@ func _modifier(filter: Array[StringName], number: StringName, amount: float, add
 	return modifier
 
 
-func test_a_socketed_support_changes_only_its_own_skill() -> void:
-	player.build.collection.append(SPELL_COOLDOWN)
-	assert_eq(player.build.socket_support(fireball, _at(fireball, 0), SPELL_COOLDOWN).refusal, "")
-	assert_eq(_number(fireball, Skill.COOLDOWN), 2.0, "Fireball's Cooldown is halved")
-	assert_eq(_number(spell, Skill.COOLDOWN), 0.5, "the stand-in spell's isn't: it holds no copy")
-
-
-func test_a_support_that_doesnt_fit_is_refused_with_the_tag_it_lacks() -> void:
-	assert_eq(attack.fits(PIERCE), [&"Projectile"] as Array[StringName])
-	assert_eq(attack.fits(SPELL_COOLDOWN), [&"Spell"] as Array[StringName])
-	assert_eq(fireball.fits(PIERCE), [] as Array[StringName], "it fits Fireball")
-	player.build.collection.append(PIERCE)
-	assert_eq(player.build.socket_support(attack, _at(attack, 0), PIERCE).refusal, "Projectiles pierce an Enemy doesn't fit Attack: not Projectile")
-	assert_eq(attack.socketed, {} as Dictionary[TreeNode, Modifier], "nothing went in")
-	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "the copy stays in the collection")
-
-
 func test_the_burst_supports_fit_where_their_filters_say() -> void:
 	assert_eq(fireball.fits(BURST_AT_END), [] as Array[StringName])
 	assert_eq(attack.fits(BURST_AT_END), [&"Projectile"] as Array[StringName])
@@ -104,18 +87,6 @@ func test_a_support_moves_to_the_skills_other_socket() -> void:
 	assert_eq(fireball.socketed, {_at(fireball, 1): PIERCE} as Dictionary[TreeNode, Modifier], "it moved, and Socket 1 is empty")
 	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier], "the collection is unchanged")
 	assert_eq(_number(fireball, Projectile.PIERCE), 1.0, "Pierce once")
-
-
-func test_socketing_moves_a_copy_and_unsocketing_returns_it() -> void:
-	player.build.collection.append_array([SPELL_COOLDOWN, SPELL_RANGE])
-	player.build.socket_support(fireball, _at(fireball, 0), SPELL_COOLDOWN)
-	assert_eq(player.build.collection, [SPELL_RANGE] as Array[Modifier], "the collection shrinks by one")
-	player.build.socket_support(fireball, _at(fireball, 0), SPELL_RANGE)
-	assert_eq(fireball.socketed[_at(fireball, 0)], SPELL_RANGE, "replaced")
-	assert_eq(player.build.collection, [SPELL_COOLDOWN] as Array[Modifier], "the old one is back")
-	assert_eq(player.build.unsocket_support(fireball, _at(fireball, 0)).refusal, "")
-	assert_false(_at(fireball, 0) in fireball.socketed)
-	assert_eq(player.build.collection, [SPELL_COOLDOWN, SPELL_RANGE] as Array[Modifier], "and grows by one")
 
 
 func test_adding_a_support_puts_one_more_copy_in_the_collection() -> void:

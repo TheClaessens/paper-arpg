@@ -25,7 +25,6 @@ func show_held(held: int, most: int) -> void:
 		_prints.append(_add_print())
 	for i in _prints.size():
 		var print := _prints[i]
-		print.visible = i < most
 		print.texture = full if i < held else empty
 		print.pixel_size = width / print.texture.get_width()
 		# In pixels of its print, so the row stays level on the screen whichever way the camera looks.

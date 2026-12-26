@@ -24,7 +24,6 @@ extends Control
 ## Focus stays in the grid, and moving it selects. A acts on the selected tile; Back, Esc, Start
 ## and B go to the pause menu, which hears those and asks back() first.
 
-## Back was pressed.
 signal back_pressed
 
 const TileScene := preload("res://ui/gear_tile.tscn")

@@ -341,10 +341,8 @@ horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Gap1" type="Control" parent="Menu/Board/Tags"]
-custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 1.0
 mouse_filter = 2
 
 [node name="SkillBarTag" parent="Menu/Board/Tags" instance=ExtResource("19_tag")]
@@ -383,10 +381,8 @@ grow_vertical = 2
 words = false
 
 [node name="Gap2" type="Control" parent="Menu/Board/Tags"]
-custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 1.0
 mouse_filter = 2
 
 [node name="MoreTag" parent="Menu/Board/Tags" instance=ExtResource("19_tag")]
@@ -409,7 +405,6 @@ theme_type_variation = &"PostalTagWordLight"
 text = "More"
 
 [node name="Gap3" type="Control" parent="Menu/Board/Tags"]
-custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.7
@@ -422,7 +417,6 @@ mouse_filter = 2
 script = ExtResource("24_perforation")
 
 [node name="Gap4" type="Control" parent="Menu/Board/Tags"]
-custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.45
@@ -563,7 +557,6 @@ theme_type_variation = &"Plate"
 
 [node name="Plate" parent="MorePage/Content/Seed" instance=ExtResource("6_sticker")]
 layout_mode = 2
-face = &"well"
 corner_radius = 12
 tilt = 3.0
 
@@ -607,8 +600,6 @@ mouse_filter = 2
 
 [node name="SoundVolumeWord" type="Label" parent="MorePage/Content/Volumes"]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 80.0
 offset_bottom = 44.0
 theme_type_variation = &"PaperLine"
@@ -619,14 +610,12 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 84.0
-offset_top = 0.0
 offset_right = 396.0
 offset_bottom = 44.0
 focus_neighbor_top = NodePath("../../MoreBack")
 focus_neighbor_bottom = NodePath("../MusicVolume")
 tooltip_text = "Sounds"
 theme_type_variation = &"VolumeSlider"
-max_value = 100.0
 step = 10.0
 script = ExtResource("volume_slider")
 setting = &"volume"
@@ -635,7 +624,6 @@ sample = ExtResource("pickup_sound")
 [node name="MusicVolumeWord" type="Label" parent="MorePage/Content/Volumes"]
 layout_mode = 0
 offset_left = 428.0
-offset_top = 0.0
 offset_right = 508.0
 offset_bottom = 44.0
 theme_type_variation = &"PaperLine"
@@ -646,14 +634,12 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 512.0
-offset_top = 0.0
 offset_right = 808.0
 offset_bottom = 44.0
 focus_neighbor_top = NodePath("../SoundVolume")
 focus_neighbor_bottom = NodePath("../../Leave")
 tooltip_text = "Music"
 theme_type_variation = &"VolumeSlider"
-max_value = 100.0
 step = 10.0
 script = ExtResource("volume_slider")
 setting = &"music_volume"

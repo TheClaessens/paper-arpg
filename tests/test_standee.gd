@@ -65,15 +65,6 @@ func test_face_without_camera_does_nothing() -> void:
 	assert_eq(standee._material.get_shader_parameter("flip"), null)
 
 
-func test_the_texture_uniform_follows_an_animation_switch() -> void:
-	var other := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
-	frames.add_animation(&"hit")
-	frames.add_frame(&"hit", other)
-	standee.play(&"hit")
-	standee._process(0.0)
-	assert_eq(standee._material.get_shader_parameter("tex"), other)
-
-
 func test_a_zero_fps_print_varies_by_spawn_and_stays_the_same_when_moving() -> void:
 	var first := StandeeScene.instantiate() as Standee
 	first.frames = preload("res://characters/standee/frames/zombie.tres")

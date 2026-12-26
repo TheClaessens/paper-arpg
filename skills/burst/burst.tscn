@@ -10,7 +10,6 @@ shader = ExtResource("2_swing")
 shader_parameter/half_sweep = 3.1416
 
 [sub_resource type="PlaneMesh" id="ring_mesh"]
-size = Vector2(2, 2)
 
 [node name="Burst" type="MeshInstance3D"]
 cast_shadow = 0

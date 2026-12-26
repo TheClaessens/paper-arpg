@@ -167,7 +167,6 @@ func _do(command: String) -> void:
 			_console(command)
 
 
-## Says a command to the Console, and what it answers.
 func _console(command: String) -> void:
 	print("> %s: %s" % [command, root.get_node("Console").call("execute", command)])
 

@@ -6,6 +6,5 @@
 script = ExtResource("1_affix")
 id = &"sharp"
 word = "Sharp"
-stat = 0
 least = 6
 most = 12

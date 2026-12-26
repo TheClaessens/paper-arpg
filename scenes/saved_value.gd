@@ -13,11 +13,9 @@ static func whole(value: Variant) -> int:
 	return int(value as float) if value is float else 0
 
 
-## `value` as a Dictionary, or an empty one.
 static func dictionary(value: Variant) -> Dictionary:
 	return value if value is Dictionary else {}
 
 
-## `value` as an Array, or an empty one.
 static func array(value: Variant) -> Array:
 	return value if value is Array else []

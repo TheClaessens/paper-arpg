@@ -51,5 +51,4 @@ text = "Drag a Node to place it   ·   Drag from a right edge to a left edge to 
 [node name="NewDialog" type="EditorFileDialog" parent="."]
 unique_name_in_owner = true
 title = "New Skill tree"
-file_mode = 4
 filters = PackedStringArray("*.tres")

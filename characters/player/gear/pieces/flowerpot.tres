@@ -39,7 +39,5 @@ grows_to = 40.0
 is_dungeon_only = true
 texture = ExtResource("texture")
 pivot = Vector2(525, 820)
-place = Vector3(0, 0, 0)
 scale = Vector2(0.3, 0.3)
-join = Vector4(0, 0, 0, 0)
 join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1"), SubResource("paper_2")])

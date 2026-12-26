@@ -38,7 +38,6 @@ offset_right = 84.0
 offset_bottom = 84.0
 
 [node name="Count" type="Label" parent="Face" unique_id=122293566]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

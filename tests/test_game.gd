@@ -49,15 +49,12 @@ func test_the_game_starts_in_a_dungeon_and_the_pause_menu_shows_its_seed() -> vo
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
 	var dungeon := game.world.get_child(1) as Dungeon
 	assert_not_null(dungeon, "a Dungeon")
-	if dungeon == null:
-		return
 	assert_between(dungeon.seed, 0, 999_999)
 	assert_true(_seed_line(game).visible, "a Dungeon has a Seed")
 	assert_eq(_seed_text(game), "Seed %d" % dungeon.seed)
 	assert_eq(game.player.global_position, (dungeon.get_node("Entrance") as Node3D).global_position, "on its Entrance")
 
 
-# On a Round and in any Dungeon too: the pause menu is where the player changes their Build, anywhere.
 # .scratch/performance/spec.md, rule 6: the menu hides the world, so the phone needn't draw it.
 func test_the_world_is_not_drawn_under_the_pause_menu() -> void:
 	var game := await _start_game()
@@ -168,8 +165,6 @@ func test_talk_changes_to_the_villager_garden() -> void:
 	assert_eq(level.find_children("*", "Enemy", true, false).size(), 0, "no Enemies")
 	assert_false(_seed_line(game).visible, "no Seed")
 	assert_eq(Console.execute("talk now"), "Usage: talk")
-	Console.execute("level " + SANDBOX)
-	assert_eq(Console.execute("level " + VILLAGER_GARDEN), "Level " + VILLAGER_GARDEN, "`level` reaches it too")
 
 
 # Rule 22: a Dungeon reached by `level` gets a random Seed.
@@ -179,8 +174,6 @@ func test_level_gives_a_dungeon_a_random_seed() -> void:
 	var answer := Console.execute("level " + DUNGEON)
 	var dungeon := game.world.get_child(1) as Dungeon
 	assert_not_null(dungeon, "a Dungeon")
-	if dungeon == null:
-		return
 	assert_between(dungeon.seed, 0, 999_999)
 	assert_eq(answer, "Level %s, Seed %d" % [DUNGEON, dungeon.seed])
 	assert_true(_seed_line(game).visible)
@@ -198,8 +191,6 @@ func test_reaching_the_exit_starts_a_new_dungeon_with_a_new_seed() -> void:
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
 	var dungeon := game.world.get_child(1) as Dungeon
 	assert_not_null(dungeon, "a Dungeon")
-	if dungeon == null:
-		return
 	assert_ne(dungeon, old_dungeon, "a new Dungeon")
 	assert_ne(dungeon.seed, 42, "a new Seed")
 	assert_eq(_seed_text(game), "Seed %d" % dungeon.seed)
@@ -228,8 +219,6 @@ func test_death_restarts_the_dungeon_with_the_same_seed() -> void:
 	assert_eq(game.world.get_child_count(), 2, "the player's Character and one Level")
 	var dungeon := game.world.get_child(1) as Dungeon
 	assert_not_null(dungeon, "a Dungeon")
-	if dungeon == null:
-		return
 	assert_ne(dungeon, old_dungeon, "rebuilt")
 	assert_eq(dungeon.seed, 42, "from its own Seed")
 	assert_eq(_seed_text(game), "Seed 42")

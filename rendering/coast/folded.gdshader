@@ -23,7 +23,6 @@ void fragment() {
 	paper *= 1.0 - 0.32 * upward;
 	ALBEDO = paper * mix(vec3(0.24, 0.48, 0.57), vec3(1.0), above);
 	EMISSION = paper * above * vec3(0.33, 0.25, 0.16);
-	ROUGHNESS = 1.0;
 	ALPHA = ink.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }

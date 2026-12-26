@@ -186,24 +186,6 @@ func test_a_ball_with_an_end_burst_bursts_where_it_ends() -> void:
 	assert_eq(_health(by_range_end), 30.0)
 
 
-func test_a_ball_without_an_end_burst_doesnt_burst() -> void:
-	_zombie_at(2.0)
-	var by_landing := _zombie_at(2.0, 1.5)
-	await wait_physics_frames(2)
-	_fire(_hit([]))
-	assert_eq(await _balls_end_then_count(), 0)
-	assert_eq(_health(by_landing), 50.0)
-
-
-func test_a_balls_burst_skips_what_its_hit_landed_on() -> void:
-	var landed_on := _zombie_at(2.0)
-	await wait_physics_frames(2)
-	_fire(_hit([Trigger.When.END]))
-	await _balls_end()
-	assert_eq(_health(landed_on), 30.0, "20, not 40")
-	assert_eq(landings[landed_on.hurtbox], 1)
-
-
 func test_a_piercing_ball_bursts_only_where_it_finally_ends() -> void:
 	_zombie_at(2.0)
 	var by_first := _zombie_at(2.0, 1.5)

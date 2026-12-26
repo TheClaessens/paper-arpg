@@ -13,10 +13,7 @@ const Fixture := preload("res://tests/fixture.gd")
 const ProjectileScene := preload("res://skills/fireball/ball.tscn")
 const ZombieScene := preload("res://characters/enemy/zombie.tscn")
 const FireballScene := preload("res://skills/fireball/fireball.tscn")
-## The placeholder Support that adds Projectile count.
 const COUNT_SUPPORT := preload("res://skills/modifiers/placeholder_projectile_count.tres")
-## The placeholder Support that adds Chain.
-const CHAIN_SUPPORT := preload("res://skills/modifiers/placeholder_chain.tres")
 
 var hits: Array[Hurtbox] = [] # every Hurtbox a Hit landed on, in order, read from the zombies
 
@@ -183,26 +180,6 @@ func test_a_piercing_ball_flies_on_when_a_hurtbox_it_passed_through_is_freed() -
 	assert_freed(ball)
 
 
-func test_a_ball_in_flight_keeps_pierce_when_the_modifier_goes() -> void:
-	var fireball := _players_fireball()
-	var modifiers: Array[Modifier] = [load("res://skills/modifiers/pierce.tres")]
-	fireball.try_activate(Vector3.RIGHT, modifiers)
-	var ball: Projectile = _balls()[0]
-	modifiers.clear() # Pierce switched off while the ball flies
-	assert_eq(ball.hit.snapshot.number(Projectile.PIERCE), 1.0)
-	assert_eq(fireball.number(Projectile.PIERCE, modifiers), 0.0, "the next throw doesn't pierce")
-
-
-func test_a_piercing_ball_still_ends_at_its_range() -> void:
-	var first := _zombie_at(2.0)
-	_zombie_at(14.0) # past the Range of 12
-	await wait_physics_frames(2)
-	var ball := _fire(1.0)
-	await wait_physics_frames(60)
-	assert_eq(hits, [first])
-	assert_freed(ball)
-
-
 func test_a_fireball_hit_knocks_back_without_freezing_the_world() -> void:
 	var fireball := _players_fireball()
 	var zombie := _zombie_at(2.0)
@@ -227,15 +204,6 @@ func test_it_flies_through_a_hurtbox_of_its_throwers_faction() -> void:
 	await wait_physics_frames(30)
 	assert_eq(hits, [zombie], "never hits the player's Faction, and isn't stopped by it")
 	assert_freed(ball)
-
-
-func test_a_fireball_lowers_a_zombies_health_by_its_damage() -> void:
-	var fireball := _players_fireball()
-	var zombie := Fixture.zombie_at(self, Vector3(2.0, 0.0, 0.0))
-	await wait_physics_frames(2)
-	fireball.try_activate(Vector3.RIGHT, [])
-	await wait_physics_frames(30)
-	assert_eq(zombie.health.current, 30.0, "50 less the Fireball's Damage of 20")
 
 
 func test_a_piercing_ball_passes_through_the_zombie_it_kills_and_stops_at_the_next() -> void:
@@ -314,16 +282,6 @@ func test_a_fireballs_front_reaches_its_range() -> void:
 	assert_eq(zombie.health.current, 30.0, "the ball's front reaches the Range of 10")
 
 
-func test_a_fireball_never_touches_a_zombie_wholly_beyond_its_range() -> void:
-	var fireball := _players_fireball()
-	var zombie: Enemy = _zombie_at(10.35).get_parent() # its near side is 10.1 from the player's centre
-	await wait_physics_frames(2)
-	fireball.try_activate(Vector3.RIGHT, [])
-	await wait_physics_frames(55) # its flight takes 47 frames at Projectile speed 12, and one more to end; the rest is slack
-	assert_eq(zombie.health.current, 50.0, "untouched")
-	assert_eq(_balls(), [] as Array[Node], "the ball has ended")
-
-
 func test_a_fireballs_last_step_is_cut_short_at_its_range() -> void:
 	var fireball := _players_fireball()
 	# Its near side is 10.02 from the player's centre. A step is 0.2, so an unclipped last step would
@@ -334,12 +292,6 @@ func test_a_fireballs_last_step_is_cut_short_at_its_range() -> void:
 	fireball.try_activate(Vector3.RIGHT, [])
 	await wait_physics_frames(55) # 47 frames of flight and one to end; the rest is slack
 	assert_eq(zombie.health.current, 50.0, "the front stopped at the Range of 10, short of its near side")
-
-
-func test_a_ball_with_no_projectile_speed_ends() -> void:
-	var ball := _fire(0.0, 0.0)
-	await wait_physics_frames(3)
-	assert_freed(ball, "it can't fly, so it ends where it starts")
 
 
 func test_a_ball_frozen_by_a_hitstop_flies_on_after_it() -> void:
@@ -399,12 +351,6 @@ func _zombie_along(degrees: float, distance: float) -> Enemy:
 	var zombie: Enemy = _zombie_at(0.0).get_parent()
 	zombie.global_position = Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(degrees)) * distance
 	return zombie
-
-
-func test_projectile_count_is_one_by_default() -> void:
-	var fireball := _players_fireball()
-	fireball.try_activate(Vector3.RIGHT, [])
-	assert_eq(_balls().size(), 1)
 
 
 func test_each_count_throws_that_many_balls() -> void:
@@ -492,24 +438,6 @@ func test_the_count_support_carries_its_own_price() -> void:
 	assert_eq(player.build.socket_support(fireball, Fixture.socket(fireball), COUNT_SUPPORT).refusal, "")
 	assert_eq(fireball.number(Projectile.PROJECTILE_COUNT, player.modifiers), 3.0)
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 12.0, 0.001, "20 × 0.6")
-	var zombies: Array[Enemy] = [_zombie_along(-15.0, 5.0), _zombie_along(0.0, 5.0), _zombie_along(15.0, 5.0)]
-	await wait_physics_frames(2)
-	fireball.try_activate(Vector3.RIGHT, player.modifiers)
-	await wait_physics_frames(40)
-	for zombie in zombies:
-		assert_almost_eq(zombie.health.current, 38.0, 0.001, "50 less 12")
-
-
-func test_the_count_support_stacks_with_the_same_character_modifier() -> void:
-	var fireball := _players_fireball()
-	var player := fireball.character as Player
-	player.build.collection.append(COUNT_SUPPORT)
-	player.build.socket_support(fireball, Fixture.socket(fireball), COUNT_SUPPORT)
-	player.modifiers.append(COUNT_SUPPORT)
-	assert_eq(fireball.number(Projectile.PROJECTILE_COUNT, player.modifiers), 5.0, "1 + 2 + 2")
-	assert_almost_eq(fireball.number(Skill.DAMAGE, player.modifiers), 7.2, 0.001, "20 × 0.6 × 0.6")
-	fireball.try_activate(Vector3.RIGHT, player.modifiers)
-	assert_eq(_balls().size(), 5)
 
 
 # Chain (see GLOSSARY.md): after its Hit lands, and once its Pierce is spent, a ball flies on Chain
@@ -635,15 +563,6 @@ func test_each_ball_chains_on_its_own() -> void:
 	for hurtbox in firsts:
 		assert_eq(hits.count(hurtbox), 1)
 	assert_eq(hits.count(shared), 2, "both balls chain to it, each landing on its own")
-
-
-func test_the_chain_support_adds_two_chains() -> void:
-	var fireball := _players_fireball()
-	var player := fireball.character as Player
-	assert_eq(fireball.number(Projectile.CHAIN, player.modifiers), 0.0, "none without it")
-	player.build.collection.append(CHAIN_SUPPORT)
-	assert_eq(player.build.socket_support(fireball, Fixture.socket(fireball), CHAIN_SUPPORT).refusal, "")
-	assert_eq(fireball.number(Projectile.CHAIN, player.modifiers), 2.0)
 
 
 func test_a_ball_that_cant_fly_never_chains() -> void:

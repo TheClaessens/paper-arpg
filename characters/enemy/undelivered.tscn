@@ -20,12 +20,9 @@
 [ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
-radius = 0.5
-height = 2.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
 radius = 0.7
-height = 2.0
 
 [node name="Undelivered" unique_id=1938276001 instance=ExtResource("1_base")]
 title = "The Undelivered"

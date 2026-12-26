@@ -55,7 +55,6 @@ radius = 0.3
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("8_health")
-max_health = 240.0
 
 [node name="HealthBar" parent="." instance=ExtResource("9_health_bar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
@@ -74,8 +73,6 @@ tags = Array[StringName]([&"Melee"])
 title = "Slam"
 cooldown = 1.2
 range = 1.4
-damage = 25.0
-burst_radius = 1.8
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("13_wind_up")

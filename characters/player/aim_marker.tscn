@@ -11,8 +11,6 @@ shader = ExtResource("2_aim")
 [sub_resource type="TorusMesh" id="range_ring"]
 resource_local_to_scene = true
 inner_radius = 0.93
-outer_radius = 1.0
-rings = 64
 
 [sub_resource type="PlaneMesh" id="line_mesh"]
 size = Vector2(0.22, 1)

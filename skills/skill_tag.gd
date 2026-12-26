@@ -16,7 +16,6 @@ const MOVEMENT := &"Movement"
 ## A Skill whose activation lands its Hit itself, not only through a Burst.
 const DAMAGING := &"Damaging"
 
-## Every Skill tag.
 const ALL: Array[StringName] = [
 	SPELL, ATTACK, MELEE, PROJECTILE, FIRE, ELEMENTAL, MOVEMENT, DAMAGING,
 ]

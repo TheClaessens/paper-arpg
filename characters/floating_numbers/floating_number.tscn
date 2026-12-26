@@ -7,7 +7,6 @@
 pixel_size = 0.0062
 billboard = 1
 no_depth_test = true
-texture_filter = 3
 render_priority = 31
 outline_render_priority = 30
 outline_modulate = Color(0.2275, 0.0824, 0.0784, 1)

@@ -16,4 +16,3 @@ sun_color = Color(1, 0.94, 0.86, 1)
 sun_energy = 0.6
 sky_color = Color(1, 0.95, 0.91, 1)
 sky_energy = 0.5
-print_tint = Color(1, 1, 1, 1)

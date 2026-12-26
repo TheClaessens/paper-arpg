@@ -80,9 +80,6 @@ func go_on(delta: float) -> bool:
 
 
 func cut_short() -> void:
-	if _on_hostile == null:
-		return
-	_on_hostile = null
 	if not character.health.is_dead():
 		character.collision_layer = _layer
 	character.collision_mask = _mask

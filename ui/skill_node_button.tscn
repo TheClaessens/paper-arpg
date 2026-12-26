@@ -185,7 +185,6 @@ offset_right = 100.0
 offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 0
-mouse_filter = 2
 theme_type_variation = &"NodeTitle"
 horizontal_alignment = 1
 
@@ -202,7 +201,6 @@ offset_right = 90.0
 offset_bottom = 64.0
 grow_horizontal = 2
 grow_vertical = 0
-mouse_filter = 2
 theme_type_variation = &"CaptionInk"
 horizontal_alignment = 1
 text_overrun_behavior = 3

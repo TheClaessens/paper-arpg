@@ -229,16 +229,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Ground" type="ColorRect" parent="ClassPage"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0.1, 0.12, 1)
-
 [node name="Picture" type="Control" parent="ClassPage"]
 unique_name_in_owner = true
 editor_description = "The painting and what stands on it, in the painting's own pixels: the script scales it to cover the screen."
@@ -336,7 +326,6 @@ anchor_bottom = 1.0
 offset_left = -210.0
 offset_top = -92.0
 offset_right = 210.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -386,8 +375,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -260.0
 offset_top = -104.0
-offset_right = 0.0
-offset_bottom = 0.0
 theme_type_variation = &"MenuTile"
 
 [node name="Sticker" parent="ClassPage/ClassInside/SetOut" instance=ExtResource("sticker")]

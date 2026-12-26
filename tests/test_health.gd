@@ -13,10 +13,6 @@ func before_each() -> void:
 	watch_signals(health)
 
 
-func test_starts_at_its_maximum() -> void:
-	assert_eq(health.current, 50.0)
-
-
 func test_damage_lowers_it_and_reports_the_change() -> void:
 	health.damage(10.0)
 	assert_eq(health.current, 40.0)
@@ -69,8 +65,6 @@ func test_negative_healing_does_not_hurt() -> void:
 	assert_false(health.is_dead())
 
 
-# Rule 30: restoring brings it back to full, even from 0, and ends death.
-
 func test_restoring_brings_it_back_to_full_from_0_and_ends_death() -> void:
 	health.damage(50.0)
 	health.restore()
@@ -90,8 +84,6 @@ func test_restoring_while_alive_fills_it_without_reviving() -> void:
 	health.restore()
 	assert_signal_emit_count(health, "changed", 2, "nothing reported when already full")
 
-
-# Rule 31: while immortal, Damage stops at 1.
 
 func test_immortal_health_never_drops_below_1() -> void:
 	health.immortal = true

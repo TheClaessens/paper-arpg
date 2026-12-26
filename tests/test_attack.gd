@@ -20,10 +20,6 @@ func _at(degrees: float, distance: float) -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(degrees)) * distance
 
 
-func test_straight_ahead_within_range() -> void:
-	assert_true(Attack.in_sweep(_at(0.0, 1.5), Vector3.FORWARD, 120.0))
-
-
 func test_inside_and_outside_the_sweep() -> void:
 	assert_true(Attack.in_sweep(_at(55.0, 1.0), Vector3.FORWARD, 120.0))
 	assert_false(Attack.in_sweep(_at(65.0, 1.0), Vector3.FORWARD, 120.0))

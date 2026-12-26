@@ -8,7 +8,6 @@
 [ext_resource type="AudioStream" path="res://sounds/super_hit.tres" id="super_hit_sound"]
 
 [sub_resource type="SphereShape3D" id="reach"]
-radius = 0.5
 
 [sub_resource type="Curve" id="shrink"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
@@ -46,7 +45,6 @@ cast_shadow = 0
 offset = Vector2(0, 144)
 pixel_size = 0.00175
 billboard = 1
-texture_filter = 3
 texture = ExtResource("2_print")
 
 [node name="Leaves" type="CPUParticles3D" parent="."]

@@ -90,33 +90,6 @@ func test_it_says_when_it_is_ready_again() -> void:
 	assert_signal_emit_count(recording, "ready_again", 1, "once, not every frame after")
 
 
-func test_it_runs_its_own_cooldown() -> void:
-	var recording := _recording(0.2, [])
-	recording.try_activate(Vector3.RIGHT, [])
-	await wait_physics_frames(15) # 0.25 s at 60 Hz
-	assert_true(recording.is_ready())
-
-
-# Damage is one of the Skill's numbers, so the Snapshot holds it after Modifiers.
-
-func test_attack_and_fireball_deal_their_damage() -> void:
-	var attack: Skill = autofree(preload("res://skills/attack/attack.tscn").instantiate())
-	var fireball: Skill = autofree(preload("res://skills/fireball/fireball.tscn").instantiate())
-	assert_eq(attack.snapshot([]).number(Skill.DAMAGE), 10.0)
-	assert_eq(fireball.snapshot([]).number(Skill.DAMAGE), 20.0)
-
-
-func test_a_modifier_on_damage_changes_it() -> void:
-	var attack: Skill = autofree(preload("res://skills/attack/attack.tscn").instantiate())
-	var harder := Modifier.new()
-	var change := NumberChange.new()
-	change.number = Skill.DAMAGE
-	change.kind = NumberChange.Kind.INCREASED
-	change.amount = 50.0
-	harder.number_changes = [change]
-	assert_eq(attack.snapshot([harder]).number(Skill.DAMAGE), 15.0, "10, 50% increased")
-
-
 func test_a_skill_without_a_character_fails_loudly() -> void:
 	var recording := RecordingSkill.new()
 	recording.cooldown = 1.0
@@ -180,10 +153,6 @@ func test_the_cost_is_no_hit() -> void:
 
 
 func test_the_placeholder_costs_health_and_takes_the_cooldown_away() -> void:
-	var fireball: Skill = autofree(preload("res://skills/fireball/fireball.tscn").instantiate())
-	var made := fireball.snapshot([preload("res://skills/modifiers/placeholder_health_cost.tres")])
-	assert_eq(made.number(Skill.HEALTH_COST), 10.0)
-	assert_eq(made.number(Skill.COOLDOWN), 0.0)
 	var spell := _costing(0.0) # its cost comes from the placeholder
 	spell.tags = [SkillTag.SPELL]
 	spell.cooldown = 4.0

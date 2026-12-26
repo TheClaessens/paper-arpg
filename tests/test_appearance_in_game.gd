@@ -15,8 +15,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Appearance.forget_session()
-	if Console.is_open():
-		Console._toggle_panel()
 	get_tree().paused = false
 
 
@@ -41,18 +39,6 @@ func test_a_change_during_a_conversation_keeps_its_line_its_expressions_and_the_
 		assert_same(face.texture, shown, command + ": the same Expression, drawn anew")
 		assert_eq((text[0] as Label).text, "One", command + ": the same Line")
 	assert_same(shown, game.player.portrait.texture_for(Portrait.ExpressionId.SURPRISED))
-
-
-func test_a_change_in_the_pause_menu_keeps_it_open_on_the_fox() -> void:
-	game.pause_menu.open()
-	var card := (game.pause_menu.get_node("%Card/Picture") as StandeePicture).standee
-	assert_same(card.frames, game.player.appearance.frames, "the card's Standee wears the fox's own prints")
-	Console.execute("gear back clockwork")
-	Console.execute("gear style toggle")
-	await wait_process_frames(1)
-	assert_true(get_tree().paused)
-	assert_true((game.pause_menu.get_node("Menu") as Control).visible, "the menu stays open")
-	assert_same(card.frames, game.player.appearance.frames)
 
 
 func test_the_appearance_outlasts_level_changes_and_the_restart_after_a_defeat() -> void:

@@ -103,7 +103,6 @@ var socketed: Dictionary[TreeNode, Modifier] = {}
 var _cooldown_length := 0.0 # how long the running cooldown is in all
 
 
-## Whether its cooldown has run out.
 func is_ready() -> bool:
 	return cooldown_left <= 0.0
 
@@ -338,7 +337,6 @@ func take_back(node: TreeNode, cleared: Array[TreeNode] = []) -> Array[Modifier]
 	return out
 
 
-## Takes `count` points out of `node`.
 func _lose(node: TreeNode, count: int) -> void:
 	ranks[node] = rank(node) - count
 	if ranks[node] == 0:

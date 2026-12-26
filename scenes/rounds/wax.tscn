@@ -6,7 +6,5 @@
 editor_description = "The red wax at a Registered Enemy's feet: flat on the ground, turned to the camera."
 transform = Transform3D(0.7071068, 0.7071068, 0, 0, 0, 1, 0.7071068, -0.7071068, 0, 0, 0.025, 0)
 pixel_size = 0.0021
-axis = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")

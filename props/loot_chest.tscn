@@ -25,5 +25,4 @@ position = Vector3(0, 0.55, 0)
 rotation_degrees = Vector3(-20, 45, 0)
 pixel_size = 0.0026
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("2_print")

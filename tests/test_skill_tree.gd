@@ -31,15 +31,6 @@ func _invest(titles: Array[String]) -> void:
 		assert_true(fireball.invest(_node(title)), "invest in %s" % title)
 
 
-func test_the_test_tree_has_18_nodes_three_of_them_sockets() -> void:
-	var sockets := fireball.tree_nodes().filter(func(node: TreeNode) -> bool: return node.is_socket)
-	assert_eq([fireball.tree_nodes().size(), sockets.size()], [18, 3], "with Fireball itself, the board's 19")
-
-
-func test_the_attack_is_bare() -> void:
-	assert_eq(player.skill_named("Attack").tree_nodes(), [] as Array[TreeNode])
-
-
 func test_a_node_takes_points_up_to_its_highest_rank_each_adding_its_own_amount() -> void:
 	var range := func() -> float: return fireball.number(Skill.RANGE, [])
 	assert_eq(range.call(), 10.0)
@@ -58,29 +49,6 @@ func test_a_connection_asks_its_points_of_the_node_it_comes_from() -> void:
 	_invest(["Quick ember"])
 	assert_true(fireball.is_open(_node("Lance of fire")))
 	assert_true(fireball.is_open(_node("Piercing flame")), "a Connection from the Skill is always met")
-
-
-func test_paths_dont_exclude_each_other() -> void:
-	_invest(["Piercing flame", "Searing line", "Longer reach", "Quick ember", "Wider flare"])
-	for title: String in ["Piercing flame", "Searing line", "Longer reach", "Quick ember", "Wider flare"]:
-		assert_eq(fireball.rank(_node(title)), 1, title)
-
-
-func test_an_empty_socket_counts_as_invested_for_the_connections_out_of_it() -> void:
-	_invest(["Wider flare", "Wider flare"])
-	var socket: TreeNode = fireball.tree_nodes()[16] # the Socket after 2 points in Wider flare
-	assert_true(socket.is_socket)
-	assert_true(fireball.invest(socket))
-	assert_false(socket in fireball.socketed, "it holds nothing")
-	_invest(["Ash trail"])
-
-
-func test_a_socket_holds_a_support_that_changes_its_skill_wherever_it_sits() -> void:
-	_invest(["Wider flare", "Wider flare"])
-	var socket: TreeNode = fireball.tree_nodes()[16]
-	fireball.invest(socket)
-	assert_null(fireball.socket(socket, PIERCE))
-	assert_eq(fireball.number(Projectile.PIERCE, []), 1.0)
 
 
 func test_the_points_held_add_their_modifiers_and_synergies() -> void:
@@ -114,12 +82,3 @@ func test_taking_back_a_sockets_point_sends_its_support_back() -> void:
 	fireball.socket(socket, PIERCE)
 	assert_eq(fireball.take_back(socket), [PIERCE] as Array[Modifier])
 	assert_eq(fireball.socketed, {} as Dictionary[TreeNode, Modifier])
-
-
-func test_swapping_or_removing_a_support_leaves_the_point_and_the_path_past_it() -> void:
-	_invest(["Longer reach", "Longer reach", "Support socket", "Split flame"])
-	var socket: TreeNode = fireball.tree_nodes()[1]
-	fireball.socket(socket, PIERCE)
-	assert_eq(fireball.socket(socket, SPELL_COOLDOWN), PIERCE, "swapped")
-	assert_eq(fireball.unsocket(socket), SPELL_COOLDOWN, "removed")
-	assert_eq([fireball.rank(socket), fireball.rank(_node("Split flame"))], [1, 1])

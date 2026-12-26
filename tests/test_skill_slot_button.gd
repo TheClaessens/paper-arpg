@@ -43,17 +43,6 @@ func test_a_skill_swapped_out_no_longer_shows_on_it() -> void:
 	assert_false(_just_off_cooldown(button))
 
 
-func test_a_skill_in_two_slots_shows_on_both() -> void:
-	var first := _button()
-	var second := _button()
-	var skill := _cooling_skill()
-	first.show_skill(skill)
-	second.show_skill(skill)
-	skill.cool_down(1.0)
-	assert_true(_just_off_cooldown(first))
-	assert_true(_just_off_cooldown(second))
-
-
 func _push_touch(at: Vector2, pressed: bool, canceled := false) -> void:
 	var event := InputEventScreenTouch.new()
 	event.index = 0

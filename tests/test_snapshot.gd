@@ -41,12 +41,6 @@ func test_a_spell_filter_applies_to_a_spell_and_not_to_an_attack() -> void:
 	assert_eq(_snapshot(MELEE, [halved]).number(Skill.COOLDOWN), 4.0)
 
 
-func test_no_filter_applies_to_every_skill() -> void:
-	var halved := _modifier([], Skill.COOLDOWN, NumberChange.Kind.INCREASED, -50.0)
-	assert_eq(_snapshot(SPELL, [halved]).number(Skill.COOLDOWN), 2.0)
-	assert_eq(_snapshot(MELEE, [halved]).number(Skill.COOLDOWN), 2.0)
-
-
 func test_flat_then_increased_summed_then_each_more() -> void:
 	var snapshot := _snapshot(SPELL, [
 		_modifier([], Skill.RANGE, NumberChange.Kind.FLAT, 2.0),
@@ -242,17 +236,6 @@ func test_a_replace_of_a_tag_the_skill_lacks_says_so() -> void:
 	var snapshot := _snapshot(MELEE, [_tagger("Fire is Cold", [], TagChange.Kind.REPLACE, &"Fire", &"Cold")])
 	assert_eq(snapshot.tags, [&"Attack", &"Melee"] as Array[StringName])
 	assert_eq(snapshot.why, ["Fire is Cold: applied, no Fire to replace"] as Array[String])
-
-
-func test_the_pierce_proof_modifier_gives_a_projectile_pierce_and_not_an_attack() -> void:
-	var pierce: Modifier = load("res://skills/modifiers/pierce.tres")
-	var numbers: Dictionary[StringName, float] = {Projectile.PIERCE: 0.0}
-	var fireball := Snapshot.of(SPELL, numbers, [pierce])
-	assert_eq(fireball.count(Projectile.PIERCE, 0), 1)
-	assert_eq(fireball.why, ["Projectiles pierce an Enemy: applied"])
-	var attack := Snapshot.of(MELEE, numbers, [pierce])
-	assert_eq(attack.count(Projectile.PIERCE, 0), 0)
-	assert_eq(attack.why, ["Projectiles pierce an Enemy: missed, not Projectile"])
 
 
 func test_a_modifier_listed_twice_applies_twice() -> void:

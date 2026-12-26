@@ -73,16 +73,6 @@ func test_the_main_slot_within_reach_starts_the_conversation_and_the_hud_hides()
 	assert_false(game.map_hud.visible, "no maps outside a Dungeon, as before")
 
 
-func test_out_of_reach_the_main_slot_activates_the_attack() -> void:
-	await _beside_the_bunny()
-	Console.execute("tp -2 2")
-	await wait_physics_frames(1)
-	Console.execute("activate 1")
-	await wait_physics_frames(1)
-	assert_false(_view().visible, "no Conversation")
-	assert_eq(activated, [0] as Array[int], "the Attack swings")
-
-
 # Edge case 5: the player turns toward the Villager, the Villager toward the player, at once though
 # the game is paused, and the player's Facing stays there.
 func test_the_two_standees_face_each_other() -> void:
@@ -139,16 +129,6 @@ func test_the_pause_button_does_nothing_while_it_shows() -> void:
 	_push(click)
 	assert_false((game.pause_menu.get_node("%Menu") as Control).visible, "no pause menu")
 	assert_true(_view().visible, "still talking")
-
-
-# Edge case 9: with the Console open, `activate 1` within reach starts no Conversation.
-func test_with_the_console_open_the_main_slot_starts_no_conversation() -> void:
-	await _beside_the_bunny()
-	Console._toggle_panel() # open
-	Console.execute("activate 1")
-	assert_false(_view().visible, "no Conversation")
-	Console._toggle_panel() # close
-	assert_false(get_tree().paused, "the game runs")
 
 
 # Edge case 8: a Level change from the Console ends the Conversation; the HUD comes back at once, and

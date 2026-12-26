@@ -47,5 +47,4 @@ cast_shadow = 0
 offset = Vector2(0, 192)
 pixel_size = 0.0018
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("6_print")

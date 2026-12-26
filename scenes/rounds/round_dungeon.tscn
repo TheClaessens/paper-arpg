@@ -30,71 +30,48 @@ enemies_per_pack = Vector2i(3, 5)
 script = ExtResource("3_kind")
 enemy = ExtResource("5_zombie")
 weight = 3
-from_depth = 1
-together = 1
-most_in_room = 0
-can_be_registered = true
 
 [sub_resource type="Resource" id="Resource_scrap"]
 script = ExtResource("3_kind")
 enemy = ExtResource("e_scrap")
 weight = 1.5
-from_depth = 1
 together = 2
-most_in_room = 0
 can_be_registered = false
 
 [sub_resource type="Resource" id="Resource_roller"]
 script = ExtResource("3_kind")
 enemy = ExtResource("e_roller")
 weight = 1.2
-from_depth = 1
-together = 1
 most_in_room = 3
-can_be_registered = true
 
 [sub_resource type="Resource" id="Resource_lid_hare"]
 script = ExtResource("3_kind")
 enemy = ExtResource("e_lid_hare")
 weight = 1.2
-from_depth = 1
-together = 1
-most_in_room = 0
-can_be_registered = true
 
 [sub_resource type="Resource" id="Resource_plane_thrower"]
 script = ExtResource("3_kind")
 enemy = ExtResource("e_plane_thrower")
 weight = 1.2
 from_depth = 2
-together = 1
 most_in_room = 2
-can_be_registered = true
 
 [sub_resource type="Resource" id="Resource_big_hare"]
 script = ExtResource("3_kind")
 enemy = ExtResource("e_big_hare")
-weight = 1
 from_depth = 2
-together = 1
 most_in_room = 2
-can_be_registered = true
 
 [sub_resource type="Resource" id="Resource_digger"]
 script = ExtResource("3_kind")
 enemy = ExtResource("e_digger")
 weight = 1.2
 from_depth = 3
-together = 1
-most_in_room = 0
-can_be_registered = true
 
 [sub_resource type="Resource" id="Resource_popper"]
 script = ExtResource("3_kind")
 enemy = ExtResource("e_popper")
-weight = 1
 from_depth = 3
-together = 1
 most_in_room = 3
 can_be_registered = false
 
@@ -103,7 +80,6 @@ script = ExtResource("3_kind")
 enemy = ExtResource("e_bell_hare")
 weight = 0.6
 from_depth = 4
-together = 1
 most_in_room = 1
 can_be_registered = false
 

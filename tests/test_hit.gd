@@ -29,8 +29,6 @@ func test_landing_on_nothing_plays_no_impact() -> void:
 	assert_eq(Engine.time_scale, 1.0)
 
 
-# Only a Hit that landed on an Enemy plays the impact.
-
 func test_a_hit_on_the_player_neither_freezes_nor_shakes_the_world() -> void:
 	var camera := Camera3D.new()
 	add_child_autofree(camera)
@@ -54,8 +52,6 @@ func test_the_killing_hit_on_an_enemy_still_freezes_the_world() -> void:
 	assert_signal_emit_count(zombie.health, "died", 1, "it died")
 	assert_eq(Engine.time_scale, 0.0, "and the killing Hit froze the world")
 
-
-# A Hit never changes, and its dealer is never a freed Character.
 
 func test_a_hits_fields_cannot_be_replaced() -> void:
 	var snapshot := _snapshot(10.0, 0.0, 0.0)

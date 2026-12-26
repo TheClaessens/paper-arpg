@@ -4,8 +4,6 @@ extends GutTest
 const Fixture := preload("res://tests/fixture.gd")
 
 
-# Rule 29: an aggroed Enemy stops chasing while the player is dead, and stays where it is.
-
 func test_an_aggroed_enemy_stands_still_while_the_player_is_dead() -> void:
 	add_child_autofree(preload("res://scenes/sandbox.tscn").instantiate()) # a navmesh to chase on
 	var player := Fixture.player(self)
@@ -159,8 +157,6 @@ func test_a_zombie_killed_during_the_wind_up_deals_nothing() -> void:
 	await wait_seconds(0.6, "past the Wind-up")
 	assert_eq(player.health.current, player.health.max_health)
 
-
-# A Wind-up of no length, or no WindUp at all: the Skill activates at once.
 
 func test_a_wind_up_of_0_seconds_activates_at_once() -> void:
 	var player := Fixture.player(self)

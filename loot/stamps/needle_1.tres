@@ -18,7 +18,6 @@ number_changes = Array[ExtResource("3_change")]([SubResource("change_1")])
 [resource]
 script = ExtResource("1_stamp")
 kind = &"needle"
-grade = 1
 title = "Needle stamp"
 line = "Thrown carrots pierce 1 more enemy"
 texture = ExtResource("4_texture")

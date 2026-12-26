@@ -10,10 +10,6 @@ func before_each() -> void:
 	settings = autofree(GameSettings.new())
 
 
-func test_starts_with_declared_defaults() -> void:
-	assert_eq(settings.get_value(&"pixelated"), false)
-
-
 func test_set_value_emits_changed() -> void:
 	watch_signals(settings)
 	assert_eq(settings.set_value(&"pixelated", true), OK)

@@ -127,7 +127,6 @@ func show_skill(skill: Skill) -> void:
 	var last: TreeNode = _last.get(skill)
 	_tree.position = Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(last) if last else _opening()
 	(_buttons[last] if last else _root).grab_focus(_by_pointer)
-	_refresh()
 	_show_labels() # the tree may stand where it stood, so it sent no move
 
 

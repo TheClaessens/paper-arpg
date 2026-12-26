@@ -47,7 +47,6 @@ let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
 		AVVideoAverageBitRateKey: bitRate, AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
 	],
 ])
-input.expectsMediaDataInRealTime = false
 let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
 	kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
 	kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height,

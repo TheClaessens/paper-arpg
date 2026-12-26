@@ -46,7 +46,6 @@ var portrait: Portrait:
 ## stick while that is pushed, the mouse cursor once the mouse moves, otherwise the movement.
 var facing := Vector3.RIGHT
 
-## The player's Skill bar.
 var skill_bar: SkillBar:
 	get:
 		return $SkillBar
@@ -425,7 +424,6 @@ func show_aim(skill: Skill, aim: Vector3, cancelling: bool) -> void:
 
 func hide_aim() -> void:
 	_aim_marker.hide()
-	_facing_arrow.visible = not health.is_dead() and not is_underground
 	_standee.gather(Vector3.ZERO)
 
 

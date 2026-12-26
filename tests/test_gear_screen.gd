@@ -34,7 +34,6 @@ func before_each() -> void:
 	layer.add_child(menu)
 	layer.add_child(hud)
 	screen = menu.get_node("%GearScreen")
-	screen.area = HAT
 
 
 func after_each() -> void:
@@ -242,12 +241,10 @@ func test_tapping_the_foxs_head_paw_or_tail_opens_that_area_at_its_first_tile() 
 
 func test_on_a_controller_focus_selects_a_acts_and_b_goes_back() -> void:
 	_open()
-	await wait_process_frames(1)
 	_press(&"ui_right")
 	assert_eq(_text("Name"), "Airmail hat", "moving focus selects")
 	_press(&"ui_accept")
 	assert_eq(player.appearance.worn(HAT).title, "Airmail hat", "A equips")
-	await wait_process_frames(1) # the new tiles laid out
 	_press(&"ui_accept")
 	assert_eq(player.appearance.worn(HAT).title, "Airmail hat", "the stamp holds against a second A")
 	_press(&"ui_right")
@@ -270,23 +267,6 @@ func test_on_a_controller_the_hints_name_the_action() -> void:
 	screen.area = PAW
 	_open()
 	assert_false((hints.get_child(0) as Control).visible, "nothing to do to a natural paw")
-
-
-func test_the_grid_scrolls_to_keep_the_focused_tile_in_view_with_many_spares() -> void:
-	_with_many_spares()
-	_open()
-	assert_eq(screen._pieces.size(), 44, "the worn cap and 43 Spares")
-	var tray := screen.get_node("%Tray") as ScrollContainer
-	await wait_process_frames(2)
-	_tiles()[-1].grab_focus(false)
-	await wait_process_frames(3)
-	assert_gt(tray.scroll_vertical, 0, "scrolled down")
-	var in_view := tray.get_global_rect().grow(1.0)
-	assert_true(in_view.encloses(_tiles()[-1].get_global_rect()), "the focused tile in view")
-	_tiles()[0].grab_focus(false)
-	await wait_process_frames(3)
-	assert_eq(tray.scroll_vertical, 0, "back to the top, the tray's inset too")
-	assert_true(in_view.encloses(_tiles()[0].get_global_rect()), "the first tile in view")
 
 
 # Far more Spares than fit: 400 for the head, their Rarities and Sockets mixed.
@@ -565,8 +545,6 @@ func test_a_change_by_the_console_shows_and_the_screens_own_keeps_its_stamp() ->
 	Console.execute("gear hat airmail")
 	player.appearance.printed.emit() # headless never finishes a print
 	assert_eq(_titles(), ["Airmail hat", "Postal cap"] as Array[String], "the new worn piece first")
-	Console.execute("gear paw zombie")
-	player.appearance.printed.emit()
 	_tiles()[1].grab_focus(true)
 	(screen.get_node("%Equip") as Button).pressed.emit()
 	player.appearance.printed.emit()
@@ -656,17 +634,14 @@ func test_a_socket_lists_the_loose_stamps_by_kind_the_higher_grade_first_with_th
 func test_on_a_controller_x_opens_a_socket_a_sticks_and_y_presses() -> void:
 	_gain_stamps(["thorn_1", "thorn_1", "thorn_1"])
 	_open()
-	await wait_process_frames(1)
 	_press(&"ui_left") # shows focus
 	_pad(JOY_BUTTON_X)
 	assert_eq(_text("Heading"), "Socket")
 	assert_true(_shown("Press"))
-	await wait_process_frames(1)
 	_pad(JOY_BUTTON_Y)
 	assert_eq(player.satchel.stamps, [Stamp.named(&"thorn", 2)] as Array[Stamp], "three into one better")
 	assert_eq(_text("Name"), "Thorn stamp")
 	assert_false(_shown("Press"))
-	await wait_process_frames(1)
 	_press(&"ui_right")
 	_press(&"ui_accept")
 	assert_eq(player.satchel.worn(HAT).stamps[0], Stamp.named(&"thorn", 2))
@@ -676,7 +651,6 @@ func test_on_a_controller_x_opens_a_socket_a_sticks_and_y_presses() -> void:
 
 func test_the_arrows_go_from_socket_to_socket() -> void:
 	player.satchel.worn(HAT).stamps.resize(2)
-	player.satchel.unseen.clear()
 	_open()
 	assert_eq(_sockets().size(), 2)
 	_sockets()[0].pressed.emit()

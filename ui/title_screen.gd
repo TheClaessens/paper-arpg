@@ -49,7 +49,6 @@ func _ready() -> void:
 	OS.low_processor_usage_mode = true # drawn only when something on it changes
 
 
-## Shows the title screen.
 func show_title() -> void:
 	_class_page.hide()
 	_title_page.show()
@@ -62,7 +61,6 @@ func show_title() -> void:
 	(_continue if saved else _start).grab_focus(_by_pointer)
 
 
-## Shows the Class screen.
 func show_classes() -> void:
 	_title_page.hide()
 	_class_page.show()

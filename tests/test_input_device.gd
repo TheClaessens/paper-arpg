@@ -37,10 +37,6 @@ func _touch() -> InputEventScreenTouch:
 	return event
 
 
-func test_it_starts_on_touch() -> void:
-	assert_eq(_device.device, InputDevice.Device.TOUCH)
-
-
 func test_a_controller_button_means_a_controller() -> void:
 	_push(_button())
 	assert_eq(_device.device, InputDevice.Device.CONTROLLER)

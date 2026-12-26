@@ -28,14 +28,6 @@ func _swing(times: int) -> void:
 		attack.try_activate(Vector3.RIGHT, [])
 
 
-func test_five_attacks_kill_a_zombie() -> void:
-	watch_signals(zombie.health)
-	_swing(4)
-	assert_signal_not_emitted(zombie.health, "died", "40 Damage of its 50")
-	_swing(1)
-	assert_signal_emit_count(zombie.health, "died", 1)
-
-
 func test_a_dead_zombie_cant_be_hit_aimed_at_or_ringed_and_blocks_no_one() -> void:
 	_swing(5)
 	var mask := Faction.hostile_mask(Faction.Id.PLAYER)

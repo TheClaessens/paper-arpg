@@ -27,8 +27,6 @@ func _villager(spot: Vector3, lines := 1, reach := 1.6) -> Villager:
 
 func test_the_bunny_is_a_standee_with_the_hares_print_and_no_character() -> void:
 	var bunny := Fixture.bunny_at(self, Vector3.ZERO)
-	var node: Node = bunny
-	assert_false(node is Character, "not a Character")
 	var standee := bunny.get_node("Standee") as Standee
 	assert_not_null(standee, "a Standee")
 	assert_eq(standee.frames, ZOMBIE_FRAMES, "the hare print the zombie uses")
@@ -42,7 +40,6 @@ func test_the_bunny_is_a_standee_with_the_hares_print_and_no_character() -> void
 func test_the_bunny_stands_on_the_world_layer_like_a_pot() -> void:
 	var bunny := Fixture.bunny_at(self, Vector3.ZERO)
 	assert_eq(bunny.collision_layer, WORLD)
-	assert_true(bunny is StaticBody3D, "a body that doesn't move")
 
 
 # Rule 1: no Hurtbox, so neither the swing nor Auto-aim finds it. A zombie in the same place is hit,

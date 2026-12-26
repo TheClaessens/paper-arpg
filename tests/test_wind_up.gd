@@ -43,7 +43,6 @@ func test_a_frozen_frame_changes_nothing() -> void:
 
 
 func test_progress_runs_from_0_to_1() -> void:
-	wind_up.seconds = 0.5
 	wind_up.start(Vector3.RIGHT)
 	assert_eq(wind_up.progress(), 0.0)
 	wind_up.advance(0.25)

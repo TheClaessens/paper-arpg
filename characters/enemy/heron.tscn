@@ -74,7 +74,6 @@ script = ExtResource("leap")
 title = "Leap"
 cooldown = 8.0
 range = 2.0
-distance = 5.0
 sound = ExtResource("boss_dive_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Leap"]

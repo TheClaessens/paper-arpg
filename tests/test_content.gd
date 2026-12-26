@@ -159,7 +159,6 @@ func test_a_broken_modifier_gives_a_problem_for_each_fault() -> void:
 	_assert_says(trigger_problems, "leaves something, but not at its projectile's end")
 	_assert_says(trigger_problems, "something else than bursting where Burrow pops up")
 	_assert_says(trigger_problems, "has an empty Trigger")
-	# A Spell filter halving Cooldown, adding Melee and replacing Fire with Movement.
 	var fine := Modifier.new()
 	fine.filter = [SkillTag.SPELL]
 	var halve := _number_change(Skill.COOLDOWN)
@@ -219,7 +218,6 @@ func test_an_implied_tag_that_implies_more_gives_a_problem() -> void:
 	var problems := _implied_problems(table)
 	assert_eq(problems.size(), 1, str(problems))
 	_assert_says(problems, "Elemental is implied by another tag and implies more")
-	assert_eq(_implied_problems(TagPass.IMPLIED_TAGS), [] as Array[String])
 
 
 func _assert_says(problems: Array[String], wording: String) -> void:

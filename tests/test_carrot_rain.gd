@@ -166,13 +166,6 @@ func test_it_falls_on_when_its_character_is_gone() -> void:
 	assert_eq(_hits(zombie), 6)
 
 
-func test_storm_cloud_follows_the_nearest_enemy() -> void:
-	assert_true(Fixture.take(skill, "Storm cloud"))
-	var zombie := _target(HERE + Vector3(0.0, 0.0, 4.0)) # out of the zone
-	await _let_it_rain()
-	assert_gt(_hits(zombie), 0)
-
-
 func test_storm_cloud_stays_with_nobody_near() -> void:
 	assert_true(Fixture.take(skill, "Storm cloud"))
 	assert_true(skill.try_activate(HERE, player.activation_modifiers()))

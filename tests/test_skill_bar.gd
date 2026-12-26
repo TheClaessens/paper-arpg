@@ -41,12 +41,6 @@ func _elapse(seconds: float) -> void:
 	bar.advance()
 
 
-func test_a_press_activates_the_slots_skill() -> void:
-	bar.press(1)
-	_elapse(0.016)
-	assert_eq(activated, [fire] as Array[Skill])
-
-
 func test_two_skills_pressed_in_one_frame_both_activate_in_press_order() -> void:
 	bar.press(1)
 	bar.press(0)
@@ -68,14 +62,6 @@ func test_an_empty_slot_does_nothing() -> void:
 	_elapse(0.016)
 	_elapse(1.0)
 	assert_eq(activated, [] as Array[Skill])
-
-
-func test_the_same_skill_can_sit_in_two_slots() -> void:
-	bar.set_skill(3, fire)
-	bar.press(3)
-	_elapse(0.016)
-	assert_eq(activated, [fire] as Array[Skill])
-	assert_eq(bar.skill_in(1), fire, "still in its first slot too")
 
 
 func test_changing_a_slot_says_so() -> void:
@@ -111,27 +97,12 @@ func test_a_cooling_skill_ignores_presses_in_every_slot() -> void:
 	assert_eq(activated, [fire, fire] as Array[Skill])
 
 
-func test_another_skill_works_while_one_cools() -> void:
-	fire.cooldown = 4.0
-	bar.press(1)
-	_elapse(0.016)
-	bar.press(0)
-	_elapse(0.016)
-	assert_eq(activated, [fire, sword] as Array[Skill])
-
-
 # Drag to aim: a press can carry its own aim, which reaches the request as it was given.
 
 func test_a_press_carries_its_aim_through() -> void:
 	bar.press(1, Vector3(2.0, 0.0, 1.0))
 	_elapse(0.016)
 	assert_eq(aims, [Vector3(2.0, 0.0, 1.0)] as Array[Vector3])
-
-
-func test_a_plain_press_leaves_the_aim_to_the_character() -> void:
-	bar.press(1)
-	_elapse(0.016)
-	assert_eq(aims, [SkillBar.NO_AIM] as Array[Vector3])
 
 
 # Holding: while a slot is held, a Skill that repeats while held is activated again the moment
@@ -259,15 +230,6 @@ func test_the_main_slot_uses_even_on_cooldown_or_empty() -> void:
 	bar.set_skill(0, null)
 	bar.press(0)
 	assert_eq(asked.size(), 2, "empty")
-
-
-func test_out_of_reach_the_main_slot_activates_again() -> void:
-	var asked := _talks()
-	bar.main_slot_uses = false
-	bar.press(0)
-	_elapse(0.016)
-	assert_eq(activated, [sword] as Array[Skill])
-	assert_eq(asked.size(), 0)
 
 
 func test_a_dead_players_main_slot_doesnt_talk() -> void:

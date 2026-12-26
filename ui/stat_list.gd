@@ -51,8 +51,6 @@ static func _rows(width: float) -> int:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(get_theme_color(&"ink", &"Sticker"), 0.86))
-	if _now.is_empty():
-		return
 	var font := get_theme_font(&"font", &"HudHintWord")
 	var rows := _rows(size.x)
 	var middle := size.x * LEFT_SHARE if rows < Stat.WORDS.size() else size.x

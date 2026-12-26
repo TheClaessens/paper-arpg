@@ -7,5 +7,4 @@ script = ExtResource("1_affix")
 id = &"dew"
 word = "of Dew"
 stat = 7
-least = 1
 most = 2

@@ -54,7 +54,6 @@ func play_impact(viewport: Viewport, freezes := true) -> void:
 	if camera and shake > 0.0 and shake_time > 0.0:
 		var tween := camera.create_tween().set_ignore_time_scale() # shakes through the hitstop
 		tween.tween_method(_shake_camera.bind(camera), shake, 0.0, shake_time)
-		tween.tween_callback(_shake_camera.bind(0.0, camera))
 
 
 static func _end_hitstop() -> void:

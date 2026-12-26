@@ -31,10 +31,8 @@ turns = true
 [node name="Print" type="Sprite3D" parent="."]
 editor_description = "Drawn over whoever stands in front, as it lasts only a moment."
 cast_shadow = 0
-offset = Vector2(0, 0)
 pixel_size = 0.0037
 no_depth_test = true
-texture_filter = 3
 texture = ExtResource("2_print")
 hframes = 4
 

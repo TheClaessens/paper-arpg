@@ -149,7 +149,6 @@ func show_leave(words: String) -> void:
 	_leave_word.text = words
 
 
-## Whether the Skill bar view is open.
 func shows_skill_bar() -> bool:
 	return _view == View.SKILL_BAR
 
@@ -300,7 +299,6 @@ func _show_points() -> void:
 	_skill_bar_points.show_points(player.build.points)
 
 
-## Opens `skill`'s Skill page, from the Skill bar view.
 func _open_page(skill: Skill) -> void:
 	_show(View.SKILL_PAGE)
 	_page.show_skill(skill)

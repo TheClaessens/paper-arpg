@@ -10,7 +10,6 @@ const CARROT_THROW := preload("res://skills/carrot_throw/carrot_throw.tscn")
 
 func _ready() -> void:
 	var path := OS.get_environment("PLAY_LEVEL")
-	SaveGame.current = null
 	var game := GAME.instantiate() as Game
 	game.opening_level = load(path) as PackedScene
 	game.starting_skills = skills_before(path)

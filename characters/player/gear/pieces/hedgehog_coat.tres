@@ -6,7 +6,6 @@
 
 [sub_resource type="Resource" id="paper_0"]
 script = ExtResource("paper")
-centre = Vector2(0, 0)
 size = Vector2(0, 31)
 share = 1
 

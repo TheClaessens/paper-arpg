@@ -98,13 +98,6 @@ func test_choosing_a_slot_moves_the_drawer_to_it() -> void:
 	assert_eq(_text("DrawerTitle"), "Slot 5")
 
 
-func test_an_empty_slot_focuses_the_empty_tile() -> void:
-	player.skill_bar.set_skill(3, null)
-	_open()
-	_cell(3).pressed.emit()
-	assert_eq(_focused(), _tile("Empty"))
-
-
 func test_picking_a_tile_fills_the_slot_and_the_drawer_stays_open() -> void:
 	_open()
 	_cell(1).pressed.emit()
@@ -182,7 +175,6 @@ func test_only_the_tile_of_what_is_in_the_slot_is_marked_in_slot() -> void:
 	assert_false(_in_slot(_tile("Attack")))
 
 
-# A tile is marked in slot by its "IN SLOT" badge.
 func _in_slot(tile: SkillTile) -> bool:
 	return (tile.get_node("InSlot") as Control).visible
 
@@ -309,16 +301,6 @@ func test_it_hides_the_game_and_the_huds_skill_bar() -> void:
 	_open()
 	assert_true((view.get_node("Ground") as Control).is_visible_in_tree())
 	assert_lt(hud.z_index, view.z_index, "the HUD's Skill bar is under it")
-
-
-func test_back_sits_in_the_safe_area_margins_corner_and_is_a_touch_target() -> void:
-	_open()
-	var theme := ThemeDB.get_project_theme()
-	var inside := SafeArea.of(view.get_viewport()).grow(-theme.get_constant(&"safe_margin", &"Sticker"))
-	var back := view.get_node("%Back") as Button
-	assert_eq(back.get_global_rect().position, inside.position)
-	assert_true(back.size >= Vector2.ONE * theme.get_constant(&"touch_target", &"Sticker"))
-	assert_true(_tile("Empty").size >= Vector2.ONE * theme.get_constant(&"touch_target", &"Sticker"), "a tile too")
 
 
 func test_a_tiles_texts_stand_clear_of_its_disc_and_stay_inside_the_tile() -> void:

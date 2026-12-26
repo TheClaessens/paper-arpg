@@ -2,15 +2,10 @@
 
 [ext_resource type="Script" path="res://scenes/rounds/depot.gd" id="1_kxceh"]
 [ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="2_g8pwg"]
-[ext_resource type="Script" path="res://rendering/garden/garden.gd" id="3_b6vh1"]
 [ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="4_y6q43"]
 [ext_resource type="PackedScene" path="res://scenes/rounds/round_stairs.tscn" id="5_fu6y6"]
-[ext_resource type="Script" path="res://scenes/rounds/round_stairs.gd" id="6_nv7ik"]
 [ext_resource type="PackedScene" path="res://props/postbox.tscn" id="7_ms7dr"]
 [ext_resource type="PackedScene" path="res://scenes/rounds/postmaster.tscn" id="9_cpmum"]
-[ext_resource type="Script" path="res://characters/villager/villager.gd" id="10_16cq2"]
-[ext_resource type="Resource" path="res://characters/villager/bunny_portrait.tres" id="11_f0uxs"]
-[ext_resource type="Resource" path="res://scenes/rounds/depot_conversation.tres" id="12_fpmrs"]
 [ext_resource type="PackedScene" path="res://props/pot.tscn" id="16_qnh1e"]
 [ext_resource type="PackedScene" path="res://props/column.tscn" id="17_uu0hd"]
 
@@ -27,7 +22,6 @@ agent_max_climb = 0.2
 script = ExtResource("1_kxceh")
 
 [node name="Garden" type="Node3D" parent="." unique_id=1108546029 node_paths=PackedStringArray("tiles") instance=ExtResource("2_g8pwg")]
-script = ExtResource("3_b6vh1")
 tiles = NodePath("../NavigationRegion3D/Tiles")
 postbox_at_exit = false
 
@@ -47,20 +41,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
 
 [node name="Easier" type="Node3D" parent="." unique_id=174327305 instance=ExtResource("5_fu6y6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 1.5)
-script = ExtResource("6_nv7ik")
 
 [node name="Next" type="Node3D" parent="." unique_id=2131023897 instance=ExtResource("5_fu6y6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 1.5)
-script = ExtResource("6_nv7ik")
 
 [node name="Postbox" type="StaticBody3D" parent="." unique_id=220418098 instance=ExtResource("7_ms7dr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 5.4)
 
 [node name="Postmaster" type="StaticBody3D" parent="." unique_id=1628624609 instance=ExtResource("9_cpmum")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 4.4)
-script = ExtResource("10_16cq2")
-portrait = ExtResource("11_f0uxs")
-conversation = ExtResource("12_fpmrs")
 
 [node name="Pot2" type="StaticBody3D" parent="." unique_id=339283696 instance=ExtResource("16_qnh1e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 6.5)

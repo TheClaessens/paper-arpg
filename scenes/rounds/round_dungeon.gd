@@ -74,12 +74,10 @@ func _enter_tree() -> void:
 	($Garden as Garden).wear(look())
 
 
-## The look of its Depth.
 func look() -> GardenLook:
 	return LoadAhead.take(look_file(round.depth)) as GardenLook
 
 
-## The file of the look at `depth`.
 static func look_file(depth: int) -> String:
 	return LOOKS[(depth - 1) / DEPTHS_PER_LOOK % LOOKS.size()]
 
@@ -256,7 +254,6 @@ func _register(enemy: Enemy, as_guardian: bool) -> void:
 		(enemy.get_node("HealthBar") as VisualInstance3D).layers = 0 # the Boss bar shows it
 		var stagger := enemy.get_node_or_null("Stagger")
 		if stagger: # without one it is never staggered
-			enemy.remove_child(stagger)
 			stagger.free()
 		var wind_up := enemy.get_node_or_null("WindUp") as WindUp
 		if wind_up:
