@@ -21,6 +21,7 @@ extends SceneTree
 ## From the moment the Node counts, its icon stands in the film's corner: no word to translate.
 ## Keep project class names out of this file (see tools/screenshot.gd).
 
+const SAVING_AT_ONCE := 32 # pictures: more would only wait in memory, 5 MB each
 const EVERY := 2 # the world moves 60 times a second, the film shows 30
 const SETTLE := 30 # frames for a Level to stand before it is filmed
 const RIGHT := Vector3(0.7071, 0, -0.7071) # the screen's directions on the ground: the camera never turns
@@ -32,6 +33,7 @@ const STAMP_AT := Vector2(32, 248) # and where: above the Rank, and in view in t
 var _plan := ConfigFile.new()
 var _folder := ""
 var _written := 0
+var _saving: Array[int] = [] # the pictures being saved: a PNG takes long to pack, so each on a thread of its own
 var _player: Node3D
 var _spot := Vector3.ZERO # where the player stands as a part begins
 var _fighters: Array[Node3D] = [] # the Enemies that don't stand still
@@ -48,6 +50,8 @@ func _initialize() -> void:
 	for part: String in ["without", "with"]:
 		if _plan.has_section(part):
 			await _film(part)
+	for picture in _saving:
+		WorkerThreadPool.wait_for_task_completion(picture)
 	print("%d pictures" % _written)
 	quit()
 
@@ -67,10 +71,16 @@ func _film(part: String) -> void:
 			# Drawn by hand: macOS draws nothing in a window that others cover, and waiting for it would skip time.
 			RenderingServer.force_draw(false)
 			var picture := root.get_texture().get_image()
-			picture.resize(784, 440, Image.INTERPOLATE_LANCZOS)
-			picture.save_png(_folder.path_join("%04d.png" % _written))
+			_saving.append(WorkerThreadPool.add_task(_save.bind(picture, _folder.path_join("%04d.png" % _written))))
+			if _saving.size() > SAVING_AT_ONCE:
+				WorkerThreadPool.wait_for_task_completion(_saving.pop_front() as int)
 			_written += 1
 		await process_frame
+
+
+func _save(picture: Image, path: String) -> void:
+	picture.resize(784, 440, Image.INTERPOLATE_LANCZOS)
+	picture.save_png(path)
 
 
 ## A fresh game, so no Cooldown is left, with only the plan's Enemies in it, and the Node in or out.
