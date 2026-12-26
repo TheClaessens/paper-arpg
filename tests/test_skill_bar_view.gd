@@ -36,6 +36,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	get_tree().paused = false
+	Input.emulate_touch_from_mouse = false
 
 
 ## Opens the view from the pause menu, as its Skill bar Postal tag does.
@@ -521,6 +522,61 @@ func test_a_drag_that_starts_on_a_tile_leaves_focus_where_it_was() -> void:
 	assert_eq(_text("PageTitle"), "Attack page")
 	press.pressed = false
 	get_viewport().push_input(press, true)
+
+
+func test_a_drag_goes_with_the_finger_when_focus_is_out_of_view() -> void:
+	Input.emulate_touch_from_mouse = true
+	await _open_with_sixteen_skills()
+	view.scroll_seconds = 0.16 # as in the game
+	var scroll := view.get_node("%Scroll") as ScrollContainer
+	for mouse: bool in [false, true]:
+		view._scroll_to(2, false) # Attack, focused, is in row 0
+		await wait_process_frames(2)
+		var at := _tile("Skill 12").get_global_rect().get_center()
+		Fixture.finger(self, at, true, mouse)
+		assert_eq(_focused(), _tile("Skill 12"), "Godot focuses the tile it lands on")
+		for i in 8:
+			var before := scroll.scroll_vertical
+			at.y += 10.0
+			Fixture.finger_moves(self, at, Vector2(0.0, 10.0), mouse)
+			await wait_process_frames(1)
+			assert_almost_eq(scroll.scroll_vertical, before - 10, 1, "with the finger, %d" % i)
+		assert_eq(_focused(), _tile("Attack"), "focus is back, mouse %s" % mouse)
+		assert_eq(_text("PageTitle"), "Attack page")
+		Fixture.finger(self, at, false, mouse)
+		await wait_process_frames(90) # it rolls out
+		assert_eq(player.skill_bar.skill_in(0), _skill("Attack"), "nothing picked")
+
+
+func test_the_drawer_follows_focus_again_after_a_drag_that_ended_on_the_skill_page() -> void:
+	Input.emulate_touch_from_mouse = true
+	await _open_with_sixteen_skills()
+	var at := _tile("Skill 9").get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	Fixture.finger_moves(self, at - Vector2(0.0, 20.0), Vector2(0.0, -20.0))
+	_page().pressed.emit() # Y on the controller, the finger still down
+	assert_false(view.is_visible_in_tree())
+	Fixture.finger(self, at, false)
+	menu.back()
+	await wait_process_frames(2)
+	_tile("Skill 16").grab_focus()
+	await wait_process_frames(2)
+	assert_eq(_in_view(), _rows_in_view(2), "the focused tile's row in view")
+
+
+func test_a_drag_ends_once_when_the_drawer_jumps_to_its_row() -> void:
+	Input.emulate_touch_from_mouse = true
+	await _open_with_sixteen_skills() # its scroll_seconds are 0, as for a device that asks for less motion
+	var at := _tile("Attack").get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	for i in 10:
+		Fixture.finger_moves(self, at - Vector2(0.0, 10.0 * (i + 1)), Vector2(0.0, -10.0))
+	await wait_process_frames(12) # at rest under the finger, so it doesn't roll on
+	Fixture.finger(self, at - Vector2(0.0, 100.0), false)
+	await wait_process_frames(90)
+	assert_false(view._dragging)
+	assert_eq(_in_view().size(), 10 if view._top_row < 2 else 7, "whole rows in view")
+	assert_gt(view._top_row, 0, "further down")
 
 
 func test_down_from_the_slots_lands_on_the_top_row_in_view_in_the_slots_column() -> void:

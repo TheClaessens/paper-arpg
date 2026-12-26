@@ -99,6 +99,7 @@ static func slot_name(of: int) -> String:
 ## Opens on the main slot (Q31), with a tile for each Skill the player has now. With `hidden`
 ## (opened by a tap or a click), focus doesn't show until a controller or key press.
 func open(hidden: bool) -> void:
+	_dragging = false
 	for old in _tiles.get_children():
 		_tiles.remove_child(old) # now, so the new tiles get the same names
 		old.queue_free()
@@ -116,6 +117,7 @@ func open(hidden: bool) -> void:
 ## Shows the view again after the Skill page: the same slot, the points each Skill holds now, and
 ## focus on the tile of the Skill whose page was open.
 func come_back(hidden: bool) -> void:
+	_dragging = false # the finger may have lifted on the Skill page
 	_refresh()
 	_tile_of(_page_skill).grab_focus(hidden)
 
@@ -223,10 +225,11 @@ func _in_view(row: int) -> bool:
 
 
 # Scrolls a row at a time to keep the focused tile in view: up so its row is the upper row in view,
-# down so it is the lower.
+# down so it is the lower. Not while a finger drags: that would scroll away from it, and end the drag.
 func _follow(tile: Control) -> void:
 	var row := _row(tile)
-	if not _in_view(row):
+	var held := _dragging and _focus_before_press != null
+	if not held and not _in_view(row):
 		_scroll_to(row if row < _top_row else row - ROWS_IN_VIEW + 1, true)
 
 
@@ -290,8 +293,11 @@ func _start_drag() -> void:
 	_show_rows(true)
 
 
-# The finger lifted: the drawer settles on the nearest whole row.
+# The finger lifted: the drawer settles on the nearest whole row. When it jumps there, that ends the drag once
+# more, which would go on without end.
 func _end_drag() -> void:
+	if not _dragging:
+		return
 	_dragging = false
 	_scroll_to(roundi(_scroll.scroll_vertical / _row_pitch()), true)
 
@@ -304,13 +310,16 @@ func _wheel_by_rows(event: InputEvent) -> void:
 		_scroll_to(_top_row + (1 if button.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1), true)
 
 
-# Runs before the GUI. While a touch or click is down: remembers what had focus. The first key or button press
-# after a touch shows the hidden focus: scrolls it into view first.
+# Runs before the GUI. While a touch or click is down: remembers what had focus. A touch comes as a click
+# first, which moves the focus, and then as itself: too late to ask. The first key or button press after a
+# touch shows the hidden focus: scrolls it into view first.
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or event is InputEventScreenDrag or event is InputEventMouseMotion:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventMouseMotion or event is InputEventScreenDrag or event is InputEventScreenTouch:
 		return
 	var focused := get_viewport().gui_get_focus_owner()
-	if event is InputEventMouseButton or event is InputEventScreenTouch:
+	if event is InputEventMouseButton:
 		_focus_before_press = focused if event.is_pressed() else null # only while the finger is down
 		return
 	if not event.is_pressed():

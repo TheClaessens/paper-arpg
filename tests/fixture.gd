@@ -1,6 +1,6 @@
 extends RefCounted
 ## What test files set up alike: a player, a stand-in Skill, a zombie, the bunny, a wall, a Socket on a
-## Skill, a Node by its title, a piece of Gear.
+## Skill, a Node by its title, a piece of Gear, a finger.
 ## Preload it: `const Fixture := preload("res://tests/fixture.gd")`.
 
 const PlayerScene := preload("res://characters/player/player.tscn")
@@ -29,6 +29,41 @@ static func gear(for_player: Player, word: StringName, rarity := Rarity.Tier.COM
 	made.rarity = rarity
 	for_player.satchel.gain(made)
 	return made
+
+
+## A finger landing at `at` in `test`'s viewport, or lifting there. It goes in where the system's touches do,
+## so Godot makes the click from it that a control hears, as on a phone. With `mouse` only a click, as a
+## mouse gives. A list scrolls by it only while Godot thinks there is a touchscreen: set
+## Input.emulate_touch_from_mouse, and unset it after.
+static func finger(test: GutTest, at: Vector2, down: bool, mouse := false) -> void:
+	if mouse:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = at
+		test.get_viewport().push_input(click, true)
+		return
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = down
+	touch.position = test.get_viewport().get_screen_transform() * at
+	Input.parse_input_event(touch)
+	Input.flush_buffered_events()
+
+
+## That finger, or mouse, moving `by` to `at`.
+static func finger_moves(test: GutTest, at: Vector2, by: Vector2, mouse := false) -> void:
+	if mouse:
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = at
+		motion.relative = by
+		test.get_viewport().push_input(motion, true)
+		return
+	var drag := InputEventScreenDrag.new()
+	drag.position = test.get_viewport().get_screen_transform() * at
+	drag.relative = test.get_viewport().get_screen_transform().basis_xform(by)
+	Input.parse_input_event(drag)
+	Input.flush_buffered_events()
 
 
 ## Frees every ball (Projectile) left in `test`, and every carrot one left behind. They live beside

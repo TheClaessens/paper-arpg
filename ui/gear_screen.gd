@@ -635,16 +635,20 @@ func _tap_fox(event: InputEvent) -> void:
 		_show_area(true)
 
 
-# Godot focuses the tile a finger lands on; a drag gives focus back to where it was.
+# Godot focuses the tile a finger lands on; a drag gives focus back to where it was. The tray doesn't follow
+# it there: it would jump away from the finger, and end the drag.
 func _start_drag() -> void:
 	_dragging = true
 	if is_instance_valid(_focus_before_press) and _focus_before_press != get_viewport().gui_get_focus_owner():
+		_tray.follow_focus = false
 		_focus_before_press.grab_focus(true)
+		_tray.follow_focus = true
 
 
-# Runs before the GUI: remembers what had focus while a touch or click is down.
+# Runs before the GUI: remembers what had focus while a touch or click is down. A touch comes as a click
+# first, which moves the focus, and then as itself: too late to ask.
 func _input(event: InputEvent) -> void:
-	if is_visible_in_tree() and (event is InputEventMouseButton or event is InputEventScreenTouch):
+	if is_visible_in_tree() and event is InputEventMouseButton:
 		_focus_before_press = get_viewport().gui_get_focus_owner() if event.is_pressed() else null
 
 

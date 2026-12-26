@@ -41,6 +41,7 @@ func after_each() -> void:
 	if Console.is_open(): # a test opened it, or failed with it open
 		Console._toggle_panel()
 	get_tree().paused = false
+	Input.emulate_touch_from_mouse = false
 	Appearance.forget_session()
 
 
@@ -472,6 +473,78 @@ func test_a_drag_in_the_grid_leaves_the_selection_and_focus_and_a_tap_selects() 
 	assert_eq(_text("Name"), _titles()[4], "a tap selects")
 	assert_eq(get_viewport().gui_get_focus_owner(), _tiles()[4])
 	assert_eq(player.appearance.worn(HAT).title, "Postal cap", "and only selects")
+
+
+# Drags the grid from `at`, `by` a frame, `times` over, and checks that it follows. Where the finger ends.
+func _drag(at: Vector2, by: float, times: int, mouse: bool) -> Vector2:
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	for i in times:
+		var before := tray.scroll_vertical
+		at.y += by
+		Fixture.finger_moves(self, at, Vector2(0.0, by), mouse)
+		await wait_process_frames(1)
+		assert_almost_eq(tray.scroll_vertical, before - by, 1.0, "with the finger, %d" % i)
+	return at
+
+
+func test_a_drag_from_an_unselected_tile_far_down_follows_the_finger_and_gives_focus_back() -> void:
+	Input.emulate_touch_from_mouse = true
+	_with_a_full_satchel()
+	_open()
+	await wait_process_frames(2)
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	for mouse: bool in [false, true]:
+		screen._go_to(_tiles()[0], true)
+		await wait_process_frames(2)
+		for i in 7:
+			_press(&"ui_down")
+		var chosen := screen._selected
+		var gear := chosen.gear
+		tray.scroll_vertical = 5000
+		await wait_process_frames(2)
+		var tile := _in_view()[7]
+		assert_ne(tile, chosen)
+		var at := tile.get_global_rect().get_center()
+		Fixture.finger(self, at, true, mouse)
+		assert_eq(get_viewport().gui_get_focus_owner(), tile, "Godot focuses the tile it lands on")
+		at = await _drag(at, -20.0, 10, mouse)
+		assert_eq(get_viewport().gui_get_focus_owner(), chosen, "focus is back, mouse %s" % mouse)
+		Fixture.finger(self, at, false, mouse)
+		var lifted := tray.scroll_vertical
+		await wait_process_frames(10)
+		assert_gt(tray.scroll_vertical, lifted, "and it rolls on")
+		assert_eq(screen._selected, chosen, "nothing selected")
+		assert_eq(chosen.gear, gear)
+		_press(&"ui_down")
+		await wait_process_frames(2)
+		assert_eq(screen._selected.position, chosen.position + Vector2(0, 106), "a key goes on from there")
+		assert_true(tray.get_global_rect().grow(1.0).encloses(screen._selected.get_global_rect()), "in view")
+		tray.scroll_vertical = 5000
+		await wait_process_frames(2)
+		tile = _in_view()[7]
+		for down: bool in [true, false]:
+			Fixture.finger(self, tile.get_global_rect().get_center(), down, mouse)
+		assert_eq(screen._selected, tile, "a tap selects")
+
+
+func test_a_drag_goes_on_when_the_tile_under_the_finger_moves_to_another_piece() -> void:
+	Input.emulate_touch_from_mouse = true
+	_with_a_full_satchel()
+	_open()
+	await wait_process_frames(2)
+	(screen.get_node("%Tray") as ScrollContainer).scroll_vertical = 3000
+	await wait_process_frames(2)
+	var worn := _tiles()[0]
+	var tile := _in_view()[7]
+	var gear := tile.gear
+	var at := tile.get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	at = await _drag(at, -40.0, 60, false)
+	assert_ne(tile.gear, gear, "it shows another piece")
+	Fixture.finger(self, at, false)
+	assert_eq(get_viewport().gui_get_focus_owner(), worn, "focus stayed")
+	assert_eq(screen._selected, worn, "and the selection")
+	assert_eq(worn.gear, player.satchel.worn(HAT), "on the same piece")
 
 
 func test_the_picture_stops_drawing_when_equip_is_followed_by_back_and_resume() -> void:
