@@ -40,7 +40,7 @@ for name in "${cases[@]}"; do
 done
 
 if [[ -e override.cfg ]]; then
-	echo "!! override.cfg exists next to project.godot; move it away first" >&2
+	echo "!! override.cfg exists next to project.godot; move it away first, or let a running tools/test.sh end" >&2
 	exit 1
 fi
 errfile=$(mktemp)

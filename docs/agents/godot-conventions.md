@@ -77,7 +77,7 @@ A Setting with `saved = true` in `GameSettings.DEFINITIONS` is remembered in `us
 
 Logic with branches (parsing, validation, rules) gets a [GUT](https://gut.readthedocs.io) test in `tests/`, named `test_<subject>.gd`.
 
-One test file: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gselect=test_<subject>.gd -gexit`. (`-gtest` adds to the `.gutconfig.json` dirs and runs the whole suite.)
+Run tests with `tools/test.sh`, all of them or only the subjects named: `tools/test.sh burrow wind_up`. Never start GUT by hand: without the script's `--fixed-fps 60` every `wait_seconds` takes real seconds, and the whole suite five minutes instead of about 20 s. Under it game time runs ahead of the clock, so a test waits in frames or with `wait_seconds`, and one of code that reads the clock (`Time.get_ticks_msec()`) lets real time pass.
 
 `tools/check.sh` loads every script, scene and `.tres` resource (outside `assets/` and the vendored addons), then runs all tests; it exits non-zero on any failure. The pre-commit hook runs it once enabled per clone with `git config core.hooksPath .githooks`.
 

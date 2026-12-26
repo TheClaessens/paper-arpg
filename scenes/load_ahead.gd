@@ -5,6 +5,10 @@ extends RefCounted
 ## scene loads the next Level while the player is in this one.
 ## It holds only what was last wanted: two Levels' art at a time, not a whole Act's.
 
+## Whether want() waits for each file. Only without a screen, as in the tests: that renderer keeps its list of
+## meshes for one thread, and loses some when a scene is loaded while the game makes others.
+static var waits := DisplayServer.get_name() == "headless"
+
 static var _wanted: PackedStringArray = [] # the files being loaded, or loaded
 static var _taken: Dictionary[String, Resource] = {} # what take() already gave, by file
 static var _dropped: PackedStringArray = [] # files still being loaded that nothing wants any more
@@ -26,6 +30,8 @@ static func want(files: PackedStringArray) -> void:
 		elif not file in _wanted and ResourceLoader.exists(file):
 			if ResourceLoader.load_threaded_request(file) == OK:
 				_wanted.append(file)
+				if waits:
+					take(file)
 	# A load can't be called off, only collected once it is done.
 	for file in _dropped.duplicate():
 		if _is_done(file):

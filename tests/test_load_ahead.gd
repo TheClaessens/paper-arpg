@@ -8,9 +8,16 @@ const FIRST_ACT := preload("res://scenes/first_act/first_act.tscn")
 
 func after_each() -> void:
 	LoadAhead.want([])
+	LoadAhead.waits = true
+
+
+# Loads as the game on a screen does, for a test that makes nothing else meanwhile.
+func _load_on_another_thread() -> void:
+	LoadAhead.waits = false
 
 
 func test_what_was_wanted_is_taken_once_loaded() -> void:
+	_load_on_another_thread()
 	LoadAhead.want([ARCH])
 	await wait_until(LoadAhead.is_ready, 5.0)
 	var scene := LoadAhead.take(ARCH) as PackedScene
@@ -19,6 +26,7 @@ func test_what_was_wanted_is_taken_once_loaded() -> void:
 
 
 func test_taking_before_it_is_loaded_waits_for_it() -> void:
+	_load_on_another_thread()
 	LoadAhead.want([ARCH])
 	assert_not_null(LoadAhead.take(ARCH))
 
@@ -34,6 +42,7 @@ func test_a_file_the_game_does_not_have_is_left_out() -> void:
 
 # Wanted, let go while it loads, and wanted again: loaded all the same.
 func test_a_file_let_go_can_be_wanted_again() -> void:
+	_load_on_another_thread()
 	LoadAhead.want([ARCH])
 	LoadAhead.want([])
 	LoadAhead.want([ARCH])

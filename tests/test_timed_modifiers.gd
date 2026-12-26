@@ -94,8 +94,9 @@ func test_it_wears_off_by_itself_but_not_while_the_game_is_paused() -> void:
 func test_it_doesnt_wear_off_during_a_hitstop() -> void:
 	var player := Fixture.player(self)
 	var timed := _timed(0.05)
-	player.give(timed)
 	Engine.time_scale = 0.0 # as a hitstop sets it
+	await wait_physics_frames(1) # a step already due still takes its time
+	player.give(timed)
 	await wait_physics_frames(6)
 	Engine.time_scale = 1.0
 	assert_eq(player.timed.get(timed), 0.05, "a frozen frame passes no time")
