@@ -2,7 +2,8 @@ class_name WholeFile
 extends RefCounted
 ## Writes a file so that what was there is only replaced by one that is whole. On a full disk a file can end
 ## up cut off without an error: the last part waits in memory until flush() or close(), and neither says
-## whether the disk took it. So this reads the new file back instead of asking.
+## whether the disk took it. So this reads the new file back instead of asking. That finds what the disk
+## refused, not what a power cut loses just after: Godot has no way to wait for the disk itself.
 
 
 ## Puts `bytes` in the file at `path`, by way of another file beside it. On an error, the file at `path` is
