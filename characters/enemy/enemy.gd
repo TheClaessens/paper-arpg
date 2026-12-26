@@ -352,6 +352,8 @@ func _end_wind_up() -> void:
 func _slide(delta: float) -> bool:
 	if _stagger == null or not _stagger.is_active():
 		return false
+	# Standing, as avoidance sees it (see _stand()), so its answer doesn't walk the Enemy on.
+	_chase.velocity = Vector3.ZERO
 	velocity = _stagger.next_velocity(delta)
 	if delta > 0.0: # not in a frozen frame, where move_and_slide() would only push it out of what presses on it
 		move_and_slide()
@@ -363,6 +365,8 @@ func _slide(delta: float) -> bool:
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	if _lost_left > 0.0 or _going_on or _recovery_left > 0.0 or (_wind_up and _wind_up.is_active()):
 		return # it stands through a Wind-up, and while it looks around, however avoidance would push it
+	if _stagger and _stagger.is_active():
+		return # only the knockback moves it, also with a pack pressing in from behind
 	velocity = safe_velocity
 	# Standing still skips move_and_slide: it would push the Enemy out of every Enemy pressing
 	# into it, and a pack arriving behind would shove the first ones onto the player.
