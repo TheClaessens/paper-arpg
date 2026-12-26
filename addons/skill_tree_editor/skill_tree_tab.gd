@@ -240,6 +240,7 @@ func _on_connection_request(from_name: StringName, _from_port: int, to_name: Str
 		return
 	var connection := Connection.new()
 	connection.from = from
+	connection.resource_path = _new_path()
 	var grown := into.connections.duplicate()
 	grown.append(connection)
 	_commit("Connect Skill tree Nodes", [PropertyChange.new(into, &"connections", grown)])
@@ -298,12 +299,16 @@ func _add(socket: bool) -> void:
 	var node := TreeNode.new()
 	node.position = ((_graph.scroll_offset + _graph.size / 2.0) / _graph.zoom / SPREAD).round()
 	node.is_socket = socket
-	# Part of the tree's file from the start, or the Inspector's changes to it go to another undo history,
-	# which this tab doesn't hear.
-	node.resource_path = "%s::%s" % [_tree.resource_path, Resource.generate_scene_unique_id()]
+	node.resource_path = _new_path()
 	var grown := _tree.nodes.duplicate()
 	grown.append(node)
 	_commit("Add a Skill tree Node", [PropertyChange.new(_tree, &"nodes", grown)])
+
+
+# Makes a new Node or Connection part of the tree's file from the start, or the Inspector's changes to it
+# go to another undo history, which this tab doesn't hear.
+func _new_path() -> String:
+	return "%s::%s" % [_tree.resource_path, Resource.generate_scene_unique_id()]
 
 
 # One undoable change. With `redo_now` false the changes are made here, and the commit doesn't
@@ -342,8 +347,12 @@ func _on_picked(id: int) -> void:
 
 # "New tree": a file with the Skill alone, opened in the tab (edge case 7).
 func _create(path: String) -> void:
-	var tree := SkillTree.new()
-	tree.take_over_path(path) # from the tree that was there, if it is loaded
+	var tree := load(path) as SkillTree if ResourceLoader.exists(path) else null
+	if tree: # emptied and not replaced: an open scene may hold it, and would save the old one inside itself
+		tree.nodes = []
+	else:
+		tree = SkillTree.new()
+		tree.take_over_path(path)
 	ResourceSaver.save(tree, path)
 	EditorInterface.get_resource_filesystem().update_file(path)
 	EditorInterface.edit_resource(tree)

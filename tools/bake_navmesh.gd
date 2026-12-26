@@ -9,7 +9,7 @@ extends SceneTree
 ## Level panel does, without the tops of walls and props, which would otherwise count as ground,
 ## to flee to or land on.
 ## Prints the walkable area at each height as a check: the floor shows up at y 0.2 (heights
-## round up to the cell height).
+## round up to the cell height). A navmesh that is no file of its own yet needs the Level panel's bake first.
 
 
 func _initialize() -> void:
@@ -27,6 +27,10 @@ func _initialize() -> void:
 	await process_frame
 	var failed := false
 	for region: NavigationRegion3D in scene.find_children("*", "NavigationRegion3D", true, false):
+		if region.navigation_mesh == null or not region.navigation_mesh.resource_path.get_file().ends_with(".tres"):
+			printerr("%s has no navmesh file: the Level panel's bake makes one" % region.name)
+			failed = true
+			continue
 		var error := _bake_flat(region) if args.size() == 2 else _bake(region)
 		var mesh := region.navigation_mesh
 		failed = failed or error != OK
