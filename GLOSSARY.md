@@ -236,7 +236,7 @@ The place in a **Dungeon** or a **Level** of an **Act** the player is trying to 
 _Avoid_: Goal, end, portal, finish
 
 **Ribbon**:
-The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead and its Parcel is taken, and the Exit is open. On a **Round** it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
+The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead, and the Exit is open. On a **Round** it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
 _Avoid_: Gate, door, barrier, lock
 
 **Pack**:
@@ -373,15 +373,11 @@ _Avoid_: Item level, area level
 
 **Chest**:
 A red trunk in a Level that opens as the player's Character walks up to it, and leaves what its Drop table rolls. In an Act it opens once, even if the Level restarts.
-_Avoid_: Crate, box, Parcel (that holds a Skill)
-
-**Parcel**:
-A small package lying in a **Level** that holds one Skill. Walking over it gives the player that Skill, in the first empty Skill slot.
-_Avoid_: Unlock, pickup, Chest, Drop (those hold Gear and Stamps)
+_Avoid_: Crate, box
 
 **Postbox**:
 The red postbox near the **Entrance** of each **Level** of an **Act**, and the one in the **Depot**. In an Act the player comes back beside it after dying. It does nothing else: Skills and Gear change anywhere.
-_Avoid_: Checkpoint, save point, shrine, waypoint
+_Avoid_: Checkpoint (that is a Character level), save point, shrine, waypoint
 
 **Synergy**:
 A Node's Modifier that applies by its filter to every Skill of the Character, its own Skill included, while that Node holds the point it is written for and its Skill sits in a Skill slot.
@@ -479,11 +475,23 @@ A few words on a paper plate at the top of the screen for a moment, over the gam
 _Avoid_: Toast, notification, popup
 
 **Level up**:
-The moment the player gains a **Character level**, shown over the game, which goes on: a paper rosette with the new Character level at the top of the screen, paper scraps bursting from the fox, and how many points it gave, which fly to the **Points badge**.
+The moment the player gains a **Character level**, shown over the game, which goes on: a paper rosette with the new Character level at the top of the screen, paper scraps bursting from the fox, and how many points it gave, which fly to the **Points badge**. At a **Checkpoint** a Skill to learn flies to the **Learn button** too.
 _Avoid_: Ding, toast, popup
 
+**Checkpoint**:
+A **Character level** at which the player learns a Skill, one of their choice among those open. Each Checkpoint opens Skills of its own, and what the player passes over stays open. The first opens only Burrow.
+_Avoid_: Unlock, milestone, tier, skill gate
+
+**Learn button**:
+The button under the player's Health at the top left, there while a Skill waits to be learned. It opens the **Learn screen**.
+_Avoid_: Unlock button, notification
+
+**Learn screen**:
+The Menu screen where the player learns a Skill: a card for each Skill of every **Checkpoint**, then the five Skill slots to put the chosen one in.
+_Avoid_: Skill shop, unlock screen, Skill picker
+
 **Tip**:
-The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press: the Pause button first, then in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
+The next thing to try, taught in one line on a paper plate at the top of the screen while the game runs, and by arrows on what to press: the Learn button, or the Pause button first and then in the pause menu. It never stops the game, goes once its thing was done, and a tap skips it.
 _Avoid_: Tutorial (for one of them), hint, quest, popup
 
 **Class screen**:

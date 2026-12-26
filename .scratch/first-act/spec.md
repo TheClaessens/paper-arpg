@@ -10,8 +10,8 @@ Level teaches one thing by letting the player do it, and the Boss asks for all o
 
 1. The Boss is a giant hare folded out of letters that were never delivered. It is beaten, and then its letter is
    delivered.
-2. The player starts with Carrot Throw alone. Burrow, then Sprout, arrive by post. Carrot Rain is the Boss's reward.
-   Carrot Patch waits for the second act.
+2. The player starts with Carrot Throw alone and learns the other Skills at Checkpoints, Burrow first (changed on
+   2026-12-26, `.scratch/learn-skills/spec.md`; they came by post before).
 3. The red postboxes are where death leads back to. Points are spent and Gear is changed anywhere (changed on
    2026-12-25, after the developer played the act).
 4. The Class screen shows the Carrotmancer alone, beside two empty stands.
@@ -47,26 +47,22 @@ Each is a pull request of its own.
 4. The act is four Levels, each its own scene, in a fixed order. A Level names the next one.
 5. The player starts the act with Carrot Throw in the main slot and nothing else, neither on the Skill bar nor in the
    Skill drawer.
-6. A Level's Exit is closed by a ribbon until every Enemy in it is dead and its Parcel is taken, so no Skill is
-   left behind. Then the ribbon tears and the Exit leads to
+6. A Level's Exit is closed by a ribbon until every Enemy in it is dead. Then the ribbon tears and the Exit leads to
    the next Level.
 7. The last Level's Exit leads to the ending, which leads back to the title.
 8. Kills leave no Drops in the act: every Support there is today is a placeholder. They earn Experience as always.
 9. Skills, points, Character level and Experience carry over from Level to Level. Health is full again in each.
 
-| Level | Enemies | Parcel |
-|---|---|---|
-| Garden gate | 5 zombies, the first alone | |
-| Fallen arch | 5 zombies | Burrow |
-| Long garden | 7 zombies in three clusters | Sprout |
-| Sorting room | The Boss | |
+| Level | Enemies |
+|---|---|
+| Garden gate | 5 zombies, the first alone |
+| Fallen arch | 5 zombies |
+| Long garden | 7 zombies in three clusters |
+| Sorting room | The Boss |
 
 ### Parcels
 
-10. A Parcel holds one Skill. Walking over it gives the player that Skill, in the first empty slot in fan order.
-11. With no empty slot, the Skill only goes to the Skill drawer.
-12. A Parcel whose Skill the player already has isn't there. So a Level restarted after death has none if it was
-    picked up, and a Parcel that wasn't still lies there.
+10 to 12. (Gone: the player learns Skills at Checkpoints, `.scratch/learn-skills/spec.md`.)
 
 ### The Boss
 
@@ -116,7 +112,7 @@ Decided while building it overnight. Each can still be changed; the reason says 
 | Garden gate | moving, throwing | zombies, the first alone | |
 | Fallen arch | Burrow | zombies, then rollers | a chest behind rubble |
 | Kitchen garden | the first Stamp and Gear | scraps, the first big hare | a chest behind the pots |
-| Greenhouse | Sprout | plane throwers behind pillars | a big hare guarding a chest |
+| Greenhouse | taking cover | plane throwers behind pillars | a big hare guarding a chest |
 | Hedge maze | choosing a way | lid hares, diggers | two dead ends with chests; the Hedge Warden at the end |
 | Mill pond | who to hit first | poppers, bell hares | an island only Burrow reaches; the Heron at the end |
 | Long garden | everything together, tougher | all kinds | a hard fight for the best chest |
@@ -167,8 +163,7 @@ A Level's navmesh is a file beside its scene, baked with its stairs as flat floo
 33. The Undelivered has 1300 Health and three shapes. Whole, it slams. Below 70% it also folds itself into a paper plane
     and sweeps a broad lane to the wall, where its nose is stuck. Below 35% it also crumples into a ball that bounces
     and shakes a scrap loose at every wall. The slam stays, so the player never unlearns it.
-34. Its letter is delivered when it dies: it leaves its own Gear, Return to sender. Carrot Rain waits by post at the
-    Depot, so the way on starts with something new to try.
+34. Its letter is delivered when it dies: it leaves its own Gear, Return to sender.
 
 ### How hard it is
 
@@ -190,8 +185,8 @@ scripts, so these are the first numbers to change after somebody has played it.
 
 35. A Tip is one line at the top of the screen, and arrows in the pause menu on what to press next. It never stops
     the game, takes no button away and has no Next to press: doing the thing is what ends it.
-36. One shows at a time, the first of these that can be done now: walk, throw a carrot, Burrow once it came by post,
-    spend the first point, put on the first Gear, stick in the first Stamp, open the Skill bar with three Skills.
+36. One shows at a time, the first of these that can be done now: walk, throw a carrot, learn the first Skill, Burrow once
+    it is in a slot, spend the first point, put on the first Gear, stick in the first Stamp, open the Skill bar with three Skills.
 37. What the player did by themselves counts, so somebody who knows the game sees few of them.
 38. A tap on the line skips that one. "Tips" on the More page turns them all off, and on again.
 39. A Tip that is done in the menus comes the moment it can be done, wherever the player is. Its line says how to pause
