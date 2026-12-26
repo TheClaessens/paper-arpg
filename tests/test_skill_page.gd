@@ -273,6 +273,24 @@ func test_a_socket_picks_its_support_inside_its_panel() -> void:
 	assert_eq(fireball.rank(socket), 1, "and the Socket keeps its point")
 
 
+func test_the_row_of_a_support_on_another_skill_only_says_where_it_is() -> void:
+	var pierce: Modifier = load("res://skills/modifiers/pierce.tres")
+	var thrown := Fixture.skill_titled(player, "Carrot Throw")
+	for copy in 2:
+		player.build.add_support(pierce)
+	var socket := Fixture.socket(fireball)
+	player.build.socket_support(thrown, Fixture.socket(thrown), pierce)
+	player.build.socket_support(fireball, socket, pierce)
+	_open_fireball()
+	var button: SkillNodeButton = page._buttons[socket]
+	button.pressed.emit()
+	var row := page.get_node("%Rows").get_child(-1) as SupportRow
+	row.pressed.emit()
+	assert_eq(fireball.socketed.get(socket), pierce, "its own copy stays")
+	assert_eq(_text("%Said"), "%s is on Carrot Throw" % pierce.title)
+	assert_true((page.get_node("%Rows").get_child(-1) as SupportRow).has_focus())
+
+
 func test_pressing_another_node_switches_the_panel_and_its_ring() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()

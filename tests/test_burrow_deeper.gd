@@ -84,6 +84,20 @@ func test_trapdoor_holds_the_first_enemy_on_it_and_closes() -> void:
 	assert_eq(find_children("*", "Trapdoor", false, false).size(), 0)
 
 
+func test_a_trapdoor_catches_a_free_enemy_though_one_held_by_another_is_nearer() -> void:
+	assert_true(Fixture.take(burrow, "Trapdoor"))
+	assert_true(Fixture.take(burrow, "Second tunnel"))
+	await _dig()
+	var first := Fixture.zombie_at(self, Vector3.ZERO, true)
+	await wait_physics_frames(3)
+	player.global_position = Vector3(0.4, 0.0, 0.0)
+	await _dig() # the second Trapdoor, beside the first
+	var second := Fixture.zombie_at(self, Vector3(0.95, 0.0, 0.0), true)
+	await wait_physics_frames(3)
+	assert_eq(_speed_share(first), 0.0, "still in the first")
+	assert_eq(_speed_share(second), 0.0, "and this one in the second")
+
+
 func test_an_enemy_that_dies_in_the_trapdoor_closes_it() -> void:
 	assert_true(Fixture.take(burrow, "Trapdoor"))
 	await _dig()

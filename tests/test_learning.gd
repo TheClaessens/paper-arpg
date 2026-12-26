@@ -224,3 +224,13 @@ func test_every_skill_of_a_checkpoint_has_its_card() -> void:
 			assert_ne(skill.description, "", skill.title)
 			assert_not_null(skill.preview, skill.title)
 			assert_not_null(skill.icon, skill.title)
+
+
+func test_putting_a_skill_in_a_slot_plays_only_the_sound_of_learning() -> void:
+	_reach(2)
+	screen.open()
+	screen._show_slots()
+	watch_signals(Sounds)
+	_slot(1).pressed.emit()
+	assert_signal_emit_count(Sounds, "played", 1)
+	assert_signal_emitted_with_parameters(Sounds, "played", [preload("res://sounds/learn.tres")])

@@ -392,14 +392,18 @@ func _fill_picker(socket: TreeNode) -> void:
 	var elsewhere := player.build.socketed_elsewhere(_skill)
 	for other in elsewhere:
 		for support: Modifier in elsewhere[other]:
-			_add_row(socket, support, false, "On %s" % other.title, false)
+			_add_row(socket, support, false, "On %s" % other.title, false, other)
 
 
-func _add_row(socket: TreeNode, support: Modifier, in_socket: bool, state: String, fits: bool) -> void:
+# `on` is the other Skill that holds this copy: a press then says so and changes nothing.
+func _add_row(socket: TreeNode, support: Modifier, in_socket: bool, state: String, fits: bool, on: Skill = null) -> void:
 	var row: SupportRow = RowScene.instantiate()
 	_rows.add_child(row)
 	row.show_support(_skill, support, in_socket, state, fits)
-	row.pressed.connect(_choose.bind(socket, support))
+	if on:
+		row.pressed.connect(_say_where.bind(support, on, row.get_index()))
+	else:
+		row.pressed.connect(_choose.bind(socket, support))
 	row.focus_neighbor_left = ^"." # focus stays in the panel
 	row.focus_neighbor_right = ^"."
 	if row.get_index() == 0:
@@ -417,6 +421,12 @@ func _choose(socket: TreeNode, support: Modifier) -> void:
 		if row.support == support:
 			row.grab_focus(_by_pointer)
 			break
+
+
+# Says that `support` sits on another Skill, and keeps focus on its row, the `row`th.
+func _say_where(support: Modifier, on: Skill, row: int) -> void:
+	_answer(Build.Answer.new("%s is on %s" % [support.title, on.title]), socket_sound)
+	(_rows.get_child(row) as SupportRow).grab_focus(_by_pointer)
 
 
 ## Shows the Skill after a change, and on the Read-out line why it was refused, or what it cleared.

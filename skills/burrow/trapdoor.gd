@@ -54,18 +54,28 @@ func _is_in_it(someone: Character) -> bool:
 
 ## Catches the nearest one on it that no other Trapdoor holds, if there is one.
 func _catch() -> void:
-	var hurtbox := Hurtbox.nearest(get_world_3d(), global_position, REACH, mask)
-	if hurtbox == null:
+	var free: Array[Character] = []
+	var positions: Array[Vector3] = []
+	for hurtbox in Hurtbox.around(get_world_3d(), global_position, REACH, mask):
+		var someone: Character = hurtbox.get_parent()
+		if not _is_held(someone):
+			free.append(someone)
+			positions.append(hurtbox.global_position)
+	var nearest := Hurtbox.nearest_to(global_position, positions, REACH)
+	if nearest < 0:
 		return
-	var nearest: Character = hurtbox.get_parent()
-	for other: Trapdoor in get_tree().get_nodes_in_group(GROUP):
-		if other._caught == nearest:
-			return
-	_caught = nearest
+	_caught = free[nearest]
 	_caught.slow(self, 1.0)
 	_caught.standee.pose(-WAIST, 0.0)
 	var middle := Vector3(global_position.x, _caught.global_position.y, global_position.z)
 	create_tween().tween_property(_caught, ^"global_position", middle, SLIDE)
+
+
+func _is_held(someone: Character) -> bool:
+	for trapdoor: Trapdoor in get_tree().get_nodes_in_group(GROUP):
+		if trapdoor._caught == someone:
+			return true
+	return false
 
 
 func _let_go() -> void:

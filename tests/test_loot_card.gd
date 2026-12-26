@@ -59,11 +59,25 @@ func test_a_new_piece_shows_whether_it_has_a_socket() -> void:
 	assert_false((card.get_node("%Sockets") as Control).visible)
 
 
+func test_the_reveal_outlines_its_button_after_a_key_and_not_after_a_tap() -> void:
+	Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY)
+	reveal._input(InputEventScreenTouch.new())
+	reveal._process(0.0)
+	assert_false((reveal.get_node("%WearIt") as Button).has_focus(true))
+	reveal._process(2.0)
+	(reveal.get_node("%Later") as Button).pressed.emit()
+	Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY)
+	reveal._input(InputEventKey.new())
+	reveal._process(0.0)
+	assert_true((reveal.get_node("%WearIt") as Button).has_focus(true))
+
+
 func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
 	Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY, 1)
 	reveal._process(0.0)
 	assert_true(reveal.visible)
 	assert_true(get_tree().paused)
+	assert_true((reveal.get_node("%WearIt") as Button).has_focus())
 	(reveal.get_node("%WearIt") as Button).pressed.emit()
 	assert_true(reveal.visible, "a press meant for a Skill doesn't answer it")
 	reveal._process(2.0)

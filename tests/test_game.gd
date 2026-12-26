@@ -118,6 +118,7 @@ func test_level_refuses_a_path_with_no_level() -> void:
 	assert_eq(Console.execute("level"), "Usage: level <path>")
 	assert_eq(Console.execute("level res://scenes/nowhere.tscn"), "No Level at res://scenes/nowhere.tscn")
 	assert_eq(Console.execute("level res://ui/pause_menu.tscn"), "No Level at res://ui/pause_menu.tscn")
+	assert_string_contains(Console.execute("level res://scenes/rounds/round_dungeon.tscn"), "round <depth>")
 	assert_true(level.is_inside_tree(), "still in the same Level")
 
 

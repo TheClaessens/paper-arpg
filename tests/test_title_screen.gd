@@ -3,9 +3,16 @@ extends GutTest
 
 const TITLE_SCREEN := preload("res://ui/title_screen.tscn")
 
+var _path := SaveGame.path
+
 
 func before_each() -> void:
 	await wait_process_frames(1) # or what the test file before this one leaves behind takes the input
+
+
+func after_each() -> void:
+	SaveGame.current = null
+	SaveGame.path = _path
 
 
 func test_the_game_opens_on_the_title_screen() -> void:
@@ -47,3 +54,17 @@ func test_focus_shows_after_a_button_and_hides_after_a_tap() -> void:
 	screen.show_classes()
 	assert_false(set_out.has_focus(true))
 	assert_true(set_out.has_focus())
+
+
+func test_set_out_asks_before_it_replaces_a_save_and_the_press_is_heard() -> void:
+	SaveGame.path = "user://test_title_screen_save.json"
+	SaveGame.new().write()
+	var screen: TitleScreen = TITLE_SCREEN.instantiate()
+	add_child_autofree(screen)
+	screen.show_classes()
+	await wait_physics_frames(GameSounds.APART) # whatever sounded last may sound again
+	watch_signals(Sounds)
+	(screen.get_node("%SetOut") as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(Sounds, "played", [MenuSounds.press_sound])
+	assert_true(SaveGame.exists(), "still there")
+	DirAccess.remove_absolute(SaveGame.path)

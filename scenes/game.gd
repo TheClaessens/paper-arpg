@@ -306,6 +306,9 @@ func _cmd_level(args: PackedStringArray) -> String:
 	if not (level is Node3D and level.has_node("Entrance")):
 		level.free()
 		return "No Level at %s" % path
+	if level is RoundDungeon:
+		level.free()
+		return "Use `round <depth>` for a Dungeon of a Round"
 	change_level(level as Node3D)
 	return _changed_to()
 
@@ -321,7 +324,8 @@ func _cmd_round(args: PackedStringArray) -> String:
 	if args.size() != 1 or not args[0].is_valid_int() or args[0].to_int() < 1:
 		return "Usage: round <depth>"
 	start_round(args[0].to_int())
-	return "%s, %s, %s" % [_changed_to(), _round.heading(), _round.seal_line()]
+	var seal := _round.seal_line()
+	return "%s, %s%s" % [_changed_to(), _round.heading(), ", " + seal if seal else ""]
 
 
 ## Hands `device`, the device in use, to every Villager in the tree, for its hint: the

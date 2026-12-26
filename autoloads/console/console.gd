@@ -514,7 +514,8 @@ func _refresh() -> void:
 		var flow := HFlowContainer.new()
 		for command in _sorted(names):
 			var button := _new_button(command, &"")
-			button.tooltip_text = ("%s %s  %s" % [command, _commands[command].usage, _commands[command].help]).replace("  ", " ")
+			var typed := ("%s %s" % [command, _commands[command].usage]).strip_edges()
+			button.tooltip_text = "%s  %s" % [typed, _commands[command].help]
 			button.pressed.connect(_pick.bind(command))
 			flow.add_child(button)
 			_command_buttons[command] = button

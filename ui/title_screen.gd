@@ -101,6 +101,7 @@ func _on_set_out() -> void:
 	if SaveGame.exists() and not _sure:
 		_sure = true
 		_set_out_word.text = REPLACE
+		Sounds.play(MenuSounds.press_sound)
 		return
 	Sounds.play(set_out_sound)
 	SaveGame.current = SaveGame.new()

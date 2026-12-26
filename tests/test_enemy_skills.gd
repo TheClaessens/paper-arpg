@@ -259,3 +259,15 @@ func test_a_digger_killed_as_it_comes_up_stands_there() -> void:
 	enemy.standee.pose(-1.0, 0.0)
 	dig.cut_short()
 	assert_false(enemy.standee._posed)
+
+
+func test_the_haste_mark_stands_as_high_as_the_lost_mark_on_every_kind() -> void:
+	for kind: String in ["scrap", "big_hare", "heron"]:
+		var enemy := _enemy(kind, Vector3(0, 0, -3))
+		assert_eq((enemy.get_node("HasteMark") as Node3D).position, (enemy.get_node("LostMark") as Node3D).position, kind)
+
+
+func test_a_digger_freed_before_it_enters_the_tree_leaves_nothing_behind() -> void:
+	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	(load(KINDS % "digger") as PackedScene).instantiate().free()
+	assert_eq(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), before)

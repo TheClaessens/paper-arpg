@@ -32,6 +32,7 @@ const TURNS := 0.12
 var _waiting: Array[Gear] = []
 var _gear: Gear # the one it shows
 var _age := 0.0 # how long it has shown it, in seconds
+var _by_pointer := Input.get_connected_joypads().is_empty() # the last press was a tap or a click
 
 @onready var _art: TextureRect = %Art
 @onready var _inside: Control = %Inside
@@ -93,7 +94,7 @@ func _reveal(gear: Gear) -> void:
 	get_tree().paused = true
 	show()
 	_layout()
-	(%WearIt as Button).grab_focus()
+	(%WearIt as Button).grab_focus(_by_pointer) # no outline for a tap or a click
 	Sounds.play(sound)
 
 
@@ -107,6 +108,14 @@ func _answer(wears: bool) -> void:
 		player.satchel.wear(_gear)
 		player.satchel.see(_gear)
 	answered.emit()
+
+
+# Heard while it is hidden too, as the title screen tracks it.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		_by_pointer = true
+	elif event is InputEventKey or event is InputEventJoypadButton:
+		_by_pointer = false
 
 
 # Back means Later. It takes every other press too, so the pause menu under it hears none.

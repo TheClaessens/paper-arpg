@@ -103,6 +103,7 @@ func _show_gained() -> void:
 	# accessibility_should_reduce_animation() says 1 for yes, 0 for no, -1 when it can't tell.
 	_calm = DisplayServer.accessibility_should_reduce_animation() == 1
 	_from = PixelatedView.on_window(camera, player.global_position + Vector3.UP * 0.6)
+	_chip.visible = true # it hid where the last one landed, and a calm one doesn't fly
 	_stage.show()
 
 

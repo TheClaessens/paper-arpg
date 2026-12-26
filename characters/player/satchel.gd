@@ -368,6 +368,7 @@ func load_data(data: Dictionary) -> void:
 	for each: Variant in saved:
 		found.append(_gear_from(SavedValue.dictionary(each)))
 	if not saved.is_empty():
+		_worn.clear() # what start_anew() put on isn't in the save's Gear
 		gear.assign(found.filter(func(each: Gear) -> bool: return each != null))
 	for word: Variant in SavedValue.array(data.get("stamps")):
 		var stamp := _stamp_called(word)
@@ -377,9 +378,12 @@ func load_data(data: Dictionary) -> void:
 	for place: Variant in SavedValue.array(data.get("opened")):
 		opened[str(place)] = true
 	var on := SavedValue.dictionary(data.get("worn"))
+	# Heard piece by piece, the Appearance would add the launch cap it still wears as the first goes on.
+	player.appearance.chosen.disconnect(_on_chosen)
 	for area_name: String in on:
 		if Appearance.AREAS.has(StringName(area_name)):
 			_wear_saved(Appearance.AREAS[StringName(area_name)], on[area_name], found)
+	player.appearance.chosen.connect(_on_chosen)
 	_follow_appearance() # what a broken save left on: that is owned
 	_tell(worn_changed)
 

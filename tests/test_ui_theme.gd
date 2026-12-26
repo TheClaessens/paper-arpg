@@ -73,3 +73,8 @@ func test_controller_hints_build_one_hint_per_entry_in_order() -> void:
 	assert_eq((first.get_child(0) as Control).theme_type_variation, &"ControllerHintA")
 	assert_eq((first.get_child(0).get_child(0) as Label).text, "A")
 	assert_eq((first.get_child(1) as Label).text, "Select")
+
+
+func test_the_stars_of_a_stamps_grade_are_outlined_in_ink() -> void:
+	var theme := ThemeDB.get_project_theme()
+	assert_eq(theme.get_color(&"line", &"GradeStars"), theme.get_color(&"ink", &"Sticker"))
