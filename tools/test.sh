@@ -9,8 +9,8 @@
 # parts begin moves when a test file is added. Each part has a home folder of its own: a test that writes to
 # user:// meets no other part's files, nor the developer's own Save. Only a part that fails shows its output,
 # but for warnings of a bad uid, which tools/check.sh looks for; the totals are of all parts.
-# The two worker threads come from an override.cfg next to project.godot, removed on exit: with one thread
-# per core, the physics of these tiny worlds costs more in threads waking up than in work. When an
+# The two worker threads, fewer than the project's own setting, come from an override.cfg next to project.godot,
+# removed on exit: the physics of these tiny worlds costs more in threads waking up than in work. When an
 # override.cfg is already there (the developer's own, or another run's) it stays as it is.
 # Set GODOT to use a Godot binary that isn't on PATH as `godot`.
 set -uo pipefail
