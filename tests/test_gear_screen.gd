@@ -274,9 +274,10 @@ func test_on_a_controller_the_hints_name_the_action() -> void:
 func test_the_grid_scrolls_to_keep_the_focused_tile_in_view_with_many_spares() -> void:
 	_with_many_spares()
 	_open()
-	assert_eq(_tiles().size(), 44, "the worn cap and 43 Spares")
+	assert_eq(screen._pieces.size(), 44, "the worn cap and 43 Spares")
 	var tray := screen.get_node("%Tray") as ScrollContainer
 	await wait_process_frames(2)
+	screen._fill_grid(43) # the last one's tile, which is there only near the view
 	_tiles()[-1].grab_focus(false)
 	await wait_process_frames(3)
 	assert_gt(tray.scroll_vertical, 0, "scrolled down")
@@ -286,6 +287,115 @@ func test_the_grid_scrolls_to_keep_the_focused_tile_in_view_with_many_spares() -
 	await wait_process_frames(3)
 	assert_eq(tray.scroll_vertical, 0, "back to the top, the tray's inset too")
 	assert_true(in_view.encloses(_tiles()[0].get_global_rect()), "the first tile in view")
+
+
+# Far more Spares than fit: 400 for the head, their Rarities and Sockets mixed.
+func _with_a_full_satchel() -> void:
+	var hats := player.appearance.body.pieces_for(HAT).filter(func(piece: GearPiece) -> bool: return not piece.is_natural())
+	for i in 400:
+		var gear := Gear.plain(hats[i % hats.size()] as GearPiece)
+		gear.rarity = i % 7 % Rarity.WORDS.size() as Rarity.Tier
+		gear.stamps.resize(i % 3)
+		player.satchel.gear.append(gear)
+
+
+# The tiles in view, row by row, and that they lie as in a full grid.
+func _in_view() -> Array[GearTile]:
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	var found: Array[GearTile] = []
+	for tile in _tiles():
+		if tile.get_global_rect().intersects(tray.get_global_rect()):
+			found.append(tile)
+	found.sort_custom(func(a: GearTile, b: GearTile) -> bool:
+		return a.position.y < b.position.y or (a.position.y == b.position.y and a.position.x < b.position.x))
+	for i in found.size() - 1:
+		var step := found[i + 1].position - found[i].position
+		assert_true(step in [Vector2(106, 0), Vector2(-212, 106)], "no gap after tile %d: %s" % [i, step])
+	return found
+
+
+func test_a_full_satchel_makes_few_tiles_and_scrolls_past_every_piece_once_in_order() -> void:
+	_with_a_full_satchel()
+	_open()
+	await wait_process_frames(2)
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	var seen: Array[Gear] = []
+	while true:
+		for tile in _in_view():
+			if tile.gear not in seen:
+				seen.append(tile.gear)
+			assert_eq((tile.get_node("Check") as Control).visible, player.satchel.is_worn(tile.gear), "checked if worn")
+			assert_eq((tile.get_node("Sockets") as SocketMarks).count(), tile.gear.stamps.size(), "its own Sockets")
+		var before := tray.scroll_vertical
+		tray.scroll_vertical += 300
+		await wait_process_frames(2)
+		if tray.scroll_vertical == before:
+			break
+	assert_lt(_tiles().size(), 100, "tiles, for 402 pieces")
+	assert_eq(seen.size(), 402, "every piece")
+	assert_eq(seen[0], player.satchel.worn(HAT), "the worn one first")
+	var body := player.appearance.body.pieces_for(HAT)
+	for i in range(2, seen.size()):
+		var a := seen[i - 1]
+		var b := seen[i]
+		assert_true([body.find(a.piece), -a.rarity, -a.stamps.size()] <= [body.find(b.piece), -b.rarity, -b.stamps.size()], "in order at %d" % i)
+
+
+func test_holding_down_goes_through_a_full_satchel_row_by_row_and_back() -> void:
+	_with_a_full_satchel()
+	_open()
+	await wait_process_frames(2)
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	var rows := ceili(402 / 3.0)
+	for row in range(1, rows):
+		_press(&"ui_down")
+		assert_eq(screen._selected.position, Vector2(0, row * 106), "one row on")
+		assert_eq(get_viewport().gui_get_focus_owner(), screen._selected)
+		await wait_process_frames(1)
+	assert_true(tray.get_global_rect().grow(1.0).encloses(screen._selected.get_global_rect()), "the last row in view")
+	for row in range(rows - 2, -1, -1):
+		_press(&"ui_up")
+		await wait_process_frames(1)
+	assert_eq(screen._selected, _tiles()[0])
+	assert_eq(tray.scroll_vertical, 0, "at the top again")
+	assert_true(_shown("Remove"), "on the worn piece")
+
+
+func test_scrolled_far_away_the_selected_piece_stays_and_focus_goes_on_from_it() -> void:
+	_with_a_full_satchel()
+	_open()
+	await wait_process_frames(2)
+	for i in 7:
+		_press(&"ui_down")
+	var chosen := screen._selected.gear
+	var tray := screen.get_node("%Tray") as ScrollContainer
+	tray.scroll_vertical = 9000
+	await wait_process_frames(2)
+	assert_gt(_in_view()[0].position.y, 8800.0, "far down")
+	assert_eq(screen._selected.gear, chosen, "still the selected piece")
+	assert_eq(screen._selected.position, Vector2(0, 7 * 106), "in its place")
+	for tile in _in_view():
+		assert_ne((tile.get_node("Sticker") as Sticker).face, &"yellow", "no other looks selected")
+	_press(&"ui_down")
+	await wait_process_frames(2)
+	assert_eq(screen._selected.position, Vector2(0, 8 * 106), "the row under it")
+	assert_true(tray.get_global_rect().grow(1.0).encloses(screen._selected.get_global_rect()), "in view")
+
+
+func test_it_opens_on_a_new_piece_far_down_and_marks_the_others() -> void:
+	_with_a_full_satchel()
+	var far := player.satchel.gear.filter(func(gear: Gear) -> bool:
+		return gear.piece == player.satchel.gear[-1].piece and not player.satchel.is_worn(gear))
+	for gear: Gear in far:
+		player.satchel.unseen.append(gear)
+	_open()
+	await wait_process_frames(3)
+	var chosen := screen._selected.gear
+	assert_true(chosen in far, "a new one selected")
+	assert_eq(player.satchel.unseen.size(), far.size() - 1, "only that one looked at")
+	for tile in _in_view():
+		assert_eq((tile.get_node("New") as Control).visible, tile.gear in player.satchel.unseen, tile.gear.title())
+	assert_true(_in_view().has(screen._selected), "in view")
 
 
 func test_one_tile_alone_works() -> void:

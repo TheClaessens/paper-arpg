@@ -40,6 +40,13 @@ const SOCKET_SIDE := 76.0
 const BARE_HEAD_LINE := "The wind has a clear run between your ears."
 ## The grid's column, as wide as three tiles need; the fox's column takes this share of the rest.
 const GRID_WIDTH := 350.0
+## The grid's tiles across, how far one tile's place is from the next, both ways, and the gap in that, in HUD
+## units.
+const COLUMNS := 3
+const TILE_STEP := 106.0
+const TILE_GAP := 16.0
+## How many rows above and below those in view have their tiles too.
+const ROWS_READY := 3
 const FOX_SHARE := 180.0 / 395.0
 ## The navy header, down from the safe area's margin, and the count's footer, up from it.
 const HEADER := 73.0
@@ -63,6 +70,8 @@ var player: Player
 var area := GearPiece.Area.HEADWEAR
 
 var _selected: GearTile
+var _pieces: Array[Gear] = [] # the area's, in the grid's order: null first for a bare head or a natural part
+var _shown: Dictionary[int, GearTile] = {} # the tiles there are, by their piece's place in _pieces
 var _open: Gear # the piece whose Socket is open: the grid shows Stamps; null: it shows pieces
 var _socket := 0 # which Socket of that piece
 var _was: GearPiece # what the fox wore before the last Equip, while the Confirmation stamp shows
@@ -73,7 +82,7 @@ var _focus_before_press: Control # what had focus before the last touch or click
 @onready var _fox: StandeePicture = $Fox
 @onready var _stats: StatList = $Stats
 @onready var _tray: ScrollContainer = %Tray
-@onready var _tiles: GridContainer = %Tiles
+@onready var _tiles: Control = %Tiles
 @onready var _hints: ControllerHints = %Hints
 
 
@@ -90,6 +99,8 @@ func _ready() -> void:
 	track.mouse_filter = Control.MOUSE_FILTER_IGNORE # a mark, not a control
 	_tray.scroll_started.connect(_start_drag)
 	_tray.scroll_ended.connect(func() -> void: _dragging = false)
+	track.value_changed.connect(func(_to: float) -> void: _fill_grid())
+	track.changed.connect(_show_selected)
 	get_viewport().size_changed.connect(_layout)
 	# A wrapping Label is tall until it has its width, and the column keeps that height: fit again.
 	($Details as Control).minimum_size_changed.connect(_layout)
@@ -111,10 +122,10 @@ func open(hidden: bool) -> void:
 		if item is Gear:
 			area = (item as Gear).piece.area
 	_show_area(hidden)
-	for tile: GearTile in _tiles.get_children():
-		if tile.gear and tile.gear in player.satchel.unseen:
-			tile.grab_focus(hidden)
-			_select(tile)
+	for index in _pieces.size():
+		if _pieces[index] and _pieces[index] in player.satchel.unseen:
+			_fill_grid(index)
+			_go_to(_shown[index], hidden)
 			break
 
 
@@ -157,14 +168,18 @@ func _show_area(hidden: bool, chosen: Gear = null) -> void:
 	(%Heading as Label).text = HEADINGS[area]
 	_clear()
 	_show_arrows()
-	_add_tile(player.satchel.worn(area), true)
+	var spares: Dictionary[GearPiece, Array] = {} # by what they are, in one pass over the Satchel
+	for gear in player.satchel.gear:
+		if gear.piece.area == area and not player.satchel.is_worn(gear):
+			(spares.get_or_add(gear.piece, []) as Array).append(gear)
+	_pieces = [player.satchel.worn(area)]
 	for piece in player.appearance.body.pieces_for(area):
-		var spares := player.satchel.gear.filter(func(gear: Gear) -> bool:
-			return gear.piece == piece and not player.satchel.is_worn(gear))
-		spares.sort_custom(func(a: Gear, b: Gear) -> bool:
+		var alike: Array = spares.get(piece, [])
+		alike.sort_custom(func(a: Gear, b: Gear) -> bool:
 			return a.rarity > b.rarity or (a.rarity == b.rarity and a.stamps.size() > b.stamps.size()))
-		for gear: Gear in spares:
-			_add_tile(gear, false)
+		_pieces.append_array(alike)
+	_make_room(_pieces.size())
+	_fill_grid(maxi(0, _pieces.find(chosen)))
 	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.gear == chosen, hidden)
 
 
@@ -186,6 +201,7 @@ func _open_socket(gear: Gear, socket: int, hidden: bool, chosen: Stamp = null) -
 				var tile := _new_tile()
 				tile.show_stamp(stamp, copies)
 				tile.mark(stamp in player.satchel.unseen)
+	_make_room(_tiles.get_child_count())
 	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.stamp == chosen, hidden)
 
 
@@ -194,33 +210,86 @@ func _clear() -> void:
 	for old in _tiles.get_children():
 		_tiles.remove_child(old)
 		old.queue_free()
+	_pieces = []
+	_shown.clear()
+	_tray.scroll_vertical = 0
+
+
+# As tall as `count` tiles need, whether or not they are there, so the scroll bar is as long as for all.
+func _make_room(count: int) -> void:
+	_tiles.custom_minimum_size.y = ceili(float(count) / COLUMNS) * TILE_STEP - TILE_GAP
+
+
+# Gives a tile to each piece in and near the view, and to those around the selected tile, the focused one
+# and the piece at `near`, so focus finds its next tile there. Tiles far from all of these move to where one
+# is missing, so there are never many, however full the Satchel. The top row's come first and stay: they are
+# always the first children.
+func _fill_grid(near := 0) -> void:
+	var wanted: Dictionary[int, bool] = {}
+	_want_rows(wanted, 0, 1)
+	_want_rows(wanted, floori(_tray.scroll_vertical / TILE_STEP) - ROWS_READY,
+			ceili((_tray.scroll_vertical + _tray.size.y) / TILE_STEP) + ROWS_READY)
+	for index: Variant in [near, _shown.find_key(_selected), _shown.find_key(get_viewport().gui_get_focus_owner())]:
+		if index != null:
+			_want_rows(wanted, (index as int) / COLUMNS - 1, (index as int) / COLUMNS + 1)
+	var free := _shown.keys().filter(func(index: int) -> bool: return index not in wanted)
+	for index in wanted:
+		if index in _shown:
+			continue
+		var tile: GearTile
+		if free.is_empty():
+			tile = _new_tile()
+		else:
+			tile = _shown[free[-1]]
+			_shown.erase(free.pop_back())
+		_shown[index] = tile
+		var gear := _pieces[index]
+		_place(tile, index)
+		tile.show_gear(gear, _art(gear), index == 0)
+		tile.mark(gear != null and gear in player.satchel.unseen)
+
+
+# Adds to `wanted` the places of the pieces in rows `from` to `to`.
+func _want_rows(wanted: Dictionary[int, bool], from: int, to: int) -> void:
+	for index in range(maxi(0, from * COLUMNS), mini(_pieces.size(), (to + 1) * COLUMNS)):
+		wanted[index] = true
+
+
+func _place(tile: GearTile, index: int) -> void:
+	tile.position = Vector2(index % COLUMNS, index / COLUMNS) * TILE_STEP
 
 
 # Selects the first tile that `fits`, or else the first one.
 func _start_on(fits: Callable, hidden: bool) -> void:
 	_stamped = false
-	_tray.scroll_vertical = 0
 	var first := _tiles.get_child(0) as GearTile
 	for tile: GearTile in _tiles.get_children():
 		if fits.call(tile):
 			first = tile
 			break
-	_select(first)
-	first.grab_focus(hidden)
+	_go_to(first, hidden)
+
+
+func _go_to(tile: GearTile, hidden: bool) -> void:
+	_select(tile)
+	tile.grab_focus(hidden)
+	_show_selected()
+
+
+# Scrolls down as far as shows the selected tile. The tray does that for the focus by itself, but as another
+# area opens it still goes by the last one's length, so this runs again once the scroll bar has the new one.
+func _show_selected() -> void:
+	if _selected:
+		_tray.scroll_vertical = maxi(0, ceili(_selected.position.y + TILE_STEP - _tray.size.y))
 
 
 func _new_tile() -> GearTile:
 	var tile: GearTile = TileScene.instantiate()
 	_tiles.add_child(tile)
+	_place(tile, tile.get_index())
 	tile.focus_entered.connect(_choose.bind(tile))
 	tile.pressed.connect(_press_tile.bind(tile))
 	return tile
-
-
-func _add_tile(gear: Gear, worn: bool) -> void:
-	var tile := _new_tile()
-	tile.show_gear(gear, _art(gear), worn)
-	tile.mark(gear != null and gear in player.satchel.unseen)
 
 
 # The arrows go to the next area, with a dot when something new is there, or to the next Socket.
@@ -293,7 +362,7 @@ func _press_tile(tile: GearTile) -> void:
 
 
 func _select(tile: GearTile) -> void:
-	if tile.get_index() < _tiles.columns:
+	if tile.get_index() < COLUMNS:
 		_tray.scroll_vertical = 0 # the top row: the tray's inset above it too, not just the row
 	_selected = tile
 	for each: GearTile in _tiles.get_children():
@@ -609,4 +678,5 @@ func _layout() -> void:
 	var column := $Details as Control
 	column.position = Vector2(details + 28.0, inside.position.y)
 	column.size = Vector2(inside.end.x - details - 28.0, inside.size.y)
+	_fill_grid()
 	queue_redraw()
