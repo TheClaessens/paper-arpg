@@ -368,6 +368,7 @@ func load_data(data: Dictionary) -> void:
 	for each: Variant in saved:
 		found.append(_gear_from(SavedValue.dictionary(each)))
 	if not saved.is_empty():
+		_worn.clear() # what start_anew() put on isn't in the save's Gear
 		gear.assign(found.filter(func(each: Gear) -> bool: return each != null))
 	for word: Variant in SavedValue.array(data.get("stamps")):
 		var stamp := _stamp_called(word)

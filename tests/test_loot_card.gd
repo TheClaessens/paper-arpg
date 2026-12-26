@@ -64,6 +64,9 @@ func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
 	reveal._process(0.0)
 	assert_true(reveal.visible)
 	assert_true(get_tree().paused)
+	assert_true((reveal.get_node("%WearIt") as Button).has_focus())
+	assert_eq((reveal.get_node("%WearIt") as Button).has_focus(true), not Input.get_connected_joypads().is_empty(),
+			"its outline shows for a controller only")
 	(reveal.get_node("%WearIt") as Button).pressed.emit()
 	assert_true(reveal.visible, "a press meant for a Skill doesn't answer it")
 	reveal._process(2.0)

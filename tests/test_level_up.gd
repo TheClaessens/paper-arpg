@@ -67,6 +67,20 @@ func test_the_chip_flies_to_the_points_badge() -> void:
 	assert_gt((hud.get_node(^"%Points") as Control).scale.x, 1.0, "the badge jumps")
 
 
+# With reduced motion the chip never flies, so nothing else shows it again.
+func test_the_chip_is_back_as_the_next_level_up_starts() -> void:
+	player.character_level.earn(5)
+	level_up._process(0.0)
+	level_up._process(LevelUp.LANDS)
+	level_up._process(1.0)
+	assert_false(level_up.is_showing())
+	var chip: Control = level_up.get_node(^"%Chip")
+	assert_false(chip.visible)
+	player.character_level.earn(10)
+	level_up._show_gained() # before any step of its way
+	assert_true(chip.is_visible_in_tree())
+
+
 func test_a_tip_waits_until_it_is_over() -> void:
 	var tips: Tips = game.get("tips")
 	tips.teaches = true

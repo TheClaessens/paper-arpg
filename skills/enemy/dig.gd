@@ -29,11 +29,12 @@ var _elapsed := 0.0
 var _burst: Hit
 var _last_mound: Vector3
 var _bar_shown := false
-var _mark := GroundMark.new()
+var _mark: GroundMark # null in the editor
 
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
+		_mark = GroundMark.new()
 		add_child(_mark)
 
 

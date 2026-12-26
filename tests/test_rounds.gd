@@ -70,6 +70,15 @@ func test_each_depth_adds_health_and_less_damage() -> void:
 	assert_almost_eq(Round.new(100, Round.Seal.NONE).damage_factor(), 2.0, 0.001, "never more")
 
 
+func test_the_console_names_the_seal_of_a_round_only_when_it_has_one() -> void:
+	var game := await _start_depot()
+	var answer := game._cmd_round(["1"])
+	assert_true(answer.ends_with(game._round.heading()), "no Seal at Depth 1")
+	answer = game._cmd_round(["2"])
+	assert_ne(game._round.seal_line(), "")
+	assert_true(answer.ends_with(", " + game._round.seal_line()))
+
+
 # Rules 17 and 18.
 func test_a_depth_keeps_its_seal_until_a_round_is_finished() -> void:
 	assert_eq(Round.seal_for(1, 7), Round.Seal.NONE, "none at Depth 1")
@@ -183,8 +192,29 @@ func test_the_exit_opens_once_its_keeper_is_gone() -> void:
 	assert_false(exit.monitoring)
 	assert_null(dungeon.guardian(), "no Guardian before the last Dungeon")
 	assert_true(dungeon.keeper.has_node("Wax"), "it is a Registered Enemy")
+	watch_signals(Sounds)
 	dungeon.keeper.sunk.emit()
 	assert_true(exit.monitoring)
+	assert_signal_emitted_with_parameters(Sounds, "played", [preload("res://sounds/ribbon_tear.tres")])
+
+
+func test_a_round_dungeon_whose_layout_gives_up_stays_empty() -> void:
+	var dungeon: RoundDungeon = ROUND_DUNGEON.instantiate()
+	dungeon.round = Round.new(1, Round.Seal.NONE)
+	dungeon.seed = 5
+	dungeon.tuning = dungeon.tuning.duplicate() # a copy: the scene's stays as it is
+	dungeon.tuning.room_gap = 100 # no room fits this far from every other
+	add_child_autofree(dungeon)
+	assert_push_error("Seed 5")
+	assert_eq(dungeon.enemies().size(), 0)
+
+
+# As the Console's `collisions` does.
+func test_a_round_dungeon_can_leave_the_tree_and_come_back() -> void:
+	var dungeon := _round_dungeon(1, 1)
+	remove_child(dungeon)
+	add_child(dungeon)
+	assert_true(dungeon.is_inside_tree())
 
 
 # Rules 6 and 15.

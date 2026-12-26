@@ -386,3 +386,4 @@ func test_a_save_with_wrong_types_keeps_the_rest() -> void:
 	assert_true(satchel.owns(_piece(&"zombie")))
 	assert_eq(satchel.stamps, [] as Array[Stamp])
 	assert_true(satchel.opened.has("here:Chest"))
+	assert_has(satchel.gear, satchel.worn(GearPiece.Area.HEADWEAR), "the cap it leaves on is one of the Satchel's")

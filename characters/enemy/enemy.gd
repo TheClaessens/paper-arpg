@@ -82,6 +82,7 @@ func _ready() -> void:
 	if _guard:
 		hurtbox.guard = _guard
 		_guard.blocked.connect(_standee.recoil.bind(BLOCK_RECOIL))
+	_haste_mark.position = _lost_mark.position # each kind sets that one over its head; they never show together
 	sunk.connect(queue_free)
 	($Aggro as Aggro).aggroed.connect(_on_aggroed)
 	_chase.velocity_computed.connect(_on_velocity_computed)

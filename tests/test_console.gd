@@ -271,3 +271,10 @@ func test_a_value_to_type_in_brackets_offers_no_literal_word() -> void:
 	# `dungeon [seed]` once offered the word "seed" itself.
 	console.register(&"dungeon", CommandOwner.version, &"World", "[<seed>]", "Dungeon.")
 	assert_eq(console._suggestions("dungeon "), PackedStringArray())
+
+
+func test_a_command_buttons_tooltip_keeps_its_help_apart_from_its_usage() -> void:
+	var panel: DevConsole = add_child_autofree(ConsoleScene.instantiate())
+	panel._refresh()
+	assert_eq(panel._command_buttons[&"get"].tooltip_text, "get <setting>  Show a setting's value.")
+	assert_eq(panel._command_buttons[&"clear"].tooltip_text, "clear  Clear the output.")

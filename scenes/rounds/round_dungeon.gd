@@ -48,6 +48,8 @@ const WAX := preload("res://scenes/rounds/wax.tscn")
 @export var boss_kind: PackedScene
 ## The ribbon's print once torn.
 @export var torn_ribbon: Texture2D
+## The Sound of it tearing.
+@export var tear_sound: AudioStream
 
 ## The Round it is part of. Set it before the Dungeon enters the tree.
 var round: Round
@@ -71,6 +73,8 @@ class Waiting:
 
 
 func _enter_tree() -> void:
+	if is_node_ready():
+		return # the Console's `collisions` takes the scene out of the tree and puts it back
 	($Garden as Garden).wear(look())
 
 
@@ -90,6 +94,8 @@ func _ready() -> void:
 	if round.is_last():
 		tuning.exit_room_size = GUARDIAN_ROOM
 	super()
+	if not plan.is_laid_out:
+		return # an empty Dungeon, which has said why
 	_exit.monitoring = false
 	var out_of_wall := -Vector3(layout.stairs_toward.x, 0.0, layout.stairs_toward.y)
 	_ribbon.position = _exit.position + out_of_wall * 0.55 + Vector3.UP * 0.5
@@ -142,6 +148,7 @@ func plan_next(next_seed: int) -> DungeonPlan:
 
 
 func _open_exit() -> void:
+	Sounds.play(tear_sound)
 	_ribbon.texture = torn_ribbon
 	_exit.monitoring = true # a player already standing in it enters it now
 

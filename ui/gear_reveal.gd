@@ -93,7 +93,7 @@ func _reveal(gear: Gear) -> void:
 	get_tree().paused = true
 	show()
 	_layout()
-	(%WearIt as Button).grab_focus()
+	(%WearIt as Button).grab_focus(Input.get_connected_joypads().is_empty()) # the outline shows for a controller only
 	Sounds.play(sound)
 
 
