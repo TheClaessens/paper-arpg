@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="10_burst"]
 [ext_resource type="PackedScene" path="res://skills/burrow/trapdoor.tscn" id="11_trapdoor"]
 [ext_resource type="AudioStream" path="res://sounds/super_hit.tres" id="super_hit_sound"]
+[ext_resource type="VideoStream" path="res://skills/burrow/previews/burrow.ogv" id="preview"]
 
 [node name="Burrow" type="Node3D"]
 script = ExtResource("1_burrow")
@@ -25,6 +26,8 @@ path_feedback = ExtResource("9_path_feedback")
 burst_look = ExtResource("10_burst")
 tags = Array[StringName]([&"Movement", &"Spell"])
 title = "Burrow"
+description = "Dig under walls, water and enemies. Nothing can hit you down there."
+preview = ExtResource("preview")
 icon = ExtResource("3_icon")
 aim_mode = ExtResource("2_spot")
 cooldown = 4.0

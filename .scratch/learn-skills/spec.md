@@ -35,7 +35,7 @@ place of the Parcels, which gave everybody the same Skills in the same order. De
 
 The player should never read a system message.
 
-13. The Learn button comes out of the Level up. Under "+1 skill point" a second chip, "+1 skill", flies to where the
+13. The Learn button comes out of the Level up. Under "+1 skill point" a second chip, "New skill", flies to where the
     button belongs, and the button is there as it lands.
 14. The Experience at the rocks comes a point at a time, as from kills, and ends in an ordinary Level up. Nothing says it
     was given. In ordinary play it never happens: the five zombies of the Garden gate are the whole first level.

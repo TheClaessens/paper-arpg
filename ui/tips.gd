@@ -6,8 +6,8 @@ extends Control
 ## the first in the order of Tip that is wanted now. Which were done is kept in the Save. The `tips`
 ## Setting, on the More page, takes them all away.
 
-# The first four are done in play, the others in the pause menu (see PauseMenu.targets()).
-enum Tip { WALK, THROW, BURROW, PICK_UP, SPEND_POINT, WEAR_GEAR, STICK_STAMP, SKILL_BAR }
+# The first five are done in play, the others in the pause menu (see PauseMenu.targets()).
+enum Tip { WALK, THROW, LEARN, BURROW, PICK_UP, SPEND_POINT, WEAR_GEAR, STICK_STAMP, SKILL_BAR }
 
 ## How far the player walks before the first Tip is done, in metres.
 const WALKED_ENOUGH := 2.0
@@ -23,6 +23,7 @@ const BOUNCES_A_SECOND := 1.3
 
 @export var player: Player
 @export var pause_menu: PauseMenu
+@export var learn_button: LearnButton
 @export var input_device: InputDevice
 ## A Tip waits until it is over: it takes the same place at the top.
 @export var level_up: LevelUp
@@ -100,7 +101,7 @@ func _process(delta: float) -> void:
 	var had_arrows := not _targets.is_empty()
 	_targets.clear()
 	if shows or tip >= 0 and not in_play:
-		_targets = pause_menu.targets(tip as Tip)
+		_targets = learn_button.targets() if tip == Tip.LEARN else pause_menu.targets(tip as Tip)
 	if had_arrows or not _targets.is_empty(): # they bounce
 		queue_redraw()
 
@@ -114,6 +115,8 @@ func _notice(delta: float) -> void:
 		_was_at = here
 		if _walked >= WALKED_ENOUGH:
 			finish(Tip.WALK)
+	if player.learning.has_learned():
+		finish(Tip.LEARN)
 	if player.skills.any(func(skill: Skill) -> bool: return skill.points_held() > 0):
 		finish(Tip.SPEND_POINT)
 	for gear in player.satchel.gear:
@@ -129,6 +132,8 @@ func _is_wanted(tip: Tip) -> bool:
 	match tip:
 		Tip.WALK, Tip.THROW:
 			return true
+		Tip.LEARN:
+			return player.learning.waiting() > 0
 		Tip.BURROW:
 			return _burrow_slot() != SkillBar.NONE
 		Tip.PICK_UP:
@@ -163,6 +168,8 @@ func _line(tip: int) -> String:
 			return _for_device("Slide your left thumb to walk", "Walk with the left stick", "Walk with WASD")
 		Tip.THROW:
 			return "%s to throw a carrot" % _press(0)
+		Tip.LEARN:
+			return _for_device("Tap Learn at the top left to pick a skill", "Press %s to pick a skill" % ButtonBadge.button_name(&"learn"), "Press L to pick a skill")
 		Tip.BURROW:
 			return "%s to dig under walls, water and enemies" % _press(_burrow_slot())
 		Tip.PICK_UP:

@@ -153,10 +153,10 @@ func covers(at: Vector2) -> bool:
 ## is ready again.
 func show_skill(skill: Skill) -> void:
 	if _skill:
-		_skill.ready_again.disconnect(_freshen)
+		_skill.ready_again.disconnect(light_up)
 	_skill = skill
 	if skill:
-		skill.ready_again.connect(_freshen)
+		skill.ready_again.connect(light_up)
 	_picture.texture = skill.icon if skill else null
 	_look = []
 
@@ -166,7 +166,8 @@ func show_held() -> void:
 	_held_until = _now() + PRESS_TIME
 
 
-func _freshen() -> void:
+## Lights up as Just came off cooldown does, and also for a Skill just learned.
+func light_up() -> void:
 	_fresh_until = _now() + FLASH_TIME
 
 

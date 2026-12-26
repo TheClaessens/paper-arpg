@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" path="res://sounds/super_throw.tres" id="super_throw_sound"]
 [ext_resource type="Resource" path="res://skills/carrot_rain/carrot_rain_tree.tres" id="9_tree"]
 [ext_resource type="PackedScene" path="res://skills/carrot_rain/giant_rain.tscn" id="10_giant_rain"]
+[ext_resource type="VideoStream" path="res://skills/carrot_rain/previews/carrot_rain.ogv" id="preview"]
 
 [sub_resource type="Resource" id="super_carrots"]
 script = ExtResource("7_number_change")
@@ -36,6 +37,8 @@ giant_rain = ExtResource("10_giant_rain")
 carrot_feedback = ExtResource("8_feedback")
 tags = Array[StringName]([&"Spell", &"Damaging"])
 title = "Carrot Rain"
+description = "Carrots fall where you aim, one by one. Each hits every enemy nearby."
+preview = ExtResource("preview")
 icon = ExtResource("5_icon")
 aim_mode = ExtResource("4_spot")
 cooldown = 14.0

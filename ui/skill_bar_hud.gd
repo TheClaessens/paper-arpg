@@ -20,6 +20,11 @@ extends Control
 ## The Pick-up button shows between the main slot and the small ones while a Drop is near (PickUpButton).
 ## Sizes are in viewport units: on an iPhone 17 Pro, 1 pt is about 1.6 of them.
 
+const SkillPictureScene := preload("res://ui/skill_picture.tscn")
+## How long a Skill just learned flies to its slot, in seconds, and how large it starts.
+const WELCOME_SECONDS := 0.5
+const WELCOME_SCALE := 1.5
+
 @export var player: Player
 ## Diameter of the main slot's touch area and of the small slots.
 @export var main_size := 136.0
@@ -114,6 +119,31 @@ func show_device(device: InputDevice.Device) -> void:
 func _on_slot_changed(slot: int, skill: Skill) -> void:
 	_buttons[slot].show_skill(skill)
 	_let_go(slot)
+
+
+## A Skill was just learned into `slot`: its picture flies there from `from`, and the slot lights up. Where the
+## device asks for less motion it only lights up.
+func welcome(slot: int, from: Vector2) -> void:
+	var button := _buttons[slot]
+	# accessibility_should_reduce_animation() says 1 for yes, 0 for no, -1 when it can't tell.
+	if DisplayServer.accessibility_should_reduce_animation() == 1:
+		button.light_up()
+		return
+	var flying := SkillPictureScene.instantiate() as SkillPicture
+	flying.texture = player.skill_bar.skill_in(slot).icon
+	add_child(flying)
+	flying.size = Vector2.ONE * small_size
+	flying.pivot_offset = flying.size / 2.0
+	flying.scale = Vector2.ONE * WELCOME_SCALE
+	flying.position = from - flying.size / 2.0
+	button.modulate.a = 0.0 # it isn't there yet
+	var tween := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(flying, ^"position", button.centre() - flying.size / 2.0, WELCOME_SECONDS)
+	tween.parallel().tween_property(flying, ^"scale", Vector2.ONE, WELCOME_SECONDS)
+	tween.tween_callback(func() -> void:
+		flying.queue_free()
+		button.modulate.a = 1.0
+		button.light_up())
 
 
 func _cmd_touch(args: PackedStringArray) -> String:

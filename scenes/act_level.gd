@@ -1,13 +1,14 @@
 class_name ActLevel
 extends Node3D
 ## A Level of an Act (see GLOSSARY.md): hand-built, with a ribbon across its Exit that tears once every
-## Enemy under its Enemies node is dead and its Parcel, if it has one, is taken. Those under its Optional
-## node, in side rooms, don't hold it. Then the Exit leads to
-## `next`, or ends the Act without one. The game scene changes the Level (Game.change_level()); this only
+## Enemy under its Enemies node is dead. Those under its Optional node, in side rooms, don't hold it. Then the
+## Exit leads to `next`, or ends the Act without one. The game scene changes the Level (Game.change_level()); this only
 ## says when.
 
 ## The player's Character walked into the open Exit. Emitted once.
 signal exit_reached
+## The player's Character came up to the rocks that only Burrow leads past, its AtRocks area. Each time.
+signal rocks_reached
 
 ## The ribbon's print once torn.
 @export var torn_ribbon: Texture2D
@@ -30,7 +31,7 @@ signal exit_reached
 @export var boss_music: AudioStream
 
 var _made_tougher := false
-var _left := 0 # what still keeps the Exit closed: living Enemies, and a Parcel not taken
+var _left := 0 # what still keeps the Exit closed: living Enemies
 
 @onready var _exit: Area3D = $Exit
 @onready var _ribbon: Sprite3D = $Ribbon
@@ -54,10 +55,9 @@ func _ready() -> void:
 	for enemy: Enemy in $Enemies.get_children():
 		_left += 1
 		enemy.sunk.connect(_count_down)
-	var parcel := get_node_or_null(^"Parcel") as Parcel
-	if parcel:
-		_left += 1
-		parcel.taken.connect(_count_down)
+	var at_rocks := get_node_or_null(^"AtRocks") as Area3D # masks only the `player` layer too
+	if at_rocks:
+		at_rocks.body_entered.connect(func(_body: Node3D) -> void: rocks_reached.emit())
 	if _left == 0:
 		_open_exit()
 

@@ -18,7 +18,7 @@ Each Level looks like its name, so nobody takes one for the Garden gate or for a
 
 ## Rules
 
-1. Nothing about the fights changes: the Enemies, chests, Pots, pillars, Parcels, Entrances and Exits stand where they
+1. Nothing about the fights changes: the Enemies, chests, Pots, pillars, Entrances and Exits stand where they
    stood, and so does the floor.
 2. What is solid stays at least 0.75 from an Enemy, the Entrance and the Exit. Openings stay at least three tiles wide.
 3. What is tall stands against the north and west walls or outside them, where it hides no ground to fight on.

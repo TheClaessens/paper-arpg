@@ -36,7 +36,7 @@ Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for n
 | `set_out` | 1 | A box stamp and lip pop lead into paper and squash pulling taut, carrot snaps, a cardboard swish and a satchel thud with rising foil shimmer. | 174941, 202230, 251648, 364932, 383110, 389438, 450043, 463763, 464302, 465450, 523230, 764585 |
 | `step` | 6 | Each box tap sets cardboard and stone vibrating briefly while sliding paper and loose soil make the scuff. | 464302, 465450, 696531 |
 | `postbox` | 2 | A modelled iron flap rattles on a sticky spring hinge with muted box impacts at the stops and loose paper sliding and fluttering inside. | 389438, 450043, 464302, 465450 |
-| `parcel` | 1 | Carrot and celery snaps twang like string as paper, pepper and squash rip apart to reveal a card with a box tap and ringing foil. | 383110, 385965, 389438, 450043, 464302, 465450, 764585, 862073 |
+| `learn` | 1 | Carrot and celery snaps twang like string as paper, pepper and squash rip apart to reveal a card with a box tap and ringing foil. | 383110, 385965, 389438, 450043, 464302, 465450, 764585, 862073 |
 | `ribbon_tear` | 2 | Paper, pepper, squash and pulled plant fibres stretch over a vibrating ribbon until two carrot snaps release the ends. | 174941, 383110, 385965, 387083, 389438, 450043, 464302, 764585 |
 | `roots` | 3 | Pulled plant fibres, soil and snapping celery drive a woody creak before a rabbit thump and a box strike land together. | 386007, 387083, 465450, 696531, 862073 |
 | `grow` | 3 | Trowelled soil and a pulled root squeak into a tiny lip pop with a springy centre and a fleck of leaf. | 202230, 260130, 387083, 696531 |

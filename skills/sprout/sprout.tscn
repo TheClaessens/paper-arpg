@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://skills/sprout/super_sling.tscn" id="12_super_sling"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot_burst.tscn" id="13_burst"]
 [ext_resource type="AudioStream" path="res://sounds/super_hit.tres" id="super_hit_sound"]
+[ext_resource type="VideoStream" path="res://skills/sprout/previews/sprout.ogv" id="preview"]
 
 [sub_resource type="Resource" id="super_damage"]
 script = ExtResource("8_number_change")
@@ -58,6 +59,8 @@ burst_look = ExtResource("13_burst")
 burst_sound = ExtResource("super_hit_sound")
 tags = Array[StringName]([&"Spell"])
 title = "Sprout"
+description = "Plant a little helper. It hits nearby enemies for a bit, then quits."
+preview = ExtResource("preview")
 icon = ExtResource("3_icon")
 aim_mode = ExtResource("2_spot")
 cooldown = 12.0

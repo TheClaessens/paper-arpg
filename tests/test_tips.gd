@@ -59,7 +59,7 @@ func test_none_outside_the_act() -> void:
 
 
 func test_the_arrows_lead_to_the_first_point_and_leave_the_choice_open() -> void:
-	_finish_first(4)
+	_finish_first(5)
 	player.build.points = 1
 	assert_eq(tips.wanted(), Tips.Tip.SPEND_POINT)
 	assert_eq(menu.targets(Tips.Tip.SPEND_POINT), [menu.get_node(^"%Pause")] as Array[Control], "the way in")
@@ -82,7 +82,7 @@ func test_the_arrows_lead_to_the_first_point_and_leave_the_choice_open() -> void
 
 
 func test_the_arrows_lead_to_the_first_gear_and_its_first_stamp() -> void:
-	_finish_first(5)
+	_finish_first(6)
 	Fixture.gear(player, &"postmark", Rarity.Tier.COMMON, 1)
 	player.satchel.gain(Stamp.named(&"thorn", 1))
 	assert_eq(tips.wanted(), Tips.Tip.WEAR_GEAR)
@@ -98,8 +98,21 @@ func test_the_arrows_lead_to_the_first_gear_and_its_first_stamp() -> void:
 	assert_true(tips.is_done(Tips.Tip.STICK_STAMP))
 
 
-func test_burrow_is_taught_as_it_arrives() -> void:
+func test_learning_is_taught_as_the_first_skill_waits() -> void:
 	_finish_first(2)
+	assert_eq(tips.wanted(), -1)
+	player.character_level.current = 2
+	assert_eq(tips.wanted(), Tips.Tip.LEARN)
+	game.learn_button._process(0.0)
+	assert_eq(game.learn_button.targets().size(), 1)
+	player.learning.learn(BURROW, 1)
+	assert_eq(tips.wanted(), Tips.Tip.BURROW)
+	tips._process(0.1)
+	assert_true(tips.is_done(Tips.Tip.LEARN))
+
+
+func test_burrow_is_taught_as_it_arrives() -> void:
+	_finish_first(3)
 	player.learn(BURROW)
 	assert_eq(tips.wanted(), Tips.Tip.BURROW)
 	player.skill_activated.emit(1)
@@ -107,7 +120,7 @@ func test_burrow_is_taught_as_it_arrives() -> void:
 
 
 func test_picking_up_is_taught_once_something_lies_there() -> void:
-	_finish_first(3)
+	_finish_first(4)
 	assert_eq(tips.wanted(), -1)
 	var drop: Drop = Drops.DropScene.instantiate()
 	drop.item = Stamp.named(&"thorn", 1)
@@ -124,7 +137,7 @@ func test_picking_up_is_taught_once_something_lies_there() -> void:
 
 
 func test_opening_the_skill_bar_ends_its_tip() -> void:
-	_finish_first(4)
+	_finish_first(5)
 	player.learn(BURROW)
 	player.learn(SPROUT)
 	assert_eq(tips.wanted(), Tips.Tip.SKILL_BAR)

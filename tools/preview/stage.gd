@@ -8,7 +8,8 @@ extends SceneTree
 ##                     node (its number in the `tree` command), also (such numbers of Nodes that count in
 ##                     both parts, for a Node that builds on them), luck (another number lands Carrot
 ##                     Rain's carrots elsewhere)
-##   [without] [with]  the Skill first without its Node and then with it: seconds, enemies and steps
+##   [without] [with]  the Skill first without its Node and then with it: seconds, enemies and steps. The
+##                     Preview of a Skill itself, for the Learn screen, has only [without] and no node
 ## An enemy is [scene in characters/enemy, right, down, Health] and drops nothing. It stands still, or
 ## fights with a fifth value, true. A step is [second, command]: a command of the Console, or one of these.
 ## Right and down are metres on the screen, from the player or for a carrot from the spot.
@@ -45,7 +46,8 @@ func _initialize() -> void:
 		return
 	_folder = args[1]
 	for part: String in ["without", "with"]:
-		await _film(part)
+		if _plan.has_section(part):
+			await _film(part)
 	print("%d pictures" % _written)
 	quit()
 
@@ -62,7 +64,8 @@ func _film(part: String) -> void:
 			_do((steps[done] as Array)[1] as String)
 			done += 1
 		if frame % EVERY == 0:
-			await RenderingServer.frame_post_draw
+			# Drawn by hand: macOS draws nothing in a window that others cover, and waiting for it would skip time.
+			RenderingServer.force_draw(false)
 			var picture := root.get_texture().get_image()
 			picture.resize(784, 440, Image.INTERPOLATE_LANCZOS)
 			picture.save_png(_folder.path_join("%04d.png" % _written))

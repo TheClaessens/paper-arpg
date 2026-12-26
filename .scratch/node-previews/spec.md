@@ -37,6 +37,9 @@ lasts, keeps its icon: its words say it all (decided on 25 December 2026).
 
 Travel nodes only change numbers, so none has one.
 
+A Skill the player learns has one of its own, `skills/<skill>/previews/<skill>.cfg`, for its card in the Learn screen
+(`.scratch/learn-skills/spec.md`): only the Skill, in 2 to 4 seconds.
+
 ## Filming one
 
 1. Write its plan, `skills/<skill>/previews/<node>.cfg`: `tools/preview/stage.gd` says how. The Skill shows first

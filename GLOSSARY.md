@@ -439,7 +439,7 @@ The one colour a Skill owns, such as blue for the Attack. The colour appears on 
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Preview**:
-A short, silent film of a Skill played with one of its Nodes, looping at the top of that Node's panel on the Skill page, so the player can watch what the Node does before a point goes in. It shows the Skill first without the Node and then with it, from where the Node's icon stands in the film's corner. It is filmed in the real game from a written plan, so it can be filmed again. Meant for Nodes that change what a Skill does, not for one that only changes a number, as a Travel node does.
+A short, silent film of a Skill played with one of its Nodes, looping at the top of that Node's panel on the Skill page, so the player can watch what the Node does before a point goes in. It shows the Skill first without the Node and then with it, from where the Node's icon stands in the film's corner. It is filmed in the real game from a written plan, so it can be filmed again. Meant for Nodes that change what a Skill does, not for one that only changes a number, as a Travel node does. A Skill has a Preview of its own too, on its card in the Learn screen, which shows only the Skill.
 _Avoid_: Demo, example, trailer, clip
 
 **Skill page**:

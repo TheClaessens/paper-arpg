@@ -11,9 +11,6 @@
 [ext_resource type="Script" path="res://characters/villager/villager.gd" id="10_16cq2"]
 [ext_resource type="Resource" path="res://characters/villager/bunny_portrait.tres" id="11_f0uxs"]
 [ext_resource type="Resource" path="res://scenes/rounds/depot_conversation.tres" id="12_fpmrs"]
-[ext_resource type="PackedScene" path="res://props/parcel.tscn" id="13_tkncs"]
-[ext_resource type="Script" path="res://props/parcel.gd" id="14_acaar"]
-[ext_resource type="PackedScene" path="res://skills/carrot_rain/carrot_rain.tscn" id="15_2atlv"]
 [ext_resource type="PackedScene" path="res://props/pot.tscn" id="16_qnh1e"]
 [ext_resource type="PackedScene" path="res://props/column.tscn" id="17_uu0hd"]
 
@@ -64,14 +61,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 4.4)
 script = ExtResource("10_16cq2")
 portrait = ExtResource("11_f0uxs")
 conversation = ExtResource("12_fpmrs")
-
-[node name="Parcel" type="Area3D" parent="." unique_id=1868607837 groups=["parcels"] instance=ExtResource("13_tkncs")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, 3)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("14_acaar")
-skill = ExtResource("15_2atlv")
 
 [node name="Pot2" type="StaticBody3D" parent="." unique_id=339283696 instance=ExtResource("16_qnh1e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 6.5)
