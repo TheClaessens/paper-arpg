@@ -32,6 +32,11 @@ const TOGETHER := 0.45
 const GUARDIAN_VIEW := 8.5
 ## The Exit room's sides in the Guardian's Dungeon, in cells.
 const GUARDIAN_ROOM := Vector2i(9, 11)
+## An Enemy this near the player is made at once, in metres: farther than the camera shows, than the maps draw
+## and than any Skill reaches.
+const NEAR := 16.0
+## How many of the farther ones are made each frame.
+const MADE_A_FRAME := 2
 ## The red wax at a Registered Enemy's feet.
 const WAX := preload("res://scenes/rounds/wax.tscn")
 
@@ -46,12 +51,23 @@ const WAX := preload("res://scenes/rounds/wax.tscn")
 
 ## The Round it is part of. Set it before the Dungeon enters the tree.
 var round: Round
+## The player's Character, if the far Enemies may be made in the frames after it enters the tree, never near
+## the player. Set it before then too. Null: all of them are there from the start.
+var player: Player
 ## The Enemy that keeps the Exit: the Guardian in the last Dungeon.
 var keeper: Enemy
 
+var _still_to_make: Array[Waiting] = []
 var _draw := RandomNumberGenerator.new() # draws the kinds, apart from what lays out the rooms
 
 @onready var _ribbon: Sprite3D = $Ribbon
+
+
+## An Enemy still to be made: what it will be is decided already, so when it is made changes nothing else.
+class Waiting:
+	var kind: PackedScene
+	var spot: Vector2
+	var registered: bool
 
 
 func _enter_tree() -> void:
@@ -81,6 +97,22 @@ func _ready() -> void:
 	_ribbon.position = _exit.position + out_of_wall * 0.55 + Vector3.UP * 0.5
 	_ribbon.rotation.y = 0.0 if out_of_wall.x == 0.0 else PI / 2.0
 	keeper.sunk.connect(_open_exit)
+	set_process(not _still_to_make.is_empty())
+
+
+# Made all at once, the Enemies make the frame that changes Levels a long one.
+func _process(_delta: float) -> void:
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	var later: Array[Waiting] = []
+	var made := 0
+	for waiting in _still_to_make:
+		if made < MADE_A_FRAME or waiting.spot.distance_to(at) <= NEAR:
+			_make(waiting.kind, waiting.spot, false, waiting.registered)
+			made += 1
+		else:
+			later.append(waiting)
+	_still_to_make = later
+	set_process(not _still_to_make.is_empty())
 
 
 ## The Guardian, or null in a Dungeon that isn't its Round's last.
@@ -167,7 +199,20 @@ func _drawn(from: Array[RoundKind]) -> RoundKind:
 	return from[_draw.rand_weighted(weights)]
 
 
+# Makes an Enemy now, or puts it off if it is far enough. The keeper never waits: the Exit and the Boss bar
+# need it.
 func _place(kind: PackedScene, spot: Vector2, keeps: bool, registered := false) -> void:
+	if player == null or keeps or spot.distance_to(layout.entrance) <= NEAR:
+		_make(kind, spot, keeps, registered)
+		return
+	var waiting := Waiting.new()
+	waiting.kind = kind
+	waiting.spot = spot
+	waiting.registered = registered
+	_still_to_make.append(waiting)
+
+
+func _make(kind: PackedScene, spot: Vector2, keeps: bool, registered: bool) -> void:
 	var enemy := kind.instantiate() as Enemy
 	enemy.make_tougher(round.health_factor(), round.damage_factor(), round.speed_factor())
 	enemy.brings_tougher = Vector3(round.health_factor(), round.damage_factor(), round.speed_factor())

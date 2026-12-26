@@ -102,7 +102,8 @@ func _place_packs() -> void:
 			_packs.add_child(enemy)
 
 
-## Its living Enemies: a dead one is gone, though it is still sinking through the floor.
+## Its living Enemies: a dead one is gone, though it is still sinking through the floor. A RoundDungeon the
+## player has just entered may still have some to make, far from them.
 func enemies() -> Array[Enemy]:
 	var living: Array[Enemy] = []
 	for child in _packs.get_children():
