@@ -213,6 +213,36 @@ func test_the_pause_menu_leads_back_to_the_depot() -> void:
 	assert_eq(game.progress.rounds, 0)
 
 
+# The Enemies of a Dungeon left are out of the tree at once and freed soon after.
+func test_leaving_a_dungeon_at_once_leaves_none_of_its_enemies() -> void:
+	var game := await _start_depot()
+	game.start_round(10)
+	var left: RoundDungeon = game.world.get_node("RoundDungeon")
+	await wait_physics_frames(5) # avoidance pushes them apart by now, and still answers once they left
+	var its := left.enemies()
+	game._to_next_round_dungeon()
+	for enemy in its:
+		assert_false(enemy.is_inside_tree())
+	var group := Faction.group(Faction.Id.ENEMIES)
+	var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+	assert_eq(get_tree().get_nodes_in_group(group).size(), dungeon.enemies().size())
+	game._lose_round()
+	await wait_process_frames(80)
+	assert_eq(get_tree().get_nodes_in_group(group).size(), 0)
+	assert_false(is_instance_valid(left))
+	for i in its.size():
+		assert_false(is_instance_valid(its[i]))
+
+
+func test_the_game_frees_what_it_left_behind_when_it_goes() -> void:
+	var game := await _start_depot()
+	game.start_round(10)
+	var enemy := (game.world.get_node("RoundDungeon") as RoundDungeon).enemies()[0]
+	game._lose_round()
+	game.get_parent().free()
+	assert_false(is_instance_valid(enemy))
+
+
 # Rule 3.
 func test_the_depot_is_safe() -> void:
 	var game := await _start_depot()

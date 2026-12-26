@@ -112,6 +112,17 @@ func enemies() -> Array[Enemy]:
 	return living
 
 
+## Takes its Enemies, and what they left beside them, out of it and hands them over to be freed. Once it is
+## out of the tree. One already on its way out goes with the Dungeon.
+func give_up_packs() -> Array[Node]:
+	var given: Array[Node] = []
+	for child in _packs.get_children():
+		if not child.is_queued_for_deletion():
+			_packs.remove_child(child)
+			given.append(child)
+	return given
+
+
 ## A point of the layout, in metres on the ground.
 static func _metres(point: Vector2) -> Vector3:
 	return Vector3(point.x, 0.0, point.y)

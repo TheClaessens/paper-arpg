@@ -25,6 +25,8 @@ const NO_SEED := -1
 ## How much of the world the camera shows from top to bottom, in world units. A Level of an Act may ask
 ## for more (ActLevel.view_height).
 const VIEW_HEIGHT := 6.0
+## How many Enemies of a Dungeon left behind are freed each frame.
+const FREED_A_FRAME := 3
 
 ## A playable study can start in a particular Level. The Exit still leads to a fresh Dungeon.
 @export var opening_level: PackedScene = DUNGEON
@@ -76,6 +78,7 @@ var _round: Round # the Round the player is on, or null
 var _level: Node3D # the Level the game is in
 var _seed := NO_SEED # its Seed
 var _restart: SceneTreeTimer # the restart the player's death set going, or null
+var _left_behind: Array[Node] = [] # Enemies of a Dungeon left, out of the tree and still to be freed
 var _hidden_hud: Array[Control] = [] # the HUD pieces a Conversation hid, to show again as it ends
 
 
@@ -85,6 +88,19 @@ func _enter_tree() -> void:
 	Console.register(&"dungeon", _cmd_dungeon, &"World", "[<seed>]", "Change to a new Dungeon, random Seed if none.")
 	Console.register(&"round", _cmd_round, &"World", "<depth>", "Start a Round at a Depth.")
 	Console.register(&"talk", _cmd_talk, &"World", "", "Go to the villager garden, to talk to the bunny.")
+
+
+# Out of the tree, nothing else frees them.
+func _exit_tree() -> void:
+	for enemy in _left_behind:
+		enemy.free()
+	_left_behind.clear()
+
+
+# Freed all at once, a Dungeon's Enemies make the frame that changes Levels a long one.
+func _process(_delta: float) -> void:
+	for i in mini(FREED_A_FRAME, _left_behind.size()):
+		(_left_behind.pop_back() as Node).free()
 
 
 func _ready() -> void:
@@ -230,6 +246,8 @@ func change_level(level: Node3D, seed := NO_SEED) -> void:
 func _clear_world() -> void:
 	if _level:
 		world.remove_child(_level) # now, so two Levels' navmeshes and colliders never overlap for a frame
+		if _level is Dungeon:
+			_left_behind.append_array((_level as Dungeon).give_up_packs())
 		_level.queue_free()
 	for child in world.get_children():
 		if child != player:
