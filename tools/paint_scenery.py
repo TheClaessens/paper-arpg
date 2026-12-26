@@ -1,10 +1,12 @@
-"""Turns pack models into painted scenery: bends them so they look handmade, and lays a painting on each.
+"""Turns models into painted scenery: bends them so they look handmade, and lays a painting on each.
+Which models a Level has, from the packs or our own, is in tools/scenery_pieces.py.
 
-  blender -b --factory-startup -P tools/paint_scenery.py -- views <folder> [piece ...]
+  blender -b --factory-startup -P tools/paint_scenery.py -- views <level> <folder> [piece ...]
       bends the models and takes a picture of each from the game's camera, <folder>/<piece>/view.png, to be
       painted over as <folder>/<piece>/painted.png: same place, same size, on plain white.
-  blender -b --factory-startup -P tools/paint_scenery.py -- lay <folder> <out>
-      writes <out>/<piece>.glb, the bent models, and <out>/paint.png, all paintings on one sheet.
+  blender -b --factory-startup -P tools/paint_scenery.py -- lay <level> <folder> <out>
+      writes <out>/<piece>.glb, the bent models, and <out>/paint.png, all paintings on one sheet,
+      and the sheet's two materials, <out>/solid.tres and <out>/fringe.tres, where there are none yet.
 
 The camera never turns, so a piece is painted for one direction: one that faces two ways is two pieces.
 Each .glb has two materials. `solid` is the model with the painting on it. `fringe` is a card through its
@@ -22,6 +24,10 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector, noise
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scenery_shapes  # noqa: E402
+from scenery_pieces import FLAT, LEVELS, MADE  # noqa: E402
+
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 PACKS = {
     "forest": ("kenney/kenney_mini-forest/Models/GLB format/%s.glb", 1.0),
@@ -32,6 +38,7 @@ VIEW = 1024  # pixels, square
 MARGIN = 1.2  # room around the model in its view, for the fringe
 SHEET = 2048
 PIXELS_PER_METRE = 150  # what the largest phone shows
+PIECES = {}  # those of the Level asked for
 PALE = 0.90  # paler than this, and joined to the border, is the white around a painting
 
 
@@ -44,82 +51,11 @@ PITCH = math.radians(35)
 TO_CAMERA = turned(math.cos(PITCH) * math.sqrt(0.5), math.sin(PITCH), math.cos(PITCH) * math.sqrt(0.5))
 RIGHT = turned(math.sqrt(0.5), 0, -math.sqrt(0.5))
 UP = TO_CAMERA.cross(RIGHT)
-TO_SUN = turned(-0.53, 0.766, 0.37)# Two paintings of one model, so they share its bends.
+TO_SUN = turned(-0.53, 0.766, 0.37)
+# Two paintings of one model, so they share its bends.
 SAME_BENDS = {"hedge_bloom": "hedge_west"}
 # Their fringe hangs in front, over the edge of the wall they stand on, instead of behind them.
 IN_FRONT = ("hedge_north", "hedge_west", "hedge_bloom")
-
-
-def lawn(wide, deep):
-    """A lawn of the park's sliced floor, with its middle at 0."""
-    def row(i, count):
-        return 0 if i == 0 else 2 if i == count - 1 else 1
-    return [("park", "floor_grass_sliced_" + ("ABC", "DEF", "GHI")[row(j, deep)][row(i, wide)], 0, 1,
-             (i + 0.5 - wide / 2, 0, j + 0.5 - deep / 2)) for i in range(wide) for j in range(deep)]
-
-
-# piece: (parts, bend). A part is (pack, model, yaw, scale, where: a height, or x, y and z). `bend` is how far
-# it is from straight: 1 for wood and stone, more for leaves. FLAT lies on the ground: a card, not a model.
-FLAT = 0
-PIECES = {
-    # the hedged garden
-    "hedge_north": ([("park", "hedge_straight", 0, (1, 1.3, 1.35), 0)], 1.6),
-    "hedge_west": ([("park", "hedge_straight", 90, (1, 1.3, 1.35), 0)], 1.6),
-    "hedge_bloom": ([("park", "hedge_straight", 90, (1, 1.3, 1.35), 0)], 1.6),
-    "lawn_long": (lawn(3, 7), FLAT),
-    "lawn_short": (lawn(3, 5), FLAT),
-    "fountain": ([("park", "fountain", 0, 0.8, 0)], 0.8),
-    "bench": ([("park", "bench", 90, 0.9, 0)], 1.1),
-    "lamp": ([("park", "street_lantern", 0, 0.9, 0)], 1),
-    "tree_round": ([("park", "tree", 20, 0.9, 0)], 1.4),
-    "tree_large": ([("park", "tree_large", 0, 1.1, 0)], 1.4),
-    "bush_large": ([("park", "bush_large", 0, 1.1, 0)], 1.6),
-    "bush": ([("park", "bush", 0, 1.1, 0)], 1.6),
-    "flowers_a": ([("park", "flower_A", 0, 1.3, 0)], 1),
-    "flowers_b": ([("park", "flower_B", 0, 1.3, 0)], 1),
-    # the camp
-    "rocks_deck": ([("forest", "rocks-high", 0, 1, 0), ("forest", "platform", 0, 1, 0.5)], 1.3),
-    "rocks_high": ([("forest", "rocks-high", 0, 1, 0)], 1.4),
-    "rocks_low": ([("forest", "rocks-low", 0, 1, 0)], 1.4),
-    "rocks_low_west": ([("forest", "rocks-low", 90, 1, 0)], 1.4),
-    "lookout": ([
-        ("forest", "building-structure", 0, 1, 0), ("forest", "building-platform", 0, 1, 1.0),
-        ("forest", "building-roof", 0, 1, 1.45), ("forest", "ladder", 0, 1, (0, 0, 0.65))], 1.3),
-    "tent": ([("forest", "tent", -35, 1, 0)], 1.3),
-    "flag": ([("forest", "flag", 0, 1, 0)], 1.2),
-    "target": ([("forest", "target", 60, 1, 0)], 1.2),
-    "fence": ([("forest", "fence", 90, 1, 0)], 1.4),
-    "grass": ([("forest", "patch-grass", 0, 1, 0)], FLAT),
-    "plant": ([("forest", "plant", 0, 1, 0)], 1.4),
-    "stones": ([("forest", "stones", 30, 0.7, 0)], 1.2),
-    "pine_tall": ([("forest", "tree-high", 0, 1.15, 0)], 1.4),
-    "pine": ([("forest", "tree", 0, 1.15, 0)], 1.4),
-    # the old graves
-    "crypt": ([("halloween", "crypt", 0, 0.85, 0)], 1.2),
-    "arch": ([("halloween", "arch", 0, (1.68, 1.15, 1.3), 0)], 1.2),
-    "railing": ([("halloween", "fence", 0, 1, 0)], 1.2),
-    "railing_broken": ([("halloween", "fence_broken", 0, 1, 0)], 1.2),
-    "grave_a": ([("halloween", "grave_A", 0, 1, 0)], 1.3),
-    "grave_b": ([("halloween", "grave_B", 0, 1, 0)], 1.3),
-    "grave_broken": ([("halloween", "grave_A_destroyed", 0, 1, 0)], 1.2),
-    "marker_a": ([("halloween", "gravemarker_A", 30, 1, 0)], 1.4),
-    "marker_b": ([("halloween", "gravemarker_B", 10, 1, 0)], 1.4),
-    "gravestone": ([("halloween", "gravestone", 30, 1, 0)], 1.4),
-    "tree_dead": ([("halloween", "tree_dead_medium", -20, 1, 0)], 1.2),
-    "post_lantern": ([("halloween", "post_lantern", 90, 0.9, 0)], 1.3),
-    "shrine": ([("halloween", "shrine_candles", -90, 1, 0)], 1.2),
-    "pumpkin_lantern": ([("halloween", "pumpkin_orange_jackolantern", 30, 1, 0)], 1),
-    "pumpkin": ([("halloween", "pumpkin_orange", 0, 1, 0)], 1.2),
-    "pumpkin_small": ([("halloween", "pumpkin_orange_small", 0, 1, 0)], 1.2),
-    "pumpkin_yellow": ([("halloween", "pumpkin_yellow", 0, 1, 0)], 1.2),
-    "path_a": ([("halloween", "path_A", 0, 1.2, 0)], FLAT),
-    "path_b": ([("halloween", "path_B", 0, 1.2, 0)], FLAT),
-    "path_c": ([("halloween", "path_C", 0, 1.2, 0)], FLAT),
-    "autumn_red": ([("halloween", "tree_pine_orange_large", 0, 0.9, 0)], 1.4),
-    "autumn_red_small": ([("halloween", "tree_pine_orange_medium", 0, 1, 0)], 1.4),
-    "autumn_gold": ([("halloween", "tree_pine_yellow_large", 0, 0.9, 0)], 1.4),
-    "autumn_gold_small": ([("halloween", "tree_pine_yellow_medium", 0, 1, 0)], 1.4),
-}
 
 
 def triangles_of(parts):
@@ -127,13 +63,18 @@ def triangles_of(parts):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     found = {}
     for pack, model, yaw, scale, place in parts:
-        path, size = PACKS[pack]
-        before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=os.path.join(ASSETS, path % model))
         scale = scale if isinstance(scale, tuple) else (scale,) * 3
         place = place if isinstance(place, tuple) else (0, place, 0)
+        path, size = PACKS.get(pack, ("", 1.0))
         moved = (Matrix.Translation(turned(*place)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
                  @ Matrix.Diagonal((scale[0] * size, scale[2] * size, scale[1] * size, 1)))
+        if pack == MADE:
+            for corners, colour in scenery_shapes.triangles(model):
+                corners = [moved @ corner for corner in corners]
+                found[len(found)] = [(corners, colour)]
+            continue
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ASSETS, path % model))
         new = [thing for thing in bpy.data.objects if thing not in before]
         for thing in new:
             if thing.parent is None:
@@ -259,6 +200,14 @@ def _waver(made, chance, bend, size):
         vert.co = spot + Vector((push.x, push.y, push.z * held)) + lean * height
 
 
+def net_faces(mesh):
+    """Which faces are a net: painted with holes, so the game shows the painting's card there and no model."""
+    ink = mesh.color_attributes["Pack"].data
+    nets = [Vector(colour) for colour in scenery_shapes.NETS]
+    return [any((Vector(ink[face.loop_start].color[:3]) - net).length < 0.004 for net in nets)
+            for face in mesh.polygons]
+
+
 def frame_of(mesh):
     across = [v.co.dot(RIGHT) for v in mesh.vertices]
     along = [v.co.dot(UP) for v in mesh.vertices]
@@ -269,6 +218,7 @@ def frame_of(mesh):
 def take_view(name, folder):
     mesh = bent_model(name)
     x, y, size = frame_of(mesh)
+    nets = net_faces(mesh)
     scene = bpy.context.scene
     model = bpy.data.objects.new(name, mesh)
     scene.collection.objects.link(model)
@@ -312,6 +262,13 @@ def take_view(name, folder):
     pixels[..., :3] = pixels[..., :3] * pixels[..., 3:] + 1 - pixels[..., 3:]
     pixels[..., 3] = 1
     write(pixels, os.path.join(folder, name, "view.png"))
+    if any(nets):  # their holes are cut out like what is around the model
+        made = bmesh.new()
+        made.from_mesh(mesh)
+        bmesh.ops.delete(made, geom=[face for face, net in zip(made.faces[:], nets) if net], context="FACES")
+        made.to_mesh(mesh)
+        made.free()
+        bpy.ops.render.render(write_still=True)
     print("VIEW", name, len(mesh.polygons), "triangles, %.2f m" % size)
 
 
@@ -392,6 +349,17 @@ def smaller(pixels, size):
     return out
 
 
+MATERIAL = """[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://rendering/scenery/%s.gdshader" id="1_%s"]
+[ext_resource type="Texture2D" path="res://%s" id="2_paint"]
+
+[resource]
+shader = ExtResource("1_%s")
+shader_parameter/sheet = ExtResource("2_paint")
+"""
+
+
 def lay(folder, out):
     names = list(PIECES)
     missing = [name for name in names if not os.path.exists(os.path.join(folder, name, "painted.png"))]
@@ -414,7 +382,19 @@ def lay(folder, out):
         crop, (left, bottom) = crops[name], places[name]
         _write_model(name, out, lambda u, v: (
             (left + u * crop[4] - crop[0]) / SHEET, (bottom + v * crop[4] - crop[1]) / height), crop)
+    for kind in ("solid", "fringe"):
+        _write_material(kind, out)
     print("SHEET %d x %d, %d pieces" % (SHEET, height, len(names)))
+
+
+def _write_material(kind, out):
+    """The game's material for the sheet, unless there is one: it has a uid that the Level knows it by."""
+    path = os.path.join(out, kind + ".tres")
+    if os.path.exists(path):
+        return
+    sheet = os.path.relpath(os.path.join(out, "paint.png")).replace(os.sep, "/")
+    with open(path, "w") as file:
+        file.write(MATERIAL % (kind, kind, sheet, kind))
 
 
 def _crop(used, metres):
@@ -441,8 +421,9 @@ def _write_model(name, out, place, crop):
     mesh = bent_model(name)
     x, y, size = frame_of(mesh)
     corners, faces, spots, kinds = [], [], [], []
+    nets = net_faces(mesh)
     for face in mesh.polygons if PIECES[name][1] != FLAT else ():
-        if max(face.normal.dot(TO_CAMERA), face.normal.dot(TO_SUN)) < -0.3:
+        if nets[face.index] or max(face.normal.dot(TO_CAMERA), face.normal.dot(TO_SUN)) < -0.3:
             continue  # neither the camera nor the sun sees it
         faces.append(tuple(range(len(corners), len(corners) + 3)))
         kinds.append(0)
@@ -486,8 +467,9 @@ def _write_model(name, out, place, crop):
 
 if __name__ == "__main__":
     words = sys.argv[sys.argv.index("--") + 1:]
+    PIECES = LEVELS[words[1]]
     if words[0] == "views":
-        for piece in words[2:] or PIECES:
-            take_view(piece, words[1])
+        for piece in words[3:] or PIECES:
+            take_view(piece, words[2])
     else:
-        lay(words[1], words[2])
+        lay(words[2], words[3])

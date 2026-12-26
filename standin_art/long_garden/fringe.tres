@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cq4e4bo56i4c1"]
+
+[ext_resource type="Shader" path="res://rendering/scenery/fringe.gdshader" id="1_fringe"]
+[ext_resource type="Texture2D" path="res://standin_art/long_garden/paint.png" id="2_paint"]
+
+[resource]
+shader = ExtResource("1_fringe")
+shader_parameter/sheet = ExtResource("2_paint")

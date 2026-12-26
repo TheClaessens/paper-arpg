@@ -18,6 +18,52 @@
 [ext_resource type="PackedScene" path="res://skills/burrow/burrow.tscn" id="17_batn6"]
 [ext_resource type="PackedScene" path="res://props/postbox.tscn" id="18_gy1wt"]
 [ext_resource type="NavigationMesh" uid="uid://bwd62cut05fbv" path="res://scenes/first_act/fallen_arch_navmesh.tres" id="navmesh"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/fallen_arch_scenery/hall_solid.res" id="scenery_hall_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/fallen_arch_scenery/hall_fringe.res" id="scenery_hall_fringe"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/fallen_arch_scenery/court_solid.res" id="scenery_court_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/fallen_arch_scenery/court_fringe.res" id="scenery_court_fringe"]
+
+[sub_resource type="BoxShape3D" id="Scenery_1"]
+size = Vector3(1.5, 0.9, 1.2)
+
+[sub_resource type="BoxShape3D" id="Scenery_2"]
+size = Vector3(2, 0.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="Scenery_3"]
+size = Vector3(0.8, 0.9, 1)
+
+[sub_resource type="BoxShape3D" id="Scenery_4"]
+size = Vector3(2.6, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="Scenery_5"]
+size = Vector3(0.5, 0.9, 2.6)
+
+[sub_resource type="BoxShape3D" id="Scenery_6"]
+size = Vector3(0.95, 0.9, 0.95)
+
+[sub_resource type="BoxShape3D" id="Scenery_7"]
+size = Vector3(3.2, 0.8, 0.75)
+
+[sub_resource type="BoxShape3D" id="Scenery_8"]
+size = Vector3(1.1, 0.9, 1.1)
+
+[sub_resource type="BoxShape3D" id="Scenery_9"]
+size = Vector3(0.55, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="Scenery_10"]
+size = Vector3(0.45, 0.6, 0.45)
+
+[sub_resource type="BoxShape3D" id="Scenery_11"]
+size = Vector3(0.3, 1.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Scenery_12"]
+size = Vector3(1.5, 0.9, 1.5)
+
+[sub_resource type="BoxShape3D" id="Scenery_13"]
+size = Vector3(0.88, 0.9, 0.88)
+
+[sub_resource type="BoxShape3D" id="Scenery_14"]
+size = Vector3(1, 0.9, 1)
 
 [node name="FallenArch" type="Node3D" unique_id=764460749]
 script = ExtResource("1_e3xld")
@@ -29,6 +75,7 @@ drop_level = 2
 [node name="Garden" parent="." unique_id=791675716 node_paths=PackedStringArray("tiles") instance=ExtResource("5_baenh")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 postbox_at_exit = false
+bare = Array[Rect2i]([Rect2i(9, 0, 5, 1), Rect2i(3, 0, 4, 1), Rect2i(14, 0, 4, 1), Rect2i(0, 6, 1, 4), Rect2i(0, 18, 1, 4), Rect2i(10, 13, 4, 1)])
 sun_color = Color(1, 0.9529412, 0.8392157, 1)
 sun_energy = 0.95
 sky_color = Color(0.85882354, 0.8784314, 1, 1)
@@ -81,6 +128,136 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 20.5)
 
 [node name="Column4Open1" parent="Props" instance=ExtResource("9_1p523")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 20.5)
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="HallSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("scenery_hall_solid")
+
+[node name="HallFringe" type="MeshInstance3D" parent="Scenery"]
+cast_shadow = 0
+mesh = ExtResource("scenery_hall_fringe")
+
+[node name="CourtSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("scenery_court_solid")
+
+[node name="CourtFringe" type="MeshInstance3D" parent="Scenery"]
+cast_shadow = 0
+mesh = ExtResource("scenery_court_fringe")
+
+[node name="Solid" type="StaticBody3D" parent="Scenery" groups=["walked_around"]]
+
+[node name="GreatPier" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0.45, 1.7)
+shape = SubResource("Scenery_1")
+
+[node name="FallenRing" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 13.7696, 0.45, 7.7049)
+shape = SubResource("Scenery_2")
+
+[node name="FallenRing2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 12.4413, 0.45, 8.1746)
+shape = SubResource("Scenery_3")
+
+[node name="FallenRing3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 14.917, 0.45, 8.5225)
+shape = SubResource("Scenery_3")
+
+[node name="RuinedWall" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.45, 1.45)
+shape = SubResource("Scenery_4")
+
+[node name="RuinedWall2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0.45, 1.45)
+shape = SubResource("Scenery_4")
+
+[node name="RuinedWallWest" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.45, 7.6)
+shape = SubResource("Scenery_5")
+
+[node name="Pedestal" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0.45, 3.9)
+shape = SubResource("Scenery_6")
+
+[node name="ColumnStump" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.45, 10.6)
+shape = SubResource("Scenery_6")
+
+[node name="ColumnLying" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, 12.1047, 0.4, 11.0393)
+shape = SubResource("Scenery_7")
+
+[node name="Rubble" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0.45, 1.9)
+shape = SubResource("Scenery_8")
+
+[node name="Stones" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.25, 6.9)
+shape = SubResource("Scenery_9")
+
+[node name="Stones2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0.25, 8.9)
+shape = SubResource("Scenery_9")
+
+[node name="Bush" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9, 0.3, 2.6)
+shape = SubResource("Scenery_10")
+
+[node name="TreeDead" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.75, 1.6)
+shape = SubResource("Scenery_11")
+
+[node name="StoneHare" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.45, 15.9)
+shape = SubResource("Scenery_12")
+
+[node name="RuinedWall3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 0.45, 14.55)
+shape = SubResource("Scenery_4")
+
+[node name="RuinedWallWest2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.45, 19.6)
+shape = SubResource("Scenery_5")
+
+[node name="Pedestal2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.45, 14.7)
+shape = SubResource("Scenery_6")
+
+[node name="ColumnLying2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 13.0921, 0.4, 22.9634)
+shape = SubResource("Scenery_7")
+
+[node name="ColumnStump2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.45, 22.6)
+shape = SubResource("Scenery_6")
+
+[node name="Rubble2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.45, 16)
+shape = SubResource("Scenery_8")
+
+[node name="Rubble3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.45, 25.3)
+shape = SubResource("Scenery_13")
+
+[node name="RocksLow" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 0.45, 19.6)
+shape = SubResource("Scenery_14")
+
+[node name="Stones3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 0.25, 14.9)
+shape = SubResource("Scenery_9")
+
+[node name="Stones4" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0.25, 21.8)
+shape = SubResource("Scenery_9")
+
+[node name="Bush2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.3, 16.9)
+shape = SubResource("Scenery_10")
+
+[node name="Bush3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 0.3, 17.2)
+shape = SubResource("Scenery_10")
 
 [node name="Enemies" type="Node3D" parent="." unique_id=2055637067]
 

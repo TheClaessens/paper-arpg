@@ -62,11 +62,11 @@ From the Entrance to the Exit:
 
 ## How it is built
 
-1. `blender -b --factory-startup -P tools/paint_scenery.py -- views <folder>` bends the packs' models and takes a
+1. `blender -b --factory-startup -P tools/paint_scenery.py -- views garden_gate <folder>` bends the packs' models and takes a
    picture of each from the game's camera, `<folder>/<piece>/view.png`.
 2. Codex paints over each picture and keeps its outline (`prompts.md`). The result is `<folder>/<piece>/painted.png`.
    The paintings of this Level are in `paintings/`, made smaller.
-3. `... -- lay <folder> standin_art/garden_gate` lays the paintings back on the models: `paint.png`, one sheet, and a
+3. `... -- lay garden_gate <folder> standin_art/garden_gate` lays the paintings back on the models: `paint.png`, one sheet, and a
    `.glb` for each piece. The camera never turns, so one side of a piece is enough.
 4. `scenes/first_act/garden_gate_pieces.tscn` places the pieces, one node per room, to be moved in the editor.
 5. `tools/fold_scenery.gd` makes them into two meshes per room, in `garden_gate_scenery/`, which the Level shows: the

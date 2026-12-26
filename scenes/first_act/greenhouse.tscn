@@ -20,6 +20,48 @@
 [ext_resource type="PackedScene" path="res://skills/sprout/sprout.tscn" id="19_osbog"]
 [ext_resource type="PackedScene" path="res://props/postbox.tscn" id="20_1bm7i"]
 [ext_resource type="NavigationMesh" uid="uid://dj0vtjc4jx17d" path="res://scenes/first_act/greenhouse_navmesh.tres" id="navmesh"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/greenhouse_scenery/palms_solid.res" id="scenery_palms_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/greenhouse_scenery/palms_fringe.res" id="scenery_palms_fringe"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/greenhouse_scenery/seedlings_solid.res" id="scenery_seedlings_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/greenhouse_scenery/seedlings_fringe.res" id="scenery_seedlings_fringe"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/greenhouse_scenery/side_solid.res" id="scenery_side_solid"]
+[ext_resource type="ArrayMesh" path="res://scenes/first_act/greenhouse_scenery/side_fringe.res" id="scenery_side_fringe"]
+
+[sub_resource type="BoxShape3D" id="Scenery_1"]
+size = Vector3(1.9, 0.9, 0.75)
+
+[sub_resource type="BoxShape3D" id="Scenery_2"]
+size = Vector3(0.65, 1.2, 0.65)
+
+[sub_resource type="BoxShape3D" id="Scenery_3"]
+size = Vector3(0.6, 1.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="Scenery_4"]
+size = Vector3(0.75, 0.9, 0.65)
+
+[sub_resource type="BoxShape3D" id="Scenery_5"]
+size = Vector3(0.9, 0.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Scenery_6"]
+size = Vector3(1.2, 0.9, 2.1)
+
+[sub_resource type="BoxShape3D" id="Scenery_7"]
+size = Vector3(0.55, 0.9, 0.55)
+
+[sub_resource type="BoxShape3D" id="Scenery_8"]
+size = Vector3(0.5, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="Scenery_9"]
+size = Vector3(1.9, 0.9, 1.9)
+
+[sub_resource type="BoxShape3D" id="Scenery_10"]
+size = Vector3(1.1, 0.4, 0.9)
+
+[sub_resource type="BoxShape3D" id="Scenery_11"]
+size = Vector3(0.5, 0.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Scenery_12"]
+size = Vector3(0.55, 0.5, 0.5)
 
 [node name="Greenhouse" type="Node3D" unique_id=2128237434]
 script = ExtResource("1_tmsec")
@@ -33,6 +75,7 @@ drop_level = 4
 [node name="Garden" parent="." unique_id=704193122 node_paths=PackedStringArray("tiles") instance=ExtResource("5_slv0i")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 postbox_at_exit = false
+bare = Array[Rect2i]([Rect2i(3, 0, 22, 1), Rect2i(0, 3, 1, 7), Rect2i(0, 14, 1, 10), Rect2i(0, 10, 3, 4)])
 plants_sheet = ExtResource("6_8nmyx")
 wall_sheet = ExtResource("7_ueeui")
 sun_color = Color(0.89411765, 1, 0.8156863, 1)
@@ -89,6 +132,163 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 17.5)
 
 [node name="Column6" parent="Props" unique_id=214963170 instance=ExtResource("11_0kvdt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 17.5)
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="PalmsSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("scenery_palms_solid")
+
+[node name="PalmsFringe" type="MeshInstance3D" parent="Scenery"]
+cast_shadow = 0
+mesh = ExtResource("scenery_palms_fringe")
+
+[node name="SeedlingsSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("scenery_seedlings_solid")
+
+[node name="SeedlingsFringe" type="MeshInstance3D" parent="Scenery"]
+cast_shadow = 0
+mesh = ExtResource("scenery_seedlings_fringe")
+
+[node name="SideSolid" type="MeshInstance3D" parent="Scenery"]
+mesh = ExtResource("scenery_side_solid")
+
+[node name="SideFringe" type="MeshInstance3D" parent="Scenery"]
+cast_shadow = 0
+mesh = ExtResource("scenery_side_fringe")
+
+[node name="Solid" type="StaticBody3D" parent="Scenery" groups=["walked_around"]]
+
+[node name="PottingTable" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.45, 1.55)
+shape = SubResource("Scenery_1")
+
+[node name="LemonTree" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.6, 1.6)
+shape = SubResource("Scenery_2")
+
+[node name="Palm" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.6, 1.7)
+shape = SubResource("Scenery_3")
+
+[node name="Stove" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.45, 1.7)
+shape = SubResource("Scenery_4")
+
+[node name="PotStack" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0.3, 1.6)
+shape = SubResource("Scenery_5")
+
+[node name="PlantBench" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.45, 6.6)
+shape = SubResource("Scenery_6")
+
+[node name="Monstera" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.45, 8.9)
+shape = SubResource("Scenery_7")
+
+[node name="Paradise" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 0.45, 8.4)
+shape = SubResource("Scenery_8")
+
+[node name="Palm2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.7, 0.6, 10.3)
+shape = SubResource("Scenery_3")
+
+[node name="LilyBasin" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.45, 11)
+shape = SubResource("Scenery_9")
+
+[node name="Monstera2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.45, 12.5)
+shape = SubResource("Scenery_7")
+
+[node name="BellJars" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 0.2, 10.2)
+shape = SubResource("Scenery_10")
+
+[node name="WateringCan" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.2, 2)
+shape = SubResource("Scenery_11")
+
+[node name="Stones" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 0.25, 9.5)
+shape = SubResource("Scenery_12")
+
+[node name="LemonTree2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.6, 14.8)
+shape = SubResource("Scenery_2")
+
+[node name="PlantBench2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.45, 20.6)
+shape = SubResource("Scenery_6")
+
+[node name="Palm3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0.6, 12.6)
+shape = SubResource("Scenery_3")
+
+[node name="BellJars2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 0.2, 20.8)
+shape = SubResource("Scenery_10")
+
+[node name="PotStack2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 0.3, 22.9)
+shape = SubResource("Scenery_5")
+
+[node name="WateringCan2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 0.2, 22.5)
+shape = SubResource("Scenery_11")
+
+[node name="Paradise2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.45, 18.4)
+shape = SubResource("Scenery_8")
+
+[node name="Monstera3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.45, 23.6)
+shape = SubResource("Scenery_7")
+
+[node name="LemonTree3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 0.6, 24.6)
+shape = SubResource("Scenery_2")
+
+[node name="Palm4" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.6, 25.3)
+shape = SubResource("Scenery_3")
+
+[node name="PottingTable2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0.45, 14.6)
+shape = SubResource("Scenery_1")
+
+[node name="Stones2" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0.25, 24.7)
+shape = SubResource("Scenery_12")
+
+[node name="PottingTable3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4, 0.45, 1.55)
+shape = SubResource("Scenery_1")
+
+[node name="LemonTree4" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0.6, 1.7)
+shape = SubResource("Scenery_2")
+
+[node name="Palm5" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 0.6, 1.8)
+shape = SubResource("Scenery_3")
+
+[node name="Monstera4" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 0.45, 7.2)
+shape = SubResource("Scenery_7")
+
+[node name="Paradise3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 0.45, 6.8)
+shape = SubResource("Scenery_8")
+
+[node name="PotStack3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 0.3, 3.4)
+shape = SubResource("Scenery_5")
+
+[node name="BellJars3" type="CollisionShape3D" parent="Scenery/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 0.2, 7.6)
+shape = SubResource("Scenery_10")
 
 [node name="Enemies" type="Node3D" parent="." unique_id=230195302]
 
