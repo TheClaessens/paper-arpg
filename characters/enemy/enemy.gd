@@ -52,6 +52,7 @@ var _uses: Dictionary[Skill, SkillUse] = {} # of those that have one
 var _skill: Skill # the one it winds up or used last, or null
 var _going_on := false # _skill is still moving it
 var _recovery_left := 0.0
+var _slid := false # the knockback moved it this physics frame, its Stagger's last one too
 var _mark: GroundMark # what the ground shows in a Wind-up, or null without a SkillUse
 
 var _hidden: Character # who went underground while it chased them, and
@@ -125,7 +126,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_lose_or_find_target(delta)
 	_recovery_left = maxf(0.0, _recovery_left - delta)
-	if _slide(delta):
+	_slid = _slide(delta)
+	if _slid:
 		_end_wind_up()
 		_chase.lose_path() # knocked off its path
 		return
@@ -352,6 +354,10 @@ func _end_wind_up() -> void:
 func _slide(delta: float) -> bool:
 	if _stagger == null or not _stagger.is_active():
 		return false
+	# Standing, as avoidance sees it (see _stand()), so its answer doesn't walk the Enemy on.
+	_chase.velocity = Vector3.ZERO
+	if _recovery_left <= 0.0:
+		_standee.play(&"idle") # not the Wind-up or the walk it was knocked out of
 	velocity = _stagger.next_velocity(delta)
 	if delta > 0.0: # not in a frozen frame, where move_and_slide() would only push it out of what presses on it
 		move_and_slide()
@@ -363,6 +369,8 @@ func _slide(delta: float) -> bool:
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	if _lost_left > 0.0 or _going_on or _recovery_left > 0.0 or (_wind_up and _wind_up.is_active()):
 		return # it stands through a Wind-up, and while it looks around, however avoidance would push it
+	if _slid:
+		return # only the knockback moves it, also with a pack pressing in from behind
 	velocity = safe_velocity
 	# Standing still skips move_and_slide: it would push the Enemy out of every Enemy pressing
 	# into it, and a pack arriving behind would shove the first ones onto the player.

@@ -68,6 +68,35 @@ func test_a_zombie_with_the_player_within_range_winds_up_and_stands_still() -> v
 	assert_eq(player.health.current, player.health.max_health, "nothing landed yet")
 
 
+# On the sandbox's navmesh too: without one it doesn't walk, and there is no chase to stop.
+func test_a_chasing_zombie_slides_its_whole_knockback() -> void:
+	assert_almost_eq(await _knocked_back([]), 0.35, 0.01, "with no step toward the player")
+
+
+# Avoidance pushes a zombie out of the way of those walking up behind it. The nearest bumps into it as
+# the slide ends, which costs it a little; one frame of avoidance would cost it 0.04 more.
+func test_a_pack_behind_it_doesnt_push_a_staggered_zombie_on() -> void:
+	assert_gt(await _knocked_back([1.5, 2.2, 2.9]), 0.32, "nearly the whole push")
+
+
+## How far a zombie chasing the player is knocked back by a push of 0.35, with other zombies as far
+## behind it as `behind` says.
+func _knocked_back(behind: Array[float]) -> float:
+	add_child_autofree(preload("res://scenes/sandbox.tscn").instantiate()) # a navmesh to chase on
+	Fixture.player(self)
+	var zombie := Fixture.zombie_at(self, Vector3(4.0, 0.0, 0.0))
+	for distance in behind:
+		Fixture.zombie_at(self, Vector3(4.0 + distance, 0.0, 0.1))
+	await wait_physics_frames(25)
+	assert_lt(zombie.velocity.x, -1.0, "it walks at the player")
+	var hit_at := zombie.global_position.x
+	var stagger: Stagger = zombie.get_node(^"Stagger")
+	stagger.start(Vector3(0.35, 0.0, 0.0), 0.3)
+	await wait_physics_frames(18)
+	assert_false(stagger.is_active(), "the Stagger just ended")
+	return zombie.global_position.x - hit_at
+
+
 func test_with_the_player_out_of_range_it_starts_none() -> void:
 	Fixture.player(self)
 	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0))
