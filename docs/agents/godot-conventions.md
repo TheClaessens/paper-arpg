@@ -91,6 +91,8 @@ To check a change visually, `tools/screenshot.gd` opens a scene, runs console co
 
 Reach for these before writing a one-off check script.
 
+To film play, run a script with a window, `--resolution 1560x720 --fixed-fps 30 --script <script>`, that awaits `RenderingServer.frame_post_draw` and saves each frame with `root.get_texture().get_image().save_jpg("<folder>/%05d.jpg" % number, 0.9)`. Then `swift tools/video.swift <folder> <out.mp4>` makes a video that plays on a phone. Save JPGs and never PNGs: a PNG of that size takes about 200 ms to save and a JPG under 10 ms, and `--write-movie` with a `.png` is as slow.
+
 A test that keeps a node's `_physics_process` from running calls `set_physics_process(false)` after `add_child`: a node whose script has `_physics_process` turns it back on when it becomes ready.
 
 What test files set up alike is in the test fixture, `tests/fixture.gd`, static functions preloaded as `const Fixture := preload("res://tests/fixture.gd")`: `player(test)` (the player's Character, its physics off), `free_thrown(test)`, `zombie_at(test, spot, standing)`, `bunny_at(test, spot)` (the bunny, a Villager, in the tree), `wall_at(test, spot, size)`, `socket(skill)` (a Socket of its own at the end of a Skill's tree, its point in), `node_titled(skill, title)` and `skill_titled(player, title)`. Call it rather than writing a copy; a file that needs more (a recorder on the zombie's Hurtbox, a lowered Health) keeps a short helper that calls the fixture and adds it.
