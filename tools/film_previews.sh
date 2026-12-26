@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Films Previews (see GLOSSARY.md) in the real game, each from its plan: skills/<skill>/previews/<node>.cfg,
 # or <skill>.cfg for the Skill itself, becomes the .ogv beside it. Film them again once their art, numbers or icon change.
-#   tools/film_previews.sh [<plan>]...   (every plan by default, about 20 seconds each)
+#   tools/film_previews.sh [<plan>]...   (every plan by default, about 6 seconds each)
 # tools/preview/stage.gd says how to write a plan. A new film is set as the Node's or the Skill's Preview in the editor.
 # Opens a window while it films. Set GODOT as for tools/check.sh.
 set -euo pipefail
