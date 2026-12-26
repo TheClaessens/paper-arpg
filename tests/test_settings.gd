@@ -77,6 +77,20 @@ func test_only_what_was_saved_is_remembered() -> void:
 	DirAccess.remove_absolute(settings.file)
 
 
+func test_a_setting_that_cannot_be_written_leaves_the_file() -> void:
+	settings.file = "user://test_settings.cfg"
+	settings.set_value(&"volume", 30.0)
+	assert_eq(settings.save(&"volume"), OK)
+	var in_the_way := settings.file + ".new"
+	DirAccess.make_dir_absolute(in_the_way) # a folder can't be opened as a file
+	settings.set_value(&"volume", 60.0)
+	assert_ne(settings.save(&"volume"), OK)
+	DirAccess.remove_absolute(in_the_way)
+	settings.load_saved()
+	assert_eq(settings.get_value(&"volume"), 30.0)
+	DirAccess.remove_absolute(settings.file)
+
+
 func test_a_missing_or_spoiled_file_changes_nothing() -> void:
 	settings.file = "user://no_such_settings.cfg"
 	settings.load_saved()

@@ -62,14 +62,14 @@ func load_saved() -> void:
 			set_value(key, from.get_value(SECTION, key))
 
 
-## Writes the saved setting `key` to `file`, and leaves the others there as they are. Whoever lets the
-## player change one calls it; the Console doesn't.
+## Writes the saved setting `key` to `file`, and leaves the others there as they are, on a full
+## disk too (see WholeFile). Whoever lets the player change one calls it; the Console doesn't.
 func save(key: StringName) -> Error:
 	assert(DEFINITIONS[key].get("saved", false), "Not a saved setting: %s" % key)
 	var to := ConfigFile.new()
 	to.load(file) # nothing there yet is fine
 	to.set_value(SECTION, key, _values[key])
-	return to.save(file)
+	return WholeFile.write(file, to.encode_to_text().to_utf8_buffer())
 
 
 func has_setting(key: StringName) -> bool:
