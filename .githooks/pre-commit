@@ -1,3 +1,10 @@
 #!/usr/bin/env bash
 # Enabled per clone with: git config core.hooksPath .githooks
-exec "$(git rev-parse --show-toplevel)/tools/check.sh"
+check="$(git rev-parse --show-toplevel)/tools/check.sh"
+# Godot reads no Markdown, so a commit of nothing else skips the import, the loading and the tests.
+# --no-renames lists a file renamed to .md under its old name too. Git quotes odd names, hence the `"`.
+staged=$(git diff --cached --name-only --no-renames)
+if [[ -n "$staged" ]] && ! grep -qvE '\.md"?$' <<<"$staged"; then
+	exec "$check" --files
+fi
+exec "$check"

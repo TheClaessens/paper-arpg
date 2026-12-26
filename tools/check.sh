@@ -2,13 +2,16 @@
 # Project check, run by the pre-commit hook. Fails if a tracked file is empty, a comment line in a
 # script is over-long, any script, scene or resource doesn't load (parse errors, including typing
 # warnings that project.godot treats as errors) or a test fails.
+# With --files it leaves out the steps that start Godot: only the empty files and comment lines are checked.
 # Set GODOT to use a Godot binary that isn't on PATH as `godot`.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
+files_only=${1:-}
 
-# step <label> <grep filter for the lines worth showing> <command...>
+# step <label> <grep filter for the lines worth showing> <command...>: a step that starts Godot
 step() {
+	[[ "$files_only" == --files ]] && return
 	local label=$1 filter=$2 out status=0
 	shift 2
 	echo "== $label"
