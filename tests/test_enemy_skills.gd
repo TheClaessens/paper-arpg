@@ -66,6 +66,21 @@ func test_a_guard_turns_only_so_fast() -> void:
 	guard.free()
 
 
+func test_knocked_out_of_its_wind_up_it_no_longer_looks_like_attacking() -> void:
+	add_child_autofree((load("res://scenes/sandbox.tscn") as PackedScene).instantiate()) # a navmesh to chase on
+	var enemy := _enemy("scrap", Vector3(2, 0, 0), false)
+	var wind_up: WindUp = enemy.get_node("WindUp")
+	for frame in 120:
+		if wind_up.is_active():
+			break
+		await wait_physics_frames(1)
+	await wait_physics_frames(2)
+	assert_eq(enemy._standee._animation, &"wind_up")
+	(enemy.get_node("Stagger") as Stagger).start(Vector3(0.35, 0, 0), 0.3)
+	await wait_physics_frames(3)
+	assert_eq(enemy._standee._animation, &"idle", "from the push on, not only once it ends")
+
+
 func test_a_ball_ends_at_a_guard() -> void:
 	var enemy := _enemy("lid_hare", Vector3(0, 0, -2))
 	(enemy.get_node("Guard") as Guard).is_up = true

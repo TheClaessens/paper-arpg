@@ -73,9 +73,10 @@ func test_a_chasing_zombie_slides_its_whole_knockback() -> void:
 	assert_almost_eq(await _knocked_back([]), 0.35, 0.01, "with no step toward the player")
 
 
-# Avoidance pushes a zombie out of the way of those walking up behind it. They stand clear of the slide.
+# Avoidance pushes a zombie out of the way of those walking up behind it. The nearest bumps into it as
+# the slide ends, which costs it a little; one frame of avoidance would cost it 0.04 more.
 func test_a_pack_behind_it_doesnt_push_a_staggered_zombie_on() -> void:
-	assert_gt(await _knocked_back([1.2, 1.9, 2.6]), 0.2, "still pushed back")
+	assert_gt(await _knocked_back([1.5, 2.2, 2.9]), 0.32, "nearly the whole push")
 
 
 ## How far a zombie chasing the player is knocked back by a push of 0.35, with other zombies as far
