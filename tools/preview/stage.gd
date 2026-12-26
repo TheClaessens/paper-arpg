@@ -76,7 +76,9 @@ func _film(part: String) -> void:
 			var picture := root.get_texture().get_image()
 			if _saving.size() == SAVING_AT_ONCE:
 				WorkerThreadPool.wait_for_task_completion(_saving.pop_front() as int)
-			_saving.append(WorkerThreadPool.add_task(_save.bind(picture, _folder.path_join("%04d.png" % _written))))
+			# High priority: of the project's four worker threads only one takes tasks of low priority.
+			var path := _folder.path_join("%04d.png" % _written)
+			_saving.append(WorkerThreadPool.add_task(_save.bind(picture, path), true))
 			_written += 1
 		await process_frame
 
