@@ -532,6 +532,16 @@ func test_a_pressed_socket_shows_the_stamps_and_sticks_the_chosen_one_in() -> vo
 	assert_eq(player.satchel.stamps.size(), 3)
 
 
+func test_a_socket_lists_the_loose_stamps_by_kind_the_higher_grade_first_with_their_copies() -> void:
+	_gain_stamps(["clover_1", "heart_1", "thorn_1", "heart_3", "thorn_2", "heart_1"])
+	_open()
+	_sockets()[0].pressed.emit()
+	var words := _tiles().slice(1).map(func(tile: GearTile) -> String:
+		var copies := tile.get_node("Copies") as Label
+		return tile.stamp.word() + (copies.text if copies.visible else ""))
+	assert_eq(words, ["thorn_2", "thorn_1", "heart_3", "heart_1×2", "clover_1"])
+
+
 func test_on_a_controller_x_opens_a_socket_a_sticks_and_y_presses() -> void:
 	_gain_stamps(["thorn_1", "thorn_1", "thorn_1"])
 	_open()

@@ -193,14 +193,17 @@ func _open_socket(gear: Gear, socket: int, hidden: bool, chosen: Stamp = null) -
 	_clear()
 	_show_arrows()
 	_new_tile().show_stamp(held[socket], 1, true)
-	for kind in Stamp.KINDS:
-		for grade in range(Stamp.HIGHEST_GRADE, 0, -1):
-			var stamp := Stamp.named(kind, grade)
-			var copies := player.satchel.stamps.count(stamp)
-			if copies > 0:
-				var tile := _new_tile()
-				tile.show_stamp(stamp, copies)
-				tile.mark(stamp in player.satchel.unseen)
+	# Counted from what the player has: asking for every kind and grade would read the others from disk.
+	var copies: Dictionary[Stamp, int] = {}
+	for stamp in player.satchel.stamps:
+		copies[stamp] = copies.get(stamp, 0) + 1
+	var loose := copies.keys()
+	loose.sort_custom(func(a: Stamp, b: Stamp) -> bool:
+		return a.grade > b.grade if a.kind == b.kind else Stamp.KINDS.find(a.kind) < Stamp.KINDS.find(b.kind))
+	for stamp: Stamp in loose:
+		var tile := _new_tile()
+		tile.show_stamp(stamp, copies[stamp])
+		tile.mark(stamp in player.satchel.unseen)
 	_make_room(_tiles.get_child_count())
 	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.stamp == chosen, hidden)
 
