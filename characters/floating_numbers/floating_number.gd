@@ -27,6 +27,9 @@ var fresh := false
 
 var _amount := 0.0
 var _rest := Vector3.ZERO # where it rests, in the world
+var _drawn := Vector2.ZERO # its size with its outline, in the font's pixels: show_amount() measures it
+var _seen_rect := Rect2() # its rectangle on the screen where it rests, in the view `_seen_in`
+var _seen_in := [] # see _view_of(); empty when it shows or rests anew, so its rectangle isn't known yet
 var _play: Tween
 
 
@@ -39,8 +42,12 @@ func _init() -> void:
 func show_amount(more: float, at: Vector3, sign_text := "") -> void:
 	_amount += more
 	text = sign_text + str(maxi(roundi(_amount), 1)) # less than half a point is still something
+	# Worked out from the font, as a Label3D knows its size a frame late.
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	_drawn = Vector2(width + outline_size, font.get_ascent(font_size))
 	var camera := get_viewport().get_camera_3d()
 	_rest = _free_place(at, camera) if camera else at
+	_seen_in = []
 	var up := camera.global_basis.y if camera else Vector3.UP
 	if _play:
 		_play.kill()
@@ -71,10 +78,26 @@ func screen_rect(at: Vector3, camera: Camera3D) -> Rect2:
 	return Rect2(middle - size / 2.0, size)
 
 
-# In world units, with its outline: worked out from the font, as a Label3D knows its size a frame late.
+# In world units, with its outline.
 func _size() -> Vector2:
-	var drawn := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	return Vector2(drawn.x + outline_size, font.get_ascent(font_size)) * pixel_size
+	return _drawn * pixel_size
+
+
+# All that decides where on the screen a spot in the world shows, and whether it is behind the camera: in an
+# equal view every spot is on the same pixel.
+static func _view_of(camera: Camera3D) -> Array:
+	return [camera.global_transform, camera.get_camera_transform(), camera.get_camera_projection(),
+			camera.get_viewport().get_visible_rect().size]
+
+
+# Its rectangle on the screen where it rests, worked out once for a `view`: a Hit on a crowd places all its
+# numbers in the same one, and each asks all the others. Behind the camera it touches no other.
+func _resting_rect(camera: Camera3D, view: Array) -> Rect2:
+	if _seen_in != view:
+		_seen_in = view
+		_seen_rect = Rect2(Vector2.INF, Vector2.ZERO) if camera.is_position_behind(_rest) \
+				else screen_rect(_rest, camera)
+	return _seen_rect
 
 
 ## The first of PLACES around `at` where it lies over no other, or `at` itself if none is free. Behind the
@@ -82,10 +105,11 @@ func _size() -> Vector2:
 func _free_place(at: Vector3, camera: Camera3D) -> Vector3:
 	if camera.is_position_behind(at):
 		return at
+	var view := _view_of(camera)
 	var taken: Array[Rect2] = []
 	for other: FloatingNumber in get_tree().get_nodes_in_group(GROUP):
-		if other != self and not other.is_queued_for_deletion() and not camera.is_position_behind(other._rest):
-			taken.append(other.screen_rect(other._rest, camera))
+		if other != self and not other.is_queued_for_deletion():
+			taken.append(other._resting_rect(camera, view))
 	var size := _size()
 	for place in PLACES:
 		var spot := at + camera.global_basis.x * place.x * size.x + camera.global_basis.y * place.y * size.y
