@@ -70,7 +70,10 @@ class Shape:
             out = math.sin(row * math.pi / rows)
             corners += [(x * out * math.cos(i * math.tau / sides), y * up, z * out * math.sin(i * math.tau / sides))
                         for i in range(sides)]
-        at_row = lambda row, i: 2 + (row - 1) * sides + i % sides
+
+        def at_row(row, i):
+            return 2 + (row - 1) * sides + i % sides
+
         faces = [(0, at_row(1, i), at_row(1, i + 1)) for i in range(sides)]
         faces += [(1, at_row(rows - 1, i), at_row(rows - 1, i + 1)) for i in range(sides)]
         faces += [(at_row(row, i), at_row(row, i + 1), at_row(row + 1, i + 1), at_row(row + 1, i))
@@ -689,16 +692,20 @@ def mooring(s):
 
 # The Long garden
 
-def topiary_cone(s):
+def _tub(s):
+    """The stone tub a clipped tree stands in."""
     s.box(STONE, (0.6, 0.45, 0.6), (0, 0, 0), top=1.1)
     s.box(STONE, (0.74, 0.08, 0.74), (0, 0.45, 0))
+
+
+def topiary_cone(s):
+    _tub(s)
     for y, low, high in ((0.52, 0.36, 0.27), (0.88, 0.3, 0.2), (1.24, 0.23, 0.11), (1.58, 0.14, 0.03)):
         s.cone(LEAF, low, high, 0.38, (0, y, 0), sides=9)
 
 
 def topiary_balls(s):
-    s.box(STONE, (0.6, 0.45, 0.6), (0, 0, 0), top=1.1)
-    s.box(STONE, (0.74, 0.08, 0.74), (0, 0.45, 0))
+    _tub(s)
     s.cone(WOOD, 0.05, 0.05, 1.2, (0, 0.5, 0), sides=6)
     for y, size in ((0.86, 0.4), (1.46, 0.29), (1.88, 0.18)):
         s.ball(LEAF, size, (0, y, 0), sides=9, rows=6)
