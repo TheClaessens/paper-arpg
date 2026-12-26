@@ -32,6 +32,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	await Floor.remove(self, _floor) # first: a Skill still under way leaves things while this waits
 	get_tree().paused = false
 	for button: JoyButton in [ATTACK, FIREBALL, BURROW, CANCEL]:
 		_button(button, false)
@@ -40,7 +41,6 @@ func after_each() -> void:
 	for earth in find_children("*", "DugEarth", false, false):
 		earth.free()
 	Fixture.free_thrown(self)
-	await Floor.remove(self, _floor)
 
 
 func _button(button: JoyButton, pressed: bool) -> void:

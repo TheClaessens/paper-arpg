@@ -22,10 +22,10 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	await Floor.remove(self, _floor) # first: a Skill still under way leaves things while this waits
 	for left in _allies() + find_children("*", "DugEarth", false, false) + find_children("*", "Burst", false, false):
 		left.free()
 	Fixture.free_thrown(self)
-	await Floor.remove(self, _floor)
 
 
 func _allies() -> Array[Node]:

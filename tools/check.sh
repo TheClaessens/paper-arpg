@@ -58,6 +58,5 @@ fi
 step "import" "SCRIPT ERROR" "$GODOT" --headless --path . --import
 step "load every script, scene and resource" "Parse Error|GDScript::reload|FAILED|load_all:" \
 	"$GODOT" --headless --path . --script res://tools/load_all.gd
-step "tests" "\[Failed\]|Passing Tests|Failing Tests|All tests passed" \
-	"$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd
+step "tests" "\[Failed\]|Passing Tests|Failing Tests|All tests passed" tools/test.sh
 echo "== check passed"

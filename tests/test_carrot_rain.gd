@@ -23,6 +23,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	await Floor.remove(self, _floor) # first: a Skill still under way leaves things while this waits
 	for rain in find_children("*", "Rain", false, false):
 		rain.free()
 	for crater in find_children("*", "Patch", false, false):
@@ -30,7 +31,6 @@ func after_each() -> void:
 	for smash in find_children("*", "CarrotSmash", false, false):
 		smash.free()
 	Fixture.free_thrown(self)
-	await Floor.remove(self, _floor)
 
 
 func _let_it_rain(aim := HERE) -> void:

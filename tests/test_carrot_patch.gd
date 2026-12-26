@@ -20,10 +20,10 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	await Floor.remove(self, _floor) # first: a Skill still under way leaves things while this waits
 	for patch in _patches():
 		patch.free()
 	Fixture.free_thrown(self)
-	await Floor.remove(self, _floor)
 
 
 func _patches() -> Array[Patch]:
