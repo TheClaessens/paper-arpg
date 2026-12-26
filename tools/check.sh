@@ -59,7 +59,22 @@ if [[ -n "$long" ]]; then
 fi
 
 step "import" "SCRIPT ERROR|^import:" tools/import.sh
-step "load every script, scene and resource" "Parse Error|GDScript::reload|FAILED|load_all:" \
-	"$GODOT" --headless --path . --script res://tools/load_all.gd
-step "tests" "\[Failed\]|Passing Tests|Failing Tests|All tests passed" tools/test.sh
+# The loading runs beside the tests, as it only reads. It is still reported first: a script that doesn't load
+# is why its tests fail.
+if [[ "$files_only" != --files ]]; then
+	work=$(mktemp -d)
+	trap 'rm -rf "$work"' EXIT
+	("$GODOT" --headless --path . --script res://tools/load_all.gd >"$work/load" 2>&1; echo $? >"$work/load_status") &
+	# Not in the background too: Ctrl-C passes by what runs there, and the tests are what takes long.
+	tools/test.sh >"$work/tests" 2>&1
+	echo $? >"$work/tests_status"
+	wait
+fi
+# ended <name>: the output and the status of what ran above, for step() to report
+ended() {
+	cat "$work/$1"
+	return "$(<"$work/$1_status")"
+}
+step "load every script, scene and resource" "Parse Error|GDScript::reload|FAILED|load_all:" ended load
+step "tests" "\[Failed\]|Passing Tests|Failing Tests|All tests passed|^!!" ended tests
 echo "== check passed"
