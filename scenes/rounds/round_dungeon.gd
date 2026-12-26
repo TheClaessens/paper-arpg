@@ -51,9 +51,9 @@ const WAX := preload("res://scenes/rounds/wax.tscn")
 
 ## The Round it is part of. Set it before the Dungeon enters the tree.
 var round: Round
-## The player's Character, if the far Enemies may be made in the frames after it enters the tree, never near
-## the player. Set it before then too. Null: all of them are there from the start.
-var player: Player
+## Whether its far Enemies are made in the frames after it enters the tree, never near the player. Set it
+## before then too. Off, all of them are there from the start.
+var makes_far_later := false
 ## The Enemy that keeps the Exit: the Guardian in the last Dungeon.
 var keeper: Enemy
 
@@ -102,17 +102,25 @@ func _ready() -> void:
 
 # Made all at once, the Enemies make the frame that changes Levels a long one.
 func _process(_delta: float) -> void:
-	var at := Vector2(player.global_position.x, player.global_position.z)
 	var later: Array[Waiting] = []
 	var made := 0
 	for waiting in _still_to_make:
-		if made < MADE_A_FRAME or waiting.spot.distance_to(at) <= NEAR:
+		if made < MADE_A_FRAME or _is_near_player(waiting.spot):
 			_make(waiting.kind, waiting.spot, false, waiting.registered)
 			made += 1
 		else:
 			later.append(waiting)
 	_still_to_make = later
 	set_process(not _still_to_make.is_empty())
+
+
+# Whether the player's Character or its Ally is within NEAR of `spot`.
+func _is_near_player(spot: Vector2) -> bool:
+	for node in get_tree().get_nodes_in_group(Faction.group(Faction.Id.PLAYER)):
+		var at := (node as Character).global_position
+		if spot.distance_to(Vector2(at.x, at.z)) <= NEAR:
+			return true
+	return false
 
 
 ## The Guardian, or null in a Dungeon that isn't its Round's last.
@@ -212,7 +220,7 @@ func _drawn(from: Array[RoundKind]) -> RoundKind:
 # Makes an Enemy now, or puts it off if it is far enough. The keeper never waits: the Exit and the Boss bar
 # need it.
 func _place(kind: PackedScene, spot: Vector2, keeps: bool, registered := false) -> void:
-	if player == null or keeps or spot.distance_to(layout.entrance) <= NEAR:
+	if not makes_far_later or keeps or spot.distance_to(layout.entrance) <= NEAR:
 		_make(kind, spot, keeps, registered)
 		return
 	var waiting := Waiting.new()

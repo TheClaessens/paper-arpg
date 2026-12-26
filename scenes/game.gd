@@ -420,7 +420,7 @@ func _to_next_round_dungeon() -> void:
 	_round.number += 1
 	var dungeon := _new_level(ROUND_DUNGEON) as RoundDungeon
 	dungeon.round = _round
-	dungeon.player = player
+	dungeon.makes_far_later = true
 	dungeon.plan = _next_plan
 	change_level(dungeon)
 

@@ -13,14 +13,14 @@ func after_each() -> void:
 	SaveGame.current = null
 
 
-# With a `player`, its far Enemies are made after it enters the tree, as in the game.
-func _round_dungeon(depth: int, number: int, seal := Round.Seal.NONE, seed := 1, player: Player = null) -> RoundDungeon:
+# With `later`, its far Enemies are made after it enters the tree, as in the game.
+func _round_dungeon(depth: int, number: int, seal := Round.Seal.NONE, seed := 1, later := false) -> RoundDungeon:
 	var round := Round.new(depth, seal)
 	round.number = number
 	var dungeon: RoundDungeon = ROUND_DUNGEON.instantiate()
 	dungeon.round = round
 	dungeon.seed = seed
-	dungeon.player = player
+	dungeon.makes_far_later = later
 	return add_child_autofree(dungeon)
 
 
@@ -105,7 +105,7 @@ func test_enemies_made_later_are_the_ones_made_at_once() -> void:
 		var at_once := _round_dungeon(depth, 1 + seed % 3, seal, seed)
 		var expected := _enemies_of(at_once)
 		at_once.free()
-		var dungeon := _round_dungeon(depth, 1 + seed % 3, seal, seed, player)
+		var dungeon := _round_dungeon(depth, 1 + seed % 3, seal, seed, true)
 		player.global_position = (dungeon.get_node("Entrance") as Node3D).global_position
 		waited += expected.size() - dungeon.enemies().size()
 		await wait_process_frames(60)
@@ -116,13 +116,12 @@ func test_enemies_made_later_are_the_ones_made_at_once() -> void:
 
 
 func test_the_keeper_and_every_enemy_near_the_player_are_there_at_once() -> void:
-	var player := Fixture.player(self)
 	for number: int in [1, 3]:
 		var at_once := _round_dungeon(10, number, Round.Seal.BULK, 7)
 		var entrance := (at_once.get_node("Entrance") as Node3D).position
 		var near := _distances(at_once, entrance).filter(func(away: float) -> bool: return away <= RoundDungeon.NEAR)
 		at_once.free()
-		var dungeon := _round_dungeon(10, number, Round.Seal.BULK, 7, player)
+		var dungeon := _round_dungeon(10, number, Round.Seal.BULK, 7, true)
 		assert_not_null(dungeon.keeper)
 		assert_true(dungeon.keeper.is_inside_tree())
 		assert_eq(dungeon.guardian(), dungeon.keeper if number == 3 else null)
@@ -132,7 +131,7 @@ func test_the_keeper_and_every_enemy_near_the_player_are_there_at_once() -> void
 
 func test_a_player_who_gets_far_at_once_finds_the_enemies_there() -> void:
 	var player := Fixture.player(self)
-	var dungeon := _round_dungeon(10, 1, Round.Seal.BULK, 7, player)
+	var dungeon := _round_dungeon(10, 1, Round.Seal.BULK, 7, true)
 	var before := dungeon.enemies().size()
 	player.global_position = dungeon.keeper.position
 	await wait_process_frames(2)
@@ -147,7 +146,7 @@ func test_a_player_who_gets_far_at_once_finds_the_enemies_there() -> void:
 
 func test_a_pause_holds_the_enemies_still_to_be_made() -> void:
 	var player := Fixture.player(self)
-	var dungeon := _round_dungeon(10, 1, Round.Seal.BULK, 7, player)
+	var dungeon := _round_dungeon(10, 1, Round.Seal.BULK, 7, true)
 	player.global_position = (dungeon.get_node("Entrance") as Node3D).global_position
 	var before := dungeon.enemies().size()
 	get_tree().paused = true
