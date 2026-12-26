@@ -2,6 +2,9 @@ class_name MenuGround
 extends Control
 ## Opaque stationery behind every Menu. The binding follows the safe area of the header controls.
 
+## The corners of a dot: as many as draw_circle() gives a circle of any size, so the dots look just like its.
+const DOT_CORNERS := 64
+
 @export var header_height := 90.0
 ## Off on the pause menu, whose Character card holds the header.
 @export var header := true
@@ -15,14 +18,40 @@ func _draw() -> void:
 	var rule := get_theme_color(&"ground_stripe", &"Sticker")
 	var bottom := SafeArea.within_margin(self).position.y + header_height if header else -12.0
 	draw_rect(Rect2(Vector2.ZERO, size), paper)
-	for y in range(int(bottom) + 22, ceili(size.y), 24):
-		for x in range(12, ceili(size.x), 24):
-			draw_circle(Vector2(x, y), 1.2, Color(rule, 0.6))
+	_draw_dots(int(bottom) + 22, Color(rule, 0.6))
 	postmark(self, size - postmark_inset, Color(rule, 0.6))
 	if header:
 		draw_rect(Rect2(0, 0, size.x, bottom), ink)
 		airmail(self, Rect2(0, bottom, size.x, 10.0))
 		draw_line(Vector2(0, bottom + 10.0), Vector2(size.x, bottom + 10.0), ink, 2.0)
+
+
+# The rows of dots from `top` down, each row in one piece: draw_circle() would make the graphics card a piece
+# for each dot, about 1400 of them each time a Menu opens.
+func _draw_dots(top: int, colour: Color) -> void:
+	var row := _row_of_dots(size.x)
+	if row.is_empty():
+		return
+	var indices := PackedInt32Array() # which corners make a triangle: each dot is a fan from its first corner
+	for first in range(0, row.size(), DOT_CORNERS):
+		for corner in range(first + 1, first + DOT_CORNERS - 1):
+			indices.append(first)
+			indices.append(corner)
+			indices.append(corner + 1)
+	for y in range(top, ceili(size.y), 24):
+		var corners := Transform2D(0.0, Vector2(0.0, y)) * row # the same row, moved down to `y`
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, corners, [colour])
+
+
+# The corners of a row of dots across `width`, dot after dot, with the dots' centres at a height of 0.
+static func _row_of_dots(width: float) -> PackedVector2Array:
+	var dot := PackedVector2Array()
+	for corner in DOT_CORNERS:
+		dot.append(Vector2.from_angle(corner * TAU / DOT_CORNERS) * 1.2)
+	var row := PackedVector2Array()
+	for x in range(12, ceili(width), 24):
+		row.append_array(Transform2D(0.0, Vector2(x, 0.0)) * dot)
+	return row
 
 
 ## An impression on the paper, rings and the three wavy lines of a cancelled stamp, drawn on `on`
