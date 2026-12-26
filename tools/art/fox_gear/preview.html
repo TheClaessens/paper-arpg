@@ -683,7 +683,7 @@
       render()
     }
     document.onkeydown = (e) => {
-      if (e.target.tagName === 'SELECT') return
+      if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return
       let k = e.key.toLowerCase()
       if (k === 'escape' && expression >= 0) expression = -1
       else if (k === 'escape' && view === 3) view = back

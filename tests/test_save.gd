@@ -16,6 +16,7 @@ var _real_path := SaveGame.path
 
 
 var _in_tree: Player
+var _socket: TreeNode # the Node a test made a Socket: every Carrot Throw shares it
 
 
 func before_each() -> void:
@@ -25,6 +26,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	if _socket:
+		_socket.is_socket = false
+		_socket = null
 	SaveGame.current = null
 	SaveGame.path = _real_path
 	for file in DirAccess.get_files_at(FOLDER):
@@ -100,6 +104,21 @@ func test_the_gear_and_its_stamps_come_back() -> void:
 	var back := _through_the_file(player)
 	assert_true(back.satchel.is_worn(back.satchel.first(paw)))
 	assert_eq(back.satchel.stamps, [thorn] as Array[Stamp])
+
+
+# No tree of the game's own has a Socket yet, so one of Carrot Throw's Nodes is one for this test.
+func test_a_socketed_support_comes_back_in_its_socket() -> void:
+	var player := _player([CARROT_THROW])
+	var throw := player.skills[0]
+	_socket = throw.tree_nodes()[0]
+	_socket.is_socket = true
+	player.build.points = 1
+	player.build.add_support(PIERCE)
+	assert_eq(player.build.invest(throw, _socket).refusal, "")
+	assert_eq(player.build.socket_support(throw, _socket, PIERCE).refusal, "")
+	var back := _through_the_file(player)
+	assert_eq(back.skills[0].socketed, {_socket: PIERCE} as Dictionary[TreeNode, Modifier])
+	assert_eq(back.build.collection, [] as Array[Modifier])
 
 
 # Rule 24.

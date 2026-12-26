@@ -72,3 +72,15 @@ func _build() -> void:
 	var changes := LevelWalls.changes(tiles, NO_WATER)
 	for cell in changes:
 		tiles.set_cell_item(cell, changes[cell].x, changes[cell].y)
+
+
+func test_a_new_levels_navmesh_has_the_acts_measures() -> void:
+	tiles.add_to_group(&"walked_around")
+	var acts := load(ACT + "garden_gate_navmesh.tres") as NavigationMesh
+	assert_eq(_measures(LevelNavmesh._new_mesh(tiles)), _measures(acts))
+
+
+func _measures(mesh: NavigationMesh) -> Dictionary:
+	return {cell_size = mesh.cell_size, cell_height = mesh.cell_height, height = mesh.agent_height,
+			radius = mesh.agent_radius, climb = mesh.agent_max_climb,
+			geometry = mesh.geometry_source_geometry_mode, group = mesh.geometry_source_group_name}

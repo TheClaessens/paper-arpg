@@ -9,8 +9,8 @@ extends Resource
 @export_range(0.0, 1.0) var chance := 0.05
 ## How likely what a roll drops is a piece of Gear, not a Stamp, from 0 to 1.
 @export_range(0.0, 1.0) var gear_share := 0.0
-## How likely it is rare, epic, and for Gear legendary, from 0 to 1, at drop level Drops.LEVEL_AS_WRITTEN. Else
-## it is common.
+## How likely it is rare, epic, and for Gear legendary, from 0 to 1, at drop level Drops.LEVEL_AS_WRITTEN.
+## Else it is common.
 @export_range(0.0, 1.0) var rare := 0.09
 @export_range(0.0, 1.0) var epic := 0.01
 @export_range(0.0, 1.0) var legendary := 0.0

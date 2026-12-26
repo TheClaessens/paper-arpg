@@ -62,7 +62,7 @@ for name in "${cases[@]}"; do
 		res://scenes/game.tscn "$seconds" "${commands[@]}" 2>"$errfile") || status=$?
 	((status == 0)) || fail "$name" "Godot exited with status $status" "$(cat "$errfile")"
 	# simulate.gd prints `> <command>` and then the console's answer; these are the refusals.
-	refused=$(grep -E -B1 '^(Unknown command|Usage:|Unknown Skill)' <<<"$all")
+	refused=$(grep -E -B1 '^(Unknown command|Usage:|Unknown Skill|No Level at)' <<<"$all")
 	[[ -z "$refused" ]] || fail "$name" "the console refused a command" "$refused"
 	out=$(grep -E '^(t=|  )' <<<"$all")
 	[[ -n "$out" ]] || fail "$name" "the run printed no positions" "$all

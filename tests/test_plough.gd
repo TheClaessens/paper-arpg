@@ -117,17 +117,22 @@ func test_with_both_nodes_each_hit_deals_its_own_damage() -> void:
 
 func test_a_modifier_of_damage_changes_both_hits() -> void:
 	_take("Plough")
+	_take("Popping carrot")
 	var change := NumberChange.new()
 	change.number = Skill.DAMAGE
 	change.kind = NumberChange.Kind.INCREASED
 	change.amount = 100.0
 	var stronger := Modifier.new()
 	stronger.number_changes = [change]
-	var enemy := _enemy(3.0, 0.5)
+	var in_the_path := _enemy(3.0, 0.5)
+	var where_it_comes_up := _enemy(6.0, 1.5)
 	await wait_physics_frames(2)
-	assert_true(burrow.try_activate(Vector3(6.0, 0.0, 0.0), [stronger]))
+	var modifiers := player.activation_modifiers()
+	modifiers.append(stronger)
+	assert_true(burrow.try_activate(Vector3(6.0, 0.0, 0.0), modifiers))
 	await wait_physics_frames(WHOLE)
-	assert_eq(_lost(enemy), 30.0)
+	assert_eq(_lost(in_the_path), 30.0)
+	assert_eq(_lost(where_it_comes_up), 60.0)
 
 
 func test_coming_up_early_hits_nobody_further_on() -> void:

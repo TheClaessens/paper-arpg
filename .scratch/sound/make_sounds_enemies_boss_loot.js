@@ -715,87 +715,6 @@ family('drop_rare',2,'A paper parcel hops on box taps and settles with a larger 
   ride([0,0,b-32,0,b+14,v(1.3,1),b+92,3,b+267,3,b+459,0]);
   finish(v(-4.68,-4.14),v(.414,.456),-11,1.31,116,[[520,1.7],[3070,-2],[7080,-1]]);
 });
-// The wax seal breaks across its centre. Brittle skin first, then
-// the two halves move apart. Small dry chips are much quieter.
-function waxBreak(t,g){
-  const core=cut(764585,7370,t,152,.79,g,159,7590,.76,94);
-  body(core,t,205,g-.5,[0,1.21,17,.94,62,.89],[[289,32,0],[493,24,-1],[798,18,-2],[1540,12,-4]],26);
-  cut(174941,1606,t+1,85,1.05,g-1,1040,11100,.67,51);
-  cut(764585,3421,t+43,117,.61,g-5,383,7610,1,71);
-  for(const [a,i,r,db] of [[61,346,1.26,-9],[89,492,.93,-12],[131,1183,1.52,-14],[196,346,.87,-18]]){
-    const chip=cut(862073,i,t+a,59,r,g+db,1180,11300,1,41);
-    body(chip,t+a,87,g+db-1,r,[[791,12,0],[1348,8,-2],[2503,6,-3]],13);
-  }
-}
-// Greater area and thinner foil than the little stamp. Longitudinal
-// ringing dies sooner than the face. The middle seam beats against
-// its neighbour as the foil relaxes. Keep the impact in the foreground.
-function giltPanel(t,n,size,g,span){
-  // Lighten the cavity in the four smaller panels. The last strike
-  // has a separate soundboard below it.
-  const face=cut(364932,knocks[n],t,144,1.08*size,g-3,201,6200,1.2,81);
-  body(face,t,285,g,tune([0,1.077,16,.984,65,1.004,178,.994],size),
-    [[327,58,0],[558,47,-2],[944,37,-3],[1726,26,-5],[3018,16,-9]],26);
-  const r=tune([0,1.039,21,.994,97,1.002,260,1,span,.997],size);
-  body(face,t+1,span,g+.56,r,
-    [[319,span*.201,0],[323,span*.18,-4],[637,span*.158,-1],[956,span*.095,-4],[1369,span*.074,-8],[2017,span*.062,-9]],26);
-  body(face,t+8,span*.85,g-4,r,
-    [[641,span*.147,-1],[967,span*.124,-2],[1276,span*.112,-2],[1760,span*.092,-4],[2776,span*.076,-6],[4695,span*.059,-10]],32);
-  const page=leaf(t+16,(n+3)%18,1.02*size,g-7,154);
-  body(page,t+17,span*.6,g-6,size,[[482,79,-1],[507,68,-3],[789,83,0],[1259,61,-4],[2778,49,-7]],71);
-  return face;
-}
-family('drop_special',1,'Sliding paper and a reversed card swing lead into a wax crack made from carrot and celery, then five layered box strikes bloom into wood and foil amid fluttering sheets.',()=>{
-  begin(2728);
-  leaf(0,0,.88,-12,134);
-  cut(464302,731,0,558,[0,.51,293,1.18,546,.39],-9,287,9300,146,153);
-  cut(523230,355,20,529,[0,-.32,361,-.97,528,-.44],-9,122,7800,187,172);
-  const draw=cut(389438,3790,61,443,[0,.69,303,1.03,417,.82],-11,395,7580,162,165);
-  body(draw,61,477,-9,[0,.76,304,1.13,454,1.18],[[276,17,0],[503,14,-1],[885,10,-4]],452);
-  waxBreak(615,-1.4);
-  cut(450043,3679,669,227,-.87,-9,682,8120,9,142);
-  cut(523230,310,706,475,[0,-.32,289,-.9,451,-.47],-7,117,8200,182,155);
-  // Five facets of a single opening object. Smaller faces spring out
-  // faster. After the catch, the whole base seats with a long bloom.
-  giltPanel(839,1,.805,-3,635);
-  giltPanel(1054,5,1.083,-2.2,605);
-  giltPanel(1226,10,1.364,-1,685);
-  giltPanel(1348,9,1.615,-2,573);
-  cut(389438,3682,1319,517,[0,.61,292,1.25,487,1.43],-6,407,8990,153,152);
-  cut(464302,981,1397,434,[0,.48,204,1.13,405,.73],-10,428,8170,98,193);
-  const face=giltPanel(1642,3,1.028,.55,1056);
-  block(1642,2,1.14,-2,354);
-  gild(face,1649,-2.5,1.04);
-  body(face,1643,1058,-1.8,[0,1.097,54,.997,238,1],[[163,169,0],[328,186,0],[491,194,-1],[654,165,-3],[993,144,-6]],43);
-  mail(1652,417,20,1,-9,-18);
-  for(const [a,n,r,db] of [[1712,0,1.11,-7],[1796,1,1.38,-9],[1957,6,1.19,-12],[2089,4,1.3,-17],[2291,5,1.13,-21]])
-    glint(a,pages[n],r,db);
-  cut(450043,21803,1929,536,[0,.74,317,.56,534,.4],-17,617,9100,107,286);
-  const trim=cut(450043,8777,2148,448,.72,-23,561,8870,108,235);
-  body(trim,2158,487,-22,1,[[655,66,0],[982,53,-3],[1646,42,-4],[2783,36,-6]],287);
-  ride([0,2,379,3,574,-8,612,3,728,0,838,3.7,1037,3,1232,2.7,1423,2,1562,-4,1641,.25,1751,2.4,2062,3.9,2350,1.9,2694,-5]);
-  finish(-2.51,.51,-9,1.72,74,[[567,1.4],[2980,-1.9],[7900,-1.5]]);
-});
-family('chest',2,'A box tap and carrot snap release a hinge that creaks with sliding paper before a hollow wooden knock and a burst of flapping sheets.',v=>{
-  const l=v(774,821),p=v(1.038,.966),a=v(431,470);
-  begin(l);
-  dent(0,v(6,7),p*1.14,-2,151);
-  cut(764585,v(4966,8637),0,99,1.11*p,-5,731,9930,1,68);
-  const c=[0,.84,91,1.12,157,.98,281,1.36,a-47,1.65,a,1.41];
-  stress(32,a-9,p,-4,c,[0,43,122,24,203,31,a-63,12],v(1335,412));
-  const lid=cut(464302,v(756,874),23,a,[0,.42,282,.95,a,1.14],-9,293,6950,67,81);
-  body(lid,24,a+15,-4,tune(c,.89*p),[[186,15,0],[299,14,-2],[521,10,-4]],a*1.4);
-  stamp(a,v(2170,2425),p*.86,-1,1.1);
-  cut(389438,v(4022,1342),a-75,316,[0,.69,126,1.34,270,.87],0,367,8610,57,139);
-  mail(a-13,191,15,p,-6,-13);
-  leaf(a+v(159,180),v(5,6),p*1.2,-8,123);
-  leaf(l-121,v(0,4),p*.93,-15,96);
-  const puff=cut(389438,v(2167,1471),a+39,183,[0,.64,103,1.35,169,1.18],-3,346,7030,13,94);
-  body(puff,a+39,195,-4,[0,.76,89,1.35,165,1.22],[[336,16,0],[589,13,-1],[875,10,-3]],128);
-  ride([0,.2,81,-.6,227,-2,a-60,-3,a-19,-5,a,1,a+91,2,l-101,0]);
-  finish(v(-5.52,-5.86),.404,-13,1.11,111,[[504,1.1],[2910,-2]]);
-});
-
 // The satchel lining. The smoother slide is the outer leather and a
 // low, granular trowel stroke supplies the nap inside. Damped modes
 // shift under the thumb. No sustained squeal.
@@ -806,17 +725,6 @@ function satchel(t,len,i,p,g){
   cut(696531,[15267,17677,4498][i],t,len,c,g,192,3160,len*.34,len*.56);
   cut(450043,[6099,10348,7798][i],t,len,.87*p,g-4,442,7560,len*.19,len*.56);
 }
-family('take',3,'A sliding sheet and a trowel brushing soil mimic a leather swipe as loose paper and a swish meet a muffled box tap.',v=>{
-  const l=v(236,251,224),p=v(1,.941,1.06),a=v(124,139,112);
-  begin(l);
-  leaf(0,v(0,5,7),1.2*p,-5,83);
-  satchel(1,a+71,v(0,1,2),1.16*p,0);
-  cut(463763,v(7087,3816,7912),0,a+65,[0,1.44*p,a*.6,1.58*p,a+32,.61*p],-3,371,5310,52,84);
-  dent(a,v(8,10,7),1.24*p,-6,109);
-  cut(389438,v(1778,4113,538),a-16,103,p*.87,-5,377,6260,4,71);
-  ride([0,-1,27,-4,a*.59,1,a-9,-2,a+9,.2,l-40,-6]);
-  finish(v(-10.65,-9.86,-10.37),v(.31,.36,.33),-17,.57,184,[[403,1],[3360,-2.1],[7810,-2.8]]);
-});
 // The brass tongue hits the frame, rebounds off the pin, then stops
 // ringing as the strap is drawn tight.
 function clasp(t,n,p,g){
@@ -836,22 +744,5 @@ family('equip',3,'Carrot snaps rattle a modelled brass buckle before a trowel br
   body(pat,a,151,-2,tune([0,1.15,32,.956,67,.905],p),[[246,22,0],[468,17,-1],[793,11,-4]],19);
   leaf(a+6,v(8,6,2),.89*p,-3,112);
   finish(v(-5.91,-6.24,-5.65),v(.406,.39,.425),-16,.71,138,[[740,1.5],[2740,-1.7],[5710,-2]]);
-});
-family('socket',2,'A soft box tap, compressed squash and sliding paper yield like warm wax until a box stamp and a tiny carrot snap click into place.',v=>{
-  const l=v(489,521),p=v(1.039,.974),a=v(281,307);
-  begin(l);
-  dent(0,v(9,8),p*.93,-5,178);
-  const press=cut(383110,v(4146,11862),0,a+17,tune([0,.71,71,.52,a,.39],p),-4,311,4280,17,68);
-  body(press,3,a+26,-2,tune([0,1.14,136,.91,a,.73],p),
-    [[264,13,0],[443,9,-1],[648,8,-2],[947,6,-4]],a*1.34);
-  cut(464302,v(932,1055),8,a-8,[0,.64,103,.92,a,.37],-6,261,5350,89,61);
-  cut(383110,v(21098,22354),a-131,157,.67*p,-6,462,6810,21,80);
-  const seal=stamp(a,v(3390,338),.956*p,0,.91);
-  body(seal,a,176,-1,tune([0,1.17,35,.95,127,.92],p),[[213,28,0],[398,24,-1],[761,12,-4]],23);
-  const catchTip=cut(174941,v(1606,121),a+v(13,9),67,1.32*p,-3,879,10400,.7,37);
-  body(catchTip,a+v(13,9),106,-3,p,[[696,16,0],[1174,14,-1],[1962,10,-4],[3210,7,-6]],11);
-  cut(450043,v(5045,3663),a+32,117,p*.93,-12,610,6450,3,77);
-  ride([0,0,118,1,a-54,2,a-19,-4,a,1,a+63,1]);
-  finish(v(-5.02,-5.85),v(.452,.42),-14,.84,123,[[562,1.8],[3620,-2]]);
 });
 fs.writeFileSync(path.join(__dirname,'notes.json'),JSON.stringify(notes,null,2)+'\n');

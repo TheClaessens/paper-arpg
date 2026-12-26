@@ -225,7 +225,7 @@ function write(name,x){
   fs.writeFileSync(path.join(__dirname,name+'.wav'),b);
 }
 const limits={
-  shield_block:[250,450], dig:[300,500], fuse:[1000,1000], pop:[300,600],
+  shield_block:[250,450], dig:[300,500], fuse:[1000,1000], bang:[300,600],
   bell:[600,900], scurry:[60,140], secret:[1200,1800], quills:[200,350]
 };
 function family(name,count,how,play){
@@ -437,7 +437,7 @@ family('fuse',1,'Sliding paper and rustling leaves hiss under a quickening spray
 
 // A few folds of the wrapper break under pressure. No cork or pitched
 // reward sound here. Thin offcuts spin down, each with a soft second edge.
-family('pop',3,'A carrot snap and a box slap burst through flapping paper with a pressure thump, a sliding swish and a patter of paper scraps.',(v,take)=>{
+family('bang',3,'A carrot snap and a box slap burst through flapping paper with a pressure thump, a sliding swish and a patter of paper scraps.',(v,take)=>{
   begin(481);
   const p=v(1,.944,1.061),rand=dice(3391*take);
   const tear=cut(389438,v(2186.6,1781.2,4118.3),0,69,1.18*p,1.3,370,12500,.37,45);

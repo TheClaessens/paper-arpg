@@ -7,7 +7,7 @@ const TARGET = {
 	throw: -21, hit: -14, super_throw: -19, super_hit: -9.5, dive: -15, pop: -13, sprout: -14, swing: -24, headbutt: -18,
 	land: -21, hurt: -12.5, down: -19, patch: -16, pickup: -17, super_gain: -15, level_up: -12,
 	ui_focus: -30, ui_press: -24, ui_back: -25, ui_open: -22, ui_close: -23, ui_refuse: -21, point_spent: -16, slot_set: -19, set_out: -13,
-	step: -32, postbox: -16, parcel: -14, ribbon_tear: -15, roots: -20, grow: -24, sting: -26,
+	step: -32, postbox: -16, learn: -14, ribbon_tear: -15, roots: -20, grow: -24, sting: -26,
 	wind_up: -24, big_step: -22, roll: -18, crash: -15, plane_throw: -21, plane_hit: -18, boss_wake: -12, boss_wind_up: -15, boss_slam: -9,
 	boss_step: -20, boss_unfold: -14, boss_dive: -15, boss_bounce: -14, boss_down: -10, drop: -20, drop_rare: -15,
 	equip: -16,
@@ -54,6 +54,7 @@ const limit = v => Math.abs(v) < KNEE ? v : Math.sign(v) * (KNEE + ROOM * Math.t
 const [from, to] = process.argv.slice(2);
 for (const file of fs.readdirSync(from).filter(name => /_\d\.wav$/.test(name)).sort()) {
 	const target = TARGET[file.replace(/_\d\.wav$/, '')];
+	if (target === undefined) throw Error(`No loudness for ${file}: give it one in TARGET`);
 	let samples = read(path.join(from, file));
 	const before = loudness(samples);
 	for (let pass = 0; pass < 4; pass++) { // the limit takes some away, so again

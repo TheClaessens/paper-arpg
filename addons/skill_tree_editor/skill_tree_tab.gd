@@ -42,6 +42,7 @@ var _tree: SkillTree
 var _user_names := PackedStringArray() # the Skills whose `tree` is this file
 var _changed: Dictionary[SkillTree, bool] = {}
 var _drawn: Dictionary[StringName, TreeNode] = {}
+var _rebuilding := false # the boxes selected now were selected before
 var _keep_boxes := false # the next history change is a points field's own, already shown
 var _listed: Array[String] = [] # the picker's tree files, by item id
 var _numbers: Array[LineNumber] = []
@@ -137,8 +138,10 @@ func _rebuild() -> void:
 				_graph.connect_node(_name_of(connection.from), 0, _name_of(node), 0)
 				if connection.from:
 					_add_number(connection, node)
+	_rebuilding = true
 	for box in _boxes():
 		box.selected = _node_of(box.name) in selected
+	_rebuilding = false
 	_place_numbers.call_deferred()
 
 
@@ -260,7 +263,7 @@ func _on_delete_request(names: Array[StringName]) -> void:
 	var kept: Array[TreeNode] = []
 	var changes: Array[PropertyChange] = []
 	for node in _tree.nodes:
-		if node in gone:
+		if node == null or node in gone:
 			continue
 		kept.append(node)
 		var connections := SkillTree.without(node.connections, gone)
@@ -281,9 +284,10 @@ func _on_moved() -> void:
 		_commit("Move Skill tree Nodes", changes)
 
 
+# Not for a box drawn again: the Inspector may show something else by now.
 func _on_selected(box: Node) -> void:
 	var node := _node_of(box.name)
-	if node:
+	if node and not _rebuilding:
 		EditorInterface.inspect_object(node)
 
 
@@ -294,6 +298,9 @@ func _add(socket: bool) -> void:
 	var node := TreeNode.new()
 	node.position = ((_graph.scroll_offset + _graph.size / 2.0) / _graph.zoom / SPREAD).round()
 	node.is_socket = socket
+	# Part of the tree's file from the start, or the Inspector's changes to it go to another undo history,
+	# which this tab doesn't hear.
+	node.resource_path = "%s::%s" % [_tree.resource_path, Resource.generate_scene_unique_id()]
 	var grown := _tree.nodes.duplicate()
 	grown.append(node)
 	_commit("Add a Skill tree Node", [PropertyChange.new(_tree, &"nodes", grown)])
@@ -335,9 +342,11 @@ func _on_picked(id: int) -> void:
 
 # "New tree": a file with the Skill alone, opened in the tab (edge case 7).
 func _create(path: String) -> void:
-	ResourceSaver.save(SkillTree.new(), path)
+	var tree := SkillTree.new()
+	tree.take_over_path(path) # from the tree that was there, if it is loaded
+	ResourceSaver.save(tree, path)
 	EditorInterface.get_resource_filesystem().update_file(path)
-	EditorInterface.edit_resource(load(path))
+	EditorInterface.edit_resource(tree)
 
 
 # The titles of the Skills whose `tree` is `tree`, in any scene that sets it: the Skill's own, or

@@ -1,6 +1,6 @@
 extends Node
-## Starts the game in the Level named by the environment variable PLAY_LEVEL, set by the Level panel. It is not
-## a session of the player's: there is no Save.
+## Starts the game in the Level named by the environment variable PLAY_LEVEL, set by the Level panel. It is
+## not a session of the player's: there is no Save.
 
 const GAME := preload("res://scenes/game.tscn")
 const FIRST_LEVEL := "res://scenes/first_act/garden_gate.tscn"
@@ -17,8 +17,8 @@ func _ready() -> void:
 
 
 ## The Skills the player can have when the act gets to the Level at `path`: Carrot Throw and one for each
-## Checkpoint the Enemies of the Levels before it lead to, in the order of the Checkpoints. All of the act's when
-## it never gets there.
+## Checkpoint the Enemies of the Levels before it lead to, in the order of the Checkpoints. All of the
+## act's when it never gets there.
 static func skills_before(path: String) -> Array[PackedScene]:
 	var player := PLAYER.instantiate() as Player # only to read from
 	var level := player.get_node(^"CharacterLevel") as CharacterLevel

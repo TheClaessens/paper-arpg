@@ -144,7 +144,7 @@ func test_a_new_one_replaces_the_one_before() -> void:
 	assert_almost_eq(_lying()[0].global_position, Vector3(-4.0, 0.0, 0.0), Vector3.ONE * 0.01)
 
 
-func test_an_aim_in_a_wall_goes_to_the_nearest_floor() -> void:
+func test_an_aim_off_the_floor_goes_to_the_nearest_floor() -> void:
 	await wait_physics_frames(2)
 	assert_almost_eq(skill.spot_for(HERE, 6.0), HERE, Vector3.ONE * 0.01)
 	player.global_position = Vector3(8.0, 0.0, 0.0)

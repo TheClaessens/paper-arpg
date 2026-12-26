@@ -8,9 +8,13 @@ const ENTER := 2 # physics frames for a deferred Level change
 const Fixture := preload("res://tests/fixture.gd")
 
 
+var _real_path := SaveGame.path
+
+
 func after_each() -> void:
 	get_tree().paused = false
 	SaveGame.current = null
+	SaveGame.path = _real_path
 
 
 # With `later`, its far Enemies are made after it enters the tree, as in the game.
@@ -444,7 +448,6 @@ func test_a_finished_act_goes_on_in_the_depot() -> void:
 	game.start_round(4)
 	assert_true(SaveGame.read().act_finished)
 	DirAccess.remove_absolute(SaveGame.path)
-	SaveGame.path = "user://save.json"
 
 
 func _start_depot() -> Game:

@@ -7,8 +7,8 @@
 # Without jq it refuses nothing; tools/check.sh still fails on the empty file.
 command=$(jq -r '.tool_input.command // empty')
 # Heredoc bodies and quoted strings are text, not commands (a commit message, a search pattern, a
-# sed script with a `|` in it): drop them before looking.
-bare=$(perl -0pe 's/<<-?\s*["\x27]?(\w+)["\x27]?[^\n]*\n.*?\n\s*\1\b//gs;
+# sed script with a `|` in it): drop them before looking. A line that ends in \ goes on in the next.
+bare=$(perl -0pe 's/\\\n/ /g; s/<<-?\s*["\x27]?(\w+)["\x27]?[^\n]*\n.*?\n\s*\1\b//gs;
 	s/\x27[^\x27]*\x27//g; s/"(?:\\.|[^"\\])*"//g' <<<"$command")
 # sed as a command word (or by its path), then in the same simple command an option that edits in
 # place: -i, -I, either with a suffix or among other letters (-Ei, -ibak), or --in-place.
