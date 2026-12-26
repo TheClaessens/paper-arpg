@@ -100,6 +100,14 @@ func _set_stage(part: String) -> void:
 		_show_stamp(one)
 	for number: int in counts:
 		(one.get("ranks") as Dictionary)[(one.call("tree_nodes") as Array)[number - 1]] = 1
+	_place_enemies(part)
+	_hide_screen()
+	await _frames(SETTLE)
+	_hide_screen() # what the Level showed as it began
+
+
+## Puts the part's Enemies around the player, all standing still until _film() lets the fighters go.
+func _place_enemies(part: String) -> void:
 	_fighters.clear()
 	for enemy: Array in _plan.get_value(part, "enemies", []):
 		var body: Node3D = (load("res://characters/enemy/%s.tscn" % enemy[0]) as PackedScene).instantiate()
@@ -110,9 +118,6 @@ func _set_stage(part: String) -> void:
 		if enemy.size() > 4 and enemy[4]:
 			_fighters.append(body)
 		body.set("has_dropped", true)
-	_hide_screen()
-	await _frames(SETTLE)
-	_hide_screen() # what the Level showed as it began
 
 
 func _do(command: String) -> void:
