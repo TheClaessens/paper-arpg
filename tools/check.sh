@@ -55,7 +55,7 @@ if [[ -n "$long" ]]; then
 	exit 1
 fi
 
-step "import" "SCRIPT ERROR" "$GODOT" --headless --path . --import
+step "import" "SCRIPT ERROR|^import:" tools/import.sh
 step "load every script, scene and resource" "Parse Error|GDScript::reload|FAILED|load_all:" \
 	"$GODOT" --headless --path . --script res://tools/load_all.gd
 step "tests" "\[Failed\]|Passing Tests|Failing Tests|All tests passed" \
