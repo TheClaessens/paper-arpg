@@ -315,8 +315,7 @@ func _show() -> void:
 			_show_tunnelling()
 		Phase.POP:
 			var popped := _elapsed / pop_time
-			var height := lerpf(-DEEP, POP_HEIGHT, sin(popped * PI)) if popped < 0.5 else POP_HEIGHT * (1.0 - pow(popped * 2.0 - 1.0, 2.0))
-			character.standee.pose(height, POP_TURN * sin(popped * TAU))
+			character.standee.pose(Standee.pop_height(popped, DEEP, POP_HEIGHT), POP_TURN * sin(popped * TAU))
 
 
 ## The ears and the mound under them, and the ridge behind, where there is ground to break: nothing

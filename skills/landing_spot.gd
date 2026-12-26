@@ -118,6 +118,13 @@ static func nearest_open_ground(world: World3D, spot: Vector3) -> Vector3:
 	return Vector3(nearest.x, spot.y, nearest.z)
 
 
+## `spot`, or the first open ground on the way from there to `middle`, or `middle` itself.
+static func open_ground_toward(world: World3D, spot: Vector3, middle: Vector3) -> Vector3:
+	while spot != middle and not on_open_ground(world, spot):
+		spot = spot.move_toward(middle, STEP)
+	return spot
+
+
 ## Whether `spot` is on floor the Character could walk on: no farther than `within` from the navmesh,
 ## seen from above. The one rule for floor, tests included.
 static func on_floor(world: World3D, spot: Vector3, within := ON_FLOOR) -> bool:

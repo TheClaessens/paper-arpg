@@ -361,23 +361,23 @@ func save_data() -> Dictionary:
 ## rolled now for the power they had, and the special one legendary.
 func load_data(data: Dictionary) -> void:
 	start_anew()
-	var saved: Array = _array(data.get("pieces")).duplicate()
-	var old := _dictionary(data.get("gear"))
+	var saved: Array = SavedValue.array(data.get("pieces")).duplicate()
+	var old := SavedValue.dictionary(data.get("gear"))
 	for word: String in old:
 		saved.append({"piece": word, "stamps": old[word]})
 	var found: Array[Gear] = [] # as saved, null for one that is gone, so the places in `worn` hold
 	for each: Variant in saved:
-		found.append(_gear_from(_dictionary(each)))
+		found.append(_gear_from(SavedValue.dictionary(each)))
 	if not saved.is_empty():
 		gear.assign(found.filter(func(each: Gear) -> bool: return each != null))
-	for word: Variant in _array(data.get("stamps")):
+	for word: Variant in SavedValue.array(data.get("stamps")):
 		var stamp := _stamp_called(word)
 		if stamp:
 			stamps.append(stamp)
-	gold = maxi(0, _whole(data.get("gold")))
-	for place: Variant in _array(data.get("opened")):
+	gold = maxi(0, SavedValue.whole(data.get("gold")))
+	for place: Variant in SavedValue.array(data.get("opened")):
 		opened[str(place)] = true
-	var on := _dictionary(data.get("worn"))
+	var on := SavedValue.dictionary(data.get("worn"))
 	for area_name: String in on:
 		if Appearance.AREAS.has(StringName(area_name)):
 			_wear_saved(Appearance.AREAS[StringName(area_name)], on[area_name], found)
@@ -393,7 +393,7 @@ func _wear_saved(area: GearPiece.Area, saved: Variant, found: Array[Gear]) -> vo
 		if which == null and saved != "none":
 			return
 	elif saved is float or saved is int:
-		var place := _whole(saved)
+		var place := SavedValue.whole(saved)
 		if place >= found.size():
 			return
 		which = found[place] if place >= 0 else null
@@ -414,33 +414,17 @@ func _gear_from(saved: Dictionary) -> Gear:
 	var found := Gear.plain(piece)
 	if saved.has("rarity"):
 		found.rarity = maxi(0, Rarity.WORDS.find(StringName(str(saved["rarity"])))) as Rarity.Tier
-		for each: Variant in _array(saved.get("stats")):
-			var pair := _array(each)
+		for each: Variant in SavedValue.array(saved.get("stats")):
+			var pair := SavedValue.array(each)
 			var affix := Affix.named(StringName(str(pair[0]))) if pair.size() == 2 else null
 			if affix:
-				found.affixes[affix] = clampi(_whole(pair[1]), affix.least, affix.most)
+				found.affixes[affix] = clampi(SavedValue.whole(pair[1]), affix.least, affix.most)
 	elif not piece.is_starting:
 		found = Gear.rolled(piece, Rarity.Tier.LEGENDARY if piece.is_special else Rarity.Tier.RARE, 0, player.drops.rolls)
-	var held := _array(saved.get("stamps")).slice(0, MOST_SOCKETS).map(_stamp_called)
+	var held := SavedValue.array(saved.get("stamps")).slice(0, MOST_SOCKETS).map(_stamp_called)
 	if not held.is_empty():
 		found.stamps.assign(held)
 	return found
-
-
-# A number as a save has it, which reads back as a float.
-static func _whole(value: Variant) -> int:
-	if value is float or value is int:
-		var number: float = value
-		return int(number)
-	return 0
-
-
-static func _dictionary(value: Variant) -> Dictionary:
-	return value if value is Dictionary else {}
-
-
-static func _array(value: Variant) -> Array:
-	return value if value is Array else []
 
 
 ## The Stamp a save calls `saved`, or null: a Socket saved empty, or a Stamp that is gone.

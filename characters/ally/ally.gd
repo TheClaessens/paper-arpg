@@ -125,8 +125,7 @@ func wither() -> void:
 func _rise(delta: float) -> void:
 	_rising += delta
 	var risen := minf(1.0, _rising / RISE_TIME)
-	var height := lerpf(-depth, HOP, sin(risen * PI)) if risen < 0.5 else HOP * (1.0 - pow(risen * 2.0 - 1.0, 2.0))
-	_standee.pose(height, 0.0)
+	_standee.pose(Standee.pop_height(risen, depth, HOP), 0.0)
 	if risen >= 1.0:
 		come_up()
 

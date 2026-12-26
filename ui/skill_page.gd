@@ -141,7 +141,6 @@ func show_device(device: InputDevice.Device) -> void:
 	_show_labels()
 
 
-## The header's back arrow leaves the page even with a panel open, closing it first.
 ## Where a point can go: Invest once a Node's panel is open and it can, and every Node that can with no
 ## panel open.
 func places_for_a_point() -> Array[Control]:
@@ -156,6 +155,7 @@ func places_for_a_point() -> Array[Control]:
 	return places
 
 
+## The header's back arrow leaves the page even with a panel open, closing it first.
 func _leave() -> void:
 	_close_panel()
 	back_pressed.emit()

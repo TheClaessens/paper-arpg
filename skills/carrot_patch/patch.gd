@@ -164,10 +164,8 @@ func _free_roots(id: int) -> void:
 func _grow_carrot() -> void:
 	var turn := TAU * _grown.size() / snapshot.count(CarrotPatch.CARROTS_GROWN, 1)
 	var spot := global_position + Vector3.BACK.rotated(Vector3.UP, turn) * snapshot.number(CarrotPatch.PATCH_RADIUS) * CARROTS_OUT
-	while spot != global_position and not LandingSpot.on_open_ground(get_world_3d(), spot):
-		spot = spot.move_toward(global_position, LandingSpot.STEP)
 	var grown: Node3D = carrot.instantiate()
-	grown.position = spot
+	grown.position = LandingSpot.open_ground_toward(get_world_3d(), spot, global_position)
 	add_sibling(grown)
 	Sounds.play(grow_sound)
 	_grown.append(grown)
