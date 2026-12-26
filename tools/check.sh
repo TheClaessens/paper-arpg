@@ -65,7 +65,9 @@ if [[ "$files_only" != --files ]]; then
 	work=$(mktemp -d)
 	trap 'rm -rf "$work"' EXIT
 	("$GODOT" --headless --path . --script res://tools/load_all.gd >"$work/load" 2>&1; echo $? >"$work/load_status") &
-	(tools/test.sh >"$work/tests" 2>&1; echo $? >"$work/tests_status") &
+	# Not in the background too: Ctrl-C passes by what runs there, and the tests are what takes long.
+	tools/test.sh >"$work/tests" 2>&1
+	echo $? >"$work/tests_status"
 	wait
 fi
 # ended <name>: the output and the status of what ran above, for step() to report

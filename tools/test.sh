@@ -5,9 +5,10 @@
 # --fixed-fps lets game time run ahead of the clock: every frame passes 1/60 s, however soon the next one
 # comes, so a test that waits 4 s of game time doesn't take 4 s.
 # The files are split into parts, each a Godot of its own, half as many at once as the Mac has cores. A part
-# is a run of files that follow each other by name, so every file still runs after the ones it always ran
-# after. Each part has a home folder of its own: a test that writes to user:// meets no other part's files,
-# nor the developer's own Save. Only a part that fails shows its output; the totals are of all parts.
+# is a run of files that follow each other by name, so within it the order is as in one long run; where the
+# parts begin moves when a test file is added. Each part has a home folder of its own: a test that writes to
+# user:// meets no other part's files, nor the developer's own Save. Only a part that fails shows its output,
+# but for warnings of a bad uid, which tools/check.sh looks for; the totals are of all parts.
 # The two worker threads come from an override.cfg next to project.godot, removed on exit: with one thread
 # per core, the physics of these tiny worlds costs more in threads waking up than in work. When an
 # override.cfg is already there (the developer's own, or another run's) it stays as it is.
@@ -23,9 +24,12 @@ for subject in "$@"; do
 	subject=${subject#test_}
 	file=tests/test_${subject%.gd}.gd
 	[[ -f "$file" ]] || { echo "!! no $file" >&2; exit 1; }
+	case " ${files[*]-} " in (*" $file "*) continue ;; esac # GUT runs a file named twice once
 	files+=("$file")
 done
-(($# > 0)) || files=(tests/test_*.gd)
+if (($# == 0)); then
+	while IFS= read -r file; do files+=("$file"); done < <(find tests -name 'test_*.gd' | LC_ALL=C sort)
+fi
 cores=$(getconf _NPROCESSORS_ONLN)
 at_once=$((cores > 3 ? cores / 2 : 1))
 
@@ -45,7 +49,7 @@ run_part() {
 	local part=$work/${1##*/} tests status=0
 	mkdir -p "$part/home"
 	tests=$(printf ',res://%s' "$@")
-	HOME=$part/home "$GODOT" --headless --fixed-fps 60 --path . -s addons/gut/gut_cmdln.gd \
+	env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME="$part/home" "$GODOT" --headless --fixed-fps 60 --path . -s addons/gut/gut_cmdln.gd \
 		-gconfig= "-gtest=${tests#,}" -gexit >"$part/log" 2>&1 || status=$?
 	echo "$status" >"$part/status"
 }
@@ -58,9 +62,12 @@ total() {
 }
 failed=0
 for part in "$work"/*/; do
-	[[ "$(cat "$part/status" 2>/dev/null)" == 0 ]] && continue
-	failed=1
-	cat "$part/log"
+	if [[ "$(cat "$part/status" 2>/dev/null)" == 0 ]]; then
+		grep "invalid UID" "$part/log"
+	else
+		failed=1
+		cat "$part/log"
+	fi
 done
 # A file that GUT couldn't read is left out of its totals, and a part may end early without saying so.
 ran=$(total Scripts)
@@ -68,6 +75,7 @@ if ((ran != ${#files[@]})); then
 	echo "!! only $ran of ${#files[@]} test files ran"
 	failed=1
 fi
-echo "Passing Tests $(total "Passing Tests"), Failing Tests $(total "Failing Tests"), in $ran files"
-((failed == 0)) && echo "All tests passed"
+unsure=$(total Risky/Pending) # they assert nothing, or say they are pending
+echo "Passing Tests $(total "Passing Tests"), Failing Tests $(total "Failing Tests"), Risky/Pending $unsure, in $ran files"
+((failed == 0 && unsure == 0)) && echo "All tests passed"
 exit "$failed"
