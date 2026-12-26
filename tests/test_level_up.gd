@@ -11,14 +11,9 @@ var level_up: LevelUp
 func before_each() -> void:
 	game = GameScene.instantiate()
 	add_child_autofree(game)
-	await wait_physics_frames(1)
 	player = game.get("player")
 	level_up = game.get("level_up")
 	level_up.set_process(false)
-
-
-func after_each() -> void:
-	get_tree().paused = false
 
 
 func _text(path: NodePath) -> String:

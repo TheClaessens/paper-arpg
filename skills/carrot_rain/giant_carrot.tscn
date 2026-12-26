@@ -11,5 +11,4 @@ offset = Vector2(0, 740)
 pixel_size = 0.0019
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")

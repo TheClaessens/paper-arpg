@@ -46,10 +46,6 @@ func _initialize() -> void:
 func _sheets() -> void:
 	DirAccess.make_dir_recursive_absolute("user://gear")
 	var catalogue: Array = _looks.call("catalogue")
-	var hats: Array[String] = []
-	for looks: Dictionary in catalogue:
-		if not str(looks[0]) in hats:
-			hats.append(str(looks[0]))
 	var cut := 0
 	var idle := Rect2i()
 	for style: String in ["distinct", "exaggerated"]:
@@ -198,8 +194,6 @@ func _clear(image: Image, standing: bool) -> bool:
 
 
 func _save_sheet(images: Array[Image], columns: int, scale: float, path: String) -> void:
-	if images.is_empty():
-		return
 	var cell := Vector2i(Vector2(images[0].get_size()) * scale)
 	var rows := ceili(images.size() / float(columns))
 	var sheet := Image.create_empty(cell.x * columns, cell.y * rows, false, Image.FORMAT_RGBA8)

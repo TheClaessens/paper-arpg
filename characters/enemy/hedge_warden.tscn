@@ -17,7 +17,6 @@
 [ext_resource type="AudioStream" path="res://sounds/headbutt.tres" id="headbutt_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
-radius = 0.5
 height = 1.52
 
 [sub_resource type="CapsuleShape3D" id="hurtbox"]
@@ -77,7 +76,6 @@ cooldown = 9.0
 range = 26.0
 damage = 20.0
 half_width = 0.75
-speed = 7.0
 bounces = 3
 damage_to_others = 2.0
 drop = 0.229

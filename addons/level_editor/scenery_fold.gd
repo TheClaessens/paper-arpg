@@ -55,8 +55,6 @@ static func _folded(room: Node, kind: String) -> SurfaceTool:
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 			var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-			if part.global_basis.determinant() < 0.0:
-				corners.reverse() # a mirror image: its faces would turn away from the light
 			for i in corners:
 				var corner := part.global_transform * points[i]
 				made.set_uv(uvs[i])

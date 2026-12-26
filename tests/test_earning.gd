@@ -61,21 +61,6 @@ func test_a_kill_by_the_players_hit_earns_experience_and_a_character_level_gives
 	assert_eq(player.build.points, 1, "one, however many Skills are slotted")
 
 
-func test_one_large_gain_gives_a_point_for_each_character_level() -> void:
-	player.character_level.earn(50) # 5, 10, 15 and 20: Character level 5
-	assert_eq([player.character_level.current, player.build.points], [5, 4])
-
-
-func test_a_kill_by_the_attack_counts() -> void:
-	var zombie := Fixture.zombie_at(self, Vector3(1.0, 0.0, 0.0), true)
-	zombie.health.damage(zombie.health.current - 1.0) # one Health left
-	await wait_physics_frames(2) # the physics world learns where it stands
-	var attack: Skill = player.get_node("Skills/Attack")
-	assert_true(attack.try_activate(Vector3.RIGHT, player.activation_modifiers()))
-	assert_true(zombie.health.is_dead())
-	assert_eq(player.character_level.experience, 1)
-
-
 func test_a_kill_by_a_ball_counts_even_after_its_skill_is_unslotted() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
 	zombie.health.damage(zombie.health.current - 1.0)

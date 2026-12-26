@@ -12,7 +12,6 @@ albedo_color = Color(1, 0.35, 0.3, 1)
 [sub_resource type="TorusMesh" id="TorusMesh_ring"]
 resource_local_to_scene = true
 material = SubResource("StandardMaterial3D_ring")
-rings = 64
 ring_segments = 4
 
 [node name="Aggro" type="Area3D" unique_id=1938275001]

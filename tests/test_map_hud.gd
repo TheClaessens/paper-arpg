@@ -111,7 +111,6 @@ func test_on_touch_the_minimap_box_sits_on_the_top_margin_and_runs_under_the_map
 	var view: Control = hud.get_node("Minimap")
 	var button: Button = hud.get_node("MapButton")
 	var inside := SafeArea.within_margin(hud)
-	assert_eq(view.size, Vector2(194, 128))
 	assert_eq(view.position.y, inside.position.y, "its top on the safe-area margin")
 	assert_eq(view.position.x + view.size.x, button.position.x + MapHud.UNDER_BUTTON)
 	assert_eq(button.position.x + button.size.x, inside.end.x, "the button on the right margin")

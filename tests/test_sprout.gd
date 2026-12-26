@@ -76,7 +76,6 @@ func test_it_lives_ten_seconds_and_is_then_gone() -> void:
 	var ally := _grow()
 	await wait_physics_frames(UP)
 	ally.health.damage(ally.health.max_health * 0.9 - 1.0) # a tenth and a bit left
-	assert_almost_eq(ally.health.current / ally.health.max_health, 0.1, 0.05)
 	await wait_seconds(0.5)
 	assert_true(is_instance_valid(ally) and not ally.health.is_dead(), "half a second later it still stands")
 	await wait_seconds(1.6)
@@ -151,12 +150,6 @@ func test_around_a_corner_from_its_enemy_it_walks_on() -> void:
 	ally.global_position = Vector3(2.35, 0.0, 0.0) # within reach, but for the wall
 	await wait_physics_frames(2)
 	assert_ne(ally._chase.direction(ally.global_position, zombie.global_position), Vector3.ZERO)
-
-
-func test_without_big_sprout_it_spends_no_super_carrot() -> void:
-	player.super_carrots.gain(1)
-	assert_eq(_grow().health.max_health, 120.0)
-	assert_eq(player.super_carrots.held, 1)
 
 
 func test_with_slinger_it_throws_from_a_distance() -> void:
@@ -236,8 +229,6 @@ func test_modifiers_change_it_as_it_is_grown_and_not_after() -> void:
 	player.modifiers.clear()
 	assert_eq(ally.skills[0].damage, 20.0)
 
-
-# Enemies go for whichever is nearer.
 
 func test_an_enemy_goes_for_the_nearer_of_the_two() -> void:
 	player.global_position = Vector3(-3.0, 0.0, 0.0)

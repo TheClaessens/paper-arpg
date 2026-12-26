@@ -32,7 +32,6 @@ cast_shadow = 0
 pixel_size = 0.0019
 axis = 1
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("2_print")
 
 [node name="Dirt" type="CPUParticles3D" parent="."]

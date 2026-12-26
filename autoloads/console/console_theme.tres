@@ -199,10 +199,6 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxLine" id="line"]
-color = Color(1, 1, 1, 0.08)
-vertical = false
-
 [sub_resource type="StyleBoxLine" id="line_v"]
 color = Color(1, 1, 1, 0.08)
 vertical = true
@@ -216,7 +212,6 @@ BoxContainer/constants/separation = 8
 Button/colors/font_color = Color(0.961, 0.725, 0.29, 1)
 Button/colors/font_focus_color = Color(0.961, 0.725, 0.29, 1)
 Button/colors/font_hover_color = Color(1, 0.824, 0.498, 1)
-Button/colors/font_hover_pressed_color = Color(1, 0.824, 0.498, 1)
 Button/colors/font_pressed_color = Color(0.961, 0.725, 0.29, 1)
 Button/constants/h_separation = 7
 Button/font_sizes/font_size = 16
@@ -237,8 +232,6 @@ FlowContainer/constants/v_separation = 5
 GroupLabel/base_type = &"Label"
 GroupLabel/colors/font_color = Color(0.545, 0.576, 0.631, 1)
 GroupLabel/font_sizes/font_size = 13
-HSeparator/constants/separation = 1
-HSeparator/styles/separator = SubResource("line")
 Label/colors/font_color = Color(0.906, 0.914, 0.933, 1)
 Label/font_sizes/font_size = 16
 LineEdit/colors/caret_color = Color(0.961, 0.725, 0.29, 1)
@@ -257,7 +250,6 @@ PinButton/base_type = &"Button"
 PinButton/colors/font_color = Color(0.906, 0.914, 0.933, 1)
 PinButton/colors/font_hover_color = Color(1, 1, 1, 1)
 PinButton/colors/font_pressed_color = Color(1, 1, 1, 1)
-PinButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 PinButton/styles/hover = SubResource("pin_hover")
 PinButton/styles/hover_pressed = SubResource("pin_hover")
 PinButton/styles/normal = SubResource("pin")

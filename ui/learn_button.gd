@@ -4,7 +4,6 @@ extends Control
 ## learned (see Learning), with how many when that is more than one. It opens the Learn screen: a tap, the
 ## `learn` key, or its controller button, which stands beside it while a controller is the device in use.
 
-## It was pressed.
 signal pressed
 
 ## Where it sits, from the top left of the safe area's margin: under the Status HUD and the Gold.

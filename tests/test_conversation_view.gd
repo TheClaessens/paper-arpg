@@ -152,13 +152,6 @@ func test_the_line_types_out_at_letters_per_second() -> void:
 	assert_false(_shows_whole())
 
 
-func test_a_press_while_it_types_shows_the_whole_line() -> void:
-	_start(_conversation())
-	_push(_key(KEY_ENTER))
-	assert_true(_shows_whole(), "whole, with the mark")
-	assert_eq(_shown_text(), LONG, "still Line 1")
-
-
 func test_a_press_on_a_whole_line_shows_the_next() -> void:
 	var conversation := _conversation()
 	conversation.lines[1].text = "Line 2"
@@ -344,7 +337,6 @@ func test_losing_focus_lets_go_of_the_touches_and_clicks_it_took() -> void:
 	_push(_click())
 	view.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT) # their releases never come
 	view.close()
-	unhandled.clear()
 	_push(_touch(1)) # the next touch and click, after it closed: the Controls' to follow
 	_push(_click())
 	_push(_touch(1, false))

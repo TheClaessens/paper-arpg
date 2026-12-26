@@ -8,7 +8,6 @@ extends Control
 ## Experience bar has five pips, each a fifth of the way to the next Character level, filled only when
 ## whole. Below them the player's Gold shows once they have any.
 
-## How many pips the Experience bar has.
 const PIPS := 5
 ## A pip's size and the space between pips, and where the first one starts in its plate.
 const PIP_SIZE := Vector2(18, 9)

@@ -9,18 +9,11 @@
 [ext_resource type="AudioStream" path="res://sounds/fuse.tres" id="fuse_sound"]
 [ext_resource type="AudioStream" path="res://sounds/bang.tres" id="bang_sound"]
 
-[sub_resource type="CapsuleShape3D" id="body"]
-radius = 0.25
-height = 1
-
 [sub_resource type="CapsuleShape3D" id="hurtbox"]
 radius = 0.35
 height = 1
 
 [node name="Popper" unique_id=1938276001 instance=ExtResource("base")]
-
-[node name="CollisionShape3D" parent="." index="0" unique_id=1938276002]
-shape = SubResource("body")
 
 [node name="Standee" parent="." index="1" unique_id=1938276003]
 frames = ExtResource("frames")
@@ -51,9 +44,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.23, 0)
 
 [node name="LostMark" parent="." index="8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
-
-[node name="FloatingNumbers" parent="." index="9"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 
 [node name="Pop" type="Node3D" parent="Skills"]
 script = ExtResource("pop")

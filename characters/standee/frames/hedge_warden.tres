@@ -6,10 +6,6 @@
 atlas = ExtResource("1_print")
 region = Rect2(0, 0, 1024, 964)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_tired"]
-atlas = ExtResource("1_print")
-region = Rect2(0, 0, 1024, 964)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_walk"]
 atlas = ExtResource("1_print")
 region = Rect2(1024, 0, 1024, 964)
@@ -31,14 +27,6 @@ animations = [{
 }],
 "loop": 0,
 "name": &"idle",
-"speed": 0.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_tired")
-}],
-"loop": 0,
-"name": &"tired",
 "speed": 0.0
 }, {
 "frames": [{

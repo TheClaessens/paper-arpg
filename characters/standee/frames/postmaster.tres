@@ -11,12 +11,4 @@ animations = [{
 "loop": 0,
 "name": &"idle",
 "speed": 0.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_print")
-}],
-"loop": 1,
-"name": &"walk",
-"speed": 5.0
 }]

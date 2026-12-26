@@ -249,8 +249,6 @@ func test_an_old_save_keeps_every_piece_with_its_sockets_and_stamps() -> void:
 	assert_eq(satchel.stamps, [thorn] as Array[Stamp])
 
 
-# The pieces' powers.
-
 func _wear(word: StringName) -> void:
 	assert_eq(satchel.wear(_gear(word, Rarity.Tier.LEGENDARY)), "")
 
@@ -380,7 +378,6 @@ func test_a_sprouts_kill_bursts_and_its_hits_take_a_share_with_the_gear_for_it()
 	assert_eq(made.number(Skill.HEALTH_SHARE), 5.0)
 	assert_eq(made.triggers(Trigger.When.KILL).size(), 1)
 	ally.free()
-	Fixture.free_thrown(self)
 
 
 func test_a_save_with_wrong_types_keeps_the_rest() -> void:

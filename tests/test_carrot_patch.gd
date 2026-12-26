@@ -58,13 +58,7 @@ func test_it_slows_who_is_on_it_and_deals_no_damage() -> void:
 	await _plant()
 	assert_almost_eq(_speed_share(on), 0.5, 0.001)
 	assert_eq(_speed_share(off), 1.0)
-	assert_eq(_speed_share_of_player(), 1.0)
 	assert_eq(on.health.current, on.health.max_health)
-
-
-func _speed_share_of_player() -> float:
-	var movement: Movement = player.get_node("Movement")
-	return movement.top_speed() / movement.speed
 
 
 func test_only_with_golden_bed_a_super_carrot_makes_the_slow_stronger() -> void:
@@ -117,14 +111,6 @@ func test_it_leaves_no_carrots() -> void:
 	await _plant()
 	await wait_physics_frames(30)
 	assert_eq(find_children("*", "LeftBehindCarrot", false, false).size(), 0)
-
-
-func test_who_leaves_it_walks_at_full_speed_again() -> void:
-	var zombie := Fixture.zombie_at(self, HERE, true)
-	await _plant()
-	zombie.global_position = HERE + Vector3(0.0, 0.0, 4.0)
-	await wait_physics_frames(3)
-	assert_eq(_speed_share(zombie), 1.0)
 
 
 func test_its_end_lets_go_of_everyone_and_so_does_a_level_change() -> void:

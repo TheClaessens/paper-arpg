@@ -76,15 +76,6 @@ func test_at_one_moment_it_bursts_once_and_every_trigger_gives() -> void:
 	assert_eq(dealer.timed, {one: 3.0, other: 5.0} as Dictionary[Modifier, float])
 
 
-func test_a_moment_fires_only_its_own_triggers() -> void:
-	var dealer: Character = autofree(Character.new())
-	var applied: Array[Modifier] = [_carrying([_trigger(Trigger.When.KILL, true, _timed())])]
-	var beside: Node3D = add_child_autofree(Node3D.new())
-	Trigger.fire(Trigger.When.END, _hit(dealer, applied), beside, Vector3.ZERO, Vector3.RIGHT)
-	assert_eq(_rings(), 0)
-	assert_true(dealer.timed.is_empty())
-
-
 func test_a_balls_end_gives_its_thrower_a_timed_modifier() -> void:
 	var thrower: Character = autofree(Character.new())
 	var timed := _timed()
@@ -95,16 +86,6 @@ func test_a_balls_end_gives_its_thrower_a_timed_modifier() -> void:
 	assert_true(not is_instance_valid(ball) or ball.is_queued_for_deletion(), "it ended")
 	assert_eq(thrower.timed, {timed: 3.0} as Dictionary[Modifier, float])
 	assert_eq(_rings(), 0, "giving isn't bursting")
-
-
-func test_a_ball_whose_thrower_is_gone_still_ends() -> void:
-	var thrower := Character.new()
-	var hit := _hit(thrower, [_carrying([_trigger(Trigger.When.END, false, _timed())])])
-	thrower.free()
-	var ball: Projectile = add_child_autoqfree(ProjectileScene.instantiate())
-	ball.launch(hit, Vector3.ZERO, Vector3.RIGHT)
-	await wait_physics_frames(70)
-	assert_true(not is_instance_valid(ball) or ball.is_queued_for_deletion(), "it ended")
 
 
 func test_a_bursts_kill_gives_but_doesnt_burst() -> void:

@@ -14,7 +14,6 @@ const RECOIL_TIME := 0.18
 const RELEASE_TIME := 0.23
 ## How many parts a wear map can tell apart.
 const WEAR_STEPS := 5
-## How long sink() takes.
 const SINK_TIME := 0.45
 
 ## Animations by name. Needs at least `idle`: the starting pose, which also sets the card size.
@@ -170,8 +169,6 @@ static func pop_height(done: float, depth: float, top: float) -> float:
 ## Lets go of what pose() held: the card stands on the ground again.
 func end_pose() -> void:
 	_posed = false
-	_pose_height = 0.0
-	_pose_turn = 0.0
 	_blob_shadow.show()
 	_foot.show()
 
@@ -181,8 +178,6 @@ func end_pose() -> void:
 func sink() -> void:
 	_aim = Vector3.ZERO
 	_release_left = 0.0
-	if _sink_tween:
-		_sink_tween.kill()
 	_sink_tween = create_tween().set_parallel()
 	_sink_tween.tween_property(self, ^"_sink", 1.0, SINK_TIME)
 	_sink_tween.tween_property(_blob_shadow, ^"scale", _blob_shadow.scale * 0.6, SINK_TIME)

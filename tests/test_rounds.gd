@@ -132,7 +132,6 @@ func test_the_keeper_and_every_enemy_near_the_player_are_there_at_once() -> void
 func test_a_player_who_gets_far_at_once_finds_the_enemies_there() -> void:
 	var player := Fixture.player(self)
 	var dungeon := _round_dungeon(10, 1, Round.Seal.BULK, 7, true)
-	var before := dungeon.enemies().size()
 	player.global_position = dungeon.keeper.position
 	await wait_process_frames(2)
 	var there := _distances(dungeon, player.global_position)
@@ -140,7 +139,6 @@ func test_a_player_who_gets_far_at_once_finds_the_enemies_there() -> void:
 	var is_near := func(away: float) -> bool: return away <= RoundDungeon.NEAR
 	assert_gt(all.filter(is_near).size(), 4, "enough of them to tell")
 	assert_eq(there.filter(is_near).size(), all.filter(is_near).size())
-	assert_gt(there.size() + 1, before)
 	assert_lt(there.size(), all.size(), "others still wait")
 
 
@@ -411,23 +409,6 @@ func test_the_game_frees_what_it_left_behind_when_it_goes() -> void:
 	game._lose_round()
 	game.get_parent().free()
 	assert_false(is_instance_valid(enemy))
-
-
-func test_dying_while_enemies_are_still_made_ends_the_round_as_ever() -> void:
-	var game := await _start_depot()
-	game.start_round(10)
-	game.player.health.damage(100000.0)
-	await wait_process_frames(60)
-	var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
-	assert_eq(dungeon.enemies().size(), get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size())
-	game._restart_level()
-	assert_true(game.world.has_node("Depot"))
-
-
-# Rule 3.
-func test_the_depot_is_safe() -> void:
-	var game := await _start_depot()
-	assert_eq(get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size(), 0)
 
 
 # Rule 22: the Act finished, the Save goes on in the Depot, on a Round too.

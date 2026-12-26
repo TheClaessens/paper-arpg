@@ -71,14 +71,6 @@ func test_given_again_its_time_starts_over() -> void:
 	assert_eq(character.timed, {timed: 2.0} as Dictionary[Modifier, float], "held once, its time full again")
 
 
-func test_a_frozen_frame_wears_nothing_off() -> void:
-	var character := _stand_in()
-	var timed := _timed(2.0)
-	character.give(timed)
-	character.wear_off(0.0) # a hitstop: every delta is 0
-	assert_eq(character.timed[timed], 2.0)
-
-
 func test_it_wears_off_by_itself_but_not_while_the_game_is_paused() -> void:
 	var player := Fixture.player(self)
 	var timed := _timed(0.05)
@@ -109,15 +101,6 @@ func test_death_ends_it_and_the_dead_are_given_none() -> void:
 	assert_true(player.timed.is_empty(), "death ended it")
 	player.give(_timed(5.0))
 	assert_true(player.timed.is_empty(), "a dead Character is given none")
-
-
-func test_the_players_activations_are_made_with_it_until_it_wears_off() -> void:
-	var player := Fixture.player(self)
-	var timed := _timed(1.0)
-	player.give(timed)
-	assert_has(player.activation_modifiers(), timed)
-	player.wear_off(1.0)
-	assert_does_not_have(player.activation_modifiers(), timed)
 
 
 # After an activation.

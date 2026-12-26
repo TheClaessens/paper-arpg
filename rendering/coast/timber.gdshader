@@ -33,5 +33,4 @@ void fragment() {
 	}
 	float corners = smoothstep(0.29, 0.72, distance(SCREEN_UV, vec2(0.5)));
 	ALBEDO = grain * (1.0 - corners * vec3(0.56, 0.44, 0.26));
-	ROUGHNESS = 1.0;
 }

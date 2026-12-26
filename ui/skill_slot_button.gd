@@ -300,4 +300,3 @@ func _process(_delta: float) -> void:
 		_picture.wedge = done
 	# The seconds left, rounded up so 2.1 reads 3; under one second the wedge alone.
 	_count.text = str(ceili(_skill.cooldown_left)) if _skill and _skill.cooldown_left >= 1.0 else ""
-	_count.visible = _count.text != ""

@@ -26,5 +26,4 @@ cast_shadow = 0
 offset = Vector2(0, 120)
 pixel_size = 0.0018
 billboard = 1
-texture_filter = 3
 texture = ExtResource("2_print")

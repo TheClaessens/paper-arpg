@@ -13,21 +13,6 @@
 [ext_resource type="Resource" uid="uid://yysf6ndu5ro2" path="res://skills/modifiers/placeholder_projectile_count.tres" id="m_placeholder_projectile_count"]
 [ext_resource type="Resource" uid="uid://du25jnakvhv48" path="res://skills/modifiers/placeholder_spell_range.tres" id="m_placeholder_spell_range"]
 [ext_resource type="Resource" uid="uid://d4gkpbttf2ueb" path="res://skills/modifiers/spell_cooldown.tres" id="m_spell_cooldown"]
-[ext_resource type="Texture2D" path="res://standin_art/fireball_wide_swings.svg" id="i_fireball_wide_swings"]
-[ext_resource type="Texture2D" path="res://standin_art/spell_range.svg" id="i_spell_range"]
-[ext_resource type="Texture2D" path="res://standin_art/projectile_count.svg" id="i_projectile_count"]
-[ext_resource type="Texture2D" path="res://standin_art/leap_long_leap.svg" id="i_leap_long_leap"]
-[ext_resource type="Texture2D" path="res://standin_art/spell_cooldown.svg" id="i_spell_cooldown"]
-[ext_resource type="Texture2D" path="res://standin_art/attack_lance.svg" id="i_attack_lance"]
-[ext_resource type="Texture2D" path="res://standin_art/chain.svg" id="i_chain"]
-[ext_resource type="Texture2D" path="res://standin_art/pierce.svg" id="i_pierce"]
-[ext_resource type="Texture2D" path="res://standin_art/burst_on_kill.svg" id="i_burst_on_kill"]
-[ext_resource type="Texture2D" path="res://standin_art/fireball_swing_after_the_ball.svg" id="i_fireball_swing_after_the_ball"]
-[ext_resource type="Texture2D" path="res://standin_art/burst_at_end.svg" id="i_burst_at_end"]
-[ext_resource type="Texture2D" path="res://standin_art/nova_shove.svg" id="i_nova_shove"]
-[ext_resource type="Texture2D" path="res://standin_art/fireball_the_ball_pierces.svg" id="i_fireball_the_ball_pierces"]
-[ext_resource type="Texture2D" path="res://standin_art/health_cost.svg" id="i_health_cost"]
-[ext_resource type="Texture2D" path="res://standin_art/after_kill.svg" id="i_after_kill"]
 
 [sub_resource type="Resource" id="range_1_change"]
 script = ExtResource("t_number_change")
@@ -117,7 +102,6 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Longer reach"
 position = Vector2(220, -130)
-icon = ExtResource("i_spell_range")
 highest_rank = 5
 connections = Array[ExtResource("t_connection")]([SubResource("longer_reach_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("range_1"), SubResource("range_1"), SubResource("range_1"), SubResource("range_1"), SubResource("range_2")])
@@ -142,7 +126,6 @@ from = SubResource("socket_1")
 script = ExtResource("t_node")
 title = "Split flame"
 position = Vector2(660, -300)
-icon = ExtResource("i_projectile_count")
 connections = Array[ExtResource("t_connection")]([SubResource("split_flame_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_projectile_count")])
 
@@ -154,7 +137,6 @@ from = SubResource("split_flame")
 script = ExtResource("t_node")
 title = "Far blaze"
 position = Vector2(880, -300)
-icon = ExtResource("i_leap_long_leap")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("far_blaze_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("range_1"), SubResource("range_1"), SubResource("range_1")])
@@ -167,7 +149,6 @@ from = SubResource("longer_reach")
 script = ExtResource("t_node")
 title = "Quick ember"
 position = Vector2(440, -130)
-icon = ExtResource("i_spell_cooldown")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("quick_ember_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("cooldown_10"), SubResource("cooldown_10"), SubResource("cooldown_10")])
@@ -181,7 +162,6 @@ points = 2
 script = ExtResource("t_node")
 title = "Lance of fire"
 position = Vector2(660, -130)
-icon = ExtResource("i_attack_lance")
 connections = Array[ExtResource("t_connection")]([SubResource("lance_of_fire_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_spell_range")])
 
@@ -193,7 +173,6 @@ from = SubResource("lance_of_fire")
 script = ExtResource("t_node")
 title = "Echo"
 position = Vector2(880, -130)
-icon = ExtResource("i_chain")
 connections = Array[ExtResource("t_connection")]([SubResource("echo_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_chain")])
 
@@ -204,7 +183,6 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Piercing flame"
 position = Vector2(220, 30)
-icon = ExtResource("i_pierce")
 connections = Array[ExtResource("t_connection")]([SubResource("piercing_flame_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_pierce")])
 
@@ -216,7 +194,6 @@ from = SubResource("piercing_flame")
 script = ExtResource("t_node")
 title = "Searing line"
 position = Vector2(440, 30)
-icon = ExtResource("i_burst_on_kill")
 connections = Array[ExtResource("t_connection")]([SubResource("searing_line_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_burst_on_kill")])
 
@@ -228,7 +205,6 @@ from = SubResource("searing_line")
 script = ExtResource("t_node")
 title = "Burning wake"
 position = Vector2(660, 30)
-icon = ExtResource("i_fireball_swing_after_the_ball")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("burning_wake_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("damage_5"), SubResource("damage_5"), SubResource("damage_10")])
@@ -253,7 +229,6 @@ from = SubResource("socket_2")
 script = ExtResource("t_node")
 title = "Meteor"
 position = Vector2(1100, 30)
-icon = ExtResource("i_burst_at_end")
 connections = Array[ExtResource("t_connection")]([SubResource("meteor_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_burst_at_end")])
 
@@ -264,7 +239,6 @@ script = ExtResource("t_connection")
 script = ExtResource("t_node")
 title = "Wider flare"
 position = Vector2(220, 180)
-icon = ExtResource("i_nova_shove")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("wider_flare_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("burst_half"), SubResource("burst_half"), SubResource("burst_half")])
@@ -277,7 +251,6 @@ from = SubResource("wider_flare")
 script = ExtResource("t_node")
 title = "Rising heat"
 position = Vector2(440, 180)
-icon = ExtResource("i_fireball_the_ball_pierces")
 highest_rank = 5
 connections = Array[ExtResource("t_connection")]([SubResource("rising_heat_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("damage_2"), SubResource("damage_2"), SubResource("damage_2"), SubResource("damage_2"), SubResource("damage_2")])
@@ -291,7 +264,6 @@ points = 3
 script = ExtResource("t_node")
 title = "Fire nova"
 position = Vector2(660, 180)
-icon = ExtResource("i_health_cost")
 connections = Array[ExtResource("t_connection")]([SubResource("fire_nova_in1")])
 synergies = Array[ExtResource("t_modifier")]([ExtResource("m_spell_cooldown")])
 
@@ -303,7 +275,6 @@ from = SubResource("fire_nova")
 script = ExtResource("t_node")
 title = "Ring of fire"
 position = Vector2(880, 180)
-icon = ExtResource("i_after_kill")
 connections = Array[ExtResource("t_connection")]([SubResource("ring_of_fire_in1")])
 modifiers = Array[ExtResource("t_modifier")]([ExtResource("m_placeholder_after_kill")])
 
@@ -327,7 +298,6 @@ from = SubResource("socket_3")
 script = ExtResource("t_node")
 title = "Ash trail"
 position = Vector2(660, 350)
-icon = ExtResource("i_fireball_wide_swings")
 highest_rank = 3
 connections = Array[ExtResource("t_connection")]([SubResource("ash_trail_in1")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("knockback"), SubResource("knockback"), SubResource("knockback")])

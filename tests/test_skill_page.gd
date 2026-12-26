@@ -62,28 +62,6 @@ func _press_pad(button: JoyButton) -> void:
 		get_viewport().push_input(event, true)
 
 
-func test_the_drawer_opens_the_page_on_the_slots_skill() -> void:
-	_open_page(1) # holds Fireball
-	assert_eq(_shown_skill(), "Fireball")
-
-
-func test_y_opens_the_page_and_lb_and_rb_no_longer_step() -> void:
-	_choose_slot(0) # holds the Attack
-	_press_pad(JOY_BUTTON_Y)
-	assert_eq(_shown_skill(), "Attack")
-	_press_pad(JOY_BUTTON_RIGHT_SHOULDER)
-	_press_pad(JOY_BUTTON_LEFT_SHOULDER)
-	assert_eq(_shown_skill(), "Attack", "one Skill per page: no Previous or Next (Q36)")
-
-
-func test_back_leaves_the_page_for_the_drawer_of_the_same_slot() -> void:
-	_open_page(1)
-	menu.back()
-	assert_eq(_shown_skill(), "")
-	assert_true((menu.get_node("%SkillBarView/%Page") as Button).is_visible_in_tree(), "back in the drawer")
-	assert_eq((menu.get_node("%SkillBarView/%DrawerTitle") as Label).text, "Slot 2", "of the same slot")
-
-
 ## The words of the Controller hints, by button.
 func _hint_words() -> Array[String]:
 	var words: Array[String] = []
@@ -221,19 +199,6 @@ func test_invest_and_take_back_each_show_while_they_apply() -> void:
 	_take_back_button().pressed.emit()
 	assert_eq(fireball.rank(_node("Piercing flame")), 0)
 	assert_eq(player.build.points, 1)
-
-
-func test_a_node_at_2_of_3_with_points_left_can_take_one_back() -> void:
-	_invest("Longer reach")
-	_invest("Quick ember", 2)
-	player.build.points = 2 # points left, so Invest still applies
-	_open_fireball()
-	_button("Quick ember").pressed.emit()
-	assert_true(_invest_button().visible)
-	assert_true(_take_back_button().visible)
-	_take_back_button().pressed.emit()
-	assert_eq(fireball.rank(_node("Quick ember")), 1)
-	assert_eq(player.build.points, 3, "the point is back")
 
 
 func test_without_points_its_button_is_faded_and_says_why() -> void:

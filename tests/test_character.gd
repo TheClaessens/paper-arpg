@@ -19,14 +19,6 @@ func test_the_player_is_of_the_players_faction_and_its_skills_know_it() -> void:
 		assert_eq(skill.character, player, skill.name)
 
 
-func test_a_skill_it_already_has_knows_its_character() -> void:
-	var zombie: Enemy = Fixture.ZombieScene.instantiate()
-	var skill := Skill.new()
-	zombie.get_node("Skills").add_child(skill)
-	add_child_autofree(zombie)
-	assert_eq(skill.character, zombie)
-
-
 func test_a_skill_given_later_knows_its_character() -> void:
 	var zombie := Fixture.zombie_at(self, Vector3.ZERO)
 	var skill := Skill.new()

@@ -7,7 +7,6 @@ extends Node
 ## Build changes. Each change says why it was refused, or nothing when it is
 ## done. The Stats of worn Gear, the power of a legendary piece and the Stamps join every
 ## activation (see modifiers()).
-## The Player hands itself over when ready (see player).
 
 ## The player gained `item`: a Stamp, or a piece of Gear (Gear).
 signal gained(item: Resource)

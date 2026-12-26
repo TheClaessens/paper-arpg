@@ -69,7 +69,6 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 face = &"green"
-corner_radius = 18
 
 [node name="Mark" type="TextureRect" parent="Check"]
 layout_mode = 1

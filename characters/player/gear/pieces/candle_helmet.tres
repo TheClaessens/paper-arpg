@@ -40,7 +40,5 @@ power_line = "Enemies you kill burst."
 power = Array[ExtResource("modifier")]([ExtResource("power")])
 texture = ExtResource("texture")
 pivot = Vector2(500, 770)
-place = Vector3(0, 0, 0)
 scale = Vector2(0.33, 0.33)
-join = Vector4(0, 0, 0, 0)
 join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1"), SubResource("paper_2")])

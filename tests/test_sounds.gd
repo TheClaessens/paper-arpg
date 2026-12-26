@@ -27,7 +27,6 @@ func after_each() -> void:
 	Sounds.played.disconnect(_on_played)
 	Settings.set_value(&"volume", 100.0)
 	Fixture.free_thrown(self)
-	Engine.time_scale = 1.0
 	get_tree().paused = false # a test that fails in a menu would leave the next one waiting forever
 
 

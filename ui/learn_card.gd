@@ -6,7 +6,6 @@ extends Button
 
 ## The scene of the Skill it shows.
 var scene: PackedScene
-## The Skill's title.
 var title := ""
 
 @onready var _sticker: Sticker = $Sticker

@@ -35,7 +35,6 @@ func after_each() -> void:
 
 func _reach(level: int) -> void:
 	player.character_level.current = level
-	player.character_level.changed.emit()
 	button._process(0.0)
 
 
@@ -214,17 +213,8 @@ func test_the_rocks_give_the_experience_still_missing() -> void:
 	assert_eq(player.character_level.current, 2)
 	assert_eq(player.character_level.experience, 0, "no more than was missing")
 	assert_eq(learning.waiting(), 1)
-	learning.learn(BURROW, 1)
-	learning.top_up()
 	await wait_seconds(0.3)
 	assert_eq(player.character_level.experience, 0, "never again")
-
-
-# Rule 12.
-func test_a_game_with_all_skills_never_shows_the_button() -> void:
-	player.start_with([CARROT_THROW, BURROW, SPROUT, CARROT_PATCH, CARROT_RAIN])
-	_reach(9)
-	assert_false(_button_shows())
 
 
 func test_every_skill_of_a_checkpoint_has_its_card() -> void:

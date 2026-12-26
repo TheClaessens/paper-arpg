@@ -3,9 +3,6 @@ extends GutTest
 ## unless a test says otherwise, in a small world built here: strips of floor (a navmesh, which
 ## keeps a body's width from every wall, as a baked one does) and a wall or an Enemy's body.
 
-# Assertions compare Variant values.
-@warning_ignore_start("unsafe_call_argument")
-
 const Floor := preload("res://tests/floor.gd")
 
 const FROM := Vector3.ZERO
@@ -111,7 +108,6 @@ func test_an_end_in_the_void_past_a_wall_lands_on_the_floor_before_the_wall() ->
 func test_a_line_along_a_wall_the_character_touches_goes_its_whole_length() -> void:
 	await _floors([_strip(-1, 10, 2.0)])
 	var from := Vector3(0, 0, 2.03) # a body's radius from the wall, which the navmesh ends 0.3 from
-	await wait_physics_frames(2)
 	var spot := LandingSpot.find(from, from + TO, get_tree().root.world_3d)
 	assert_almost_eq(spot, Vector3(6.0, 0, 2.0), Vector3.ONE * NEAR)
 

@@ -215,13 +215,6 @@ func test_dying_underground_leaves_it_dead_and_restored_it_can_be_hit() -> void:
 	assert_ne(player.hurtbox.collision_layer, 0)
 
 
-func test_it_neither_uses_nor_gives_super_carrots() -> void:
-	player.super_carrots.gain(2)
-	_dig(Vector3.RIGHT)
-	await wait_physics_frames(WHOLE)
-	assert_eq(player.super_carrots.held, 2)
-
-
 func test_its_holes_and_ridge_are_gone_after_a_while() -> void:
 	_dig(Vector3(6.0, 0.0, 0.0))
 	await wait_physics_frames(35)

@@ -6,8 +6,6 @@ extends CanvasLayer
 ## drawn on the window (its Reachable sets that), so it stays sharp in the pixelated view, and each frame
 ## it moves to where the point `height` over its parent's feet shows. It hides while the game is paused.
 
-## What a press of the main slot does here, in a word.
-@export var word := "Talk"
 ## How high over its parent's feet its lower edge floats, in metres: just over what stands there.
 @export var height := 1.0
 
@@ -19,12 +17,10 @@ var _reached := false # the player's Character is within reach: it shows while t
 
 
 func _ready() -> void:
-	(%Word as Label).text = word
 	# The main slot's controller button, read from the input map; its disc takes that button's colour.
 	_letter.text = ButtonBadge.button_name(Controls.SLOT_ACTIONS[0])
 	_button.theme_type_variation = StringName("ControllerHint" + _letter.text)
 	show_device(InputDevice.Device.TOUCH)
-	_show_or_hide()
 
 
 ## Shows it while the player's Character is within reach (`reached`), or hides it.

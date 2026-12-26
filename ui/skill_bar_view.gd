@@ -15,7 +15,6 @@ extends Control
 ## one step: the pause menu hears those. On a controller its Controller hints show: A "Pick", B
 ## "Back", Y "<Skill> page".
 
-## Back was pressed.
 signal back_pressed
 ## The page button, or Y, asks for `skill`'s Skill page.
 signal page_chosen(skill: Skill)
@@ -239,7 +238,6 @@ func _scroll_to(row: int, animate: bool) -> void:
 	_aim_slots_down()
 	if _tween:
 		_tween.kill()
-	_tween = null
 	# accessibility_should_reduce_animation() says 1 for yes, 0 for no, -1 when it can't tell.
 	if animate and scroll_seconds > 0.0 and DisplayServer.accessibility_should_reduce_animation() != 1:
 		_show_rows(true)

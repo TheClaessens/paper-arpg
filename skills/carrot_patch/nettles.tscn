@@ -12,7 +12,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle2" type="Sprite3D" parent="."]
@@ -22,7 +21,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle3" type="Sprite3D" parent="."]
@@ -32,7 +30,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle4" type="Sprite3D" parent="."]
@@ -42,7 +39,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle5" type="Sprite3D" parent="."]
@@ -52,7 +48,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle6" type="Sprite3D" parent="."]
@@ -62,7 +57,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle7" type="Sprite3D" parent="."]
@@ -72,7 +66,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle8" type="Sprite3D" parent="."]
@@ -82,7 +75,6 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")
 
 [node name="Nettle9" type="Sprite3D" parent="."]
@@ -92,5 +84,4 @@ offset = Vector2(0, 246)
 pixel_size = 0.0006
 billboard = 2
 alpha_cut = 1
-texture_filter = 3
 texture = ExtResource("1_print")

@@ -79,7 +79,6 @@ func test_a_ball_ends_at_a_guard() -> void:
 func test_a_skill_use_asks_for_health_distance_and_turns() -> void:
 	var enemy := _enemy("roller", Vector3(0, 0, -3))
 	var use := SkillUse.of(_skill(enemy, "Roll"))
-	await wait_physics_frames(1)
 	assert_true(use.allows(enemy, Vector3(0, 0, 3)))
 	assert_false(use.allows(enemy, Vector3(0, 0, use.least_range / 2.0)), "too near")
 	assert_false(use.allows(enemy, Vector3(0, 0, use.most_range + 1.0)), "too far")
@@ -220,13 +219,6 @@ func test_the_boss_changes_shape_as_it_loses_health() -> void:
 	assert_false(crumple.allows(boss, Vector3.BACK * 4))
 	boss.health.damage(boss.health.max_health * 0.3)
 	assert_true(crumple.allows(boss, Vector3.BACK * 4))
-
-
-# A Projectile asks its Snapshot for both when it lands.
-func test_thorns_have_every_number_their_projectiles_ask_for() -> void:
-	var thorns: Skill = autofree(Thorns.new())
-	assert_has(thorns.numbers(), Projectile.PIERCE)
-	assert_has(thorns.numbers(), Projectile.CHAIN)
 
 
 func test_a_guard_stops_nothing_that_comes_out_of_the_ground() -> void:

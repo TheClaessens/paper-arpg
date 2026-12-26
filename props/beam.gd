@@ -24,10 +24,6 @@ var rarity := Rarity.Tier.COMMON:
 var _age := 0.0
 
 
-func _ready() -> void:
-	rarity = rarity # processing starts on by itself
-
-
 func _process(delta: float) -> void:
 	_age += delta
 	queue_redraw()

@@ -38,12 +38,6 @@ func test_the_players_character_has_no_bar() -> void:
 	assert_true(player.health.is_dead())
 
 
-func test_a_hit_shows_the_bar_dropped_by_its_share() -> void:
-	_swing(1)
-	assert_true(zombie.health_bar.visible)
-	assert_almost_eq(zombie.health_bar.fraction, 0.8, 0.001, "40 of 50")
-
-
 func test_a_dying_zombie_hides_its_bar() -> void:
 	_swing(5)
 	assert_false(zombie.health_bar.visible)

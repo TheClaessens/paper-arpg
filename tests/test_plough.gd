@@ -143,7 +143,6 @@ func test_coming_up_early_hits_nobody_further_on() -> void:
 
 func test_the_aim_marker_shows_the_strip_only_with_the_node() -> void:
 	var strip: MeshInstance3D = player.get_node("AimMarker/Strip")
-	await wait_physics_frames(2)
 	player.show_aim(burrow, Vector3(4.0, 0.0, 0.0), false)
 	assert_false(strip.visible)
 	_take("Plough")

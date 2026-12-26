@@ -40,7 +40,5 @@ power_line = "Your throws go 40% farther and pierce 1 more enemy."
 power = Array[ExtResource("modifier")]([ExtResource("power")])
 texture = ExtResource("texture")
 pivot = Vector2(581, 574)
-place = Vector3(0, 0, 0)
 scale = Vector2(0.31, 0.31)
-join = Vector4(0, 0, 0, 0)
 join_paper = Array[ExtResource("paper")]([SubResource("paper_0"), SubResource("paper_1"), SubResource("paper_2")])

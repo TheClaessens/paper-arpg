@@ -58,7 +58,6 @@ var _was_paused := false # the tree was paused last frame
 
 var _on_controller := false
 
-## The Pick-up button.
 @onready var pick_up: PickUpButton = $PickUpButton
 @onready var _pick_up_badge: ButtonBadge = $PickUpBadge
 @onready var _cancel_hint: Control = $CancelHint

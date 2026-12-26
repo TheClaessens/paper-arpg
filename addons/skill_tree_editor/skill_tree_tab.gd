@@ -67,7 +67,6 @@ func _ready() -> void:
 	undo_redo.get_history_undo_redo(EditorUndoRedoManager.GLOBAL_HISTORY).version_changed.connect(_on_history_changed)
 
 
-## Shows `tree` in the tab.
 func open(tree: SkillTree) -> void:
 	var other := tree != _tree
 	if other:
@@ -126,8 +125,6 @@ func _rebuild() -> void:
 			child.queue_free()
 	_numbers.clear()
 	_drawn.clear()
-	if _tree == null:
-		return
 	_add_box(null)
 	for node in _tree.nodes:
 		if node:

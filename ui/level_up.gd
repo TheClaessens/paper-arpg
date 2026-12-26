@@ -55,7 +55,6 @@ var _calm := false # the device asks for less motion: it only fades
 
 func _ready() -> void:
 	player.character_level.gained.connect(_on_gained)
-	_stage.hide()
 
 
 func _on_gained() -> void:
@@ -116,7 +115,6 @@ func _move() -> void:
 		chip_at.x -= (_skill_chip.size.x + CHIP_GAP) / 2.0
 		skill_chip_at.x += (_chip.size.x + CHIP_GAP) / 2.0
 	var gone := clampf((_age - FLIES) / (ENDS - FLIES), 0.0, 1.0)
-	_stage.modulate.a = 1.0
 	_rosette.modulate.a = clampf(_age / 0.08, 0.0, 1.0) * (1.0 - gone)
 	_chip.modulate.a = clampf((_age - CHIP) / 0.08, 0.0, 1.0)
 	_rosette.scale = Vector2.ONE

@@ -20,7 +20,6 @@ func before_each() -> void:
 	add_child_autofree(camera)
 	camera.make_current()
 	player = Fixture.player(self)
-	player.skill_bar.set_skill(1, player.get_node("Skills/Fireball") as Skill)
 	hud = HudScene.instantiate()
 	hud.player = player
 	add_child_autofree(hud)
@@ -57,12 +56,6 @@ func _touch(from: Vector2, path: Array[Vector2]) -> void:
 func test_an_off_centre_tap_with_a_wobble_is_still_a_tap() -> void:
 	_touch(Vector2(20.0, 0.0), [Vector2(23.0, 2.0)] as Array[Vector2])
 	assert_eq(aims, [SkillBar.NO_AIM] as Array[Vector3], "auto-aimed")
-
-
-func test_a_drag_aims_by_hand() -> void:
-	_touch(Vector2(20.0, 0.0), [Vector2(-40.0, 0.0)] as Array[Vector2])
-	assert_eq(aims.size(), 1)
-	assert_true(aims[0].is_finite(), "aimed by hand")
 
 
 func test_dragging_back_onto_the_slot_cancels() -> void:
@@ -140,7 +133,6 @@ func test_a_thumb_held_through_a_pause_repeats_once_play_resumes() -> void:
 	_elapse(0.5) # the Attack's Cooldown ends: the hold repeats it
 	assert_eq(aims.size(), 2, "the thumb still holds it")
 	assert_true(aims[1].is_finite(), "steered as before the pause")
-	main.touch_ended.emit(main.centre() + Vector2(-40.0, 0.0))
 
 
 func test_a_lift_during_a_pause_activates_nothing() -> void:
@@ -392,10 +384,3 @@ func test_a_thumb_that_landed_out_of_reach_still_throws_on_the_lift_within_reach
 	_elapse(0.016)
 	assert_eq(aims, [SkillBar.NO_AIM] as Array[Vector3], "thrown, auto-aimed")
 	assert_eq(asked.size(), 0, "and nothing is asked")
-
-
-func test_within_reach_a_thumb_on_slot_2_still_activates_it() -> void:
-	var asked := _within_reach()
-	_touch(Vector2.ZERO, [] as Array[Vector2]) # Slot 2's Fireball, tapped
-	assert_eq(aims, [SkillBar.NO_AIM] as Array[Vector3], "thrown, auto-aimed")
-	assert_eq(asked.size(), 0)

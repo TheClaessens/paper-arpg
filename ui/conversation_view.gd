@@ -106,7 +106,6 @@ const MARK_BOB_TIME := 1.0
 @export var mark_right := 0.70
 @export var mark_bottom := 0.15
 
-## How the Portrait of the one not speaking looks. As it is to start.
 var listener := Listener.NONE
 
 var _conversation: Conversation # the one showing, or null
@@ -140,7 +139,6 @@ func _ready() -> void:
 	_mark.modulate.a = MARK_OPACITY
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	hide()
 
 
 ## Shows `conversation` from its first Line, with the fox's Portrait (`player_portrait`) on the left

@@ -1,8 +1,6 @@
 [gd_resource type="Resource" script_class="SkillTree" format=3 uid="uid://bt468pf08ud3p"]
 
 [ext_resource type="Script" path="res://skills/skill_tree.gd" id="t_tree"]
-[ext_resource type="Script" path="res://skills/tree_node.gd" id="t_node"]
 
 [resource]
 script = ExtResource("t_tree")
-nodes = Array[ExtResource("t_node")]([])

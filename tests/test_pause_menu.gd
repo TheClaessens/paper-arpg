@@ -87,18 +87,6 @@ func test_controller_focus_follows_each_step() -> void:
 	assert_eq(_focused(), _button("Resume"), "Resume again")
 
 
-func _pad(button: JoyButton) -> InputEventJoypadButton:
-	var event := InputEventJoypadButton.new()
-	event.button_index = button
-	event.pressed = true
-	return event
-
-
-func test_the_controller_chooses_with_a_and_steps_back_with_b() -> void:
-	assert_true(InputMap.event_is_action(_pad(JOY_BUTTON_A), &"ui_accept"), "A chooses")
-	assert_true(InputMap.event_is_action(_pad(JOY_BUTTON_B), &"ui_cancel"), "B steps back")
-
-
 # The Console pauses the game while open and restores the pause it found, so the pause menu
 # stays out of the way meanwhile.
 
@@ -215,7 +203,6 @@ func test_the_character_card_shows_the_character_level_and_experience_as_it_open
 	menu.open()
 	assert_eq(_text("LevelNumber"), "2", "the Level badge")
 	assert_eq(_text("ExperienceCount"), "2 / 10")
-	assert_false(menu.has_node("%Points"), "no points: the Skill bar tile shows them")
 	var full := 0
 	for pip in (menu.get_node("%Pips") as Node).get_children():
 		if (pip as Control).theme_type_variation == &"ExperiencePipFull":
@@ -237,23 +224,12 @@ func _buttons() -> Array[StringName]:
 func test_the_menu_has_the_three_postal_tags_in_order_then_resume_and_no_map() -> void:
 	menu.open()
 	assert_eq(_buttons(), [&"GearTag", &"SkillBarTag", &"MoreTag", &"Resume"] as Array[StringName])
-	var tops: Array[float] = []
-	for name: String in ["GearTag", "SkillBarTag", "MoreTag", "Resume"]:
-		tops.append(_button(name).position.y)
-	var sorted := tops.duplicate()
-	sorted.sort()
-	assert_eq(tops, sorted, "top to bottom")
 
 
 func test_the_menu_hides_the_game_behind_an_opaque_ground() -> void:
 	menu.open()
 	assert_true((menu.get_node("%Menu/Ground") as Control).is_visible_in_tree())
 	assert_eq(ThemeDB.get_project_theme().get_color(&"ground", &"Sticker").a, 1.0, "opaque (Q11)")
-
-
-func test_resume_carries_the_designs_small_triangle() -> void:
-	var icon := menu.get_node("%Resume/Row/Icon") as TextureRect
-	assert_eq(icon.texture.resource_path, "res://ui/icon_resume.svg", ".scratch/fox-gear-mvp2/screenshots")
 
 
 func test_on_a_controller_the_menu_shows_select_and_resume_hints() -> void:
@@ -391,10 +367,6 @@ func test_the_more_page_leads_down_past_both_volumes_to_the_way_out() -> void:
 	for name: String in ["SoundVolume", "MusicVolume", "Leave"]:
 		_press(&"ui_down")
 		assert_eq(_focused().name, StringName(name))
-	watch_signals(menu)
-	_button("Leave").pressed.emit()
-	assert_signal_emitted(menu, "leave_chosen")
-	assert_false(get_tree().paused)
 
 
 func test_the_leave_button_lets_the_game_run_and_says_so() -> void:

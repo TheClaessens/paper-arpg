@@ -36,7 +36,6 @@ size = Vector2(0.44, 0.66)
 
 [node name="Projectile" type="Area3D"]
 collision_layer = 0
-collision_mask = 1
 monitorable = false
 script = ExtResource("1_script")
 

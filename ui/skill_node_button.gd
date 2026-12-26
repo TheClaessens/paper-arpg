@@ -86,17 +86,10 @@ func show_node(skill: Skill, shown: TreeNode) -> void:
 
 ## Shows `skill` itself, the root of its tree.
 func show_root(skill: Skill) -> void:
-	node = null
 	_look(skill, ROOT_SIZE, false, true, true)
 	_picture.texture = skill.icon
-	_picture.visible = true
-	_icon.texture = null
-	_inner.visible = false
-	_tab.visible = false
 	_rank.visible = false
 	_badge.visible = false
-	_title.text = ""
-	_holds.text = ""
 	tooltip_text = skill.title
 
 
@@ -141,7 +134,6 @@ func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) ->
 	_picture.look = SkillPicture.Look.FULL if held else SkillPicture.Look.FADED if open else SkillPicture.Look.PRINTED
 	_badge.visible = held or not open
 	_badge_icon.texture = TICK if held else LOCK
-	_rank.visible = true
 
 
 # The inspected ring: ivory inside an Ink line, RING_GAP outside the piece's own shape.

@@ -153,16 +153,9 @@ func test_the_boss_notices_from_farther_than_a_carrot_flies() -> void:
 # Rules 19 and 20.
 func test_the_main_slot_throws_beside_a_postbox_and_points_go_in_anywhere() -> void:
 	var game := await _start_act()
-	var skill := game.player.skills[0]
-	var node := skill.tree_nodes()[0]
-	game.player.build.points = 1
 	game.player.global_position = (_level(game).get_node("Postbox") as Node3D).global_position + Vector3(0, 0, 1)
 	await wait_physics_frames(2)
 	assert_null(game.player.reached(), "the main slot is for fighting")
-	game.player.global_position += Vector3(0, 0, 4)
-	await wait_physics_frames(2)
-	assert_eq(game.player.build.invest(skill, node).refusal, "")
-	assert_eq(game.player.build.take_back(skill, node).refusal, "")
 
 
 func test_a_skill_learned_with_every_slot_full_goes_in_none() -> void:

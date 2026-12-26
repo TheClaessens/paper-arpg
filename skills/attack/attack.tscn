@@ -12,7 +12,6 @@ render_priority = 0
 shader = ExtResource("2_swing")
 
 [sub_resource type="PlaneMesh" id="swing_mesh"]
-size = Vector2(2, 2)
 
 [node name="Attack" type="Node3D"]
 script = ExtResource("1_attack")

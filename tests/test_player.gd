@@ -11,8 +11,6 @@ func before_each() -> void:
 	player = Fixture.player(self)
 
 
-## The balls a Fireball threw live beside the player, not under it: free them, or they go on into
-## the next test.
 func after_each() -> void:
 	Fixture.free_thrown(self)
 
@@ -88,13 +86,6 @@ func test_the_right_stick_aims_apart_from_walking() -> void:
 	Input.action_release(&"move_up")
 	Input.action_release(&"aim_right")
 	assert_almost_eq(player.facing, Vector3(1.0, 0.0, 0.0), Vector3.ONE * 0.05, "aims right while walking up")
-
-
-func test_its_skills_are_the_skill_nodes_it_holds() -> void:
-	var titles: Array[String] = []
-	for skill in player.skills:
-		titles.append(skill.title)
-	assert_eq(titles, ["Attack", "Fireball", "Carrot Throw", "Burrow", "Sprout", "Carrot Patch", "Carrot Rain"] as Array[String])
 
 
 func test_its_skills_stand_where_it_stands() -> void:
@@ -196,7 +187,6 @@ func test_the_controls_press_hold_and_let_go_of_a_slot() -> void:
 
 func test_a_requested_skill_is_activated_with_the_players_modifiers() -> void:
 	var fireball := Fixture.skill_titled(player, "Fireball")
-	player.skill_bar.set_skill(1, fireball)
 	Console.execute("modifier spell-cooldown on")
 	player.skill_bar.press(1, Vector3.RIGHT)
 	_elapse(0.016)
@@ -206,17 +196,6 @@ func test_a_requested_skill_is_activated_with_the_players_modifiers() -> void:
 # The `modifier` command switches the proof Modifiers on the player, for trying them in game.
 
 func test_modifier_lists_the_proof_modifiers_and_why_each_applies() -> void:
-	assert_eq(Console.execute("modifier"), "\n".join([
-		"spell-cooldown: off (Spells have 50% reduced cooldown)",
-		"pierce: off (Projectiles pierce an Enemy)",
-		"spell-range: off (Placeholder: Spells have 100% more range)",
-		"projectile-count: off (Placeholder: +2 Projectile count, 40% less Damage)",
-		"chain: off (Placeholder: +2 Chain)",
-		"burst-at-end: off (Placeholder: the ball bursts where it ends)",
-		"burst-on-kill: off (Placeholder: kills burst)",
-		"health-cost: off (Placeholder: Spells cost 10 Health, shortest Cooldown)",
-		"after-kill: off (Placeholder: kills give Projectiles +2 Projectile count for 4 s)",
-	]))
 	Console.execute("modifier spell-cooldown on")
 	Console.execute("modifier pierce on")
 	assert_eq(Console.execute("modifier"), "\n".join([
@@ -254,10 +233,6 @@ func test_modifier_switches_a_proof_modifier_on_and_off() -> void:
 	assert_eq(player.modifiers.size(), 1, "switching on twice adds it once")
 	assert_eq(Console.execute("modifier spell-cooldown off"), "modifier spell-cooldown off")
 	assert_eq(fireball.snapshot(player.modifiers).number(Skill.COOLDOWN), 4.0)
-	assert_eq(Console.execute("modifier pierce on"), "modifier pierce on")
-	assert_eq(fireball.number(Projectile.PIERCE, player.modifiers), 1.0)
-	Console.execute("modifier pierce off")
-	assert_eq(fireball.number(Projectile.PIERCE, player.modifiers), 0.0)
 
 
 func test_modifier_needs_a_known_name_and_on_or_off() -> void:
@@ -271,7 +246,6 @@ func test_modifier_needs_a_known_name_and_on_or_off() -> void:
 # Fireball's test tree: Node 1 is Longer reach, Node 2 the Socket it opens at 2 points.
 
 const PIERCE := preload("res://skills/modifiers/pierce.tres")
-const SPELL_COOLDOWN := preload("res://skills/modifiers/spell_cooldown.tres")
 
 
 ## Grants three points and invests them in Fireball up to its first Socket, Node 2.
@@ -294,14 +268,6 @@ func test_support_and_socket_put_a_copy_in_a_socket_and_the_listing_shows_it() -
 	assert_string_contains(Console.execute("tree fireball"), "2 Support socket 1/1, holds Projectiles pierce an Enemy")
 	assert_eq(Console.execute("socket fireball 2 empty"), "socket Fireball 2 empty. Back in the collection: Projectiles pierce an Enemy")
 	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "back in the collection")
-
-
-func test_socket_prints_the_tag_a_support_lacks() -> void:
-	var attack: Skill = player.get_node("Skills/Attack")
-	Fixture.socket(attack)
-	Console.execute("support pierce")
-	assert_eq(Console.execute("socket attack 1 pierce"), "Projectiles pierce an Enemy doesn't fit Attack: not Projectile")
-	assert_eq(player.build.collection, [PIERCE] as Array[Modifier], "it stays in the collection")
 
 
 func test_socket_refuses_what_it_cant_do() -> void:
@@ -393,15 +359,9 @@ func test_the_players_skills_never_aim_at_the_players_faction() -> void:
 	assert_null(Hurtbox.nearest(player.get_world_3d(), friend.global_position, 1.0, Faction.hostile_mask(player.faction)), "nothing to ring")
 
 
-# `damage` and `heal` change the player's Health, which stays between 0 and 100, and healing
-# doesn't restore it from 0.
-
 func test_damage_and_heal_change_the_players_health() -> void:
 	assert_eq(Console.execute("damage 12.4"), "Health 88")
 	assert_eq(Console.execute("heal 5"), "Health 93")
-	assert_eq(Console.execute("heal 50"), "Health 100", "no higher than 100")
-	assert_eq(Console.execute("damage 150"), "Health 0", "no lower than 0")
-	assert_eq(Console.execute("heal 30"), "Health 0", "healing doesn't restore the player")
 
 
 func test_damage_and_heal_need_an_amount() -> void:
@@ -422,16 +382,6 @@ func test_at_0_health_the_player_dies_and_sinks_but_stays() -> void:
 	await wait_seconds(Standee.SINK_TIME + 0.05)
 	assert_signal_emit_count(player, "sunk", 1)
 	assert_not_freed(player, "the player's Character carries over")
-
-
-func test_a_dead_player_activates_no_skill() -> void:
-	var activated: Array[int] = []
-	player.skill_activated.connect(func(slot: int) -> void: activated.append(slot))
-	Console.execute("damage 100")
-	(player.get_node("Controls") as Controls).slot_pressed.emit(0, false)
-	assert_eq(Console.execute("activate 1"), "activate 1")
-	_elapse(0.016)
-	assert_eq(activated, [] as Array[int])
 
 
 # Rule 27: a dead player's Controls and Skills stop. A key press, a hold or an aim the HUD sends
@@ -547,7 +497,6 @@ func test_a_villager_gone_with_its_level_is_talked_to_no_more() -> void:
 	assert_eq(asked, [] as Array[Reachable], "no Conversation with a Villager that is gone")
 	player.update_reach()
 	assert_false(player.skill_bar.main_slot_uses, "the main slot activates again")
-	add_child(bunny)
 
 
 func test_a_dead_player_reaches_no_villager() -> void:

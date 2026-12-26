@@ -58,7 +58,6 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = -8.0
 offset_top = -34.0
-offset_bottom = 0.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("marks")

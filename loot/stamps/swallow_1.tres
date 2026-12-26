@@ -6,7 +6,6 @@
 [resource]
 script = ExtResource("1_stamp")
 kind = &"swallow"
-grade = 1
 title = "Swallow stamp"
 line = "Each kill makes you walk 15% faster for 3 s"
 texture = ExtResource("4_texture")

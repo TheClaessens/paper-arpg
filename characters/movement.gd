@@ -49,7 +49,6 @@ func hasten(share: float, seconds: float) -> void:
 	_haste_left = seconds
 
 
-## Whether it is hastened now.
 func is_hastened() -> bool:
 	return _haste_left > 0.0
 

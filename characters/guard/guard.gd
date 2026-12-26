@@ -16,7 +16,6 @@ signal blocked
 ## The Sound of a Hit it stops, or null for none.
 @export var sound: AudioStream
 
-## Whether it is up now.
 var is_up := false
 ## Where it is held: a unit vector on the ground.
 var held := Vector3.BACK

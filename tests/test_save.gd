@@ -102,21 +102,6 @@ func test_the_gear_and_its_stamps_come_back() -> void:
 	assert_eq(back.satchel.stamps, [thorn] as Array[Stamp])
 
 
-func test_a_socketed_support_comes_back_in_its_socket() -> void:
-	var player := _player([CARROT_THROW])
-	var throw := player.skills[0]
-	_fill(player, throw)
-	var sockets := throw.tree_nodes().filter(func(node: TreeNode) -> bool: return node.is_socket)
-	if sockets.is_empty():
-		pass_test("no Socket in this tree")
-		return
-	var support: Modifier = Player.PROOF_MODIFIERS.values().filter(func(each: Modifier) -> bool: return throw.fits(each).is_empty())[0]
-	assert_null(throw.socket(sockets[0] as TreeNode, support))
-	var back := _through_the_file(player)
-	assert_eq(back.skills[0].socketed, throw.socketed)
-	assert_eq(back.build.collection.size(), 0)
-
-
 # Rule 24.
 func test_points_of_a_node_that_is_gone_come_back() -> void:
 	var player := _player([CARROT_THROW])

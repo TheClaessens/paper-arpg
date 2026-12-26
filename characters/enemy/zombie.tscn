@@ -30,7 +30,6 @@ max_health = 50.0
 cooldown = 1.5
 range = 1.4
 sweep = 90.0
-damage = 10.0
 knockback = 0.0
 stagger = 0.0
 

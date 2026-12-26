@@ -67,7 +67,6 @@ rings = 32
 
 [sub_resource type="Resource" id="checkpoint_2"]
 script = ExtResource("checkpoint")
-level = 2
 skills = Array[PackedScene]([ExtResource("30_burrow")])
 
 [sub_resource type="Resource" id="checkpoint_3"]
