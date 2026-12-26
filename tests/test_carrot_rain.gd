@@ -16,6 +16,7 @@ var _floor: NavigationRegion3D
 
 
 func before_each() -> void:
+	seed(1) # where carrots land is luck, and a Storm cloud can miss by it: about 1 run in 30 did
 	_floor = await Floor.add(self, [Rect2(-10, -10, 20, 20)])
 	player = Fixture.player(self)
 	player.facing = Vector3.RIGHT

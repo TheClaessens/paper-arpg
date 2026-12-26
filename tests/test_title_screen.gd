@@ -4,6 +4,10 @@ extends GutTest
 const TITLE_SCREEN := preload("res://ui/title_screen.tscn")
 
 
+func before_each() -> void:
+	await wait_process_frames(1) # or what the test file before this one leaves behind takes the input
+
+
 func test_the_game_opens_on_the_title_screen() -> void:
 	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
 	assert_eq((load(main_scene) as PackedScene).resource_path, TITLE_SCREEN.resource_path)

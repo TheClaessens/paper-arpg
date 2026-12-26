@@ -6,6 +6,7 @@ var _device: InputDevice
 
 
 func before_each() -> void:
+	await wait_process_frames(1) # or what the test file before this one leaves behind takes the input
 	_device = InputDevice.new()
 	add_child_autofree(_device)
 	watch_signals(_device)
