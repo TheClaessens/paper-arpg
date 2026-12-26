@@ -125,6 +125,16 @@ func view_height() -> float:
 	return GUARDIAN_VIEW if round.is_last() else Game.VIEW_HEIGHT
 
 
+## Starts making the plan of its Round's next Dungeon, with Seed `next_seed`, on another thread.
+func plan_next(next_seed: int) -> DungeonPlan:
+	var next_tuning := tuning.duplicate() as DungeonTuning # this Round's Packs are as big in each
+	if round.number + 1 >= Round.DUNGEONS:
+		next_tuning.exit_room_size = GUARDIAN_ROOM
+	var next := DungeonPlan.new(next_seed, next_tuning, _region.navigation_mesh.duplicate() as NavigationMesh)
+	next.start()
+	return next
+
+
 func _open_exit() -> void:
 	_ribbon.texture = torn_ribbon
 	_exit.monitoring = true # a player already standing in it enters it now

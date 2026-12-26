@@ -300,6 +300,56 @@ func test_a_round_from_the_depot_and_back() -> void:
 	assert_true(game.banner.visible, "says how it went")
 
 
+# The Dungeon the game made on another thread is the one its Seed gives, and what is made ahead draws no Seed.
+func test_a_dungeon_planned_ahead_is_the_one_of_its_seed() -> void:
+	var game := await _start_depot()
+	var expected := RandomNumberGenerator.new()
+	expected.seed = 5
+	game.seeds.seed = 5
+	for depth: int in [1, 10]:
+		game.start_round(depth)
+		for number: int in [1, 2, 3]:
+			var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+			assert_eq(dungeon.seed, expected.randi_range(0, 999_999), "the Seeds come as ever")
+			assert_eq(game._next_plan == null, number == 3, "none after a Round's last Dungeon")
+			var alone := _round_dungeon(depth, number, dungeon.round.seal, dungeon.seed)
+			assert_eq(_plan_of(dungeon), _plan_of(alone))
+			alone.free()
+			if number < 3:
+				var ahead := game._next_plan
+				game._to_next_round_dungeon()
+				assert_eq((game.world.get_node("RoundDungeon") as RoundDungeon).plan, ahead, "it is used")
+		game._lose_round()
+		assert_null(game._next_plan, "none in the Depot")
+
+
+func test_a_plan_of_another_seed_or_round_isnt_used() -> void:
+	var game := await _start_depot()
+	game.start_round(1)
+	var ahead := game._next_plan
+	game.start_round(10) # the Console can, in a Round
+	assert_ne((game.world.get_node("RoundDungeon") as RoundDungeon).plan, ahead)
+	ahead = game._next_plan
+	game.seeds.seed = 99
+	game._to_next_round_dungeon()
+	var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+	assert_ne(dungeon.plan, ahead)
+	assert_eq(_plan_of(dungeon), _plan_of(_round_dungeon(10, 2, dungeon.round.seal, dungeon.seed)))
+
+
+# All a Dungeon's plan says: its cells, its Packs' spots and its navmesh, the one its region has.
+func _plan_of(dungeon: RoundDungeon) -> Array:
+	var layout := dungeon.layout
+	var navmesh := (dungeon.get_node("NavigationRegion3D") as NavigationRegion3D).navigation_mesh
+	var all := [layout.floor_cells, layout.wall_cells, layout.rooms, layout.entrance, layout.stairs, navmesh.get_vertices()]
+	assert_gt(navmesh.get_polygon_count(), 0)
+	for polygon in navmesh.get_polygon_count():
+		all.append(navmesh.get_polygon(polygon))
+	for pack in layout.packs:
+		all.append(pack.spots)
+	return all
+
+
 # Rules 9 and 13.
 func test_death_ends_the_round_and_keeps_what_was_earned() -> void:
 	var game := await _start_depot()

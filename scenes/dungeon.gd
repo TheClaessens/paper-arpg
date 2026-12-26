@@ -25,7 +25,10 @@ const CORNER_HALF_WALL := 5
 
 ## The level its Drops roll at, from 1 up. Set it before the Dungeon enters the tree.
 var drop_level := 1
-## What it is built from: its floor and wall cells, for the maps to read. Set in _ready.
+## What it is built from, if that was made ahead. Set it before the Dungeon enters the tree. One of another
+## Seed isn't used: without one it makes its own.
+var plan: DungeonPlan
+## The plan's layout: its floor and wall cells, for the maps to read. Set in _ready.
 var layout: DungeonLayout
 
 @onready var _region: NavigationRegion3D = $NavigationRegion3D
@@ -36,17 +39,20 @@ var layout: DungeonLayout
 
 
 func _ready() -> void:
-	layout = DungeonLayout.new(tuning)
-	if not layout.lay_out(seed):
+	if plan == null or plan.seed != seed:
+		plan = DungeonPlan.new(seed, tuning, _region.navigation_mesh)
+		plan.exit_room_only = exit_room_only
+		plan.make()
+	plan.finish()
+	layout = plan.layout
+	if not plan.is_laid_out:
 		return # an empty Dungeon after the layout's error: nothing to build from
-	if exit_room_only:
-		layout.keep_exit_room()
+	_region.navigation_mesh = plan.navmesh
 	_set_tiles()
 	_entrance.position = _metres(layout.entrance)
 	# The Exit area masks only the `player` layer, so whatever enters it is the player's Character.
 	_exit.position = _metres(Vector2(layout.stairs) + Vector2(0.5, 0.5))
 	_exit.body_entered.connect(func(_body: Node3D) -> void: exit_reached.emit(), CONNECT_ONE_SHOT)
-	_bake()
 	_place_packs()
 
 
@@ -75,23 +81,6 @@ static func set_wall(tiles: GridMap, cell: Vector3i, half: bool, walled_south: b
 		tiles.set_cell_item(cell, HALF_WALL, tiles.get_orthogonal_index_from_basis(Basis(Vector3.UP, PI / 2)))
 	else:
 		tiles.set_cell_item(cell, HALF_WALL)
-
-
-## Bakes the navmesh from the layout's floor, two triangles a cell (rule 17), not from the tiles.
-## Faces at y 0 bake at y 0.2, as the sandbox's floor does (rule 18).
-func _bake() -> void:
-	var started := Time.get_ticks_usec()
-	var faces := PackedVector3Array()
-	for cell in layout.floor_cells:
-		var a := Vector3(cell.x, 0.0, cell.y)
-		var b := a + Vector3.RIGHT
-		var c := a + Vector3.RIGHT + Vector3.BACK
-		var d := a + Vector3.BACK
-		faces.append_array([a, b, c, a, c, d])
-	var source := NavigationMeshSourceGeometryData3D.new()
-	source.add_faces(faces, Transform3D.IDENTITY)
-	NavigationServer3D.bake_from_source_geometry_data(_region.navigation_mesh, source)
-	print_verbose("Dungeon %d: navmesh baked in %.1f ms" % [seed, (Time.get_ticks_usec() - started) / 1000.0])
 
 
 func _place_packs() -> void:
