@@ -152,6 +152,12 @@ func test_around_a_corner_from_its_enemy_it_walks_on() -> void:
 	assert_ne(ally._chase.direction(ally.global_position, zombie.global_position), Vector3.ZERO)
 
 
+func test_without_big_sprout_it_spends_no_super_carrot() -> void:
+	player.super_carrots.gain(1)
+	assert_eq(_grow().health.max_health, 120.0)
+	assert_eq(player.super_carrots.held, 1)
+
+
 func test_with_slinger_it_throws_from_a_distance() -> void:
 	assert_true(Fixture.take(sprout, "Slinger"))
 	var zombie := Fixture.zombie_at(self, Vector3(6.0, 0.0, 0.0), true)

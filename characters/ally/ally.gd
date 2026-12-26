@@ -228,4 +228,6 @@ static func _away(from: Vector3, to: Vector3) -> float:
 ## Dies as every Character does, and stops a leap where it is.
 func _die() -> void:
 	super()
+	if _wind_up:
+		_wind_up.cancel()
 	_standee.end_pose()

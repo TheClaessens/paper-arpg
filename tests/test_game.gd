@@ -14,6 +14,7 @@ const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
 ## What every test seeds the game's source of random Seeds with, so the Dungeons they reach are
 ## the same on every run.
 const SEEDS := 1
+const PIERCE := preload("res://skills/modifiers/pierce.tres")
 
 
 func test_the_hud_reaches_the_one_player_of_the_game_scene() -> void:
@@ -65,6 +66,18 @@ func test_the_world_is_not_drawn_under_the_pause_menu() -> void:
 	game.pause_menu.close()
 	assert_true(game.view.visible, "back in play")
 	assert_false(OS.low_processor_usage_mode)
+
+
+func test_skills_change_inside_a_dungeon() -> void:
+	var game := await _start_game()
+	var player := game.player
+	var fireball: Skill = player.get_node("Skills/Fireball")
+	fireball.tree = Fixture.FireballTestTree
+	player.build.points = 1
+	player.build.collection.append(PIERCE)
+	assert_eq(player.build.invest(fireball, fireball.tree_nodes()[0]).refusal, "", "investing")
+	assert_eq(player.build.take_back(fireball, fireball.tree_nodes()[0]).refusal, "", "taking back")
+	assert_eq(player.build.socket_support(fireball, Fixture.socket(fireball), PIERCE).refusal, "", "filling a Socket")
 
 
 # Rule 20's steps, each checked once the change is done, not their order: the old Level out of

@@ -411,6 +411,23 @@ func test_the_game_frees_what_it_left_behind_when_it_goes() -> void:
 	assert_false(is_instance_valid(enemy))
 
 
+func test_dying_while_enemies_are_still_made_ends_the_round_as_ever() -> void:
+	var game := await _start_depot()
+	game.start_round(10)
+	game.player.health.damage(100000.0)
+	await wait_process_frames(60)
+	var dungeon: RoundDungeon = game.world.get_node("RoundDungeon")
+	assert_eq(dungeon.enemies().size(), get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size())
+	game._restart_level()
+	assert_true(game.world.has_node("Depot"))
+
+
+# Rule 3.
+func test_the_depot_is_safe() -> void:
+	var game := await _start_depot()
+	assert_eq(get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size(), 0)
+
+
 # Rule 22: the Act finished, the Save goes on in the Depot, on a Round too.
 func test_a_finished_act_goes_on_in_the_depot() -> void:
 	var save := SaveGame.new()

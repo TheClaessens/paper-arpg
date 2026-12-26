@@ -401,3 +401,9 @@ func _drop_anyway() -> void:
 	for other in get_tree().get_nodes_in_group(Faction.group(Faction.Id.PLAYER)):
 		if other is Player:
 			(other as Player).drops.leave(self)
+
+
+## Restored as every Character is, and other Enemies steer around it again.
+func _restore() -> void:
+	super()
+	_chase.avoidance_enabled = true

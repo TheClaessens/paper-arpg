@@ -67,6 +67,17 @@ func test_it_leaves_no_carrots() -> void:
 	assert_eq(find_children("*", "LeftBehindCarrot", false, false).size(), 0)
 
 
+func test_it_spends_no_super_carrot_by_itself() -> void:
+	skill.hit_radius = 6.0
+	player.super_carrots.gain(3)
+	var zombie := _target(HERE)
+	assert_false(skill.uses_super_carrot())
+	assert_almost_eq(skill.spot_radius(), 1.5, 0.001)
+	await _let_it_rain()
+	assert_eq(player.super_carrots.held, 3)
+	assert_eq(_hits(zombie), 6)
+
+
 func test_with_golden_rain_a_super_carrot_makes_the_zone_wider_with_more_carrots() -> void:
 	skill.hit_radius = 6.0
 	player.super_carrots.gain(3)
