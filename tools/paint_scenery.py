@@ -13,7 +13,6 @@ Each .glb has two materials. `solid` is the model with the painting on it. `frin
 middle, facing the camera, for what is painted past the model's outline: leaves, chips, a bent corner.
 tools/fold_scenery.gd makes the pieces placed in a Level into its meshes. See docs/agents/godot-conventions.md.
 """
-import json
 import math
 import os
 import random
