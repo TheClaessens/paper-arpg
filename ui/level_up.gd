@@ -2,8 +2,9 @@ class_name LevelUp
 extends Control
 ## The Level up (see GLOSSARY.md): the moment the player gains a Character level, shown over the game, which
 ## goes on. A paper rosette with the new Character level slams down at the top of the screen as paper scraps
-## burst from the fox, a chip says how many points came with it, and the chip flies to the Points badge,
-## which bounces. At a Checkpoint a second chip flies to the Learn button, which is there as it lands. Character levels gained together count as one.
+## burst from the fox, a chip says how many points came with it, and the chip flies to the Points badge, which
+## bounces. At a Checkpoint a second chip flies to the Learn button, which is there as it lands. Character
+## levels gained together count as one.
 
 ## When the chip pops up, when it flies off to the Points badge, when it lands and when all is over, in
 ## seconds after the rosette appears.

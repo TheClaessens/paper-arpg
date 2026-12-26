@@ -16,8 +16,8 @@ func _ready() -> void:
 	_window.resized.connect(_cover)
 
 
-## Shows `film` from its start with `rank` on its corner, if any, or hides for null. The film it already shows plays
-## on.
+## Shows `film` from its start with `rank` on its corner, if any, or hides for null. The film it already shows
+## plays on.
 func show_film(film: VideoStream, rank: String) -> void:
 	(%Rank/Margin/Text as Label).text = rank
 	(%Rank as Control).visible = rank != ""

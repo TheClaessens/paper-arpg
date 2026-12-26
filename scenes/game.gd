@@ -123,8 +123,8 @@ func _ready() -> void:
 	change_level(opening.instantiate() as Node3D, opening_seed)
 
 
-## Saves the phone's battery while the pause menu or the Learn screen hides the world: the world isn't drawn, and the screen
-## only when something on it changes.
+## Saves the phone's battery while the pause menu or the Learn screen hides the world: the world isn't drawn,
+## and the screen only when something on it changes.
 func _rest(resting: bool) -> void:
 	view.visible = not resting
 	OS.low_processor_usage_mode = resting

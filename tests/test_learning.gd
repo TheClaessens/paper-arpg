@@ -1,6 +1,6 @@
 extends GutTest
-## Learning Skills at Checkpoints (.scratch/learn-skills/spec.md): what is open and what waits, the way through
-## the Learn screen, and the rocks in the Fallen arch.
+## Learning Skills at Checkpoints (.scratch/learn-skills/spec.md): what is open and what waits, the way
+## through the Learn screen, and the rocks in the Fallen arch.
 
 const GameScene := preload("res://scenes/game.tscn")
 const GATE := preload("res://scenes/first_act/garden_gate.tscn")
@@ -143,6 +143,17 @@ func test_a_level_without_a_checkpoint_has_no_chip_for_a_skill() -> void:
 	player.character_level.earn(5)
 	game.level_up._process(0.0)
 	assert_false((game.level_up.get_node(^"%SkillChip") as Control).visible)
+
+
+func test_a_second_finger_presses_the_button() -> void:
+	_reach(2)
+	for finger: int in [0, 1]:
+		var touch := InputEventScreenTouch.new()
+		touch.index = finger
+		touch.pressed = true
+		touch.position = button.at()
+		button._input(touch)
+		assert_eq(screen.visible, finger == 1, "the first finger is a click too")
 
 
 # Rules 7 and 8.

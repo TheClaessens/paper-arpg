@@ -121,8 +121,8 @@ func _on_slot_changed(slot: int, skill: Skill) -> void:
 	_let_go(slot)
 
 
-## A Skill was just learned into `slot`: its picture flies there from `from`, and the slot lights up. Where the
-## device asks for less motion it only lights up.
+## A Skill was just learned into `slot`: its picture flies there from `from`, and the slot lights up. Where
+## the device asks for less motion it only lights up.
 func welcome(slot: int, from: Vector2) -> void:
 	var button := _buttons[slot]
 	# accessibility_should_reduce_animation() says 1 for yes, 0 for no, -1 when it can't tell.

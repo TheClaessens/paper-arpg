@@ -47,8 +47,8 @@ func test_the_levels_lead_to_each_other_and_end_with_the_boss() -> void:
 		file = level.next
 
 
-# The Entrance, every Enemy and the Exit are joined by one navmesh. Only the fallen arch is cut in two, by rocks
-# to burrow under: where the player learns Burrow lies on the near side.
+# The Entrance, every Enemy and the Exit are joined by one navmesh. Only the fallen arch is cut in two, by
+# rocks to burrow under: where the player learns Burrow lies on the near side.
 func test_every_level_can_be_walked_from_its_entrance() -> void:
 	for path in LEVELS:
 		var level: ActLevel = (load(path) as PackedScene).instantiate()

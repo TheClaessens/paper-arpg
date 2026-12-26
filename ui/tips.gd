@@ -219,7 +219,7 @@ func _burrow_slot() -> int:
 
 
 func _on_skill_activated(slot: int) -> void:
-	finish(Tip.THROW if slot == 0 else Tip.BURROW if slot == _burrow_slot() else Tip.THROW)
+	finish(Tip.BURROW if slot == _burrow_slot() else Tip.THROW)
 
 
 func _skip() -> void:

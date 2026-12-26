@@ -1,9 +1,9 @@
 class_name ActLevel
 extends Node3D
-## A Level of an Act (see GLOSSARY.md): hand-built, with a ribbon across its Exit that tears once every
-## Enemy under its Enemies node is dead. Those under its Optional node, in side rooms, don't hold it. Then the
-## Exit leads to `next`, or ends the Act without one. The game scene changes the Level (Game.change_level()); this only
-## says when.
+## A Level of an Act (see GLOSSARY.md): hand-built, with a ribbon across its Exit that tears once every Enemy
+## under its Enemies node is dead. Those under its Optional node, in side rooms, don't hold it. Then the Exit
+## leads to `next`, or ends the Act without one. The game scene changes the Level (Game.change_level()); this
+## only says when.
 
 ## The player's Character walked into the open Exit. Emitted once.
 signal exit_reached

@@ -111,6 +111,16 @@ func test_learning_is_taught_as_the_first_skill_waits() -> void:
 	assert_true(tips.is_done(Tips.Tip.LEARN))
 
 
+func test_burrow_in_the_main_slot_is_taught_too() -> void:
+	_finish_first(3)
+	player.learn(BURROW)
+	player.skill_bar.set_skill(0, player.skills.back() as Skill)
+	tips._process(0.1)
+	assert_true(tips.visible)
+	player.skill_activated.emit(0)
+	assert_true(tips.is_done(Tips.Tip.BURROW))
+
+
 func test_burrow_is_taught_as_it_arrives() -> void:
 	_finish_first(3)
 	player.learn(BURROW)

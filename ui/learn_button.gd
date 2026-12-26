@@ -71,6 +71,16 @@ func show_device(device: InputDevice.Device) -> void:
 	_badge.visible = device == InputDevice.Device.CONTROLLER
 
 
+# A second finger counts too, while the thumb holds the Touch stick: Godot makes a mouse click, which is what
+# a Button hears, of the first one only. _input, so it claims its finger as the Pick-up button does.
+func _input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch and touch.pressed and touch.index > 0 and _group.is_visible_in_tree() and not get_tree().paused \
+			and _button.get_global_rect().has_point(touch.position):
+		get_viewport().set_input_as_handled()
+		pressed.emit()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"learn") and _group.is_visible_in_tree():
 		get_viewport().set_input_as_handled()
