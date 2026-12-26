@@ -98,6 +98,60 @@ func test_the_arrows_lead_to_the_first_gear_and_its_first_stamp() -> void:
 	assert_true(tips.is_done(Tips.Tip.STICK_STAMP))
 
 
+# The Tips look through the Satchel only after it changed, so these look before each change too.
+func test_the_gear_tips_follow_each_change_of_the_satchel() -> void:
+	var satchel := player.satchel
+	_finish_first(6)
+	tips._process(0.1)
+	assert_eq(tips.wanted(), -1, "nothing found yet")
+	var paw := Fixture.gear(player, &"postmark", Rarity.Tier.COMMON, 1)
+	assert_eq(tips.wanted(), Tips.Tip.WEAR_GEAR)
+	tips._process(0.1)
+	assert_false(tips.is_done(Tips.Tip.WEAR_GEAR), "found, not worn")
+	satchel.wear(paw)
+	tips._process(0.1)
+	assert_true(tips.is_done(Tips.Tip.WEAR_GEAR))
+	assert_eq(tips.wanted(), -1, "no Stamp yet")
+	satchel.gain(Stamp.named(&"thorn", 1))
+	satchel.gain(Stamp.named(&"heart", 1))
+	assert_eq(tips.wanted(), Tips.Tip.STICK_STAMP)
+	satchel.stick(paw, satchel.stamps[0])
+	assert_eq(tips.wanted(), -1, "no empty Gear Socket")
+	satchel.take_out(paw, 0)
+	assert_eq(tips.wanted(), Tips.Tip.STICK_STAMP, "empty again")
+	tips._process(0.1)
+	assert_false(tips.is_done(Tips.Tip.STICK_STAMP), "none is stuck now")
+	satchel.stick(paw, satchel.stamps[0])
+	tips._process(0.1)
+	assert_true(tips.is_done(Tips.Tip.STICK_STAMP))
+
+
+func test_a_loaded_satchel_ends_the_gear_tips_it_did() -> void:
+	var satchel := player.satchel
+	var paw := Fixture.gear(player, &"postmark", Rarity.Tier.COMMON, 1)
+	satchel.wear(paw)
+	satchel.gain(Stamp.named(&"thorn", 1))
+	satchel.stick(paw, satchel.stamps[0])
+	var data := satchel.save_data()
+	satchel.start_anew()
+	_finish_first(6)
+	tips._process(0.1)
+	assert_eq(tips.wanted(), -1)
+	satchel.load_data(data)
+	tips._process(0.1)
+	assert_true(tips.is_done(Tips.Tip.WEAR_GEAR))
+	assert_true(tips.is_done(Tips.Tip.STICK_STAMP))
+
+
+func test_a_new_list_of_done_tips_gets_what_was_done_before() -> void:
+	var paw := Fixture.gear(player, &"postmark")
+	player.satchel.wear(paw)
+	tips._process(0.1)
+	tips.done = ["STICK_STAMP"] # as the game scene hands over the Save's
+	tips._process(0.1)
+	assert_true(tips.is_done(Tips.Tip.WEAR_GEAR), "the Satchel didn't change, and it is still worn")
+
+
 func test_learning_is_taught_as_the_first_skill_waits() -> void:
 	_finish_first(2)
 	assert_eq(tips.wanted(), -1)
