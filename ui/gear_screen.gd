@@ -221,9 +221,10 @@ func _clear() -> void:
 	_tray.scroll_vertical = 0
 
 
-# As tall as `count` tiles need, whether or not they are there, so the scroll bar is as long as for all.
+# As large as `count` tiles need, whether or not they are there, so the scroll bar is as long as for all.
 func _make_room(count: int) -> void:
-	_tiles.custom_minimum_size.y = ceili(float(count) / COLUMNS) * TILE_STEP - TILE_GAP
+	var room := Vector2(COLUMNS, ceili(float(count) / COLUMNS)) * TILE_STEP
+	_tiles.custom_minimum_size = room - Vector2.ONE * TILE_GAP
 
 
 # Gives a tile to each piece in and near the view, and to those around the selected tile, the focused one
