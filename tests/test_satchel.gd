@@ -387,3 +387,9 @@ func test_a_save_with_wrong_types_keeps_the_rest() -> void:
 	assert_eq(satchel.stamps, [] as Array[Stamp])
 	assert_true(satchel.opened.has("here:Chest"))
 	assert_has(satchel.gear, satchel.worn(GearPiece.Area.HEADWEAR), "the cap it leaves on is one of the Satchel's")
+
+
+func test_a_save_without_the_launch_cap_gets_none_added() -> void:
+	satchel.load_data({"pieces": [{"piece": "zombie"}, {"piece": "airmail"}], "worn": {"paw": 0, "hat": 1}})
+	assert_eq(satchel.gear.map(func(each: Gear) -> StringName: return each.piece.word), [&"zombie", &"airmail"])
+	assert_eq(_cap(), satchel.gear[1])

@@ -378,9 +378,12 @@ func load_data(data: Dictionary) -> void:
 	for place: Variant in SavedValue.array(data.get("opened")):
 		opened[str(place)] = true
 	var on := SavedValue.dictionary(data.get("worn"))
+	# Heard piece by piece, the Appearance would add the launch cap it still wears as the first goes on.
+	player.appearance.chosen.disconnect(_on_chosen)
 	for area_name: String in on:
 		if Appearance.AREAS.has(StringName(area_name)):
 			_wear_saved(Appearance.AREAS[StringName(area_name)], on[area_name], found)
+	player.appearance.chosen.connect(_on_chosen)
 	_follow_appearance() # what a broken save left on: that is owned
 	_tell(worn_changed)
 
