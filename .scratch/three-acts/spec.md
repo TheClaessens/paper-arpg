@@ -156,3 +156,16 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
   corners. Check both directions on foot at normal speed and with Express.
 - Give the sorting rooms and the route up the Signal Tower their own folded landmarks and
   lighting. Keep paths, sight lines, doors and attack marks clear in the campaign and maps.
+
+## Standing still
+
+- Repeat the Act I test against all nine campaign Bosses and the Bosses at the Map device.
+  Start five units away, use Rapid carrots and the same three rare pieces. Aim each throw
+  by hand as it comes ready. Keep summons, walls and props. Remove unrelated Enemies.
+  The fox must die before the Boss when it stands still. A timeout proves nothing.
+- Keep Health, Damage per Hit, Gear and the Recovery bonus unchanged. Change how a failing
+  Boss attacks. Every attack must give the fox a fair chance to move. Test that on foot.
+- The Hedge Warden marks a spot at the target's feet before each ring of Thorns. When
+  the ring flies, thorns erupt once within 0.9 units of the spot. Lock the first spot at
+  Wind-up and each following one as the previous ring flies. Leave the marks where they
+  were aimed. Skip a hidden or unreachable target. Cancel unspent marks with the Skill.
