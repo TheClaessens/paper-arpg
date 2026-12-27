@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://doyycfclr68sh"]
 
+[ext_resource type="PackedScene" path="res://scenes/campaign/lantern.tscn" id="lamp"]
 [ext_resource type="Script" path="res://scenes/act_level.gd" id="level"]
 [ext_resource type="Resource" path="res://scenes/campaign/looks/lantern.tres" id="look"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="torn"]
@@ -164,6 +165,21 @@ position = Vector3(41.5, 0, 9.5)
 
 [node name="SignalLamp10" parent="Props" instance=ExtResource("signal_lamp")]
 position = Vector3(39.5, 0, 15.5)
+
+[node name="Lamp1" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(8.5, 1.7, 31.5)
+
+[node name="Lamp2" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(24.5, 1.7, 27.5)
+
+[node name="Lamp3" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(44.5, 1.7, 25.5)
+
+[node name="Lamp4" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(60.5, 1.7, 18.5)
+
+[node name="Lamp5" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(55.5, 1.7, 6.5)
 
 [node name="Enemies" type="Node3D" parent="."]
 

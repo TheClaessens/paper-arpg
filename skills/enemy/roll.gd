@@ -12,6 +12,8 @@ const NO_DROPS := preload("res://loot/tables/none.tres")
 @export var speed := 7.0
 ## How far to each side of its middle it hits.
 @export var half_width := 0.5
+## A Boss's lane checks the feet of the player and Allies. Ordinary rolls and Crossfire use whole Hurtboxes.
+@export var checks_feet := false
 ## How many walls it bounces off before one stops it. Whoever it hit it can hit again after a bounce.
 @export var bounces := 0
 ## How much more Damage it does to other Enemies; 0 leaves them alone.
@@ -25,6 +27,8 @@ const NO_DROPS := preload("res://loot/tables/none.tres")
 @export var bump_sound: AudioStream
 
 var _way: Vector3
+var _lane_start: Vector3
+var _lane_length := 0.0
 var _left := 0.0
 var _bounces_left := 0
 var _turned := 0.0
@@ -36,8 +40,8 @@ var _mask := 0
 
 
 func _activate(made: Snapshot, aim: Vector3) -> void:
-	_way = Vector3(aim.x, 0.0, aim.z).normalized()
 	_left = made.number(RANGE)
+	_aim(Vector3(aim.x, 0.0, aim.z).normalized())
 	_bounces_left = bounces
 	_turned = 0.0
 	_on_hostile = _hit(made, false)
@@ -49,7 +53,16 @@ func _activate(made: Snapshot, aim: Vector3) -> void:
 	character.collision_mask = Hurtbox.WORLD
 
 
+func _aim(direction: Vector3) -> void:
+	_way = direction
+	if checks_feet:
+		_lane_start = character.global_position
+		_lane_length = GroundMark.free_length(get_world_3d(), _lane_start, _way, _left)
+
+
 func go_on(delta: float) -> bool:
+	if delta <= 0.0:
+		return true
 	var from := character.global_position
 	var step := minf(speed * delta, _left)
 	var met := character.move_and_collide(_way * step)
@@ -63,7 +76,7 @@ func go_on(delta: float) -> bool:
 	if met:
 		var wall := Vector3(met.get_normal().x, 0.0, met.get_normal().z).normalized()
 		if wall.dot(_way) >= -0.2: # it only brushes along it, and goes on along it
-			_way = _way.slide(wall).normalized()
+			_aim(_way.slide(wall).normalized())
 		else:
 			Sounds.play(bump_sound)
 			_shake_loose(wall)
@@ -71,8 +84,8 @@ func go_on(delta: float) -> bool:
 				_left = 0.0
 			else:
 				_bounces_left -= 1
-				_way = _way.bounce(wall)
-				_passed = [character.hurtbox]
+				_aim(_way.bounce(wall))
+				_after_bounce()
 	if _left > 0.0:
 		return true
 	cut_short()
@@ -90,10 +103,33 @@ func _hit_past(from: Vector3) -> void:
 	for hit: Hit in [_on_hostile, _on_others] if damage_to_others > 0.0 else [_on_hostile]:
 		var pushes: Dictionary[Hurtbox, Vector3] = {}
 		for hurtbox in Hurtbox.along(get_world_3d(), from, character.global_position, half_width, hit.mask):
-			if hurtbox not in _passed:
-				_passed.append(hurtbox)
-				pushes[hurtbox] = _way
+			if hurtbox in _passed:
+				continue
+			if checks_feet and hit == _on_hostile:
+				# The rolling disc cannot hit behind the start or through the end of the lane.
+				var along := (hurtbox.global_position - _lane_start).dot(_way)
+				if along < 0.0 or along > _lane_length or not _covers(hurtbox, from):
+					continue
+			_passed.append(hurtbox)
+			pushes[hurtbox] = _way
 		hit.land(pushes)
+
+
+func _covers(hurtbox: Hurtbox, from: Vector3) -> bool:
+	var feet := hurtbox.global_position
+	feet.y = from.y
+	var closest := Geometry3D.get_closest_point_to_segment(feet, from, character.global_position)
+	return feet.distance_squared_to(closest) <= half_width * half_width
+
+
+func _after_bounce() -> void:
+	# Someone pinned against the wall is still in the same pass. Keep them out of the
+	# return trip, but let a later bounce reach them once the roll has gone clear.
+	var previous := _passed
+	_passed = [character.hurtbox]
+	for hurtbox in previous:
+		if is_instance_valid(hurtbox) and hurtbox != character.hurtbox and _covers(hurtbox, character.global_position):
+			_passed.append(hurtbox)
 
 
 func _shake_loose(wall: Vector3) -> void:

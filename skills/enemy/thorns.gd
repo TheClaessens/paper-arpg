@@ -18,6 +18,8 @@ var _toward: Vector3
 var _done := 0
 var _wait := 0.0
 
+@onready var _marks: VolleyMarks = $VolleyMarks
+
 
 func numbers() -> Dictionary[StringName, float]:
 	var all := super()
@@ -26,6 +28,18 @@ func numbers() -> Dictionary[StringName, float]:
 	all[Projectile.PIERCE] = 0.0
 	all[Projectile.CHAIN] = 0.0
 	return all
+
+
+func show_wind_up(aim: Vector3, seconds: float, modifiers: Array[Modifier]) -> void:
+	_marks.warn(_directions(aim, 0), snapshot(modifiers).number(RANGE), seconds)
+
+
+func hide_wind_up() -> void:
+	_marks.hide()
+
+
+func cut_short() -> void:
+	_marks.hide()
 
 
 func _activate(made: Snapshot, aim: Vector3) -> void:
@@ -37,7 +51,7 @@ func _activate(made: Snapshot, aim: Vector3) -> void:
 
 func go_on(delta: float) -> bool:
 	_wait -= delta
-	if _wait <= 0.0 and _done < rings:
+	if (_wait <= 0.0 or is_zero_approx(_wait)) and _done < rings:
 		_shoot()
 	return _done < rings
 
@@ -45,9 +59,21 @@ func go_on(delta: float) -> bool:
 func _shoot() -> void:
 	if _done > 0: # the first ring has the activation's
 		Sounds.play(sound)
-	for i in in_ring:
+	for direction in _directions(_toward, _done):
 		var thorn: Projectile = ball.instantiate()
 		_add_to_world(thorn)
-		thorn.launch(_shot, character.global_position, _toward.rotated(Vector3.UP, (i + _done * 0.5) * TAU / in_ring))
+		thorn.launch(_shot, character.global_position, direction)
 	_done += 1
 	_wait = between
+	if _done < rings:
+		_marks.warn(_directions(_toward, _done), _shot.snapshot.number(RANGE), between)
+	else:
+		_marks.hide()
+
+
+func _directions(aim: Vector3, ring: int) -> Array[Vector3]:
+	var way := Vector3(aim.x, 0.0, aim.z).normalized()
+	var directions: Array[Vector3] = []
+	for i in in_ring:
+		directions.append(way.rotated(Vector3.UP, (i + ring * 0.5) * TAU / in_ring))
+	return directions

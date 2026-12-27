@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rendering/garden/wall_pieces.gd" id="pieces"]
+[ext_resource type="Shader" path="res://rendering/coast/folded.gdshader" id="folded"]
+[ext_resource type="Mesh" path="res://standin_art/post/sorting_case.obj" id="sorting_case"]
+[ext_resource type="Mesh" path="res://standin_art/post/parcels.obj" id="parcels"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/places/post_wall.png" id="sheet0"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/places/post_plants.png" id="sheet1"]
+
+[sub_resource type="ShaderMaterial" id="paint0"]
+shader = ExtResource("folded")
+shader_parameter/sheet = ExtResource("sheet0")
+
+[sub_resource type="ShaderMaterial" id="paint1"]
+shader = ExtResource("folded")
+shader_parameter/sheet = ExtResource("sheet1")
+
+[sub_resource type="MultiMesh" id="sorting_case"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("sorting_case")
+
+[sub_resource type="MultiMesh" id="parcels"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("parcels")
+
+[node name="Sorting" type="Node3D"]
+script = ExtResource("pieces")
+
+[node name="Tall" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("paint0")
+multimesh = SubResource("sorting_case")
+
+[node name="Low" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("paint1")
+multimesh = SubResource("parcels")

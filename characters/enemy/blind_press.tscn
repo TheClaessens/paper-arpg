@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://sounds/boss_wake.tres" id="wake"]
 [ext_resource type="AudioStream" path="res://sounds/boss_down.tres" id="down"]
 [ext_resource type="AudioStream" path="res://sounds/boss_step.tres" id="step"]
+[ext_resource type="AudioStream" path="res://sounds/crash.tres" id="clamp"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 height = 1.52
@@ -62,6 +63,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
 
 [node name="Pattern" parent="Skills" instance=ExtResource("skill")]
 pattern = 5
+clamp_sound = ExtResource("clamp")
 title = "Press"
 damage = 22.0
 

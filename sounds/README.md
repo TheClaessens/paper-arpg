@@ -97,6 +97,10 @@ node .scratch/sound/level.js "$mix" sounds/takes
 | `fold_mark` | 2 | Paper fibres pull apart as the sheet tightens. | `ribbon_tear`, `wind_up` |
 | `fold_strike` | 2 | A sharp cardboard slap on a short hollow impact. | `boss_bounce`, `boss_unfold` |
 
+The Hedge Warden's `warden_roll_warning` and `warden_thorns_warning` use the `ribbon_tear` and
+`roots` takes. `heron_leap_warning` uses the `wind_up` takes. Each warning has its own resource
+so cancelling it leaves other uses of the same takes playing.
+
 ## Recordings
 
 - 106392: [carrotnom.wav](https://freesound.org/people/j1987/sounds/106392/) by j1987

@@ -104,6 +104,7 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	player.sunk.connect(_on_player_sunk)
+	player.health.died.connect(boss_bar.show_boss.bind(null))
 	player.health.restored.connect(_call_off_restart)
 	input_device.changed.connect(pause_menu.show_device)
 	input_device.changed.connect(map_hud.show_device)

@@ -8,6 +8,7 @@ extends Resource
 ## Sheets laid out as garden.png and abbey.png.
 @export var plants_sheet: Texture2D
 @export var wall_sheet: Texture2D
+@export var wall_pieces: PackedScene
 ## The paving of the floor and the walls, as paving.png, and the leaves far below, as canopy.png.
 @export var paving: Texture2D
 @export var canopy: Texture2D

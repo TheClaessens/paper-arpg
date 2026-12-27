@@ -24,6 +24,7 @@ const CORE := 1.9
 @export_group("Fold Sounds")
 @export var fold_mark_sound: AudioStream
 @export var fold_strike_sound: AudioStream
+@export var clamp_sound: AudioStream
 
 ## The Floodgate adds a folding lane to each cable volley.
 var floodgate := false
@@ -63,11 +64,6 @@ func phase_marks() -> Array[float]:
 		Pattern.CRAB: return [0.68, 0.36]
 		Pattern.PRESS: return [0.68, 0.33]
 	return []
-
-
-## Share of the opening left to take advantage of the extra Damage, including a snag.
-func recovery_fraction() -> float:
-	return maxf(1.0 - _age / _duration, 0.0) if _use.damage_taken > 1.0 else 0.0
 
 
 func _activate(made: Snapshot, aim: Vector3) -> void:
@@ -130,7 +126,7 @@ func _enter(step: Step, seconds: float, pose: StringName) -> void:
 	_age = 0.0
 	_duration = seconds
 	_use.running_pose = pose
-	_use.damage_taken = 1.7 if step == Step.SNAG or step == Step.RECOVER else 1.0
+	_use.recovery_fraction = 1.0 if step == Step.SNAG or step == Step.RECOVER else 0.0
 
 
 func go_on(delta: float) -> bool:
@@ -148,6 +144,8 @@ func go_on(delta: float) -> bool:
 		_previous_tip = _tip
 		_tip = minf(_reach, _age * _cable_speed())
 	if _step == Step.FOLDS:
+		if _folds.clamps(_age - delta, _age):
+			_strike(clamp_sound if clamp_sound else fold_strike_sound)
 		if _folds.strikes(_age - delta, _age):
 			_strike(fold_strike_sound)
 		_folds.draw(_marks, _age)
@@ -171,9 +169,10 @@ func go_on(delta: float) -> bool:
 	if not _waves.is_empty() and _waves[0].has_left_room():
 		_waves.pop_front()
 	_show_cable()
-	if _use.damage_taken > 1.0:
+	if _use.recovery_fraction > 0.0:
+		_use.recovery_fraction = maxf(1.0 - _age / _duration, 0.0)
 		var at := _flat(character.global_position)
-		_marks.ring(at, 1.25, 0.1, ArenaMarks.GOLD, 0.0, TAU * recovery_fraction())
+		_marks.ring(at, 1.25, 0.1, ArenaMarks.GOLD, 0.0, TAU * _use.recovery_fraction)
 		if _step == Step.SNAG:
 			_marks.label(at, "Snagged", ArenaMarks.GOLD, 3.1)
 	_marks.finish()
@@ -234,7 +233,7 @@ func _advance() -> bool:
 
 
 func _end_cycle() -> bool:
-	_use.damage_taken = 1.0
+	_use.recovery_fraction = 0.0
 	_use.running_pose = &"walk"
 	_marks.clear()
 	_marks.finish()

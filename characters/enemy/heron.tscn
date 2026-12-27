@@ -6,13 +6,17 @@
 [ext_resource type="Script" path="res://skills/enemy/leap.gd" id="leap"]
 [ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
 [ext_resource type="Script" path="res://skills/projectile/throw.gd" id="throw"]
+[ext_resource type="Script" path="res://skills/enemy/volley_marks.gd" id="volley_marks"]
 [ext_resource type="PackedScene" path="res://characters/enemy/thrown/feather.tscn" id="ball"]
 [ext_resource type="Script" path="res://skills/enemy/stab.gd" id="stab"]
-[ext_resource type="AudioStream" path="res://sounds/wind_up.tres" id="wind_up_sound"]
+[ext_resource type="AudioStream" path="res://sounds/heron_leap_warning.tres" id="leap_warning"]
+[ext_resource type="AudioStream" path="res://sounds/fold_mark.tres" id="feathers_warning"]
+[ext_resource type="AudioStream" path="res://sounds/harpoon_track.tres" id="stab_warning"]
 [ext_resource type="AudioStream" path="res://sounds/boss_unfold.tres" id="boss_unfold_sound"]
 [ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
-[ext_resource type="AudioStream" path="res://sounds/boss_dive.tres" id="boss_dive_sound"]
-[ext_resource type="AudioStream" path="res://sounds/quills.tres" id="quills_sound"]
+[ext_resource type="AudioStream" path="res://sounds/dive.tres" id="dive_sound"]
+[ext_resource type="AudioStream" path="res://sounds/land.tres" id="land_sound"]
+[ext_resource type="AudioStream" path="res://sounds/plane_throw.tres" id="plane_throw_sound"]
 [ext_resource type="AudioStream" path="res://sounds/plane_hit.tres" id="plane_hit_sound"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
@@ -74,12 +78,14 @@ script = ExtResource("leap")
 title = "Leap"
 cooldown = 8.0
 range = 2.0
-sound = ExtResource("boss_dive_sound")
+sound = ExtResource("dive_sound")
+landing_sound = ExtResource("land_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Leap"]
 script = ExtResource("skill_use")
 wind_up = 0.35
 running_pose = &"walk"
+wind_up_sound = ExtResource("leap_warning")
 
 [node name="Feathers" type="Node3D" parent="Skills"]
 script = ExtResource("throw")
@@ -90,7 +96,7 @@ range = 9.0
 damage = 10.0
 projectile_speed = 5.5
 projectile_count = 5.0
-sound = ExtResource("quills_sound")
+sound = ExtResource("plane_throw_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Feathers"]
 script = ExtResource("skill_use")
@@ -99,26 +105,30 @@ recovery = 0.7
 below_health = 0.6
 needs_sight = true
 recovery_pose = &"idle"
+wind_up_sound = ExtResource("feathers_warning")
+
+[node name="VolleyMarks" type="Node3D" parent="Skills/Feathers"]
+script = ExtResource("volley_marks")
 
 [node name="Stab" type="Node3D" parent="Skills"]
 script = ExtResource("stab")
 title = "Stab"
 cooldown = 3.2
-range = 6.0
+range = 8.5
 damage = 22.0
-width = 0.9
+width = 1.4
 sound = ExtResource("plane_hit_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Stab"]
 script = ExtResource("skill_use")
-wind_up = 0.85
+wind_up = 0.8
 recovery = 1.5
 needs_sight = true
 shows = 1
-width = 0.9
+wind_up_sound = ExtResource("stab_warning")
+width = 1.4
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")
-sound = ExtResource("wind_up_sound")
 
 [editable path="Hurtbox"]

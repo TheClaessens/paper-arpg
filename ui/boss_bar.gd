@@ -12,7 +12,7 @@ var lost := 1.0
 
 var _lost_left := 0.0 # how long the lost chunk still shows
 var _marks: Array[float] = []
-var _pattern: ArenaSkill
+var _boss: Enemy
 
 @onready var _group: Control = $Group
 @onready var _name: Label = %BossName
@@ -34,8 +34,12 @@ func _ready() -> void:
 ## Shows `boss`'s name and Health from when it notices the player until it dies, or nothing with null.
 ## Once `boss` is in the tree.
 func show_boss(boss: Enemy) -> void:
+	if is_instance_valid(_boss):
+		_boss.health.changed.disconnect(_show_health)
+		_boss.health.died.disconnect(hide)
+		_boss.noticed.disconnect(show)
 	hide()
-	_pattern = null
+	_boss = boss
 	_marks.clear()
 	_recovery.hide()
 	_lost_left = 0.0
@@ -44,8 +48,7 @@ func show_boss(boss: Enemy) -> void:
 	_name.text = boss.title
 	for skill in boss.skills:
 		if skill is ArenaSkill:
-			_pattern = skill as ArenaSkill
-			_marks.append_array(_pattern.phase_marks())
+			_marks.append_array((skill as ArenaSkill).phase_marks())
 		else:
 			var use := SkillUse.of(skill)
 			if use and use.below_health < 1.0 and use.below_health not in _marks:
@@ -69,10 +72,10 @@ func _show_health(current: float, max_health: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if visible and is_instance_valid(_pattern):
-		var open := _pattern.recovery_fraction() > 0.0
+	if visible and is_instance_valid(_boss):
+		var open := _boss.recovery_fraction() > 0.0
 		if open and not _recovery.visible:
-			_bonus.text = "+%d%%" % roundi((SkillUse.of(_pattern).damage_taken - 1.0) * 100.0)
+			_bonus.text = "+%d%%" % Enemy.RECOVERY_BONUS
 		_recovery.visible = open
 		if open:
 			_recovery.queue_redraw()
@@ -106,5 +109,5 @@ func _draw_fill() -> void:
 func _draw_recovery() -> void:
 	var size_left := _recovery.size
 	_recovery.draw_rect(Rect2(Vector2.ZERO, size_left), get_theme_color(&"ground_stripe", &"Sticker"))
-	size_left.x *= _pattern.recovery_fraction()
+	size_left.x *= _boss.recovery_fraction()
 	_recovery.draw_rect(Rect2(Vector2.ZERO, size_left), get_theme_color(&"yellow", &"Sticker"))

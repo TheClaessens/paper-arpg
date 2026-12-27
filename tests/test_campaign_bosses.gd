@@ -37,26 +37,25 @@ func test_every_kind_warns_before_hitting_an_idle_player_and_leaves_an_opening()
 		await wait_physics_frames(30)
 		assert_eq(player.health.current, player.health.max_health, kind)
 		var pattern := _pattern(boss)
-		assert_eq(pattern.recovery_fraction(), 0.0, kind)
+		assert_eq(boss.recovery_fraction(), 0.0, kind)
 		match kind:
 			"mooring_crab": assert_eq(pattern.phase_marks(), [0.68, 0.36])
 			"blind_press": assert_eq(pattern.phase_marks(), [0.68, 0.33])
 			_: assert_true(pattern.phase_marks().is_empty(), kind)
 		var hit := (player.get_node(^"Skills/Attack") as Skill).snapshot([])
 		assert_eq(boss.damage_of(hit), hit.number(Skill.DAMAGE), kind)
-		var use := SkillUse.of(pattern)
 		var frames := 0
-		while use.damage_taken == 1.0 and frames < 450:
+		while boss.recovery_fraction() == 0.0 and frames < 450:
 			await wait_physics_frames(2)
 			frames += 2
 		assert_lt(player.health.current, player.health.max_health, kind)
 		assert_almost_eq(boss.damage_of(hit), hit.number(Skill.DAMAGE) * 1.7, 0.001, kind)
-		var opening := pattern.recovery_fraction()
+		var opening := boss.recovery_fraction()
 		assert_gt(opening, 0.95, kind)
 		await wait_physics_frames(10)
-		assert_lt(pattern.recovery_fraction(), opening, kind)
+		assert_lt(boss.recovery_fraction(), opening, kind)
 		boss.health.damage(boss.health.current)
-		assert_eq(pattern.recovery_fraction(), 0.0, kind)
+		assert_eq(boss.recovery_fraction(), 0.0, kind)
 		assert_false((pattern.get_node(^"Marks") as Node3D).visible, kind)
 		player.health.restore()
 
@@ -228,7 +227,7 @@ func test_losing_the_fox_to_burrow_never_suspends_or_restarts_a_wave() -> void:
 	player.go_underground()
 	await wait_physics_frames(30)
 	assert_eq(skill._step, ArenaSkill.Step.WAIT)
-	assert_eq(SkillUse.of(skill).damage_taken, 1.0, "the wave outlasts the bonus")
+	assert_eq(boss.recovery_fraction(), 0.0, "the wave outlasts the bonus")
 	assert_gt(wave.radius, before)
 	var marks := skill.get_node(^"Marks") as ArenaMarks
 	assert_gt(marks.mesh.get_surface_count(), 0, "the last wave stays visible")

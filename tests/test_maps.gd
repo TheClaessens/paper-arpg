@@ -219,6 +219,21 @@ func test_each_destination_has_its_own_look() -> void:
 		seen.append(look)
 		assert_eq(dungeon.has_node("Quay"), place == MapRun.Place.FERRY)
 		assert_eq(dungeon.has_node("Garden"), place != MapRun.Place.FERRY)
+		assert_eq(dungeon.has_node("Garden/Signals"), place == MapRun.Place.TOWER)
+
+
+func test_the_tower_map_and_its_arena_do_not_share_their_wall_placements() -> void:
+	var dungeon := _map_dungeon(MapRun.Place.TOWER)
+	var arena := (load(dungeon.run.arena()) as PackedScene).instantiate()
+	add_child_autofree(arena)
+	await wait_process_frames(2)
+	for size: String in ["Tall", "Low"]:
+		var path := "Garden/Signals/" + size
+		var route := (dungeon.get_node(path) as MultiMeshInstance3D).multimesh
+		var room := (arena.get_node(path) as MultiMeshInstance3D).multimesh
+		assert_ne(route, room)
+		assert_gt(room.visible_instance_count, 0)
+		assert_gt(route.visible_instance_count, room.visible_instance_count)
 
 
 # The tile library is every Level's: another paving must not stay behind in it.

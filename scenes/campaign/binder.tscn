@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/campaign/lantern.tscn" id="lamp"]
 [ext_resource type="PackedScene" path="res://scenes/campaign/arena.tscn" id="1_arena"]
 [ext_resource type="PackedScene" path="res://characters/enemy/binder.tscn" id="2_boss"]
 [ext_resource type="Resource" path="res://loot/tables/elite.tres" id="3_drops"]
@@ -13,3 +14,9 @@ drop_level = 14
 [node name="Boss" parent="Enemies" instance=ExtResource("2_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5.5)
 drops = ExtResource("3_drops")
+
+[node name="Lamp1" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(12.5, 1.7, 3.5)
+
+[node name="Lamp2" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(2.5, 1.7, 10.5)

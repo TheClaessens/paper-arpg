@@ -9,6 +9,7 @@ const SWELL := preload("res://sounds/wave_swell.tres")
 const FRONT := preload("res://sounds/wave_front.tres")
 const MARK := preload("res://sounds/fold_mark.tres")
 const FOLD := preload("res://sounds/fold_strike.tres")
+const CLAMP := preload("res://sounds/crash.tres")
 
 var heard: Array[AudioStream] = []
 var player: Player
@@ -30,7 +31,7 @@ func after_each() -> void:
 
 
 func _on_played(sound: AudioStream) -> void:
-	if sound in [TRACK, LOCK, RELEASE, SNAG, SWELL, FRONT, MARK, FOLD]:
+	if sound in [TRACK, LOCK, RELEASE, SNAG, SWELL, FRONT, MARK, FOLD, CLAMP]:
 		heard.append(sound)
 
 
@@ -80,11 +81,19 @@ func test_a_wave_sounds_at_the_swell_and_when_the_front_starts() -> void:
 	assert_eq(heard, [SWELL, FRONT] as Array[AudioStream])
 
 
-func test_the_press_sounds_the_frame_and_all_six_folds_at_express_speed() -> void:
-	var boss := _boss("blind_press", 1.2)
+func _assert_press_cues(speed: float) -> void:
+	var boss := _boss("blind_press", speed)
 	boss.health.damage(boss.health.max_health * 0.7)
-	await wait_physics_frames(300)
-	assert_eq(heard, [MARK, FOLD, FOLD, FOLD, FOLD, FOLD, FOLD, FOLD] as Array[AudioStream])
+	await wait_physics_frames(330)
+	assert_eq(heard, [MARK, CLAMP, FOLD, FOLD, FOLD, FOLD, FOLD, FOLD] as Array[AudioStream])
+
+
+func test_the_press_sounds_the_frame_and_all_six_folds() -> void:
+	await _assert_press_cues(1.0)
+
+
+func test_the_press_sounds_the_frame_and_all_six_folds_at_express_speed() -> void:
+	await _assert_press_cues(1.2)
 
 
 func test_the_floodgate_sounds_its_fold_before_the_cable_releases() -> void:

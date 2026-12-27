@@ -19,11 +19,14 @@ var field := FLOOR
 var opens := 0.0
 var rest := 0.0
 var _mirrored := false
+var _mirror_rows := false
+var _binder := false
 var _next_clamp: Dictionary[int, float] = {}
 
 
 ## The Cutter marks three parallel lanes. The Binder alternates rows and columns.
 func mark(target: Vector2, mirrored: bool, binder: bool, velocity: Vector2) -> void:
+	_binder = binder
 	var home := target.clamp(FLOOR.position + Vector2.ONE, FLOOR.end - Vector2.ONE)
 	var step := (FLOOR.get_center() - home).sign()
 	if step.x == 0:
@@ -62,6 +65,13 @@ func _retreat(first: Lane, velocity: Vector2, at: float) -> void:
 
 func press(target: Vector2, mirrored: bool, phase: int) -> void:
 	_mirrored = mirrored
+	# Behind the corner pillars, a fox on foot can't both sidestep the column and
+	# clear a near row in time on Express. Start the rows at the opposite wall.
+	_mirror_rows = mirrored
+	if target.y < FLOOR.position.y + 3.0:
+		_mirror_rows = true
+	elif target.y > FLOOR.end.y - 3.0:
+		_mirror_rows = false
 	if phase == 1:
 		_lane(false, target, 2.0, 0.96)
 		_strip(true, 0, 1.67)
@@ -94,7 +104,8 @@ func floodgate(target: Vector2, row: bool) -> void:
 
 
 func _strip(row: bool, order: int, at: float) -> void:
-	var part := 2 - order if _mirrored else order
+	var reverse := _mirror_rows if row else _mirrored
+	var part := 2 - order if reverse else order
 	var point := field.position + field.size * ((part + 0.5) / 3.0)
 	_lane(row, point, (field.size.y if row else field.size.x) / 3.0, at)
 
@@ -114,9 +125,11 @@ func _lane(row: bool, point: Vector2, width: float, at: float) -> void:
 	opens = at + STRIKE
 
 
+func clamps(previous: float, age: float) -> bool:
+	return field != FLOOR and previous < CLOSE and age >= CLOSE
+
+
 func strikes(previous: float, age: float) -> bool:
-	if field != FLOOR and previous < CLOSE and age >= CLOSE:
-		return true
 	for lane in lanes:
 		if previous < lane.at and age >= lane.at:
 			return true
@@ -178,6 +191,11 @@ func draw(marks: ArenaMarks, age: float) -> void:
 			marks.line(middle - offset - side, middle + offset - side, 0.09, ArenaMarks.CREAM)
 		var number := str(i + (1 if field == FLOOR else 2))
 		var colour := ArenaMarks.GOLD if time > -0.34 else ArenaMarks.CREAM
+		if _binder:
+			# The camera foreshortens opposite corners. Move the numbers off the
+			# corner within their own lanes, leaving the creases on the centre line.
+			var axis := Vector2.AXIS_Y if lane.row else Vector2.AXIS_X
+			middle[axis] = clampf(middle[axis], field.position[axis] + 1.4, field.end[axis] - 1.4)
 		marks.label(middle + offset, number, colour)
 		marks.label(middle - offset, number, colour)
 

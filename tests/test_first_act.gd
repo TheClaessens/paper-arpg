@@ -218,9 +218,9 @@ func test_boss_bar_matches_the_extra_damage_and_clears_on_departure() -> void:
 	game.player.global_position = Vector3(7.5, 0, 10.5)
 	await wait_until(func() -> bool: return bar._recovery.is_visible_in_tree(), 6.0)
 	assert_eq(bar._bonus.text, "+70%")
-	var start := skill.recovery_fraction()
+	var start := boss.recovery_fraction()
 	await wait_physics_frames(8)
-	assert_between(skill.recovery_fraction(), 0.01, start - 0.05)
+	assert_between(boss.recovery_fraction(), 0.01, start - 0.05)
 	assert_false(bar._name.get_rect().intersects(bar._recovery.get_rect()))
 	assert_false(bar._health.get_rect().intersects(bar._recovery.get_rect()))
 	Console.execute("level " + Campaign.arena(3, 2))
@@ -244,6 +244,12 @@ func test_the_boss_slams_all_around_after_its_wind_up() -> void:
 	game.player.global_position = boss.global_position + Vector3(-1.6, 0.0, 0.0)
 	await wait_physics_frames(60)
 	assert_eq(game.player.health.current, 75.0, "behind it is no safer")
+	assert_true(game.boss_bar._recovery.is_visible_in_tree())
+	assert_eq(game.boss_bar._bonus.text, "+70%")
+	assert_between(boss.recovery_fraction(), 0.01, 0.6)
+	game.player.health.damage(INF)
+	assert_false(game.boss_bar.visible)
+	assert_false(game.boss_bar._recovery.visible)
 
 
 # Rule 21: whoever died beside an Enemy comes back to one that has not noticed them.

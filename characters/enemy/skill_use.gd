@@ -41,8 +41,8 @@ const TURN := &"takes_turns"
 
 ## A Skill with several strikes of its own uses the speed factor of make_tougher() for their timing.
 var speed_factor := 1.0
-## While that Skill goes on, it can leave its Enemy open between strikes.
-var damage_taken := 1.0
+## Share of Recovery left between strikes of a Skill that is still going on.
+var recovery_fraction := 0.0
 
 
 ## The one of `skill`, or null.

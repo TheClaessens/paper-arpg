@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ceq102lcjvr3x"]
 
+[ext_resource type="PackedScene" path="res://scenes/campaign/lantern.tscn" id="lamp"]
 [ext_resource type="Script" path="res://scenes/act_level.gd" id="level"]
 [ext_resource type="Resource" path="res://scenes/campaign/looks/lantern.tres" id="look"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="torn"]
@@ -176,6 +177,21 @@ position = Vector3(26.5, 0, 45.5)
 
 [node name="Table10" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
 position = Vector3(33.5, 0, 45.5)
+
+[node name="Lamp1" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(4.5, 1.7, 42.5)
+
+[node name="Lamp2" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(6.5, 1.7, 23.5)
+
+[node name="Lamp3" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(22.5, 1.7, 20.5)
+
+[node name="Lamp4" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(40.5, 1.7, 22.5)
+
+[node name="Lamp5" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(46.5, 1.7, 5.5)
 
 [node name="Enemies" type="Node3D" parent="."]
 

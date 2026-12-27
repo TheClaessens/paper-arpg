@@ -11,6 +11,13 @@ const SuperThrow := preload("res://sounds/super_throw.tres")
 const Pickup := preload("res://sounds/pickup.tres")
 const SuperGain := preload("res://sounds/super_gain.tres")
 const LevelUp := preload("res://sounds/level_up.tres")
+const Quills := preload("res://sounds/quills.tres")
+const LeapWarning := preload("res://sounds/heron_leap_warning.tres")
+const WindUpSound := preload("res://sounds/wind_up.tres")
+const Dive := preload("res://sounds/dive.tres")
+const Land := preload("res://sounds/land.tres")
+const RollSound := preload("res://sounds/roll.tres")
+const Bounce := preload("res://sounds/boss_bounce.tres")
 
 var heard: Array[AudioStream] = []
 @onready var menus: GameMenuSounds = get_node(^"/root/MenuSounds")
@@ -63,6 +70,80 @@ func test_the_volume_setting_sets_the_bus() -> void:
 	assert_true(AudioServer.is_bus_mute(bus))
 	Settings.set_from_text(&"volume", "900")
 	assert_almost_eq(AudioServer.get_bus_volume_linear(bus), 1.0, 0.001, "never louder than full")
+
+
+func _boss(kind: String) -> Enemy:
+	var scene := load("res://characters/enemy/%s.tscn" % kind) as PackedScene
+	var boss := scene.instantiate() as Enemy
+	add_child_autofree(boss)
+	boss.set_physics_process(false)
+	return boss
+
+
+func test_each_ring_of_thorns_sounds_and_release_ends_the_warning() -> void:
+	var boss := _boss("hedge_warden")
+	var thorns := boss.get_node(^"Skills/Thorns") as Thorns
+	var use := SkillUse.of(thorns)
+	boss._start(thorns, Vector3.FORWARD)
+	assert_eq(heard, [use.wind_up_sound] as Array[AudioStream])
+	assert_true(Sounds._players[use.wind_up_sound].playing)
+	boss._physics_process(use.wind_up + 0.01)
+	assert_eq(heard, [use.wind_up_sound, Quills] as Array[AudioStream])
+	assert_false(Sounds._players[use.wind_up_sound].playing)
+	for ring in range(1, thorns.rings):
+		await wait_physics_frames(GameSounds.APART + 1)
+		assert_eq(heard.count(Quills), ring)
+		boss._go_on(thorns.between + 0.01)
+	assert_eq(heard.count(Quills), thorns.rings)
+
+
+func test_the_heron_sounds_at_takeoff_and_landing() -> void:
+	var boss := _boss("heron")
+	var leap := boss.get_node(^"Skills/Leap") as Leap
+	boss._start(leap, Vector3.FORWARD)
+	assert_eq(heard, [LeapWarning] as Array[AudioStream])
+	boss._physics_process(SkillUse.of(leap).wind_up + 0.01)
+	assert_eq(heard, [LeapWarning, Dive] as Array[AudioStream])
+	boss._go_on(leap.lasts / 2.0)
+	assert_eq(heard, [LeapWarning, Dive] as Array[AudioStream])
+	boss._go_on(leap.lasts / 2.0)
+	assert_eq(heard, [LeapWarning, Dive, Land] as Array[AudioStream])
+
+
+func test_leaving_during_the_herons_warning_only_cancels_that_warning() -> void:
+	var boss := _boss("heron")
+	var leap := boss.get_node(^"Skills/Leap") as Leap
+	Sounds.play(WindUpSound)
+	boss._start(leap, Vector3.FORWARD)
+	assert_true(Sounds._players[LeapWarning].playing)
+	remove_child(boss)
+	assert_false(Sounds._players[LeapWarning].playing)
+	assert_true(Sounds._players[WindUpSound].playing)
+	assert_eq(heard, [WindUpSound, LeapWarning] as Array[AudioStream])
+
+
+func test_a_boss_dying_during_wind_up_stops_its_warning() -> void:
+	var boss := _boss("hedge_warden")
+	var roll := boss.get_node(^"Skills/Roll") as Roll
+	var warning := SkillUse.of(roll).wind_up_sound
+	boss._start(roll, Vector3.FORWARD)
+	assert_true(Sounds._players[warning].playing)
+	boss.health.damage(boss.health.current)
+	assert_false(Sounds._players[warning].playing)
+	assert_false(boss._wind_up.is_active())
+	assert_does_not_have(heard, RollSound)
+
+
+func test_crumple_rolls_before_the_wall_impact_sounds() -> void:
+	Fixture.wall_at(self, Vector3(0, 0.5, 3), Vector3(6, 1, 1))
+	var boss := _boss("undelivered")
+	var crumple := boss.get_node(^"Skills/Crumple") as Roll
+	crumple.shakes_loose = null
+	await wait_physics_frames(2)
+	assert_true(crumple.try_activate(Vector3.BACK, []))
+	assert_eq(heard, [RollSound] as Array[AudioStream])
+	crumple.go_on(0.6)
+	assert_eq(heard, [RollSound, Bounce] as Array[AudioStream])
 
 
 func test_a_hit_on_an_enemy_sounds_and_so_does_its_death() -> void:

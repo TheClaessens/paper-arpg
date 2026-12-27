@@ -30,17 +30,31 @@ func show_circle(offset: Vector3, radius: float, seconds: float) -> void:
 	_show(false, Vector2.ONE * radius * 2.0, Vector3(offset.x, 0.0, offset.z), Vector3.FORWARD, seconds)
 
 
+## A Boss with a Recovery after its Skill uses the same spot for the gold ring.
+func show_recovery(fraction: float) -> void:
+	if fraction <= 0.0:
+		hide()
+		return
+	if not visible:
+		(mesh as PlaneMesh).size = Vector2(2.6, 2.6)
+		position = Vector3.UP * HEIGHT
+		basis = Basis.IDENTITY
+		show()
+	(material_override as ShaderMaterial).set_shader_parameter(&"recovery", fraction)
+
+
 func _show(lane: bool, size: Vector2, at: Vector3, way: Vector3, seconds: float) -> void:
 	(mesh as PlaneMesh).size = size
 	position = at + Vector3.UP * HEIGHT
 	basis = Basis.looking_at(way)
 	var material: ShaderMaterial = material_override
+	material.set_shader_parameter(&"recovery", 0.0)
 	material.set_shader_parameter("lane", lane)
 	material.set_shader_parameter("size", size)
 	material.set_shader_parameter("filled", 0.0)
 	if _fill:
 		_fill.kill()
-	_fill = create_tween()
+	_fill = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_fill.tween_property(material, ^"shader_parameter/filled", 1.0, seconds)
 	show()
 
