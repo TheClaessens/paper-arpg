@@ -9,7 +9,7 @@ signal destination_requested
 const Tile := preload("res://ui/skill_tile.tscn")
 const PITCH := 106.0
 const DEADZONE := 8.0
-const MARKER_WIDTH := 26.0
+const MARKER_WIDTH := 72.0
 
 var skills: Array[Skill] = [] # owned Skills, then Empty
 var selected := 0
@@ -105,6 +105,7 @@ func _scroll(to: float) -> void:
 	var wanted := range(first, end)
 	if selected not in wanted:
 		wanted.append(selected)
+	var gutter := MARKER_WIDTH if _limit() > 0 else 0.0
 	for index: int in _rows.keys():
 		if index not in wanted:
 			_rows[index].hide()
@@ -124,7 +125,7 @@ func _scroll(to: float) -> void:
 			_paint(index)
 		var present := _rows[index]
 		present.position = Vector2(6, index * PITCH + 4.0 - offset)
-		present.size = Vector2(size.x - MARKER_WIDTH - 8.0, PITCH - 8.0)
+		present.size = Vector2(size.x - gutter - 8.0, PITCH - 8.0)
 	queue_redraw()
 
 
@@ -137,11 +138,12 @@ func _draw() -> void:
 		return
 	var x := size.x - MARKER_WIDTH / 2.0
 	var y := (size.y - _length()) * offset / _limit()
-	draw_line(Vector2(x, 0), Vector2(x, size.y), PostPaper.INK, 5.0)
-	draw_line(Vector2(x, y), Vector2(x, y + _length()), PostPaper.GOLD, 4.0)
+	draw_line(Vector2(x, 0), Vector2(x, size.y), get_theme_color(&"post_ink", &"Sticker"), 5.0)
+	var gold := get_theme_color(&"post_gold", &"Sticker")
+	draw_line(Vector2(x, y), Vector2(x, y + _length()), gold, 4.0)
 	var at := Vector2(x, y + _length() * 0.5)
 	draw_colored_polygon([at + Vector2.UP * 8, at + Vector2.RIGHT * 6,
-			at + Vector2.DOWN * 8, at + Vector2.LEFT * 6], PostPaper.GOLD)
+			at + Vector2.DOWN * 8, at + Vector2.LEFT * 6], gold)
 
 
 func cancel() -> void:
@@ -149,7 +151,7 @@ func cancel() -> void:
 
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_VISIBILITY_CHANGED]:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_VISIBILITY_CHANGED]:
 		cancel()
 
 
@@ -169,7 +171,8 @@ func _gui_input(event: InputEvent) -> void:
 			_down = not mouse.canceled
 			_start = mouse.position
 			_start_offset = offset
-			_marker = _limit() > 0 and _start.x >= size.x - 72.0
+			# Only the gutter reserved by _scroll() drags the marker.
+			_marker = _limit() > 0 and _start.x >= size.x - MARKER_WIDTH
 			_dragging = false
 		elif _down:
 			cancel()

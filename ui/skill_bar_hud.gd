@@ -41,7 +41,7 @@ var _left_slot := false # the thumb has been off the slot, so coming back onto i
 var _holding: Array[bool] = [] # per slot: its thumb holds it down to repeat its Skill
 var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are measured from here
 var _thumb: Array[Vector2] = [] # where each slot's thumb is now
-var _was_paused := false # the tree was paused last frame
+var _resume_holds := false # an interruption cleared the Skill bar while the tree was paused
 
 var _on_controller := false
 
@@ -81,12 +81,11 @@ func _ready() -> void:
 # since a key let go while paused goes unheard, but a thumb this HUD follows through the pause is
 # still down: once play resumes, its slot is held again, steered as before.
 func _process(_delta: float) -> void:
-	var paused := get_tree().paused
-	if _was_paused and not paused:
+	if _resume_holds and not get_tree().paused:
+		_resume_holds = false
 		for slot in SkillBar.SLOTS:
 			if _holding[slot]:
 				_steer(slot, _thumb[slot])
-	_was_paused = paused
 	_cancel_hint.visible = player.aims_on_controller()
 	_pick_up_badge.visible = _on_controller and pick_up.visible
 	for slot in _buttons.size():
@@ -109,13 +108,16 @@ func _on_slot_changed(slot: int, skill: Skill) -> void:
 
 
 func _end_presses() -> void:
+	_resume_holds = get_tree().paused
 	for slot in SkillBar.SLOTS:
-		if not get_tree().paused or slot == _aiming_slot:
+		if not _resume_holds or slot == _aiming_slot:
 			_let_go(slot)
+	player.hide_aim()
 
 
 ## A Level transition ends the old touches even while the Console has paused the tree.
 func cancel_touches() -> void:
+	pick_up.cancel_touch()
 	for slot in SkillBar.SLOTS:
 		_buttons[slot].cancel_touch()
 		_let_go(slot)
@@ -186,6 +188,8 @@ func _on_touch_started(at: Vector2, slot: int) -> void:
 
 func _on_touch_moved(at: Vector2, slot: int) -> void:
 	_thumb[slot] = at
+	if get_tree().paused:
+		return
 	if _holding[slot]:
 		_steer(slot, at)
 	if slot != _aiming_slot:
@@ -220,7 +224,7 @@ func _on_touch_ended(at: Vector2, slot: int) -> void:
 	if not aiming or get_tree().paused or skill == null:
 		return
 	var drag := at - _landed[slot]
-	if not _aimed or (not _left_slot and drag.is_zero_approx()):
+	if (not _aimed and drag.length() <= drag_deadzone) or (not _left_slot and drag.is_zero_approx()):
 		# A tap, or a drag that never left the slot and came back to where it began: auto-aimed.
 		# The thumb landed for the Skill, so the lift is its press even within reach of a Reachable by now.
 		player.skill_bar.press_skill(slot)

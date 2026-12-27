@@ -269,6 +269,10 @@ func test_tapping_the_foxs_head_paw_or_tail_opens_that_area_at_its_first_tile() 
 		assert_eq(screen._selected.gear, player.satchel.worn(area))
 	_tap(fox.get_global_rect().position + Vector2(4.0, 4.0))
 	assert_eq(_text("Area"), "HEADWEAR", "the courtyard's corner is no part")
+	Fixture.finger(self, at[PAW], true, true)
+	Fixture.finger_moves(self, at[BACK], at[BACK] - at[PAW], true)
+	Fixture.finger(self, at[PAW], false, true)
+	assert_eq(_text("Area"), "HEADWEAR", "returning from a swipe does not select the paw")
 
 
 func test_on_a_controller_focus_selects_a_acts_and_b_goes_back() -> void:
@@ -617,6 +621,21 @@ func test_controls_are_touch_targets_inside_the_safe_area() -> void:
 		assert_gte(control.size.y, target, control.name)
 		assert_gte(control.size.x, target, control.name)
 		assert_true(inside.grow(0.5).encloses(control.get_global_rect()), "%s inside the safe area" % control.name)
+
+
+func test_a_wear_gear_tip_on_a_natural_choice_points_to_a_visible_spare() -> void:
+	_open()
+	var bare := _tiles().filter(func(tile: GearTile) -> bool: return tile.gear == null)[0] as GearTile
+	bare.grab_focus()
+	await wait_process_frames(2)
+	var targets := menu.targets(Tips.Tip.WEAR_GEAR)
+	assert_eq(targets.size(), 1)
+	var spare := targets[0] as GearTile
+	assert_not_null(spare)
+	if spare:
+		assert_true(spare.is_visible_in_tree())
+		assert_not_null(spare.gear)
+		assert_false(player.satchel.is_worn(spare.gear))
 
 
 # Sockets and Stamps (.scratch/gear-and-loot/spec.md).
@@ -973,3 +992,39 @@ func test_refresh_invalidates_a_press_already_held_on_equip() -> void:
 	Fixture.finger(self, at, true, true)
 	Fixture.finger(self, at, false, true)
 	assert_true(player.satchel.is_worn(gear))
+
+
+func test_a_cancelled_finger_cannot_equip_through_mouse_emulation() -> void:
+	_open()
+	var spare := _tiles()[1]
+	spare.grab_focus(false)
+	var equip := screen.get_node("%Equip") as Button
+	await wait_process_frames(2)
+	var at := equip.get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	var cancelled := InputEventScreenTouch.new()
+	cancelled.canceled = true
+	cancelled.position = get_viewport().get_screen_transform() * at
+	Input.parse_input_event(cancelled)
+	Input.flush_buffered_events()
+	assert_false(player.satchel.is_worn(spare.gear))
+	Fixture.finger(self, at, true)
+	Fixture.finger(self, at, false)
+	assert_true(player.satchel.is_worn(spare.gear), "the next finger can equip")
+
+
+func test_opening_and_closing_the_console_invalidates_a_held_equip_press() -> void:
+	_open()
+	var spare := _tiles()[1]
+	spare.grab_focus(false)
+	var equip := screen.get_node("%Equip") as Button
+	await wait_process_frames(2)
+	var at := equip.get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false)
+	assert_false(player.satchel.is_worn(spare.gear))
+	Fixture.finger(self, at, true)
+	Fixture.finger(self, at, false)
+	assert_true(player.satchel.is_worn(spare.gear), "a new tap still equips")

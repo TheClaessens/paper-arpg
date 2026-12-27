@@ -187,6 +187,30 @@ func test_a_pause_press_begun_in_the_previous_level_does_not_open_the_courtyard(
 	assert_true(button.is_visible_in_tree())
 
 
+func test_dying_ends_a_movement_touch_and_cancels_the_pending_map_tap() -> void:
+	var game := await _start_game()
+	var stick := game.get_node("HUD/TouchStick") as TouchStick
+	var down := InputEventScreenTouch.new()
+	down.position = Vector2(100, 400)
+	down.pressed = true
+	stick._unhandled_input(down)
+	var drag := InputEventScreenDrag.new()
+	drag.position = down.position + Vector2.RIGHT * 80.0
+	stick._input(drag)
+	assert_true(Input.is_action_pressed(&"move_right"))
+	var button := game.map_hud.get_node("MapButton") as Button
+	var map_touch := InputEventScreenTouch.new()
+	map_touch.index = 1
+	map_touch.position = button.get_global_rect().get_center()
+	map_touch.pressed = true
+	get_viewport().push_input(map_touch, true)
+	game.player.health.damage(game.player.health.max_health)
+	assert_false(Input.is_action_pressed(&"move_right"))
+	map_touch.pressed = false
+	get_viewport().push_input(map_touch, true)
+	assert_false(button.button_pressed)
+
+
 func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:
 	var game := await _start_game()
 	game.player.health.damage(30.0)

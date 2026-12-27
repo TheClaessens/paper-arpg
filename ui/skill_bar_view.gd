@@ -47,21 +47,21 @@ func _ready() -> void:
 	PostPaper.back(%Back as Button)
 	PostPaper.action(_page, true)
 	PostPaper.action(_undo)
-	PostPaper.title($Title as Label, 45, PostPaper.MILK)
-	PostPaper.title($DrawerTitle as Label, 30, PostPaper.MILK)
-	PostPaper.title($Count as Label, 27, PostPaper.GOLD)
+	PostPaper.title($Title as Label, 45, &"post_cream")
+	PostPaper.title($DrawerTitle as Label, 30, &"post_cream")
+	PostPaper.title($Count as Label, 27, &"post_gold")
 	PostPaper.title(%Name as Label, 34)
-	PostPaper.title(%Numbers as Label, 22, PostPaper.GREEN)
+	PostPaper.title(%Numbers as Label, 22, &"post_green")
 	PostPaper.title(%Description as Label, 23)
-	PostPaper.title(_cue, 22, PostPaper.GREEN)
-	PostPaper.title($FanTitle as Label, 34, PostPaper.MILK)
-	PostPaper.title(_instruction, 24, PostPaper.MILK)
-	PostPaper.title($Chosen as Label, 28, PostPaper.GOLD)
+	PostPaper.title(_cue, 22, &"post_green")
+	PostPaper.title($FanTitle as Label, 34, &"post_cream")
+	PostPaper.title(_instruction, 24, &"post_cream")
+	PostPaper.title($Chosen as Label, 28, &"post_gold")
 	for line: Label in [%Description, %Numbers, _cue, _instruction]:
 		line.label_settings.font = get_theme_font(&"font", &"Button")
 	(%Numbers as Label).draw.connect(_draw_rule)
 	for hint in _hints.get_children():
-		PostPaper.title(hint.get_child(1) as Label, 22, PostPaper.MILK)
+		PostPaper.title(hint.get_child(1) as Label, 22, &"post_cream")
 	(%Back as Button).pressed.connect(_leave)
 	_page.draw.connect(_draw_page)
 	_page.pressed.connect(_open_tree)
@@ -125,6 +125,8 @@ func come_back(hidden: bool) -> void:
 func _resume_drawer() -> void:
 	if not is_visible_in_tree() or not player:
 		return
+	_tap.cancel()
+	_drawer.cancel()
 	var owned := player.skills
 	if _drawer.skills.slice(0, -1) != owned:
 		if not is_instance_valid(selected) or selected not in owned:
@@ -157,9 +159,11 @@ func ways_to_slot() -> Array[Control]:
 	var used: Array[Skill] = []
 	for slot in SkillBar.SLOTS:
 		used.append(player.skill_bar.skill_in(slot))
+	var empty := used.find(null)
+	if empty < 0:
+		return [] # Never suggest replacing something the player relies on.
 	if selected and selected not in used:
-		var empty := used.find(null)
-		return [_cells[maxi(empty, 0)]]
+		return [_cells[empty]]
 	for skill in _drawer.skills:
 		if skill and skill not in used:
 			var tile := _drawer.visible_row(skill)
@@ -327,8 +331,10 @@ func _input(event: InputEvent) -> void:
 	if mouse and mouse.button_index == MOUSE_BUTTON_LEFT:
 		if mouse.pressed:
 			_choosing = false
-		elif not _tap.allows() and get_viewport().gui_get_focus_owner() in _cells:
-			_focus_row(true)
+		elif not _tap.allows():
+			_drawer.cancel()
+			if get_viewport().gui_get_focus_owner() in _cells:
+				_focus_row(true)
 		return
 	if not event.is_pressed() or event is InputEventScreenTouch:
 		return
@@ -359,8 +365,10 @@ func _input(event: InputEvent) -> void:
 			_focus_row(false)
 		else:
 			_enter_fan()
-	elif event.is_action_pressed(&"ui_page_down", true) or event.is_action_pressed(&"ui_page_up", true):
-		_details.scroll_vertical += 100 if event.is_action_pressed(&"ui_page_down", true) else -100
+	elif event.is_action_pressed(&"ui_page_down", true) or (pad and pad.button_index == JOY_BUTTON_RIGHT_SHOULDER):
+		_details.scroll_vertical += 100
+	elif event.is_action_pressed(&"ui_page_up", true) or (pad and pad.button_index == JOY_BUTTON_LEFT_SHOULDER):
+		_details.scroll_vertical -= 100
 	elif event.is_action_pressed(&"ui_down", true) or event.is_action_pressed(&"ui_up", true):
 		var by := 1 if event.is_action_pressed(&"ui_down", true) else -1
 		if _choosing:
@@ -404,7 +412,7 @@ func _layout() -> void:
 	var top := inside.position.y + 80.0
 	var left := inside.position.x
 	var bottom := inside.end.y - (46.0 if _hints.visible else 0.0)
-	var sheet_x := left + clampf(inside.size.x * 0.288, 280.0, 330.0)
+	var sheet_x := left + clampf(inside.size.x * 0.31, 300.0, 354.0)
 	var right := inside.end.x - 368.0
 	var sheet_width := right - sheet_x
 	(%Back as Control).position = inside.position
@@ -443,13 +451,13 @@ static func _place_rect(control: Control, rect: Rect2) -> void:
 
 func _draw_page() -> void:
 	if _page.size.x >= 252:
-		PostPaper.sprigs(_page, _page.size / 2.0, 86, PostPaper.MILK)
+		PostPaper.sprigs(_page, _page.size / 2.0, 86, _page.get_theme_color(&"post_cream", &"Sticker"))
 
 
 func _draw_rule() -> void:
 	var line := %Numbers as Label
 	var start := Vector2(0, line.size.y - 2)
-	line.draw_line(start, start + Vector2(line.size.x, 0), Color(PostPaper.BROWN, 0.6), 1.0)
+	line.draw_line(start, start + Vector2(line.size.x, 0), Color(line.get_theme_color(&"post_brown", &"Sticker"), 0.6), 1.0)
 
 
 func _draw() -> void:
@@ -457,11 +465,11 @@ func _draw() -> void:
 	var top := _sheet.position.y
 	var paper := _sheet.get_rect()
 	paper.end.y = size.y
-	draw_rect(Rect2(Vector2.ZERO, size), PostPaper.CLOTH)
+	draw_rect(Rect2(Vector2.ZERO, size), get_theme_color(&"post_cloth", &"Sticker"))
 	PostPaper.garden(self, Rect2(paper.end.x, top, size.x - paper.end.x, size.y - top))
 	PostPaper.sheet(self, paper)
 	if _hints.visible:
-		draw_rect(Rect2(0, _sheet.get_rect().end.y, paper.end.x, 70), PostPaper.NAVY)
+		draw_rect(Rect2(0, _sheet.get_rect().end.y, paper.end.x, 70), get_theme_color(&"post_navy", &"Sticker"))
 	PostPaper.header(self, top)
 	if player:
 		var level := player.character_level
@@ -469,13 +477,15 @@ func _draw() -> void:
 		PostPaper.progress(self, Vector2(inside.get_center().x + 80, y), level.current, level.experience / float(level.needed()))
 		PostPaper.points(self, Vector2(inside.end.x - 104, y), player.build.points)
 	var at := Vector2(_sheet.position.x - 80, top + 28)
-	PostPaper.diamond(self, at, 5, PostPaper.GOLD)
-	draw_line(at - Vector2(66, 0), at, PostPaper.GOLD, 1.5)
+	var gold := get_theme_color(&"post_gold", &"Sticker")
+	PostPaper.diamond(self, at, 5, gold)
+	draw_line(at - Vector2(66, 0), at, gold, 1.5)
 	var middle := ($FanTitle as Control).get_rect().get_center()
 	for side: int in [-1, 1]:
 		var tip := middle + Vector2(side * 89, 0)
-		PostPaper.diamond(self, tip, 5, PostPaper.GOLD)
-	PostPaper.sprigs(self, middle, 92, PostPaper.GOLD)
+		PostPaper.diamond(self, tip, 5, gold)
+	PostPaper.sprigs(self, middle, 92, gold)
 	var centers := SkillFan.centers(inside)
+	var seam := Color(get_theme_color(&"post_cream", &"Sticker"), 0.65)
 	for slot in range(1, SkillBar.SLOTS - 1):
-		draw_dashed_line(centers[slot], centers[slot + 1], Color(PostPaper.MILK, 0.65), 1.5, 6.0)
+		draw_dashed_line(centers[slot], centers[slot + 1], seam, 1.5, 6.0)

@@ -58,6 +58,15 @@ func test_an_off_centre_tap_with_a_wobble_is_still_a_tap() -> void:
 	assert_eq(aims, [SkillBar.NO_AIM] as Array[Vector3], "auto-aimed")
 
 
+func test_a_displaced_lift_aims_even_if_no_drag_was_delivered() -> void:
+	var at := button.centre()
+	_push_touch(at, true)
+	_push_touch(at + Vector2.LEFT * 120.0, false)
+	_elapse(0.016)
+	assert_eq(aims.size(), 1)
+	assert_true(aims[0].is_finite(), "the lift gives the aim if the last drag was coalesced")
+
+
 func test_dragging_back_onto_the_slot_cancels() -> void:
 	_touch(Vector2.ZERO, [Vector2(-120.0, 0.0), Vector2(2.0, 0.0)] as Array[Vector2])
 	assert_eq(aims, [] as Array[Vector3])
@@ -187,7 +196,7 @@ func test_a_thumb_held_through_a_pause_repeats_once_play_resumes() -> void:
 	assert_eq(aims.size(), 1, "control: the press activated it")
 	main.touch_moved.emit(main.centre() + Vector2(-40.0, 0.0)) # past the deadzone: it steers
 	get_tree().paused = true # the Skill bar lets go of every slot it holds
-	await wait_process_frames(1) # The HUD reads pause in _process, once per rendered frame.
+	assert_false(_aim_marker_shows(), "pause hides the marker even if the thumb is still down")
 	get_tree().paused = false
 	await wait_process_frames(1) # the HUD sees play resume
 	_elapse(0.5) # the Attack's Cooldown ends: the hold repeats it
@@ -204,6 +213,19 @@ func test_a_lift_during_a_pause_activates_nothing() -> void:
 	get_tree().paused = false
 	_elapse(0.016)
 	assert_eq(aims, [] as Array[Vector3])
+
+
+func test_a_console_pause_ends_an_aim_even_if_no_paused_frame_runs() -> void:
+	var at := button.centre()
+	_push_touch(at, true)
+	_push_drag(at + Vector2.LEFT * 120.0)
+	assert_true(_aim_marker_shows())
+	Console._toggle_panel()
+	Console._toggle_panel()
+	_push_touch(at + Vector2.LEFT * 120.0, false)
+	_elapse(0.016)
+	assert_false(_aim_marker_shows())
+	assert_true(aims.is_empty())
 
 
 func test_a_skill_changed_under_an_aim_activates_nothing() -> void:

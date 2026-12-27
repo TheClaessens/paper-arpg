@@ -94,8 +94,9 @@ func _ready() -> void:
 	($Fox/View/Scraps as CPUParticles3D).layers = 2
 	set_process(false)
 	visibility_changed.connect(_reset_pointer)
+	Console.closed.connect(_cancel_pointer)
 	for hint in _hints.get_children():
-		PostPaper.title(hint.get_child(1) as Label, 22, PostPaper.MILK)
+		PostPaper.title(hint.get_child(1) as Label, 22, &"post_cream")
 	for each: GearPiece.Area in GearPiece.Area.values():
 		_part_button(each).pressed.connect(_go_to_worn.bind(each, true))
 	($Back as Button).pressed.connect(_leave)
@@ -123,13 +124,13 @@ func _ready() -> void:
 	_selected_piece.resized.connect(_selected_piece.queue_redraw)
 	_selected_piece.draw.connect(_draw_selected_piece)
 	PostPaper.back($Back as Button)
-	PostPaper.title($Title as Label, 52, PostPaper.MILK)
+	PostPaper.title($Title as Label, 52, &"post_cream")
 	PostPaper.title(_piece_name, 36)
 	PostPaper.title(%SelectedName as Label, 26)
-	PostPaper.title(%Heading as Label, 34, PostPaper.MILK)
-	PostPaper.title(%Gold as Label, 30, PostPaper.GOLD)
-	PostPaper.title(%Owned as Label, 28, PostPaper.GOLD)
-	PostPaper.title(%Equipped as Label, 27, PostPaper.MILK)
+	PostPaper.title(%Heading as Label, 34, &"post_cream")
+	PostPaper.title(%Gold as Label, 30, &"post_gold")
+	PostPaper.title(%Owned as Label, 28, &"post_gold")
+	PostPaper.title(%Equipped as Label, 27, &"post_cream")
 	PostPaper.action(%Equip as Button, true)
 	PostPaper.action(%Remove as Button, true)
 	PostPaper.action(%Press as Button)
@@ -182,7 +183,7 @@ func show_device(device: InputDevice.Device) -> void:
 func ways_to_wear() -> Array[Control]:
 	if _open or _stamped or not is_instance_valid(_selected):
 		return []
-	if not _worn():
+	if _can_act() and not _worn():
 		return [%Equip as Control]
 	for index: int in _shown:
 		var tile := _shown[index]
@@ -198,7 +199,7 @@ func ways_to_stick() -> Array[Control]:
 	if _open:
 		return [%Equip as Control] if not _worn() else [_tiles.get_child(-1) as Control]
 	for child: GearTile in %Sockets.get_children():
-		if child.stamp == null:
+		if child.stamp == null and _about.get_global_rect().encloses(child.get_global_rect()):
 			return [child]
 	for index: int in _shown:
 		var tile := _shown[index]
@@ -559,8 +560,10 @@ func _show_selected_piece() -> void:
 
 
 func _draw_selected_piece() -> void:
+	var cream := _selected_piece.get_theme_color(&"post_cream", &"Sticker")
+	var border := Color(_selected_piece.get_theme_color(&"post_brown", &"Sticker"), 0.48)
 	PostPaper.ticket(_selected_piece, Rect2(Vector2.ONE, _selected_piece.size - Vector2(2, 2)),
-			PostPaper.MILK, Color(PostPaper.BROWN, 0.48), 2.0, 7.0)
+			cream, border, 2.0, 7.0)
 
 
 func _show_piece() -> void:
@@ -817,7 +820,7 @@ func _tap_fox(event: InputEvent) -> void:
 		return
 	var was := _fox_press
 	_fox_press = Vector2.INF
-	if press.canceled or was.distance_to(press.position) > 18.0:
+	if not _can_use_controls() or press.canceled or was.distance_to(press.position) > TAP_SLOP:
 		return
 	var nearest := -1
 	var best := TAP_REACH
@@ -923,24 +926,30 @@ func _reset_pointer() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
-		_restore_pointer_focus()
-		_reset_pointer()
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and is_node_ready():
+		_cancel_pointer()
+
+
+func _cancel_pointer() -> void:
+	_restore_pointer_focus()
+	_reset_pointer()
 
 
 func _draw() -> void:
 	var header := _fox.position.y - FOX_TOP
 	var panel := ($Details as Control).position.x - 26.0
-	draw_rect(Rect2(Vector2.ZERO, size), PostPaper.NAVY)
+	var navy := get_theme_color(&"post_navy", &"Sticker")
+	draw_rect(Rect2(Vector2.ZERO, size), navy)
 	PostPaper.sheet(self, Rect2(panel, header, size.x - panel, size.y - header))
 	PostPaper.arch(self, _fox.get_rect().grow_side(SIDE_TOP, FOX_TOP))
 	draw_dashed_line(Vector2(_fox.size.x + 8.0, header + 6.0),
-			Vector2(_fox.size.x + 8.0, size.y - 6.0), Color(PostPaper.MILK, 0.4), 1.0, 7.0)
+			Vector2(_fox.size.x + 8.0, size.y - 6.0), Color(get_theme_color(&"post_cream", &"Sticker"), 0.4), 1.0, 7.0)
 	if _hints.visible:
 		var y := _hints.position.y - 6.0
-		draw_rect(Rect2(0, y, size.x, size.y - y), PostPaper.NAVY)
+		draw_rect(Rect2(0, y, size.x, size.y - y), navy)
 	PostPaper.header(self, header)
-	PostPaper.ticket(self, ($Wallet as Control).get_rect().grow(10.0), PostPaper.DARK, PostPaper.GOLD)
+	PostPaper.ticket(self, ($Wallet as Control).get_rect().grow(10.0),
+			get_theme_color(&"post_dark", &"Sticker"), get_theme_color(&"post_gold", &"Sticker"))
 
 
 func _layout() -> void:

@@ -17,16 +17,16 @@ func show_stats(satchel: Satchel, area: GearPiece.Area, instead: Gear) -> void:
 		var then := satchel.stat_with(id, worn)
 		var change := roundi(then - now)
 		var words := "%s  %s" % [Stat.WORDS[id].capitalize(), Stat.value_line(id, now)]
-		var ink := PostPaper.INK
+		var role := &"post_ink"
 		_changes.append("%+d" % change if change else "")
 		if change:
 			var better := (change > 0) != (id == Stat.Id.COOLDOWN)
 			var delta := "%+d%s" % [change, "" if id in Stat.POINTS else "%"]
 			words += " → %s (%s)" % [Stat.value_line(id, then), delta]
-			ink = PostPaper.GREEN if better else PostPaper.RED
+			role = &"post_green" if better else &"post_red"
 		var line := get_child(id + 1) as Label
 		line.text = words
-		line.add_theme_color_override(&"font_color", ink)
+		line.add_theme_color_override(&"font_color", line.get_theme_color(role, &"Sticker"))
 
 
 func change_line(id: Stat.Id) -> String:

@@ -45,6 +45,7 @@ var _swiped := false
 @onready var _more_back: Button = %MoreBack
 @onready var _ground: Control = $MorePage/Ground
 @onready var _gear_count: Label = %GearCount
+@onready var _gear_count_plate: Control = %GearCount/Plate
 @onready var _skill_bar_points: PointsBadge = %SkillBarPoints
 @onready var _hints: Control = %Hints
 @onready var _gear: GearScreen = %GearScreen
@@ -68,18 +69,23 @@ func _ready() -> void:
 	_card.appearance = player.appearance
 	_card.level = player.character_level
 	player.appearance.chosen.connect(_card.queue_redraw)
+	player.character_level.changed.connect(_card.queue_redraw)
+	player.satchel.changed.connect(_show_gear_count)
+	player.build.points_left_changed.connect(_show_points)
 	player.health.died.connect(cancel_touch)
+	Console.closed.connect(cancel_touch)
 	_ground.draw.connect(_draw_more)
-	PostPaper.title($MorePage/Content/Title as Label, 43, PostPaper.MILK)
+	PostPaper.title($MorePage/Content/Title as Label, 43, &"post_cream")
 	PostPaper.title($MorePage/Content/Volumes/SoundVolumeWord as Label, 31)
 	PostPaper.title($MorePage/Content/Volumes/MusicVolumeWord as Label, 31)
-	PostPaper.title(_leave_word, 27, PostPaper.MILK)
-	PostPaper.title(_tips_word, 27, PostPaper.MILK)
+	PostPaper.title(_leave_word, 27, &"post_cream")
+	PostPaper.title(_tips_word, 27, &"post_cream")
 	PostPaper.action(_leave, true)
 	PostPaper.action(_tips)
 	PostPaper.back(%MoreBack as Button)
-	PostPaper.title(_gear_count, 22, PostPaper.MILK)
-	_gear_count.draw.connect(_draw_count)
+	PostPaper.title(_gear_count, 22, &"post_cream")
+	_gear_count_plate.draw.connect(_draw_count)
+	_gear_count_plate.resized.connect(_gear_count_plate.queue_redraw)
 	for tag: PostalTag in [_chest, _resume, _dummy]:
 		tag.focus_entered.connect(_remember.bind(tag))
 	_pause.draw.connect(_draw_pause)
@@ -95,7 +101,6 @@ func _ready() -> void:
 	_tips.pressed.connect(_switch_tips)
 	Settings.changed.connect(_show_tips_setting)
 	_show_tips_setting(&"tips", Settings.get_value(&"tips"))
-	player.appearance.printed.connect(_show_appearance)
 	_skill_bar.player = player
 	_skill_bar.back_pressed.connect(back)
 	_skill_bar.page_chosen.connect(_open_page)
@@ -341,7 +346,7 @@ func _show(view: View) -> void:
 	hud.z_index = 0 if view == View.PLAY else -1 # under every Menu screen's ground
 	if view == View.MENU:
 		_card.queue_redraw()
-		_show_appearance()
+		_show_gear_count()
 		_show_points()
 		match from:
 			View.GEAR: _chest.grab_focus(_by_pointer)
@@ -373,8 +378,9 @@ func _remember(tag: PostalTag) -> void:
 
 func _draw_pause() -> void:
 	var center := _pause.size / 2.0
+	var cream := _pause.get_theme_color(&"post_cream", &"Sticker")
 	for x: int in [-10, 10]:
-		_pause.draw_rect(Rect2(center + Vector2(x - 5, -16), Vector2(10, 32)), PostPaper.MILK)
+		_pause.draw_rect(Rect2(center + Vector2(x - 5, -16), Vector2(10, 32)), cream)
 
 
 func _draw_more() -> void:
@@ -384,21 +390,24 @@ func _draw_more() -> void:
 	PostPaper.garden(_ground, Rect2(0, top, width, height))
 	var paper := Rect2(width * 0.5 - 414, top, 828, height)
 	PostPaper.sheet(_ground, paper)
+	var ink := _ground.get_theme_color(&"post_ink", &"Sticker")
 	for i in range(12, int(height), 24):
-		_ground.draw_circle(Vector2(paper.end.x, top + i), 4.5, PostPaper.INK, true, -1, true)
+		_ground.draw_circle(Vector2(paper.end.x, top + i), 4.5, ink, true, -1, true)
 	var middle := _ground.size * 0.5 + Vector2.UP * 8
-	_ground.draw_dashed_line(middle + Vector2.LEFT * 310, middle + Vector2.RIGHT * 310, Color(PostPaper.BROWN, 0.4), 2, 8)
+	var rule := Color(_ground.get_theme_color(&"post_brown", &"Sticker"), 0.4)
+	_ground.draw_dashed_line(middle + Vector2.LEFT * 310, middle + Vector2.RIGHT * 310, rule, 2, 8)
 	PostPaper.header(_ground, top)
 
 
 func _draw_count() -> void:
-	if _gear_count.text != "":
-		PostPaper.ticket(_gear_count, Rect2(Vector2.ZERO, _gear_count.size), PostPaper.NAVY, PostPaper.GOLD)
+	PostPaper.ticket(_gear_count_plate, Rect2(Vector2.ZERO, _gear_count_plate.size),
+			_gear_count_plate.get_theme_color(&"post_navy", &"Sticker"),
+			_gear_count_plate.get_theme_color(&"post_gold", &"Sticker"))
 
 
-func _show_appearance() -> void:
+func _show_gear_count() -> void:
 	_gear_count.text = "%d new" % player.satchel.unseen.size() if player.satchel.unseen else ""
-	_gear_count.queue_redraw()
+	_gear_count.visible = not _gear_count.text.is_empty()
 
 
 # The Skill bar tag's Points badge counts the player's points left.

@@ -20,14 +20,17 @@ func _touch(index: int, at: Vector2, pressed: bool) -> void:
 	event.index = index
 	event.position = at
 	event.pressed = pressed
-	stick._unhandled_input(event)
+	if pressed:
+		stick._unhandled_input(event)
+	else:
+		stick._input(event)
 
 
 func _drag(index: int, to: Vector2) -> void:
 	var event := InputEventScreenDrag.new()
 	event.index = index
 	event.position = to
-	stick._unhandled_input(event)
+	stick._input(event)
 
 
 # Raw strengths: get_vector() would rescale them past the deadzone.
@@ -112,6 +115,20 @@ func test_touch_on_a_button_does_not_start_the_stick() -> void:
 	get_viewport().push_input(beside, true)
 	_drag(0, beside.position + Vector2(100, 0))
 	assert_gt(_pushed().x, 0.0, "a touch beside the button starts the stick")
+
+
+func test_releasing_the_moving_finger_over_a_button_stops_the_stick() -> void:
+	var button: Button = add_child_autofree(Button.new())
+	button.position = Vector2(24, 24)
+	button.size = Vector2(72, 72)
+	var over := button.get_global_rect().get_center()
+	_touch(0, over + Vector2(0, 100), true)
+	_drag(0, over)
+	assert_eq(_pushed(), Vector2.UP)
+	var lift := InputEventScreenTouch.new()
+	lift.position = over
+	get_viewport().push_input(lift, true)
+	assert_eq(_pushed(), Vector2.ZERO)
 
 
 func test_stick_leaves_a_held_key_alone() -> void:

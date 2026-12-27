@@ -15,6 +15,6 @@ func _draw() -> void:
 	if theme_type_variation == &"PostPrimary":
 		var p := middle - Vector2(75, 0)
 		var triangle := PackedVector2Array([p + Vector2(-7, -11), p + Vector2(10, 0), p + Vector2(-7, 11)])
-		draw_colored_polygon(triangle, PostPaper.MILK)
+		draw_colored_polygon(triangle, get_theme_color(&"post_cream", &"Sticker"))
 	else:
-		PostPaper.sprigs(self, middle, 57, PostPaper.GREEN)
+		PostPaper.sprigs(self, middle, 57, get_theme_color(&"post_green", &"Sticker"))

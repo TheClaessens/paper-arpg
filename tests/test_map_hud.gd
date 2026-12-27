@@ -177,14 +177,14 @@ func test_a_first_finger_tap_and_a_mouse_click_each_toggle_the_map_once() -> voi
 	assert_signal_emit_count(button, "pressed", 2)
 
 
-func test_a_map_press_started_in_the_previous_level_does_not_open_the_new_map() -> void:
+func test_a_map_press_started_in_the_previous_level_does_not_open_the_new_map(mouse: Variant = use_parameters([false, true])) -> void:
 	_enter_dungeon(7)
 	var button := hud.get_node("MapButton") as Button
 	var at := button.get_global_rect().get_center()
 	watch_signals(button)
-	Fixture.finger(self, at, true)
+	Fixture.finger(self, at, true, mouse as bool)
 	_enter_dungeon(19)
-	Fixture.finger(self, at, false)
+	Fixture.finger(self, at, false, mouse as bool)
 	assert_signal_emit_count(button, "pressed", 0)
 	assert_false((hud.get_node("Overlay") as Control).visible)
 
@@ -203,6 +203,21 @@ func test_a_swipe_or_canceled_touch_does_not_toggle_the_map() -> void:
 	get_viewport().push_input(drag, true)
 	_touch(at, false)
 	assert_false(overlay.visible, "returning to the beginning of a swipe does not tap")
+	Fixture.finger(self, at, true, true)
+	Fixture.finger_moves(self, at + Vector2(40, 0), Vector2(40, 0), true)
+	Fixture.finger(self, at, false, true)
+	assert_false(overlay.visible, "returning to the start of a mouse drag does not click")
+
+
+func test_opening_the_console_cancels_the_map_press(mouse: Variant = use_parameters([false, true])) -> void:
+	_enter_dungeon(7)
+	var button := hud.get_node("MapButton") as Button
+	var at := button.get_global_rect().get_center()
+	Fixture.finger(self, at, true, mouse as bool)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false, mouse as bool)
+	assert_false((hud.get_node("Overlay") as Control).visible)
 
 
 func test_toggle_map_is_on_the_controllers_back_button_and_l3_is_free() -> void:

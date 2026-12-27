@@ -47,7 +47,7 @@ func _input(event: InputEvent) -> void:
 		_scale_from(PRESSED_SCALE, PRESS, Tween.TRANS_QUAD)
 		player.pick_up.take()
 	elif touch and not touch.pressed and touch.index == _finger:
-		_finger = SkillSlotButton.NO_FINGER
+		cancel_touch()
 		get_viewport().set_input_as_handled()
 	var drag := event as InputEventScreenDrag
 	if drag and drag.index == _finger:
@@ -55,8 +55,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_finger = SkillSlotButton.NO_FINGER
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		cancel_touch()
+
+
+## Ends a touch that began before the Level changed.
+func cancel_touch() -> void:
+	_finger = SkillSlotButton.NO_FINGER
 
 
 func _scale_from(from: float, seconds: float, how: Tween.TransitionType) -> void:

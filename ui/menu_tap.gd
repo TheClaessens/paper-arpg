@@ -25,7 +25,7 @@ func track(event: InputEvent, slop: float) -> void:
 	var motion := event as InputEventMouseMotion
 	if mouse and mouse.button_index == MOUSE_BUTTON_LEFT:
 		if mouse.pressed:
-			_start = mouse.position
+			_start = Vector2.INF if mouse.canceled else mouse.position
 			_cancelled = mouse.canceled
 		else:
 			_cancelled = mouse.canceled or _start.distance_to(mouse.position) > slop

@@ -13,6 +13,7 @@ signal closed
 signal learned(slot: int, from: Vector2)
 
 const CardScene := preload("res://ui/learn_card.tscn")
+const TAP_SLOP := 8.0
 
 ## The player's Character. Handed by the game scene.
 @export var player: Player
@@ -22,6 +23,7 @@ const CardScene := preload("res://ui/learn_card.tscn")
 @export var learn_sound: AudioStream
 
 var _chosen: LearnCard
+var _tap := MenuTap.new()
 var _by_pointer := false # the last press was a tap or a click, not a key or a controller button
 
 @onready var _content: Control = %Content
@@ -36,6 +38,7 @@ var _by_pointer := false # the last press was a tap or a click, not a key or a c
 
 # Runs while paused (process_mode ALWAYS).
 func _ready() -> void:
+	Console.closed.connect(_tap.cancel)
 	(%Back as Button).pressed.connect(back)
 	_learn.pressed.connect(_show_slots)
 	for slot in SkillBar.SLOTS:
@@ -83,10 +86,17 @@ func show_device(device: InputDevice.Device) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if visible:
+		_tap.track(event, TAP_SLOP)
 	if event is InputEventMouseButton or event is InputEventScreenTouch:
 		_by_pointer = true
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		_by_pointer = false
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		_tap.cancel()
 
 
 # Before the pause menu, which stands earlier in the HUD and would open on the same press.
@@ -163,7 +173,7 @@ func _show_slots() -> void:
 
 
 func _put_in(slot: int) -> void:
-	if Console.is_open():
+	if not _tap.allows():
 		return
 	var button := _cell(slot).get_node("Slot") as SkillSlotButton
 	player.learning.learn(_chosen.scene, slot)

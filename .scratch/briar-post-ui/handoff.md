@@ -25,3 +25,11 @@ This branch implements the six steps of the [approved design](spec.md) together 
 - [SkillPage](../../ui/skill_page.gd) uses one refund calculation for the text and the [torn Rank tabs](../../ui/skill_node_button.gd). It moves the tree just enough to include the affected Nodes when they fit. Try Nimble paws as the only way to Bunch, then invest in Sharper carrots. The second path stays gold and Bunch keeps its Rank when taking back Nimble paws.
 
 Reviewed the changes in Godot at 568 × 320, 1440 × 810, 1560 × 720 with unequal insets and 1024 × 768. These runs used scripted controls on desktop. For the next objective, start a fresh session with this note and the [spec](spec.md). Check the torn corner at phone size and the cancel mark while steering with a second thumb on hardware.
+
+## Final review
+
+- [Game](../../scenes/game.gd) drops the current movement, Map, Pause, Pick-up and Skill touches on death and travel. The Touch stick claims the rest of its finger’s motion and lift even over another control. The Map uses the same swipe limit for a mouse and a finger.
+- Returning from the Console cancels pending presses. Learn uses the same drag check as Skills before placing a Skill. If the Preview fails, its Learn card shows the Skill picture.
+- The [drawer](../../ui/skill_drawer.gd) reserves a separate 72-unit strip for fast scrolling. The first visit still completes the saved Skill bar Tip. On that visit its arrows can guide an unslotted Skill to a vacant slot until the bar changes. They never suggest replacing an occupied slot.
+- The [Skill tree](../../ui/skill_page.gd) waits for the lift before moving a tapped Node. The tighter Travel node labels leave room for the next ring. Long Skill descriptions also scroll with the controller shoulders.
+- The [Theme](../../ui/theme/sticker.tres) owns the paper colours. The courtyard draws the unseen Gear count above its ticket and redraws the scarf, bag and seat in front of the tail. Compare the natural tail and the clockwork Back on return from Gear.

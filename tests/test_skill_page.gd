@@ -463,6 +463,21 @@ func test_a_drag_that_starts_on_a_node_moves_the_tree_and_presses_nothing() -> v
 	assert_false(_panel_open(), "the lift ends the drag, not a press")
 
 
+func test_a_node_at_the_edge_stays_under_the_finger_until_the_lift() -> void:
+	_open_fireball()
+	await wait_process_frames(2)
+	var tree: Control = page.get_node("%Tree")
+	var button := _button("Piercing flame")
+	tree.position.x = 35.0 - button.node.position.x
+	var at := button.get_global_rect().get_center()
+	Fixture.finger(self, at, true, true)
+	assert_eq(button.get_global_rect().get_center(), at)
+	Fixture.finger(self, at, false, true)
+	assert_eq(_text("%Title"), button.node.title)
+	assert_true(_panel_open())
+	assert_gt(button.get_global_rect().get_center().x, at.x)
+
+
 func test_a_node_out_of_view_shows_no_labels() -> void:
 	_open_fireball()
 	var map := page.get_node("%Map") as Control
@@ -486,6 +501,11 @@ func test_invest_ignores_a_drag_and_an_interrupted_press() -> void:
 	page.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	Fixture.finger(self, at, false, true)
 	assert_eq(player.build.points, 2)
+	Fixture.finger(self, at, true, true)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false, true)
+	assert_eq(player.build.points, 2, "the release after the Console closes cannot invest")
 	Fixture.finger(self, at, true, true)
 	Fixture.finger(self, at, false, true)
 	assert_eq(player.build.points, 1)
@@ -512,6 +532,21 @@ func test_refund_stays_beside_take_back_on_a_short_screen() -> void:
 	Console.closed.emit()
 	assert_eq(_invest_button().modulate, Color.WHITE)
 	assert_true(_invest_button().has_focus())
+
+
+func test_inspecting_a_travel_node_leaves_the_label_above_it_clear() -> void:
+	_open_fireball()
+	page.show_skill(Fixture.skill_titled(player, "Carrot Throw"))
+	var upper := _button("Nimble paws")
+	var lower := _button("Sharper carrots")
+	lower.pressed.emit()
+	await wait_process_frames(2)
+	var title := upper.get_node("Title") as Label
+	var ring_top := lower.global_position.y - SkillNodeButton.RING_GAP - SkillNodeButton.RING / 2.0
+	assert_lte(title.get_global_rect().end.y, ring_top)
+	assert_gte((page.get_node("%Does") as Label).get_theme_font_size(&"font_size"), 20)
+	var number := page.get_node("%Numbers").get_child(0) as Label
+	assert_gte(number.get_theme_font_size(&"font_size"), 20)
 
 
 func test_bunch_survives_when_either_path_still_meets_its_rank() -> void:

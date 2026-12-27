@@ -42,6 +42,7 @@ var _shown: SkillNodeButton # whose panel is open, or null
 var _said := "" # what the Read-out line says of the last change
 var _last: Dictionary[Skill, TreeNode] = {} # the Node last inspected on each Skill's page; null for the Skill
 var _by_pointer := false # the last press was a tap or a click, as the pause menu tracks it
+var _pointer_down := false
 var _tap := MenuTap.new()
 var _moved := 0.0 # how far the pointer has moved since it went down
 
@@ -78,9 +79,9 @@ func _ready() -> void:
 	_invest.pressed.connect(_change_point.bind(true))
 	_take_back.pressed.connect(_change_point.bind(false))
 	(%Close as Button).pressed.connect(_close_pressed)
-	PostPaper.title(_name, 43, PostPaper.MILK)
+	PostPaper.title(_name, 43, &"post_cream")
 	PostPaper.title(_title, 31)
-	PostPaper.title(_refund, 20, PostPaper.BROWN)
+	PostPaper.title(_refund, 20, &"post_brown")
 	_refund.label_settings.font = get_theme_font(&"font", &"Button")
 	Console.closed.connect(_resume_inspection)
 	PostPaper.back(%Back as Button)
@@ -90,7 +91,7 @@ func _ready() -> void:
 	_preview.pause_changed.connect(_film_state.unbind(1))
 	_preview.visibility_changed.connect(_film_state)
 	for hint in _hints.get_children():
-		PostPaper.title(hint.get_child(1) as Label, 22, PostPaper.MILK)
+		PostPaper.title(hint.get_child(1) as Label, 22, &"post_cream")
 	_panel.draw.connect(_draw_paper)
 	_map.gui_input.connect(_map_input)
 	_lines.draw.connect(_draw_lines)
@@ -98,7 +99,8 @@ func _ready() -> void:
 	_tree.item_rect_changed.connect(_show_labels) # each time the tree moves
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
 	(%Needs/Margin/Row/Lock as Control).self_modulate = ink
-	(%Close/Cross as Control).self_modulate = PostPaper.INK
+	var cross := %Close/Cross as Control
+	cross.self_modulate = cross.get_theme_color(&"post_ink", &"Sticker")
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -106,11 +108,15 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_VISIBILITY_CHANGED]:
 		_tap.cancel()
+		_pointer_down = false
 
 
 func _input(event: InputEvent) -> void:
 	if is_visible_in_tree():
 		_tap.track(event, DRAG_SLOP)
+		var mouse := event as InputEventMouseButton
+		if mouse and mouse.button_index == MOUSE_BUTTON_LEFT:
+			_pointer_down = mouse.pressed and not mouse.canceled
 	if event is InputEventMouseButton or event is InputEventScreenTouch:
 		_by_pointer = true
 		if event.is_pressed():
@@ -226,7 +232,7 @@ func _add_button() -> SkillNodeButton:
 	var button: SkillNodeButton = NodeScene.instantiate()
 	_tree.add_child(button)
 	button.pressed.connect(_press.bind(button))
-	button.focus_entered.connect(_keep_in_view.bind(button))
+	button.focus_entered.connect(_node_focused.bind(button))
 	button.gui_input.connect(_drag) # a drag can start on a Node
 	return button
 
@@ -286,6 +292,8 @@ func _focus_action(button: SkillNodeButton) -> void:
 func _resume_inspection() -> void:
 	if not is_visible_in_tree() or not _skill:
 		return
+	_tap.cancel()
+	_pointer_down = false
 	_said = ""
 	_refresh()
 	if _shown:
@@ -457,7 +465,7 @@ func _add_numbers(effect: Modifier) -> void:
 
 func _add_number(text: String) -> void:
 	var said := Label.new()
-	said.theme_type_variation = &"CaptionInk"
+	said.theme_type_variation = &"PageNumber"
 	said.text = text
 	_numbers.add_child(said)
 
@@ -588,6 +596,13 @@ func _drag(event: InputEvent) -> void:
 	_tree.position = (at + motion.relative).clamp((middle - area.end).min(at), (middle - area.position).max(at))
 
 
+# A pointer gives the button focus on contact. Wait for the lift to move it
+# in _press(), or let a drag pan from exactly where the finger landed.
+func _node_focused(button: SkillNodeButton) -> void:
+	if not _pointer_down:
+		_keep_in_view(button)
+
+
 ## Keeps the button clear of the panel, along with any Nodes whose Rank would be cleared that fit.
 func _keep_in_view(button: SkillNodeButton, cleared: Array[TreeNode] = []) -> void:
 	var view := Rect2(Vector2.ZERO, _map.size).grow(-IN_VIEW)
@@ -679,17 +694,21 @@ func _draw_paper() -> void:
 
 func _draw_lines() -> void:
 	_lines.draw_set_transform(-_lines.position)
+	var brown := _lines.get_theme_color(&"post_brown", &"Sticker")
+	var gold := _lines.get_theme_color(&"post_gold", &"Sticker")
+	var cream := _lines.get_theme_color(&"post_cream", &"Sticker")
+	var unmet := _lines.get_theme_color(&"post_unmet_line", &"Sticker")
 	for node in _skill.tree_nodes():
 		for connection in node.connections:
 			var line := _curve(_spot(connection.from), node.position)
 			var met := _skill.is_met(connection)
 			if _skill.rank(node) > 0 and met:
 				var path := line.get_baked_points()
-				_lines.draw_polyline(path, PostPaper.BROWN, LINE + 4.0, true)
-				_lines.draw_polyline(path, PostPaper.GOLD, LINE, true)
-				PostPaper.diamond(_lines, line.sample(0, 0.5), 6, PostPaper.GOLD)
+				_lines.draw_polyline(path, brown, LINE + 4.0, true)
+				_lines.draw_polyline(path, gold, LINE, true)
+				PostPaper.diamond(_lines, line.sample(0, 0.5), 6, gold)
 			else:
-				var color := PostPaper.MILK if met else Color("7791ab")
+				var color := cream if met else unmet
 				for distance in range(0, floori(line.get_baked_length()), 14):
 					var start := line.sample_baked(distance)
 					_lines.draw_line(start, line.sample_baked(distance + 8), color, 3.0, true)

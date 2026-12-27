@@ -152,17 +152,19 @@ func _draw_fills() -> void:
 	var inset := float(get_theme_constant(&"ink_line", &"Sticker"))
 	var inside := Rect2(_health.position, _health.size).grow(-inset)
 	if lost > fraction:
-		_fill_to(inside, lost, PostPaper.MILK)
+		_fill_to(inside, lost, _fills.get_theme_color(&"post_cream", &"Sticker"))
 	if is_fill_shown():
-		_fill_to(inside, fraction, PostPaper.RED)
+		_fill_to(inside, fraction, _fills.get_theme_color(&"post_red", &"Sticker"))
 	elif lost > fraction:
-		_fill_to(inside, fraction, PostPaper.CLOTH)
+		_fill_to(inside, fraction, _fills.get_theme_color(&"post_cloth", &"Sticker"))
+	var gold := _fills.get_theme_color(&"post_gold", &"Sticker")
+	var empty := _fills.get_theme_color(&"pip", &"Sticker")
 	for pip in PIPS:
 		var at := _plate.position + Vector2(PIP_START + pip * PIP_GAP, _plate.size.y / 2.0)
 		var tip_x := Vector2(PIP_SIZE.x, 0.0)
 		var tip_y := Vector2(0.0, PIP_SIZE.y)
 		_fills.draw_colored_polygon([at - tip_y, at + tip_x, at + tip_y, at - tip_x],
-				PostPaper.GOLD if pip < pips else get_theme_color(&"pip", &"Sticker"))
+				gold if pip < pips else empty)
 
 
 func _fill_to(inside: Rect2, amount: float, color: Color) -> void:

@@ -57,12 +57,13 @@ func _draw() -> void:
 	var item: Resource = gear if gear else stamp
 	var frame := Rect2(Vector2.ZERO, size)
 	var inset := frame.grow(-5.0)
-	PostPaper.ticket(self, Rect2(frame.position + Vector2(0, 5), frame.size), PostPaper.DARK, Color.TRANSPARENT)
-	PostPaper.ticket(self, frame, PostPaper.MILK, PostPaper.DARK, 2.0)
-	var colour := Color(PostPaper.BROWN, 0.6)
+	var dark := get_theme_color(&"post_dark", &"Sticker")
+	PostPaper.ticket(self, Rect2(frame.position + Vector2(0, 5), frame.size), dark, Color.TRANSPARENT)
+	PostPaper.ticket(self, frame, get_theme_color(&"post_cream", &"Sticker"), dark, 2.0)
+	var colour := Color(get_theme_color(&"post_brown", &"Sticker"), 0.6)
 	if item != null and Rarity.of(item) > Rarity.Tier.COMMON:
 		colour = Rarity.colour(self, Rarity.of(item))
 	PostPaper.ticket(self, inset, Color.TRANSPARENT, colour, 2.0, 9.0)
 	if _selected:
-		PostPaper.ticket(self, inset, Color.TRANSPARENT, PostPaper.RED, 3.0, 9.0)
-		PostPaper.ticket(self, inset.grow(6.0), Color.TRANSPARENT, PostPaper.GOLD, 3.0, 12.0)
+		PostPaper.ticket(self, inset, Color.TRANSPARENT, get_theme_color(&"post_red", &"Sticker"), 3.0, 9.0)
+		PostPaper.ticket(self, inset.grow(6.0), Color.TRANSPARENT, get_theme_color(&"post_gold", &"Sticker"), 3.0, 12.0)

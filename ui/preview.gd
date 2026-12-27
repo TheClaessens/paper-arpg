@@ -27,6 +27,7 @@ var _tap := false
 
 func _ready() -> void:
 	_window.resized.connect(_cover)
+	Console.closed.connect(_cancel_tap)
 	_show_toggle()
 	_toggle.gui_input.connect(_start_tap)
 	_toggle.pressed.connect(_finish_tap)
@@ -101,10 +102,11 @@ func _cancel_tap() -> void:
 func _draw_play() -> void:
 	if _player.paused:
 		var c := _toggle.size * 0.5
-		_toggle.draw_circle(c, 27, PostPaper.DARK, true, -1, true)
-		_toggle.draw_circle(c, 27, PostPaper.MILK, false, 2, true)
+		var cream := _toggle.get_theme_color(&"post_cream", &"Sticker")
+		_toggle.draw_circle(c, 27, _toggle.get_theme_color(&"post_dark", &"Sticker"), true, -1, true)
+		_toggle.draw_circle(c, 27, cream, false, 2, true)
 		var triangle := PackedVector2Array([c + Vector2(-7, -13), c + Vector2(13, 0), c + Vector2(-7, 13)])
-		_toggle.draw_colored_polygon(triangle, PostPaper.MILK)
+		_toggle.draw_colored_polygon(triangle, cream)
 
 
 ## A new Skill or Node starts its film over, even if it shares a recording with the previous one.
@@ -127,7 +129,7 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
 		_play_in_view()
-	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		_cancel_tap()
 
 

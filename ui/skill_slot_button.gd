@@ -262,7 +262,7 @@ func _restyle(states: Array[StringName]) -> void:
 func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch:
-		if touch.pressed and _finger == NO_FINGER and not get_tree().paused \
+		if touch.pressed and not touch.canceled and _finger == NO_FINGER and not get_tree().paused \
 				and is_visible_in_tree() and covers(touch.position):
 			_finger = touch.index
 			show_held()
@@ -286,7 +286,7 @@ func _notification(what: int) -> void:
 	# The app losing focus can take the finger with no lift this button hears. A pause can't: the
 	# button runs while paused (it inherits the HUD's process_mode ALWAYS, so it never gets
 	# NOTIFICATION_PAUSED) and follows its finger to the end.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		cancel_touch()
 
 
@@ -332,10 +332,11 @@ func _draw_fan_ring() -> void:
 		return
 	var center := size / 2.0
 	var radius := size.x / 2.0 + FAN_RING_OUTSET
-	_fan_ring.draw_arc(center, radius, 0.0, TAU, 56, PostPaper.INK, 6.0, true)
-	_fan_ring.draw_arc(center, radius, 0.0, TAU, 56, PostPaper.GOLD, 3.0, true)
+	_fan_ring.draw_arc(center, radius, 0.0, TAU, 56, _fan_ring.get_theme_color(&"post_ink", &"Sticker"), 6.0, true)
+	var gold := _fan_ring.get_theme_color(&"post_gold", &"Sticker")
+	_fan_ring.draw_arc(center, radius, 0.0, TAU, 56, gold, 3.0, true)
 	if ringed or highlighted:
-		PostPaper.diamond(_fan_ring, center + Vector2.UP * radius, 8.0, PostPaper.GOLD)
+		PostPaper.diamond(_fan_ring, center + Vector2.UP * radius, 8.0, gold)
 
 
 func _process(delta: float) -> void:
@@ -372,18 +373,19 @@ func _draw_wax() -> void:
 	var center := _face.size / 2.0
 	var held := &"held" in _look
 	var radius := _face.size.x / 2.0 * _sticker.face_scale
-	PostPaper.seal(_wax, center, radius, PostPaper.RED.darkened(0.13) if held else PostPaper.RED)
+	var red := _wax.get_theme_color(&"post_red", &"Sticker")
+	PostPaper.seal(_wax, center, radius, red.darkened(0.13) if held else red)
 	_wax.draw_set_transform(center, deg_to_rad(-11.0))
 	var half := Vector2(0.58, 0.37) * radius
-	_wax.draw_rect(Rect2(-half, half * 2.0), PostPaper.MILK)
+	_wax.draw_rect(Rect2(-half, half * 2.0), _wax.get_theme_color(&"post_cream", &"Sticker"))
 	_wax.draw_polyline([Vector2(-half.x, -half.y), Vector2(0.0, half.y * 0.32),
-			Vector2(half.x, -half.y)], PostPaper.RED, 3.0, true)
-	_wax.draw_line(Vector2(-half.x, half.y), Vector2(-half.x * 0.25, 0.0), PostPaper.RED, 2.0, true)
-	_wax.draw_line(Vector2(half.x, half.y), Vector2(half.x * 0.25, 0.0), PostPaper.RED, 2.0, true)
-	_wax.draw_circle(Vector2(0.0, half.y * 0.32), 4.0, PostPaper.RED, true, -1.0, true)
+			Vector2(half.x, -half.y)], red, 3.0, true)
+	_wax.draw_line(Vector2(-half.x, half.y), Vector2(-half.x * 0.25, 0.0), red, 2.0, true)
+	_wax.draw_line(Vector2(half.x, half.y), Vector2(half.x * 0.25, 0.0), red, 2.0, true)
+	_wax.draw_circle(Vector2(0.0, half.y * 0.32), 4.0, red, true, -1.0, true)
 	_wax.draw_set_transform(Vector2.ZERO)
 	if &"on_cooldown" in _look:
-		var shade := Color(PostPaper.INK, 0.66)
+		var shade := Color(_wax.get_theme_color(&"post_ink", &"Sticker"), 0.66)
 		var dark_radius := radius * 0.92
 		if _sticker.wedge < 0.001:
 			_wax.draw_circle(center, dark_radius, shade, true, -1.0, true)
@@ -400,6 +402,7 @@ func _draw_wax() -> void:
 
 func _draw_cost_mark() -> void:
 	var at := Vector2(_face.size.x - 12.0, 12.0)
-	_cost_mark.draw_circle(at, 13.0, PostPaper.INK, true, -1.0, true)
-	_cost_mark.draw_arc(at, 12.0, 0.0, TAU, 28, PostPaper.MILK, 2.0, true)
-	_cost_mark.draw_line(at + Vector2(-6.0, 6.0), at + Vector2(6.0, -6.0), PostPaper.MILK, 2.0, true)
+	_cost_mark.draw_circle(at, 13.0, _cost_mark.get_theme_color(&"post_ink", &"Sticker"), true, -1.0, true)
+	var cream := _cost_mark.get_theme_color(&"post_cream", &"Sticker")
+	_cost_mark.draw_arc(at, 12.0, 0.0, TAU, 28, cream, 2.0, true)
+	_cost_mark.draw_line(at + Vector2(-6.0, 6.0), at + Vector2(6.0, -6.0), cream, 2.0, true)

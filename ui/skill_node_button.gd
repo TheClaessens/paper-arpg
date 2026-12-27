@@ -17,8 +17,10 @@ const NODE_SIZE := 88.0
 const TRAVEL_SIZE := 64.0
 const ROOT_SIZE := 120.0
 ## A Travel node moves the Rank down and the badge right, so that neither covers its smaller picture.
-const TRAVEL_RANK_DOWN := 10.0
+const TRAVEL_RANK_DOWN := 6.0
 const TRAVEL_BADGE_RIGHT := 12.0
+## Leave room for the ring around the next Travel node in a column.
+const TRAVEL_TITLE_UP := 12.0
 ## A Socket's corners.
 const SOCKET_CORNER := 16
 ## How far outside the piece the inspected ring runs, and how wide its ivory is inside its Ink.
@@ -31,7 +33,7 @@ var node: TreeNode
 var inspected := false:
 	set(value):
 		inspected = value
-		_title.label_settings.font_color = PostPaper.GOLD if value else PostPaper.MILK
+		_title.label_settings.font_color = _title.get_theme_color(&"post_gold" if value else &"post_cream", &"Sticker")
 		queue_redraw()
 ## This Rank would lose points if the player pressed Take back.
 var refund_marked := false:
@@ -61,10 +63,10 @@ var _is_small := false # its Rank and badge are placed for a Travel node
 
 
 func _ready() -> void:
-	PostPaper.title(_title, 21, PostPaper.MILK)
+	PostPaper.title(_title, 21, &"post_cream")
 	_title.label_settings.outline_size = 6
-	_title.label_settings.outline_color = PostPaper.DARK
-	PostPaper.title(_holds, 18, PostPaper.GOLD)
+	_title.label_settings.outline_color = _title.get_theme_color(&"post_dark", &"Sticker")
+	PostPaper.title(_holds, 18, &"post_gold")
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
 	_badge_icon.self_modulate = ink
 	_icon.self_modulate = ink
@@ -126,6 +128,7 @@ func show_labels(shown: bool) -> void:
 ## Places the Rank and the badge for a Travel node, once: a button shows the same Node all its life.
 func _make_small() -> void:
 	_is_small = true
+	_title.position.y -= TRAVEL_TITLE_UP
 	_rank.offset_top += TRAVEL_RANK_DOWN
 	_rank.offset_bottom += TRAVEL_RANK_DOWN
 	_badge.offset_left += TRAVEL_BADGE_RIGHT
@@ -167,23 +170,25 @@ func _draw_rank_tear() -> void:
 	_rank.draw_set_transform_matrix(_rank_sticker.drawn_at())
 	_rank.draw_colored_polygon(paper, get_theme_color(&"yellow", &"Sticker"))
 	paper.append(paper[0])
-	_rank.draw_polyline(paper, PostPaper.BROWN, 2.5, true)
-	_rank.draw_polyline(tear, PostPaper.MILK, 4.5, true)
+	var brown := _rank.get_theme_color(&"post_brown", &"Sticker")
+	var cream := _rank.get_theme_color(&"post_cream", &"Sticker")
+	_rank.draw_polyline(paper, brown, 2.5, true)
+	_rank.draw_polyline(tear, cream, 4.5, true)
 
 	var corner := PackedVector2Array([
 		Vector2(edge + 5, -5), Vector2(edge + 14, -4), Vector2(edge + 20, 1), Vector2(edge + 20, 15),
 		Vector2(edge + 14, 13), Vector2(edge + 13, 9), Vector2(edge + 9, 8), Vector2(edge + 11, 3),
 	])
-	_rank.draw_colored_polygon(corner, PostPaper.RED)
+	_rank.draw_colored_polygon(corner, _rank.get_theme_color(&"post_red", &"Sticker"))
 	corner.append(corner[0])
-	_rank.draw_polyline(corner, PostPaper.BROWN, 4.0, true)
-	_rank.draw_polyline(corner, PostPaper.MILK, 2.0, true)
+	_rank.draw_polyline(corner, brown, 4.0, true)
+	_rank.draw_polyline(corner, cream, 2.0, true)
 
 
 # The inspected ring: ivory inside an Ink line, RING_GAP outside the piece's own shape.
 func _draw() -> void:
 	if not node:
-		PostPaper.seal(self, size / 2.0, size.x / 2.0 + 8, PostPaper.RED)
+		PostPaper.seal(self, size / 2.0, size.x / 2.0 + 8, get_theme_color(&"post_red", &"Sticker"))
 	if not inspected:
 		return
 	var ink_line := float(get_theme_constant(&"ink_line", &"Sticker"))

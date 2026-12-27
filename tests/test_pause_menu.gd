@@ -281,11 +281,23 @@ func test_the_gear_tag_counts_what_the_player_gained_and_hasnt_looked_at() -> vo
 	var count := menu.get_node("%GearCount") as Label
 	menu.open()
 	assert_eq(count.text, "")
-	menu.close()
+	assert_false(count.visible)
 	player.satchel.gain(Stamp.named(&"thorn", 1))
-	Fixture.gear(player, &"zombie")
-	menu.open()
+	var spare := Fixture.gear(player, &"zombie")
 	assert_eq(count.text, "2 new")
+	assert_true(count.visible)
+	player.satchel.see(spare)
+	assert_eq(count.text, "1 new")
+
+
+func test_the_courtyard_updates_the_points_badge_while_open() -> void:
+	menu.open()
+	var badge := menu.get_node("%SkillBarPoints") as Control
+	player.build.points = 3
+	assert_true(badge.visible)
+	assert_eq((badge.get_node("Margin/Text") as Label).text, "3")
+	player.build.points = 0
+	assert_false(badge.visible)
 
 
 func test_the_courtyard_wears_the_live_appearance() -> void:
@@ -389,6 +401,20 @@ func test_a_first_finger_swipe_cannot_depart_from_more() -> void:
 	Fixture.finger(self, at, false)
 	assert_signal_emit_count(menu, "leave_chosen", 0)
 	assert_true(get_tree().paused)
+
+
+func test_opening_and_closing_the_console_invalidates_a_courtyard_tap() -> void:
+	menu.open()
+	await get_tree().process_frame
+	var at := _button("GearTag").get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false)
+	assert_not_null(_button("Resume"))
+	Fixture.finger(self, at, true)
+	Fixture.finger(self, at, false)
+	assert_true((menu.get_node("%GearScreen") as Control).visible)
 
 
 func test_a_second_finger_can_pause_while_the_first_is_down() -> void:

@@ -35,8 +35,9 @@ func _draw() -> void:
 		draw_texture_rect(COURTYARD, rect, false)
 	if appearance:
 		draw_set_transform(rect.position, 0, Vector2.ONE * (rect.size.x / ART_SIZE.x))
-		_piece(GearPiece.Area.BACK, Rect2(594, 450, 212, 158))
-		_piece(GearPiece.Area.HEADWEAR, Rect2(751, 221, 157, 111))
+		_piece(GearPiece.Area.BACK, Rect2(553, 414, 266, 201))
+		_in_front_of_tail()
+		_piece(GearPiece.Area.HEADWEAR, Rect2(743, 197, 157, 111))
 		_piece(GearPiece.Area.CASTING_PAW, Rect2(816, 398, 73, 62))
 		draw_set_transform(Vector2.ZERO)
 	if level:
@@ -47,6 +48,22 @@ func _draw() -> void:
 func _band(rect: Rect2, y: float, end: float, source: float, until: float) -> void:
 	var target := Rect2(rect.position.x, y, rect.size.x, end - y)
 	draw_texture_rect_region(COURTYARD, target, Rect2(0, source, ART_SIZE.x, until - source))
+
+
+## Trace the scarf, bag and seat in the original print. Put this part back over the
+## attachment so the cut end of every tail disappears behind the seated fox.
+func _in_front_of_tail() -> void:
+	var edge := PackedVector2Array([
+		Vector2(635, 405), Vector2(640, 434), Vector2(645, 439), Vector2(670, 433),
+		Vector2(660, 457), Vector2(660, 474), Vector2(667, 480), Vector2(702, 457),
+		Vector2(724, 451), Vector2(742, 450), Vector2(725, 491), Vector2(726, 503),
+		Vector2(735, 511), Vector2(751, 516), Vector2(749, 529), Vector2(773, 538),
+		Vector2(773, 604), Vector2(730, 613), Vector2(722, 626), Vector2(830, 626), Vector2(830, 405),
+	])
+	var uv := PackedVector2Array()
+	for point in edge:
+		uv.append(point / ART_SIZE)
+	draw_colored_polygon(edge, Color.WHITE, uv, COURTYARD)
 
 
 ## Fit an illustration in its attachment area. The tail joins at the right,
@@ -63,4 +80,6 @@ func _piece(area: GearPiece.Area, box: Rect2) -> void:
 		origin.y = box.end.y - extent.y
 	elif area == GearPiece.Area.BACK:
 		origin.x = box.end.x - extent.x
+	var shade := Color(get_theme_color(&"post_brown", &"Sticker"), 0.26)
+	draw_texture_rect(tex, Rect2(origin + Vector2(0, 4), extent), false, shade)
 	draw_texture_rect(tex, Rect2(origin, extent), false)

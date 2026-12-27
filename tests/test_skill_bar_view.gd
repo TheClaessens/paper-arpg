@@ -319,6 +319,22 @@ func test_seventy_skills_render_a_buffer_and_the_marker_reaches_the_final_skill_
 	assert_null(player.skill_bar.skill_in(0))
 
 
+func test_swiping_the_right_edge_of_a_row_moves_the_list_with_the_finger() -> void:
+	_many_skills()
+	_open()
+	var row := drawer.visible_row(_skill("Fireball")).get_global_rect()
+	assert_gte(drawer.get_global_rect().end.x - row.end.x, 72.0)
+	var start := Vector2(row.end.x - 12, row.get_center().y)
+	var before := drawer.offset
+	var by := Vector2.UP * 48.0
+	_drag(start, by, false)
+	assert_almost_eq(drawer.offset, before + 48.0, 1.0)
+	_drag(start + by, -by)
+	assert_almost_eq(drawer.offset, before, 1.0)
+	assert_eq(view.selected, _skill("Carrot Throw"))
+	assert_eq(film.stream, view.selected.preview)
+
+
 func test_swiping_a_row_by_finger_or_mouse_neither_selects_nor_assigns() -> void:
 	Input.emulate_touch_from_mouse = true
 	_many_skills()
@@ -348,6 +364,24 @@ func test_mouse_wheel_scrolls_without_changing_focus_or_preview() -> void:
 	_pad(&"ui_up")
 	assert_eq(view.selected, _skill("Fireball"))
 	assert_true(drawer.get_global_rect().encloses(drawer.row().get_global_rect()))
+
+
+func test_an_interrupted_drawer_press_cannot_change_selection() -> void:
+	_open()
+	await wait_process_frames(2)
+	var fireball := _skill("Fireball")
+	var at := drawer.visible_row(fireball).get_global_rect().get_center()
+	Fixture.finger(self, at, true, true)
+	drawer.notification(NOTIFICATION_APPLICATION_PAUSED)
+	Fixture.finger(self, at, false, true)
+	assert_eq(view.selected, _skill("Carrot Throw"))
+	Fixture.finger(self, at, true, true)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false, true)
+	assert_eq(view.selected, _skill("Carrot Throw"))
+	_tap(drawer.visible_row(fireball))
+	assert_eq(view.selected, fireball)
 
 
 func test_a_lost_press_or_drag_on_a_destination_cannot_assign() -> void:
@@ -388,9 +422,14 @@ func test_fan_and_undo_stay_in_reach_as_the_sheet_scrolls() -> void:
 	assert_gte(undo.size.y, 72.0)
 	var rect := page.get_global_rect()
 	var details := view.get_node("%Details") as ScrollContainer
-	details.scroll_vertical = 5000
+	_button(JOY_BUTTON_RIGHT_SHOULDER)
 	assert_gt(details.scroll_vertical, 0)
 	assert_eq(page.get_global_rect(), rect)
+	_button(JOY_BUTTON_LEFT_SHOULDER)
+	assert_eq(details.scroll_vertical, 0)
+	assert_eq(view.selected, _skill("Carrot Throw"))
+	assert_eq(_focused(), drawer.row())
+	assert_true(undo.visible)
 
 
 func test_tips_lead_from_a_skill_without_nodes_to_a_tree_and_an_unslotted_skill_to_a_slot() -> void:
@@ -402,7 +441,9 @@ func test_tips_lead_from_a_skill_without_nodes_to_a_tree_and_an_unslotted_skill_
 	(targets[0] as Button).pressed.emit()
 	assert_eq(view.ways_to_page(), [page] as Array[Control])
 	assert_eq(view.selected, _skill("Fireball"))
-	assert_eq(view.ways_to_slot(), [_cell(0)] as Array[Control])
+	assert_eq(view.ways_to_slot(), [] as Array[Control], "no arrow over an occupied slot")
+	player.skill_bar.set_skill(3, null)
+	assert_eq(view.ways_to_slot(), [_cell(3)] as Array[Control])
 	assert_eq(player.skill_bar.skill_in(0), _skill("Attack"))
 
 

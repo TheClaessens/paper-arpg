@@ -32,29 +32,31 @@ func show_skill(shown: Skill, chosen: bool, in_slot: bool) -> void:
 	var spent := skill.points_held() if skill else 0
 	_points.visible = spent > 0
 	_points.text = "%d invested" % spent
-	_title.label_settings.font_color = PostPaper.INK if selected else PostPaper.MILK
-	_points.label_settings.font_color = PostPaper.RED if selected else PostPaper.GOLD
+	_title.label_settings.font_color = _title.get_theme_color(&"post_ink" if selected else &"post_cream", &"Sticker")
+	_points.label_settings.font_color = _points.get_theme_color(&"post_red" if selected else &"post_gold", &"Sticker")
 	queue_redraw()
 
 
 func _draw() -> void:
+	var cream := get_theme_color(&"post_cream", &"Sticker")
 	if selected:
 		var paper := Rect2(Vector2.ZERO, size).grow(-3.0)
 		if has_focus(true):
 			draw_style_box(get_theme_stylebox(&"focus", &"Sticker"), paper.grow(-11.0))
 			paper = paper.grow(-4.0)
-		PostPaper.ticket(self, paper, PostPaper.MILK, PostPaper.GOLD, 3.0, 12.0)
-		PostPaper.ticket(self, paper.grow(-6.0), PostPaper.MILK, PostPaper.RED, 1.5, 8.0)
+		PostPaper.ticket(self, paper, cream, get_theme_color(&"post_gold", &"Sticker"), 3.0, 12.0)
+		PostPaper.ticket(self, paper.grow(-6.0), cream, get_theme_color(&"post_red", &"Sticker"), 1.5, 8.0)
 	else:
 		var end := Vector2(size.x - 6, size.y + 3)
-		draw_dashed_line(Vector2(6, end.y), end, Color(PostPaper.MILK, 0.45), 1.5, 6.0)
+		draw_dashed_line(Vector2(6, end.y), end, Color(cream, 0.45), 1.5, 6.0)
 
 
 func _draw_check() -> void:
 	var center := _check.size / 2.0
-	_check.draw_circle(center, 17.0, PostPaper.MILK, true, -1.0, true)
-	_check.draw_circle(center, 15.0, PostPaper.GREEN, true, -1.0, true)
-	_check.draw_polyline([Vector2(9, 17), Vector2(15, 23), Vector2(25, 10)], PostPaper.MILK, 3.5, true)
+	var cream := _check.get_theme_color(&"post_cream", &"Sticker")
+	_check.draw_circle(center, 17.0, cream, true, -1.0, true)
+	_check.draw_circle(center, 15.0, _check.get_theme_color(&"post_green", &"Sticker"), true, -1.0, true)
+	_check.draw_polyline([Vector2(9, 17), Vector2(15, 23), Vector2(25, 10)], cream, 3.5, true)
 
 
 ## The Skill page also uses the invested count and the maximum together.

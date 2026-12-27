@@ -46,6 +46,7 @@ var _walked := 0.0
 var _was_at := Vector3.INF
 var _age := 0.0
 var _targets: Array[Control] = [] # what the arrows point at
+var _guiding_slot := false # only on the visit that completed the Skill bar Tip
 var _satchel_changed := true # since _look_in_satchel(), which finds the four below
 var _has_found_gear := false
 var _wears_found_gear := false
@@ -59,6 +60,7 @@ var _has_stuck_stamp := false
 # Runs while paused (process_mode ALWAYS): the arrows show over the pause menu.
 func _ready() -> void:
 	player.skill_activated.connect(_on_skill_activated)
+	player.skill_bar.changed.connect(func(_slot: int, _skill: Skill) -> void: _guiding_slot = false)
 	player.pick_up.took.connect(finish.bind(Tip.PICK_UP))
 	player.satchel.changed.connect(func() -> void: _satchel_changed = true)
 	_plate.pressed.connect(_skip)
@@ -108,6 +110,8 @@ func _process(delta: float) -> void:
 	_targets.clear()
 	if shows or tip >= 0 and not in_play:
 		_targets = learn_button.targets() if tip == Tip.LEARN else pause_menu.targets(tip as Tip)
+	elif _guiding_slot and not Console.is_open():
+		_targets = pause_menu.targets(Tip.SKILL_BAR)
 	if had_arrows or not _targets.is_empty(): # they bounce
 		queue_redraw()
 
@@ -130,7 +134,11 @@ func _notice(delta: float) -> void:
 		finish(Tip.WEAR_GEAR)
 	if _has_stuck_stamp:
 		finish(Tip.STICK_STAMP)
-	if _is_wanted(Tip.SKILL_BAR) and pause_menu.shows_skill_bar():
+	if not pause_menu.shows_skill_bar() or not teaches or not Settings.get_value(&"tips"):
+		_guiding_slot = false
+	elif not is_done(Tip.SKILL_BAR) and _is_wanted(Tip.SKILL_BAR):
+		# Opening Skills completes the saved Tip. Keep helping on this visit until a slot changes.
+		_guiding_slot = wanted() == Tip.SKILL_BAR
 		finish(Tip.SKILL_BAR)
 
 
