@@ -120,3 +120,6 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
   Silence cancelled attacks. Keep the existing Sounds volume and pause behaviour.
 - Use one sound for a successful Depot transaction. Distinguish Gold, a fitted Stamp, a new rank,
   salvage and a change of power. A refusal never plays a purchase. Pay and sound a clear once.
+- Use the folded quay in Act II and the Ferry Basin map. Keep the existing tile shapes, routes,
+  active Postboxes and arena dimensions. Keep the comparison key in the village study only.
+  Leave the Floodgate in its own light. Check both the approach and the fight at game scale.
