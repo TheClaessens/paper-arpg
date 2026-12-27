@@ -77,6 +77,9 @@ var _focus_before_press: Control # what had focus before the last touch or click
 @onready var _fox: StandeePicture = $Fox
 @onready var _stats: StatList = %StatList
 @onready var _about: ScrollContainer = %About
+@onready var _heading: HBoxContainer = %Head
+@onready var _piece_name: Label = %Name
+@onready var _selected_piece: MarginContainer = %SelectedPiece
 @onready var _tray: ScrollContainer = %Tray
 @onready var _tiles: Control = %Tiles
 @onready var _hints: ControllerHints = %Hints
@@ -114,9 +117,15 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	# A wrapping Label is tall until it has its width, and the column keeps that height: fit again.
 	($Details as Control).minimum_size_changed.connect(_layout)
+	_about.get_v_scroll_bar().value_changed.connect(func(_to: float) -> void: _show_selected_piece())
+	_heading.item_rect_changed.connect(_show_selected_piece)
+	_piece_name.resized.connect(_show_selected_piece)
+	_selected_piece.resized.connect(_selected_piece.queue_redraw)
+	_selected_piece.draw.connect(_draw_selected_piece)
 	PostPaper.back($Back as Button)
 	PostPaper.title($Title as Label, 52, PostPaper.MILK)
-	PostPaper.title(%Name as Label, 36)
+	PostPaper.title(_piece_name, 36)
+	PostPaper.title(%SelectedName as Label, 26)
 	PostPaper.title(%Heading as Label, 34, PostPaper.MILK)
 	PostPaper.title(%Gold as Label, 30, PostPaper.GOLD)
 	PostPaper.title(%Owned as Label, 28, PostPaper.GOLD)
@@ -526,6 +535,11 @@ func _show_details() -> void:
 		_show_stamp()
 	else:
 		_show_piece()
+	var gear := _selected.gear if _open == null else null
+	(%SelectedName as Label).text = _piece_name.text if gear else ""
+	if gear:
+		(%SelectedRarity as RarityMark).rarity = gear.rarity
+	_show_selected_piece()
 	var acts := _can_act()
 	(%Equip as Control).visible = acts and not _worn()
 	(%Remove as Control).visible = acts and _worn()
@@ -537,6 +551,18 @@ func _show_details() -> void:
 	_hints.set_word("A", does)
 
 
+# Leave the strip in the column's layout so the comparison ends above it even at maximum scroll.
+func _show_selected_piece() -> void:
+	# The name starts at the top of Head. Its Rarity can still be visible on the next line.
+	var bottom := _heading.position.y + _piece_name.size.y
+	_selected_piece.visible = not (%SelectedName as Label).text.is_empty() and _about.scroll_vertical >= bottom
+
+
+func _draw_selected_piece() -> void:
+	PostPaper.ticket(_selected_piece, Rect2(Vector2.ONE, _selected_piece.size - Vector2(2, 2)),
+			PostPaper.MILK, Color(PostPaper.BROWN, 0.48), 2.0, 7.0)
+
+
 func _show_piece() -> void:
 	var gear := _selected.gear
 	var piece := _piece(gear, area)
@@ -546,7 +572,7 @@ func _show_piece() -> void:
 	(%Rarity as RarityMark).visible = gear != null
 	if gear:
 		(%Rarity as RarityMark).rarity = gear.rarity
-	(%Name as Label).text = gear.title() if gear else _title(piece)
+	_piece_name.text = gear.title() if gear else _title(piece)
 	(%Stars as GradeStars).grade = 0
 	(%Tick as Control).visible = _worn()
 	_say(_with_rarity(gear, "equipped") if _worn() else Rarity.word(gear.rarity) if gear else "", _worn())
@@ -583,7 +609,7 @@ func _show_stamp() -> void:
 	var stamp := _selected.stamp
 	var loose := player.satchel.stamps.count(stamp)
 	(%Art as TextureRect).texture = stamp.texture if stamp else GearTile.EMPTY
-	(%Name as Label).text = stamp.title if stamp else EMPTY_SOCKET
+	_piece_name.text = stamp.title if stamp else EMPTY_SOCKET
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
 	(%Tick as Control).visible = false
 	(%Rarity as Control).visible = false

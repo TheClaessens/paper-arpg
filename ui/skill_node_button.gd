@@ -33,6 +33,14 @@ var inspected := false:
 		inspected = value
 		_title.label_settings.font_color = PostPaper.GOLD if value else PostPaper.MILK
 		queue_redraw()
+## This Rank would lose points if the player pressed Take back.
+var refund_marked := false:
+	set(value):
+		if refund_marked == value:
+			return
+		refund_marked = value
+		_rank_sticker.visible = not value
+		_rank.queue_redraw()
 
 var _square := false # a Socket's frame
 var _is_small := false # its Rank and badge are placed for a Travel node
@@ -46,6 +54,7 @@ var _is_small := false # its Rank and badge are placed for a Travel node
 @onready var _badge: Control = $Badge
 @onready var _badge_icon: TextureRect = $Badge/Icon
 @onready var _rank: Control = $Rank
+@onready var _rank_sticker: Sticker = $Rank/Sticker
 @onready var _rank_text: Label = $Rank/Margin/Text
 @onready var _title: Label = $Title
 @onready var _holds: Label = $Holds
@@ -60,6 +69,7 @@ func _ready() -> void:
 	_badge_icon.self_modulate = ink
 	_icon.self_modulate = ink
 	($Tab/Icon as TextureRect).self_modulate = ink
+	_rank.draw.connect(_draw_rank_tear)
 
 
 ## Shows `shown` of `skill` as it stands now.
@@ -136,8 +146,38 @@ func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) ->
 	_picture.look = SkillPicture.Look.FULL if open else SkillPicture.Look.FADED
 	_badge.visible = not open
 	_badge_icon.texture = LOCK
-	(_rank.get_node("Sticker") as Sticker).face = &"yellow" if held else &"cut_edge"
+	_rank_sticker.face = &"yellow" if held else &"cut_edge"
 	queue_redraw()
+
+
+## A jagged Cut edge and the lifted piece beside it. The label keeps its upright position.
+func _draw_rank_tear() -> void:
+	if not refund_marked:
+		return
+	# Keep the torn edge outside the text's right margin, even when both Ranks have two digits.
+	var edge := _rank.size.x + 2.0
+	var h := _rank.size.y
+	var tear := PackedVector2Array([
+		Vector2(edge - 3, 0), Vector2(edge - 6, 4), Vector2(edge - 3, 7), Vector2(edge - 6, 11),
+		Vector2(edge - 2, 13), Vector2(edge - 2, 17), Vector2(edge + 2, h - 2),
+	])
+	var paper := PackedVector2Array([Vector2(4, 0)])
+	paper.append_array(tear)
+	paper.append_array([Vector2(edge - 4, h), Vector2(4, h), Vector2(0, h - 4), Vector2(0, 4)])
+	_rank.draw_set_transform_matrix(_rank_sticker.drawn_at())
+	_rank.draw_colored_polygon(paper, get_theme_color(&"yellow", &"Sticker"))
+	paper.append(paper[0])
+	_rank.draw_polyline(paper, PostPaper.BROWN, 2.5, true)
+	_rank.draw_polyline(tear, PostPaper.MILK, 4.5, true)
+
+	var corner := PackedVector2Array([
+		Vector2(edge + 5, -5), Vector2(edge + 14, -4), Vector2(edge + 20, 1), Vector2(edge + 20, 15),
+		Vector2(edge + 14, 13), Vector2(edge + 13, 9), Vector2(edge + 9, 8), Vector2(edge + 11, 3),
+	])
+	_rank.draw_colored_polygon(corner, PostPaper.RED)
+	corner.append(corner[0])
+	_rank.draw_polyline(corner, PostPaper.BROWN, 4.0, true)
+	_rank.draw_polyline(corner, PostPaper.MILK, 2.0, true)
 
 
 # The inspected ring: ivory inside an Ink line, RING_GAP outside the piece's own shape.

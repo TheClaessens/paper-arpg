@@ -18,6 +18,10 @@ This branch implements the six steps of the [approved design](spec.md) together 
 - Hardware checks remain for two-thumb reach, the home indicator, physical controller focus, reduced motion and sustained playback on a phone. Desktop captures logged renderer and resource cleanup diagnostics after the frames were saved. The automated suite does not establish a clean shutdown on devices.
 - The seated fox uses the current equipment artwork fitted to one pose. Check the cap at the ear, the paw at the mug and the mechanical Back against purpose-drawn seated attachments before final art sign-off.
 
-## Next review
+## Follow-up after the in-game review
 
-Start a fresh session with this note and the [spec](spec.md) for the next objective. First try a paper landing mark with a crossed-out cancel state against dense foliage while holding Attack. Then try retaining the selected Gear name by the fixed action after the heading scrolls away. For a third study, show the branches that would be lost while reading a refund, with a different mark for a surviving alternative path. These are proposals for playtesting.
+- [AimMarker](../../characters/player/aim_marker.gd) points the notch at the landing spot returned by the Skill. The [paper ring](../../characters/player/aim_spot.gdshader) stays on the ground behind obstacles. Returning to the starting slot draws a cross beside the fox for either kind of Aim. This leaves the Map arrow and the Loot card clear. The existing input code decides whether lifting cancels.
+- [Gear](../../ui/gear_screen.gd) watches the name’s bottom edge. When it leaves the scroll, a strip above the action shows the same rolled name and Rarity mark. The strip takes space from the scroll so the last Stat stays readable. The fox, grid and action keep their places.
+- [SkillPage](../../ui/skill_page.gd) uses one refund calculation for the text and the [torn Rank tabs](../../ui/skill_node_button.gd). It moves the tree just enough to include the affected Nodes when they fit. Try Nimble paws as the only way to Bunch, then invest in Sharper carrots. The second path stays gold and Bunch keeps its Rank when taking back Nimble paws.
+
+Reviewed the changes in Godot at 568 × 320, 1440 × 810, 1560 × 720 with unequal insets and 1024 × 768. These runs used scripted controls on desktop. For the next objective, start a fresh session with this note and the [spec](spec.md). Check the torn corner at phone size and the cancel mark while steering with a second thumb on hardware.

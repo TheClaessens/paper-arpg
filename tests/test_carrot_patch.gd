@@ -153,11 +153,11 @@ func test_an_aim_off_the_floor_goes_to_the_nearest_floor() -> void:
 
 func test_the_aim_marker_ring_is_as_big_as_the_patch() -> void:
 	await wait_physics_frames(2)
-	var ring: TorusMesh = (player.get_node("AimMarker/Spot") as MeshInstance3D).mesh
+	var ring := player.get_node("AimMarker/Spot") as MeshInstance3D
 	player.show_aim(skill, HERE, false)
-	assert_almost_eq(ring.outer_radius, 1.8, 0.001)
+	assert_almost_eq(ring.scale.x * ring.get_aabb().size.x / 2.0, 1.8, 0.001)
 	player.show_aim(player.get_node("Skills/Burrow") as Skill, HERE, false)
-	assert_almost_eq(ring.outer_radius, 0.42, 0.001)
+	assert_almost_eq(ring.scale.x * ring.get_aabb().size.x / 2.0, 0.42, 0.001)
 
 
 func test_an_enemy_pushed_off_while_held_is_not_held_for_the_rest_later() -> void:

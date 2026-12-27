@@ -12,9 +12,11 @@ const BACK := GearPiece.Area.BACK
 var menu: PauseMenu
 var screen: GearScreen
 var player: Player
+var _window_aspect: Window.ContentScaleAspect
 
 
 func before_each() -> void:
+	_window_aspect = get_window().content_scale_aspect
 	player = Fixture.player(self)
 	for word: StringName in [&"airmail", &"zombie", &"clockwork"]:
 		Fixture.gear(player, word)
@@ -38,6 +40,7 @@ func after_each() -> void:
 		Console._toggle_panel()
 	get_tree().paused = false
 	Input.emulate_touch_from_mouse = false
+	get_window().content_scale_aspect = _window_aspect
 	Appearance.forget_session()
 
 
@@ -772,6 +775,7 @@ func test_the_lines_keep_their_width_whether_the_scroll_bar_shows_or_not() -> vo
 
 
 func test_reading_a_long_comparison_keeps_the_fox_grid_and_action_still() -> void:
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_with_many_spares()
 	var chosen := Fixture.gear(player, &"postmark", Rarity.Tier.LEGENDARY, 3)
 	chosen.affixes = {Affix.named(&"sharp"): 11, Affix.named(&"brisk"): 5, Affix.named(&"roots"): 17}
@@ -781,7 +785,9 @@ func test_reading_a_long_comparison_keeps_the_fox_grid_and_action_still() -> voi
 	var tray := screen.get_node("%Tray") as ScrollContainer
 	var fox := screen.get_node("Fox") as Control
 	var action := screen.get_node("%Equip") as Control
+	var strip := screen.get_node("%SelectedPiece") as Control
 	var bounds := [fox.get_global_rect(), tray.get_global_rect(), action.get_global_rect()]
+	assert_false(strip.visible)
 	var before := tray.scroll_vertical
 	var stick := InputEventJoypadMotion.new()
 	stick.axis = JOY_AXIS_RIGHT_Y
@@ -791,13 +797,79 @@ func test_reading_a_long_comparison_keeps_the_fox_grid_and_action_still() -> voi
 	stick.axis_value = 0.0
 	get_viewport().push_input(stick, true)
 	var last := screen.get_node("%StatList/HealthPerKill") as Label
+	assert_true(strip.visible)
+	assert_eq(_text("SelectedName"), chosen.title())
+	assert_eq((screen.get_node("%SelectedRarity") as RarityMark).rarity, chosen.rarity)
 	assert_true(comparison.get_global_rect().grow(1.0).encloses(last.get_global_rect()))
+	assert_true(comparison.get_global_rect().end.y <= strip.get_global_rect().position.y)
+	assert_true(strip.get_global_rect().end.y <= action.get_global_rect().position.y)
 	assert_eq([fox.get_global_rect(), tray.get_global_rect(), action.get_global_rect()], bounds)
 	assert_eq(tray.scroll_vertical, before)
 	assert_eq(screen._selected.gear, chosen)
 	_pad(JOY_BUTTON_LEFT_SHOULDER)
 	await wait_process_frames(1)
 	assert_eq(comparison.scroll_vertical, 0, "a different piece starts at the top")
+	assert_false(strip.visible)
+
+
+func test_a_touch_scroll_carries_the_exact_piece_through_changes_in_gear() -> void:
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	var first := Fixture.gear(player, &"airmail", Rarity.Tier.EPIC, 3)
+	var second := Fixture.gear(player, &"airmail", Rarity.Tier.EPIC, 3)
+	first.affixes = {Affix.named(&"sharp"): 11, Affix.named(&"roots"): 17}
+	second.affixes = {Affix.named(&"brisk"): 5, Affix.named(&"roots"): 17}
+	_open()
+	Input.emulate_touch_from_mouse = true
+	await wait_process_frames(3)
+	var comparison := screen.get_node("%About") as ScrollContainer
+	var heading := screen.get_node("%Head") as Control
+	var name_label := screen.get_node("%Name") as Label
+	var scroll := ceili(heading.position.y + name_label.size.y)
+	var at := comparison.get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	for step in ceili(scroll / 32.0) + 1:
+		at.y -= 32.0
+		Fixture.finger_moves(self, at, Vector2(0, -32))
+		await wait_process_frames(1)
+	Fixture.finger(self, at, false)
+	assert_true(_shown("SelectedPiece"))
+	assert_eq(_text("SelectedName"), first.title())
+	comparison.scroll_vertical = scroll - 1
+	assert_false(_shown("SelectedPiece"), "the heading still has room as it returns")
+	comparison.scroll_vertical = scroll
+	assert_true(_shown("SelectedPiece"), "keep the name even while its Rarity is still on screen")
+	for tile in _tiles():
+		if tile.gear == second:
+			tile.grab_focus(false)
+			break
+	await wait_process_frames(3)
+	assert_same(screen._selected.gear, second)
+	assert_eq(comparison.scroll_vertical, 0)
+	comparison.scroll_vertical = ceili(heading.position.y + heading.size.y)
+	await wait_process_frames(2)
+	assert_true(_shown("SelectedPiece"))
+	assert_eq(_text("SelectedName"), second.title())
+	_sockets()[0].pressed.emit()
+	assert_false(_shown("SelectedPiece"))
+	assert_eq(_text("SelectedName"), "")
+	menu.back()
+	await wait_process_frames(3)
+	assert_true(_shown("SelectedPiece"))
+	assert_eq(_text("SelectedName"), second.title())
+	var strip := screen.get_node("%SelectedPiece") as Control
+	_tap(strip.get_global_rect().get_center())
+	assert_false(player.satchel.is_worn(second), "the strip takes no input")
+	var equip := screen.get_node("%Equip") as Button
+	_tap(equip.get_global_rect().get_center())
+	assert_same(player.satchel.worn(HAT), second)
+	assert_true(_shown("Stamp"))
+	assert_eq(_text("SelectedName"), second.title())
+	for tile in _tiles():
+		if tile.gear == null:
+			tile.grab_focus(false)
+			break
+	assert_false(_shown("SelectedPiece"))
+	assert_eq(_text("SelectedName"), "")
 
 
 func test_back_from_a_socket_restores_the_piece_comparison_and_grid_scroll() -> void:

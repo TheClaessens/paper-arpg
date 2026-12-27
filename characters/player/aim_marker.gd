@@ -4,22 +4,21 @@ extends Node3D
 ## for a Skill that goes a direction or a ring for one that lands on a spot, where it really acts
 ## (Skill.spot_for()), and a golden ring on whatever it would pick out, which turns the spot's ring golden
 ## too. That ring is as big as what a Skill does there (Skill.spot_radius()). A strip along the way there
-## shows how far a Skill that hits what it passes reaches (Skill.path_width()). Grey while the aim is
-## about to be cancelled.
+## shows how far a Skill that hits what it passes reaches (Skill.path_width()). A crossed ring beside
+## the fox means lifting would cancel, even when the drag has returned exactly to where it started.
 
 ## How wide the Range ring's line is.
-const RING_WIDTH := 0.07
-## How big the spot's ring is for a Skill that acts on the spot alone, and how wide its line.
+const RING_WIDTH := 0.035
+## How big the spot's ring is for a Skill that acts on the spot alone.
 const SPOT_RADIUS := 0.42
-const SPOT_WIDTH := 0.1
 
 var _shown: Callable # show_aim() with what it was last given
 
 @onready var _material: ShaderMaterial = ($RangeRing as MeshInstance3D).material_override
 @onready var _ring: TorusMesh = ($RangeRing as MeshInstance3D).mesh
 @onready var _line: Node3D = $Line
-@onready var _spot: Node3D = $Spot
-@onready var _spot_ring: TorusMesh = ($Spot as MeshInstance3D).mesh
+@onready var _spot: MeshInstance3D = $Spot
+@onready var _cancel: Node3D = $Cancel
 @onready var _target: Node3D = $Target
 @onready var _strip: MeshInstance3D = $Strip
 @onready var _strip_material: ShaderMaterial = _strip.material_override
@@ -46,20 +45,24 @@ func show_aim(skill: Skill, aim: Vector3, reach: float, cancelling: bool) -> voi
 	_ring.inner_radius = reach - RING_WIDTH
 	var flat := Vector3(aim.x, 0.0, aim.z)
 	var spot := skill.aim_mode.holds == AimMode.Holds.SPOT
-	_spot.visible = spot
+	_cancel.visible = cancelling
+	_spot.visible = spot and not cancelling
 	_line.visible = not spot and flat.length() > 0.01
-	if _spot.visible:
+	if spot:
 		_spot.position = skill.spot_for(flat, reach)
 		var radius := skill.spot_radius()
-		_spot_ring.outer_radius = radius if radius > 0.0 else SPOT_RADIUS
-		_spot_ring.inner_radius = _spot_ring.outer_radius - (RING_WIDTH if radius > 0.0 else SPOT_WIDTH)
+		# The paper is a unit circle. Point its notch where the Skill will land, even after snapping.
+		var way := Vector3(_spot.position.x, 0.0, _spot.position.z)
+		_spot.basis = Basis.looking_at(way) if not way.is_zero_approx() else Basis.IDENTITY
+		_spot.scale = Vector3.ONE * (radius if radius > 0.0 else SPOT_RADIUS)
+		_spot.set_instance_shader_parameter(&"notch", not way.is_zero_approx())
 	elif _line.visible:
 		# Stretched along its own length (scaled() would stretch along the world's axes).
 		_line.basis = Basis.looking_at(flat.normalized()) * Basis.from_scale(Vector3(1.0, 1.0, flat.length()))
 	_show_strip(_spot.position if spot else Vector3.ZERO, skill.path_width() if spot else 0.0, cancelling)
 	var target := null if cancelling else skill.target_for(aim)
 	_target.visible = target != null
-	(_spot as MeshInstance3D).set_instance_shader_parameter(&"golden", target != null)
+	_spot.set_instance_shader_parameter(&"golden", target != null)
 	if target:
 		_target.global_position = target.global_position + Vector3.UP * position.y
 

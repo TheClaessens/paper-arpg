@@ -233,7 +233,7 @@ func _add_button() -> SkillNodeButton:
 
 ## Shows everything as the Skill stands now: the header, each Node, the lines, the panel and the
 ## Read-out line.
-func _refresh() -> void:
+func _refresh(keep_inspected_in_view := false) -> void:
 	var level := player.character_level
 	_name.text = _skill.title
 	_name.accessibility_description = "Level %d, %d / %d XP, %d points" % [
@@ -241,11 +241,18 @@ func _refresh() -> void:
 	]
 	queue_redraw()
 	_root.show_root(_skill)
+	var inspected_node := _shown.node if _shown else null
+	var refund := _skill.refund(inspected_node) if inspected_node and _skill.rank(inspected_node) > 0 else null
 	for node in _buttons:
-		_buttons[node].show_node(_skill, node)
+		var button := _buttons[node]
+		button.show_node(_skill, node)
+		button.refund_marked = refund != null and (node == inspected_node or node in refund.cleared)
 	_lines.queue_redraw()
 	if _shown:
-		_show_panel()
+		_show_panel(refund)
+		var cleared := refund.cleared if refund else ([] as Array[TreeNode])
+		if keep_inspected_in_view or not cleared.is_empty():
+			_keep_in_view(_shown, cleared)
 	_readout_said.text = _said
 	_readout.visible = _said != ""
 	_hints.set_word("A", "Inspect" if not _shown else "Choose" if _shown.node else "") # the Skill's panel has no button
@@ -264,9 +271,8 @@ func _press(button: SkillNodeButton) -> void:
 	button.inspected = true
 	_last[_skill] = button.node
 	_said = ""
-	_refresh()
+	_refresh(true)
 	_body.scroll_vertical = 0
-	_keep_in_view(button)
 	_focus_action(button)
 
 
@@ -291,8 +297,9 @@ func _resume_inspection() -> void:
 
 ## Fills the panel for the open Node: the Skill's own (case 1), a Socket's (rule 23) or a Node's
 ## (rule 22), with the needed Connection named while it is not open (case 2).
-func _show_panel() -> void:
+func _show_panel(refund: Skill.Refund) -> void:
 	_fill_panel()
+	_refund.text = _refund_text(refund) if refund else ""
 	if _shown.node:
 		_preview.show_film(_shown.node.preview, "", _shown.node)
 	else:
@@ -343,7 +350,6 @@ func _fill_panel() -> void:
 	(%Seal/Picture as SkillPicture).texture = node.icon if node and node.icon else _skill.icon
 	_picker.visible = false
 	_needs_said.text = ""
-	_refund.text = ""
 	for old: Control in _stats.get_children() + _numbers.get_children():
 		old.get_parent().remove_child(old)
 		old.queue_free()
@@ -390,8 +396,6 @@ func _fill_panel() -> void:
 	else:
 		_needs_said.text = "Max rank"
 	(%Needs/Margin/Row/Lock as Control).visible = not _skill.is_open(node)
-	if rank > 0:
-		_refund.text = _refund_text(node)
 	_invest.focus_neighbor_left = _invest.get_path_to(_take_back) if _take_back.visible else ^"."
 	_take_back.focus_neighbor_right = _take_back.get_path_to(_invest) if _invest.visible else ^"."
 	# Focus stays in the panel while it is open: up from the buttons reaches the picker's last row.
@@ -400,8 +404,7 @@ func _fill_panel() -> void:
 		button.focus_neighbor_top = button.get_path_to(up) if up else ^"."
 
 
-func _refund_text(node: TreeNode) -> String:
-	var result := _skill.refund(node)
+func _refund_text(result: Skill.Refund) -> String:
 	var lost := PackedStringArray()
 	var returned := PackedStringArray()
 	for child in result.cleared:
@@ -585,13 +588,18 @@ func _drag(event: InputEvent) -> void:
 	_tree.position = (at + motion.relative).clamp((middle - area.end).min(at), (middle - area.position).max(at))
 
 
-## Scrolls the tree just enough to keep `button` in view, clear of the panel while it is open.
-func _keep_in_view(button: SkillNodeButton) -> void:
+## Keeps the button clear of the panel, along with any Nodes whose Rank would be cleared that fit.
+func _keep_in_view(button: SkillNodeButton, cleared: Array[TreeNode] = []) -> void:
 	var view := Rect2(Vector2.ZERO, _map.size).grow(-IN_VIEW)
 	if _panel.visible:
 		view.end.x -= _panel.size.x
 	var at := _tree.position + _spot(button.node)
-	_tree.position += at.clamp(view.position, view.end) - at
+	var marked := Rect2(at, Vector2.ZERO)
+	for other in cleared:
+		marked = marked.expand(_tree.position + other.position)
+	if marked.size.x > view.size.x or marked.size.y > view.size.y:
+		marked = Rect2(at, Vector2.ZERO)
+	_tree.position += marked.position.clamp(view.position, view.end - marked.size) - marked.position
 
 
 ## Shows the labels of the pieces in view on the map and hides the others'.

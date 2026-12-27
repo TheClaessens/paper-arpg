@@ -323,6 +323,7 @@ theme_type_variation = &"GearArea"
 autowrap_mode = 3
 
 [node name="Head" type="HBoxContainer" parent="Details/About/Text"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"GearHead"
 
@@ -543,6 +544,34 @@ focus_mode = 0
 theme_type_variation = &"MenuTile"
 shortcut = SubResource("press")
 shortcut_in_tooltip = false
+
+[node name="SelectedPiece" type="MarginContainer" parent="Details"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PlateMargin"
+
+[node name="Line" type="HBoxContainer" parent="Details/SelectedPiece"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GearParts"
+
+[node name="SelectedRarity" type="Control" parent="Details/SelectedPiece/Line"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("rarity")
+
+[node name="SelectedName" type="Label" parent="Details/SelectedPiece/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+autowrap_mode = 3
+vertical_alignment = 1
 
 [node name="Action" type="Control" parent="Details"]
 custom_minimum_size = Vector2(0, 76)

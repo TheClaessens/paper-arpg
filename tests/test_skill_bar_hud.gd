@@ -63,6 +63,27 @@ func test_dragging_back_onto_the_slot_cancels() -> void:
 	assert_eq(aims, [] as Array[Vector3])
 
 
+func test_returning_to_the_slot_crosses_out_line_and_spot_until_aimed_again() -> void:
+	var cancel := player.get_node("AimMarker/Cancel") as MeshInstance3D
+	assert_true(cancel.get_instance_shader_parameter(&"crossed") as bool)
+	for slot: SkillSlotButton in [button, hud.get_node("Slot2")]:
+		var at := slot.centre()
+		_push_touch(at, true)
+		_push_drag(at + Vector2.LEFT * 120.0)
+		assert_false(cancel.is_visible_in_tree())
+		_push_drag(at)
+		assert_true(cancel.is_visible_in_tree(), "even with no direction left")
+		_push_drag(at + Vector2.UP * 120.0)
+		assert_false(cancel.is_visible_in_tree())
+		assert_true(_aim_marker_shows())
+		_push_drag(at + Vector2.RIGHT * 5.0)
+		assert_true(cancel.is_visible_in_tree())
+		_push_touch(at, false)
+		assert_false(cancel.is_visible_in_tree())
+	_elapse(0.016)
+	assert_eq(aims, [])
+
+
 func test_a_carrot_drag_can_start_early_and_waits_for_the_cooldown() -> void:
 	var carrot := player.skill_named("CarrotThrow")
 	player.skill_bar.set_skill(1, carrot)
