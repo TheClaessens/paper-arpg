@@ -4,7 +4,8 @@ extends RefCounted
 ## Bakes a hand-built Level's navmesh: the floor alone, with its stairs as flat floor, and nothing on top of
 ## walls and props.
 
-const HIGHEST := 0.25 # the floor bakes at 0.2
+## A polygon that lies wholly higher is the top of a wall or a prop: the floor bakes at 0.2.
+const HIGHEST := 0.25
 ## The group of what Enemies walk around in a Level of the act, its tiles too.
 const WALKED_AROUND := &"walked_around"
 
@@ -23,7 +24,7 @@ static func bake_to(region: NavigationRegion3D, tiles: GridMap, path: String) ->
 	region.bake_navigation_mesh(false)
 	for cell in stairs:
 		tiles.set_cell_item(cell, Dungeon.STAIRS, stairs[cell])
-	leave_out_above(HIGHEST, mesh)
+	_leave_out_tops(mesh)
 	var uid := ResourceLoader.get_resource_uid(path) if ResourceLoader.exists(path) else ResourceUID.INVALID_ID
 	var error := ResourceSaver.save(mesh, path)
 	mesh.take_over_path(path) # so the Level refers to the file, not to a copy inside itself
@@ -46,15 +47,15 @@ static func _new_mesh(tiles: GridMap) -> NavigationMesh:
 	return mesh
 
 
-## Takes away the polygons that lie wholly higher than `highest`.
-static func leave_out_above(highest: float, mesh: NavigationMesh) -> void:
+# Takes away the polygons that lie wholly higher than HIGHEST.
+static func _leave_out_tops(mesh: NavigationMesh) -> void:
 	var vertices := mesh.get_vertices()
 	var kept: Array[PackedInt32Array] = []
 	for i in mesh.get_polygon_count():
 		var foot := INF # its lowest corner
 		for index in mesh.get_polygon(i):
 			foot = minf(foot, vertices[index].y)
-		if foot < highest + 0.01:
+		if foot < HIGHEST + 0.01:
 			kept.append(mesh.get_polygon(i))
 	mesh.clear_polygons()
 	for polygon in kept:
