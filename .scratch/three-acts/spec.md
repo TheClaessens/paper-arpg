@@ -137,3 +137,22 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
   attack. Each number appears at opposite ends so the Boss can cover one without hiding the order.
 - A purchase stays in the Satchel without a second pickup cue or a delayed Loot card. A map clear
   still shows cards for the rewards. The whole payout plays one Sound.
+
+## Garden and tower playtest
+
+- Carry the approved Boss bar through Act I. During a Boss's Recovery, including a Mini-boss's,
+  give the same +70% Damage and gold countdown as in the other Acts. Drop its Guard on the first
+  frame. Guard a rolling or diving Boss while moving, never a Slam. Keep ordinary Enemies unchanged.
+  Check the fights with Rapid carrots and with upgraded Gear before settling Health.
+- Aim the Heron's Stab down an 8.5 by 1.4 lane for 0.8 s. Show where Feathers and each ring
+  of Thorns will fly. Fire 12 thorns at speed 5, 0.55 s between rings. Give the Undelivered's
+  Slam a 3.2 radius and 0.85 s warning. Test the fox's feet against the marked lanes and circle.
+  Each pass hits once. After a bounce it must clear the fox before it can hit again.
+- Give each Act I Boss distinct warnings. End them when the Skill starts or is cancelled.
+  Sound each ring, landing and wall strike at contact. Distinguish the Blind Press closing from
+  the individual folds that follow.
+- At a wall, start the Blind Press's rows on the far side if the near side cuts off escape.
+  Keep the cadence, mirror, clamp and number of strikes. Separate the Binder's numbers in
+  corners. Check both directions on foot at normal speed and with Express.
+- Give the sorting rooms and the route up the Signal Tower their own folded landmarks and
+  lighting. Keep paths, sight lines, doors and attack marks clear in the campaign and maps.

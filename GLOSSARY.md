@@ -614,7 +614,7 @@ The time between an Enemy starting a Skill and activating it. The Enemy stands s
 _Avoid_: Telegraph, cast time, charge, anticipation, tell
 
 **Recovery**:
-The time after some Skills of an Enemy in which it stands helpless: it doesn't walk, start a Skill or guard. It is the player's moment to hit it.
+The time after some Skills of an Enemy in which it stands helpless. It doesn't walk, start a Skill or guard. A **Boss** takes 70% more Damage during Recovery. The gold strip on its **Boss bar** shows the time left.
 _Avoid_: Vulnerable phase, punish window, stun, cooldown
 
 **Guard**:
