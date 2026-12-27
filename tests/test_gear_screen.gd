@@ -623,6 +623,17 @@ func test_controls_are_touch_targets_inside_the_safe_area() -> void:
 		assert_true(inside.grow(0.5).encloses(control.get_global_rect()), "%s inside the safe area" % control.name)
 
 
+func test_equipped_stays_clear_of_the_hat_with_controller_hints() -> void:
+	_open()
+	menu.show_device(InputDevice.Device.CONTROLLER)
+	await wait_process_frames(2)
+	var label := screen.get_node("%Equipped") as Control
+	var fox := screen.get_node("Fox") as Control
+	assert_lte(label.get_global_rect().end.y, fox.global_position.y)
+	var camera := (fox.get_node("View") as SubViewport).get_camera_3d()
+	assert_gte(camera.size / fox.size.aspect(), GearScreen.FOX_VIEW_HEIGHT - 0.001)
+
+
 func test_a_wear_gear_tip_on_a_natural_choice_points_to_a_visible_spare() -> void:
 	_open()
 	var bare := _tiles().filter(func(tile: GearTile) -> bool: return tile.gear == null)[0] as GearTile

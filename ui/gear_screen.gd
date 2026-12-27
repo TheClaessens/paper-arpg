@@ -30,7 +30,9 @@ const ROWS_READY := 3
 const HEADER := 73.0
 const FOOTER := 32.0
 const PARTS_HEIGHT := 118.0
-const FOX_TOP := 50.0
+const FOX_TOP := 72.0 # clear the Equipped plaque
+## Keep the hat and foot inside the picture even on wide phones with controller hints.
+const FOX_VIEW_HEIGHT := 1.4
 const COMPARISON_SCROLL_SPEED := 720.0
 const TAP_SLOP := 8.0
 ## How far from the middle of the fox's head, paw or tail a tap still opens that area. The nearest
@@ -75,6 +77,8 @@ var _dragging := false # a finger drags the grid
 var _focus_before_press: Control # what had focus before the last touch or click landed
 
 @onready var _fox: StandeePicture = $Fox
+@onready var _camera: Camera3D = ($Fox/View as SubViewport).get_camera_3d()
+@onready var _view_width := _camera.size
 @onready var _stats: StatList = %StatList
 @onready var _about: ScrollContainer = %About
 @onready var _heading: HBoxContainer = %Head
@@ -87,8 +91,7 @@ var _focus_before_press: Control # what had focus before the last touch or click
 
 func _ready() -> void:
 	# The courtyard camera keeps its angle, but the live Standee draws over the arch print.
-	var view := $Fox/View as SubViewport
-	view.get_camera_3d().cull_mask = 2
+	_camera.cull_mask = 2
 	for child: VisualInstance3D in _fox.standee.find_children("*", "VisualInstance3D", true, false):
 		child.layers = 2
 	($Fox/View/Scraps as CPUParticles3D).layers = 2
@@ -961,6 +964,7 @@ func _layout() -> void:
 	var footer := bottom - FOOTER
 	_fox.position = Vector2(0, header + FOX_TOP)
 	_fox.size = Vector2(grid, bottom - _fox.position.y - PARTS_HEIGHT)
+	_camera.size = maxf(_view_width, FOX_VIEW_HEIGHT * _fox.size.aspect())
 	var parts := $Parts as Control
 	parts.position = Vector2(inside.position.x, _fox.position.y + _fox.size.y + 12.0)
 	parts.size = Vector2(grid - inside.position.x - 12.0, PARTS_HEIGHT - 12.0)
