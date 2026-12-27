@@ -1,0 +1,93 @@
+# Three Acts
+
+Each Act has two mini-bosses and one finale. Keep all nine Levels of Act I. The approved study starts after Act I. In Godot, keep the same Character, Skills and Satchel through the whole campaign. The one-hour target covers the full campaign.
+
+| Time target | Route | Test |
+|---|---|---|
+| 0–20 min | Garden gate → Hedge Warden → Heron → The Undelivered | Keep the current Act I route, Skills and letter delivery. |
+| 20–26 | Depot → Fishing Quay → Net Sheds | Hookjaw aims a harpoon. Line up a post before the lane locks. |
+| 26–33 | Tide Steps | Breakwater sends a wave through the arena. Find its moving gap. |
+| 33–40 | Ferry Basin | The Mooring Crab combines the cable and wave. Free the ferry. |
+| 40–47 | Depot → Causeway → Route Archive | The Cutter marks its strikes in order. Cross the first lane when it clears. |
+| 47–54 | Survey Walk | The Binder alternates rows and columns. Move through a spent lane. |
+| 54–60 | Signal Tower → Depot | The Blind Press closes the frame around the folds. Recover the chart to open the map device. |
+
+Dying restarts the current Level beside its Postbox. Leaving the cleared Boss arena banks the first clear and returns to the Depot. The first mini-boss pays 40 Gold and 2 scrap, the second 55 and 3. Replaying a cleared mini-boss in the current Act pays 15 and 1. Each finale pays 80 and 4.
+
+### Mooring Crab
+
+- **Opening.** Sidestep the locked lane. The red disc at the claw punishes standing on the Crab. Follow the green gap when the wave breaks.
+- **68% Health.** The second shot aims ahead. A snag cancels the rest of the volley. It exposes the Crab for 2.45 s. Use the other post next time.
+- **36% Health.** Two waves. Walk through one gap and save Burrow for the other. The attack pattern changes at the next wind-up, never halfway through a warning.
+
+### Blind Press
+
+- **Opening.** Cross the numbered lanes in order.
+- **68% Health.** Move inside the marked frame before the sides clamp down.
+- **33% Health.** Six interleaved strikes. Cross spent lanes to reach the rollers.
+
+Both finales take 70% more damage during Recovery. The white dot at the fox’s feet marks where to aim a dodge.
+
+## Workbench
+
+Select a piece, choose a stat and check the before and after values. Each rank adds one effect. Ranks can mix. Replace any one for 15 Gold and keep the others.
+
+| Equipped piece | First choice | Second choice |
+|---|---|---|
+| Postmark paw | +2 hit damage at rank 1, +1 at ranks 2 and 3 | −0.03 s throw cooldown |
+| Candle helmet | +11 health | −2 damage taken per hit |
+| Clockwork tail | +12 move speed | −0.2 s Burrow cooldown |
+
+| Rank | Gold | Scrap | Available |
+|---|---:|---:|---|
+| 1 | 25 | 1 | Depot |
+| 2 | 50 | 2 | Depot |
+| 3 | 85 | 3 | After the Mooring Crab |
+
+**First purchase.** Two ranks on the paw cost the same as one rank on all three pieces. Take damage and cooldown for faster kills, or spread the upgrades to gain health and movement. A preview shows exactly what each choice changes.
+
+**Spare gear.** Sell a tail for 22 Gold or salvage it for 1 scrap. Sell a socketed paw for 25 Gold, salvage it for 2 scrap, or consume it and 100 Gold to move its Socket to the helmet. Salvaging destroys the Socket. The helmet keeps its upgrades. Swap Compass for Clover freely to trade range for a chance to skip cooldown.
+
+**Boss powers.** Each recipe costs 60 Gold to craft once. Only one can be equipped. Switching is free.
+
+- **Shell** comes from the Mooring Crab. Block 10 damage on the next hit. Recharges in 10 s.
+- **Echo** comes from the Blind Press. Every fifth throw fires twice.
+
+## Maps replace Rounds
+
+One map opens one location. Tier 1 clears also award 2 scrap. The Floodgate awards 4. In Godot, reuse the seeded Dungeon layout and Pack placement for the approach, with an arena suited to its Boss. The study plays the arena only. Keep the existing free Dungeon on the title screen separate.
+
+| Destination | Clear reward | Reason to return |
+|---|---|---|
+| Ferry Basin | 45 Gold and a Clockwork tail | Sell the Spare or keep it for speed. |
+| Signal Tower | 50 Gold and a Compass stamp | Increase range. In Godot, three matching loose Stamps already press into one better Stamp. |
+| Floodgate | 90 Gold, a socketed paw and an Overprint | The Crab fights across folding lanes. Get a donor and a single-use map. |
+| Floodgate Overprint | 90 Gold, a socketed paw and a Clover stamp | +20% Boss speed and +35% Boss damage. Consumes the map. |
+
+Clear the first two in either order. The Floodgate stays open. Optional Seals cost Gold on entry.
+Express costs 20 for +20% Boss speed and an extra Compass stamp. Fragile costs 30 for −25% Boss health,
++35% Boss damage and an extra socketed paw. The Overprint replaces the Seal. A failed attempt pays no clear reward.
+A player with no Gold or maps can always reopen a plain destination.
+
+
+## Godot integration
+
+The developer approved the revised playable study on 27 December. This step covers the continuous
+campaign and its endgame. The study's Chapter select and Practice are testing aids. Preserve the
+title's unsaved Dungeon and the existing postboxes, pause menu, Gear screen and skill choices.
+
+- Keep Act I and its ending. The Depot becomes available after the Undelivered. Start with 3 scrap.
+- From the Depot offer the next encounter, the postmaster, Trade, the Workbench and, after Act III,
+  the Map device. Return to the Depot after each new Boss or Mini-boss. Save each checkpoint.
+- Use three ranks per piece. The paw uses native additive Damage percentages (+20%, +10%, +10%)
+  or −0.03 s Carrot Throw cooldown per rank. Speed ranks grant +5% each. Other costs and limits
+  match the preview. Only equipped Gear affects combat. A change to a rank keeps the other ranks.
+- Use actual Gear and Stamps. Protect worn and unique rewards. Return inserted Stamps when a piece
+  is consumed. Never charge for a refused action. The socket transfer takes a one-socket Spare
+  and an unsocketed target. The two pieces must be distinct.
+- A map has one generated Dungeon and its own Boss arena. The exit after a living player's victory
+  pays once. No automatic chain of Dungeons. The old Depth stairs and Rounds retire together.
+  Clearing an ordinary Floodgate grants one Overprint. Overprint clears grant Clover instead.
+- Keep dialogue optional, with a specific objective per departure. Use one Stat per line.
+- Test first clear, replay, loss, return, save and reload, trade, crafting, both map branches,
+  Floodgate, Overprint, and the original standalone Dungeon. Inspect landscape controls in Godot.

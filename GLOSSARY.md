@@ -192,7 +192,7 @@ One place the player plays through, with its own ground, walls, props, light and
 _Avoid_: Map, stage, zone, scene
 
 **Dungeon**:
-A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon, or on a **Round** leads to the next one of the Round.
+A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Its Exit leads to the Boss arena on a map, or to a fresh Dungeon in the standalone mode.
 _Avoid_: Floor (a floor is a tile), run, generated map, procedural level
 
 **Act**:
@@ -200,28 +200,30 @@ A chapter of the game: hand-built **Levels** played in a fixed order, the last o
 _Avoid_: Chapter, campaign, world, run
 
 **Depot**:
-The **Level** after the first **Act** that the player goes out on **Rounds** from: a **Postbox**, the postmaster bunny, and stairs to two **Depths**. It has no Enemies.
-_Avoid_: Hub, town, base, lobby
+The safe **Level** after Act I. Talk to the postmaster, trade, use the Workbench or choose where to go next.
 
-**Round**:
-Three **Dungeons** in a row at one **Depth**, from the **Depot** and back, with the **Guardian** in the last. Death or the pause menu ends it, and then the whole Round is lost, but nothing the player earned.
-_Avoid_: Run, rift, map, expedition
+**Workbench**:
+The place in the Depot to upgrade Gear, salvage a Spare, move a Socket, use Stamps and craft a Boss power.
+Each upgrade adds a rank to one piece. Each of its three ranks can be changed separately.
 
-**Depth**:
-How far from the Depot a **Round** goes, from 1 up. Each Depth has tougher Enemies, more Experience and better Drops than the one before, and finishing one opens the next.
-_Avoid_: Tier, difficulty, floor, level
+**Scrap** (material):
+What salvaging a Spare gives the player. Spent with Gold on Gear upgrades. The Enemy of the same name is a Character.
+
+**Boss power**:
+Shell or Echo, learned by defeating an Act Boss and crafted once at the Workbench. Only one can be active at a time.
+
+**Map device**:
+Where the player opens a destination after Act III. Each attempt leads through one Dungeon to its Boss.
+Clearing Ferry Basin and Signal Tower opens Floodgate. The map HUD still shows the layout of a Dungeon.
 
 **Seal**:
-What one **Round** has that others don't, from **Depth** 2 on: Express, Fragile, Bulk post or Registered. A Depth keeps its Seal until the player finishes a Round.
-_Avoid_: Affix, mutator, curse, modifier (a Modifier changes Skills)
+An optional change to the Boss and clear reward of a map. Express and Fragile cost Gold. A plain map is free.
+
+**Overprint**:
+A single-use Floodgate map earned by clearing Floodgate. It replaces the Seal and awards a Clover stamp.
 
 **Registered Enemy**:
-An Enemy on a **Round** that is bigger and tougher than its kind, with red wax at its feet. One keeps the **Exit** of each Dungeon closed until it is dead.
-_Avoid_: Elite, champion, rare, miniboss
-
-**Guardian**:
-The Registered Enemy that keeps the last **Exit** of a **Round**: never staggered, with its Health on the **Boss bar**. At every fifth **Depth** a **Boss** stands there instead.
-_Avoid_: Final boss, keeper, rift guardian
+An Enemy in a map Dungeon that is bigger and tougher than its kind, with red wax at its feet. One keeps the Exit closed until it dies.
 
 **Seed**:
 The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon. The pause menu's More page shows it.
@@ -236,7 +238,7 @@ The place in a **Dungeon** or a **Level** of an **Act** the player is trying to 
 _Avoid_: Goal, end, portal, finish
 
 **Ribbon**:
-The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead, and the Exit is open. On a **Round** it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
+The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead, and the Exit is open. In a map Dungeon it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
 _Avoid_: Gate, door, barrier, lock
 
 **Pack**:
@@ -340,7 +342,7 @@ The left side of the pause menu: the player's Standee itself, in 3D, in its curr
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
-What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after. On a **Round** each kill earns as many times more as the **Depth**.
+What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
 _Avoid_: XP, exp, souls
 
 **Experience bar**:
@@ -467,7 +469,7 @@ What the game opens on: its name over a painting, and the buttons that start it.
 _Avoid_: Main menu, start screen, home
 
 **Save**:
-What one player keeps between sessions: their Character level, points, Skills, Supports and Skill bar, and how far they are in the **Act** and on **Rounds**. The game writes it by itself; there is one.
+What one player keeps between sessions: their Character level, points, Skills, Supports and Skill bar, and their Act, cleared destinations and Overprints. The game writes it by itself; there is one.
 _Avoid_: Slot, profile, checkpoint
 
 **Banner**:
