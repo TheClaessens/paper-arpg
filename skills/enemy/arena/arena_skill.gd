@@ -46,7 +46,8 @@ var _posts: Array[Node3D] = []
 var _positions: Array[Vector2] = POSTS
 var _spent := -1
 var _snag := -1
-var _second := false
+var _shot := 0
+var _second_wave := false
 var _way := Vector2.RIGHT
 var _reach := 0.0
 var _previous_tip := 0.0
@@ -165,7 +166,11 @@ func go_on(delta: float) -> bool:
 			continue
 		_check_strikes(victim)
 		if victim is Player and not victim.is_underground:
-			_marks.label(_flat(victim.global_position), "•", Color.WHITE, 0.035)
+			var feet := _flat(victim.global_position)
+			_marks.label(feet, "•", Color.WHITE, 0.035)
+			if pattern == Pattern.BREAKWATER:
+				# The gap has to be within walking distance even if an Ally drew Aggro.
+				_target = feet
 	if not _waves.is_empty() and _waves[0].has_left_room():
 		_waves.pop_front()
 	_show_cable()
@@ -188,9 +193,9 @@ func _advance() -> bool:
 			if pattern == Pattern.BREAKWATER:
 				_tide(false)
 			else:
-				_track(false)
+				_track(1)
 		Step.TRACK:
-			_enter(Step.LOCK, 0.64 if pattern == Pattern.HOOKJAW else (0.52 if _second else 0.59), &"wind_up")
+			_enter(Step.LOCK, 0.64 if pattern == Pattern.HOOKJAW else (0.52 if _shot == 2 else 0.59), &"wind_up")
 			Sounds.play(lock_sound)
 		Step.LOCK:
 			_strike(release_sound)
@@ -198,14 +203,15 @@ func _advance() -> bool:
 			_enter(Step.FIRE, maxf(0.18, _reach / _cable_speed()), &"strike")
 		Step.FIRE:
 			if _snag >= 0:
-				if pattern == Pattern.CRAB:
-					_spent = _snag
+				_spent = _snag
 				Sounds.play(snag_sound)
 				_enter(Step.SNAG, 2.45 if pattern == Pattern.CRAB else 2.7, &"tired")
+			elif pattern == Pattern.HOOKJAW and _shot < 4:
+				_track(_shot + 1)
 			elif pattern == Pattern.HOOKJAW:
 				_enter(Step.RECOVER, 1.15, &"tired")
-			elif not _second and _phase >= 2:
-				_track(true)
+			elif _shot == 1 and _phase >= 2:
+				_track(2)
 			else:
 				_tide(false)
 		Step.SNAG:
@@ -213,7 +219,11 @@ func _advance() -> bool:
 				return _end_cycle()
 			_tide(false)
 		Step.SWELL:
-			if pattern == Pattern.CRAB and _phase == 3 and not _second:
+			if pattern == Pattern.BREAKWATER and not _second_wave:
+				# Give the fox the whole first crossing before aiming the next gap.
+				if _waves.is_empty():
+					_tide(true)
+			elif pattern == Pattern.CRAB and _phase == 3 and not _second_wave:
 				_enter(Step.SECOND_WAVE, 0.52, &"idle")
 			else:
 				_enter(Step.RECOVER, 1.45 if pattern == Pattern.BREAKWATER else 0.91, &"tired")
@@ -273,6 +283,8 @@ func _move(delta: float) -> void:
 			destination = ArenaFolds.FLOOR.get_center()
 			speed = 3.2
 		Pattern.HOOKJAW, Pattern.CRAB:
+			if pattern == Pattern.HOOKJAW and _cycle > 1:
+				side = 1.0 if _cycle % 2 == 0 else -1.0
 			destination = _target + Vector2(side * 4.2, sin(_cycle * 1.9) * 2.3)
 			speed = 3.5
 		Pattern.PRESS:
@@ -289,11 +301,14 @@ func _move(delta: float) -> void:
 	character.standee.face(_world(_target - at))
 
 
-func _track(second: bool) -> void:
+func _track(shot: int) -> void:
 	_struck.clear()
 	_previous_positions.clear()
-	_second = second
-	_enter(Step.TRACK, 0.81 if pattern == Pattern.HOOKJAW else (0.39 if second else 0.54), &"wind_up")
+	_shot = shot
+	var seconds := 0.54 if shot == 1 else 0.39
+	if pattern == Pattern.HOOKJAW:
+		seconds = 0.81 if shot == 1 else 0.35
+	_enter(Step.TRACK, seconds, &"wind_up")
 	_aim()
 	Sounds.play(track_sound)
 
@@ -302,7 +317,7 @@ func _aim() -> void:
 	var at := _flat(character.global_position)
 	var lead := 0.0
 	if pattern == Pattern.CRAB:
-		lead = 0.53 if _second else (0.28 if _cycle > 1 else 0.0)
+		lead = 0.53 if _shot == 2 else (0.28 if _cycle > 1 else 0.0)
 	elif _cycle > 2:
 		lead = 0.64 + at.distance_to(_target) / _cable_speed()
 	# Aim along the middle of a steady turn. A runner can still reverse after the lock.
@@ -369,12 +384,12 @@ func _show_cable() -> void:
 
 
 func _tide(second: bool) -> void:
-	_second = second
+	_second_wave = second
 	var side := 1.0 if (_cycle + int(second)) % 2 == 0 else -1.0
 	var phase := _phase if pattern == Pattern.CRAB else 0
 	var wave := ArenaWave.new(_flat(character.global_position), _target, _velocity, phase, side, second)
 	_waves.append(wave)
-	_enter(Step.SWELL, wave.warning + (1.74 if pattern == Pattern.BREAKWATER else 0.0), &"wind_up")
+	_enter(Step.SWELL, wave.warning + (1.74 if pattern == Pattern.BREAKWATER and second else 0.0), &"wind_up")
 	Sounds.play(swell_sound)
 
 
@@ -408,7 +423,7 @@ func _check_cable(victim: Character, relative: Vector2) -> void:
 		_land(victim, 38.0 / 34.0)
 	elif _step == Step.FIRE and _tip_hits(previous, relative):
 		_struck[id] = true
-		_land(victim, 32.0 / 34.0 if _second else 1.0)
+		_land(victim, 32.0 / 34.0 if pattern == Pattern.CRAB and _shot == 2 else 1.0)
 
 
 # The tip and the fox move in the same step. Test the lane at the instant

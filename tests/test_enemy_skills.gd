@@ -15,6 +15,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Fixture.free_thrown(self)
+	for ring in find_children("*", "Burst", false, false):
+		ring.free()
 	for number in find_children("*", "FloatingNumber", false, false):
 		number.free()
 
@@ -233,26 +235,100 @@ func test_each_thorn_ring_shows_the_next_gaps_and_fires_on_its_own_beat() -> voi
 	var warden := _enemy("hedge_warden", Vector3.FORWARD * 4.0)
 	var thorns := _skill(warden, "Thorns") as Thorns
 	assert_eq(thorns.projectile_speed, 5.0)
+	await wait_physics_frames(2)
+	warden._on_aggroed(_player)
 	warden._start(thorns, Vector3.BACK * 4.0)
 	for ring in 3:
 		var warned := _warned_directions(thorns._marks)
 		assert_eq(warned.size(), 12)
+		assert_true(thorns._circle.visible)
 		for frame in (53 if ring == 0 else 32):
 			warden._physics_process(1.0 / 60.0)
 		assert_eq(find_children("*", "Projectile", false, false).size(), ring * 12)
+		assert_eq(_player.health.current, _player.health.max_health - ring * thorns.damage)
 		warden._physics_process(1.0 / 60.0)
 		_assert_volley(warned, ring * 12)
+		# No world steps between rings, so only the circles can have hit.
+		assert_eq(_player.health.current, _player.health.max_health - (ring + 1) * thorns.damage)
 	assert_false(thorns._marks.visible)
+	assert_false(thorns._circle.visible)
+
+
+func test_a_thorn_circle_hits_the_feet_only_and_the_next_one_locks_at_release() -> void:
+	var warden := _enemy("hedge_warden", Vector3.FORWARD * 5.0)
+	var thorns := _skill(warden, "Thorns") as Thorns
+	warden._on_aggroed(_player)
+	warden._start(thorns, Vector3.BACK * 5.0)
+	assert_eq((thorns._circle.mesh as PlaneMesh).size, Vector2(1.8, 1.8))
+	_player.global_position.x = 0.91
+	await wait_physics_frames(2)
+	assert_eq(thorns._circle.global_position.x, 0.0)
+	warden._physics_process(SkillUse.of(thorns).wind_up)
+	assert_eq(_player.health.current, _player.health.max_health, "feet outside the first")
+	assert_almost_eq(thorns._circle.global_position.x, 0.91, 0.001)
+	_player.global_position.x += 0.89
+	await wait_physics_frames(2)
+	warden._physics_process(thorns.between)
+	assert_eq(_player.health.current, _player.health.max_health - thorns.damage, "feet inside the second")
+
+
+func test_the_fox_can_walk_out_of_every_thorn_circle_after_reacting() -> void:
+	var warden := _enemy("hedge_warden", Vector3.FORWARD * 5.0)
+	var thorns := _skill(warden, "Thorns") as Thorns
+	var movement := _player.get_node(^"Movement") as Movement
+	await wait_physics_frames(2)
+	warden._on_aggroed(_player)
+	warden._start(thorns, Vector3.BACK * 5.0)
+	for ring in 3:
+		assert_true(thorns._circle.visible)
+		for frame in (54 if ring == 0 else 33):
+			var direction := Vector3.ZERO if frame < 12 else Vector3.RIGHT
+			_player.velocity = movement.next_velocity(_player.velocity, direction, 1.0 / 60.0)
+			_player.move_and_slide()
+			await wait_physics_frames(1)
+			warden._physics_process(1.0 / 60.0)
+		assert_eq(_player.health.current, _player.health.max_health)
+	assert_false(thorns._circle.visible)
+	for frame in 12: # keep walking into the gap before stopping
+		_player.move_and_slide()
+		await wait_physics_frames(1)
+	await wait_seconds(1.9) # let the last ring fly its whole Range
+	assert_eq(_player.health.current, _player.health.max_health, "the way out also clears the flying thorns " + str(_player.position))
+
+
+func test_thorns_skip_a_spot_behind_a_wall_underground_or_out_of_range() -> void:
+	var warden := _enemy("hedge_warden", Vector3.FORWARD * 5.0)
+	var thorns := _skill(warden, "Thorns") as Thorns
+	var wall := Fixture.wall_at(self, Vector3(0, 0.5, -2))
+	await wait_physics_frames(2)
+	warden._on_aggroed(_player)
+	warden._start(thorns, Vector3.BACK * 5.0)
+	assert_false(thorns._circle.visible)
+	wall.free()
+	_player.go_underground()
+	warden._physics_process(SkillUse.of(thorns).wind_up)
+	assert_false(thorns._circle.visible)
+	_player.come_up()
+	_player.global_position.z = 5.0
+	warden._physics_process(thorns.between)
+	assert_false(thorns._circle.visible)
 
 
 func test_interrupting_a_volley_clears_its_marks() -> void:
 	var warden := _enemy("hedge_warden", Vector3.FORWARD * 4.0)
 	var thorns := _skill(warden, "Thorns") as Thorns
-	warden._start(thorns, Vector3.BACK)
+	warden._on_aggroed(_player)
+	warden._start(thorns, Vector3.BACK * 4.0)
+	assert_true(thorns._circle.visible)
+	warden._end_wind_up()
+	assert_false(thorns._circle.visible, "first circle cancelled")
+	warden._start(thorns, Vector3.BACK * 4.0)
 	warden._physics_process(1.0)
 	assert_true(thorns._marks.visible)
+	assert_true(thorns._circle.visible)
 	warden.health.damage(INF)
 	assert_false(thorns._marks.visible, "next ring cancelled")
+	assert_false(thorns._circle.visible, "next circle cancelled")
 	var heron := _enemy("heron", Vector3.FORWARD * 4.0)
 	var feathers := _skill(heron, "Feathers") as Throw
 	heron._start(feathers, Vector3.BACK)

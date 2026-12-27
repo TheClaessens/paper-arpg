@@ -54,6 +54,16 @@ func test_a_harpoon_tracks_locks_releases_and_snags_in_order() -> void:
 	assert_eq(heard, [TRACK, LOCK, RELEASE, SNAG] as Array[AudioStream])
 
 
+func test_each_harpoon_warns_before_its_full_hit() -> void:
+	_boss("hookjaw")
+	await wait_physics_frames(425)
+	var volley: Array[AudioStream] = []
+	for shot in 4:
+		volley.append_array([TRACK, LOCK, RELEASE])
+	assert_eq(heard, volley)
+	assert_eq(player.health.current, player.health.max_health - 4.0 * 20.0)
+
+
 func test_death_cancels_the_locked_harpoons_release() -> void:
 	var boss := _boss("hookjaw")
 	await wait_physics_frames(110)
@@ -79,6 +89,9 @@ func test_a_wave_sounds_at_the_swell_and_when_the_front_starts() -> void:
 	assert_eq(heard, [SWELL] as Array[AudioStream])
 	await wait_physics_frames(70)
 	assert_eq(heard, [SWELL, FRONT] as Array[AudioStream])
+	await wait_physics_frames(150)
+	assert_eq(heard, [SWELL, FRONT, SWELL, FRONT] as Array[AudioStream])
+	assert_eq(player.health.current, player.health.max_health - 2.0 * 23.0)
 
 
 func _assert_press_cues(speed: float) -> void:

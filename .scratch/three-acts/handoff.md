@@ -44,9 +44,23 @@ Defeat the Blind Press and leave the arena to unlock the **Map device**.
   lamps. `WallPieces` batches the two sizes for each Level. The Tower map uses the same scene.
   Run `node --test tests/folded_card.test.cjs` to compare all eight meshes with their sources.
 
+## Standing still
+
+- The Hedge Warden locks a circle at the target's feet before each ring. Step out of the
+  circle and through a gap in the ring. The next circle appears when the previous one hits.
+- Each of Hookjaw's four harpoons locks separately. Snag one for 2.7 s of Recovery.
+  The spent post stays down until the other post takes a harpoon. Hookjaw changes sides
+  between volleys so one spot cannot keep lining up both posts.
+- Breakwater marks the second gap only after the first wave clears. Even with an Ally
+  drawing Aggro, the gap stays within walking distance of the fox.
+- Run `tools/test.sh boss_balance` for seed 2026. A stationary fox throws Rapid carrots
+  from five units away, with +20% Damage, −5% Cooldown, +15 Health, +5% Armour and
+  +5% Speed. It targets nearby summons during Roll. The test removes unrelated Enemies.
+  A timeout, an untouched Boss or a dead Boss fails the check.
+
 ## Verification
 
-`tools/check.sh` passed with 1,269 tests on Godot 4.7.2. The rendered smoke test ran all 21 Levels,
+`tools/check.sh` passed with 1,281 tests on Godot 4.7.2. The rendered smoke test ran all 21 Levels,
 bought an upgrade and cleared Tower, Ferry, Floodgate and Overprint. It used direct kills to test
 travel, rewards and persistence. Continue returned to the Depot with all three destinations cleared.
 Separate combat tests exercise actual attack timing and damage.
@@ -60,11 +74,17 @@ The corner tests walk 48 Blind Press routes and 16 Cutter and Binder routes at n
 Express speed. They include the arena's pillars but omit the moving Boss. The five recorded
 Sound mixes peaked between −1.2 and −1.0 dBFS with Music off.
 
-In 22 scripted Act I fights, a moving fox with Rapid carrots alone beat the Warden in 35–47 s
-and the Heron in 24 s. It beat the Undelivered once in four attempts, in 140 s. With three
-rare pieces it won twice in four attempts. A stationary geared fox beat the Warden. More
-Health alone did little to change that, so Health stays at 420, 480 and 1,300. The tests
-kept summons, removed other Enemies and allowed 0.2 s to react.
+Before this pass the stationary fox beat the Warden, Hookjaw and Breakwater on all eight
+seeds (2026, 2027, 42, 623, 99, 717, 1001, 15). It now loses all 152 fights across nine
+campaign Bosses and ten map and seal combinations. At seed 2026 the three Bosses had
+74/420, 127/400 and 137/540 Health left. Health and Damage per Hit stayed the same.
+All three also won from eight more starting spots per seed, including behind a post.
+
+In 96 separate fights against those three, a walking fox won in both directions on each
+seed with and without the three rare pieces. It waited 0.2 s to react and never used Burrow.
+These are scripted routes. In the earlier Act I tests a fox with Rapid carrots alone beat
+the Heron in 24 s and the Undelivered once in four tries, in 140 s. With Gear it beat the
+Undelivered twice in four tries.
 
 Quitting the standalone game scene in a headless run left 147 resources loaded. The same probe on
 `ce84739a` reported the same count. Inspect shutdown separately from play and Save tests.

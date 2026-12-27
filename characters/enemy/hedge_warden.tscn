@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="skill_use"]
 [ext_resource type="Script" path="res://skills/enemy/thorns.gd" id="thorns"]
 [ext_resource type="Script" path="res://skills/enemy/volley_marks.gd" id="volley_marks"]
+[ext_resource type="Script" path="res://skills/enemy/ground_mark.gd" id="ground_mark"]
 [ext_resource type="PackedScene" path="res://characters/enemy/thrown/thorn.tscn" id="ball"]
 [ext_resource type="Script" path="res://characters/guard/guard.gd" id="guard"]
 [ext_resource type="AudioStream" path="res://sounds/warden_roll_warning.tres" id="roll_warning"]
@@ -105,6 +106,7 @@ projectile_speed = 5.0
 cooldown = 5.0
 range = 9.0
 damage = 10.0
+burst_radius = 0.9
 sound = ExtResource("quills_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Thorns"]
@@ -116,6 +118,9 @@ wind_up_sound = ExtResource("thorns_warning")
 
 [node name="VolleyMarks" type="Node3D" parent="Skills/Thorns"]
 script = ExtResource("volley_marks")
+
+[node name="Circle" type="MeshInstance3D" parent="Skills/Thorns"]
+script = ExtResource("ground_mark")
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("wind_up")

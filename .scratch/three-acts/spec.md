@@ -5,8 +5,8 @@ Each Act has two mini-bosses and one finale. Keep all nine Levels of Act I. The 
 | Time target | Route | Test |
 |---|---|---|
 | 0–20 min | Garden gate → Hedge Warden → Heron → The Undelivered | Keep the current Act I route, Skills and letter delivery. |
-| 20–26 | Depot → Fishing Quay → Net Sheds | Hookjaw aims a harpoon. Line up a post before the lane locks. |
-| 26–33 | Tide Steps | Breakwater sends a wave through the arena. Find its moving gap. |
+| 20–26 | Depot → Fishing Quay → Net Sheds | Sidestep Hookjaw’s harpoons or catch one on a fresh post. |
+| 26–33 | Tide Steps | Cross two waves through their moving gaps. |
 | 33–40 | Ferry Basin | The Mooring Crab combines the cable and wave. Free the ferry. |
 | 40–47 | Depot → Causeway → Route Archive | The Cutter marks its strikes in order. Cross the first lane when it clears. |
 | 47–54 | Survey Walk | The Binder alternates rows and columns. Move through a spent lane. |
@@ -169,7 +169,7 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
   the ring flies, thorns erupt once within 0.9 units of the spot. Lock the first spot at
   Wind-up and each following one as the previous ring flies. Leave the marks where they
   were aimed. Skip a hidden or unreachable target. Cancel unspent marks with the Skill.
-- Hookjaw fires in volleys. Each harpoon tracks, locks and fires separately. A snag on
+- Hookjaw fires four harpoons and changes sides between volleys. Each shot tracks and locks. A snag on
   any shot ends the volley and gives the full snag Recovery. The post stays down until
   the other one catches a harpoon. Sidestepping still works. Test both sides of a post.
 - Breakwater sends two waves before Recovery. Let the first front clear, then mark the

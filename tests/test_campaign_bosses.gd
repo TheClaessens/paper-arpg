@@ -60,14 +60,76 @@ func test_every_kind_warns_before_hitting_an_idle_player_and_leaves_an_opening()
 		player.health.restore()
 
 
-func test_a_locked_harpoon_does_not_follow_a_sidestep() -> void:
+# Allow 0.2 s to read a mark, then walk at the fox's base speed.
+func _walk(player: Player, destination: Vector3) -> void:
+	await wait_physics_frames(12)
+	for frame in 48:
+		var remaining := destination - player.global_position
+		if remaining.is_zero_approx():
+			break
+		player.move_and_collide(remaining.limit_length(4.0 / 60.0))
+		await wait_physics_frames(1)
+	assert_almost_eq(player.global_position.distance_to(destination), 0.0, 0.001)
+
+
+func test_each_harpoon_locks_again_and_all_four_can_be_sidestepped_on_foot() -> void:
 	var player := _player()
 	var boss := _boss("hookjaw")
-	await wait_physics_frames(115)
-	assert_eq(_pattern(boss)._step, ArenaSkill.Step.LOCK)
-	player.global_position.x += 3.0
-	await wait_physics_frames(90)
+	var skill := _pattern(boss)
+	for shot in range(1, 5):
+		for frame in 150:
+			if skill._step == ArenaSkill.Step.LOCK and skill._shot == shot:
+				break
+			await wait_physics_frames(1)
+		assert_eq(skill._step, ArenaSkill.Step.LOCK)
+		assert_eq(skill._shot, shot)
+		assert_eq(skill._snag, -1)
+		var relative := ArenaSkill._flat(player.global_position - boss.global_position)
+		assert_almost_eq(relative.cross(skill._way), 0.0, 0.001)
+		var side := skill._way.orthogonal() * (-1.0 if shot % 2 else 1.0)
+		await _walk(player, player.global_position + ArenaSkill._world(side))
+	await wait_physics_frames(45)
+	assert_eq(skill._step, ArenaSkill.Step.RECOVER)
 	assert_eq(player.health.current, player.health.max_health)
+
+
+func test_a_snag_on_the_second_shot_stops_the_third_and_gives_full_recovery() -> void:
+	var player := _player()
+	var boss := _boss("hookjaw")
+	var skill := _pattern(boss)
+	await wait_physics_frames(108)
+	assert_eq(skill._step, ArenaSkill.Step.LOCK)
+	var post := Vector3(5.5, 0.0, 8.5)
+	await _walk(player, post + (post - boss.global_position).normalized() * 0.6)
+	await wait_physics_frames(95)
+	assert_eq(skill._shot, 2)
+	assert_eq(skill._step, ArenaSkill.Step.SNAG)
+	assert_eq(skill._duration, 2.7)
+	assert_gt(boss.recovery_fraction(), 0.0)
+	assert_eq(player.health.current, player.health.max_health)
+
+
+func test_a_post_does_not_shelter_a_stationary_fox_forever() -> void:
+	var player := _player()
+	player.global_position = Vector3(4.5, 0.0, 8.5)
+	var skill := _pattern(_boss("hookjaw"))
+	await wait_physics_frames(180)
+	assert_eq(skill._step, ArenaSkill.Step.SNAG)
+	assert_eq(skill._spent, 0)
+	assert_eq(player.health.current, player.health.max_health)
+	await wait_physics_frames(360)
+	assert_lt(skill._posts[0].scale.y, 1.0)
+	assert_lt(player.health.current, player.health.max_health)
+
+
+func test_a_post_behind_the_fox_ends_the_volley_after_the_hit() -> void:
+	var player := _player()
+	player.global_position = Vector3(7.5, 0.0, 8.5)
+	var skill := _pattern(_boss("hookjaw"))
+	await wait_physics_frames(180)
+	assert_eq(skill._step, ArenaSkill.Step.SNAG)
+	assert_eq(skill._shot, 1)
+	assert_eq(player.health.current, player.health.max_health - 20.0)
 
 
 func test_the_crab_holds_its_phase_through_a_volley_and_snags_only_on_a_fresh_post() -> void:
@@ -86,7 +148,7 @@ func test_the_crab_holds_its_phase_through_a_volley_and_snags_only_on_a_fresh_po
 	assert_eq(skill._spent, 0)
 	assert_eq(player.health.current, player.health.max_health)
 	assert_eq(skill._duration, 2.45)
-	assert_false(skill._second)
+	assert_eq(skill._shot, 1)
 	await wait_physics_frames(380)
 	assert_eq(skill._phase, 3)
 	assert_ne(skill._snag, 0)
@@ -101,6 +163,62 @@ func test_the_wave_checks_each_crossing_once_even_when_the_fox_is_underground() 
 	player.come_up()
 	await wait_physics_frames(60)
 	assert_eq(player.health.current, player.health.max_health)
+
+
+func test_breakwater_marks_two_walkable_gaps_one_at_a_time_before_recovery() -> void:
+	var player := _player()
+	var start := ArenaSkill._flat(player.global_position)
+	var boss := _boss("breakwater")
+	var skill := _pattern(boss)
+	await wait_physics_frames(62)
+	for crossing in 2:
+		assert_eq(skill._waves.size(), 1)
+		if skill._waves.is_empty():
+			return
+		var wave := skill._waves[0]
+		assert_lt(wave.age, 0.1)
+		assert_eq(wave.warning, 1.03)
+		assert_eq(boss.recovery_fraction(), 0.0)
+		var relative := ArenaSkill._flat(player.global_position) - wave.centre
+		var turn := angle_difference(relative.angle(), wave.gap)
+		if crossing == 0:
+			assert_lt(turn, 0.0)
+		else:
+			assert_gt(turn, 0.0)
+		var goal := wave.centre + Vector2.from_angle(wave.gap) * relative.length()
+		if crossing == 1:
+			# Mirroring from the new position sends the fox back where it started.
+			assert_lt(goal.distance_to(start), 0.01)
+		await _walk(player, ArenaSkill._world(goal))
+		for frame in 180:
+			if wave.has_left_room():
+				break
+			await wait_physics_frames(1)
+		assert_true(wave.has_left_room())
+		assert_eq(player.health.current, player.health.max_health)
+	await wait_physics_frames(25)
+	assert_gt(boss.recovery_fraction(), 0.0)
+
+
+func test_breakwater_leaves_the_crossing_by_the_fox_when_an_ally_draws_aggro() -> void:
+	var player := _player()
+	var boss := _boss("breakwater")
+	var ally := preload("res://skills/sprout/small_sprout.tscn").instantiate() as Ally
+	ally.be_with(player, (player.get_node(^"Skills/Sprout") as Skill).snapshot([]))
+	ally.position = Vector3(7.5, 0, 7)
+	ally.draw_radius = 4.0
+	add_child_autofree(ally)
+	ally.set_physics_process(false)
+	ally.come_up()
+	await wait_physics_frames(62)
+	assert_eq(boss.quarry(), ally)
+	var wave := _pattern(boss)._waves[0]
+	var start := ArenaSkill._flat(player.global_position)
+	var gap := wave.centre + Vector2.from_angle(wave.gap) * start.distance_to(wave.centre)
+	await _walk(player, ArenaSkill._world(gap))
+	await wait_physics_frames(50)
+	assert_eq(player.health.current, player.health.max_health)
+	assert_lt(ally.health.current, ally.health.max_health)
 
 
 func test_the_press_clamps_before_the_six_interleaved_strikes_and_clears_after_them() -> void:
