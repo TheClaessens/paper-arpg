@@ -7,6 +7,6 @@
 script = ExtResource("1_stamp")
 kind = &"clover"
 title = "Clover stamp"
-line = "Each skill skips its cooldown 6% of the time"
+line = "6% chance to skip cooldown"
 texture = ExtResource("4_texture")
 ready_chance = 0.06

@@ -33,7 +33,6 @@ shadow = 3
 script = ExtResource("piece")
 word = &"flowerpot"
 title = "Flowerpot"
-description = "The plant's fine, thanks. It was my head the pot broke on."
 power_line = "1% more damage per kill, up to 40% more. Resets when the Round ends."
 grows_to = 40.0
 is_dungeon_only = true

@@ -10,8 +10,8 @@ extends Control
 ##   natural part too), then the area's Spares, pieces of the same kind together, the rarest first.
 ##   Yellow marks the selected tile. The count of loose Stamps and the player's Gold stay below;
 ## - right, the selected piece: its art in a stamp, its name, its Rarity with "equipped" or what it
-##   replaces, its Stats, a legendary one's power, what the worn piece does instead and its line, which
-##   scroll when long, its Sockets, and its action: Equip for a Spare, Remove for worn Gear, none for the
+##   replaces, its Stats, a legendary one's power, and the worn power for comparison. These
+##   scroll when long. Sockets and actions follow: Equip for a Spare, Remove for worn Gear, none for the
 ##   bare head or a natural part.
 ## Pressing a Socket (X for the first empty one) opens it: the grid then shows Stamps, first what the
 ## Socket holds, then the loose ones, and the arrows go from Socket to Socket. The action sticks a Stamp
@@ -29,14 +29,13 @@ signal back_pressed
 const TileScene := preload("res://ui/gear_tile.tscn")
 ## The areas' headings, by GearPiece.Area.
 const HEADINGS: Array[String] = ["Headwear", "Casting paw", "Back"]
-## The bare head is no GearPiece, so the screen keeps its name and line.
+## The bare head is no GearPiece, so the screen keeps its name.
 const BARE_HEAD := "Bare head"
 const EMPTY_SOCKET := "Empty socket"
-const EMPTY_SOCKET_LINE := "A stamp here helps every skill while you wear this."
-const NO_STAMPS_LINE := "A stamp here helps every skill while you wear this. Get stamps from enemies and chests."
+const EMPTY_SOCKET_LINE := "Insert a stamp to use its effect while equipped."
+const NO_STAMPS_LINE := "Find stamps in chests and enemy drops."
 ## The side of a Socket under the piece, in HUD units.
 const SOCKET_SIDE := 76.0
-const BARE_HEAD_LINE := "The wind has a clear run between your ears."
 ## The grid's column, as wide as three tiles need; the fox's column takes this share of the rest.
 const GRID_WIDTH := 350.0
 const FOX_SHARE := 180.0 / 395.0
@@ -435,8 +434,7 @@ func _show_piece() -> void:
 	(%Stats as Label).text = "\n".join(gear.stat_lines()) if gear else ""
 	(%Stats as Label).visible = gear != null and not gear.affixes.is_empty()
 	_stats.show_stats(player.satchel, gear)
-	_describe(piece.power_line if gear and gear.has_power() else "", "Worn now: %s" % other if other else "",
-			piece.description if piece else BARE_HEAD_LINE)
+	_describe(piece.power_line if gear and gear.has_power() else "", "Worn now: %s" % other if other else "")
 	(%Press as Control).hide()
 	_hints.set_word("Y", "")
 	_show_sockets(gear)
@@ -454,7 +452,7 @@ func _show_stamp() -> void:
 	_stats.show_stats(player.satchel, null)
 	_say("In %s" % _open.title() if _worn() else "%d loose" % loose, _worn())
 	var hint := EMPTY_SOCKET_LINE if player.satchel.stamps else NO_STAMPS_LINE
-	_describe(stamp.line if stamp else "", "", "" if stamp else hint)
+	_describe(stamp.line if stamp else hint)
 	var presses := stamp != null and not _worn() and player.satchel.can_press(stamp)
 	(%Press as Control).visible = presses
 	if presses:
@@ -475,10 +473,13 @@ func _say(words: String, worn: bool) -> void:
 
 
 # The lines under the rule, each hidden when there is nothing to say.
-func _describe(power: String, instead: String, line: String) -> void:
-	for each: Array in [[%Power, power], [%Instead, instead], [%Description, line]]:
-		(each[0] as Label).text = each[1]
-		(each[0] as Label).visible = not (each[1] as String).is_empty()
+func _describe(power: String, instead := "") -> void:
+	var effect := %Power as Label
+	var comparison := %Instead as Label
+	effect.text = power
+	effect.visible = not power.is_empty()
+	comparison.text = instead
+	comparison.visible = not instead.is_empty()
 
 
 # `gear`'s Sockets under it. The first empty one has a dot while there is a loose Stamp for it.

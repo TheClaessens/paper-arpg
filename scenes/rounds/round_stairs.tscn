@@ -42,7 +42,7 @@ no_depth_test = true
 modulate = Color(1, 0.95686275, 0.83529412, 1)
 outline_modulate = Color(0.0863, 0.1843, 0.3412, 1)
 text = "Express
-Enemies run faster"
++25% enemy speed"
 font = ExtResource("5_font")
 font_size = 44
 outline_size = 14

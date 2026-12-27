@@ -14,9 +14,8 @@ enum Area { HEADWEAR, CASTING_PAW, BACK }
 @export var area := Area.HEADWEAR
 ## The word `gear` takes for it, such as `airmail`. Empty for a natural part: `none` restores that.
 @export var word: StringName
-## Its name and one line about it, as the Gear screen shows them.
+## Its name on the Gear screen.
 @export var title := ""
-@export_multiline var description := ""
 ## What a legendary one of it does while worn, as one line on the Gear screen, and the Modifiers that do it:
 ## they join every activation of the fox's Skills. Both empty for a piece with no power.
 @export_multiline var power_line := ""

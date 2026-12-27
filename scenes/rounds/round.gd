@@ -18,7 +18,10 @@ const DAMAGE_PER_DEPTH := 0.08
 const MOST_DAMAGE := 1.0
 ## Each Seal's name, and what it does.
 const SEAL_NAMES: Array[String] = ["", "Express", "Fragile", "Bulk post", "Registered"]
-const SEAL_LINES: Array[String] = ["", "Enemies run faster", "Enemies trade health for more damage", "2 more per group, all a bit weaker", "Each dungeon adds 2 tough enemies"]
+const SEAL_LINES: Array[String] = [
+	"", "+25% enemy speed", "-25% enemy health, +30% enemy damage",
+	"+2 per pack, -20% enemy health", "+2 registered enemies per dungeon",
+]
 
 ## How deep it goes, from 1 up.
 var depth := 1
@@ -95,7 +98,7 @@ func heading() -> String:
 
 ## The Seal as the banner says it: its name and what it does. Empty without one.
 func seal_line() -> String:
-	return "" if seal == Seal.NONE else "%s: %s" % [SEAL_NAMES[seal], SEAL_LINES[seal].to_lower()]
+	return "" if seal == Seal.NONE else "%s: %s" % [SEAL_NAMES[seal], SEAL_LINES[seal]]
 
 
 ## How it went, as the Depot says once it is finished.

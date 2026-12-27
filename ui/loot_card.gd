@@ -17,7 +17,6 @@ const GEAR_WIDTH := 560.0
 const SLOTS_WIDTH := 345.0
 const GEAR_ART := 104.0
 const STAMP_ART := 60.0
-const PUT_IT_ON := "Wear it in the pause menu"
 
 @export var player: Player
 ## What gaining a Stamp and a piece of Gear sound like, at once, whichever card shows.
@@ -63,8 +62,7 @@ func _show_item(item: Resource) -> void:
 	(%Name as Label).text = stamp.title if stamp else gear.title()
 	(%Rarity as RarityMark).rarity = Rarity.of(item)
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
-	(%Line as Label).text = stamp.line if stamp else ", ".join(gear.stat_lines())
-	(%Where as Label).text = PUT_IT_ON
+	(%Line as Label).text = stamp.line if stamp else "\n".join(gear.stat_lines())
 	(%Where as Label).visible = gear != null
 	var held: Array[Stamp] = []
 	(%Sockets as SocketMarks).show_sockets(gear.stamps if gear else held)

@@ -6,26 +6,15 @@
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = 1
-text = "Knew you'd reach him. Take the Rounds nobody wants."
+text = "You'll find the Guardian in the third dungeon."
 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("2_line")
 speaker = 1
 player_expression = 4
 villager_expression = 4
-text = "Three gardens a Round, big brute of a guardian in the third."
-
-[sub_resource type="Resource" id="Line_3"]
-script = ExtResource("2_line")
-player_expression = 1
-text = "I'll flatten it by lunch. Then?"
-
-[sub_resource type="Resource" id="Line_4"]
-script = ExtResource("2_line")
-speaker = 1
-villager_expression = 1
-text = "Lunch, love. Then I open the next depth. Harder work, better gear."
+text = "Defeat it and take the stairs back here."
 
 [resource]
 script = ExtResource("1_conversation")
-lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])

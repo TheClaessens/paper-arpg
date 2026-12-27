@@ -430,13 +430,6 @@ layout_mode = 2
 theme_type_variation = &"GearReplaces"
 autowrap_mode = 3
 
-[node name="Description" type="Label" parent="Details/About/Text"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"GearDescription"
-text = "The Briar Post's own cap."
-autowrap_mode = 3
-
 [node name="SocketRow" type="HBoxContainer" parent="Details"]
 unique_name_in_owner = true
 layout_mode = 2

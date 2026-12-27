@@ -113,7 +113,8 @@ func test_selecting_only_browses() -> void:
 	_tiles()[1].grab_focus(true)
 	assert_eq(_text("Name"), "Airmail hat")
 	assert_eq(_text("Words"), "Common, replaces Postal cap")
-	assert_eq(_text("Description"), "Soft flying hat in airmail stripes for letters in a hurry.")
+	assert_false(_shown("Power"))
+	assert_false(_shown("Instead"))
 	assert_true(_shown("Equip"))
 	assert_false(_shown("Remove"))
 	assert_eq(Console.execute("gear"), before, "the fox is unchanged")
@@ -606,6 +607,7 @@ func test_a_pressed_socket_shows_the_stamps_and_sticks_the_chosen_one_in() -> vo
 	assert_eq(_text("Heading"), "Socket")
 	assert_eq(_tiles().size(), 3, "the empty Socket, two kinds of Stamp")
 	assert_eq(_text("Name"), "Thorn stamp", "the first loose one selected")
+	assert_eq(_text("Power"), "+30% stagger duration")
 	(screen.get_node("%Equip") as Button).pressed.emit()
 	var cap := player.satchel.worn(HAT)
 	assert_eq(cap.stamps[0], Stamp.named(&"thorn", 1))
@@ -614,6 +616,7 @@ func test_a_pressed_socket_shows_the_stamps_and_sticks_the_chosen_one_in() -> vo
 	menu.back()
 	assert_true(screen.visible, "Back closes the Socket first")
 	assert_eq(_text("Name"), "Postal cap")
+	assert_false(_shown("Power"), "the Stamp line cleared")
 	assert_eq(_sockets()[0].stamp, Stamp.named(&"thorn", 1))
 	_sockets()[0].pressed.emit()
 	(screen.get_node("%Remove") as Button).pressed.emit()
@@ -699,9 +702,9 @@ func test_it_opens_on_a_new_piece_which_is_then_no_longer_new() -> void:
 # A bar that takes room only while it shows narrows the lines, which can hide it again, without end: that
 # filled the engine's message queue and crashed the game on an iPhone.
 func test_the_lines_keep_their_width_whether_the_scroll_bar_shows_or_not() -> void:
-	screen.area = BACK
+	Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY, 1)
 	_open()
-	screen._select(_tiles()[1])
+	assert_true(_shown("Power"))
 	var about := screen.get_node("%About") as ScrollContainer
 	var lines := about.get_node(^"Text") as Control
 	about.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
