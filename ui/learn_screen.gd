@@ -42,7 +42,7 @@ func _ready() -> void:
 		var cell := _cell(slot)
 		cell.pressed.connect(_put_in.bind(slot))
 		(cell.get_node("Tag/Margin/Name") as Label).text = SkillBarView.slot_name(slot).trim_suffix(" slot").to_upper()
-		var button := cell.get_node("Slot") as SkillSlotButton
+		var button := _slot_button(slot)
 		var at := Vector2(cell.size.x / 2.0, SkillBarView.SLOT_Y)
 		if button.diamond:
 			button.place(at, SkillBarView.MAIN_AREA, SkillBarView.MAIN_DIAMOND)
@@ -108,19 +108,25 @@ func _deal() -> void:
 		for scene in checkpoint.skills:
 			var card := CardScene.instantiate() as LearnCard
 			_cards.add_child(card)
-			var why_not := ""
-			if player.knows(scene):
-				why_not = "LEARNED"
-			elif checkpoint.level > player.character_level.current:
-				why_not = "LEVEL %d" % checkpoint.level
-			elif scene not in open_now:
-				why_not = "AFTER %s" % (_cards.get_child(0) as LearnCard).title.to_upper()
+			var why_not := _why_closed(scene, checkpoint, open_now)
 			card.show_skill(scene, why_not)
 			card.choose(false)
 			card.focus_entered.connect(_choose.bind(card))
 			card.pressed.connect(_press.bind(card))
 			if _chosen == null and why_not == "":
 				_choose(card)
+
+
+# What the tag on the card of `scene`, a Skill of `checkpoint`, says: why it can't be learned now, or nothing
+# if it can.
+func _why_closed(scene: PackedScene, checkpoint: Checkpoint, open_now: Array[PackedScene]) -> String:
+	if player.knows(scene):
+		return "LEARNED"
+	if checkpoint.level > player.character_level.current:
+		return "LEVEL %d" % checkpoint.level
+	if scene not in open_now:
+		return "AFTER %s" % (_cards.get_child(0) as LearnCard).title.to_upper()
+	return ""
 
 
 func _choose(card: LearnCard) -> void:
@@ -153,7 +159,7 @@ func _show_slots() -> void:
 	for slot in SkillBar.SLOTS:
 		var cell := _cell(slot)
 		var skill := player.skill_bar.skill_in(slot)
-		(cell.get_node("Slot") as SkillSlotButton).show_skill(skill)
+		_slot_button(slot).show_skill(skill)
 		var title := cell.get_node("Title") as Label
 		title.text = skill.title if skill else "Empty"
 		title.theme_type_variation = &"TrayTitleInk" if skill else &"TrayTitleEmpty"
@@ -165,11 +171,10 @@ func _show_slots() -> void:
 func _put_in(slot: int) -> void:
 	if Console.is_open():
 		return
-	var button := _cell(slot).get_node("Slot") as SkillSlotButton
 	player.learning.learn(_chosen.scene, slot)
 	Sounds.play(learn_sound)
 	_close()
-	learned.emit(slot, button.centre())
+	learned.emit(slot, _slot_button(slot).centre())
 
 
 func _close() -> void:
@@ -180,6 +185,10 @@ func _close() -> void:
 
 func _cell(slot: int) -> Button:
 	return get_node("%%Place/Tray/Cell%d" % slot) as Button
+
+
+func _slot_button(slot: int) -> SkillSlotButton:
+	return _cell(slot).get_node("Slot") as SkillSlotButton
 
 
 func _layout() -> void:
