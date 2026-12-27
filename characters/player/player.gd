@@ -52,7 +52,8 @@ var skill_bar: SkillBar:
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
 var _facing_throw := false # a quick Burrow can turn away from a throw at once
-var _early_stick := Vector3.ZERO # the right stick can spring back before the button lifts
+# Only an early press tracks the right stick before the Aim shows. ZERO means it hasn't moved yet.
+var _early_stick := SkillBar.NO_AIM
 var _reached: Reachable # what it can use from where it stands; ask reached(), as it may be gone since
 
 @onready var _controls: Controls = $Controls
@@ -224,10 +225,9 @@ func _physics_process(delta: float) -> void:
 	_slide()
 	var aim := _controls.aim_direction()
 	if aiming:
-		_early_stick = Vector3.ZERO # the visible Aim now keeps its own history
-	elif _controller_aim.slot != SkillBar.NONE and not aim.is_zero_approx():
-		if not skill_bar.skill_in(_controller_aim.slot).is_ready():
-			_early_stick = aim
+		_early_stick = SkillBar.NO_AIM # the visible Aim now keeps its own history
+	elif _controller_aim.slot != SkillBar.NONE and _early_stick.is_finite() and not aim.is_zero_approx():
+		_early_stick = aim
 	if aiming and aim.is_zero_approx():
 		aim = _controls.move_direction()
 	_face_aim_left = maxf(0.0, _face_aim_left - delta)
@@ -303,7 +303,7 @@ func _on_slot_pressed(slot: int, on_controller: bool) -> void:
 			_controller_aim.lift(_controller_aim.slot)
 			if skill.aim_mode.waits_for_lift:
 				_controller_aim.start(slot)
-				_early_stick = Vector3.ZERO if skill.is_ready() else _controls.aim_direction()
+				_early_stick = SkillBar.NO_AIM if skill.is_ready() else _controls.aim_direction()
 		if skill.aim_mode.waits_for_lift:
 			return
 	skill_bar.press(slot)
@@ -315,7 +315,7 @@ func _on_slot_pressed(slot: int, on_controller: bool) -> void:
 func _on_controller_aim_let_go(slot: int, push: Vector2) -> void:
 	var skill := skill_bar.skill_in(slot)
 	var aim := _aim_from_push(skill, push)
-	if not aim.is_finite() and (not skill.is_ready() or not _early_stick.is_zero_approx()):
+	if not aim.is_finite() and _early_stick.is_finite():
 		var stick := _controls.aim_direction()
 		if stick.is_zero_approx():
 			stick = _early_stick

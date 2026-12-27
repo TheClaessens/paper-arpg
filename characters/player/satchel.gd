@@ -209,6 +209,8 @@ func press(stamp: Stamp) -> String:
 		return "Pressing takes %d loose Stamps that are alike" % PRESSED
 	for copy in PRESSED:
 		stamps.erase(stamp)
+	if stamp not in stamps:
+		unseen.erase(stamp)
 	stamps.append(stamp.next())
 	changed.emit()
 	return ""

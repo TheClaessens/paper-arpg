@@ -47,6 +47,7 @@ var _positions: Array[Vector2] = POSTS
 var _spent := -1
 var _snag := -1
 var _shot := 0
+var _next_side := 0.0
 var _second_wave := false
 var _way := Vector2.RIGHT
 var _reach := 0.0
@@ -198,6 +199,9 @@ func _advance() -> bool:
 			_enter(Step.LOCK, 0.64 if pattern == Pattern.HOOKJAW else (0.52 if _shot == 2 else 0.59), &"wind_up")
 			Sounds.play(lock_sound)
 		Step.LOCK:
+			if pattern == Pattern.HOOKJAW:
+				# Approach from the other side after the last harpoon, even if a post ends the volley.
+				_next_side = -1.0 if character.global_position.x > _target.x else 1.0
 			_strike(release_sound)
 			_tip = 0.0
 			_enter(Step.FIRE, maxf(0.18, _reach / _cable_speed()), &"strike")
@@ -283,8 +287,8 @@ func _move(delta: float) -> void:
 			destination = ArenaFolds.FLOOR.get_center()
 			speed = 3.2
 		Pattern.HOOKJAW, Pattern.CRAB:
-			if pattern == Pattern.HOOKJAW and _cycle > 1:
-				side = 1.0 if _cycle % 2 == 0 else -1.0
+			if pattern == Pattern.HOOKJAW and _next_side != 0.0:
+				side = _next_side
 			destination = _target + Vector2(side * 4.2, sin(_cycle * 1.9) * 2.3)
 			speed = 3.5
 		Pattern.PRESS:

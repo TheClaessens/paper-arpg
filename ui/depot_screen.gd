@@ -78,6 +78,7 @@ func _ready() -> void:
 	_counter.message.connect(show_status)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	set_process(false)
 
 
 func open(player: Player, progress: SaveGame, initial_page := Page.HOME) -> void:
@@ -94,11 +95,21 @@ func open(player: Player, progress: SaveGame, initial_page := Page.HOME) -> void
 
 
 func close() -> void:
-	if not visible or Console.is_open():
+	if not visible:
 		return
 	hide()
-	get_tree().paused = false
+	if Console.is_open():
+		# The Console restores the pause it found, so release the Depot's pause once it closes.
+		set_process(true)
+	else:
+		get_tree().paused = false
 	closed.emit()
+
+
+func _process(_delta: float) -> void:
+	if not Console.is_open():
+		set_process(false)
+		get_tree().paused = false
 
 
 func show_device(device: InputDevice.Device) -> void:

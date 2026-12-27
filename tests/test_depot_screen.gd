@@ -25,6 +25,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Sounds.played.disconnect(_on_played)
+	if Console.is_open():
+		Console._toggle_panel()
 	get_tree().paused = false
 	await wait_process_frames(1) # discard the rebuilt buttons
 	Appearance.forget_session()
@@ -50,6 +52,29 @@ func test_back_returns_to_the_depot_then_resumes_play() -> void:
 	assert_false(depot.visible)
 	assert_false(get_tree().paused)
 	assert_signal_emitted(depot, "closed")
+
+
+func test_closing_the_workbench_under_the_open_console_releases_its_pause() -> void:
+	depot.open(player, progress, DepotScreen.Page.WORKBENCH)
+	Console._toggle_panel()
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	get_viewport().push_input(escape, true)
+	assert_true(Console.is_open())
+	assert_true(_button("SalvageTab").is_visible_in_tree())
+	assert_signal_not_emitted(depot, "closed")
+
+	depot.close() # Game closes the Depot before changing Levels.
+	assert_false(depot.visible)
+	assert_signal_emit_count(depot, "closed", 1)
+	assert_true(get_tree().paused)
+	await wait_process_frames(1)
+	assert_true(get_tree().paused)
+
+	Console._toggle_panel()
+	await wait_process_frames(1)
+	assert_false(get_tree().paused)
 
 
 func test_the_route_offers_the_current_encounter_and_replays() -> void:

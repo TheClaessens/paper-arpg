@@ -431,8 +431,9 @@ func _show_piece() -> void:
 	else:
 		_say(_with_rarity(gear, "replaces %s" % _title(worn)), false)
 	var other := now.piece.power_line if now and now != gear and now.has_power() else ""
-	(%Stats as Label).text = "\n".join(gear.stat_lines()) if gear else ""
-	(%Stats as Label).visible = gear != null and not gear.affixes.is_empty()
+	var stats_label := %Stats as Label
+	stats_label.text = "\n".join(gear.stat_lines()) if gear else ""
+	stats_label.visible = not stats_label.text.is_empty()
 	_stats.show_stats(player.satchel, gear)
 	_describe(piece.power_line if gear and gear.has_power() else "", "Worn now: %s" % other if other else "")
 	(%Press as Control).hide()

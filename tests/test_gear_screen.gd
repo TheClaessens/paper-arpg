@@ -103,8 +103,20 @@ func test_it_opens_on_the_worn_piece_checked_then_the_spares() -> void:
 	assert_eq(_checked(), [true, false] as Array[bool])
 	assert_eq(_text("Name"), "Postal cap", "the first tile selected")
 	assert_eq(_text("Words"), "Common, equipped")
+	assert_false(_shown("Stats"), "the plain cap has no Stats")
 	assert_true(_shown("Remove"), "worn Gear can come off")
 	assert_false(_shown("Equip"))
+
+
+func test_a_plain_piece_shows_its_workbench_rank() -> void:
+	var satchel := player.satchel
+	satchel.gold = 25
+	satchel.scrap = 1
+	var bench := Workbench.new(satchel, 2)
+	assert_eq(bench.upgrade(satchel.worn(HAT), 0, 0), "")
+	_open()
+	assert_eq(_text("Stats"), "+11 health")
+	assert_true(_shown("Stats"))
 
 
 func test_selecting_only_browses() -> void:

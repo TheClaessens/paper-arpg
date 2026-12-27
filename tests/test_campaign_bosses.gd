@@ -112,12 +112,16 @@ func test_a_snag_on_the_second_shot_stops_the_third_and_gives_full_recovery() ->
 func test_a_post_does_not_shelter_a_stationary_fox_forever() -> void:
 	var player := _player()
 	player.global_position = Vector3(4.5, 0.0, 8.5)
-	var skill := _pattern(_boss("hookjaw"))
+	var boss := _boss("hookjaw")
+	var skill := _pattern(boss)
 	await wait_physics_frames(180)
 	assert_eq(skill._step, ArenaSkill.Step.SNAG)
 	assert_eq(skill._spent, 0)
 	assert_eq(player.health.current, player.health.max_health)
+	var first := boss.global_position.x
+	assert_gt(first, player.global_position.x)
 	await wait_physics_frames(360)
+	assert_lt(boss.global_position.x, first, "approach from the left after firing from the right")
 	assert_lt(skill._posts[0].scale.y, 1.0)
 	assert_lt(player.health.current, player.health.max_health)
 

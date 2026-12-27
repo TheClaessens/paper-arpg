@@ -136,6 +136,48 @@ func test_a_stick_that_springs_back_before_the_button_still_aims_an_early_throw(
 	assert_eq(asked, [[0, Vector3.LEFT * player._range_of(carrot)]])
 
 
+func test_an_early_carrot_keeps_the_stick_aim_chosen_after_cooldown() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(0, carrot)
+	carrot.start_cooldown(0.12)
+	_button(ATTACK, true)
+	_play_for(0.12)
+	carrot.cool_down(0.12)
+	_stick(JOY_AXIS_RIGHT_X, -1.0)
+	_play_for(FRAME)
+	_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_stick(JOY_AXIS_LEFT_X, 1.0)
+	_play_for(FRAME)
+	assert_false(marker.visible, "still a quick press")
+	_button(ATTACK, false)
+	_play_for(FRAME)
+	assert_eq(asked, [[0, Vector3.LEFT * player._range_of(carrot)]])
+
+
+func test_an_early_carrot_reads_the_stick_at_lift_between_physics_steps() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(0, carrot)
+	carrot.start_cooldown(0.12)
+	_button(ATTACK, true)
+	_play_for(0.12)
+	carrot.cool_down(0.12)
+	_stick(JOY_AXIS_RIGHT_X, -1.0)
+	_button(ATTACK, false)
+	_play_for(FRAME)
+	assert_eq(asked, [[0, Vector3.LEFT * player._range_of(carrot)]])
+
+
+func test_a_ready_carrot_quick_press_sends_no_aim_if_the_stick_is_let_go() -> void:
+	player.skill_bar.set_skill(0, player.skill_named("CarrotThrow"))
+	_button(ATTACK, true)
+	_stick(JOY_AXIS_RIGHT_X, -1.0)
+	_play_for(FRAME)
+	_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_button(ATTACK, false)
+	_play_for(FRAME)
+	assert_eq(asked, [[0, SkillBar.NO_AIM]])
+
+
 func test_holding_aims_a_spot_as_far_as_the_left_stick_is_pushed() -> void:
 	_button(BURROW, true)
 	_stick(JOY_AXIS_LEFT_Y, 0.6) # half way past the deadzone of 0.2

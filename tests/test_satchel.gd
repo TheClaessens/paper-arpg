@@ -191,6 +191,15 @@ func test_three_alike_are_pressed_into_the_next_grade() -> void:
 	satchel.gain(thorn)
 	assert_eq(satchel.press(thorn), "")
 	assert_eq(satchel.stamps, [Stamp.named(&"thorn", 2)] as Array[Stamp])
+	assert_eq(satchel.unseen, [] as Array[Resource], "the consumed grade is gone")
+
+
+func test_pressing_keeps_the_unseen_stamp_when_a_loose_copy_remains() -> void:
+	for copy in Satchel.PRESSED + 1:
+		satchel.gain(thorn)
+	assert_eq(satchel.press(thorn), "")
+	assert_eq(satchel.stamps, [thorn, Stamp.named(&"thorn", 2)] as Array[Stamp])
+	assert_eq(satchel.unseen, [thorn] as Array[Resource])
 
 
 func test_a_save_brings_everything_back_and_passes_over_what_is_gone() -> void:
