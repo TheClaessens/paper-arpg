@@ -40,7 +40,7 @@ The interchangeable pieces of paper a playable Character wears. The fox can wear
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. Under the fox stand its **Stats**, with what the selected piece would change. Pressing one of the piece's Gear Sockets shows the Stamps in place of the pieces. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
+The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's name, Rarity, Stats, Sockets and any active power. Under the fox stand its **Stats**, with what the selected piece would change. Pressing one of the piece's Gear Sockets shows the Stamps in place of the pieces. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
 
 **Confirmation stamp**:
 The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
