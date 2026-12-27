@@ -200,8 +200,8 @@ func _advance() -> bool:
 			Sounds.play(lock_sound)
 		Step.LOCK:
 			if pattern == Pattern.HOOKJAW:
-				# Approach from the other side after the last harpoon, even if a post ends the volley.
-				_next_side = -1.0 if character.global_position.x > _target.x else 1.0
+				# A sidestep after lock cannot change which side the last harpoon came from.
+				_next_side = -1.0 if _way.x < 0.0 else 1.0
 			_strike(release_sound)
 			_tip = 0.0
 			_enter(Step.FIRE, maxf(0.18, _reach / _cable_speed()), &"strike")

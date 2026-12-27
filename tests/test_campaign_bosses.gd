@@ -126,6 +126,20 @@ func test_a_post_does_not_shelter_a_stationary_fox_forever() -> void:
 	assert_lt(player.health.current, player.health.max_health)
 
 
+func test_a_sidestep_after_lock_does_not_change_hookjaws_next_approach() -> void:
+	var player := _player()
+	player.global_position = Vector3(4.5, 0.0, 8.5)
+	var boss := _boss("hookjaw")
+	var skill := _pattern(boss)
+	await wait_physics_frames(120)
+	assert_eq(skill._step, ArenaSkill.Step.LOCK)
+	assert_lt(skill._way.x, 0.0)
+	player.global_position.x = boss.global_position.x + 1.0
+	await wait_physics_frames(60)
+	assert_eq(skill._step, ArenaSkill.Step.SNAG)
+	assert_eq(skill._next_side, -1.0)
+
+
 func test_a_post_behind_the_fox_ends_the_volley_after_the_hit() -> void:
 	var player := _player()
 	player.global_position = Vector3(7.5, 0.0, 8.5)

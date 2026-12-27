@@ -60,7 +60,7 @@ Defeat the Blind Press and leave the arena to unlock the **Map device**.
 
 ## Verification
 
-`tools/check.sh` passed with 1,287 tests on Godot 4.7.2. The rendered smoke test ran all 21 Levels,
+`tools/check.sh` passed with 1,288 tests on Godot 4.7.2. The rendered smoke test ran all 21 Levels,
 bought an upgrade and cleared Tower, Ferry, Floodgate and Overprint. It used direct kills to test
 travel, rewards and persistence. Continue returned to the Depot with all three destinations cleared.
 Separate combat tests exercise actual attack timing and damage.

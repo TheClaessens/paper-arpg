@@ -73,8 +73,10 @@ func test_closing_the_workbench_under_the_open_console_releases_its_pause() -> v
 	assert_true(get_tree().paused)
 
 	Console._toggle_panel()
-	await wait_process_frames(1)
 	assert_false(get_tree().paused)
+	get_tree().paused = true # Start can reopen Pause in the same frame.
+	await wait_process_frames(1)
+	assert_true(get_tree().paused)
 
 
 func test_the_route_offers_the_current_encounter_and_replays() -> void:
