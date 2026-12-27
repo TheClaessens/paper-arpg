@@ -169,8 +169,9 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
   the ring flies, thorns erupt once within 0.9 units of the spot. Lock the first spot at
   Wind-up and each following one as the previous ring flies. Leave the marks where they
   were aimed. Skip a hidden or unreachable target. Cancel unspent marks with the Skill.
-- Hookjaw fires up to three harpoons. Each tracks, locks and fires separately. A snag on
-  any shot ends the volley and gives the full snag Recovery. Sidestepping still works.
+- Hookjaw fires in volleys. Each harpoon tracks, locks and fires separately. A snag on
+  any shot ends the volley and gives the full snag Recovery. The post stays down until
+  the other one catches a harpoon. Sidestepping still works. Test both sides of a post.
 - Breakwater sends two waves before Recovery. Let the first front clear, then mark the
   next crossing from the fox's new position. Prefer the other side. Keep the full swell
   and a gap reachable on foot. Keep the Mooring Crab and Floodgate patterns separate.
