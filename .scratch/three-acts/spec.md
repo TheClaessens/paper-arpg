@@ -127,3 +127,9 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
   Keep the ticket between the controls. Read the marks from the Boss's Skills. Round living Health up
   to a whole percent. Keep the name steady. Show the bonus once, while it applies, and drain the gold
   in time with Recovery. Clear it on death or leaving, including during a snag.
+- Increase the Cutter from 400 to 750 Health and from 20 to 24 Damage. Increase the Binder from
+  540 to 900 Health. A fox with Rapid carrots alone must be able to win both fights by reading the
+  lanes. An upgraded fox that stands still and throws should have to move or use other Skills.
+  Keep the two finales and the map Seals at their current strength.
+- Keep the front of a mooring post distinct from a spent one. At the Signal Tower, light the edge
+  of the room from the lanterns and leave the fold marks clear.
