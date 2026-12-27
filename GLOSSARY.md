@@ -522,6 +522,7 @@ _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:
 How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the one limit on how often a Skill is activated that every Skill has; a Health cost can limit it too. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.
+Carrot Throw accepts one press in the last 0.15 seconds of its Cooldown. It still waits for the Cooldown to end.
 _Avoid_: Recharge, refresh, timer, global cooldown, use time
 
 **Health cost**:
@@ -653,7 +654,7 @@ How a Skill is aimed, shared by every Skill aimed the same way. It says what the
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
-Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range and near Facing, or straight along Facing when there is none. A movement Skill always goes along Facing, its full Range.
+Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range and near Facing, or straight along Facing when there is none. A Throw considers only Hurtboxes in sight. A movement Skill goes its full Range along Facing. While turning back from a throw, Burrow follows the player's movement.
 _Avoid_: Aim assist, lock-on, soft target
 
 **Minimap**:

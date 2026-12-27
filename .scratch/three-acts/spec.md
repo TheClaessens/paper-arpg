@@ -101,3 +101,22 @@ title's unsaved Dungeon and the existing postboxes, pause menu, Gear screen and 
   Return inserted Stamps. Protect worn Gear, natural parts, starting pieces and unique rewards.
 - A damaging hit alerts a surviving Boss or Mini-boss even at range. Leave the Entrance safe until
   approached or attacked. A killing hit never starts the fight.
+
+## Playtest revisions
+
+Keep the campaign, map costs and version 3 Save. Test the following at normal speed and with Express.
+
+- Carrot Throw accepts one press up to 0.15 s early. Keep a drag or stick Aim, otherwise Auto-aim
+  when the throw goes off. Recheck readiness and payment then. Repeated taps still give one throw.
+  Drop pending input on pause, focus loss, death, replacement or change of Level. Other Skills keep
+  their timing. Auto-aim a Throw only at Enemies in sight. Let movement steer an unaimed Burrow
+  during the short turn after a throw. Explicit Aim still wins.
+- At release the claw hits once. The cable hits only as the tip passes. A wave must leave a gap
+  reachable on foot inside the walls. Keep Floodgate strikes clear of the crossing. Make the Binder's
+  second pair cut across a retreat. Test both directions. Keep a live warning above a spent mark,
+  separate overlapping numbers and show when the frame will close.
+- Match sound to the visible action. Distinguish tracking, lock, release and snag. Give the swell and
+  wave front their own sounds. Play a short strike as each fold lands, including at the Floodgate.
+  Silence cancelled attacks. Keep the existing Sounds volume and pause behaviour.
+- Use one sound for a successful Depot transaction. Distinguish Gold, a fitted Stamp, a new rank,
+  salvage and a change of power. A refusal never plays a purchase. Pay and sound a clear once.
