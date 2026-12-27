@@ -1,9 +1,7 @@
 [gd_scene format=3 uid="uid://bqv0a4x35rbr2"]
 
 [ext_resource type="Script" path="res://ui/skill_page.gd" id="1_script"]
-[ext_resource type="Script" uid="uid://tw5dvntr3y0e" path="res://ui/menu_ground.gd" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="3_back"]
-[ext_resource type="LabelSettings" path="res://ui/theme/screen_title.tres" id="4_title"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="5_sticker"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="6_hints"]
 [ext_resource type="PackedScene" uid="uid://dahpefje25vap" path="res://ui/pill.tscn" id="7_pill"]
@@ -33,16 +31,6 @@ take_back_sound = ExtResource("ui_back_sound")
 socket_sound = ExtResource("slot_set_sound")
 refuse_sound = ExtResource("ui_refuse_sound")
 
-[node name="Ground" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("2_ground")
-header_height = 100.0
-
 [node name="Content" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
@@ -57,7 +45,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 112.0
+offset_top = 80.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -80,106 +68,11 @@ focus_mode = 0
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 92.0
-offset_top = -14.0
+offset_right = 504.0
+offset_bottom = 72.0
 text = "Fireball"
-label_settings = ExtResource("4_title")
-uppercase = true
-
-[node name="Level" type="HBoxContainer" parent="Content"]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 70.0
-offset_right = 600.0
-offset_bottom = 96.0
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-
-[node name="CharacterLevel" type="Label" parent="Content/Level"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudHintWord"
-text = "Character level 1"
-uppercase = true
-
-[node name="Bar" type="Control" parent="Content/Level"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 20)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="Sticker" parent="Content/Level/Bar" instance=ExtResource("5_sticker")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-corner_radius = 10
-hatched = true
-edged = false
-
-[node name="Fill" parent="Content/Level/Bar" instance=ExtResource("5_sticker")]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-offset_right = 80.0
-offset_bottom = 0.0
-grow_vertical = 2
-face = &"yellow"
-corner_radius = 10
-hatched = true
-edged = false
-
-[node name="Experience" type="Label" parent="Content/Level"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "0 / 5"
-
-[node name="PointsPill" type="PanelContainer" parent="Content"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -148.0
-offset_top = 4.0
-offset_bottom = 64.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_type_variation = &"Plate"
-
-[node name="Sticker" parent="Content/PointsPill" instance=ExtResource("5_sticker")]
-layout_mode = 2
-face = &"blue"
-corner_radius = 16
-hatched = true
-tilt = 3.0
-
-[node name="Margin" type="MarginContainer" parent="Content/PointsPill"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PlateMargin"
-
-[node name="Row" type="HBoxContainer" parent="Content/PointsPill/Margin"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-alignment = 1
-
-[node name="Word" type="Label" parent="Content/PointsPill/Margin/Row"]
-layout_mode = 2
-theme_type_variation = &"LevelBadgeTag"
-text = "POINTS"
-
-[node name="Points" type="Label" parent="Content/PointsPill/Margin/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"LevelBadgeNumber"
-text = "0"
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Panel" type="Control" parent="Content"]
 unique_name_in_owner = true
@@ -189,132 +82,130 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -440.0
-offset_top = 122.0
+offset_left = -402.0
+offset_top = 80.0
 grow_horizontal = 0
 grow_vertical = 2
 
-[node name="Sticker" parent="Content/Panel" instance=ExtResource("5_sticker")]
+[node name="Title" type="Label" parent="Content/Panel"]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"paper"
-perforated = true
-corner_radius = 8
-tilt = -0.5
-
-[node name="Body" type="VBoxContainer" parent="Content/Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = -20.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"PagePanel"
-
-[node name="Preview" parent="Content/Panel/Body" instance=ExtResource("10_preview")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Seal" type="Control" parent="Content/Panel/Body"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(248, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-
-[node name="Sticker" parent="Content/Panel/Body/Seal" instance=ExtResource("5_sticker")]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -31.0
-offset_top = -31.0
-offset_right = 31.0
-offset_bottom = 31.0
-grow_horizontal = 2
-grow_vertical = 2
-corner_radius = 31
-hatched = true
-
-[node name="Picture" parent="Content/Panel/Body/Seal" instance=ExtResource("20_picture")]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -29.0
-offset_top = -29.0
-offset_right = 29.0
-offset_bottom = 29.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Title" type="Label" parent="Content/Panel/Body"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-horizontal_alignment = 1
+offset_left = 26.0
+offset_right = -72.0
+offset_bottom = 74.0
+vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Rank" parent="Content/Panel/Body" instance=ExtResource("7_pill")]
+[node name="Body" type="ScrollContainer" parent="Content/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = 74.0
+offset_right = -6.0
+offset_bottom = -96.0
+horizontal_scroll_mode = 0
+follow_focus = true
+scroll_deadzone = 12
+
+[node name="Details" type="VBoxContainer" parent="Content/Panel/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PagePanel"
+
+[node name="FullRefund" type="Label" parent="Content/Panel/Body/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
+theme_type_variation = &"CaptionInk"
+autowrap_mode = 3
 
-[node name="Does" type="Label" parent="Content/Panel/Body"]
+[node name="Preview" parent="Content/Panel/Body/Details" instance=ExtResource("10_preview")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 174)
+layout_mode = 2
+
+[node name="Seal" type="Control" parent="Content/Panel/Body/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(248, 108)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Sticker" parent="Content/Panel/Body/Details/Seal" instance=ExtResource("5_sticker")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -49.0
+offset_top = -49.0
+offset_right = 49.0
+offset_bottom = 49.0
+grow_horizontal = 2
+grow_vertical = 2
+corner_radius = 49
+hatched = true
+
+[node name="Picture" parent="Content/Panel/Body/Details/Seal" instance=ExtResource("20_picture")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -47.0
+offset_top = -47.0
+offset_right = 47.0
+offset_bottom = 47.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rank" parent="Content/Panel/Body/Details" instance=ExtResource("7_pill")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Does" type="Label" parent="Content/Panel/Body/Details"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ReadoutLabel"
-horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Numbers" type="HFlowContainer" parent="Content/Panel/Body"]
+[node name="Numbers" type="HFlowContainer" parent="Content/Panel/Body/Details"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"PageFlow"
-alignment = 1
 
-[node name="Needs" type="PanelContainer" parent="Content/Panel/Body"]
+[node name="Needs" type="PanelContainer" parent="Content/Panel/Body/Details"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Plate"
 
-[node name="Sticker" parent="Content/Panel/Body/Needs" instance=ExtResource("5_sticker")]
+[node name="Sticker" parent="Content/Panel/Body/Details/Needs" instance=ExtResource("5_sticker")]
 layout_mode = 2
 face = &"cut_edge"
 corner_radius = 12
 hatched = true
 edged = false
 
-[node name="Margin" type="MarginContainer" parent="Content/Panel/Body/Needs"]
+[node name="Margin" type="MarginContainer" parent="Content/Panel/Body/Details/Needs"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"PlateMargin"
 
-[node name="Row" type="HBoxContainer" parent="Content/Panel/Body/Needs/Margin"]
+[node name="Row" type="HBoxContainer" parent="Content/Panel/Body/Details/Needs/Margin"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudHintRow"
 
-[node name="Lock" type="TextureRect" parent="Content/Panel/Body/Needs/Margin/Row"]
+[node name="Lock" type="TextureRect" parent="Content/Panel/Body/Details/Needs/Margin/Row"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
@@ -323,142 +214,79 @@ texture = ExtResource("8_lock")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NeedsSaid" type="Label" parent="Content/Panel/Body/Needs/Margin/Row"]
+[node name="NeedsSaid" type="Label" parent="Content/Panel/Body/Details/Needs/Margin/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PageButtonLevel"
 autowrap_mode = 3
 
-[node name="Stats" type="GridContainer" parent="Content/Panel/Body"]
+[node name="Stats" type="GridContainer" parent="Content/Panel/Body/Details"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"WellGrid"
 columns = 2
 
-[node name="Picker" type="ScrollContainer" parent="Content/Panel/Body"]
+[node name="Picker" type="MarginContainer" parent="Content/Panel/Body/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
-follow_focus = true
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 4
+mouse_filter = 2
 
-[node name="Margin" type="MarginContainer" parent="Content/Panel/Body/Picker"]
+[node name="Margin" type="MarginContainer" parent="Content/Panel/Body/Details/Picker"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"ScrollInset"
 
-[node name="Rows" type="VBoxContainer" parent="Content/Panel/Body/Picker/Margin"]
+[node name="Rows" type="VBoxContainer" parent="Content/Panel/Body/Details/Picker/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PageGroup"
 
-[node name="Spacer" type="Control" parent="Content/Panel/Body"]
+[node name="Refund" type="Label" parent="Content/Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_left = 26.0
+offset_right = -8.0
+offset_top = -126.0
+offset_bottom = -96.0
+grow_vertical = 0
+theme_type_variation = &"CaptionInk"
+autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Content/Panel/Body"]
+[node name="Buttons" type="HBoxContainer" parent="Content/Panel"]
 unique_name_in_owner = true
-layout_mode = 2
-alignment = 1
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -86.0
+offset_right = -8.0
+offset_bottom = -14.0
+alignment = 2
 theme_type_variation = &"HudHintRow"
 
-[node name="Invest" type="Button" parent="Content/Panel/Body/Buttons" groups=["own_sound"]]
+[node name="TakeBack" type="Button" parent="Content/Panel/Buttons" groups=["own_sound"]]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(165, 72)
 layout_mode = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_bottom = NodePath(".")
-size_flags_horizontal = 3
-theme_type_variation = &"PageButton"
+text = "Take back"
 
-[node name="Sticker" parent="Content/Panel/Body/Buttons/Invest" instance=ExtResource("5_sticker")]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"indigo"
-corner_radius = 28
-hatched = true
-tilt = -1.0
-
-[node name="Row" type="HBoxContainer" parent="Content/Panel/Body/Buttons/Invest"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-alignment = 1
-
-[node name="Lock" type="TextureRect" parent="Content/Panel/Body/Buttons/Invest/Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("8_lock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Word" type="Label" parent="Content/Panel/Body/Buttons/Invest/Row"]
-layout_mode = 2
-theme_type_variation = &"SkillTileTitle"
-text = "Use 1 skill point"
-uppercase = true
-
-[node name="TakeBack" type="Button" parent="Content/Panel/Body/Buttons" groups=["own_sound"]]
+[node name="Invest" type="Button" parent="Content/Panel/Buttons" groups=["own_sound"]]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 64)
+custom_minimum_size = Vector2(170, 72)
 layout_mode = 2
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath(".")
-theme_type_variation = &"PageButton"
-
-[node name="Sticker" parent="Content/Panel/Body/Buttons/TakeBack" instance=ExtResource("5_sticker")]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"tile"
-corner_radius = 28
-hatched = true
-tilt = 1.0
-
-[node name="Row" type="HBoxContainer" parent="Content/Panel/Body/Buttons/TakeBack"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-alignment = 1
-
-[node name="Word" type="Label" parent="Content/Panel/Body/Buttons/TakeBack/Row"]
-layout_mode = 2
-theme_type_variation = &"SkillTileTitle"
-text = "Take back"
-uppercase = true
+text = "Invest 1"
 
 [node name="Readout" type="PanelContainer" parent="Content"]
 unique_name_in_owner = true
@@ -510,24 +338,23 @@ grow_horizontal = 0
 grow_vertical = 0
 hints = Dictionary[String, String]({
 "A": "Inspect",
-"B": "Back"
+"B": "Back",
+"X": ""
 })
 
 [node name="Close" type="Button" parent="Content/Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -88.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = 84.0
+offset_left = -72.0
+offset_bottom = 72.0
 grow_horizontal = 0
 tooltip_text = "Close"
 focus_mode = 0
-theme_type_variation = &"SystemButton"
+theme_type_variation = &"MenuTile"
 
 [node name="Cross" type="TextureRect" parent="Content/Panel/Close"]
 layout_mode = 1

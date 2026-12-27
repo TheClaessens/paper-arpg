@@ -109,6 +109,19 @@ func test_a_second_finger_on_another_slot_leaves_a_hold_alone() -> void:
 	assert_eq(aims, [SkillBar.NO_AIM, SkillBar.NO_AIM] as Array[Vector3], "still auto-aimed, not steered")
 
 
+func test_a_held_attack_does_not_hide_another_fingers_aim() -> void:
+	main.touch_started.emit(main.centre())
+	button.touch_started.emit(button.centre())
+	button.touch_moved.emit(button.centre() + Vector2(0, -120))
+	assert_true(_aim_marker_shows(), "Fireball drag appears")
+	main.touch_moved.emit(main.centre() + Vector2(2, 0))
+	assert_true(_aim_marker_shows(), "the Attack's return to Auto-aim leaves Fireball's marker")
+	main.touch_ended.emit(main.centre())
+	assert_true(_aim_marker_shows(), "lifting the Attack thumb leaves it too")
+	button.touch_ended.emit(button.centre() + Vector2(0, -120))
+	assert_false(_aim_marker_shows())
+
+
 func _push_touch(at: Vector2, pressed: bool) -> void:
 	var event := InputEventScreenTouch.new()
 	event.index = 0
@@ -296,33 +309,75 @@ func test_a_skill_that_waits_for_the_lift_and_cant_be_paid_for_starts_no_aim() -
 	assert_eq(aims, [] as Array[Vector3], "the lift activates nothing")
 
 
-func test_the_diamond_reaches_past_its_touch_area() -> void:
-	# A 108 square with 24 corners, turned 45°: its corners' arcs reach 30·√2 + 24 = 66.4 out; then
-	# the 2 Ink line, the 5 Cut edge and half the 4 wobble, and the 10 base below.
-	var reach := main.drawn_reach(108.0)
-	assert_almost_eq(reach.x, 75.43, 0.01, "right of its centre")
-	assert_almost_eq(reach.y, 85.43, 0.01, "below it, base included")
-	assert_gt(reach.y, hud.main_size / 2.0, "past the round touch area")
+func test_a_ready_slot_marks_an_unaffordable_health_cost() -> void:
+	player.modifiers.append(preload("res://skills/modifiers/placeholder_health_cost.tres"))
+	player.health.damage(player.health.max_health - 10.0)
+	button._process(0.1)
+	var cost_mark := button.get_node("Face/CostMark") as Control
+	assert_true(cost_mark.visible)
+	player.health.heal(1.0)
+	button._process(0.1)
+	assert_false(cost_mark.visible)
 
 
-func test_every_sticker_on_the_skill_bar_sits_inside_the_safe_area_margin_and_touches_it() -> void:
-	var margin := ThemeDB.get_project_theme().get_constant(&"safe_margin", &"Sticker")
-	assert_gt(margin, 0, "the Theme has the margin")
+func test_the_hud_uses_the_shared_fan_and_reserves_disjoint_pick_up_and_undo_targets() -> void:
 	var screen := SubViewport.new()
 	add_child_autofree(screen)
 	hud.reparent(screen)
-	# The base viewport, and an iPhone 17 Pro's 2622 × 1206 at the same 648 tall.
-	for size: Vector2i in [Vector2i(1152, 648), Vector2i(1409, 648)]:
-		screen.size = size
+	for viewport_size: Vector2i in [Vector2i(1136, 640), Vector2i(1409, 648), Vector2i(1136, 852)]:
+		screen.size = viewport_size
 		hud._layout()
-		var inside := SafeArea.of(screen).grow(-margin)
-		var end := Vector2(-INF, -INF)
+		hud.show_device(InputDevice.Device.CONTROLLER)
+		var inside := SafeArea.within_margin(hud)
+		var fan := SkillFan.centers(inside)
+		var pick_up_at := SkillFan.pick_up_center(inside)
+		var undo_at := SkillFan.undo_center(inside)
+		var undo := Rect2(undo_at - SkillFan.UNDO_SIZE / 2.0, SkillFan.UNDO_SIZE)
+		assert_eq(hud.pick_up.size, Vector2.ONE * SkillFan.PICK_UP_DIAMETER)
+		assert_eq(hud.pick_up.get_rect().get_center(), pick_up_at)
+		assert_true(inside.encloses(hud.pick_up.get_rect()))
+		assert_true(inside.encloses((hud.get_node("PickUpBadge") as Control).get_rect()))
+		assert_true(inside.encloses(undo))
 		for slot in SkillBar.SLOTS:
 			var slot_button := hud.get_node("Slot%d" % slot) as SkillSlotButton
-			var face := (slot_button.get_node("Face") as Control).size.x # as the HUD placed it
-			end = end.max(slot_button.centre() + slot_button.drawn_reach(face))
-		# The furthest edge right and down sits on the margin's corner: nothing past it, none short.
-		assert_almost_eq(end, inside.end, Vector2.ONE * 0.01, "the bar touches the margin, at %s" % size)
+			var radius := SkillFan.diameter(slot) / 2.0
+			assert_eq(slot_button.centre(), fan[slot])
+			assert_eq(slot_button.size, Vector2.ONE * radius * 2.0)
+			assert_true(inside.encloses(slot_button.get_rect()))
+			assert_true(inside.encloses(_badge(slot).get_rect()))
+			assert_gt(fan[slot].distance_to(pick_up_at), radius + SkillFan.PICK_UP_DIAMETER / 2.0)
+			assert_false(undo.intersects(slot_button.get_rect()))
+			for other in range(slot):
+				assert_gt(fan[slot].distance_to(fan[other]), radius + SkillFan.diameter(other) / 2.0)
+
+
+func test_the_reference_fan_leaves_an_eight_unit_gap_above_undo() -> void:
+	var inside := Rect2(24, 24, 1088, 592)
+	assert_eq(SkillFan.centers(inside), [Vector2(973, 476), Vector2(811, 494), Vector2(836, 390),
+			Vector2(918, 325), Vector2(1020, 323)] as Array[Vector2])
+	assert_eq(SkillFan.pick_up_center(inside), Vector2(1060, 409))
+	var undo_top := SkillFan.undo_center(inside).y - SkillFan.UNDO_SIZE.y / 2.0
+	assert_eq(undo_top - (SkillFan.centers(inside)[0].y + SkillFan.diameter(0) / 2.0), 8.0)
+
+
+func test_the_fan_and_pick_up_clear_an_asymmetric_phone_notch() -> void:
+	var inside := SafeArea.inner(Vector2(1409, 648), Vector2(2622, 1206),
+			Rect2(134, 30, 2456, 1128)).grow(-24.0)
+	var fan := SkillFan.centers(inside)
+	for slot in SkillBar.SLOTS:
+		var half := Vector2.ONE * SkillFan.diameter(slot) / 2.0
+		assert_true(inside.encloses(Rect2(fan[slot] - half, half * 2.0)))
+	var pick_up_half := Vector2.ONE * SkillFan.PICK_UP_DIAMETER / 2.0
+	assert_true(inside.encloses(Rect2(SkillFan.pick_up_center(inside) - pick_up_half, pick_up_half * 2.0)))
+
+
+func test_only_attack_gets_the_wax_envelope_in_the_main_slot() -> void:
+	main._process(0.0)
+	assert_true((main.get_node("Face/Wax") as Control).visible)
+	player.skill_bar.set_skill(0, player.skill_bar.skill_in(1))
+	main._process(0.0)
+	assert_false((main.get_node("Face/Wax") as Control).visible)
+	assert_true((main.get_node("Face/Picture") as Control).visible)
 
 
 # Button badges (see .scratch/ui-overhaul/spec.md, shared rule 10, and Q20).

@@ -102,15 +102,8 @@ func _press_action(action: StringName, strength: float, was: float) -> void:
 func _draw() -> void:
 	if _finger == NO_FINGER:
 		return
-	var ink := get_theme_color(&"ink", &"Sticker")
-	var paper := get_theme_color(&"cut_edge", &"Sticker")
-	var blue := get_theme_color(&"indigo", &"Sticker")
 	var at := _origin + stick_vector(_origin, _thumb, radius) * radius
-	draw_circle(_origin, radius, Color(ink, 0.45), true, -1.0, true)
-	draw_circle(_origin, radius, Color(paper, 0.85), false, 3.0, true)
-	for i in 32:
-		var dot := _origin + Vector2.UP.rotated(TAU * i / 32.0) * (radius - 8.0)
-		draw_circle(dot, 1.5, Color(paper, 0.75), true, -1.0, true)
-	draw_circle(at, radius * 0.47, ink, true, -1.0, true)
-	draw_circle(at, radius * 0.42, blue, true, -1.0, true)
-	draw_circle(at, radius * 0.42, paper, false, 4.0, true)
+	draw_circle(_origin, radius, Color(PostPaper.INK, 0.19), true, -1.0, true)
+	draw_circle(_origin, radius, Color(PostPaper.MILK, 0.72), false, 3.0, true)
+	draw_circle(at + Vector2(0, 3), radius * 0.44, Color(PostPaper.INK, 0.35), true, -1.0, true)
+	draw_circle(at, radius * 0.44, Color(PostPaper.MILK, 0.79), true, -1.0, true)

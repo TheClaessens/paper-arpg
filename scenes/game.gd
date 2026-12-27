@@ -190,6 +190,8 @@ func change_level(level: Node3D, seed := NO_SEED, run: MapRun = null) -> void:
 	# First, so the HUD it shows again is then set for the new Level.
 	conversation_view.close()
 	depot_screen.close()
+	pause_menu.cancel_touch()
+	skill_bar_hud.cancel_touches()
 	player.skill_bar.clear_presses()
 	_map = run
 	# The one place that tells a Dungeon and a Level of an Act from other Levels.

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="SkillTree" format=3 uid="uid://bpjm2ebyxwog0"]
 
+[ext_resource type="VideoStream" path="res://skills/carrot_patch/previews/golden_bed.ogv" id="p_golden_bed"]
 [ext_resource type="Script" path="res://skills/skill_tree.gd" id="t_tree"]
 [ext_resource type="Script" path="res://skills/tree_node.gd" id="t_node"]
 [ext_resource type="Script" path="res://skills/connection.gd" id="t_connection"]
@@ -79,6 +80,7 @@ from = SubResource("roots")
 script = ExtResource("t_node")
 title = "Golden bed"
 icon = ExtResource("i_golden_bed")
+preview = ExtResource("p_golden_bed")
 position = Vector2(390, 0)
 connections = Array[ExtResource("t_connection")]([SubResource("golden_bed_in1"), SubResource("golden_bed_in2")])
 modifiers = Array[ExtResource("t_modifier")]([SubResource("golden_bed_1")])

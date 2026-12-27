@@ -2,9 +2,7 @@ class_name SkillNodeButton
 extends Button
 ## One piece of the Skill page's tree that the player presses (see SkillPage): a Node, or the Skill
 ## itself at the root. A disc filled with its picture, a pill under it with its Rank, and its title under
-## that. A Node that holds points is in full colour in a ring of the Skill's colour, with a tick; an open one
-## that holds none is faded, in a ring of the Sticker colour `tile`; one that is not open is a dark print in
-## the darker `well`, with a lock.
+## that. The root has a wax seal. Invested Nodes have a gold tab and locked Nodes carry a lock.
 ## A Travel node is a smaller disc, with what a point adds under it in place of its title.
 ## A Socket is a square frame with a yellow swap tab on its top edge (rule 19): the frame is the
 ## tree's, coloured as any Node, and inside it sits the Support, the player's, as a smaller tile with
@@ -12,7 +10,6 @@ extends Button
 ## carries an ivory ring of its own (see inspected), apart from focus, the yellow outline of its
 ## Theme type.
 
-const TICK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_checkmark.png")
 const LOCK := preload("res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_lock.png")
 ## How wide a Node is, and the Skill at the root.
 const NODE_SIZE := 88.0
@@ -34,7 +31,7 @@ var node: TreeNode
 var inspected := false:
 	set(value):
 		inspected = value
-		_title.theme_type_variation = &"InspectedTitle" if value and node else &"NodeTitle"
+		_title.label_settings.font_color = PostPaper.GOLD if value else PostPaper.MILK
 		queue_redraw()
 
 var _square := false # a Socket's frame
@@ -55,6 +52,10 @@ var _is_small := false # its Rank and badge are placed for a Travel node
 
 
 func _ready() -> void:
+	PostPaper.title(_title, 21, PostPaper.MILK)
+	_title.label_settings.outline_size = 6
+	_title.label_settings.outline_color = PostPaper.DARK
+	PostPaper.title(_holds, 18, PostPaper.GOLD)
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
 	_badge_icon.self_modulate = ink
 	_icon.self_modulate = ink
@@ -91,6 +92,7 @@ func show_root(skill: Skill) -> void:
 	_rank.visible = false
 	_badge.visible = false
 	tooltip_text = skill.title
+	_title.text = skill.title
 
 
 ## Its own rect with its title's, in its parent.
@@ -131,13 +133,17 @@ func _look(skill: Skill, across: float, square: bool, held: bool, open: bool) ->
 	else:
 		_sticker.face_type = &"Sticker"
 		_sticker.face = &"tile" if open else &"well"
-	_picture.look = SkillPicture.Look.FULL if held else SkillPicture.Look.FADED if open else SkillPicture.Look.PRINTED
-	_badge.visible = held or not open
-	_badge_icon.texture = TICK if held else LOCK
+	_picture.look = SkillPicture.Look.FULL if open else SkillPicture.Look.FADED
+	_badge.visible = not open
+	_badge_icon.texture = LOCK
+	(_rank.get_node("Sticker") as Sticker).face = &"yellow" if held else &"cut_edge"
+	queue_redraw()
 
 
 # The inspected ring: ivory inside an Ink line, RING_GAP outside the piece's own shape.
 func _draw() -> void:
+	if not node:
+		PostPaper.seal(self, size / 2.0, size.x / 2.0 + 8, PostPaper.RED)
 	if not inspected:
 		return
 	var ink_line := float(get_theme_constant(&"ink_line", &"Sticker"))

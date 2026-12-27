@@ -1,9 +1,10 @@
 extends GutTest
-## A Node's Preview in its panel on the Skill page (.scratch/node-previews/spec.md).
+## Shared playback in Skills, on the Skill page and in the recorded library.
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
 const PageScene := preload("res://ui/skill_page.tscn")
+const PreviewScene := preload("res://ui/preview.tscn")
 const Card := preload("res://tests/preview/card.ogv") # half a second long
 
 var page: SkillPage
@@ -118,6 +119,76 @@ func test_it_covers_its_window_without_squeezing_the_film() -> void:
 	assert_almost_eq(_film().size.aspect(), 784.0 / 440.0, 0.01, "the card's own shape")
 
 
+func _standalone() -> Preview:
+	page.hide()
+	var layer: CanvasLayer = add_child_autofree(CanvasLayer.new())
+	layer.layer = 129 # above the test runner
+	var preview: Preview = PreviewScene.instantiate()
+	preview.tappable = true
+	layer.add_child(preview)
+	return preview
+
+
+func test_a_redraw_preserves_the_paused_frame_and_a_new_selection_restarts_it() -> void:
+	var preview := _standalone()
+	var film := preview.get_node("%Player") as VideoStreamPlayer
+	var first := Resource.new()
+	var second := Resource.new()
+	preview.show_film(Card, "Rank 1", first)
+	await wait_seconds(0.15)
+	var at := film.stream_position
+	assert_gt(at, 0.0)
+	watch_signals(preview)
+	preview.toggle_pause()
+	preview.show_film(Card, "Rank 2", first)
+	await wait_seconds(0.1)
+	assert_true(film.paused)
+	assert_eq(film.stream_position, at)
+	assert_signal_emitted_with_parameters(preview, "pause_changed", [true])
+	preview.toggle_pause()
+	await wait_seconds(0.1)
+	assert_gt(film.stream_position, at)
+	preview.toggle_pause()
+	preview.show_film(Card, "Rank 1", second)
+	assert_false(film.paused)
+	assert_lt(film.stream_position, at)
+
+
+func test_a_discontinued_film_falls_back_and_only_retries_for_another_selection() -> void:
+	var preview := _standalone()
+	var film := preview.get_node("%Player") as VideoStreamPlayer
+	var first := Resource.new()
+	preview.show_film(Card, "", first)
+	film.stop() # the decoder stopped before giving the Preview a frame
+	await wait_process_frames(2)
+	assert_false(preview.visible)
+	assert_null(film.stream)
+	preview.show_film(Card, "Rank 2", first)
+	assert_false(preview.visible)
+	var second := Resource.new()
+	preview.show_film(Card, "", second)
+	assert_true(preview.visible)
+	assert_true(film.is_playing())
+
+
+func test_a_drag_or_interrupted_tap_does_not_pause_the_film() -> void:
+	var preview := _standalone()
+	preview.show_film(Card, "")
+	var film := preview.get_node("%Player") as VideoStreamPlayer
+	var point := preview.get_global_rect().get_center()
+	Fixture.finger(self, point, true, true)
+	Fixture.finger_moves(self, point + Vector2(18, 0), Vector2(18, 0), true)
+	Fixture.finger(self, point, false, true)
+	assert_false(film.paused, "returning to the starting point still ends a drag")
+	Fixture.finger(self, point, true, true)
+	preview.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Fixture.finger(self, point, false, true)
+	assert_false(film.paused)
+	Fixture.finger(self, point, true, true)
+	Fixture.finger(self, point, false, true)
+	assert_true(film.paused)
+
+
 ## A phone's screen is 648 units high, less the margins and the strip along its bottom edge. Every Node that
 ## is neither a Socket nor a Travel node, not open and open, with Controller hints under the panel and
 ## without.
@@ -143,3 +214,32 @@ func test_every_big_nodes_text_and_buttons_fit_under_a_preview() -> void:
 					assert_lte(said.size.x, body.size.x, said.text)
 				if device == InputDevice.Device.TOUCH:
 					assert_gte((page.get_node("%Preview") as Control).size.y, 100.0, "room to watch " + node.title)
+
+
+func test_the_briar_post_films_start_silently_and_advance_in_the_menu_player() -> void:
+	var preview := _standalone()
+	var film: VideoStreamPlayer = preview.get_node("%Player")
+	var scenes := ["attack", "fireball", "burrow", "carrot_patch", "carrot_rain", "carrot_throw", "sprout"]
+	var seen: Array[VideoStream] = []
+	for key: String in scenes:
+		var file := "res://skills/%s/%s.tscn" % [key, key]
+		var skill := (load(file) as PackedScene).instantiate() as Skill
+		var recordings: Array[VideoStream] = [skill.preview]
+		for node in skill.tree_nodes():
+			if node.preview:
+				recordings.append(node.preview)
+		for recording in recordings:
+			assert_not_null(recording, file)
+			if not recording:
+				continue
+			preview.show_film(recording, "", skill)
+			await wait_process_frames(4)
+			assert_true(film.is_playing(), recording.resource_path)
+			assert_gt(film.stream_position, 0.0, recording.resource_path)
+			assert_eq(film.volume, 0.0)
+			if recording not in seen:
+				seen.append(recording)
+		skill.free()
+	assert_gte(seen.size(), 32, "seven Skills and twenty-five Nodes")
+	preview.hide()
+	assert_null(film.stream)

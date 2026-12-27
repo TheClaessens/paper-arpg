@@ -1,0 +1,23 @@
+# Briar Post UI implementation
+
+This branch implements the six steps of the [approved design](spec.md) together in the game. The study is a visual reference. The game still owns character progression, the Satchel, the Skill bar, input, travel and Saves.
+
+## How to read the changes
+
+1. [PostPaper](../../ui/post_paper.gd) draws the garden, paper, stitching, seals and level strip. [Sticker](../../ui/theme/sticker.tres) supplies button faces, focus and text styles. The headings use the existing Lilita One face and the body uses the game’s rounded type. [SkillFan](../../ui/skill_fan.gd) computes five centres from the safe rectangle and separately reserves room for Pick-up and Undo.
+2. [Combat](../../ui/skill_bar_hud.gd) passes those centres to the existing slot controls. Attack gets a wax seal in the main slot. The [folded map](../../ui/map_hud.gd) owns its touch and ignores the duplicate emulated click. Changing Level clears pending combat and Pause touches. A normal pause still distinguishes a continuous hold from a lift.
+3. [Pause](../../ui/pause_menu.gd) owns the navigation stack. A courtyard subject and its caption share a button. [CharacterCard](../../ui/character_card.gd) draws the worn prints over the seated fox and extends the canopy and paving on tablets. More owns sound, music, Tips, Seed and the current departure. See the [print inventory](../../standin_art/README.md).
+4. [Gear](../../ui/gear_screen.gd) keeps the worn fox and mixed grid beside a scrolling comparison. Only the fixed action commits a change. The selected piece and the held or loose Stamp keep their identity when the Satchel refreshes. The confirmation protects against a second tap.
+5. [Skills](../../ui/skill_bar_view.gd) keeps the selection and a visit’s Undo stack. The [drawer](../../ui/skill_drawer.gd) recycles rows and retains the selected row even off screen. Empty is last. Tap it, then a destination. The fan shows full icons during assignment while the combat Cooldown stays intact. [MenuTap](../../ui/menu_tap.gd) rejects a release after dragging, interruption or a change of input.
+6. [SkillPage](../../ui/skill_page.gd) keeps the authored coordinates. The map pans independently of the paper. [Skill.refund](../../skills/skill.gd) tries the removal on copied ranks, follows lost Connections and checks Supports against the resulting tags. Take back recalculates through Build. The total stays by the action and long consequences can be read in the scroll. The same [Preview](../../ui/preview.gd) plays the seven Skill and 25 Node recordings. A new selection restarts, a redraw preserves the frame, and hiding releases the stream. See the [five new recording plans](filming.md).
+
+## Verification
+
+- Godot 4.7.2. Run `tools/check.sh` for import, load, comment checks and the GUT suite. The suite includes real recorded video playback, 70 Skills, repeated Undo, duplicate rolls, Stamp identity, controller navigation, synthetic gestures, interrupted actions, alternative paths to Bunch and Support refunds.
+- Reviewed live game captures at 568 × 320, 1420 × 800, 1560 × 720 and 1024 × 768 with both world resolution settings. A separate wide-phone run injected unequal safe insets into the capture process only. Tests and captures used temporary profiles.
+- Hardware checks remain for two-thumb reach, the home indicator, physical controller focus, reduced motion and sustained playback on a phone. Desktop captures logged renderer and resource cleanup diagnostics after the frames were saved. The automated suite does not establish a clean shutdown on devices.
+- The seated fox uses the current equipment artwork fitted to one pose. Check the cap at the ear, the paw at the mug and the mechanical Back against purpose-drawn seated attachments before final art sign-off.
+
+## Next review
+
+Start a fresh session with this note and the [spec](spec.md) for the next objective. First try a paper landing mark with a crossed-out cancel state against dense foliage while holding Attack. Then try retaining the selected Gear name by the fixed action after the heading scrolls away. For a third study, show the branches that would be lost while reading a refund, with a different mark for a surviving alternative path. These are proposals for playtesting.

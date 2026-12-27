@@ -13,21 +13,6 @@ mouse_filter = 1
 theme_type_variation = &"MenuTile"
 script = ExtResource("1_script")
 
-[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"tray"
-corner_radius = 12
-base = 5
-hatched = true
-
 [node name="Art" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -53,8 +38,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -26.0
 offset_top = -26.0
-offset_right = 10.0
-offset_bottom = 10.0
+offset_right = 3.0
+offset_bottom = 3.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
@@ -106,12 +91,12 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 2.0
-offset_top = -28.0
+offset_top = -20.0
 offset_bottom = -1.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("marks")
-mark = 27.0
+mark = 18.0
 
 [node name="Copies" type="Label" parent="."]
 visible = false

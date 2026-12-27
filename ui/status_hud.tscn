@@ -21,43 +21,38 @@ offset_right = 470.0
 offset_bottom = 110.0
 mouse_filter = 2
 
-[node name="Ticket" parent="Group" instance=ExtResource("2_sticker")]
-offset_left = 129.0
-offset_top = 1.0
-offset_right = 359.0
-offset_bottom = 75.0
-face = &"paper"
-corner_radius = 7
-perforated = true
+[node name="HealthCase" parent="Group" instance=ExtResource("2_sticker")]
+offset_left = 143.0
+offset_top = 15.0
+offset_right = 390.0
+offset_bottom = 58.0
+face = &"indigo"
+corner_radius = 22
 
-[node name="LevelBadge" parent="Group" instance=ExtResource("2_sticker")]
-offset_left = 95.0
-offset_top = 2.0
-offset_right = 167.0
-offset_bottom = 74.0
-face = &"blue"
-corner_radius = 36
-hatched = true
-
-[node name="Health" parent="Group" instance=ExtResource("2_sticker")]
+[node name="Health" type="Control" parent="Group"]
 unique_name_in_owner = true
-offset_left = 175.0
-offset_top = 14.0
-offset_right = 281.0
-offset_bottom = 45.0
-corner_radius = 3
-edged = false
+offset_left = 151.0
+offset_top = 18.0
+offset_right = 337.0
+offset_bottom = 55.0
+mouse_filter = 2
 
 [node name="ExperiencePlate" parent="Group" instance=ExtResource("2_sticker")]
 unique_name_in_owner = true
-offset_left = 174.0
-offset_top = 49.0
-offset_right = 348.0
-offset_bottom = 69.0
-face = &"paper"
-line = &"paper"
-corner_radius = 2
-edged = false
+offset_left = 205.0
+offset_top = 69.0
+offset_right = 386.0
+offset_bottom = 101.0
+face = &"indigo"
+corner_radius = 8
+
+[node name="LevelBadge" parent="Group" instance=ExtResource("2_sticker")]
+offset_left = 147.0
+offset_top = 60.0
+offset_right = 200.0
+offset_bottom = 113.0
+face = &"blue"
+corner_radius = 27
 
 [node name="Fills" type="Control" parent="Group"]
 unique_name_in_owner = true
@@ -69,11 +64,22 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="Portrait" type="TextureRect" parent="Group"]
+unique_name_in_owner = true
+offset_left = 102.0
+offset_top = -11.0
+offset_right = 186.0
+offset_bottom = 73.0
+mouse_filter = 2
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
 [node name="LevelTag" type="Label" parent="Group"]
-offset_left = 94.0
-offset_top = 12.0
-offset_right = 168.0
-offset_bottom = 28.0
+offset_left = 148.0
+offset_top = 59.0
+offset_right = 199.0
+offset_bottom = 78.0
 theme_type_variation = &"LevelBadgeTag"
 text = "LV"
 horizontal_alignment = 1
@@ -81,10 +87,10 @@ vertical_alignment = 1
 
 [node name="LevelNumber" type="Label" parent="Group"]
 unique_name_in_owner = true
-offset_left = 94.0
-offset_top = 27.0
-offset_right = 168.0
-offset_bottom = 63.0
+offset_left = 148.0
+offset_top = 75.0
+offset_right = 199.0
+offset_bottom = 110.0
 theme_type_variation = &"LevelBadgeNumber"
 text = "1"
 horizontal_alignment = 1
@@ -92,10 +98,10 @@ vertical_alignment = 1
 
 [node name="HealthNumber" type="Label" parent="Group"]
 unique_name_in_owner = true
-offset_left = 288.0
-offset_top = 14.0
-offset_right = 349.0
-offset_bottom = 45.0
+offset_left = 340.0
+offset_top = 18.0
+offset_right = 386.0
+offset_bottom = 55.0
 theme_type_variation = &"HealthNumber"
 text = "100"
 horizontal_alignment = 1
@@ -103,10 +109,10 @@ vertical_alignment = 1
 
 [node name="ExperienceCount" type="Label" parent="Group"]
 unique_name_in_owner = true
-offset_left = 287.0
-offset_top = 48.0
-offset_right = 347.0
-offset_bottom = 69.0
+offset_left = 313.0
+offset_top = 69.0
+offset_right = 378.0
+offset_bottom = 101.0
 theme_type_variation = &"ExperienceCount"
 text = "0 / 5"
 horizontal_alignment = 1
@@ -116,10 +122,10 @@ vertical_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 131.0
-offset_top = 63.0
-offset_right = 131.0
-offset_bottom = 63.0
+offset_left = 173.0
+offset_top = 107.0
+offset_right = 173.0
+offset_bottom = 107.0
 grow_horizontal = 2
 words = false
 
@@ -127,10 +133,10 @@ words = false
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 100.0
-offset_top = 78.0
-offset_right = 200.0
-offset_bottom = 110.0
+offset_left = 395.0
+offset_top = 69.0
+offset_right = 455.0
+offset_bottom = 103.0
 mouse_filter = 2
 theme_type_variation = &"HudHintRow"
 

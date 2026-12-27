@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="VideoStream" path="res://skills/fireball/previews/fireball.ogv" id="p_fireball"]
 [ext_resource type="Script" path="res://skills/projectile/throw.gd" id="1_fireball"]
 [ext_resource type="PackedScene" uid="uid://cein2sjfwpgyk" path="res://skills/fireball/ball.tscn" id="10_ball"]
 [ext_resource type="Resource" uid="uid://h0dl72cs6ogq" path="res://skills/aim_modes/line.tres" id="2_line"]
@@ -16,6 +17,8 @@ cooldown = 4.0
 tree = ExtResource("t_fireball_tree")
 tags = Array[StringName]([&"Spell", &"Projectile", &"Fire", &"Damaging"])
 title = "Fireball"
+description = "Send a flaming letter that explodes on impact."
+preview = ExtResource("p_fireball")
 icon = ExtResource("3_icon")
 range = 10.0
 damage = 20.0
