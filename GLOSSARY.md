@@ -40,7 +40,7 @@ The interchangeable pieces of paper a playable Character wears. The fox can wear
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the chest or Gear on the pause menu. On the left are the fox in its current Appearance and the three places it can wear Gear. In the middle is a grid of the worn pieces and Spares. Choosing a piece compares it with what the fox wears there. On the right its name, Rarity, powers, Gear Sockets and changes to the eight Stats scroll together above the action. The fox, grid and action stay in place as the comparison scrolls. A Gear Socket opens the Stamps in place of the pieces. After Equip, the Confirmation stamp holds the result.
+The Menu screen opened by the chest or Gear on the pause menu. On the left are the fox in its current Appearance and the three places it can wear Gear. In the middle is a grid of the worn pieces and Spares. Choosing a piece compares it with what the fox wears there. On the right its name, Rarity, powers, Gear Sockets and changes to the eight Stats scroll together above the action. The fox, grid and action stay in place as the comparison scrolls. When the heading scrolls away, the selected piece’s name and Rarity stay above the action. A Gear Socket opens the Stamps in place of the pieces. After Equip, the Confirmation stamp holds the result.
 
 **Confirmation stamp**:
 The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
@@ -446,7 +446,7 @@ Short, silent footage recorded in the game from a written plan. A Skill's own fi
 _Avoid_: Demo, example, trailer, clip
 
 **Skill page**:
-The screen opened by Skill tree in Skills. It shows the Character level, Experience and points left above a map the player can drag. A Socket is square and other Nodes are round. Pressing a Node opens its panel on the right and keeps the Node in view on the left. The panel shows its effect, Preview where available, Rank, applicable actions and what taking a point back would clear. An invested Socket opens its Socket picker. Inspection changes no points. A refused change says why.
+The screen opened by Skill tree in Skills. It shows the Character level, Experience and points left above a map the player can drag. A Socket is square and other Nodes are round. Pressing a Node opens its panel on the right and keeps the Node in view on the left. The panel shows its effect, Preview where available, Rank, applicable actions and what taking a point back would clear. A torn corner marks each Rank tab that would lose points. An invested Socket opens its Socket picker. Inspection changes no points. A refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:

@@ -198,3 +198,19 @@ Start from the game’s editor-built scenes and typed components. The study supp
 | 6. Skill page | [Skill page](../../ui/skill_page.gd), [Node button](../../ui/skill_node_button.gd), [Build](../../characters/player/build.gd) | Inspect all five populated trees. Test missing films, locked Nodes, looping past the last frame, rapid switches, panning, pause and resume, rank limits, both refunds, Supports and refusals. Verify no hidden film keeps playing. |
 
 **For each step.** Update affected tests in [tests](../../tests/) where the approved interaction replaces earlier expectations. Keep the behavioural tests for input, progression, Save, pause ownership and accessibility. Run [the project checks](../../tools/check.sh). Compare real captures at 568 × 320 and 1420 × 800, plus a wide phone with asymmetric insets and a 4:3 tablet. Check touch, controller, mouse and keyboard, long copy, reduced motion and both world resolutions. Review on a physical touch device for reach, missed taps and playback hitches. Record which checks were simulated and which were performed on hardware.
+
+## Approved follow-up to the first in-game review
+
+The player approved these three changes together after reviewing the working game at `ef607d6f`. They refine the same six steps. Use the existing paper, ink and movement budget. The pictures above show the first pass.
+
+### Aim in the garden
+
+Give the Landing spot the strongest contrast. Use a cream paper ring, thin ink outline and small notch pointing along the Aim. Keep the Range guide finer and quieter. When a drag returns to its originating slot and releasing would cancel, cross out the mark. Distinguish cancellation by shape even in monochrome. Follow the actual Aim for Line and Spot. Keep the current targeting, clamping, steering, cost, release and interruption rules. Check movement and aiming together, the live Map overlay, cancellation and re-aiming at both world resolutions.
+
+### Selected piece above the Gear action
+
+When the comparison heading scrolls out of view, carry the selected piece’s full rolled name and Rarity mark onto a paper strip immediately above the fixed action. Remove the strip when the heading returns. Leave room to read the last Stat and keep the action, grid and fox still. The strip takes no input. Update it with the same exact piece as the comparison, including when switching identical kinds with different rolls. Leave no stale name in a Gear Socket, on a natural choice or after an equipment change. Check touch and controller scrolling on a short screen.
+
+### Refund on the Skill tree
+
+While inspecting an invested Node, mark the Rank tabs that would lose points with a torn paper corner. Include the inspected Rank and dependents that would be cleared. Use the same refund result as the text. Keep a surviving path gold and its protected child intact. Preserve legible numbers, focus and lock marks. The marks are still, add no confirmation and clear on dismissal. Recompute after a change. Check Bunch with only Nimble paws, with Sharper carrots also invested and with a sufficient Rank remaining. Verify inspection never changes the Build.
