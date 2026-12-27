@@ -37,6 +37,11 @@ func test_every_kind_warns_before_hitting_an_idle_player_and_leaves_an_opening()
 		await wait_physics_frames(30)
 		assert_eq(player.health.current, player.health.max_health, kind)
 		var pattern := _pattern(boss)
+		assert_eq(pattern.recovery_fraction(), 0.0, kind)
+		match kind:
+			"mooring_crab": assert_eq(pattern.phase_marks(), [0.68, 0.36])
+			"blind_press": assert_eq(pattern.phase_marks(), [0.68, 0.33])
+			_: assert_true(pattern.phase_marks().is_empty(), kind)
 		var hit := (player.get_node(^"Skills/Attack") as Skill).snapshot([])
 		assert_eq(boss.damage_of(hit), hit.number(Skill.DAMAGE), kind)
 		var use := SkillUse.of(pattern)
@@ -46,7 +51,12 @@ func test_every_kind_warns_before_hitting_an_idle_player_and_leaves_an_opening()
 			frames += 2
 		assert_lt(player.health.current, player.health.max_health, kind)
 		assert_almost_eq(boss.damage_of(hit), hit.number(Skill.DAMAGE) * 1.7, 0.001, kind)
+		var opening := pattern.recovery_fraction()
+		assert_gt(opening, 0.95, kind)
+		await wait_physics_frames(10)
+		assert_lt(pattern.recovery_fraction(), opening, kind)
 		boss.health.damage(boss.health.current)
+		assert_eq(pattern.recovery_fraction(), 0.0, kind)
 		assert_false((pattern.get_node(^"Marks") as Node3D).visible, kind)
 		player.health.restore()
 
@@ -246,3 +256,167 @@ func test_floodgate_mirrors_the_posts_for_movement_display_and_snagging() -> voi
 	await wait_physics_frames(90)
 	assert_eq(skill._step, ArenaSkill.Step.SNAG)
 	assert_eq(skill._spent, 0)
+
+
+func test_crossing_behind_the_harpoon_tip_is_safe() -> void:
+	var player := _player()
+	var boss := _boss("hookjaw")
+	var skill := _pattern(boss)
+	await wait_physics_frames(115)
+	assert_eq(skill._step, ArenaSkill.Step.LOCK)
+	player.go_underground()
+	while skill._step == ArenaSkill.Step.LOCK:
+		await wait_physics_frames(1)
+	await wait_physics_frames(8)
+	assert_eq(skill._step, ArenaSkill.Step.FIRE)
+	player.come_up()
+	await wait_physics_frames(3)
+	assert_eq(player.health.current, player.health.max_health)
+
+
+func test_a_diagonal_sidestep_counts_where_the_tip_passed() -> void:
+	var skill := _pattern(_boss("hookjaw"))
+	skill._way = Vector2.RIGHT
+	skill._previous_tip = 2.0
+	skill._tip = 2.6
+	# Both cross the half-unit edge during the step. The tip passes first.
+	assert_true(skill._tip_hits(Vector2(2.1, 0.48), Vector2(2.14, 0.52)))
+	assert_false(skill._tip_hits(Vector2(2.1, 0.52), Vector2(2.14, 0.48)))
+	assert_false(skill._tip_hits(Vector2(1.95, 0.1), Vector2(1.98, 0.1)))
+
+
+func test_the_claw_lands_at_release_and_stops_hurting_afterwards() -> void:
+	var player := _player()
+	var boss := _boss("mooring_crab")
+	var skill := _pattern(boss)
+	await wait_physics_frames(90)
+	assert_eq(skill._step, ArenaSkill.Step.LOCK)
+	var behind := boss.global_position - ArenaSkill._world(skill._way)
+	player.global_position = behind
+	while skill._step == ArenaSkill.Step.LOCK:
+		await wait_physics_frames(1)
+	assert_eq(player.health.current, player.health.max_health - 38.0)
+	await wait_physics_frames(8)
+	assert_eq(player.health.current, player.health.max_health - 38.0)
+
+
+func test_floodgate_never_strikes_during_a_wave_even_on_overprint() -> void:
+	var player := _player()
+	player.health.immortal = true
+	var boss := _boss("mooring_crab", 1.2, 1.35)
+	var skill := _pattern(boss)
+	skill.floodgate = true
+	boss.health.damage(boss.health.max_health * 0.7)
+	var overlaps := 0
+	var waves := 0
+	for frame in 900:
+		await wait_physics_frames(1)
+		if not skill._waves.is_empty():
+			waves += 1
+			if skill._extra_age < skill._extra.opens and skill._extra_age >= skill._extra.lanes[0].at:
+				overlaps += 1
+	assert_gt(waves, 60)
+	assert_eq(overlaps, 0)
+
+
+# Sweep a fox-sized body straight to the moving gap, including the arena props
+# and walls. Allow a short reaction, with neither Burrow nor a movement upgrade.
+func _can_walk_to_gap(world: World3D, wave: ArenaWave, start: Vector2, factor: float) -> bool:
+	var body := SphereShape3D.new()
+	body.radius = 0.25
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = Hurtbox.WORLD
+	query.shape = body
+	query.transform.origin = ArenaSkill._world(start) + Vector3.UP * 0.3
+	wave.advance(wave.warning)
+	# All of the first front hits together at release, including a fox standing just
+	# clear of the red disc. The following steps only sweep new ground at the rim.
+	var crossing := wave.core + 0.05
+	while wave.radius <= start.distance_to(wave.centre) + 2.0:
+		var reach := 4.0 * (wave.age / factor - 0.18)
+		for i in range(-18, 19):
+			var way := Vector2.from_angle(wave.gap + wave.half_gap * i / 20.0)
+			var point := wave.centre + way * crossing
+			if point.distance_to(start) > reach:
+				continue
+			query.motion = ArenaSkill._world(point - start)
+			if world.direct_space_state.cast_motion(query)[0] >= 1.0:
+				return true
+		if crossing >= wave.radius + ArenaWave.THICKNESS * 0.5:
+			wave.advance(factor / 60.0)
+		crossing = wave.radius + ArenaWave.THICKNESS * 0.5
+	return false
+
+
+func test_waves_leave_a_walkable_gap_on_both_sides_of_the_room() -> void:
+	var room := (load("res://scenes/campaign/floodgate.tscn") as PackedScene).instantiate() as Node3D
+	add_child_autofree(room)
+	await wait_physics_frames(5)
+	var world := room.get_world_3d()
+	var starts: Array[Vector2] = []
+	for x: float in [1.75, 2.5, 3.25, 4.5, 7.5, 10.5, 11.75, 12.5, 13.25]:
+		for z: float in [2.4, 3.5, 4.5, 8.0, 10.0, 11.3, 12.5, 15.5]:
+			if LandingSpot.on_floor(world, Vector3(x, 0, z)):
+				starts.append(Vector2(x, z))
+	assert_gt(starts.size(), 40)
+	for phase: int in [0, 1, 2, 3]:
+		for side: float in [-1.0, 1.0]:
+			for centre: Vector2 in [Vector2(7.5, 9.0), Vector2(3.8, 3), Vector2(11.2, 15)]:
+				for start in starts:
+					if start.distance_to(centre) < 0.75:
+						continue # inside the Boss
+					var wave := ArenaWave.new(centre, start, Vector2.ZERO, phase, side, phase == 3)
+					if not _can_walk_to_gap(world, wave, start, 1.0 if phase == 0 else 1.2):
+						fail_test("No crossing from %s with Boss at %s, phase %d" % [start, centre, phase])
+
+
+func test_binder_cuts_off_a_retreat_and_leaves_the_spent_lanes_clear() -> void:
+	var start := ArenaFolds.FLOOR.get_center()
+	for mirrored: bool in [true, false]:
+		for direction: Vector2 in [Vector2(1, 1), Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1)]:
+			var folds := ArenaFolds.new()
+			folds.mark(start, mirrored, true, direction.normalized() * 4.0)
+			var retreat := start + direction * 4.0
+			for i in 2:
+				var early := folds.lanes[i]
+				var late := folds.lanes[i + 2]
+				assert_eq(early.row, late.row)
+				assert_ne(early.row, folds.lanes[i + 1].row)
+				assert_false(folds.hits(1, retreat, early.at))
+				assert_true(folds.hits(1, retreat, late.at))
+				assert_false(folds.hits(2, start, late.at))
+
+
+func test_binder_at_a_wall_keeps_a_walkable_way_back() -> void:
+	for mirrored: bool in [true, false]:
+		for corner: Vector2 in [Vector2(1.5, 1.5), Vector2(13.5, 16.5)]:
+			var folds := ArenaFolds.new()
+			var inward := (ArenaFolds.FLOOR.get_center() - corner).sign()
+			folds.mark(corner, mirrored, true, -inward * 2.0)
+			# From the corner, walk diagonally two units on each axis. Step back
+			# through the first lane when it clears, then through the second.
+			var out := corner + inward * 2.0
+			for i in 2:
+				var early := folds.lanes[i]
+				var late := folds.lanes[i + 2]
+				assert_false(folds.hits(1, out, early.at))
+				assert_true(folds.hits(2, out, late.at))
+				assert_false(folds.hits(1, corner, late.at))
+
+
+func test_last_press_numbers_stay_apart_in_both_directions() -> void:
+	var marks := ArenaMarks.new()
+	add_child_autofree(marks)
+	for mirrored: bool in [true, false]:
+		var folds := ArenaFolds.new()
+		folds.press(Vector2.ZERO, mirrored, 3)
+		for i in folds.lanes.size():
+			marks.clear()
+			folds.draw(marks, folds.lanes[i].at - 0.15)
+			marks.finish()
+			assert_eq(marks._used, 4 if i < 5 else 2)
+			for j in marks._used:
+				var label := marks._labels[j]
+				assert_eq(label.text, str(i + (3 if j < marks._used - 2 else 2)))
+				for k in j:
+					assert_gt(label.position.distance_to(marks._labels[k].position), 1.25)

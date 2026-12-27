@@ -13,10 +13,19 @@ const FLOODGATE_POSTS: Array[Vector2] = [Vector2(9.5, 8.5), Vector2(5.5, 11.5)]
 const CORE := 1.9
 
 @export var pattern := Pattern.HOOKJAW
-@export var strike_sound: AudioStream
+@export_group("Harpoon Sounds")
+@export var track_sound: AudioStream
+@export var lock_sound: AudioStream
+@export var release_sound: AudioStream
 @export var snag_sound: AudioStream
+@export_group("Wave Sounds")
+@export var swell_sound: AudioStream
+@export var wave_sound: AudioStream
+@export_group("Fold Sounds")
+@export var fold_mark_sound: AudioStream
+@export var fold_strike_sound: AudioStream
 
-## The extra folding lane of the Floodgate, independent of the Crab's own timing.
+## The Floodgate adds a folding lane to each cable volley.
 var floodgate := false
 
 var _made: Snapshot
@@ -30,7 +39,7 @@ var _velocity := Vector2.ZERO
 var _turn := 0.0
 var _folds: ArenaFolds
 var _extra := ArenaFolds.new()
-var _extra_age := 4.5
+var _extra_age := 0.0
 var _waves: Array[ArenaWave] = []
 var _posts: Array[Node3D] = []
 var _positions: Array[Vector2] = POSTS
@@ -39,10 +48,26 @@ var _snag := -1
 var _second := false
 var _way := Vector2.RIGHT
 var _reach := 0.0
+var _previous_tip := 0.0
+var _tip := 0.0
 var _struck: Dictionary[int, bool] = {}
+var _previous_positions: Dictionary[int, Vector2] = {}
 
 @onready var _use := $SkillUse as SkillUse
 @onready var _marks := $Marks as ArenaMarks
+
+
+## The Boss bar shows the same Health thresholds as the next Wind-up uses.
+func phase_marks() -> Array[float]:
+	match pattern:
+		Pattern.CRAB: return [0.68, 0.36]
+		Pattern.PRESS: return [0.68, 0.33]
+	return []
+
+
+## Share of the opening left to take advantage of the extra Damage, including a snag.
+func recovery_fraction() -> float:
+	return maxf(1.0 - _age / _duration, 0.0) if _use.damage_taken > 1.0 else 0.0
 
 
 func _activate(made: Snapshot, aim: Vector3) -> void:
@@ -56,8 +81,9 @@ func _activate(made: Snapshot, aim: Vector3) -> void:
 		if pattern == Pattern.PRESS:
 			_folds.press(_target, _cycle % 2 == 0, _phase)
 		else:
-			_folds.mark(_target, _cycle % 2 == 0, pattern == Pattern.BINDER)
+			_folds.mark(_target, _cycle % 2 == 0, pattern == Pattern.BINDER, _velocity)
 		_enter(Step.FOLDS, _folds.opens, &"wind_up")
+		Sounds.play(fold_mark_sound)
 		return
 	if pattern != Pattern.BREAKWATER and _posts.is_empty():
 		_positions = FLOODGATE_POSTS if floodgate else POSTS
@@ -66,6 +92,12 @@ func _activate(made: Snapshot, aim: Vector3) -> void:
 			_marks.add_child(post)
 			post.position = _world(point)
 			_posts.append(post)
+	if floodgate:
+		# The fold lands at lock and clears before release. A separate repeating timer
+		# could put it across the moving gap, especially after a snag or a second shot.
+		_extra_age = 0.0
+		_extra.floodgate(_target, _cycle % 2 == 0)
+		Sounds.play(fold_mark_sound)
 	_enter(Step.WALK, 0.78 if pattern == Pattern.CRAB else 0.95, &"walk")
 
 
@@ -87,8 +119,10 @@ func _read_target(delta := 0.0) -> void:
 func _choose_phase() -> void:
 	# Lock the whole volley before its first mark. Health lost during it changes only the next one.
 	var fraction := character.health.current / character.health.max_health
-	var last := 0.36 if pattern == Pattern.CRAB else 0.33
-	_phase = 1 if fraction > 0.68 else (2 if fraction > last else 3)
+	_phase = 1
+	for mark in phase_marks():
+		if fraction <= mark:
+			_phase += 1
 
 
 func _enter(step: Step, seconds: float, pose: StringName) -> void:
@@ -110,21 +144,21 @@ func go_on(delta: float) -> bool:
 		_move(delta)
 	if _step == Step.TRACK:
 		_aim()
+	if _step == Step.FIRE:
+		_previous_tip = _tip
+		_tip = minf(_reach, _age * _cable_speed())
 	if _step == Step.FOLDS:
 		if _folds.strikes(_age - delta, _age):
-			_strike()
+			_strike(fold_strike_sound)
 		_folds.draw(_marks, _age)
-	if floodgate:
+	if floodgate and _extra_age < _extra.opens:
 		_extra_age += delta
-		if _extra_age >= 4.5:
-			_extra_age -= 4.5
-			_extra.floodgate(_target)
 		_extra.draw(_marks, _extra_age)
 		if _extra.strikes(_extra_age - delta, _extra_age):
-			_strike()
+			_strike(fold_strike_sound)
 	for wave in _waves:
 		if wave.age < wave.warning and wave.age + delta >= wave.warning:
-			_strike()
+			_strike(wave_sound)
 		wave.advance(delta)
 		wave.draw(_marks)
 	for node in get_tree().get_nodes_in_group(Faction.group(Faction.Id.PLAYER)):
@@ -139,8 +173,9 @@ func go_on(delta: float) -> bool:
 	_show_cable()
 	if _use.damage_taken > 1.0:
 		var at := _flat(character.global_position)
-		_marks.ring(at, 1.25, 0.1, ArenaMarks.GOLD, 0.0, TAU * minf(_age / _duration, 1.0))
-		_marks.label(at, "Snagged  +70%" if _step == Step.SNAG else "+70%", ArenaMarks.GOLD, 3.1)
+		_marks.ring(at, 1.25, 0.1, ArenaMarks.GOLD, 0.0, TAU * recovery_fraction())
+		if _step == Step.SNAG:
+			_marks.label(at, "Snagged", ArenaMarks.GOLD, 3.1)
 	_marks.finish()
 	if _age >= _duration:
 		return _advance()
@@ -157,9 +192,10 @@ func _advance() -> bool:
 				_track(false)
 		Step.TRACK:
 			_enter(Step.LOCK, 0.64 if pattern == Pattern.HOOKJAW else (0.52 if _second else 0.59), &"wind_up")
+			Sounds.play(lock_sound)
 		Step.LOCK:
-			_strike()
-			_struck.clear()
+			_strike(release_sound)
+			_tip = 0.0
 			_enter(Step.FIRE, maxf(0.18, _reach / _cable_speed()), &"strike")
 		Step.FIRE:
 			if _snag >= 0:
@@ -188,10 +224,10 @@ func _advance() -> bool:
 			_enter(Step.RECOVER, _folds.rest, &"tired")
 		Step.RECOVER:
 			# The Enemy can lose its quarry to Burrow between activations. Keep the current one
-			# running until the front clears the room and any Floodgate fold has landed.
+			# running until the front clears the room.
 			_enter(Step.WAIT, 0.0, &"idle")
 		Step.WAIT:
-			if not _waves.is_empty() or (floodgate and _extra_age < _extra.opens):
+			if not _waves.is_empty():
 				return true
 			return _end_cycle()
 	return true
@@ -206,13 +242,25 @@ func _end_cycle() -> bool:
 
 
 func cut_short() -> void:
+	_silence_warnings()
 	_end_cycle()
 	_waves.clear()
 	_marks.hide()
 
 
-func _strike() -> void:
-	Sounds.play(strike_sound)
+func _exit_tree() -> void:
+	if _made:
+		_silence_warnings()
+
+
+# Only one Boss warns in a Level. Let the sound of any strike already landed play out.
+func _silence_warnings() -> void:
+	for warning: AudioStream in [track_sound, lock_sound, swell_sound, fold_mark_sound]:
+		Sounds.stop(warning)
+
+
+func _strike(sound_to_play: AudioStream) -> void:
+	Sounds.play(sound_to_play)
 	character.standee.release(&"strike")
 
 
@@ -243,10 +291,12 @@ func _move(delta: float) -> void:
 
 
 func _track(second: bool) -> void:
+	_struck.clear()
+	_previous_positions.clear()
 	_second = second
 	_enter(Step.TRACK, 0.81 if pattern == Pattern.HOOKJAW else (0.39 if second else 0.54), &"wind_up")
 	_aim()
-	Sounds.play(_use.wind_up_sound)
+	Sounds.play(track_sound)
 
 
 func _aim() -> void:
@@ -310,9 +360,12 @@ func _show_cable() -> void:
 		if _step == Step.LOCK:
 			_marks.label(at, "Post!" if _snag >= 0 else "Locked", ArenaMarks.CREAM, 3.1)
 	elif _step == Step.FIRE or _step == Step.SNAG:
-		var tip := end if _step == Step.SNAG else at + _way * minf(_reach, _age * _cable_speed())
+		var tip := at + _way * _tip
 		_marks.line(at, tip, 0.23, ArenaMarks.INK)
 		_marks.line(at, tip, 0.12, ArenaMarks.GOLD)
+		if _step == Step.FIRE and _previous_tip < _tip:
+			var side := _way.orthogonal() * _half_width()
+			_marks.border(tip - side, tip + side, ArenaMarks.RED)
 		_marks.arrow(tip, _way, ArenaMarks.CREAM)
 
 
@@ -323,7 +376,7 @@ func _tide(second: bool) -> void:
 	var wave := ArenaWave.new(_flat(character.global_position), _target, _velocity, phase, side, second)
 	_waves.append(wave)
 	_enter(Step.SWELL, wave.warning + (1.74 if pattern == Pattern.BREAKWATER else 0.0), &"wind_up")
-	Sounds.play(_use.wind_up_sound)
+	Sounds.play(swell_sound)
 
 
 func _check_strikes(victim: Character) -> void:
@@ -332,6 +385,8 @@ func _check_strikes(victim: Character) -> void:
 	for wave in _waves:
 		if wave.hits(id, point) and not victim.is_underground:
 			_land(victim, 38.0 / 34.0 if pattern == Pattern.CRAB else 1.0)
+	if _step == Step.FIRE or (_step == Step.LOCK and _age >= _duration):
+		_check_cable(victim, point - _flat(character.global_position))
 	if victim.is_underground:
 		return
 	if floodgate and _extra.hits(id, point, _extra_age):
@@ -341,14 +396,31 @@ func _check_strikes(victim: Character) -> void:
 		if pattern == Pattern.PRESS:
 			extra = 6.0 if _phase == 3 else (2.0 if _phase == 2 else 0.0)
 		_land(victim, 1.0 + extra / 22.0)
-	if _step == Step.FIRE and id not in _struck:
-		var relative := point - _flat(character.global_position)
-		var along := relative.dot(_way)
-		var core := pattern == Pattern.CRAB and relative.length() < CORE
-		var reached := along >= 0.0 and along < minf(_reach, _age * _cable_speed())
-		if core or (reached and absf(relative.cross(_way)) < _half_width()):
-			_struck[id] = true
-			_land(victim, 38.0 / 34.0 if core else (32.0 / 34.0 if _second else 1.0))
+
+
+func _check_cable(victim: Character, relative: Vector2) -> void:
+	var id := victim.get_instance_id()
+	var previous: Vector2 = _previous_positions.get(id, relative)
+	_previous_positions[id] = relative
+	if victim.is_underground or id in _struck:
+		return
+	if _step == Step.LOCK and pattern == Pattern.CRAB and relative.length() < CORE:
+		_struck[id] = true
+		_land(victim, 38.0 / 34.0)
+	elif _step == Step.FIRE and _tip_hits(previous, relative):
+		_struck[id] = true
+		_land(victim, 32.0 / 34.0 if _second else 1.0)
+
+
+# The tip and the fox move in the same step. Test the lane at the instant
+# their distances along the shot agree, even on a diagonal sidestep.
+func _tip_hits(previous: Vector2, current: Vector2) -> bool:
+	var before := previous.dot(_way) - _previous_tip
+	var after := current.dot(_way) - _tip
+	if _previous_tip >= _tip or before < 0.0 or after >= 0.0:
+		return false
+	var crossing := previous.lerp(current, before / (before - after))
+	return absf(crossing.cross(_way)) < _half_width()
 
 
 func _land(victim: Character, factor: float) -> void:

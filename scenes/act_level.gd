@@ -44,7 +44,7 @@ func _enter_tree() -> void:
 		return
 	_made_tougher = true
 	if look:
-		($Garden as Garden).wear(look)
+		look.dress(self)
 	for group: Node in [$Enemies, get_node_or_null(^"Optional")]:
 		for enemy: Enemy in (group.get_children() if group else []):
 			if enemy != boss:

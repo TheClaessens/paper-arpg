@@ -23,7 +23,7 @@ var _next_clamp: Dictionary[int, float] = {}
 
 
 ## The Cutter marks three parallel lanes. The Binder alternates rows and columns.
-func mark(target: Vector2, mirrored: bool, binder: bool) -> void:
+func mark(target: Vector2, mirrored: bool, binder: bool, velocity: Vector2) -> void:
 	var home := target.clamp(FLOOR.position + Vector2.ONE, FLOOR.end - Vector2.ONE)
 	var step := (FLOOR.get_center() - home).sign()
 	if step.x == 0:
@@ -35,8 +35,8 @@ func mark(target: Vector2, mirrored: bool, binder: bool) -> void:
 	_lane(row, home, width, 1.08 if binder else 1.04)
 	if binder:
 		_lane(not row, home, width, 1.73)
-		_lane(row, home + step * 2.2, width, 2.38)
-		_lane(not row, home + step * 2.4, width, 3.03)
+		_retreat(lanes[0], velocity, 2.38)
+		_retreat(lanes[1], velocity, 3.03)
 	else:
 		_lane(row, home + step * 2.0, width, 1.75)
 		# Against a wall the third lane goes beyond the second. Keep the first safe once spent.
@@ -46,6 +46,18 @@ func mark(target: Vector2, mirrored: bool, binder: bool) -> void:
 			third = home + step * 4.0
 		_lane(row, third, width, 2.46)
 	rest = 1.6 if binder else 1.5
+
+
+# Close the side the fox was running into when marked, leaving the spent lane
+# clear to cross back through. At rest or against a wall close the wider side.
+func _retreat(first: Lane, velocity: Vector2, at: float) -> void:
+	var axis := Vector2.AXIS_Y if first.row else Vector2.AXIS_X
+	var before := first.rect.position[axis] - field.position[axis]
+	var after := field.end[axis] - first.rect.end[axis]
+	var forward := velocity[axis] > 0.0
+	if absf(velocity[axis]) < 0.5 or minf(before, after) < 1.8:
+		forward = after >= before
+	_lane(first.row, field.end if forward else field.position, after if forward else before, at)
 
 
 func press(target: Vector2, mirrored: bool, phase: int) -> void:
@@ -76,9 +88,9 @@ func press(target: Vector2, mirrored: bool, phase: int) -> void:
 		rest = 2.09
 
 
-func floodgate(target: Vector2) -> void:
+func floodgate(target: Vector2, row: bool) -> void:
 	lanes.clear()
-	_lane(false, target, 2.0, 1.32)
+	_lane(row, target, 2.0, 1.32)
 
 
 func _strip(row: bool, order: int, at: float) -> void:
@@ -130,25 +142,32 @@ func draw(marks: ArenaMarks, age: float) -> void:
 		return
 	if field != FLOOR:
 		_clamp_marks(marks, age)
-	# Paint the next strike last, so the warning stays visible across later lanes.
-	for i in range(lanes.size() - 1, -1, -1):
+	# A spent lane never paints green over the next warning at a crossing.
+	var next := 0
+	for lane in lanes:
+		if age >= lane.at:
+			next += 1
+		if age >= lane.at + STRIKE:
+			marks.box(lane.rect, Color(ArenaMarks.MINT, 0.14), ArenaMarks.MINT)
+	# Show the next two folds, even while the last one lands. A six-way grid
+	# of warnings makes the safe crossing look as dangerous as the strike.
+	for i in range(mini(next + 1, lanes.size() - 1), -1, -1):
 		var lane := lanes[i]
+		if age >= lane.at + STRIKE:
+			continue
 		var time := age - lane.at
 		var edge := ArenaMarks.RED
 		var fill := Color(edge, 0.16)
-		if time >= STRIKE:
-			edge = ArenaMarks.MINT
-			fill = Color(edge, 0.15)
-		elif time >= 0.0:
+		if time >= 0.0:
 			fill = Color(edge, 0.88)
 		elif time >= -0.34:
 			fill = Color(edge, 0.5)
 		marks.box(lane.rect, fill, edge)
-		if time >= STRIKE:
-			continue
 		var along := Vector2.RIGHT if lane.row else Vector2.DOWN
 		var middle := lane.rect.get_center()
-		var offset := along * (lane.rect.size.dot(along) * 0.5 - 0.55)
+		# Keep row numbers on the sides and column numbers at the top and bottom,
+		# clear of one another even in the corners of the final six strikes.
+		var offset := along * (lane.rect.size.dot(along) * 0.5 - 0.24)
 		if time >= 0.0:
 			marks.line(middle - offset, middle + offset, 0.12, ArenaMarks.GOLD)
 		elif time > -0.5:
@@ -176,5 +195,11 @@ func _clamp_marks(marks: ArenaMarks, age: float) -> void:
 		marks.box(field, Color(ArenaMarks.MINT, 0.10), ArenaMarks.MINT)
 		for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			var edge := field.get_center() + direction * field.size * 0.5
-			marks.arrow(edge + direction * 0.25, -direction, ArenaMarks.CREAM)
-			marks.label(edge + direction * 0.95, "1", ArenaMarks.GOLD)
+			# The four moving creases touch the fixed frame exactly at the clamp.
+			var wall := FLOOR.get_center() + direction * FLOOR.size * 0.5
+			var crease := edge + direction * (wall - edge).dot(direction) * (1.0 - age / CLOSE)
+			var along := direction.orthogonal() * field.size * 0.5
+			marks.line(crease - along, crease + along, 0.11, ArenaMarks.CREAM)
+			marks.arrow(crease, -direction, ArenaMarks.CREAM)
+			if direction.y != 0.0:
+				marks.label(edge + direction * 0.95, "1", ArenaMarks.GOLD)

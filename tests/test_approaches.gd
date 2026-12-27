@@ -16,6 +16,18 @@ func test_the_approaches_lead_to_their_arenas() -> void:
 			var postbox := level.get_node("Postbox") as StaticBody3D
 			assert_between(start.distance_to(postbox.global_position), 1.0, 4.0, path)
 			await _walk(level, start)
+			if act == 2:
+				var quay := level.get_node("Quay") as Quay
+				assert_false(quay.is_processing_unhandled_key_input())
+				assert_false(quay.postbox_at_exit)
+				var sea := quay.get_node("Harbour") as MeshInstance3D
+				var water := sea.global_transform * sea.get_aabb()
+				for point: Vector3 in [start, (level.get_node("Exit") as Node3D).global_position]:
+					point.y = water.position.y
+					assert_true(water.grow(0.01).has_point(point), path)
+				var pond := level.get_node("Pond") as Pond
+				assert_false(pond.visible)
+				assert_gt(pond.get_child_count(), 1, "the openings still block walking")
 			for enemy: Enemy in level.get_node("Enemies").get_children():
 				enemy.health.damage(INF)
 			await wait_seconds(0.8)

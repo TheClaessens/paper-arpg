@@ -133,3 +133,7 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
   Keep the two finales and the map Seals at their current strength.
 - Keep the front of a mooring post distinct from a spent one. At the Signal Tower, light the edge
   of the room from the lanterns and leave the fold marks clear.
+- Show the next two folds, keeping a strike visible until it clears. A clamp counts as the first
+  attack. Each number appears at opposite ends so the Boss can cover one without hiding the order.
+- A purchase stays in the Satchel without a second pickup cue or a delayed Loot card. A map clear
+  still shows cards for the rewards. The whole payout plays one Sound.

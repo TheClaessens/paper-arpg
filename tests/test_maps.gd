@@ -213,9 +213,12 @@ func test_enemy_kinds_join_by_tier() -> void:
 func test_each_destination_has_its_own_look() -> void:
 	var seen: Array[GardenLook] = []
 	for place in 3:
-		var look := _map_dungeon(place).look()
+		var dungeon := _map_dungeon(place)
+		var look := dungeon.look()
 		assert_does_not_have(seen, look)
 		seen.append(look)
+		assert_eq(dungeon.has_node("Quay"), place == MapRun.Place.FERRY)
+		assert_eq(dungeon.has_node("Garden"), place != MapRun.Place.FERRY)
 
 
 # The tile library is every Level's: another paving must not stay behind in it.

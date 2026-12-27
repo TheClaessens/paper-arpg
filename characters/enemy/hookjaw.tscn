@@ -61,7 +61,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
 
 [node name="Pattern" parent="Skills" instance=ExtResource("skill")]
-sound = ExtResource("step")
 pattern = 0
 title = "Harpoon"
 damage = 20.0

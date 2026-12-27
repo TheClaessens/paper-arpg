@@ -14,6 +14,8 @@ const DUNGEON := preload("res://scenes/dungeon.tscn")
 const VILLAGER_GARDEN := "res://scenes/villager_garden.tscn"
 const DEPOT := "res://scenes/campaign/depot.tscn"
 const MAP_DUNGEON := "res://scenes/campaign/map_dungeon.tscn"
+const CLEAR_SOUND := preload("res://sounds/gold.tres")
+const UNLOCK_SOUND := preload("res://sounds/reveal.tres")
 ## The delivery at the end of Act I.
 const ENDING := "res://ui/ending.tscn"
 const TITLE_SCREEN := "res://ui/title_screen.tscn"
@@ -187,6 +189,7 @@ func change_level(level: Node3D, seed := NO_SEED, run: MapRun = null) -> void:
 	# First, so the HUD it shows again is then set for the new Level.
 	conversation_view.close()
 	depot_screen.close()
+	player.skill_bar.clear_presses()
 	_map = run
 	# The one place that tells a Dungeon and a Level of an Act from other Levels.
 	var act_level := level as ActLevel
@@ -492,6 +495,7 @@ func _leave_act_level() -> void:
 		change_level(_new_level(next))
 	elif _map:
 		_to_depot(MapRun.DESTINATIONS[_map.destination], _map.reward(progress, player.satchel))
+		Sounds.play(CLEAR_SOUND)
 	elif progress.act == 1:
 		progress.act = 2
 		player.satchel.scrap += 3
@@ -520,6 +524,7 @@ func _finish_encounter() -> void:
 			progress.step = 0
 			heading = "Act III" if progress.act == 3 else "Map device unlocked"
 	_to_depot(heading, "+%d Gold   +%d scrap" % [gold, scrap])
+	Sounds.play(UNLOCK_SOUND if first and progress.step == 0 else CLEAR_SOUND)
 
 
 ## The console's answer after a change: the Level, and its Seed if it has one.

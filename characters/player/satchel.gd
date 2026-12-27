@@ -9,7 +9,7 @@ extends Node
 ## activation (see modifiers()).
 
 ## The player gained `item`: a Stamp, or a piece of Gear (Gear).
-signal gained(item: Resource)
+signal gained(item: Resource, source: Source)
 ## The player gained `amount` of Gold.
 signal gold_gained(amount: int)
 ## The fox wears something else.
@@ -18,6 +18,8 @@ signal worn_changed
 signal stamped(gear: Gear, stamp: Stamp)
 ## Anything in it changed, those four included.
 signal changed
+
+enum Source { PICKUP, TRADE, MAP }
 
 ## The most Sockets one piece keeps from a save: before each piece found was its own, copies opened them.
 const MOST_SOCKETS := 3
@@ -126,14 +128,14 @@ func is_worn(which: Gear) -> bool:
 
 
 ## Puts `item`, a Stamp or a piece of Gear, in the Satchel. Allowed anywhere.
-func gain(item: Resource) -> void:
+func gain(item: Resource, source := Source.PICKUP) -> void:
 	if item is Stamp:
 		stamps.append(item as Stamp)
 	else:
 		gear.append(item as Gear)
 	if item not in unseen:
 		unseen.append(item)
-	gained.emit(item)
+	gained.emit(item, source)
 	changed.emit()
 
 

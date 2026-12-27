@@ -47,7 +47,7 @@ class Waiting:
 func _enter_tree() -> void:
 	if is_node_ready():
 		return # the Console's `collisions` takes the scene out of the tree and puts it back
-	($Garden as Garden).wear(look())
+	look().dress(self)
 
 
 func look() -> GardenLook:

@@ -91,6 +91,51 @@ func test_a_quick_press_keeps_the_character_walking() -> void:
 	assert_eq(asked, [[1, SkillBar.NO_AIM]], "auto-aimed, though the stick is pushed")
 
 
+func test_a_quick_burrow_while_retreating_goes_away_from_the_last_throw() -> void:
+	player.skill_bar.press(1, Vector3.RIGHT)
+	_play_for(FRAME)
+	_stick(JOY_AXIS_LEFT_X, -1.0)
+	_button(BURROW, true)
+	_play_for(0.05)
+	assert_eq(player.facing, Vector3.RIGHT, "still facing the throw")
+	_button(BURROW, false)
+	_play_for(FRAME)
+	assert_true(player.is_underground)
+	assert_almost_eq(player.facing, Vector3.LEFT, Vector3.ONE * 0.01)
+
+
+func test_an_early_carrot_keeps_the_right_stick_aim_after_letting_go() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(0, carrot)
+	carrot.start_cooldown(0.12)
+	_stick(JOY_AXIS_RIGHT_X, -1.0)
+	_button(ATTACK, true)
+	_button(ATTACK, false)
+	_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_play_for(FRAME)
+	assert_eq(asked, [])
+	carrot.cool_down(0.12)
+	_play_for(FRAME)
+	assert_eq(asked.size(), 1)
+	assert_almost_eq(player.facing, Vector3.LEFT, Vector3.ONE * 0.01)
+
+
+func test_a_stick_that_springs_back_before_the_button_still_aims_an_early_throw() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(0, carrot)
+	carrot.start_cooldown(0.12)
+	_button(ATTACK, true)
+	_stick(JOY_AXIS_RIGHT_X, -1.0)
+	_play_for(0.05)
+	_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_stick(JOY_AXIS_LEFT_X, 1.0)
+	_play_for(FRAME)
+	_button(ATTACK, false)
+	carrot.cool_down(0.12)
+	_play_for(FRAME)
+	assert_eq(asked, [[0, Vector3.LEFT * player._range_of(carrot)]])
+
+
 func test_holding_aims_a_spot_as_far_as_the_left_stick_is_pushed() -> void:
 	_button(BURROW, true)
 	_stick(JOY_AXIS_LEFT_Y, 0.6) # half way past the deadzone of 0.2
@@ -259,6 +304,26 @@ func test_a_key_still_activates_on_the_press() -> void:
 	get_viewport().push_input(key, true)
 	_play_for(FRAME)
 	assert_eq(asked, [[2, SkillBar.NO_AIM]])
+
+
+func test_a_key_tapped_one_frame_too_soon_is_ignored_then_accepted_in_the_last_nine_frames() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(2, carrot)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_Q
+	for remaining: int in [10, 9]:
+		carrot.start_cooldown(carrot.cooldown)
+		for i in 90 - remaining:
+			carrot.cool_down(FRAME)
+		key.pressed = true
+		get_viewport().push_input(key, true)
+		key.pressed = false
+		get_viewport().push_input(key, true)
+		_play_for(FRAME)
+		assert_eq(asked, [])
+		carrot.cool_down(0.2)
+		_play_for(FRAME)
+		assert_eq(asked.size(), 1 if remaining == 9 else 0)
 
 
 func test_a_pause_a_death_and_a_changed_slot_end_the_aim() -> void:

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://5h3yy76imfy2"]
 
 [ext_resource type="Script" path="res://scenes/act_level.gd" id="level"]
-[ext_resource type="Resource" path="res://scenes/campaign/looks/snow.tres" id="look"]
+[ext_resource type="Resource" path="res://scenes/campaign/looks/quay.tres" id="look"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="torn"]
 [ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="tear"]
 [ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="garden"]
@@ -53,6 +53,7 @@ data = {
 }
 
 [node name="Pond" parent="." instance=ExtResource("pond")]
+visible = false
 cells = Array[Vector2i]([Vector2i(16, 28), Vector2i(16, 29), Vector2i(16, 30), Vector2i(16, 31), Vector2i(16, 32), Vector2i(16, 33), Vector2i(16, 34), Vector2i(16, 35), Vector2i(16, 36), Vector2i(17, 28), Vector2i(17, 29), Vector2i(17, 30), Vector2i(17, 31), Vector2i(17, 32), Vector2i(17, 33), Vector2i(17, 34), Vector2i(17, 35), Vector2i(17, 36), Vector2i(17, 63), Vector2i(17, 64), Vector2i(17, 65), Vector2i(17, 66), Vector2i(17, 67), Vector2i(18, 63), Vector2i(18, 64), Vector2i(18, 65), Vector2i(18, 66), Vector2i(18, 67), Vector2i(19, 7), Vector2i(19, 8), Vector2i(19, 9), Vector2i(19, 38), Vector2i(19, 39), Vector2i(19, 40), Vector2i(19, 41), Vector2i(19, 42), Vector2i(19, 43), Vector2i(20, 7), Vector2i(20, 8), Vector2i(20, 9), Vector2i(20, 38), Vector2i(20, 39), Vector2i(20, 40), Vector2i(20, 41), Vector2i(20, 42), Vector2i(20, 43), Vector2i(20, 46), Vector2i(20, 47), Vector2i(20, 48), Vector2i(20, 49), Vector2i(20, 50), Vector2i(20, 51), Vector2i(21, 7), Vector2i(21, 8), Vector2i(21, 9), Vector2i(21, 25), Vector2i(21, 26), Vector2i(21, 27), Vector2i(21, 38), Vector2i(21, 39), Vector2i(21, 40), Vector2i(21, 41), Vector2i(21, 42), Vector2i(21, 43), Vector2i(21, 46), Vector2i(21, 47), Vector2i(21, 48), Vector2i(21, 49), Vector2i(21, 50), Vector2i(21, 51), Vector2i(22, 25), Vector2i(22, 26), Vector2i(22, 27), Vector2i(22, 46), Vector2i(22, 47), Vector2i(22, 48), Vector2i(22, 49), Vector2i(22, 50), Vector2i(22, 51), Vector2i(23, 25), Vector2i(23, 26), Vector2i(23, 27), Vector2i(24, 4), Vector2i(24, 5), Vector2i(24, 6), Vector2i(24, 7), Vector2i(24, 8), Vector2i(24, 9), Vector2i(24, 10), Vector2i(24, 25), Vector2i(24, 26), Vector2i(24, 27), Vector2i(25, 4), Vector2i(25, 5), Vector2i(25, 6), Vector2i(25, 7), Vector2i(25, 8), Vector2i(25, 9), Vector2i(25, 10), Vector2i(25, 49), Vector2i(25, 50), Vector2i(26, 49), Vector2i(26, 50), Vector2i(27, 49), Vector2i(27, 50), Vector2i(28, 49), Vector2i(28, 50)])
 
 [node name="Entrance" type="Marker3D" parent="."]

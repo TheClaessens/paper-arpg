@@ -28,9 +28,9 @@ func buy(id: StringName) -> String:
 	_satchel.gold -= PRICES[id]
 	match id:
 		&"compass":
-			_satchel.gain(Stamp.named(&"compass", 1))
+			_satchel.gain(Stamp.named(&"compass", 1), Satchel.Source.TRADE)
 		&"paw":
-			_satchel.gain(Gear.plain(_satchel.player.appearance.body.piece_called(&"zombie"), 1))
+			_satchel.gain(Gear.plain(_satchel.player.appearance.body.piece_called(&"zombie"), 1), Satchel.Source.TRADE)
 		&"tail":
 			_satchel.tail_upgrade = true
 			_satchel.gear_improved()

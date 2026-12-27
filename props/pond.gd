@@ -23,7 +23,8 @@ const AROUND: Array[Vector2i] = [
 
 
 func _ready() -> void:
-	($Water as MeshInstance3D).mesh = _water()
+	if visible: # At the quay the sea shows through the gaps. The banks still stop walking.
+		($Water as MeshInstance3D).mesh = _water()
 	for cell in cells:
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()

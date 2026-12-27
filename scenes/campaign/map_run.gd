@@ -9,7 +9,7 @@ const DESTINATIONS: Array[String] = ["Ferry Basin", "Signal Tower", "Floodgate"]
 const SEALS: Array[String] = ["Plain", "Express", "Fragile", "Overprint"]
 const COSTS: Array[int] = [0, 20, 30, 0]
 const GOLD: Array[int] = [45, 50, 90]
-const LOOKS: Array[String] = ["snow", "lantern", "burrow"]
+const LOOKS: Array[String] = ["quay", "lantern", "burrow"]
 const DROPS := preload("res://loot/tables/guardian.tres")
 
 var destination: int
@@ -70,17 +70,17 @@ func reward(progress: SaveGame, satchel: Satchel) -> String:
 	if destination == Place.FERRY:
 		var tail := Gear.plain(body.piece_called(&"clockwork"))
 		tail.affixes[Affix.named(&"hare")] = 3
-		satchel.gain(tail)
+		satchel.gain(tail, Satchel.Source.MAP)
 	if destination == Place.TOWER:
-		satchel.gain(Stamp.named(&"compass", 1))
+		satchel.gain(Stamp.named(&"compass", 1), Satchel.Source.MAP)
 	if seal == Seal.EXPRESS:
-		satchel.gain(Stamp.named(&"compass", 1))
+		satchel.gain(Stamp.named(&"compass", 1), Satchel.Source.MAP)
 	if is_floodgate():
-		satchel.gain(Gear.plain(body.piece_called(&"zombie"), 1))
+		satchel.gain(Gear.plain(body.piece_called(&"zombie"), 1), Satchel.Source.MAP)
 		if seal == Seal.OVERPRINT:
-			satchel.gain(Stamp.named(&"clover", 3))
+			satchel.gain(Stamp.named(&"clover", 3), Satchel.Source.MAP)
 		else:
 			progress.prints += 1
 	if seal == Seal.FRAGILE:
-		satchel.gain(Gear.plain(body.piece_called(&"zombie"), 1))
+		satchel.gain(Gear.plain(body.piece_called(&"zombie"), 1), Satchel.Source.MAP)
 	return "+%d Gold   +%d scrap" % [GOLD[destination], scrap]

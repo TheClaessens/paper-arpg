@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://characters/enemy/blind_press.tscn" id="2_boss"]
 [ext_resource type="Resource" path="res://loot/tables/boss.tres" id="3_drops"]
 [ext_resource type="Resource" path="res://scenes/campaign/looks/lantern.tres" id="4_look"]
+[ext_resource type="PackedScene" path="res://scenes/campaign/lantern.tscn" id="lamp"]
 
 [node name="BlindPress" node_paths=PackedStringArray("boss") instance=ExtResource("1_arena")]
 boss = NodePath("Enemies/Boss")
@@ -13,3 +14,12 @@ drop_level = 15
 [node name="Boss" parent="Enemies" instance=ExtResource("2_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5.5)
 drops = ExtResource("3_drops")
+
+[node name="SouthWestLamp" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(2.5, 1.7, 14.5)
+
+[node name="NorthWestLamp" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(2.5, 1.7, 3.5)
+
+[node name="NorthEastLamp" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(12.5, 1.7, 3.5)

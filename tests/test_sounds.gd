@@ -212,10 +212,15 @@ func test_every_enemy_kind_can_be_heard() -> void:
 		assert_not_null(enemy.death_sound, file)
 		var wind_up := enemy.get_node_or_null("WindUp") as WindUp
 		for skill: Skill in enemy.get_node("Skills").get_children():
+			if skill is ArenaSkill:
+				# Arena Sounds follow their own marks, tested in test_arena_sounds.gd.
+				assert_null(skill.sound, "%s: no extra Sound before the mark" % file)
+				continue
 			var use := SkillUse.of(skill)
 			assert_not_null(skill.sound, "%s: %s" % [file, skill.title])
 			if file != "scrap.tscn":
-				assert_true((use and use.wind_up_sound) or wind_up.sound, "%s: %s winds up" % [file, skill.title])
+				assert_true((use and use.wind_up_sound) or (wind_up and wind_up.sound),
+					"%s: %s winds up" % [file, skill.title])
 
 
 func test_a_drop_sounds_as_it_lands() -> void:

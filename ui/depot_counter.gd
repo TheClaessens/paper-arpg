@@ -15,6 +15,15 @@ const ECHO := preload("res://standin_art/fox_gear/gear/postmark-paw.png")
 const TAB_WORDS := ["Upgrade", "Salvage", "Sockets", "Boss powers"]
 const AREAS: Array[GearPiece.Area] = [GearPiece.Area.CASTING_PAW, GearPiece.Area.HEADWEAR, GearPiece.Area.BACK]
 
+@export var trade_sound: AudioStream
+@export var rank_sound: AudioStream
+@export var salvage_sound: AudioStream
+@export var fit_sound: AudioStream
+@export var lift_sound: AudioStream
+@export var press_sound: AudioStream
+@export var power_sound: AudioStream
+@export var refuse_sound: AudioStream
+
 var _satchel: Satchel
 var _bench: Workbench
 var _act := 2
@@ -166,8 +175,8 @@ func _show_trade() -> void:
 			_option(_right, gear.title(), "Sell · %d Gold" % price, gear.piece.texture,
 				_sell.bind(gear), &"paper")
 	for stamp in _loose_stamps():
-		_option(_right, _stamp_title(stamp), "Sell · %d Gold" % Workbench.sale_price(stamp),
-			stamp.texture, _sell.bind(stamp), &"paper")
+		_transaction(_right, _stamp_title(stamp), "Sell · %d Gold" % Workbench.sale_price(stamp),
+			stamp.texture, _bench.sell.bind(stamp), trade_sound, &"paper")
 	if _right.get_child_count() == 1:
 		_label(_right, "No Spares or loose Stamps.")
 
@@ -175,17 +184,13 @@ func _show_trade() -> void:
 func _product(id: StringName, title: String, detail: String, image: Texture2D) -> void:
 	var price: int = Workbench.PRICES[id]
 	var owned := id == &"tail" and _satchel.tail_upgrade
-	_option(_left, title, "Equipped" if owned else "%s · %d Gold" % [detail, price], image,
-		_apply.bind(_bench.buy.bind(id)), &"teal", owned or _satchel.gold < price)
+	_transaction(_left, title, "Equipped" if owned else "%s · %d Gold" % [detail, price], image,
+		_bench.buy.bind(id), trade_sound, &"teal", owned or _satchel.gold < price)
 
 
-func _sell(item: Resource) -> void:
-	if item is Gear:
-		var gear := item as Gear
-		_confirm("Sell %s?" % gear.title(), _details(gear), "Sell · %d Gold" % Workbench.sale_price(gear),
-				_bench.sell.bind(gear))
-	else:
-		_apply(_bench.sell.bind(item))
+func _sell(gear: Gear) -> void:
+	_confirm("Sell %s?" % gear.title(), _details(gear), "Sell · %d Gold" % Workbench.sale_price(gear),
+		_bench.sell.bind(gear), trade_sound)
 
 
 static func _details(gear: Gear) -> String:
@@ -232,7 +237,8 @@ func _show_upgrade() -> void:
 	if _rank == worn.ranks.size():
 		action = "Upgrade · %d Gold · %d scrap" % [Workbench.GOLD[_rank], _rank + 1]
 	var error := _bench.upgrade_error(worn, _rank, _choice)
-	_option(_right, action, error, null, _upgrade.bind(worn), &"red_dark", not error.is_empty())
+	var button := _option(_right, action, error, null, _upgrade.bind(worn), &"red_dark", not error.is_empty())
+	button.add_to_group(GameMenuSounds.OWN_SOUND)
 
 
 func _upgrade(gear: Gear) -> void:
@@ -241,6 +247,7 @@ func _upgrade(gear: Gear) -> void:
 	var hidden_focus := _hidden_focus()
 	var error := _bench.upgrade(gear, _rank, _choice)
 	if error:
+		Sounds.play(refuse_sound)
 		_refresh(error)
 		return
 	_receipt = true
@@ -250,7 +257,7 @@ func _upgrade(gear: Gear) -> void:
 	_label(_right, "\n".join(gear.stat_lines()))
 	var done := _option(_right, "Done", "", null, _choose_gear.bind(_area), &"teal")
 	done.grab_focus(hidden_focus)
-	_complete()
+	_complete(rank_sound)
 
 
 func _show_salvage() -> void:
@@ -266,7 +273,7 @@ func _show_salvage() -> void:
 
 func _confirm_salvage(gear: Gear) -> void:
 	_confirm("Salvage %s?" % gear.title(), _details(gear),
-		"Salvage · %d scrap" % Workbench.scrap_value(gear), _bench.salvage.bind(gear))
+		"Salvage · %d scrap" % Workbench.scrap_value(gear), _bench.salvage.bind(gear), salvage_sound)
 
 
 func _show_sockets() -> void:
@@ -286,14 +293,14 @@ func _show_sockets() -> void:
 			_pick_socket.bind(index), &"yellow" if index == _socket else &"paper")
 	var current := worn.stamps[_socket]
 	if current:
-		_option(_right, "Remove %s" % current.title, "Returns to the Satchel", current.texture,
-			_apply.bind(_satchel.take_out.bind(worn, _socket)), &"paper")
+		_transaction(_right, "Remove %s" % current.title, "Returns to the Satchel", current.texture,
+			_satchel.take_out.bind(worn, _socket), lift_sound, &"paper")
 	for stamp in _loose_stamps():
-		_option(_right, "Insert %s" % _stamp_title(stamp), stamp.line, stamp.texture,
-			_apply.bind(_satchel.stick.bind(worn, stamp, _socket)), &"teal", stamp == current)
+		_transaction(_right, "Insert %s" % _stamp_title(stamp), stamp.line, stamp.texture,
+			_satchel.stick.bind(worn, stamp, _socket), fit_sound, &"teal", stamp == current)
 		if _satchel.can_press(stamp):
-			_option(_right, "Press %s" % stamp.title, "Spend 3 loose Stamps of this grade", stamp.texture,
-				_apply.bind(_satchel.press.bind(stamp)), &"paper")
+			_transaction(_right, "Press %s" % stamp.title, "Spend 3 loose Stamps of this grade", stamp.texture,
+				_satchel.press.bind(stamp), press_sound, &"paper")
 
 
 func _show_donors(worn: Gear) -> void:
@@ -310,7 +317,7 @@ func _show_donors(worn: Gear) -> void:
 func _confirm_socket(donor: Gear, worn: Gear) -> void:
 	_confirm("Move Socket to %s?" % worn.title(),
 		"Consume %s\n%s" % [donor.title(), _details(donor)],
-		"Move Socket · %d Gold" % Workbench.MOVE_SOCKET, _bench.move_socket.bind(donor, worn))
+		"Move Socket · %d Gold" % Workbench.MOVE_SOCKET, _bench.move_socket.bind(donor, worn), fit_sound)
 
 
 func _show_powers() -> void:
@@ -329,18 +336,18 @@ func _power(id: StringName, title: String, detail: String, image: Texture2D, act
 	if _act < act:
 		_label(_right, "Defeat the %s." % boss)
 	else:
-		_option(_right, command, "Equipped" if equipped else "", image, _apply.bind(_bench.set_power.bind(id)),
-			&"teal", not made and _satchel.gold < Workbench.POWER)
+		_transaction(_right, command, "Equipped" if equipped else "", image,
+			_bench.set_power.bind(id), power_sound, &"teal", not made and _satchel.gold < Workbench.POWER)
 
 
-func _confirm(title: String, detail: String, action: String, perform: Callable) -> void:
+func _confirm(title: String, detail: String, action: String, perform: Callable, success: AudioStream) -> void:
 	var hidden_focus := _hidden_focus()
 	_confirmation = true
 	_clear(_right)
 	_label(_right, title, &"PaperHeading")
 	_label(_right, detail)
 	var cancel := _option(_right, "Cancel", "", null, _dismiss, &"paper")
-	_option(_right, action, "", null, _apply.bind(perform), &"red_dark")
+	_transaction(_right, action, "", null, perform, success, &"red_dark")
 	cancel.grab_focus(hidden_focus)
 
 
@@ -348,13 +355,15 @@ func _dismiss() -> void:
 	_refresh()
 
 
-func _apply(perform: Callable) -> void:
+func _apply(perform: Callable, success: AudioStream) -> void:
 	if Console.is_open():
 		return
 	var error := perform.call() as String
 	_refresh(error)
 	if error.is_empty():
-		_complete()
+		_complete(success)
+	else:
+		Sounds.play(refuse_sound)
 
 
 func _hidden_focus() -> bool:
@@ -362,7 +371,8 @@ func _hidden_focus() -> bool:
 	return focused == null or not focused.has_focus(true)
 
 
-func _complete() -> void:
+func _complete(success: AudioStream) -> void:
+	Sounds.play(success)
 	message.emit("%d scrap" % _satchel.scrap)
 	changed.emit()
 
@@ -400,3 +410,9 @@ static func _option(container: Container, title: String, detail: String, image: 
 	button.show_choice(title, detail, image, face, off)
 	button.pressed.connect(action)
 	return button
+
+
+func _transaction(container: Container, title: String, detail: String, image: Texture2D,
+		perform: Callable, success: AudioStream, face: StringName, off := false) -> void:
+	var button := _option(container, title, detail, image, _apply.bind(perform, success), face, off)
+	button.add_to_group(GameMenuSounds.OWN_SOUND)

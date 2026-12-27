@@ -40,6 +40,12 @@ func play(sound: AudioStream) -> void:
 	played.emit(sound)
 
 
+## End a warning when the action it announces is cancelled.
+func stop(sound: AudioStream) -> void:
+	if sound in _players:
+		_players[sound].stop()
+
+
 func _player_for(sound: AudioStream) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.stream = sound

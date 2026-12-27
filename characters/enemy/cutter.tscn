@@ -48,7 +48,7 @@ shape = SubResource("hurtbox")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 
 [node name="Health" parent="." index="6" unique_id=1938276008]
-max_health = 400.0
+max_health = 750.0
 
 [node name="HealthBar" parent="." index="7" unique_id=1938276009]
 editor_description = "The Boss bar shows its Health, so no camera sees this one."
@@ -63,6 +63,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
 [node name="Pattern" parent="Skills" instance=ExtResource("skill")]
 pattern = 3
 title = "Cut"
-damage = 20.0
+damage = 24.0
 
 [editable path="Hurtbox"]

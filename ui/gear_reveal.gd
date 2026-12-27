@@ -36,7 +36,7 @@ var _by_pointer := Input.get_connected_joypads().is_empty() # the last press was
 
 
 func _ready() -> void:
-	player.satchel.gained.connect(_on_gained)
+	player.satchel.gained.connect(_on_gained.unbind(1))
 	(%WearIt as Button).pressed.connect(_answer.bind(true))
 	(%Later as Button).pressed.connect(_answer.bind(false))
 	get_viewport().size_changed.connect(_layout)

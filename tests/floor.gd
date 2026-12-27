@@ -36,7 +36,8 @@ static func _has_floor(test: GutTest, region: NavigationRegion3D) -> bool:
 	var world := test.get_tree().root.world_3d
 	if NavigationServer3D.map_get_iteration_id(world.navigation_map) == 0:
 		return false # never synced yet: a query would fail
-	return LandingSpot.on_floor(world, _probe(region))
+	# A Level from a previous test can still cover this point until the next sync.
+	return NavigationServer3D.map_get_closest_point_owner(world.navigation_map, _probe(region)) == region.get_rid()
 
 
 # A spot just inside the first rectangle's far corner: away from the middle of the world, where

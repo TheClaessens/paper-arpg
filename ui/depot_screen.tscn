@@ -10,6 +10,14 @@
 [ext_resource type="Texture2D" path="res://standin_art/rounds/postmaster.png" id="postmaster"]
 [ext_resource type="Texture2D" path="res://standin_art/loot/gold-coin.png" id="gold"]
 [ext_resource type="LabelSettings" path="res://ui/theme/screen_title_56.tres" id="title"]
+[ext_resource type="AudioStream" path="res://sounds/gold.tres" id="trade_sound"]
+[ext_resource type="AudioStream" path="res://sounds/point_spent.tres" id="rank_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="salvage_sound"]
+[ext_resource type="AudioStream" path="res://sounds/stick.tres" id="fit_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="lift_sound"]
+[ext_resource type="AudioStream" path="res://sounds/stamp.tres" id="press_sound"]
+[ext_resource type="AudioStream" path="res://sounds/equip.tres" id="power_sound"]
+[ext_resource type="AudioStream" path="res://sounds/ui_refuse.tres" id="refuse_sound"]
 
 [node name="DepotScreen" type="Control"]
 process_mode = 3
@@ -472,6 +480,14 @@ layout_mode = 2
 mouse_filter = 2
 visible = false
 script = ExtResource("counter")
+trade_sound = ExtResource("trade_sound")
+rank_sound = ExtResource("rank_sound")
+salvage_sound = ExtResource("salvage_sound")
+fit_sound = ExtResource("fit_sound")
+lift_sound = ExtResource("lift_sound")
+press_sound = ExtResource("press_sound")
+power_sound = ExtResource("power_sound")
+refuse_sound = ExtResource("refuse_sound")
 size_flags_horizontal = 3
 size_flags_vertical = 3
 

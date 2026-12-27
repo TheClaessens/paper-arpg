@@ -6,9 +6,13 @@ const DepotScene := preload("res://ui/depot_screen.tscn")
 var player: Player
 var progress: SaveGame
 var depot: DepotScreen
+var heard: Array[AudioStream] = []
 
 
 func before_each() -> void:
+	await wait_physics_frames(GameSounds.APART)
+	heard.clear()
+	Sounds.played.connect(_on_played)
 	player = Fixture.player(self)
 	progress = SaveGame.new()
 	progress.act = 2
@@ -20,9 +24,14 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Sounds.played.disconnect(_on_played)
 	get_tree().paused = false
 	await wait_process_frames(1) # discard the rebuilt buttons
 	Appearance.forget_session()
+
+
+func _on_played(sound: AudioStream) -> void:
+	heard.append(sound)
 
 
 func test_back_returns_to_the_depot_then_resumes_play() -> void:
@@ -93,16 +102,35 @@ func test_plain_map_launches_without_gold() -> void:
 
 
 func test_trade_buys_a_loose_stamp_and_updates_gold() -> void:
+	var card := (load("res://ui/loot_card.tscn") as PackedScene).instantiate() as LootCard
+	card.player = player
+	add_child_autofree(card)
 	player.satchel.gold = 40
 	depot.open(player, progress, DepotScreen.Page.TRADE)
 	var purchase := _choice("Compass Stamp")
 	assert_not_null(purchase)
+	heard.clear()
 	purchase.pressed.emit()
+	assert_eq(heard, [preload("res://sounds/gold.tres")] as Array[AudioStream])
+	assert_true(card._waiting.is_empty())
 	assert_eq(player.satchel.gold, 0)
 	assert_eq(player.satchel.stamps.count(Stamp.named(&"compass", 1)), 1)
 	assert_eq((depot.get_node("%Gold") as Label).text, "0 Gold")
 	assert_signal_emitted(depot, "changed")
 	assert_true(_choice("Compass Stamp").disabled)
+
+
+func test_a_stale_purchase_only_plays_a_refusal() -> void:
+	player.satchel.gold = 40
+	depot.open(player, progress, DepotScreen.Page.TRADE)
+	var purchase := _choice("Compass Stamp")
+	assert_false(purchase.disabled)
+	player.satchel.gold = 0
+	heard.clear()
+	purchase.pressed.emit()
+	assert_eq(heard, [preload("res://sounds/ui_refuse.tres")] as Array[AudioStream])
+	assert_eq(player.satchel.gold, 0)
+	assert_signal_not_emitted(depot, "changed")
 
 
 func test_workbench_adds_one_rank_then_shows_the_receipt() -> void:
@@ -112,7 +140,9 @@ func test_workbench_adds_one_rank_then_shows_the_receipt() -> void:
 	depot.open(player, progress, DepotScreen.Page.WORKBENCH)
 	var upgrade := _choice("Upgrade · 25 Gold · 1 scrap")
 	assert_not_null(upgrade)
+	heard.clear()
 	upgrade.pressed.emit()
+	assert_eq(heard, [preload("res://sounds/point_spent.tres")] as Array[AudioStream])
 	assert_eq(gear.ranks.size(), 1)
 	assert_eq(player.satchel.gold, 25)
 	assert_eq(player.satchel.scrap, 1)
@@ -150,8 +180,44 @@ func test_trade_confirms_the_selected_spare_and_keeps_its_stamp() -> void:
 	_choice("Cancel").pressed.emit()
 	assert_has(player.satchel.gear, gear)
 	_choice(gear.title()).pressed.emit()
+	heard.clear()
 	_choice("Sell · 25 Gold").pressed.emit()
+	assert_eq(heard, [preload("res://sounds/gold.tres")] as Array[AudioStream])
 	assert_does_not_have(player.satchel.gear, gear)
 	assert_has(player.satchel.stamps, stamp)
 	assert_eq(player.satchel.gold, 25)
 	assert_signal_emit_count(depot, "changed", 1)
+
+
+func test_salvage_cancellation_does_not_sound_like_a_transaction() -> void:
+	var spare := Fixture.gear(player, &"zombie")
+	depot.open(player, progress, DepotScreen.Page.WORKBENCH)
+	_press("SalvageTab")
+	_choice(spare.title()).pressed.emit()
+	heard.clear()
+	_choice("Cancel").pressed.emit()
+	assert_does_not_have(heard, preload("res://sounds/ribbon_tear.tres"))
+	assert_has(player.satchel.gear, spare)
+	_choice(spare.title()).pressed.emit()
+	heard.clear()
+	_choice("Salvage · 1 scrap").pressed.emit()
+	assert_eq(heard, [preload("res://sounds/ribbon_tear.tres")] as Array[AudioStream])
+	assert_does_not_have(player.satchel.gear, spare)
+
+
+func test_fitting_a_stamp_and_crafting_a_power_have_their_own_sound() -> void:
+	progress.act = 3
+	player.satchel.gold = 60
+	var gear := player.satchel.worn(GearPiece.Area.HEADWEAR)
+	gear.stamps.append(null)
+	player.satchel.gain(Stamp.named(&"compass", 1))
+	depot.open(player, progress, DepotScreen.Page.WORKBENCH)
+	_press("SocketsTab")
+	heard.clear()
+	_choice("Insert Compass Stamp · Grade 1 ×1").pressed.emit()
+	assert_eq(heard, [preload("res://sounds/stick.tres")] as Array[AudioStream])
+	_press("PowersTab")
+	heard.clear()
+	_choice("Craft · 60 Gold").pressed.emit()
+	assert_eq(heard, [preload("res://sounds/equip.tres")] as Array[AudioStream])
+	assert_eq(player.satchel.power, &"shell")

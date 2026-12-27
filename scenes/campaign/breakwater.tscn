@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/campaign/arena.tscn" id="1_arena"]
 [ext_resource type="PackedScene" path="res://characters/enemy/breakwater.tscn" id="2_boss"]
 [ext_resource type="Resource" path="res://loot/tables/elite.tres" id="3_drops"]
-[ext_resource type="Resource" path="res://scenes/campaign/looks/snow.tres" id="4_look"]
+[ext_resource type="Resource" path="res://scenes/campaign/looks/quay.tres" id="4_look"]
 
 [node name="Breakwater" node_paths=PackedStringArray("boss") instance=ExtResource("1_arena")]
 boss = NodePath("Enemies/Boss")

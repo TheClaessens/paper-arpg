@@ -83,6 +83,7 @@ func _ready() -> void:
 		_badges.append(get_node("Badge%d" % slot) as ButtonBadge)
 	pick_up.player = player
 	player.skill_bar.changed.connect(_on_slot_changed)
+	player.skill_bar.presses_cleared.connect(_end_presses)
 	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].show_held())
 	get_viewport().size_changed.connect(_layout)
 	_cancel_hint.resized.connect(_layout) # its size is known only once it is laid out
@@ -118,6 +119,12 @@ func show_device(device: InputDevice.Device) -> void:
 func _on_slot_changed(slot: int, skill: Skill) -> void:
 	_buttons[slot].show_skill(skill)
 	_let_go(slot)
+
+
+func _end_presses() -> void:
+	for slot in SkillBar.SLOTS:
+		if not get_tree().paused or slot == _aiming_slot:
+			_let_go(slot)
 
 
 ## A Skill was just learned into `slot`: its picture flies there from `from`, and the slot lights up. Where
@@ -171,9 +178,8 @@ func _on_touch_started(at: Vector2, slot: int) -> void:
 	if skill == null:
 		return
 	if skill.aim_mode.waits_for_lift:
-		# An aim only for a Skill that can be activated now, and one aim at a time: the first
-		# thumb keeps it.
-		if skill.can_activate() and _aiming_slot == SkillBar.NONE:
+		# One aim at a time, as soon as the Skill takes presses.
+		if skill.can_press() and _aiming_slot == SkillBar.NONE:
 			_aiming_slot = slot # activated when the thumb lifts
 			_aimed = false
 			_left_slot = false

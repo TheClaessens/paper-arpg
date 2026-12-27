@@ -63,6 +63,32 @@ func test_dragging_back_onto_the_slot_cancels() -> void:
 	assert_eq(aims, [] as Array[Vector3])
 
 
+func test_a_carrot_drag_can_start_early_and_waits_for_the_cooldown() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(1, carrot)
+	carrot.start_cooldown(0.15)
+	_touch(Vector2.ZERO, [Vector2(120.0, 0.0)])
+	_touch(Vector2.ZERO, [])
+	assert_eq(aims, [], "no early activation")
+	_elapse(0.15)
+	_elapse(2.0)
+	assert_eq(aims, [Vector3.RIGHT * player._range_of(carrot)] as Array[Vector3], "one throw along the drag")
+
+
+func test_an_early_drag_does_not_throw_after_a_pause() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(1, carrot)
+	carrot.start_cooldown(0.15)
+	button.touch_started.emit(button.centre())
+	button.touch_moved.emit(button.centre() + Vector2.RIGHT * 120.0)
+	assert_true(_aim_marker_shows())
+	get_tree().paused = true
+	get_tree().paused = false
+	button.touch_ended.emit(button.centre() + Vector2.RIGHT * 120.0)
+	_elapse(0.2)
+	assert_eq(aims, [])
+
+
 func test_the_touch_command_taps_or_drags_a_slot() -> void:
 	assert_eq(Console.execute("touch 2"), "touch 2")
 	_elapse(0.016)

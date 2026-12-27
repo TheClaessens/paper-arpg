@@ -67,6 +67,11 @@ func _clear() -> void:
 
 
 func test_the_six_departures_keep_the_same_character_and_open_the_map_device() -> void:
+	var banked: Array[AudioStream] = []
+	var listen := func(sound: AudioStream) -> void:
+		if sound in [Game.CLEAR_SOUND, Game.UNLOCK_SOUND]:
+			banked.append(sound)
+	Sounds.played.connect(listen)
 	game.player.learn(BURROW)
 	game.player.satchel.scrap = 3
 	var initial := game.player
@@ -80,11 +85,14 @@ func test_the_six_departures_keep_the_same_character_and_open_the_map_device() -
 			assert_eq(game._level.scene_file_path, Campaign.arena(act, encounter))
 			assert_not_null((game._level as ActLevel).boss)
 			assert_eq(SaveGame.read().level_file(), game._level.scene_file_path)
+			banked.clear()
 			await _clear()
+			assert_eq(banked, [Game.UNLOCK_SOUND if encounter == 2 else Game.CLEAR_SOUND] as Array[AudioStream])
 			assert_eq(game.progress.step, (encounter + 1) % 3)
 			assert_eq(SaveGame.read().level_file(), Game.DEPOT)
 			assert_eq(game.player, initial)
 		assert_eq(game.progress.act, act + 1)
+	Sounds.played.disconnect(listen)
 	assert_eq(game.player.satchel.gold, 350)
 	assert_eq(game.player.satchel.scrap, 21)
 	_resume()
@@ -145,7 +153,14 @@ func _play_map(pin: String, seal: String) -> void:
 	assert_eq(boss.drops, MapRun.DROPS)
 	assert_eq((boss.get_node("Skills/Pattern") as ArenaSkill).floodgate, run.is_floodgate())
 	assert_eq(SaveGame.read().level_file(), Game.DEPOT)
+	var payout: Array[AudioStream] = []
+	var listen := func(sound: AudioStream) -> void:
+		if sound in [Game.CLEAR_SOUND, game.loot_card.stamp_sound, game.loot_card.gear_sound]:
+			payout.append(sound)
+	Sounds.played.connect(listen)
 	await _clear()
+	Sounds.played.disconnect(listen)
+	assert_eq(payout, [Game.CLEAR_SOUND] as Array[AudioStream])
 	assert_true(game._level is Depot)
 	_resume()
 

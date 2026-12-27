@@ -1,6 +1,9 @@
 class_name GardenLook
 extends Resource
-## Another look for a Garden: its sheets, its ground and its light. What is null keeps the garden's own.
+## A Level keeps its tiles and navigation when its scenery changes.
+
+## The coast has its own buildings, sea and light in place of the Garden.
+@export var quay: PackedScene
 
 ## Sheets laid out as garden.png and abbey.png.
 @export var plants_sheet: Texture2D
@@ -14,3 +17,16 @@ extends Resource
 @export var sky_energy := 0.62
 ## What the light does to the prints and the leaves below, which no light reaches.
 @export var print_tint := Color.WHITE
+
+
+## Called by the Level before its scenery enters the tree.
+func dress(level: Node3D) -> void:
+	var garden := level.get_node("Garden") as Garden
+	if not quay:
+		garden.wear(self)
+		return
+	var harbour := quay.instantiate() as Quay
+	harbour.tiles = garden.tiles
+	harbour.postbox_at_exit = garden.postbox_at_exit
+	garden.free()
+	level.add_child(harbour)

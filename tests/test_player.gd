@@ -77,6 +77,19 @@ func test_the_cursor_leads_facing_while_the_keys_walk() -> void:
 	assert_almost_eq(player.facing, Vector3(1.0, 0.0, 0.0), Vector3.ONE * 0.05)
 
 
+func test_a_burrow_aimed_with_the_mouse_after_a_throw_ignores_the_walk() -> void:
+	var camera := _tilted_camera()
+	player.skill_bar.press(1, Vector3.RIGHT)
+	_elapse(0.016)
+	var motion := InputEventMouseMotion.new()
+	motion.position = camera.unproject_position(Vector3.FORWARD * 2.0)
+	get_viewport().push_input(motion, true)
+	Input.action_press(&"move_left")
+	var aim := player._aim_for(player.skill_named("Burrow"))
+	Input.action_release(&"move_left")
+	assert_almost_eq(aim, Vector3.FORWARD * 2.0, Vector3.ONE * 0.01)
+
+
 func test_the_right_stick_aims_apart_from_walking() -> void:
 	_tilted_camera()
 	player.set_physics_process(true)
@@ -336,6 +349,22 @@ func test_auto_aim_ignores_hurtboxes_behind_or_wide_of_facing() -> void:
 
 func test_auto_aim_ignores_height() -> void:
 	assert_eq(Player.auto_aim(Vector3.RIGHT, 5.0, [Vector3(2.0, 0.5, 0.0)]), Vector3(2.0, 0.0, 0.0))
+
+
+func test_a_throw_pressed_early_aims_at_an_enemy_in_sight_when_ready() -> void:
+	var carrot := player.skill_named("CarrotThrow")
+	player.skill_bar.set_skill(0, carrot)
+	carrot.start_cooldown(0.15)
+	player.facing = Vector3.RIGHT
+	player.skill_bar.press(0)
+	Fixture.wall_at(self, Vector3(1.5, 0.5, 0.0))
+	Fixture.zombie_at(self, Vector3(3.0, 0.0, 0.0), true)
+	var exposed := Vector3(4.0, 0.0, 3.0)
+	Fixture.zombie_at(self, exposed, true)
+	await wait_physics_frames(2)
+	assert_almost_eq(player._aim_for(carrot), exposed, Vector3.ONE * 0.01)
+	_elapse(0.15)
+	assert_almost_eq(player.facing, exposed.normalized(), Vector3.ONE * 0.01, "picked on release")
 
 
 func test_auto_aim_at_a_body_in_range_goes_as_far_as_the_range() -> void:
