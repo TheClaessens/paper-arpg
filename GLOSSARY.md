@@ -634,7 +634,7 @@ The small strip over an Enemy's or an Ally's Standee that shows its Health, red 
 _Avoid_: Life bar, HP bar
 
 **Boss bar**:
-The strip at the bottom of the screen with a **Boss**'s name and Health, there from the start of its Level until it dies.
+The strip at the bottom of the screen with a **Boss**'s name and Health, from when it notices the player until it dies. Marks show when its attacks change. If it takes extra Damage during Recovery, a gold strip shows the bonus and how long it lasts.
 _Avoid_: Health bar (that is over a Standee), boss HUD
 
 **Hurtbox**:

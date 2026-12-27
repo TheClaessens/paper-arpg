@@ -123,3 +123,7 @@ Keep the campaign, map costs and version 3 Save. Test the following at normal sp
 - Use the folded quay in Act II and the Ferry Basin map. Keep the existing tile shapes, routes,
   active Postboxes and arena dimensions. Keep the comparison key in the village study only.
   Leave the Floodgate in its own light. Check both the approach and the fight at game scale.
+- The developer chose the Boss bar with phase marks, Health percentage and a gold +70% countdown.
+  Keep the ticket between the controls. Read the marks from the Boss's Skills. Round living Health up
+  to a whole percent. Keep the name steady. Show the bonus once, while it applies, and drain the gold
+  in time with Recovery. Clear it on death or leaving, including during a snag.
