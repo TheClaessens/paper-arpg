@@ -17,9 +17,6 @@ const ANSWERS_AFTER := 1.3
 ## How large it gathers to, and how large it comes down, against its full size.
 const GATHERED := 0.5
 const COMES_DOWN := 1.35
-## What stands over its name: for the piece the end Boss of an Act kept, and for any other.
-const BOSS_LINE := "He kept this for himself"
-const FOUND_LINE := "You found legendary gear"
 ## The rays behind it: how many, and how fast they turn, in radians a second.
 const RAYS := 14
 const TURNS := 0.12
@@ -39,7 +36,7 @@ var _by_pointer := Input.get_connected_joypads().is_empty() # the last press was
 
 
 func _ready() -> void:
-	player.satchel.gained.connect(_on_gained)
+	player.satchel.gained.connect(_on_gained.unbind(1))
 	(%WearIt as Button).pressed.connect(_answer.bind(true))
 	(%Later as Button).pressed.connect(_answer.bind(false))
 	get_viewport().size_changed.connect(_layout)
@@ -86,9 +83,11 @@ func _reveal(gear: Gear) -> void:
 	_art.scale = Vector2.ZERO
 	_inside.modulate.a = 0.0
 	_art.texture = gear.piece.texture
-	(%Found as Label).text = BOSS_LINE if gear.piece.is_special else FOUND_LINE
 	(%Name as Label).text = gear.title()
-	(%Power as Label).text = "%s\n%s" % [gear.piece.power_line, ", ".join(gear.stat_lines())]
+	var lines := gear.stat_lines()
+	if gear.has_power():
+		lines.insert(0, gear.piece.power_line)
+	(%Power as Label).text = "\n".join(lines)
 	(%Sockets as SocketMarks).show_sockets(gear.stamps)
 	(%Socket as Control).visible = (%Sockets as SocketMarks).count() > 0
 	get_tree().paused = true

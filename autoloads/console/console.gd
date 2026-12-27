@@ -144,6 +144,11 @@ func is_open() -> bool:
 	return _enabled and _panel.visible
 
 
+## A Level change closed the menu that had paused the game before the Console opened.
+func resume_on_close() -> void:
+	_game_was_paused = false
+
+
 ## Whether the on-screen button covers `spot`, a point in the viewport's coordinates (as `_input`
 ## gets an event's position): a touch or click there is the Console's, so whoever takes every touch,
 ## as a Conversation does, leaves that one alone and the Console still opens.

@@ -89,10 +89,10 @@ sound = ExtResource("wind_up_sound")
 [node name="Stagger" type="Node" parent="."]
 script = ExtResource("stagger")
 
-[node name="Guard" type="Node" parent="."]
+[node name="Guard" type="Node" parent="." node_paths=PackedStringArray("during")]
 script = ExtResource("guard")
 arc = 360.0
-only_while_running = true
+during = [NodePath("../Skills/Roll")]
 sound = ExtResource("headbutt_sound")
 
 [editable path="Hurtbox"]

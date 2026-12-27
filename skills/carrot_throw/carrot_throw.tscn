@@ -50,6 +50,7 @@ title = "Carrot Throw"
 icon = ExtResource("4_icon")
 aim_mode = ExtResource("3_line")
 cooldown = 1.5
+early_press = 0.15
 range = 8.0
 damage = 15.0
 knockback = 0.2

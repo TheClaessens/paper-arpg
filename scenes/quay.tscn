@@ -18,6 +18,7 @@ exit_room_only = true
 
 [node name="Quay" parent="." node_paths=PackedStringArray("tiles") instance=ExtResource("6_quay")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
+compare_prints = true
 
 [node name="NavigationRegion3D" parent="." instance=ExtResource("2_ground")]
 

@@ -186,16 +186,51 @@ func test_the_boss_bar_follows_the_boss() -> void:
 	game.player.global_position = _level(game).boss.global_position + Vector3(0.0, 0.0, 6.0)
 	await wait_physics_frames(3)
 	assert_true(game.boss_bar.visible)
+	assert_has(game.boss_bar._marks, 0.7)
+	assert_has(game.boss_bar._marks, 0.35)
+	assert_eq(game.boss_bar._marks.size(), 2)
 	assert_gt(game.camera.size, Game.VIEW_HEIGHT, "room for the whole Boss")
 	var boss := _level(game).boss
 	boss.health.damage(boss.health.max_health / 4.0)
 	assert_almost_eq(game.boss_bar.fraction, 0.75, 0.001)
+	assert_eq(game.boss_bar._health.text, "75%")
+	boss.health.damage(boss.health.current - 0.1)
+	assert_eq(game.boss_bar._health.text, "1%")
 	Console.execute("level " + LEVELS[LAST])
 	assert_eq(game.boss_bar.fraction, 1.0, "a new Boss is whole")
+	assert_eq(game.boss_bar._health.text, "100%")
 	_level(game).boss.health.damage(INF)
 	assert_false(game.boss_bar.visible, "gone with the Boss")
 	Console.execute("dungeon 1")
 	assert_eq(game.camera.size, Game.VIEW_HEIGHT, "as before in any other Level")
+
+
+func test_boss_bar_matches_the_extra_damage_and_clears_on_departure() -> void:
+	var game := await _start_act()
+	game.player.health.immortal = true
+	Console.execute("level " + Campaign.arena(2, 2))
+	var bar := game.boss_bar
+	var boss := _level(game).boss
+	var skill := boss.skills[0] as ArenaSkill
+	assert_eq(bar._marks, [0.68, 0.36] as Array[float])
+	assert_false(bar._recovery.visible)
+	SkillUse.of(skill).speed_factor = 1.2
+	game.player.global_position = Vector3(7.5, 0, 10.5)
+	await wait_until(func() -> bool: return bar._recovery.is_visible_in_tree(), 6.0)
+	assert_eq(bar._bonus.text, "+70%")
+	var start := boss.recovery_fraction()
+	await wait_physics_frames(8)
+	assert_between(boss.recovery_fraction(), 0.01, start - 0.05)
+	assert_false(bar._name.get_rect().intersects(bar._recovery.get_rect()))
+	assert_false(bar._health.get_rect().intersects(bar._recovery.get_rect()))
+	Console.execute("level " + Campaign.arena(3, 2))
+	assert_false(bar._recovery.visible)
+	assert_eq(bar._marks, [0.68, 0.33] as Array[float])
+	var press := _level(game).boss.health
+	press.damage(press.max_health * 0.72)
+	assert_eq(bar._health.text, "28%")
+	Console.execute("level " + Campaign.arena(3, 0))
+	assert_eq(bar._marks.size(), 0)
 
 
 # Rule 14: crouched through the Wind-up, then a Hit all around.
@@ -209,6 +244,12 @@ func test_the_boss_slams_all_around_after_its_wind_up() -> void:
 	game.player.global_position = boss.global_position + Vector3(-1.6, 0.0, 0.0)
 	await wait_physics_frames(60)
 	assert_eq(game.player.health.current, 75.0, "behind it is no safer")
+	assert_true(game.boss_bar._recovery.is_visible_in_tree())
+	assert_eq(game.boss_bar._bonus.text, "+70%")
+	assert_between(boss.recovery_fraction(), 0.01, 0.6)
+	game.player.health.damage(INF)
+	assert_false(game.boss_bar.visible)
+	assert_false(game.boss_bar._recovery.visible)
 
 
 # Rule 21: whoever died beside an Enemy comes back to one that has not noticed them.

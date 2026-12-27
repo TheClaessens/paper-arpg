@@ -51,6 +51,9 @@ var skill_bar: SkillBar:
 		return $SkillBar
 
 var _face_aim_left := 0.0 # time left facing the last activation's aim
+var _facing_throw := false # a quick Burrow can turn away from a throw at once
+# Only an early press tracks the right stick before the Aim shows. ZERO means it hasn't moved yet.
+var _early_stick := SkillBar.NO_AIM
 var _reached: Reachable # what it can use from where it stands; ask reached(), as it may be gone since
 
 @onready var _controls: Controls = $Controls
@@ -107,6 +110,7 @@ func _ready() -> void:
 	_controller_aim.let_go.connect(_on_controller_aim_let_go)
 	_controller_aim.hidden.connect(hide_aim)
 	skill_bar.changed.connect(_on_slot_changed)
+	skill_bar.presses_cleared.connect(_controller_aim.cancel)
 	killed.connect(_on_killed)
 	build.player = self
 	drops.player = self
@@ -132,9 +136,10 @@ func quicken(share: float) -> void:
 	_movement.quicker = share
 
 
-## How much Health a Hit made as `snapshot` takes from it now: less the more armour its Gear gives.
+## Armour reduces the Hit first. Headwear and a ready Shell then block a fixed amount.
 func damage_of(snapshot: Snapshot) -> float:
-	return super(snapshot) * (1.0 - minf(satchel.stat(Stat.Id.ARMOUR), 100.0) / 100.0)
+	var after_armour := super(snapshot) * (1.0 - minf(satchel.stat(Stat.Id.ARMOUR), 100.0) / 100.0)
+	return maxf(0.0, after_armour - satchel.blocked())
 
 
 ## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains a
@@ -219,6 +224,10 @@ func _physics_process(delta: float) -> void:
 	velocity = _movement.next_velocity(velocity, direction, delta)
 	_slide()
 	var aim := _controls.aim_direction()
+	if aiming:
+		_early_stick = SkillBar.NO_AIM # the visible Aim now keeps its own history
+	elif _controller_aim.slot != SkillBar.NONE and _early_stick.is_finite() and not aim.is_zero_approx():
+		_early_stick = aim
 	if aiming and aim.is_zero_approx():
 		aim = _controls.move_direction()
 	_face_aim_left = maxf(0.0, _face_aim_left - delta)
@@ -285,15 +294,16 @@ func face_toward(spot: Vector3) -> void:
 
 
 ## The player pressed `slot`: on a controller, a Skill that waits for the lift on touch waits for the
-## button to be let go of too, if it can activate now. Anything else is pressed and held at once. Either
+## button to be let go of too, if it can take a press. Anything else is pressed and held at once. Either
 ## way a Skill that goes ahead lets go of the one still being aimed.
 func _on_slot_pressed(slot: int, on_controller: bool) -> void:
 	var skill := skill_bar.skill_in(slot)
 	if on_controller and skill and not skill_bar.uses(slot):
-		if skill.can_activate():
+		if skill.can_press():
 			_controller_aim.lift(_controller_aim.slot)
 			if skill.aim_mode.waits_for_lift:
 				_controller_aim.start(slot)
+				_early_stick = SkillBar.NO_AIM if skill.is_ready() else _controls.aim_direction()
 		if skill.aim_mode.waits_for_lift:
 			return
 	skill_bar.press(slot)
@@ -303,7 +313,15 @@ func _on_slot_pressed(slot: int, on_controller: bool) -> void:
 ## The button held to aim `slot` was let go of: its Skill goes where `push` aims it, or as a quick press
 ## sends it. The press began it, so it never talks to a Villager reached since.
 func _on_controller_aim_let_go(slot: int, push: Vector2) -> void:
-	skill_bar.press_skill(slot, _aim_from_push(skill_bar.skill_in(slot), push))
+	var skill := skill_bar.skill_in(slot)
+	var aim := _aim_from_push(skill, push)
+	if not aim.is_finite() and _early_stick.is_finite():
+		var stick := _controls.aim_direction()
+		if stick.is_zero_approx():
+			stick = _early_stick
+		if not stick.is_zero_approx():
+			aim = stick * _range_of(skill)
+	skill_bar.press_skill(slot, aim)
 
 
 ## The Skill in `slot` changed under the button held to aim it.
@@ -346,6 +364,7 @@ func _on_activation_requested(slot: int, given_aim: Vector3) -> void:
 	facing = (aim if goes.is_zero_approx() else goes).normalized() # turn to where it acts, for a moment
 	_standee.face(facing) # now: underground, the next physics frames don't
 	_face_aim_left = FACE_AIM_TIME
+	_facing_throw = skill is Throw
 	# A movement Skill shows its own animation instead. The tags are the activation's Snapshot's, after
 	# Modifiers: the same Modifiers make the same Snapshot, but for the Super carrot it has just spent.
 	if SkillTag.MOVEMENT not in skill.snapshot(made_with).tags:
@@ -428,8 +447,8 @@ func hide_aim() -> void:
 
 
 ## Where `skill` goes, as an offset on the ground: exactly at the mouse cursor, along a pushed
-## right stick, or else auto-aimed; a movement Skill goes along Facing instead, not to an Enemy. A Skill
-## activated around the player ignores it.
+## right stick, or else auto-aimed. Burrow follows Facing or the direction the player walks while
+## still turned toward a throw. A Skill activated around the player ignores it.
 func _aim_for(skill: Skill) -> Vector3:
 	var reach := _range_of(skill)
 	if skill.aim_mode.holds == AimMode.Holds.NOTHING:
@@ -441,9 +460,16 @@ func _aim_for(skill: Skill) -> Vector3:
 			offset.y = 0.0
 			if offset.length() > 0.05:
 				return offset
-	if not _controls.aim_direction().is_zero_approx() or SkillTag.MOVEMENT in skill.tags:
+	var stick := _controls.aim_direction()
+	if not stick.is_zero_approx():
+		return stick * reach
+	if SkillTag.MOVEMENT in skill.tags:
+		if _facing_throw and _face_aim_left > 0.0:
+			var moving := _controls.move_direction()
+			if not moving.is_zero_approx():
+				return moving * reach
 		return facing * reach
-	return skill.auto_aimed(_auto_aim(reach))
+	return skill.auto_aimed(_auto_aim(reach, skill is Throw))
 
 
 ## Where Auto-aim points, as an offset on the ground from the Character: the nearest of
@@ -463,10 +489,13 @@ static func auto_aim(facing: Vector3, skill_range: float, target_offsets: Array[
 
 ## Auto-aim from where the player stands along its Facing (see auto_aim()), as far as `reach`:
 ## a Skill's Range as it stands now. A hostile Hurtbox within reach whose centre is past it is
-## aimed at as far as the reach.
-func _auto_aim(reach: float) -> Vector3:
+## aimed at as far as the reach. Throws skip enemies behind walls.
+func _auto_aim(reach: float, needs_sight: bool) -> Vector3:
 	var offsets: Array[Vector3] = []
-	for hostile in Hurtbox.around(get_world_3d(), global_position, reach, Faction.hostile_mask(faction)):
+	var world := get_world_3d()
+	var mask := Faction.hostile_mask(faction)
+	var targets := Hurtbox.in_sight(world, global_position, reach, mask) if needs_sight else Hurtbox.around(world, global_position, reach, mask)
+	for hostile in targets:
 		offsets.append(hostile.global_position - global_position)
 	return auto_aim(facing, reach, offsets)
 

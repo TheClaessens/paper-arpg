@@ -41,8 +41,8 @@ offset_left = 16.0
 offset_top = 72.0
 offset_right = 560.0
 offset_bottom = 280.0
-text = "To be
-delivered"
+text = "Act I
+complete"
 label_settings = ExtResource("heading")
 uppercase = true
 

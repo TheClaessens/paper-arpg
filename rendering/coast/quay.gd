@@ -20,6 +20,8 @@ const FISH := Rect2(1027, 575, 464, 423)
 const VIEW := SceneryPrints.VIEW
 
 @export var tiles: GridMap
+@export var postbox_at_exit := true
+@export var compare_prints := false
 @export var deck: ShaderMaterial
 @export var rail: ShaderMaterial
 @export var low_rail: ShaderMaterial
@@ -50,6 +52,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _ready() -> void:
+	set_process_unhandled_key_input(compare_prints)
 	# Leave the garden's MeshLibrary and materials untouched, even after changing Levels.
 	var library := tiles.mesh_library.duplicate() as MeshLibrary
 	for item in library.get_item_list():
@@ -72,12 +75,18 @@ func _dress() -> void:
 	var stairs := tiles.get_used_cells_by_item(Dungeon.STAIRS)
 	if stairs.is_empty():
 		return
-	var centre := tiles.map_to_local(stairs[0])
-	_water.position = centre + Vector3.DOWN * 0.38
+	# A long route can start more than a room's width from the stairs.
+	var bounds := Rect2()
+	for cell in tiles.get_used_cells():
+		bounds = bounds.expand(Vector2(cell.x, cell.z))
+	var centre := bounds.get_center() + Vector2(0.5, 0.5)
+	_water.position = Vector3(centre.x, -0.38, centre.y)
+	var size := bounds.grow(20.0).size / (_water.mesh as PlaneMesh).size
+	_water.scale = Vector3(size.x, 1.0, size.y)
 	var walls := tiles.get_used_cells_by_item(Dungeon.FULL_WALL)
 	_buildings.reserve(1)
 	_postbox.reserve(1)
-	var reserved := _buildings.frame_exit(tiles, stairs[0], GATE, _postbox)
+	var reserved := _buildings.frame_exit(tiles, stairs[0], GATE, _postbox if postbox_at_exit else null)
 	_houses.reserve(walls.size())
 	_blue_houses.reserve(walls.size())
 	walls.append_array(tiles.get_used_cells_by_item(Dungeon.HALF_WALL))

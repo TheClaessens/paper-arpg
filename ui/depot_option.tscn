@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://bfopo6smwkkdl"]
+
+[ext_resource type="Script" path="res://ui/depot_option.gd" id="1_option"]
+[ext_resource type="PackedScene" path="res://ui/sticker.tscn" id="2_sticker"]
+
+[node name="DepotOption" type="Button"]
+custom_minimum_size = Vector2(0, 62)
+size_flags_horizontal = 3
+theme_type_variation = &"StickerButton"
+script = ExtResource("1_option")
+
+[node name="Sticker" parent="." instance=ExtResource("2_sticker")]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+face = &"indigo"
+corner_radius = 10
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"LootCardRow"
+
+[node name="Icon" type="TextureRect" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"LootCardText"
+alignment = 1
+
+[node name="Title" type="Label" parent="Content/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuTileLabel"
+text_overrun_behavior = 3
+
+[node name="Detail" type="Label" parent="Content/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text_overrun_behavior = 3

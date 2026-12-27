@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://cnl83f7okij7e"]
+
+[ext_resource type="Script" path="res://skills/enemy/arena/arena_skill.gd" id="pattern"]
+[ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="use"]
+[ext_resource type="Script" path="res://skills/enemy/arena/arena_marks.gd" id="marks"]
+[ext_resource type="Shader" path="res://skills/enemy/arena/arena_marks.gdshader" id="ink"]
+[ext_resource type="AudioStream" path="res://sounds/harpoon_track.tres" id="track"]
+[ext_resource type="AudioStream" path="res://sounds/harpoon_lock.tres" id="lock"]
+[ext_resource type="AudioStream" path="res://sounds/harpoon_release.tres" id="release"]
+[ext_resource type="AudioStream" path="res://sounds/harpoon_snag.tres" id="snag"]
+[ext_resource type="AudioStream" path="res://sounds/wave_swell.tres" id="swell"]
+[ext_resource type="AudioStream" path="res://sounds/wave_front.tres" id="front"]
+[ext_resource type="AudioStream" path="res://sounds/fold_mark.tres" id="fold_mark"]
+[ext_resource type="AudioStream" path="res://sounds/fold_strike.tres" id="fold_strike"]
+
+[sub_resource type="ShaderMaterial" id="paper"]
+shader = ExtResource("ink")
+
+[node name="Pattern" type="Node3D"]
+script = ExtResource("pattern")
+title = "Folding lanes"
+cooldown = 1.0
+range = 30.0
+damage = 20.0
+track_sound = ExtResource("track")
+lock_sound = ExtResource("lock")
+release_sound = ExtResource("release")
+snag_sound = ExtResource("snag")
+swell_sound = ExtResource("swell")
+wave_sound = ExtResource("front")
+fold_mark_sound = ExtResource("fold_mark")
+fold_strike_sound = ExtResource("fold_strike")
+
+[node name="SkillUse" type="Node" parent="."]
+script = ExtResource("use")
+running_pose = &"walk"
+
+[node name="Marks" type="MeshInstance3D" parent="."]
+script = ExtResource("marks")
+cast_shadow = 0
+material_override = SubResource("paper")

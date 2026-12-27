@@ -1,7 +1,6 @@
 class_name Banner
 extends Control
-## A few words at the top of the screen for a moment, over the game, which goes on: a Round's Depth and Seal
-## as each of its Dungeons begins, and how the Round went.
+## Briefly shows a destination or the reward for a clear.
 
 ## How long it stays, in seconds, and how long it takes to go.
 const STAY := 3.5

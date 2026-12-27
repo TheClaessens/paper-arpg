@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GardenLook" format=3]
+
+[ext_resource type="PackedScene" path="res://rendering/garden/signals.tscn" id="pieces"]
+[ext_resource type="Script" path="res://rendering/garden/garden_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/places/lantern_plants.png" id="plants"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/places/lantern_wall.png" id="wall"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/places/lantern_floor.png" id="floor"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/places/lantern_canopy.png" id="canopy"]
+
+[resource]
+script = ExtResource("1_look")
+wall_pieces = ExtResource("pieces")
+plants_sheet = ExtResource("plants")
+wall_sheet = ExtResource("wall")
+paving = ExtResource("floor")
+canopy = ExtResource("canopy")
+sun_color = Color(0.92, 0.86, 0.93, 1)
+sun_energy = 0.58
+sky_color = Color(0.59, 0.71, 0.93, 1)
+sky_energy = 0.47
+print_tint = Color(0.85, 0.9, 1, 1)

@@ -35,10 +35,9 @@ alignment = 1
 theme_type_variation = &"RevealText"
 
 [node name="Found" type="Label" parent="Inside"]
-unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"GearCount"
-text = "He kept this for himself"
+text = "Legendary gear"
 autowrap_mode = 3
 
 [node name="Name" type="Label" parent="Inside"]
@@ -71,7 +70,7 @@ mark = 44.0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"RevealSocket"
-text = "It has a socket for a stamp"
+text = "Stamp sockets"
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Inside"]
@@ -108,7 +107,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ResumeLabel"
-text = "Wear it"
+text = "Equip"
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -118,8 +118,41 @@ func test_level_refuses_a_path_with_no_level() -> void:
 	assert_eq(Console.execute("level"), "Usage: level <path>")
 	assert_eq(Console.execute("level res://scenes/nowhere.tscn"), "No Level at res://scenes/nowhere.tscn")
 	assert_eq(Console.execute("level res://ui/pause_menu.tscn"), "No Level at res://ui/pause_menu.tscn")
-	assert_string_contains(Console.execute("level res://scenes/rounds/round_dungeon.tscn"), "round <depth>")
+	assert_string_contains(Console.execute("level res://scenes/campaign/map_dungeon.tscn"), "map device")
 	assert_true(level.is_inside_tree(), "still in the same Level")
+
+
+func test_a_level_change_keeps_the_cooldown_and_drops_the_early_throw() -> void:
+	var game := await _start_game()
+	var bar := game.player.skill_bar
+	var carrot := bar.skill_in(1)
+	carrot.start_cooldown(0.1)
+	bar.press(1)
+	Console.execute("level " + SANDBOX)
+	assert_eq(carrot.cooldown_left, 0.1)
+	carrot.cool_down(0.1)
+	bar.advance()
+	assert_true(carrot.is_ready(), "the old press didn't spend it on arrival")
+
+
+func test_a_lift_after_changing_level_does_not_throw() -> void:
+	var game := await _start_game()
+	var bar := game.player.skill_bar
+	var carrot := bar.skill_in(1)
+	var button := game.skill_bar_hud.get_node("Slot1") as SkillSlotButton
+	var controls := game.player.get_node("Controls") as Controls
+	for controller: bool in [true, false]:
+		carrot.start_cooldown(0.1)
+		if controller:
+			controls.slot_pressed.emit(1, true)
+		else:
+			button.touch_started.emit(button.centre())
+		Console.execute("level " + SANDBOX)
+		carrot.cool_down(0.1)
+		controls.slot_released.emit(1)
+		button.touch_ended.emit(button.centre())
+		bar.advance()
+		assert_true(carrot.is_ready())
 
 
 func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:

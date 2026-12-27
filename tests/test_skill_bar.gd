@@ -80,7 +80,7 @@ func test_a_skill_without_an_aim_mode_is_refused() -> void:
 
 
 # Cooldowns: a Skill's own clock, started by an activation. While it runs, the Skill can't be
-# activated from any slot it sits in; a press is ignored, not kept.
+# activated from any slot it sits in. Only a Skill with early_press accepts a press before then.
 
 func test_a_cooling_skill_ignores_presses_in_every_slot() -> void:
 	fire.cooldown = 4.0
@@ -95,6 +95,35 @@ func test_a_cooling_skill_ignores_presses_in_every_slot() -> void:
 	bar.press(3)
 	_elapse(0.016)
 	assert_eq(activated, [fire, fire] as Array[Skill])
+
+
+func test_an_early_press_in_two_slots_waits_once_without_blocking_a_ready_skill() -> void:
+	fire.early_press = 0.15
+	bar.set_skill(3, fire)
+	fire.start_cooldown(0.1)
+	bar.press(1, Vector3.RIGHT)
+	bar.press(3, Vector3.LEFT)
+	bar.press(0)
+	_elapse(0.016)
+	assert_eq(activated, [sword] as Array[Skill])
+	_elapse(0.1)
+	_elapse(1.0)
+	assert_eq(aims, [SkillBar.NO_AIM, Vector3.RIGHT] as Array[Vector3])
+
+
+func test_interruptions_and_replacing_the_slot_drop_the_early_press() -> void:
+	fire.early_press = 0.15
+	for what: int in [Node.NOTIFICATION_PAUSED, Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_DISABLED]:
+		fire.start_cooldown(0.1)
+		bar.press(1)
+		bar.notification(what)
+		_elapse(0.2)
+		assert_eq(activated.size(), 0)
+	fire.start_cooldown(0.1)
+	bar.press(1)
+	bar.set_skill(1, sword)
+	_elapse(0.2)
+	assert_eq(activated.size(), 0)
 
 
 # Drag to aim: a press can carry its own aim, which reaches the request as it was given.
@@ -183,6 +212,22 @@ func test_a_press_on_a_skill_its_character_cant_pay_for_asks_for_nothing() -> vo
 	bar.press(2)
 	_elapse(0.016)
 	assert_eq(requests, [] as Array[int])
+
+
+func test_an_early_press_checks_payment_again_when_ready_and_never_waits_for_healing() -> void:
+	var requests: Array[int] = []
+	var costly := _unpaid(requests)
+	costly.early_press = 0.15
+	costly.character.health.heal(1.0)
+	costly.start_cooldown(0.1)
+	assert_true(costly.can_press())
+	bar.press(2)
+	costly.character.health.damage(1.0)
+	costly.cool_down(0.1)
+	bar.advance()
+	costly.character.health.heal(1.0)
+	bar.advance()
+	assert_eq(requests.size(), 0)
 
 
 func test_a_held_skill_that_cant_be_paid_for_asks_for_nothing_until_it_can() -> void:

@@ -191,6 +191,15 @@ func test_three_alike_are_pressed_into_the_next_grade() -> void:
 	satchel.gain(thorn)
 	assert_eq(satchel.press(thorn), "")
 	assert_eq(satchel.stamps, [Stamp.named(&"thorn", 2)] as Array[Stamp])
+	assert_eq(satchel.unseen, [] as Array[Resource], "the consumed grade is gone")
+
+
+func test_pressing_keeps_the_unseen_stamp_when_a_loose_copy_remains() -> void:
+	for copy in Satchel.PRESSED + 1:
+		satchel.gain(thorn)
+	assert_eq(satchel.press(thorn), "")
+	assert_eq(satchel.stamps, [thorn, Stamp.named(&"thorn", 2)] as Array[Stamp])
+	assert_eq(satchel.unseen, [thorn] as Array[Resource])
 
 
 func test_a_save_brings_everything_back_and_passes_over_what_is_gone() -> void:
@@ -270,14 +279,14 @@ func test_every_piece_but_the_cap_says_what_it_does_and_does_it() -> void:
 		assert_eq(piece.power_line.is_empty(), piece.word == &"postal", piece.title)
 
 
-func test_the_flowerpot_grows_with_each_kill_until_the_next_round() -> void:
+func test_the_flowerpot_grows_with_each_kill_until_the_next_level() -> void:
 	_wear(&"flowerpot")
 	var fireball: Skill = player.get_node("Skills/Fireball")
 	var before := fireball.number(Skill.DAMAGE, player.activation_modifiers())
 	for kill in 50:
 		satchel.on_killed(null)
 	assert_almost_eq(fireball.number(Skill.DAMAGE, player.activation_modifiers()), before * 1.4, 0.01, "to 40% and no more")
-	satchel.start_round()
+	satchel.start_level()
 	assert_eq(fireball.number(Skill.DAMAGE, player.activation_modifiers()), before)
 
 

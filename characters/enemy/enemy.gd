@@ -19,9 +19,11 @@ extends Character
 ## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
 ## sinks through the floor where it stood and is gone.
 
-## It noticed the player's Character or its Ally: its Aggro began.
+## It noticed the player's Character or its Ally, by proximity or a damaging Hit on a Boss.
 signal noticed
 
+## Extra Damage in percent while a Boss is in Recovery.
+const RECOVERY_BONUS := 70
 ## How long after the player is up again it finds them, in seconds.
 const FIND_TIME := 0.35
 ## How much nearer another target must be before it leaves the one it chases, in world units: two at
@@ -52,6 +54,7 @@ var _uses: Dictionary[Skill, SkillUse] = {} # of those that have one
 var _skill: Skill # the one it winds up or used last, or null
 var _going_on := false # _skill is still moving it
 var _recovery_left := 0.0
+var _warning: AudioStream # a Boss has its own Wind-up sounds, safe to stop on cancellation
 var _slid := false # the knockback moved it this physics frame, its Stagger's last one too
 var _mark: GroundMark # what the ground shows in a Wind-up, or null without a SkillUse
 
@@ -95,6 +98,10 @@ func make_tougher(health_factor: float, damage_factor: float, speed_factor := 1.
 	assert(not is_inside_tree(), "make_tougher() comes before the Enemy enters the tree")
 	($Health as Health).max_health *= health_factor
 	($Movement as Movement).speed *= speed_factor
+	for skill in skills:
+		var use := SkillUse.of(skill)
+		if use:
+			use.speed_factor *= speed_factor
 	var stronger := NumberChange.new()
 	stronger.number = Skill.DAMAGE
 	stronger.kind = NumberChange.Kind.MORE
@@ -105,16 +112,43 @@ func make_tougher(health_factor: float, damage_factor: float, speed_factor := 1.
 	modifiers = modifiers + ([modifier] as Array[Modifier]) # a new list: the scene's may be shared
 
 
+## A Boss can recover between strikes of one Skill, or after the whole Skill ends.
+func recovery_fraction() -> float:
+	if title.is_empty():
+		return 0.0
+	if _going_on:
+		return _uses[_skill].recovery_fraction
+	return _recovery_left / _uses[_skill].recovery if _recovery_left > 0.0 else 0.0
+
+
+## The Boss bar and the Hit use the same clock.
+func damage_of(snapshot: Snapshot) -> float:
+	var amount := super(snapshot)
+	return amount * (1.0 + RECOVERY_BONUS / 100.0) if recovery_fraction() > 0.0 else amount
+
+
 ## Whom it is after now, or null.
 func quarry() -> Character:
 	return _target as Character if is_instance_valid(_target) else null
 
 
 func _on_aggroed(target: Node3D) -> void:
+	if _aggroed or health.is_dead():
+		return
 	_target = target
 	_aggroed = true
 	Sounds.play(notice_sound)
 	noticed.emit()
+
+
+## A Boss can be hit from outside its Aggro radius. Let the Hit land before it notices:
+## a lethal opener must never bring up its Boss bar or start its Music.
+func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
+	var before := health.current
+	super(hit, direction)
+	if not title.is_empty() and not _aggroed and health.current < before and not health.is_dead():
+		($Aggro as Aggro).set_deferred(&"monitoring", false)
+		_on_aggroed(hit.dealer)
 
 
 func _physics_process(delta: float) -> void:
@@ -126,7 +160,8 @@ func _physics_process(delta: float) -> void:
 		_go_on(delta)
 		return
 	_lose_or_find_target(delta)
-	_recovery_left = maxf(0.0, _recovery_left - delta)
+	if _recovery_left > 0.0:
+		_recover(maxf(0.0, _recovery_left - delta))
 	_slid = _slide(delta)
 	if _slid:
 		_end_wind_up()
@@ -252,7 +287,10 @@ func _start(skill: Skill, aim: Vector3) -> void:
 	_wind_up.start(aim, seconds)
 	_stand(aim, _wind_up_pose())
 	skill.show_wind_up(aim, seconds, activation_modifiers())
-	Sounds.play(use.wind_up_sound if use and use.wind_up_sound else _wind_up.sound)
+	var sound := use.wind_up_sound if use and use.wind_up_sound else _wind_up.sound
+	if not title.is_empty():
+		_warning = sound
+	Sounds.play(sound)
 	if use == null:
 		return
 	if use.takes_turns:
@@ -275,6 +313,8 @@ func _activate(aim: Vector3) -> void:
 	if health.is_dead(): # the Skill was its end
 		return
 	_going_on = _skill in _uses
+	if _guard and not title.is_empty():
+		_guard.is_up = _going_on and _skill in _guard.during
 	if not _going_on or _uses[_skill].running_pose == &"strike": # else it shows that one at once
 		_strike()
 
@@ -287,13 +327,32 @@ func _go_on(delta: float) -> void:
 		_standee.play(_pose_or_idle(_uses[_skill].running_pose))
 		return
 	_going_on = false
-	_recovery_left = _uses[_skill].recovery
+	_recover(_uses[_skill].recovery)
 	_chase.lose_path()
 	if _recovery_left <= 0.0:
 		_standee.play(&"idle")
 
 
+func _recover(seconds: float) -> void:
+	_recovery_left = seconds
+	if not title.is_empty():
+		if _guard:
+			_guard.is_up = false
+		_mark.show_recovery(recovery_fraction())
+
+
+func _exit_tree() -> void:
+	_stop_warning()
+
+
+func _stop_warning() -> void:
+	if _warning:
+		Sounds.stop(_warning)
+		_warning = null
+
+
 func _clear_mark() -> void:
+	_stop_warning()
 	if is_in_group(SkillUse.TURN):
 		remove_from_group(SkillUse.TURN)
 	if _mark:
@@ -306,8 +365,11 @@ func _hold_guard(delta: float) -> void:
 		return
 	if _target:
 		_guard.turn(_target.global_position - global_position, delta)
+	if not _guard.during.is_empty():
+		_guard.is_up = _going_on and _skill in _guard.during
+		return
 	var busy := _recovery_left > 0.0 or (_wind_up and _wind_up.is_active()) or (_stagger and _stagger.is_active())
-	_guard.is_up = _going_on if _guard.only_while_running else not (_going_on or busy)
+	_guard.is_up = not (_going_on or busy)
 
 
 func _pose_or_idle(pose: StringName) -> StringName:
@@ -394,10 +456,13 @@ func _die() -> void:
 	_lost_mark.hide()
 	_haste_mark.hide()
 	_end_wind_up()
-	_recovery_left = 0.0
+	if _recovery_left > 0.0:
+		_recover(0.0)
 	if _going_on:
 		_going_on = false
 		_skill.cut_short()
+	if _guard:
+		_guard.is_up = false
 	_chase.avoidance_enabled = false
 	if drops and drops.is_sure():
 		_drop_anyway.call_deferred()

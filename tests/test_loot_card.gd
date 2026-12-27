@@ -73,9 +73,11 @@ func test_the_reveal_outlines_its_button_after_a_key_and_not_after_a_tap() -> vo
 
 
 func test_the_special_piece_is_revealed_and_worn_right_there() -> void:
-	Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY, 1)
+	var gear := Fixture.gear(player, &"sender", Rarity.Tier.LEGENDARY, 1)
+	gear.affixes = {Affix.named(&"sharp"): 10, Affix.named(&"roots"): 15}
 	reveal._process(0.0)
 	assert_true(reveal.visible)
+	assert_eq(_text(reveal, "Power"), gear.piece.power_line + "\n+10% damage\n+15 health")
 	assert_true(get_tree().paused)
 	assert_true((reveal.get_node("%WearIt") as Button).has_focus())
 	(reveal.get_node("%WearIt") as Button).pressed.emit()
@@ -116,5 +118,5 @@ func test_a_piece_shows_its_rarity_and_its_stats() -> void:
 	player.satchel.gain(gear)
 	card._process(0.0)
 	assert_eq(_text(card, "Name"), "Sharp zombie hare paw of Roots")
-	assert_eq(_text(card, "Line"), "+8% damage, +12 health")
+	assert_eq(_text(card, "Line"), "+8% damage\n+12 health")
 	assert_eq((card.get_node("%Rarity") as RarityMark).rarity, Rarity.Tier.RARE)

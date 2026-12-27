@@ -28,3 +28,10 @@ for (const [name, build] of Object.entries(models)) {
     assert.ok(output === fs.readFileSync(file, "utf8"), "Compare the exported OBJ with " + file);
   });
 }
+
+for (const [name, build] of Object.entries(require("../tools/art/post_models.cjs"))) {
+  test(name + " reproduces the mesh imported by Godot", () => {
+    const file = path.join(__dirname, "../standin_art/post", name + ".obj");
+    assert.ok(build().obj(name) === fs.readFileSync(file, "utf8"), "Compare the exported OBJ with " + file);
+  });
+}

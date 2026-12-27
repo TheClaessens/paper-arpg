@@ -37,6 +37,8 @@ const FAN_ANGLE := 15.0
 ## How its Hit shows, or null for the shared set.
 @export var feedback: HitFeedback
 
+@onready var _marks := get_node_or_null(^"VolleyMarks") as VolleyMarks
+
 
 func numbers() -> Dictionary[StringName, float]:
 	var all := super()
@@ -52,15 +54,40 @@ func numbers() -> Dictionary[StringName, float]:
 ## FAN_ANGLE apart, or evenly all round once that many would pass a full circle. With an odd count
 ## one flies along `aim`; with an even count `aim` lies between the middle two.
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
+	hide_wind_up()
+	_volley(snapshot, aim)
+	if character is Player and (character as Player).satchel.echo_throw():
+		_volley(snapshot, aim)
+
+
+func _volley(snapshot: Snapshot, aim: Vector3) -> void:
 	var hit := _hit(snapshot, FREEZES, feedback)
-	var count := snapshot.count(Projectile.PROJECTILE_COUNT, 1)
 	var scene := super_ball if super_ball and super_carrot in snapshot.applied else ball
-	var apart := deg_to_rad(minf(FAN_ANGLE, 360.0 / count))
-	for i in count:
+	for direction in _directions(snapshot, aim):
 		var thrown: Projectile = scene.instantiate()
 		_add_to_world(thrown)
+		thrown.launch(hit, global_position, direction)
+
+
+func _directions(made: Snapshot, aim: Vector3) -> Array[Vector3]:
+	var count := made.count(Projectile.PROJECTILE_COUNT, 1)
+	var apart := deg_to_rad(minf(FAN_ANGLE, 360.0 / count))
+	var directions: Array[Vector3] = []
+	for i in count:
 		var turn := (i - (count - 1) / 2.0) * apart # from the Aim: the middle ball's is 0
-		thrown.launch(hit, global_position, aim.normalized().rotated(Vector3.UP, turn))
+		directions.append(aim.normalized().rotated(Vector3.UP, turn))
+	return directions
+
+
+func show_wind_up(aim: Vector3, seconds: float, modifiers: Array[Modifier]) -> void:
+	if _marks:
+		var made := snapshot(modifiers)
+		_marks.warn(_directions(made, aim), made.number(RANGE), seconds)
+
+
+func hide_wind_up() -> void:
+	if _marks:
+		_marks.hide()
 
 
 ## Throws one ball along `aim` with `modifiers`, outside any activation: no Cooldown, no cost, no Sound.

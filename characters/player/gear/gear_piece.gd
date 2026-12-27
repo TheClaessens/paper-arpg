@@ -14,14 +14,13 @@ enum Area { HEADWEAR, CASTING_PAW, BACK }
 @export var area := Area.HEADWEAR
 ## The word `gear` takes for it, such as `airmail`. Empty for a natural part: `none` restores that.
 @export var word: StringName
-## Its name and one line about it, as the Gear screen shows them.
+## Its name on the Gear screen.
 @export var title := ""
-@export_multiline var description := ""
 ## What a legendary one of it does while worn, as one line on the Gear screen, and the Modifiers that do it:
 ## they join every activation of the fox's Skills. Both empty for a piece with no power.
 @export_multiline var power_line := ""
 @export var power: Array[Modifier] = []
-## Powers no Modifier can say. How many percent more Damage it grows to, 1 for each kill of a Round.
+## Powers no Modifier can say. How many percent more Damage it grows to, 1 per kill in a Level or map.
 @export var grows_to := 0.0
 ## How much Damage its quills do to everyone around when the fox is hit.
 @export var quills := 0.0

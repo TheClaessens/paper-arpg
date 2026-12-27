@@ -8,6 +8,8 @@ extends Skill
 @export var distance := 5.0
 @export var lasts := 0.7
 @export var height := 1.6
+## Played only when it lands, never when the leap is cut short.
+@export var landing_sound: AudioStream
 
 var _from: Vector3
 var _to: Vector3
@@ -30,6 +32,7 @@ func go_on(delta: float) -> bool:
 	if gone < 1.0:
 		return true
 	character.come_up()
+	Sounds.play(landing_sound)
 	return false
 
 

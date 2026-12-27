@@ -19,6 +19,8 @@ const VIEW := SceneryPrints.VIEW
 ## Sheets laid out as garden.png and abbey.png, for another place in the garden; null keeps those.
 @export var plants_sheet: Texture2D
 @export var wall_sheet: Texture2D
+## Folded scenery on the caps of the walls, or null for plants and windows alone.
+@export var wall_pieces: PackedScene
 ## The light of the hour: the sun's, and what fills its shadows.
 @export var sun_color := Color(1.0, 0.95, 0.84)
 @export var sun_energy := 0.9
@@ -31,6 +33,7 @@ const VIEW := SceneryPrints.VIEW
 static var _paved: MeshLibrary
 static var _paved_in: Texture2D
 
+var _pieces: WallPieces
 var _paving: Texture2D
 var _leaves: Texture2D
 
@@ -40,6 +43,9 @@ var _leaves: Texture2D
 
 
 func _ready() -> void:
+	if wall_pieces:
+		_pieces = wall_pieces.instantiate() as WallPieces
+		add_child(_pieces)
 	_light()
 	# A Dungeon sets its tiles in its own _ready, after ours.
 	_plant.call_deferred()
@@ -50,6 +56,7 @@ func wear(look: GardenLook) -> void:
 	assert(not is_node_ready(), "wear() comes before the Garden is ready")
 	plants_sheet = look.plants_sheet
 	wall_sheet = look.wall_sheet
+	wall_pieces = look.wall_pieces
 	_paving = look.paving
 	_leaves = look.canopy
 	sun_color = look.sun_color
@@ -128,6 +135,8 @@ func _plant() -> void:
 	walls.append_array(tiles.get_used_cells_by_item(Dungeon.CORNER_HALF_WALL))
 	_plants.reserve(walls.size() * 2 + cracks.size())
 
+	if _pieces:
+		_pieces.reserve(walls.size())
 	var reserved: Array[Vector3i] = []
 	for cell in stairs:
 		reserved.append_array(_abbey.frame_exit(tiles, cell, ARCH, _abbey if postbox_at_exit else null))
@@ -137,6 +146,8 @@ func _plant() -> void:
 		var centre := tiles.map_to_local(cell)
 		var full := tiles.get_cell_item(cell) == Dungeon.FULL_WALL
 		var front := SceneryPrints.wall_front(tiles, cell, 5) if full else Vector3.ZERO
+		if _pieces and _pieces.place(cell, centre, front, full):
+			continue
 		if front != Vector3.ZERO:
 			_abbey.place(WINDOW, centre + Vector3.UP * 0.53, front, 2.15)
 		_plants_on_wall(cell, centre, full)

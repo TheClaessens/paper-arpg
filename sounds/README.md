@@ -75,6 +75,32 @@ Freesound, decoded to 48 kHz mono, and aren't in this repository. CC0 asks for n
 | `stick` | 3 | A lip pop, pepper and squash give the paper a wet pat before layered cardboard strikes make the stamp thump against a wooden desk. | 202230, 364932, 383110, 385965, 389438, 450043, 464302, 465450 |
 | `reveal` | 1 | Flapping sheets, swishes and a cardboard swing gather into a broad stamp made from box strikes and a box kick, with modelled wood and foil ringing over the settling paper. | 251648, 364932, 389438, 450043, 463763, 464302, 465450, 523230 |
 
+## Arena Sounds
+
+`.scratch/sound/arena_sounds.js` remixes the existing takes below. It runs on the repository WAVs and
+uses the same `level.js` for loudness. The short folds leave space between hits even on an Express map.
+
+```sh
+mix=$(mktemp -d)
+node .scratch/sound/arena_sounds.js "$mix"
+node .scratch/sound/level.js "$mix" sounds/takes
+```
+
+| Sound | Takes | What it is made of | Source Sounds |
+|---|---|---|---|
+| `harpoon_track` | 2 | A rising, drawn-out creak with small catches of paper fibre. | `boss_wind_up`, `wind_up` |
+| `harpoon_lock` | 2 | A sharp click as cardboard catches in a groove. | `plane_hit`, `slot_set` |
+| `harpoon_release` | 2 | A quick paper flick and two sharp swishes as the cable pays out. | `plane_throw`, `quills` |
+| `harpoon_snag` | 2 | The post gives with a dry snap and a short metallic rattle. | `crash`, `shield_block` |
+| `wave_swell` | 2 | A broad rush rises under a low paper creak. | `boss_dive`, `boss_wind_up` |
+| `wave_front` | 2 | A low impact gives way to air rushing through the folds. | `boss_slam`, `boss_dive` |
+| `fold_mark` | 2 | Paper fibres pull apart as the sheet tightens. | `ribbon_tear`, `wind_up` |
+| `fold_strike` | 2 | A sharp cardboard slap on a short hollow impact. | `boss_bounce`, `boss_unfold` |
+
+The Hedge Warden's `warden_roll_warning` and `warden_thorns_warning` use the `ribbon_tear` and
+`roots` takes. `heron_leap_warning` uses the `wind_up` takes. Each warning has its own resource
+so cancelling it leaves other uses of the same takes playing.
+
 ## Recordings
 
 - 106392: [carrotnom.wav](https://freesound.org/people/j1987/sounds/106392/) by j1987

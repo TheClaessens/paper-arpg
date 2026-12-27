@@ -56,6 +56,8 @@ const SHORTEST_COOLDOWN := 0.1
 	set(value):
 		cooldown = value
 		update_configuration_warnings()
+## How soon before its Cooldown ends the Skill bar may take a press. It still waits to activate.
+@export_range(0.0, 0.5, 0.01, "suffix:s") var early_press := 0.0
 ## The Skill's Range: how far it reaches from the Character's centre, in world units.
 @export var range := 1.0
 ## How much Health a Hit takes away (its Damage).
@@ -161,9 +163,21 @@ func numbers() -> Dictionary[StringName, float]:
 ## Character.activation_modifiers()), and is not underground. It asks nothing of the aim. A Skill
 ## without a Character fails an assertion.
 func can_activate() -> bool:
+	return _available_within(0.0)
+
+
+## Whether a press or an aim can start now, including a press just before the Cooldown ends.
+func can_press() -> bool:
+	return _available_within(early_press)
+
+
+func _available_within(seconds: float) -> bool:
 	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
-	# The Cooldown first: a Skill on Cooldown makes no Snapshot.
-	return is_ready() and not character.is_underground and _can_pay(activation_snapshot(character.activation_modifiers()).number(HEALTH_COST))
+	# Subtracting 81 physics steps from 1.5 s leaves a fraction over 0.15. Allow that rounding
+	# for a press, but an activation itself must wait for zero.
+	if cooldown_left > seconds and (seconds == 0.0 or not is_equal_approx(cooldown_left, seconds)):
+		return false
+	return not character.is_underground and _can_pay(activation_snapshot(character.activation_modifiers()).number(HEALTH_COST))
 
 
 ## Whether its Character can pay a Health cost of `cost`: it is paid only from Health above it, so a
