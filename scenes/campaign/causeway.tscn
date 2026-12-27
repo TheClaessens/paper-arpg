@@ -1,0 +1,281 @@
+[gd_scene format=3 uid="uid://doyycfclr68sh"]
+
+[ext_resource type="Script" path="res://scenes/act_level.gd" id="level"]
+[ext_resource type="Resource" path="res://scenes/campaign/looks/lantern.tres" id="look"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="torn"]
+[ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="tear"]
+[ext_resource type="PackedScene" path="res://rendering/garden/garden.tscn" id="garden"]
+[ext_resource type="NavigationMesh" path="res://scenes/campaign/causeway_navmesh.tres" id="navmesh"]
+[ext_resource type="MeshLibrary" path="res://scenes/dungeon_tiles.tres" id="tiles"]
+[ext_resource type="PackedScene" path="res://props/postbox.tscn" id="postbox"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon_exit.tscn" id="exit"]
+[ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon.png" id="ribbon"]
+[ext_resource type="PackedScene" path="res://props/table.tscn" id="table"]
+[ext_resource type="PackedScene" path="res://props/pot.tscn" id="pot"]
+[ext_resource type="PackedScene" path="res://scenes/campaign/signal_lamp.tscn" id="signal_lamp"]
+[ext_resource type="PackedScene" path="res://props/column.tscn" id="column"]
+[ext_resource type="PackedScene" path="res://characters/enemy/roller.tscn" id="roller"]
+[ext_resource type="PackedScene" path="res://characters/enemy/zombie.tscn" id="zombie"]
+[ext_resource type="PackedScene" path="res://characters/enemy/lid_hare.tscn" id="lid_hare"]
+[ext_resource type="PackedScene" path="res://characters/enemy/plane_thrower.tscn" id="plane_thrower"]
+[ext_resource type="PackedScene" path="res://characters/enemy/big_hare.tscn" id="big_hare"]
+[ext_resource type="PackedScene" path="res://characters/enemy/digger.tscn" id="digger"]
+[ext_resource type="PackedScene" path="res://characters/enemy/popper.tscn" id="popper"]
+[ext_resource type="PackedScene" path="res://characters/enemy/scrap.tscn" id="scrap"]
+[ext_resource type="PackedScene" path="res://characters/enemy/bell_hare.tscn" id="bell_hare"]
+[ext_resource type="PackedScene" path="res://props/loot_chest.tscn" id="chest"]
+[ext_resource type="AudioStream" path="res://sounds/secret.tres" id="secret"]
+
+[node name="Causeway" type="Node3D"]
+script = ExtResource("level")
+look = ExtResource("look")
+torn_ribbon = ExtResource("torn")
+tear_sound = ExtResource("tear")
+next = "res://scenes/campaign/route_archive.tscn"
+view_height = 7.5
+health_factor = 2.5
+damage_factor = 1.55
+drop_level = 13
+
+[node name="Garden" parent="." node_paths=PackedStringArray("tiles") instance=ExtResource("garden")]
+tiles = NodePath("../NavigationRegion3D/Tiles")
+postbox_at_exit = false
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("navmesh")
+
+[node name="Tiles" type="GridMap" parent="NavigationRegion3D" groups=["walked_around"]]
+mesh_library = ExtResource("tiles")
+cell_size = Vector3(1, 1, 1)
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(50, 0, 2, 51, 0, 2, 52, 0, 2, 53, 0, 2, 54, 0, 2, 55, 0, 2, 56, 0, 2, 57, 0, 2, 58, 0, 2, 59, 0, 2, 60, 0, 2, 61, 0, 2, 62, 0, 2, 63, 0, 2, 64, 0, 2, 65, 0, 2, 66, 0, 2, 50, 1, 2, 51, 1, 0, 52, 1, 0, 53, 1, 0, 54, 1, 0, 55, 1, 0, 56, 1, 0, 57, 1, 1, 58, 1, 0, 59, 1, 4, 60, 1, 0, 61, 1, 0, 62, 1, 0, 63, 1, 0, 64, 1, 0, 65, 1, 0, 66, 1, 1048579, 50, 2, 2, 51, 2, 0, 52, 2, 0, 53, 2, 0, 54, 2, 0, 55, 2, 0, 56, 2, 0, 57, 2, 0, 58, 2, 0, 59, 2, 0, 60, 2, 0, 61, 2, 0, 62, 2, 0, 63, 2, 0, 64, 2, 0, 65, 2, 0, 66, 2, 1048579, 50, 3, 2, 51, 3, 0, 52, 3, 0, 53, 3, 0, 54, 3, 0, 55, 3, 0, 56, 3, 0, 57, 3, 0, 58, 3, 0, 59, 3, 0, 60, 3, 0, 61, 3, 0, 62, 3, 0, 63, 3, 0, 64, 3, 0, 65, 3, 0, 66, 3, 1048579, 50, 4, 2, 51, 4, 0, 52, 4, 0, 53, 4, 0, 54, 4, 0, 55, 4, 0, 56, 4, 0, 57, 4, 0, 58, 4, 0, 59, 4, 0, 60, 4, 0, 61, 4, 0, 62, 4, 0, 63, 4, 0, 64, 4, 0, 65, 4, 0, 66, 4, 1048579, 50, 5, 2, 51, 5, 0, 52, 5, 0, 53, 5, 1, 54, 5, 0, 55, 5, 0, 56, 5, 1, 57, 5, 0, 58, 5, 0, 59, 5, 0, 60, 5, 0, 61, 5, 0, 62, 5, 0, 63, 5, 0, 64, 5, 0, 65, 5, 1, 66, 5, 1048579, 50, 6, 2, 51, 6, 0, 52, 6, 1, 53, 6, 0, 54, 6, 0, 55, 6, 0, 56, 6, 0, 57, 6, 0, 58, 6, 0, 59, 6, 0, 60, 6, 0, 61, 6, 0, 62, 6, 0, 63, 6, 0, 64, 6, 0, 65, 6, 0, 66, 6, 1048579, 32, 7, 2, 33, 7, 2, 34, 7, 2, 35, 7, 2, 36, 7, 2, 37, 7, 2, 38, 7, 2, 39, 7, 2, 40, 7, 2, 41, 7, 2, 42, 7, 2, 43, 7, 2, 50, 7, 2, 51, 7, 0, 52, 7, 0, 53, 7, 0, 54, 7, 0, 55, 7, 0, 56, 7, 0, 57, 7, 0, 58, 7, 0, 59, 7, 0, 60, 7, 3, 61, 7, 3, 62, 7, 3, 63, 7, 1048579, 64, 7, 0, 65, 7, 0, 66, 7, 1048579, 32, 8, 2, 33, 8, 0, 34, 8, 0, 35, 8, 0, 36, 8, 0, 37, 8, 0, 38, 8, 0, 39, 8, 0, 40, 8, 0, 41, 8, 0, 42, 8, 0, 43, 8, 1048579, 50, 8, 2, 51, 8, 0, 52, 8, 0, 53, 8, 0, 54, 8, 0, 55, 8, 0, 56, 8, 0, 57, 8, 0, 58, 8, 0, 59, 8, 0, 60, 8, 3, 61, 8, 2, 62, 8, 2, 63, 8, 2, 64, 8, 0, 65, 8, 0, 66, 8, 1048579, 32, 9, 2, 33, 9, 0, 34, 9, 0, 35, 9, 0, 36, 9, 0, 37, 9, 0, 38, 9, 0, 39, 9, 0, 40, 9, 0, 41, 9, 0, 42, 9, 0, 43, 9, 1048579, 50, 9, 2, 51, 9, 0, 52, 9, 0, 53, 9, 0, 54, 9, 0, 55, 9, 0, 56, 9, 0, 57, 9, 0, 58, 9, 0, 59, 9, 0, 60, 9, 0, 61, 9, 0, 62, 9, 0, 63, 9, 0, 64, 9, 0, 65, 9, 0, 66, 9, 1048579, 32, 10, 2, 33, 10, 0, 34, 10, 0, 35, 10, 0, 36, 10, 0, 37, 10, 0, 38, 10, 0, 39, 10, 0, 40, 10, 0, 41, 10, 0, 42, 10, 0, 43, 10, 1048579, 50, 10, 2, 51, 10, 0, 52, 10, 0, 53, 10, 0, 54, 10, 0, 55, 10, 0, 56, 10, 0, 57, 10, 0, 58, 10, 0, 59, 10, 0, 60, 10, 0, 61, 10, 0, 62, 10, 0, 63, 10, 0, 64, 10, 0, 65, 10, 0, 66, 10, 1048579, 32, 11, 2, 33, 11, 0, 34, 11, 0, 35, 11, 0, 36, 11, 0, 37, 11, 0, 38, 11, 0, 39, 11, 0, 40, 11, 0, 41, 11, 0, 42, 11, 0, 43, 11, 1048579, 50, 11, 2, 51, 11, 0, 52, 11, 0, 53, 11, 0, 54, 11, 1, 55, 11, 0, 56, 11, 0, 57, 11, 0, 58, 11, 0, 59, 11, 0, 60, 11, 0, 61, 11, 1, 62, 11, 0, 63, 11, 0, 64, 11, 0, 65, 11, 0, 66, 11, 1048579, 32, 12, 2, 33, 12, 1, 34, 12, 0, 35, 12, 0, 36, 12, 0, 37, 12, 0, 38, 12, 0, 39, 12, 0, 40, 12, 0, 41, 12, 0, 42, 12, 0, 43, 12, 1048579, 50, 12, 2, 51, 12, 3, 52, 12, 3, 53, 12, 3, 54, 12, 3, 55, 12, 1048579, 56, 12, 0, 57, 12, 0, 58, 12, 0, 59, 12, 0, 60, 12, 0, 61, 12, 3, 62, 12, 3, 63, 12, 3, 64, 12, 3, 65, 12, 3, 66, 12, 5, 32, 13, 2, 33, 13, 0, 34, 13, 0, 35, 13, 0, 36, 13, 0, 37, 13, 0, 38, 13, 0, 39, 13, 0, 40, 13, 0, 41, 13, 0, 42, 13, 0, 43, 13, 1048579, 55, 13, 2, 56, 13, 0, 57, 13, 0, 58, 13, 0, 59, 13, 0, 60, 13, 0, 61, 13, 1048579, 32, 14, 2, 33, 14, 0, 34, 14, 0, 35, 14, 0, 36, 14, 0, 37, 14, 0, 38, 14, 0, 39, 14, 0, 40, 14, 0, 41, 14, 0, 42, 14, 0, 43, 14, 1048579, 55, 14, 2, 56, 14, 0, 57, 14, 0, 58, 14, 0, 59, 14, 0, 60, 14, 0, 61, 14, 1048579, 32, 15, 2, 33, 15, 3, 34, 15, 3, 35, 15, 1048579, 36, 15, 0, 37, 15, 0, 38, 15, 0, 39, 15, 0, 40, 15, 3, 41, 15, 3, 42, 15, 3, 43, 15, 5, 55, 15, 2, 56, 15, 0, 57, 15, 0, 58, 15, 0, 59, 15, 0, 60, 15, 0, 61, 15, 1048579, 35, 16, 2, 36, 16, 0, 37, 16, 0, 38, 16, 0, 39, 16, 0, 40, 16, 1048579, 55, 16, 2, 56, 16, 0, 57, 16, 1, 58, 16, 0, 59, 16, 0, 60, 16, 0, 61, 16, 1048579, 35, 17, 2, 36, 17, 0, 37, 17, 0, 38, 17, 0, 39, 17, 0, 40, 17, 1048579, 52, 17, 2, 53, 17, 2, 54, 17, 2, 55, 17, 2, 56, 17, 0, 57, 17, 0, 58, 17, 0, 59, 17, 0, 60, 17, 0, 61, 17, 3, 62, 17, 2, 63, 17, 2, 64, 17, 2, 65, 17, 2, 35, 18, 2, 36, 18, 0, 37, 18, 0, 38, 18, 0, 39, 18, 0, 40, 18, 1048579, 52, 18, 2, 53, 18, 1, 54, 18, 1, 55, 18, 0, 56, 18, 0, 57, 18, 0, 58, 18, 0, 59, 18, 0, 60, 18, 0, 61, 18, 0, 62, 18, 0, 63, 18, 0, 64, 18, 0, 65, 18, 1048579, 35, 19, 2, 36, 19, 0, 37, 19, 0, 38, 19, 0, 39, 19, 0, 40, 19, 1048579, 52, 19, 2, 53, 19, 0, 54, 19, 0, 55, 19, 0, 56, 19, 0, 57, 19, 0, 58, 19, 0, 59, 19, 0, 60, 19, 0, 61, 19, 0, 62, 19, 1, 63, 19, 0, 64, 19, 0, 65, 19, 1048579, 14, 20, 2, 15, 20, 2, 16, 20, 2, 17, 20, 2, 18, 20, 2, 19, 20, 2, 20, 20, 2, 21, 20, 2, 22, 20, 2, 23, 20, 2, 24, 20, 2, 25, 20, 2, 34, 20, 2, 35, 20, 2, 36, 20, 0, 37, 20, 0, 38, 20, 0, 39, 20, 0, 40, 20, 3, 41, 20, 2, 42, 20, 2, 43, 20, 2, 44, 20, 2, 45, 20, 2, 46, 20, 2, 52, 20, 2, 53, 20, 0, 54, 20, 0, 55, 20, 0, 56, 20, 0, 57, 20, 0, 58, 20, 0, 59, 20, 0, 60, 20, 0, 61, 20, 0, 62, 20, 0, 63, 20, 0, 64, 20, 0, 65, 20, 1048579, 14, 21, 2, 15, 21, 0, 16, 21, 0, 17, 21, 0, 18, 21, 0, 19, 21, 0, 20, 21, 0, 21, 21, 0, 22, 21, 0, 23, 21, 0, 24, 21, 0, 25, 21, 1048579, 34, 21, 2, 35, 21, 0, 36, 21, 0, 37, 21, 0, 38, 21, 0, 39, 21, 0, 40, 21, 0, 41, 21, 0, 42, 21, 0, 43, 21, 0, 44, 21, 0, 45, 21, 0, 46, 21, 1048579, 52, 21, 2, 53, 21, 0, 54, 21, 0, 55, 21, 0, 56, 21, 0, 57, 21, 0, 58, 21, 0, 59, 21, 0, 60, 21, 0, 61, 21, 0, 62, 21, 0, 63, 21, 0, 64, 21, 0, 65, 21, 1048579, 14, 22, 2, 15, 22, 0, 16, 22, 0, 17, 22, 0, 18, 22, 0, 19, 22, 0, 20, 22, 0, 21, 22, 0, 22, 22, 0, 23, 22, 0, 24, 22, 0, 25, 22, 3, 26, 22, 2, 27, 22, 2, 28, 22, 2, 29, 22, 2, 30, 22, 2, 31, 22, 2, 32, 22, 2, 33, 22, 2, 34, 22, 2, 35, 22, 0, 36, 22, 0, 37, 22, 0, 38, 22, 0, 39, 22, 0, 40, 22, 0, 41, 22, 0, 42, 22, 0, 43, 22, 0, 44, 22, 0, 45, 22, 0, 46, 22, 1048579, 52, 22, 2, 53, 22, 0, 54, 22, 0, 55, 22, 0, 56, 22, 0, 57, 22, 3, 58, 22, 1048579, 59, 22, 0, 60, 22, 0, 61, 22, 0, 62, 22, 0, 63, 22, 0, 64, 22, 0, 65, 22, 1048579, 0, 23, 2, 1, 23, 2, 2, 23, 2, 3, 23, 2, 4, 23, 2, 5, 23, 2, 6, 23, 2, 7, 23, 2, 8, 23, 2, 9, 23, 2, 10, 23, 2, 14, 23, 2, 15, 23, 0, 16, 23, 0, 17, 23, 0, 18, 23, 0, 19, 23, 0, 20, 23, 0, 21, 23, 0, 22, 23, 0, 23, 23, 0, 24, 23, 0, 25, 23, 0, 26, 23, 0, 27, 23, 0, 28, 23, 0, 29, 23, 0, 30, 23, 0, 31, 23, 0, 32, 23, 0, 33, 23, 0, 34, 23, 0, 35, 23, 0, 36, 23, 0, 37, 23, 0, 38, 23, 0, 39, 23, 0, 40, 23, 0, 41, 23, 0, 42, 23, 0, 43, 23, 0, 44, 23, 0, 45, 23, 0, 46, 23, 1048579, 52, 23, 2, 53, 23, 0, 54, 23, 0, 55, 23, 0, 56, 23, 0, 57, 23, 1048579, 58, 23, 2, 59, 23, 0, 60, 23, 0, 61, 23, 0, 62, 23, 0, 63, 23, 0, 64, 23, 0, 65, 23, 1048579, 0, 24, 2, 1, 24, 0, 2, 24, 0, 3, 24, 0, 4, 24, 0, 5, 24, 0, 6, 24, 0, 7, 24, 0, 8, 24, 0, 9, 24, 0, 10, 24, 1048579, 14, 24, 2, 15, 24, 0, 16, 24, 0, 17, 24, 0, 18, 24, 0, 19, 24, 0, 20, 24, 0, 21, 24, 0, 22, 24, 0, 23, 24, 0, 24, 24, 0, 25, 24, 0, 26, 24, 1, 27, 24, 0, 28, 24, 0, 29, 24, 0, 30, 24, 0, 31, 24, 0, 32, 24, 0, 33, 24, 0, 34, 24, 0, 35, 24, 0, 36, 24, 0, 37, 24, 0, 38, 24, 3, 39, 24, 1048579, 40, 24, 0, 41, 24, 0, 42, 24, 0, 43, 24, 0, 44, 24, 0, 45, 24, 0, 46, 24, 3, 47, 24, 2, 48, 24, 2, 49, 24, 2, 50, 24, 2, 51, 24, 2, 52, 24, 2, 53, 24, 0, 54, 24, 0, 55, 24, 0, 56, 24, 0, 57, 24, 1048579, 58, 24, 2, 59, 24, 0, 60, 24, 0, 61, 24, 0, 62, 24, 0, 63, 24, 0, 64, 24, 0, 65, 24, 1048579, 0, 25, 2, 1, 25, 0, 2, 25, 0, 3, 25, 0, 4, 25, 0, 5, 25, 0, 6, 25, 0, 7, 25, 0, 8, 25, 0, 9, 25, 0, 10, 25, 3, 11, 25, 2, 12, 25, 2, 13, 25, 2, 14, 25, 2, 15, 25, 0, 16, 25, 0, 17, 25, 0, 18, 25, 3, 19, 25, 3, 20, 25, 1048579, 21, 25, 0, 22, 25, 0, 23, 25, 1, 24, 25, 0, 25, 25, 0, 26, 25, 0, 27, 25, 0, 28, 25, 0, 29, 25, 0, 30, 25, 0, 31, 25, 0, 32, 25, 0, 33, 25, 0, 34, 25, 0, 35, 25, 0, 36, 25, 0, 37, 25, 0, 38, 25, 1048579, 39, 25, 2, 40, 25, 0, 41, 25, 0, 42, 25, 0, 43, 25, 0, 44, 25, 0, 45, 25, 0, 46, 25, 0, 47, 25, 0, 48, 25, 0, 49, 25, 0, 50, 25, 0, 51, 25, 0, 52, 25, 0, 53, 25, 0, 54, 25, 0, 55, 25, 0, 56, 25, 0, 57, 25, 3, 58, 25, 2, 59, 25, 0, 60, 25, 0, 61, 25, 0, 62, 25, 0, 63, 25, 1, 64, 25, 0, 65, 25, 1048579, 0, 26, 2, 1, 26, 0, 2, 26, 0, 3, 26, 0, 4, 26, 0, 5, 26, 0, 6, 26, 0, 7, 26, 0, 8, 26, 0, 9, 26, 0, 10, 26, 0, 11, 26, 0, 12, 26, 0, 13, 26, 0, 14, 26, 0, 15, 26, 0, 16, 26, 0, 17, 26, 0, 18, 26, 3, 19, 26, 2, 20, 26, 2, 21, 26, 0, 22, 26, 0, 23, 26, 0, 24, 26, 0, 25, 26, 0, 26, 26, 0, 27, 26, 0, 28, 26, 0, 29, 26, 0, 30, 26, 0, 31, 26, 0, 32, 26, 0, 33, 26, 0, 34, 26, 0, 35, 26, 0, 36, 26, 0, 37, 26, 0, 38, 26, 1048579, 39, 26, 2, 40, 26, 0, 41, 26, 0, 42, 26, 0, 43, 26, 0, 44, 26, 0, 45, 26, 0, 46, 26, 0, 47, 26, 0, 48, 26, 0, 49, 26, 0, 50, 26, 0, 51, 26, 0, 52, 26, 0, 53, 26, 0, 54, 26, 0, 55, 26, 0, 56, 26, 0, 57, 26, 0, 58, 26, 0, 59, 26, 0, 60, 26, 0, 61, 26, 0, 62, 26, 0, 63, 26, 0, 64, 26, 0, 65, 26, 1048579, 0, 27, 2, 1, 27, 0, 2, 27, 0, 3, 27, 0, 4, 27, 0, 5, 27, 0, 6, 27, 0, 7, 27, 0, 8, 27, 0, 9, 27, 0, 10, 27, 0, 11, 27, 1, 12, 27, 0, 13, 27, 0, 14, 27, 0, 15, 27, 0, 16, 27, 1, 17, 27, 0, 18, 27, 0, 19, 27, 0, 20, 27, 0, 21, 27, 1, 22, 27, 0, 23, 27, 0, 24, 27, 0, 25, 27, 3, 26, 27, 3, 27, 27, 3, 28, 27, 3, 29, 27, 3, 30, 27, 3, 31, 27, 3, 32, 27, 3, 33, 27, 3, 34, 27, 1048579, 35, 27, 0, 36, 27, 0, 37, 27, 0, 38, 27, 3, 39, 27, 2, 40, 27, 0, 41, 27, 0, 42, 27, 0, 43, 27, 0, 44, 27, 0, 45, 27, 0, 46, 27, 0, 47, 27, 0, 48, 27, 0, 49, 27, 0, 50, 27, 0, 51, 27, 0, 52, 27, 0, 53, 27, 0, 54, 27, 0, 55, 27, 0, 56, 27, 0, 57, 27, 0, 58, 27, 0, 59, 27, 0, 60, 27, 1, 61, 27, 0, 62, 27, 0, 63, 27, 0, 64, 27, 0, 65, 27, 1048579, 0, 28, 2, 1, 28, 0, 2, 28, 0, 3, 28, 0, 4, 28, 0, 5, 28, 0, 6, 28, 0, 7, 28, 0, 8, 28, 0, 9, 28, 0, 10, 28, 0, 11, 28, 0, 12, 28, 0, 13, 28, 0, 14, 28, 0, 15, 28, 1, 16, 28, 0, 17, 28, 1, 18, 28, 0, 19, 28, 0, 20, 28, 0, 21, 28, 0, 22, 28, 0, 23, 28, 0, 24, 28, 0, 25, 28, 3, 26, 28, 2, 27, 28, 2, 28, 28, 2, 29, 28, 2, 30, 28, 2, 31, 28, 2, 32, 28, 2, 33, 28, 2, 34, 28, 2, 35, 28, 0, 36, 28, 0, 37, 28, 0, 38, 28, 0, 39, 28, 0, 40, 28, 0, 41, 28, 0, 42, 28, 0, 43, 28, 0, 44, 28, 0, 45, 28, 0, 46, 28, 0, 47, 28, 0, 48, 28, 0, 49, 28, 0, 50, 28, 0, 51, 28, 0, 52, 28, 0, 53, 28, 0, 54, 28, 0, 55, 28, 0, 56, 28, 0, 57, 28, 0, 58, 28, 0, 59, 28, 0, 60, 28, 0, 61, 28, 0, 62, 28, 0, 63, 28, 0, 64, 28, 0, 65, 28, 1048579, 0, 29, 2, 1, 29, 0, 2, 29, 0, 3, 29, 0, 4, 29, 0, 5, 29, 0, 6, 29, 0, 7, 29, 0, 8, 29, 0, 9, 29, 0, 10, 29, 0, 11, 29, 0, 12, 29, 0, 13, 29, 0, 14, 29, 0, 15, 29, 0, 16, 29, 0, 17, 29, 0, 18, 29, 3, 19, 29, 3, 20, 29, 1048579, 21, 29, 0, 22, 29, 0, 23, 29, 0, 24, 29, 0, 25, 29, 0, 26, 29, 0, 27, 29, 0, 28, 29, 0, 29, 29, 0, 30, 29, 0, 31, 29, 0, 32, 29, 0, 33, 29, 0, 34, 29, 0, 35, 29, 0, 36, 29, 0, 37, 29, 0, 38, 29, 0, 39, 29, 0, 40, 29, 0, 41, 29, 3, 42, 29, 1048579, 43, 29, 0, 44, 29, 0, 45, 29, 0, 46, 29, 0, 47, 29, 0, 48, 29, 0, 49, 29, 0, 50, 29, 0, 51, 29, 0, 52, 29, 1, 53, 29, 0, 54, 29, 0, 55, 29, 0, 56, 29, 0, 57, 29, 0, 58, 29, 0, 59, 29, 0, 60, 29, 0, 61, 29, 0, 62, 29, 0, 63, 29, 0, 64, 29, 0, 65, 29, 1048579, 0, 30, 2, 1, 30, 1, 2, 30, 0, 3, 30, 0, 4, 30, 0, 5, 30, 0, 6, 30, 0, 7, 30, 0, 8, 30, 0, 9, 30, 0, 10, 30, 0, 11, 30, 0, 12, 30, 0, 13, 30, 0, 14, 30, 0, 15, 30, 0, 16, 30, 0, 17, 30, 0, 18, 30, 3, 19, 30, 2, 20, 30, 2, 21, 30, 0, 22, 30, 0, 23, 30, 0, 24, 30, 0, 25, 30, 0, 26, 30, 0, 27, 30, 0, 28, 30, 0, 29, 30, 0, 30, 30, 0, 31, 30, 0, 32, 30, 0, 33, 30, 1, 34, 30, 0, 35, 30, 0, 36, 30, 0, 37, 30, 0, 38, 30, 0, 39, 30, 0, 40, 30, 0, 41, 30, 1048579, 42, 30, 2, 43, 30, 0, 44, 30, 0, 45, 30, 0, 46, 30, 3, 47, 30, 3, 48, 30, 3, 49, 30, 3, 50, 30, 3, 51, 30, 3, 52, 30, 1048579, 53, 30, 0, 54, 30, 0, 55, 30, 0, 56, 30, 0, 57, 30, 0, 58, 30, 0, 59, 30, 0, 60, 30, 0, 61, 30, 0, 62, 30, 0, 63, 30, 0, 64, 30, 0, 65, 30, 1048579, 0, 31, 2, 1, 31, 0, 2, 31, 0, 3, 31, 1, 4, 31, 0, 5, 31, 0, 6, 31, 0, 7, 31, 0, 8, 31, 0, 9, 31, 0, 10, 31, 3, 11, 31, 3, 12, 31, 3, 13, 31, 3, 14, 31, 1048579, 15, 31, 1, 16, 31, 0, 17, 31, 0, 18, 31, 0, 19, 31, 0, 20, 31, 0, 21, 31, 0, 22, 31, 0, 23, 31, 0, 24, 31, 0, 25, 31, 0, 26, 31, 0, 27, 31, 0, 28, 31, 0, 29, 31, 0, 30, 31, 0, 31, 31, 0, 32, 31, 0, 33, 31, 0, 34, 31, 0, 35, 31, 0, 36, 31, 0, 37, 31, 0, 38, 31, 1, 39, 31, 0, 40, 31, 0, 41, 31, 1048579, 42, 31, 2, 43, 31, 0, 44, 31, 0, 45, 31, 0, 46, 31, 1048579, 52, 31, 2, 53, 31, 0, 54, 31, 0, 55, 31, 0, 56, 31, 0, 57, 31, 0, 58, 31, 0, 59, 31, 0, 60, 31, 0, 61, 31, 0, 62, 31, 0, 63, 31, 0, 64, 31, 0, 65, 31, 1048579, 0, 32, 2, 1, 32, 0, 2, 32, 0, 3, 32, 0, 4, 32, 0, 5, 32, 0, 6, 32, 0, 7, 32, 0, 8, 32, 0, 9, 32, 0, 10, 32, 1048579, 14, 32, 2, 15, 32, 0, 16, 32, 0, 17, 32, 0, 18, 32, 0, 19, 32, 0, 20, 32, 0, 21, 32, 0, 22, 32, 0, 23, 32, 0, 24, 32, 0, 25, 32, 0, 26, 32, 0, 27, 32, 0, 28, 32, 0, 29, 32, 0, 30, 32, 0, 31, 32, 0, 32, 32, 0, 33, 32, 0, 34, 32, 0, 35, 32, 0, 36, 32, 0, 37, 32, 0, 38, 32, 0, 39, 32, 0, 40, 32, 0, 41, 32, 3, 42, 32, 2, 43, 32, 1, 44, 32, 0, 45, 32, 0, 46, 32, 1048579, 52, 32, 2, 53, 32, 0, 54, 32, 0, 55, 32, 0, 56, 32, 0, 57, 32, 0, 58, 32, 0, 59, 32, 0, 60, 32, 0, 61, 32, 0, 62, 32, 0, 63, 32, 0, 64, 32, 0, 65, 32, 1048579, 0, 33, 2, 1, 33, 3, 2, 33, 3, 3, 33, 3, 4, 33, 3, 5, 33, 3, 6, 33, 3, 7, 33, 3, 8, 33, 3, 9, 33, 3, 10, 33, 5, 14, 33, 2, 15, 33, 0, 16, 33, 0, 17, 33, 0, 18, 33, 0, 19, 33, 0, 20, 33, 0, 21, 33, 0, 22, 33, 0, 23, 33, 0, 24, 33, 0, 25, 33, 3, 26, 33, 3, 27, 33, 3, 28, 33, 3, 29, 33, 3, 30, 33, 3, 31, 33, 3, 32, 33, 3, 33, 33, 3, 34, 33, 1048579, 35, 33, 0, 36, 33, 0, 37, 33, 0, 38, 33, 0, 39, 33, 0, 40, 33, 0, 41, 33, 0, 42, 33, 0, 43, 33, 0, 44, 33, 1, 45, 33, 0, 46, 33, 1048579, 52, 33, 2, 53, 33, 3, 54, 33, 3, 55, 33, 3, 56, 33, 3, 57, 33, 3, 58, 33, 3, 59, 33, 3, 60, 33, 3, 61, 33, 3, 62, 33, 3, 63, 33, 3, 64, 33, 3, 65, 33, 5, 14, 34, 2, 15, 34, 0, 16, 34, 0, 17, 34, 0, 18, 34, 0, 19, 34, 0, 20, 34, 0, 21, 34, 0, 22, 34, 0, 23, 34, 0, 24, 34, 1, 25, 34, 1048579, 34, 34, 2, 35, 34, 0, 36, 34, 1, 37, 34, 0, 38, 34, 0, 39, 34, 0, 40, 34, 0, 41, 34, 0, 42, 34, 0, 43, 34, 0, 44, 34, 0, 45, 34, 0, 46, 34, 1048579, 14, 35, 2, 15, 35, 3, 16, 35, 3, 17, 35, 3, 18, 35, 3, 19, 35, 3, 20, 35, 3, 21, 35, 3, 22, 35, 3, 23, 35, 3, 24, 35, 3, 25, 35, 5, 34, 35, 2, 35, 35, 3, 36, 35, 3, 37, 35, 3, 38, 35, 3, 39, 35, 3, 40, 35, 3, 41, 35, 3, 42, 35, 3, 43, 35, 3, 44, 35, 3, 45, 35, 3, 46, 35, 5)
+}
+
+[node name="Entrance" type="Marker3D" parent="."]
+position = Vector3(4.5, 0, 28.5)
+
+[node name="Postbox" parent="." groups=["walked_around"] instance=ExtResource("postbox")]
+position = Vector3(3.5, 0, 26.5)
+
+[node name="Exit" parent="." instance=ExtResource("exit")]
+position = Vector3(59.5, 0, 1.5)
+
+[node name="Ribbon" type="Sprite3D" parent="."]
+position = Vector3(59.5, 0.5, 2.05)
+pixel_size = 0.0015
+alpha_cut = 1
+texture = ExtResource("ribbon")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Table" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
+position = Vector3(2.5, 0, 31.5)
+
+[node name="Pot" parent="Props" groups=["walked_around"] instance=ExtResource("pot")]
+position = Vector3(3.5, 0, 31.5)
+
+[node name="SignalLamp" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(8.5, 0, 25.5)
+
+[node name="Column" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(8.5, 0, 31.5)
+
+[node name="SignalLamp2" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(15.5, 0, 23.5)
+
+[node name="Column2" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(15.5, 0, 32.5)
+
+[node name="Table2" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
+position = Vector3(22.5, 0, 26.5)
+
+[node name="Table3" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
+position = Vector3(22.5, 0, 29.5)
+
+[node name="Column3" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(24.5, 0, 27.5)
+
+[node name="SignalLamp3" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(24.5, 0, 28.5)
+
+[node name="SignalLamp4" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(35.5, 0, 27.5)
+
+[node name="Column4" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(35.5, 0, 28.5)
+
+[node name="Table4" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
+position = Vector3(36.5, 0, 33.5)
+
+[node name="Pot2" parent="Props" groups=["walked_around"] instance=ExtResource("pot")]
+position = Vector3(40.5, 0, 22.5)
+
+[node name="Pot3" parent="Props" groups=["walked_around"] instance=ExtResource("pot")]
+position = Vector3(41.5, 0, 22.5)
+
+[node name="Column5" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(44.5, 0, 25.5)
+
+[node name="SignalLamp5" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(44.5, 0, 29.5)
+
+[node name="SignalLamp6" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(54.5, 0, 26.5)
+
+[node name="Column6" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(54.5, 0, 28.5)
+
+[node name="Table5" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
+position = Vector3(63.5, 0, 27.5)
+
+[node name="Pot4" parent="Props" groups=["walked_around"] instance=ExtResource("pot")]
+position = Vector3(63.5, 0, 28.5)
+
+[node name="SignalLamp7" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(56.5, 0, 18.5)
+
+[node name="Column7" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(60.5, 0, 18.5)
+
+[node name="SignalLamp8" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(56.5, 0, 11.5)
+
+[node name="Column8" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(60.5, 0, 11.5)
+
+[node name="Column9" parent="Props" groups=["walked_around"] instance=ExtResource("column")]
+position = Vector3(55.5, 0, 6.5)
+
+[node name="SignalLamp9" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(60.5, 0, 4.5)
+
+[node name="Table6" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
+position = Vector3(52.5, 0, 2.5)
+
+[node name="Pot5" parent="Props" groups=["walked_around"] instance=ExtResource("pot")]
+position = Vector3(64.5, 0, 2.5)
+
+[node name="Table7" parent="Props" groups=["walked_around"] instance=ExtResource("table")]
+position = Vector3(34.5, 0, 9.5)
+
+[node name="Pot6" parent="Props" groups=["walked_around"] instance=ExtResource("pot")]
+position = Vector3(41.5, 0, 9.5)
+
+[node name="SignalLamp10" parent="Props" instance=ExtResource("signal_lamp")]
+position = Vector3(39.5, 0, 15.5)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Roller" parent="Enemies" instance=ExtResource("roller")]
+position = Vector3(15.5, 0, 28.5)
+
+[node name="Zombie" parent="Enemies" instance=ExtResource("zombie")]
+position = Vector3(17.5, 0, 27.5)
+
+[node name="LidHare" parent="Enemies" instance=ExtResource("lid_hare")]
+position = Vector3(17.5, 0, 28.5)
+
+[node name="PlaneThrower" parent="Enemies" instance=ExtResource("plane_thrower")]
+position = Vector3(21.5, 0, 27.5)
+
+[node name="BigHare" parent="Enemies" instance=ExtResource("big_hare")]
+position = Vector3(23.5, 0, 25.5)
+
+[node name="Digger" parent="Enemies" instance=ExtResource("digger")]
+position = Vector3(24.5, 0, 30.5)
+
+[node name="Popper" parent="Enemies" instance=ExtResource("popper")]
+position = Vector3(23.5, 0, 31.5)
+
+[node name="Scrap" parent="Enemies" instance=ExtResource("scrap")]
+position = Vector3(24.5, 0, 31.5)
+
+[node name="Roller2" parent="Enemies" instance=ExtResource("roller")]
+position = Vector3(32.5, 0, 24.5)
+
+[node name="Popper2" parent="Enemies" instance=ExtResource("popper")]
+position = Vector3(32.5, 0, 25.5)
+
+[node name="LidHare2" parent="Enemies" instance=ExtResource("lid_hare")]
+position = Vector3(34.5, 0, 26.5)
+
+[node name="PlaneThrower2" parent="Enemies" instance=ExtResource("plane_thrower")]
+position = Vector3(33.5, 0, 30.5)
+
+[node name="BellHare" parent="Enemies" instance=ExtResource("bell_hare")]
+position = Vector3(42.5, 0, 25.5)
+
+[node name="Zombie2" parent="Enemies" instance=ExtResource("zombie")]
+position = Vector3(40.5, 0, 27.5)
+
+[node name="LidHare3" parent="Enemies" instance=ExtResource("lid_hare")]
+position = Vector3(39.5, 0, 29.5)
+
+[node name="Digger2" parent="Enemies" instance=ExtResource("digger")]
+position = Vector3(40.5, 0, 30.5)
+
+[node name="Roller3" parent="Enemies" instance=ExtResource("roller")]
+position = Vector3(51.5, 0, 27.5)
+
+[node name="BigHare2" parent="Enemies" instance=ExtResource("big_hare")]
+position = Vector3(54.5, 0, 27.5)
+
+[node name="Scrap2" parent="Enemies" instance=ExtResource("scrap")]
+position = Vector3(54.5, 0, 29.5)
+
+[node name="Scrap3" parent="Enemies" instance=ExtResource("scrap")]
+position = Vector3(53.5, 0, 29.5)
+
+[node name="PlaneThrower3" parent="Enemies" instance=ExtResource("plane_thrower")]
+position = Vector3(56.5, 0, 21.5)
+
+[node name="Zombie3" parent="Enemies" instance=ExtResource("zombie")]
+position = Vector3(59.5, 0, 23.5)
+
+[node name="Popper3" parent="Enemies" instance=ExtResource("popper")]
+position = Vector3(60.5, 0, 23.5)
+
+[node name="PlaneThrower4" parent="Enemies" instance=ExtResource("plane_thrower")]
+position = Vector3(61.5, 0, 21.5)
+
+[node name="Roller4" parent="Enemies" instance=ExtResource("roller")]
+position = Vector3(58.5, 0, 13.5)
+
+[node name="LidHare4" parent="Enemies" instance=ExtResource("lid_hare")]
+position = Vector3(57.5, 0, 11.5)
+
+[node name="Digger3" parent="Enemies" instance=ExtResource("digger")]
+position = Vector3(59.5, 0, 11.5)
+
+[node name="BigHare3" parent="Enemies" instance=ExtResource("big_hare")]
+position = Vector3(57.5, 0, 7.5)
+
+[node name="Popper4" parent="Enemies" instance=ExtResource("popper")]
+position = Vector3(57.5, 0, 6.5)
+
+[node name="Zombie4" parent="Enemies" instance=ExtResource("zombie")]
+position = Vector3(58.5, 0, 6.5)
+
+[node name="BellHare2" parent="Enemies" instance=ExtResource("bell_hare")]
+position = Vector3(54.5, 0, 4.5)
+
+[node name="PlaneThrower5" parent="Enemies" instance=ExtResource("plane_thrower")]
+position = Vector3(61.5, 0, 5.5)
+
+[node name="Optional" type="Node3D" parent="."]
+
+[node name="BigHare" parent="Optional" instance=ExtResource("big_hare")]
+position = Vector3(36.5, 0, 12.5)
+
+[node name="PlaneThrower" parent="Optional" instance=ExtResource("plane_thrower")]
+position = Vector3(41.5, 0, 11.5)
+
+[node name="Roller" parent="Optional" instance=ExtResource("roller")]
+position = Vector3(39.5, 0, 11.5)
+
+[node name="Chests" type="Node3D" parent="."]
+
+[node name="LootChest" parent="Chests" instance=ExtResource("chest")]
+position = Vector3(37.5, 0, 9.5)
+sound = ExtResource("secret")

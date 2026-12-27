@@ -91,3 +91,13 @@ title's unsaved Dungeon and the existing postboxes, pause menu, Gear screen and 
 - Keep dialogue optional, with a specific objective per departure. Use one Stat per line.
 - Test first clear, replay, loss, return, save and reload, trade, crafting, both map branches,
   Floodgate, Overprint, and the original standalone Dungeon. Inspect landscape controls in Godot.
+
+## Save and combat decisions
+
+- Start fresh on an old version 1 or 2 Save. Only the active game Save is reset. A version 3 Save
+  resumes a campaign Level or the Depot. Opening a map spends its cost. On interruption, resume
+  at the Depot without a clear reward.
+- The first socketed paw follows the same rules as every other Spare. Keep drop weighting as it is.
+  Return inserted Stamps. Protect worn Gear, natural parts, starting pieces and unique rewards.
+- A damaging hit alerts a surviving Boss or Mini-boss even at range. Leave the Entrance safe until
+  approached or attacked. A killing hit never starts the fight.

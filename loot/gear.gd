@@ -6,6 +6,7 @@ extends Resource
 
 ## How many prefixes and suffixes each Rarity has. A common one has one or the other.
 const AFFIXES: Array[int] = [1, 2, 3, 2]
+const MAX_RANKS := 3
 
 var piece: GearPiece
 var rarity := Rarity.Tier.COMMON
@@ -13,6 +14,8 @@ var rarity := Rarity.Tier.COMMON
 var affixes: Dictionary[Affix, int] = {}
 ## The Stamp in each of its Gear Sockets, or null for an empty one.
 var stamps: Array[Stamp] = []
+## One choice per Workbench rank. A replacement keeps the position and cost of the other ranks.
+var ranks: Array[int] = []
 
 
 ## A plain one of `of_piece`, common and with no Stats, with `sockets` empty Gear Sockets: how the fox starts.
@@ -50,7 +53,89 @@ func stat(id: Stat.Id) -> int:
 	for affix in affixes:
 		if affix.stat == id:
 			total += affixes[affix]
+	if id == _rank_stat():
+		total += _bonus(ranks)
 	return total
+
+
+## The first choice raises a Stat. The second blocks Damage or shortens one Skill's Cooldown.
+func rank_name(choice: int) -> String:
+	match piece.area:
+		GearPiece.Area.HEADWEAR:
+			return "Health" if choice == 0 else "Block"
+		GearPiece.Area.CASTING_PAW:
+			return "Damage" if choice == 0 else "Throw"
+		_:
+			return "Speed" if choice == 0 else "Burrow"
+
+
+func _rank_stat() -> Stat.Id:
+	match piece.area:
+		GearPiece.Area.HEADWEAR:
+			return Stat.Id.HEALTH
+		GearPiece.Area.CASTING_PAW:
+			return Stat.Id.DAMAGE
+		_:
+			return Stat.Id.SPEED
+
+
+func _bonus(choices: Array[int]) -> int:
+	var count := choices.count(0)
+	match piece.area:
+		GearPiece.Area.HEADWEAR:
+			return count * 11
+		GearPiece.Area.CASTING_PAW:
+			return count * 10 + (10 if count and choices[0] == 0 else 0)
+		_:
+			return count * 5
+
+
+## Points of Damage blocked on headwear, seconds off Carrot Throw on a paw or Burrow on the back.
+func second_bonus(choices: Array[int] = ranks) -> float:
+	var count := choices.count(1)
+	match piece.area:
+		GearPiece.Area.HEADWEAR:
+			return count * 2.0
+		GearPiece.Area.CASTING_PAW:
+			return count * 0.03
+		_:
+			return count * 0.2
+
+
+func _second_name() -> String:
+	match piece.area:
+		GearPiece.Area.HEADWEAR:
+			return "Damage blocked"
+		GearPiece.Area.CASTING_PAW:
+			return "Throw cooldown"
+		_:
+			return "Burrow cooldown"
+
+
+func _second_line(choices: Array[int]) -> String:
+	if piece.area == GearPiece.Area.HEADWEAR:
+		return "%+d" % int(second_bonus(choices))
+	return "−%.2f s" % second_bonus(choices) if 1 in choices else "0 s"
+
+
+## Only the Stats this rank changes, including the values already rolled on the piece.
+func rank_preview(rank: int, choice: int) -> String:
+	if rank < 0 or rank > ranks.size() or rank >= MAX_RANKS or choice not in [0, 1]:
+		return ""
+	var next := ranks.duplicate()
+	if rank == next.size():
+		next.append(choice)
+	else:
+		next[rank] = choice
+	var id := _rank_stat()
+	var lines := PackedStringArray()
+	var before := stat(id)
+	var after := before - _bonus(ranks) + _bonus(next)
+	if before != after:
+		lines.append("%s %s → %s" % [Stat.WORDS[id].capitalize(), Stat.change(id, before), Stat.change(id, after)])
+	if second_bonus(ranks) != second_bonus(next):
+		lines.append("%s %s → %s" % [_second_name(), _second_line(ranks), _second_line(next)])
+	return "\n".join(lines)
 
 
 ## Its name, as the player reads it: its first prefix and its first suffix around the piece's own name, as in
@@ -75,6 +160,10 @@ func stat_lines() -> PackedStringArray:
 		for affix in affixes:
 			if affix.is_prefix() == prefixes:
 				lines.append(Stat.amount_line(affix.stat, affixes[affix]))
+	if 0 in ranks:
+		lines.append(Stat.amount_line(_rank_stat(), _bonus(ranks)))
+	if 1 in ranks:
+		lines.append("%s %s" % [_second_name(), _second_line(ranks)])
 	return lines
 
 
@@ -88,5 +177,6 @@ func save_data() -> Dictionary:
 		"piece": String(piece.word),
 		"rarity": String(Rarity.WORDS[rarity]),
 		"stats": rolled_stats,
+		"ranks": ranks.duplicate(),
 		"stamps": stamps.map(func(stamp: Stamp) -> String: return stamp.word() if stamp else ""),
 	}

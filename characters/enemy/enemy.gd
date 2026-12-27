@@ -19,7 +19,7 @@ extends Character
 ## a Wind-up with nothing activated. At 0 Health it dies: any Wind-up ends the same way, and it
 ## sinks through the floor where it stood and is gone.
 
-## It noticed the player's Character or its Ally: its Aggro began.
+## It noticed the player's Character or its Ally, by proximity or a damaging Hit on a Boss.
 signal noticed
 
 ## How long after the player is up again it finds them, in seconds.
@@ -95,6 +95,10 @@ func make_tougher(health_factor: float, damage_factor: float, speed_factor := 1.
 	assert(not is_inside_tree(), "make_tougher() comes before the Enemy enters the tree")
 	($Health as Health).max_health *= health_factor
 	($Movement as Movement).speed *= speed_factor
+	for skill in skills:
+		var use := SkillUse.of(skill)
+		if use:
+			use.speed_factor *= speed_factor
 	var stronger := NumberChange.new()
 	stronger.number = Skill.DAMAGE
 	stronger.kind = NumberChange.Kind.MORE
@@ -105,16 +109,34 @@ func make_tougher(health_factor: float, damage_factor: float, speed_factor := 1.
 	modifiers = modifiers + ([modifier] as Array[Modifier]) # a new list: the scene's may be shared
 
 
+## A Skill that leaves it open between strikes can make a Hit hurt more.
+func damage_of(snapshot: Snapshot) -> float:
+	var amount := super(snapshot)
+	return amount * _uses[_skill].damage_taken if _going_on else amount
+
+
 ## Whom it is after now, or null.
 func quarry() -> Character:
 	return _target as Character if is_instance_valid(_target) else null
 
 
 func _on_aggroed(target: Node3D) -> void:
+	if _aggroed or health.is_dead():
+		return
 	_target = target
 	_aggroed = true
 	Sounds.play(notice_sound)
 	noticed.emit()
+
+
+## A Boss can be hit from outside its Aggro radius. Let the Hit land before it notices:
+## a lethal opener must never bring up its Boss bar or start its Music.
+func _on_hit_taken(hit: Hit, direction: Vector3) -> void:
+	var before := health.current
+	super(hit, direction)
+	if not title.is_empty() and not _aggroed and health.current < before and not health.is_dead():
+		($Aggro as Aggro).set_deferred(&"monitoring", false)
+		_on_aggroed(hit.dealer)
 
 
 func _physics_process(delta: float) -> void:

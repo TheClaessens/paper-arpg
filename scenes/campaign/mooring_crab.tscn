@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campaign/arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://characters/enemy/mooring_crab.tscn" id="2_boss"]
+[ext_resource type="Resource" path="res://loot/tables/boss.tres" id="3_drops"]
+[ext_resource type="Resource" path="res://scenes/campaign/looks/snow.tres" id="4_look"]
+
+[node name="MooringCrab" node_paths=PackedStringArray("boss") instance=ExtResource("1_arena")]
+boss = NodePath("Enemies/Boss")
+look = ExtResource("4_look")
+drop_level = 12
+
+[node name="Boss" parent="Enemies" instance=ExtResource("2_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5.5)
+drops = ExtResource("3_drops")

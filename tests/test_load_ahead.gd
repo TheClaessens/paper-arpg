@@ -76,5 +76,5 @@ func test_a_save_names_only_the_games_own_files() -> void:
 	assert_eq(save.level_file(), "")
 	save.level = GATE
 	assert_eq(save.level_file(), GATE)
-	save.act_finished = true
+	save.act = 2
 	assert_eq(save.level_file(), Game.DEPOT)

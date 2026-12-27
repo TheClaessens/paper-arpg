@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://mqcxtf4kfxi8"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.64, 0.30, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="rope"]
+albedo_color = Color(1, 0.83, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="foot"]
+albedo_color = Color(0.1, 0.49, 0.49, 1)
+
+[sub_resource type="CylinderMesh" id="base"]
+material = SubResource("foot")
+top_radius = 0.38
+bottom_radius = 0.47
+height = 0.2
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="post"]
+material = SubResource("wood")
+top_radius = 0.26
+bottom_radius = 0.29
+height = 0.83
+radial_segments = 10
+
+[sub_resource type="TorusMesh" id="coil"]
+material = SubResource("rope")
+inner_radius = 0.22
+outer_radius = 0.34
+rings = 16
+ring_segments = 8
+
+[node name="Post" type="Node3D"]
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("base")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("post")
+
+[node name="Coil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.68, 0)
+rotation = Vector3(0, 0, 0.16)
+mesh = SubResource("coil")
+
+[node name="Coil2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.53, 0)
+rotation = Vector3(0, 0, 0.16)
+mesh = SubResource("coil")

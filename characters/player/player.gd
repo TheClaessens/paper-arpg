@@ -132,9 +132,10 @@ func quicken(share: float) -> void:
 	_movement.quicker = share
 
 
-## How much Health a Hit made as `snapshot` takes from it now: less the more armour its Gear gives.
+## Armour reduces the Hit first. Headwear and a ready Shell then block a fixed amount.
 func damage_of(snapshot: Snapshot) -> float:
-	return super(snapshot) * (1.0 - minf(satchel.stat(Stat.Id.ARMOUR), 100.0) / 100.0)
+	var after_armour := super(snapshot) * (1.0 - minf(satchel.stat(Stat.Id.ARMOUR), 100.0) / 100.0)
+	return maxf(0.0, after_armour - satchel.blocked())
 
 
 ## Picks up a carrot that heals `heals`: it heals that much, at full Health for nothing, and gains a

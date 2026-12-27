@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campaign/mooring_crab.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://scenes/campaign/looks/burrow.tres" id="2_look"]
+[ext_resource type="PackedScene" path="res://props/print.tscn" id="3_print"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/places/lantern_plants.png" id="4_sheet"]
+
+[node name="Floodgate" instance=ExtResource("1_base")]
+look = ExtResource("2_look")
+drop_level = 18
+
+[node name="Boss" parent="Enemies" index="0"]
+position = Vector3(9.5, 0, 5)
+
+[node name="WestMarker" parent="Props" instance=ExtResource("3_print")]
+position = Vector3(2.5, 1.05, 10.5)
+rotation_degrees = Vector3(-22, 45, 0)
+offset = Vector2(-232, -25)
+pixel_size = 0.003
+texture = ExtResource("4_sheet")
+region_rect = Rect2(1024, 0, 512, 512)
+
+[node name="EastMarker" parent="Props" instance=ExtResource("3_print")]
+position = Vector3(12.5, 1.05, 10.5)
+rotation_degrees = Vector3(-22, 45, 0)
+offset = Vector2(-232, -25)
+pixel_size = 0.003
+texture = ExtResource("4_sheet")
+region_rect = Rect2(1024, 0, 512, 512)
+
+[node name="WestLight" type="OmniLight3D" parent="Props"]
+position = Vector3(2.5, 1.7, 10.5)
+light_color = Color(0.35, 0.92, 1, 1)
+light_energy = 2.4
+omni_range = 4.1
+
+[node name="EastLight" type="OmniLight3D" parent="Props"]
+position = Vector3(12.5, 1.7, 10.5)
+light_color = Color(0.35, 0.92, 1, 1)
+light_energy = 2.4
+omni_range = 4.1

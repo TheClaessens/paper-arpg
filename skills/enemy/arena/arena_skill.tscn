@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://cnl83f7okij7e"]
+
+[ext_resource type="Script" path="res://skills/enemy/arena/arena_skill.gd" id="pattern"]
+[ext_resource type="Script" path="res://characters/enemy/skill_use.gd" id="use"]
+[ext_resource type="Script" path="res://skills/enemy/arena/arena_marks.gd" id="marks"]
+[ext_resource type="Shader" path="res://skills/enemy/arena/arena_marks.gdshader" id="ink"]
+[ext_resource type="AudioStream" path="res://sounds/boss_wind_up.tres" id="warning"]
+[ext_resource type="AudioStream" path="res://sounds/boss_slam.tres" id="strike"]
+[ext_resource type="AudioStream" path="res://sounds/boss_unfold.tres" id="snag"]
+
+[sub_resource type="ShaderMaterial" id="paper"]
+shader = ExtResource("ink")
+
+[node name="Pattern" type="Node3D"]
+script = ExtResource("pattern")
+title = "Folding lanes"
+cooldown = 1.0
+range = 30.0
+damage = 20.0
+sound = ExtResource("warning")
+strike_sound = ExtResource("strike")
+snag_sound = ExtResource("snag")
+
+[node name="SkillUse" type="Node" parent="."]
+script = ExtResource("use")
+running_pose = &"walk"
+wind_up_sound = ExtResource("warning")
+
+[node name="Marks" type="MeshInstance3D" parent="."]
+script = ExtResource("marks")
+cast_shadow = 0
+material_override = SubResource("paper")

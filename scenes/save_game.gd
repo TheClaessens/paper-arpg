@@ -6,8 +6,7 @@ extends RefCounted
 ## It names Skills, Nodes and Supports by their files and ids, so a later version of the game leaves out
 ## what it no longer has, and the points of a Node that is gone come back to the player.
 
-## Version 2 has Gear with Stats, and powers on legendary Gear only.
-const VERSION := 2
+const VERSION := 3
 
 ## The file. A test puts it elsewhere.
 static var path := "user://save.json"
@@ -16,12 +15,12 @@ static var current: SaveGame
 
 ## The Level to go on in: the scene of the Act's Level last entered.
 var level := ""
-## Whether the Act is finished: the player goes on in the Depot.
-var act_finished := false
-## The deepest Depth finished, or 0 for none.
-var deepest := 0
-## How many Rounds were finished.
-var rounds := 0
+## Acts 2 and 3 start from the Depot. Act 4 means the map device is open.
+var act := 1
+## The next encounter in this Act. Earlier ones can be replayed.
+var step := 0
+var clears: Array[int] = []
+var prints := 0
 ## The Tips done or skipped (see Tips).
 var tips: Array[String] = []
 ## What the player's Character has (see keep()). Empty until it was first kept.
@@ -30,7 +29,7 @@ var character := {}
 
 ## The file of the Level to go on in: the Depot after the Act. Empty for one that isn't the game's own.
 func level_file() -> String:
-	if act_finished:
+	if act > 1 and not Campaign.can_resume(level, act, step):
 		return Game.DEPOT
 	return level if _is_the_games(level) else ""
 
@@ -41,7 +40,7 @@ static func exists() -> bool:
 
 
 ## The Save in the file, or null without one that can be read. One that can't be read is set aside under
-## another name, never deleted. One of an older version is copied first, since playing on changes it.
+## another name. This campaign starts fresh for players of earlier versions.
 static func read() -> SaveGame:
 	if not exists():
 		return null
@@ -49,38 +48,33 @@ static func read() -> SaveGame:
 	var data: Dictionary = {}
 	if json.parse(FileAccess.get_file_as_string(path)) == OK and json.data is Dictionary:
 		data = json.data
-	if not data.has("version"):
+	var version := SavedValue.whole(data.get("version"))
+	if version in [1, 2]:
+		var error := DirAccess.remove_absolute(path)
+		if error != OK:
+			push_error("Couldn’t reset the old Save: %s" % error_string(error))
+		return null
+	if version != VERSION:
 		var aside := 1
 		while FileAccess.file_exists("%s.unreadable-%d" % [path, aside]):
 			aside += 1
 		DirAccess.rename_absolute(path, "%s.unreadable-%d" % [path, aside])
 		return null
-	if SavedValue.whole(data["version"]) < VERSION:
-		_copy_aside(SavedValue.whole(data["version"]))
 	var save := SaveGame.new()
 	save.level = str(data.get("level", ""))
-	save.act_finished = _is_true(data.get("act_finished"))
-	save.deepest = maxi(0, SavedValue.whole(data.get("deepest")))
-	save.rounds = maxi(0, SavedValue.whole(data.get("rounds")))
+	save.act = clampi(SavedValue.whole(data.get("act")), 1, 4)
+	if save.act in [2, 3]:
+		save.step = clampi(SavedValue.whole(data.get("step")), 0, 2)
+	if save.act == 4:
+		for id: Variant in SavedValue.array(data.get("clears")):
+			var place := SavedValue.whole(id)
+			if (id is float or id is int) and id == place and place in MapRun.Place.values() and place not in save.clears:
+				save.clears.append(place)
+		save.prints = maxi(0, SavedValue.whole(data.get("prints")))
 	for tip: Variant in SavedValue.array(data.get("tips")):
 		save.tips.append(str(tip))
 	save.character = SavedValue.dictionary(data.get("character"))
 	return save
-
-
-# Copies the file, of version `version`, to a name beside it that holds nothing else. Once: not again while
-# the file is still the same.
-static func _copy_aside(version: int) -> void:
-	var old := FileAccess.get_file_as_bytes(path)
-	var number := 1
-	var copy := "%s.version-%d-%d" % [path, version, number]
-	while FileAccess.file_exists(copy):
-		if FileAccess.get_file_as_bytes(copy) == old:
-			return
-		number += 1
-		copy = "%s.version-%d-%d" % [path, version, number]
-	if WholeFile.write(copy, old) != OK:
-		push_error("Couldn't copy the old Save to %s" % copy)
 
 
 ## Writes it to the file. A game stopped halfway, or a full disk, leaves the old one (see WholeFile).
@@ -88,9 +82,10 @@ func write() -> Error:
 	var data := {
 		"version": VERSION,
 		"level": level,
-		"act_finished": act_finished,
-		"deepest": deepest,
-		"rounds": rounds,
+		"act": act,
+		"step": step,
+		"clears": clears,
+		"prints": prints,
 		"tips": tips,
 		"character": character,
 	}
@@ -214,7 +209,3 @@ static func _load(file: Variant) -> Resource:
 
 static func _is_the_games(file: String) -> bool:
 	return file.begins_with("res://") and ResourceLoader.exists(file)
-
-
-static func _is_true(value: Variant) -> bool:
-	return value is bool and value

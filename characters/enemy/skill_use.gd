@@ -39,6 +39,11 @@ const TURN := &"takes_turns"
 ## The Sound of its Wind-up starting, or null for the one of the Enemy's WindUp node.
 @export var wind_up_sound: AudioStream
 
+## A Skill with several strikes of its own uses the speed factor of make_tougher() for their timing.
+var speed_factor := 1.0
+## While that Skill goes on, it can leave its Enemy open between strikes.
+var damage_taken := 1.0
+
 
 ## The one of `skill`, or null.
 static func of(skill: Skill) -> SkillUse:

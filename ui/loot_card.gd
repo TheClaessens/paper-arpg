@@ -43,6 +43,8 @@ func _on_gained(item: Resource) -> void:
 
 
 func _process(delta: float) -> void:
+	if not visible: # leave the Boss bar clear
+		return
 	if _card.visible:
 		_left -= delta * (2.0 if _waiting.size() > 1 else 1.0) # quicker while more wait
 		_place()

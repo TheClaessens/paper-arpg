@@ -17,7 +17,7 @@ signal gained
 ## The Sound of a Character level gained.
 @export var gained_sound: AudioStream
 
-## What a kill's Experience is multiplied by: the Depth, on a Round. The game scene sets it.
+## What a kill's Experience is multiplied by: the map's reward factor. The game scene sets it.
 var kill_factor := 1
 
 ## The Character level now, from 1 up, with no highest.

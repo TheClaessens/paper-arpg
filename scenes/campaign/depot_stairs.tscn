@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://d28drmuuhxruc"]
+
+[ext_resource type="PackedScene" uid="uid://cnvkckjyf032a" path="res://scenes/dungeon_exit.tscn" id="2_exit"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/sign.png" id="4_sign"]
+[ext_resource type="FontFile" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="5_font"]
+
+[node name="DepotStairs" type="Node3D"]
+
+[node name="Exit" parent="." instance=ExtResource("2_exit")]
+
+[node name="Sign" type="Node3D" parent="."]
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, 1.7, 0, 0.6)
+
+[node name="Print" type="Sprite3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.00235
+alpha_cut = 1
+texture = ExtResource("4_sign")
+
+[node name="Label" type="Label3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.34, 0.03)
+pixel_size = 0.0046
+modulate = Color(0.0863, 0.1843, 0.3412, 1)
+outline_size = 0
+text = "Routes"
+font = ExtResource("5_font")
+font_size = 56

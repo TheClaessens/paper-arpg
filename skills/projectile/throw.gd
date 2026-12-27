@@ -52,6 +52,12 @@ func numbers() -> Dictionary[StringName, float]:
 ## FAN_ANGLE apart, or evenly all round once that many would pass a full circle. With an odd count
 ## one flies along `aim`; with an even count `aim` lies between the middle two.
 func _activate(snapshot: Snapshot, aim: Vector3) -> void:
+	_volley(snapshot, aim)
+	if character is Player and (character as Player).satchel.echo_throw():
+		_volley(snapshot, aim)
+
+
+func _volley(snapshot: Snapshot, aim: Vector3) -> void:
 	var hit := _hit(snapshot, FREEZES, feedback)
 	var count := snapshot.count(Projectile.PROJECTILE_COUNT, 1)
 	var scene := super_ball if super_ball and super_carrot in snapshot.applied else ball

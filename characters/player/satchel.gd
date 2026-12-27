@@ -32,6 +32,10 @@ const CARROT_REACH := 9.0
 const HASTE_SECONDS := 3.0
 ## Every number of a Skill that is a Damage.
 const DAMAGES: Array[StringName] = [Skill.DAMAGE, CarrotPatch.NETTLE_DAMAGE, Sprout.LAST_DAMAGE]
+const POWERS: Array[StringName] = [&"shell", &"echo"]
+const SHELL_RECHARGE := 10.0
+const SHELL_BLOCK := 10.0
+const ECHO_EVERY := 5
 
 ## How likely the fox's Hits are critical without any Gear, in percent.
 @export var critical_chance := Stat.STARTS[Stat.Id.CRITICAL_CHANCE]
@@ -45,6 +49,11 @@ var player: Player
 var gear: Array[Gear] = []
 ## How much Gold they have.
 var gold := 0
+var scrap := 0
+## The permanent speed upgrade bought in the Depot, crafted Boss powers and the one in use.
+var tail_upgrade := false
+var powers: Array[StringName] = []
+var power: StringName
 ## The Stamps in no Socket, one entry per copy.
 var stamps: Array[Stamp] = []
 ## What the player gained and hasn't looked at on the Gear screen yet.
@@ -53,7 +62,9 @@ var unseen: Array[Resource] = []
 var opened: Dictionary[String, bool] = {}
 
 var _worn: Dictionary[GearPiece.Area, Gear] = {} # which of them is on; a bare head or a natural part has none
-var _grown := 0 # kills since the Round started, for a piece that grows with them
+var _grown := 0 # kills since the Level or map started, for a piece that grows with them
+var _shell_left := 0.0
+var _throws := 0
 var _quills_left := 0.0 # until quills can answer again
 var _base_health := 0.0 # the fox's highest Health without any Gear
 
@@ -74,7 +85,7 @@ func start(for_player: Player) -> void:
 	_update_fox()
 
 
-## Empties it, back to the launch Appearance: how an Act starts.
+## Empties it, back to the launch Appearance, at the start of the campaign.
 func start_anew() -> void:
 	stamps.clear()
 	unseen.clear()
@@ -82,7 +93,11 @@ func start_anew() -> void:
 	gear.clear()
 	_worn.clear()
 	gold = 0
-	_grown = 0
+	scrap = 0
+	tail_upgrade = false
+	powers.clear()
+	power = &""
+	start_level()
 	player.appearance.reset()
 	_follow_appearance()
 	_tell(worn_changed)
@@ -170,6 +185,8 @@ func stick(which: Gear, stamp: Stamp, socket := -1) -> String:
 
 ## Takes the Stamp out of `which`'s Socket `socket`, back into the Satchel.
 func take_out(which: Gear, socket: int) -> String:
+	if which not in gear:
+		return "Choose Gear from the Satchel"
 	if socket < 0 or socket >= which.stamps.size() or which.stamps[socket] == null:
 		return "That Socket is empty"
 	stamps.append(which.stamps[socket])
@@ -212,7 +229,7 @@ func stat(id: Stat.Id) -> float:
 ## How much Stat `id` would be with `on` worn. A Cooldown's gets smaller.
 func stat_with(id: Stat.Id, on: Array[Gear]) -> float:
 	var start := _base_health if id == Stat.Id.HEALTH else critical_chance if id == Stat.Id.CRITICAL_CHANCE else Stat.STARTS[id]
-	var given := 0
+	var given := 6 if id == Stat.Id.SPEED and tail_upgrade else 0
 	for each in on:
 		given += each.stat(id)
 	return start - given if id == Stat.Id.COOLDOWN else start + given
@@ -225,6 +242,10 @@ func modifiers() -> Array[Modifier]:
 	var stats := _stats_modifier()
 	if not stats.number_changes.is_empty():
 		all.append(stats)
+	for area: GearPiece.Area in [GearPiece.Area.CASTING_PAW, GearPiece.Area.BACK]:
+		var which := worn(area)
+		if which and 1 in which.ranks:
+			all.append(_shorter_cooldown(which))
 	for piece in _powers():
 		all.append_array(piece.power)
 		if piece.grows_to > 0.0 and _grown > 0:
@@ -233,6 +254,20 @@ func modifiers() -> Array[Modifier]:
 		if stamp.modifier:
 			all.append(stamp.modifier)
 	return all
+
+
+## Carrot Throw is the fox's non-fire projectile Spell. Burrow is its movement Spell.
+static func _shorter_cooldown(which: Gear) -> Modifier:
+	var shorter := Modifier.new()
+	if which.piece.area == GearPiece.Area.CASTING_PAW:
+		shorter.title = "Shorter Carrot Throw cooldown"
+		shorter.filter = [SkillTag.SPELL, SkillTag.PROJECTILE]
+		shorter.not_for = [SkillTag.FIRE]
+	else:
+		shorter.title = "Shorter Burrow cooldown"
+		shorter.filter = [SkillTag.MOVEMENT, SkillTag.SPELL]
+	shorter.number_changes = [_change(Skill.COOLDOWN, NumberChange.Kind.FLAT, -which.second_bonus())]
+	return shorter
 
 
 # The Stats that change what a Skill does, as one Modifier.
@@ -261,10 +296,28 @@ static func _change(number: StringName, kind: NumberChange.Kind, amount: float) 
 	return change
 
 
-## A new Round starts (see GLOSSARY.md), or any Level outside one: a piece that grows with each kill starts
-## again.
-func start_round() -> void:
+## A campaign Level or a map starts. The Flowerpot and the Boss powers start fresh.
+func start_level() -> void:
 	_grown = 0
+	_shell_left = 0.0
+	_throws = 0
+
+
+## Only an actual throw counts, once for the whole volley. The extra volley costs nothing.
+func echo_throw() -> bool:
+	if power != &"echo":
+		return false
+	_throws = (_throws + 1) % ECHO_EVERY
+	return _throws == 0
+
+
+## Damage previews and floating numbers can read this without spending Shell.
+func blocked() -> float:
+	var head := worn(GearPiece.Area.HEADWEAR)
+	var amount := head.second_bonus() if head else 0.0
+	if power == &"shell" and _shell_left <= 0.0:
+		amount += SHELL_BLOCK
+	return amount
 
 
 ## The fox killed `victim`: it heals by its Stat, a Stamp for it makes it faster for a moment, and a piece
@@ -308,11 +361,15 @@ func on_carrot_picked_up() -> void:
 
 func _physics_process(delta: float) -> void:
 	_quills_left = maxf(0.0, _quills_left - delta)
+	_shell_left = maxf(0.0, _shell_left - delta)
 
 
 # A Hit landed on the fox: the quills of a worn piece answer everyone around it, at the end of the step,
 # as another Burst may be landing right now.
-func _on_player_hit(_hit: Hit, _direction: Vector3) -> void:
+func _on_player_hit(hit: Hit, _direction: Vector3) -> void:
+	# Character has already taken the Hit. A push alone leaves Shell ready.
+	if power == &"shell" and _shell_left <= 0.0 and hit.snapshot.number(Skill.DAMAGE) > 0.0:
+		_shell_left = SHELL_RECHARGE
 	var damage := 0.0
 	for piece in _powers():
 		damage += piece.quills
@@ -350,6 +407,10 @@ func save_data() -> Dictionary:
 		"worn": on,
 		"stamps": stamps.map(func(stamp: Stamp) -> String: return stamp.word()),
 		"gold": gold,
+		"scrap": scrap,
+		"tail_upgrade": tail_upgrade,
+		"powers": powers.duplicate(),
+		"power": String(power),
 		"opened": opened.keys(),
 	}
 
@@ -375,6 +436,15 @@ func load_data(data: Dictionary) -> void:
 		if stamp:
 			stamps.append(stamp)
 	gold = maxi(0, SavedValue.whole(data.get("gold")))
+	scrap = maxi(0, SavedValue.whole(data.get("scrap")))
+	tail_upgrade = data.get("tail_upgrade") is bool and data["tail_upgrade"]
+	for entry: Variant in SavedValue.array(data.get("powers")):
+		var id := StringName(str(entry))
+		if id in POWERS and id not in powers:
+			powers.append(id)
+	var active := StringName(str(data.get("power")))
+	if active in powers:
+		power = active
 	for place: Variant in SavedValue.array(data.get("opened")):
 		opened[str(place)] = true
 	var on := SavedValue.dictionary(data.get("worn"))
@@ -415,6 +485,10 @@ func _gear_from(saved: Dictionary) -> Gear:
 	if piece == null:
 		return null
 	var found := Gear.plain(piece)
+	for value: Variant in SavedValue.array(saved.get("ranks")).slice(0, Gear.MAX_RANKS):
+		if not (value is int or value is float) or (value != 0 and value != 1):
+			break
+		found.ranks.append(SavedValue.whole(value))
 	if saved.has("rarity"):
 		found.rarity = maxi(0, Rarity.WORDS.find(StringName(str(saved["rarity"])))) as Rarity.Tier
 		for each: Variant in SavedValue.array(saved.get("stats")):
@@ -475,6 +549,12 @@ func _follow_appearance() -> void:
 func _tell(what: Signal) -> void:
 	_update_fox()
 	what.emit()
+	changed.emit()
+
+
+## The Workbench changed what the fox wears, without replacing the piece.
+func gear_improved() -> void:
+	_update_fox()
 	changed.emit()
 
 

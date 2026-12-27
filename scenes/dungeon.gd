@@ -43,7 +43,6 @@ func _ready() -> void:
 		plan = DungeonPlan.new(seed, tuning, _region.navigation_mesh)
 		plan.exit_room_only = exit_room_only
 		plan.make()
-	plan.finish()
 	layout = plan.layout
 	if not plan.is_laid_out:
 		return # an empty Dungeon after the layout's error: nothing to build from
@@ -91,7 +90,7 @@ func _place_packs() -> void:
 			_packs.add_child(enemy)
 
 
-## Its living Enemies: a dead one is gone, though it is still sinking through the floor. A RoundDungeon the
+## Its living Enemies: a dead one is gone, though it is still sinking through the floor. A MapDungeon the
 ## player has just entered may still have some to make, far from them.
 func enemies() -> Array[Enemy]:
 	var living: Array[Enemy] = []
