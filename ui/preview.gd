@@ -1,9 +1,9 @@
 class_name Preview
 extends Control
 ## A Preview (see GLOSSARY.md) at the top of a Node's panel on the Skill page, or of a Skill's card on the
-## Learn screen: it starts by itself, loops
-## and is silent. It takes the height the panel's words leave it, with the Node's Rank on its corner. The film
-## covers that: what doesn't fit falls off its edges, and it is never squeezed.
+## Learn screen: it starts by itself, loops and is silent. It takes the height the panel's words leave it,
+## with the Node's Rank on its corner. The film covers that: what doesn't fit falls off its edges, and it is
+## never squeezed.
 ## Only a Preview in view plays: out of view its film is let go, and it costs nothing.
 
 var _film: VideoStream # what it shows, or null
