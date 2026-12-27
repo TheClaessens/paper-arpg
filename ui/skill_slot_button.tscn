@@ -37,6 +37,10 @@ layout_mode = 0
 offset_right = 84.0
 offset_bottom = 84.0
 
+[node name="Wax" type="Control" parent="Face"]
+visible = false
+mouse_filter = 2
+
 [node name="Count" type="Label" parent="Face" unique_id=122293566]
 layout_mode = 1
 anchors_preset = 15
@@ -47,6 +51,10 @@ grow_vertical = 2
 theme_type_variation = &"SkillSlotCount"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="CostMark" type="Control" parent="Face"]
+visible = false
+mouse_filter = 2
 
 [node name="Sparks" type="Control" parent="Face"]
 visible = false
@@ -78,3 +86,6 @@ offset_right = 10.0
 offset_bottom = 14.0
 mouse_filter = 2
 theme_type_variation = &"SkillSlotSpark"
+
+[node name="FanRing" type="Control" parent="."]
+mouse_filter = 2

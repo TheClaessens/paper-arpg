@@ -20,6 +20,13 @@ PNG outputs from built-in imagegen. The effects are hand-authored SVGs. No sound
 See the [original studies](../.scratch/briar-post/studies.md) for the visual references behind the prompts.
 The [art guide](../docs/art/ART_DIRECTION.md) shows how the finished prints look in Godot.
 
+## Briar Post menus
+
+The [approved landscape study](../.scratch/briar-post-ui/spec.md) supplies the garden arch, night
+garden and paper texture in `post/menu/`. The courtyard print is an imagegen edit of the study's
+tea break painting. The fox's replaceable pieces are drawn by [CharacterCard](../ui/character_card.gd).
+Keep the subjects and attachment points aligned when replacing the illustration.
+
 ## Fox Gear · MVP 1
 
 [Temporary modular fox](fox_gear/README.md) for the approved art experiment.

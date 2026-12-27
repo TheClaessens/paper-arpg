@@ -15,6 +15,9 @@ extends CanvasLayer
 ## `<x|a|b>` is such a value or one of the words a and b; `<1-5>` is a whole number from 1 to 5;
 ## `a|b` is one of those words, and any other word is itself.
 
+## Resume the underlying screen with the changes made through the Console.
+signal closed
+
 ## A command callback takes the words typed after the command name and returns text to show. A line
 ## of that text with tabs in it is a table row: the panel lines its columns up.
 ## Example: Console.register(&"hello", func(args: PackedStringArray) -> String: return "hi",
@@ -186,6 +189,7 @@ func _toggle_panel(focus := false) -> void:
 		get_tree().paused = _game_was_paused
 		_field.release_focus()
 		_fit_safe_area()
+		closed.emit()
 
 
 ## Keeps the button and the panel clear of an iPhone's notch and rounded corners (SafeArea).

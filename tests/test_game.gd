@@ -155,6 +155,62 @@ func test_a_lift_after_changing_level_does_not_throw() -> void:
 		assert_true(carrot.is_ready())
 
 
+func test_a_repeat_held_through_a_console_level_change_does_not_resume() -> void:
+	var game := await _start_game()
+	var bar := game.player.skill_bar
+	var attack := bar.skill_in(0)
+	var button := game.skill_bar_hud.get_node("Slot0") as SkillSlotButton
+	var event := InputEventScreenTouch.new()
+	event.position = button.centre()
+	event.pressed = true
+	get_viewport().push_input(event, true)
+	Console._toggle_panel()
+	await wait_process_frames(2) # the HUD has observed the pause before changing Levels
+	Console.execute("level " + SANDBOX)
+	Console._toggle_panel()
+	attack.cool_down(attack.cooldown_left)
+	await wait_process_frames(2)
+	bar.advance()
+	assert_true(attack.is_ready(), "the old touch doesn't attack in the new Level")
+	event.pressed = false
+	get_viewport().push_input(event, true)
+
+
+func test_a_pause_press_begun_in_the_previous_level_does_not_open_the_courtyard() -> void:
+	var game := await _start_game()
+	var button := game.pause_menu.get_node("%Pause") as Button
+	var at := button.get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	Console.execute("level " + SANDBOX)
+	Fixture.finger(self, at, false)
+	assert_false(get_tree().paused)
+	assert_true(button.is_visible_in_tree())
+
+
+func test_dying_ends_a_movement_touch_and_cancels_the_pending_map_tap() -> void:
+	var game := await _start_game()
+	var stick := game.get_node("HUD/TouchStick") as TouchStick
+	var down := InputEventScreenTouch.new()
+	down.position = Vector2(100, 400)
+	down.pressed = true
+	stick._unhandled_input(down)
+	var drag := InputEventScreenDrag.new()
+	drag.position = down.position + Vector2.RIGHT * 80.0
+	stick._input(drag)
+	assert_true(Input.is_action_pressed(&"move_right"))
+	var button := game.map_hud.get_node("MapButton") as Button
+	var map_touch := InputEventScreenTouch.new()
+	map_touch.index = 1
+	map_touch.position = button.get_global_rect().get_center()
+	map_touch.pressed = true
+	get_viewport().push_input(map_touch, true)
+	game.player.health.damage(game.player.health.max_health)
+	assert_false(Input.is_action_pressed(&"move_right"))
+	map_touch.pressed = false
+	get_viewport().push_input(map_touch, true)
+	assert_false(button.button_pressed)
+
+
 func test_dungeon_changes_to_a_dungeon_with_that_seed() -> void:
 	var game := await _start_game()
 	game.player.health.damage(30.0)
@@ -342,7 +398,7 @@ func test_the_map_overlay_turns_on_and_off_in_play() -> void:
 	var game := await _start_game()
 	var overlay: Control = game.get_node("HUD/MapHud/Overlay")
 	var toggles: Array[Callable] = [
-		(game.get_node("HUD/MapHud/%Touch") as TouchScreenButton).pressed.emit,
+		(game.get_node("HUD/MapHud/MapButton") as Button).pressed.emit,
 		func() -> void: game.map_hud._unhandled_input(_action(&"toggle_map")),
 	]
 	for toggle in toggles:

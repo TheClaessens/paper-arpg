@@ -1,7 +1,6 @@
 extends GutTest
-## The Skill page (.scratch/skill-tree-nodes/spec.md, rules 19 to 25 and edge cases 1 to 4, 6 and 10):
-## it opens from the Skill drawer's page button on the slot's Skill and draws its tree as a map the
-## player drags, with the header, the panel of the pressed Node and the Read-out line.
+## The Skill page opens on the Skill selected in the drawer. The player pans the map
+## independently of the inspection and sees the consequences before taking points back.
 @warning_ignore_start("unsafe_call_argument")
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -36,8 +35,7 @@ func after_each() -> void:
 	get_tree().paused = false
 
 
-## Opens the Skill page from the Skill bar view's drawer for `slot`, by its page button, which names
-## the slot's Skill: its tile has focus.
+## Selects the Skill in this slot, then opens its tree from the drawer.
 func _open_page(slot: int) -> void:
 	_choose_slot(slot)
 	(menu.get_node("%SkillBarView/%Page") as Button).pressed.emit()
@@ -47,7 +45,7 @@ func _open_page(slot: int) -> void:
 func _choose_slot(slot: int) -> void:
 	menu.open()
 	(menu.get_node("%SkillBarTag") as Button).pressed.emit()
-	(menu.get_node("%%SkillBarView/%%Content/Tray/Cell%d" % slot) as Button).pressed.emit()
+	(menu.get_node("%SkillBarView") as SkillBarView).select_skill(player.skill_bar.skill_in(slot))
 
 
 func _shown_skill() -> String:
@@ -76,12 +74,12 @@ func test_on_a_controller_it_shows_what_a_and_b_do_here() -> void:
 	assert_false(hints.visible, "not by touch")
 	menu.show_device(InputDevice.Device.CONTROLLER)
 	assert_true(hints.visible)
-	assert_eq(hints.hints.keys(), ["A", "B"])
-	assert_eq(_hint_words(), ["Inspect", "Back"] as Array[String])
+	assert_eq(hints.hints.keys(), ["A", "B", "X"])
+	assert_eq(_hint_words(), ["Inspect", "Back", ""] as Array[String])
 	_button("Longer reach").pressed.emit()
-	assert_eq(_hint_words(), ["Choose", "Close"] as Array[String])
+	assert_eq(_hint_words(), ["Choose", "Close", ""] as Array[String])
 	menu.back()
-	assert_eq(_hint_words(), ["Inspect", "Back"] as Array[String])
+	assert_eq(_hint_words(), ["Inspect", "Back", ""] as Array[String])
 	_button("").pressed.emit()
 	assert_false((page.get_node("%Hints").get_child(0) as Control).visible, "the Skill's panel has no button for A")
 
@@ -151,10 +149,8 @@ func test_the_header_shows_level_experience_and_points() -> void:
 	player.character_level.earn(18) # 5 and 10, with 3 of 15 past them
 	_open_fireball()
 	assert_eq(_text("%SkillName"), "Fireball")
-	assert_eq(_text("%CharacterLevel"), "Character level 3")
-	assert_eq(_text("%Experience"), "3 / 15")
-	assert_almost_eq((page.get_node("%Fill") as Control).offset_right, (page.get_node("%Bar") as Control).size.x / 5.0, 0.01)
-	assert_eq(_text("%Points"), "2", "one per Character level gained")
+	var heading: Label = page.get_node("%SkillName")
+	assert_eq(heading.accessibility_description, "Level 3, 3 / 15 XP, 2 points")
 
 
 func test_pressing_a_node_opens_its_panel_and_changes_nothing() -> void:
@@ -173,14 +169,16 @@ func test_pressing_a_node_opens_its_panel_and_changes_nothing() -> void:
 	assert_eq(player.build.points, 1)
 
 
-func test_a_pressed_node_glides_to_the_left() -> void:
+func test_an_inspected_node_moves_only_as_far_as_needed_to_clear_the_paper() -> void:
 	_open_fireball()
-	_button("Meteor").pressed.emit()
-	get_tree().paused = false # GUT's own wait stops while the game is paused; the page runs either way
-	await wait_seconds(SkillPage.GLIDE + 0.1)
-	var map := page.get_node("%Map") as Control
-	var button := _button("Meteor")
-	assert_almost_eq(button.global_position.x + button.size.x / 2.0 - map.global_position.x, SkillPage.PRESSED_LEFT, 1.0)
+	var near := _button("Longer reach")
+	var x := near.global_position.x
+	near.pressed.emit()
+	assert_eq(near.global_position.x, x)
+	var far := _button("Meteor")
+	far.pressed.emit()
+	var edge := (page.get_node("%Panel") as Control).global_position.x
+	assert_almost_eq(far.get_global_rect().get_center().x, edge - SkillPage.IN_VIEW, 1.0)
 
 
 func test_invest_and_take_back_each_show_while_they_apply() -> void:
@@ -216,7 +214,7 @@ func test_a_node_not_open_names_its_connection() -> void:
 	assert_true((page.get_node("%Needs") as Control).visible, "on its own plate")
 	assert_eq(_text("%NeedsSaid"), "Needs 2 points in Quick ember")
 	assert_eq(_invest_button().modulate, SkillPage.DIM, "faded")
-	assert_true((page.get_node("%Invest/Row/Lock") as Control).visible, "drawn locked")
+	assert_eq(_invest_button().text, "Locked")
 	_invest_button().pressed.emit()
 	assert_eq(_readout(), "Needs 2 points in Quick ember", "pressing it says the same")
 
@@ -304,26 +302,32 @@ func test_pressing_another_node_switches_the_panel_and_its_ring() -> void:
 	assert_false(_button("Wider flare").inspected)
 
 
-func test_dragging_closes_the_panel_and_moves_the_tree() -> void:
+func test_dragging_keeps_the_panel_and_a_fresh_blank_tap_closes_it() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()
-	get_tree().paused = false # GUT's own wait stops while the game is paused; the page runs either way
-	await wait_seconds(SkillPage.GLIDE + 0.1)
 	var tree := page.get_node("%Tree") as Control
 	var before := tree.position
 	var drag := InputEventMouseMotion.new()
 	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
 	drag.relative = Vector2(-40.0, 10.0)
 	(page.get_node("%Map") as Control).gui_input.emit(drag)
-	assert_false(_panel_open())
+	assert_true(_panel_open())
 	assert_eq(tree.position, before + drag.relative)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	var map: Control = page.get_node("%Map")
+	map.gui_input.emit(tap)
+	assert_true(_panel_open(), "end of drag")
+	tap.pressed = true
+	page._input(tap)
+	tap.pressed = false
+	map.gui_input.emit(tap)
+	assert_false(_panel_open(), "fresh release")
 
 
-func test_a_drag_after_a_glide_to_a_far_node_moves_the_tree_without_a_jump() -> void:
+func test_panning_after_inspecting_a_far_node_moves_the_tree_without_a_jump() -> void:
 	_open_fireball()
-	_button("Meteor").pressed.emit() # the far right: the glide puts the tree past where a drag may
-	get_tree().paused = false
-	await wait_seconds(SkillPage.GLIDE + 0.1)
+	_button("Meteor").pressed.emit()
 	var tree := page.get_node("%Tree") as Control
 	var before := tree.position
 	var drag := InputEventMouseMotion.new()
@@ -333,17 +337,17 @@ func test_a_drag_after_a_glide_to_a_far_node_moves_the_tree_without_a_jump() -> 
 	assert_eq(tree.position, before + drag.relative, "it moves with the finger")
 	drag.relative = Vector2(-80.0, 0.0)
 	(page.get_node("%Map") as Control).gui_input.emit(drag)
-	assert_eq(tree.position, before + Vector2(40.0, 0.0), "no further out than it stands")
+	assert_eq(tree.position, before - Vector2(40.0, 0.0), "pans in either direction")
 
 
 func test_the_panels_button_and_the_pickers_rows_are_as_tall_as_a_thumb_needs() -> void:
 	_open_fireball()
 	_button("Longer reach").pressed.emit()
-	assert_gte(_invest_button().size.y, 64.0)
-	assert_gte(_take_back_button().get_combined_minimum_size().y, 64.0)
-	assert_gte(_take_back_button().get_combined_minimum_size().x, 64.0)
+	assert_gte(_invest_button().size.y, 72.0)
+	assert_gte(_take_back_button().get_combined_minimum_size().y, 72.0)
+	assert_gte(_take_back_button().get_combined_minimum_size().x, 72.0)
 	var row := RowScene.instantiate() as Control
-	assert_gte(row.get_combined_minimum_size().y, 64.0)
+	assert_gte(row.get_combined_minimum_size().y, 72.0)
 	row.free()
 
 
@@ -391,6 +395,8 @@ func test_a_change_says_what_it_cleared() -> void:
 	_invest("Searing line")
 	_open_fireball()
 	_button("Piercing flame").pressed.emit()
+	assert_string_contains(_text("%Refund"), "Refund 2 points")
+	assert_string_contains(_text("%Refund"), "Removes Searing line")
 	_take_back_button().pressed.emit()
 	assert_eq(_readout(), "Cleared Searing line")
 
@@ -414,9 +420,9 @@ func test_a_opens_the_panel_on_invest_which_reaches_take_back_and_b_returns_to_t
 	_press_pad(JOY_BUTTON_A)
 	assert_true(_panel_open())
 	assert_true(_invest_button().has_focus())
-	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	_press_pad(JOY_BUTTON_DPAD_LEFT)
 	assert_true(_take_back_button().has_focus(), "Take back can be reached")
-	for direction: JoyButton in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP]:
+	for direction: JoyButton in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP]:
 		_press_pad(direction)
 		assert_true(_take_back_button().has_focus(), "focus stays in the panel")
 	_press_pad(JOY_BUTTON_A)
@@ -457,6 +463,21 @@ func test_a_drag_that_starts_on_a_node_moves_the_tree_and_presses_nothing() -> v
 	assert_false(_panel_open(), "the lift ends the drag, not a press")
 
 
+func test_a_node_at_the_edge_stays_under_the_finger_until_the_lift() -> void:
+	_open_fireball()
+	await wait_process_frames(2)
+	var tree: Control = page.get_node("%Tree")
+	var button := _button("Piercing flame")
+	tree.position.x = 35.0 - button.node.position.x
+	var at := button.get_global_rect().get_center()
+	Fixture.finger(self, at, true, true)
+	assert_eq(button.get_global_rect().get_center(), at)
+	Fixture.finger(self, at, false, true)
+	assert_eq(_text("%Title"), button.node.title)
+	assert_true(_panel_open())
+	assert_gt(button.get_global_rect().get_center().x, at.x)
+
+
 func test_a_node_out_of_view_shows_no_labels() -> void:
 	_open_fireball()
 	var map := page.get_node("%Map") as Control
@@ -464,3 +485,147 @@ func test_a_node_out_of_view_shows_no_labels() -> void:
 	assert_true((_button("Piercing flame").get_node("Title") as Label).visible)
 	assert_false(map.get_global_rect().intersects(_button("Meteor").get_global_rect()), "past the right edge")
 	assert_false((_button("Meteor").get_node("Title") as Label).visible)
+
+
+func test_invest_ignores_a_drag_and_an_interrupted_press() -> void:
+	player.build.points = 2
+	_open_fireball()
+	_button("Longer reach").pressed.emit()
+	await wait_process_frames(2)
+	var at := _invest_button().get_global_rect().get_center()
+	Fixture.finger(self, at, true, true)
+	Fixture.finger_moves(self, at + Vector2(26, 0), Vector2(26, 0), true)
+	Fixture.finger(self, at, false, true)
+	assert_eq(player.build.points, 2)
+	Fixture.finger(self, at, true, true)
+	page.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Fixture.finger(self, at, false, true)
+	assert_eq(player.build.points, 2)
+	Fixture.finger(self, at, true, true)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false, true)
+	assert_eq(player.build.points, 2, "the release after the Console closes cannot invest")
+	Fixture.finger(self, at, true, true)
+	Fixture.finger(self, at, false, true)
+	assert_eq(player.build.points, 1)
+
+
+func test_refund_stays_beside_take_back_on_a_short_screen() -> void:
+	_invest("Longer reach")
+	_invest("Quick ember", 2)
+	_open_fireball()
+	menu.show_device(InputDevice.Device.CONTROLLER)
+	(page.get_node("%Content") as Control).size = Vector2(1088, 566)
+	_button("Quick ember").pressed.emit()
+	await wait_process_frames(2)
+	assert_true(_take_back_button().has_focus(), "without points Take back is the first available action")
+	var refund: Label = page.get_node("%Refund")
+	var body: ScrollContainer = page.get_node("%Body")
+	assert_string_contains(refund.text, "Refund 1 point")
+	assert_lte(body.get_global_rect().end.y, refund.global_position.y)
+	assert_lte(refund.get_global_rect().end.y, _take_back_button().global_position.y)
+	var before := refund.get_global_rect()
+	body.scroll_vertical = 200
+	assert_eq(refund.get_global_rect(), before)
+	player.build.points = 2
+	Console.closed.emit()
+	assert_eq(_invest_button().modulate, Color.WHITE)
+	assert_true(_invest_button().has_focus())
+
+
+func test_inspecting_a_travel_node_leaves_the_label_above_it_clear() -> void:
+	_open_fireball()
+	page.show_skill(Fixture.skill_titled(player, "Carrot Throw"))
+	var upper := _button("Nimble paws")
+	var lower := _button("Sharper carrots")
+	lower.pressed.emit()
+	await wait_process_frames(2)
+	var title := upper.get_node("Title") as Label
+	var ring_top := lower.global_position.y - SkillNodeButton.RING_GAP - SkillNodeButton.RING / 2.0
+	assert_lte(title.get_global_rect().end.y, ring_top)
+	assert_gte((page.get_node("%Does") as Label).get_theme_font_size(&"font_size"), 20)
+	var number := page.get_node("%Numbers").get_child(0) as Label
+	assert_gte(number.get_theme_font_size(&"font_size"), 20)
+
+
+func test_bunch_survives_when_either_path_still_meets_its_rank() -> void:
+	var skill := Fixture.skill_titled(player, "Carrot Throw")
+	var quick := Fixture.node_titled(skill, "Nimble paws")
+	var sharp := Fixture.node_titled(skill, "Sharper carrots")
+	var bunch := Fixture.node_titled(skill, "Bunch")
+	assert_true(skill.invest(Fixture.node_titled(skill, "Leftover carrot")))
+	assert_true(skill.invest(quick))
+	assert_true(skill.invest(bunch))
+	var lost := skill.refund(quick)
+	assert_eq(lost.points, 2)
+	assert_eq(lost.cleared, [bunch] as Array[TreeNode])
+	assert_eq(skill.rank(bunch), 1)
+	assert_true(skill.invest(quick))
+	assert_eq(skill.refund(quick).points, 1, "Rank 1 still opens Bunch")
+	player.build.take_back(skill, quick)
+	assert_true(skill.invest(sharp))
+	assert_eq(skill.refund(quick).points, 1, "Sharper carrots keeps the path open")
+	var change := player.build.take_back(skill, quick)
+	assert_true(change.cleared.is_empty())
+	assert_eq(skill.rank(bunch), 1)
+
+
+func test_refund_marks_follow_bunchs_paths_and_clear_with_the_inspection() -> void:
+	var skill := Fixture.skill_titled(player, "Carrot Throw")
+	var quick := Fixture.node_titled(skill, "Nimble paws")
+	var sharp := Fixture.node_titled(skill, "Sharper carrots")
+	var bunch := Fixture.node_titled(skill, "Bunch")
+	player.build.points = 5
+	for node: TreeNode in [Fixture.node_titled(skill, "Leftover carrot"), quick, bunch]:
+		assert_eq(player.build.invest(skill, node).refusal, "")
+	_open_fireball()
+	menu.show_device(InputDevice.Device.CONTROLLER)
+	(page.get_node("%Content") as Control).size = Vector2(1088, 566)
+	page.show_skill(skill)
+	var quick_button := _button(quick.title)
+	var sharp_button := _button(sharp.title)
+	var bunch_button := _button(bunch.title)
+	var ranks_before := skill.ranks.duplicate()
+	quick_button.pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(skill.ranks, ranks_before, "opening a preview changes no Rank")
+	assert_eq(player.build.points, 2, "and spends no points")
+	assert_string_contains(_text("%Refund"), "Refund 2 points")
+	assert_string_contains(_text("%Refund"), "Removes Bunch")
+	assert_true(quick_button.refund_marked)
+	assert_true(bunch_button.refund_marked)
+	assert_false(sharp_button.refund_marked)
+	var map: Control = page.get_node("%Map")
+	var panel: Control = page.get_node("%Panel")
+	var exposed := map.get_global_rect()
+	exposed.end.x = panel.global_position.x
+	for button: SkillNodeButton in [quick_button, bunch_button]:
+		var rank := button.get_node("Rank") as Control
+		assert_true(exposed.encloses(rank.get_global_rect()), "both Rank tabs fit left of the panel")
+		assert_false((rank.get_node("Sticker") as Sticker).visible, "the torn tab replaces its gold Sticker")
+
+	_invest_button().pressed.emit()
+	assert_eq(skill.rank(quick), 2)
+	assert_true(quick_button.refund_marked)
+	assert_false(bunch_button.refund_marked, "a remaining Rank answers Bunch's Connection")
+	assert_string_contains(_text("%Refund"), "Refund 1 point")
+	_take_back_button().pressed.emit()
+	assert_eq(skill.rank(quick), 1)
+	assert_true(bunch_button.refund_marked, "the refund now clears Bunch again")
+	sharp_button.pressed.emit()
+	assert_false(quick_button.refund_marked)
+	assert_false(bunch_button.refund_marked, "switching to an uninvested Node clears the old marks")
+	_invest_button().pressed.emit()
+	quick_button.pressed.emit()
+	assert_true(quick_button.refund_marked)
+	assert_false(sharp_button.refund_marked)
+	assert_false(bunch_button.refund_marked, "Sharper carrots answers the other Connection")
+	assert_true((bunch_button.get_node("Rank/Sticker") as Sticker).visible)
+	assert_string_contains(_text("%Refund"), "Refund 1 point")
+	assert_true(page.back())
+	assert_false(quick_button.refund_marked, "dismissing the inspection clears its tear")
+	quick_button.pressed.emit()
+	_take_back_button().pressed.emit()
+	assert_false(quick_button.refund_marked, "a Rank with no points cannot show a refund")
+	assert_eq(skill.rank(bunch), 1, "the alternate path survives the actual refund too")

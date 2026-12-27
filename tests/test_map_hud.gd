@@ -21,7 +21,10 @@ func before_each() -> void:
 	hud = HudScene.instantiate()
 	hud.player = player
 	hud.camera = camera
-	add_child_autofree(hud)
+	# Keep the map above GUT's window, so the real mouse checks reach the Button.
+	var layer: CanvasLayer = add_child_autofree(CanvasLayer.new())
+	layer.layer = 129
+	layer.add_child(hud)
 
 
 func test_cells_within_reach_are_explored_and_cells_beyond_it_are_not_through_walls_too() -> void:
@@ -107,43 +110,114 @@ func test_a_dead_enemy_is_gone_from_both_maps() -> void:
 		assert_false(map.enemies_in_reach().has(enemy))
 
 
-func test_on_touch_the_minimap_box_sits_on_the_top_margin_and_runs_under_the_map_button() -> void:
+func test_the_folded_sheet_and_live_minimap_share_the_safe_corner() -> void:
+	_enter_dungeon(7)
 	var view: Control = hud.get_node("Minimap")
 	var button: Button = hud.get_node("MapButton")
+	var hint: Control = hud.get_node("MapHint")
 	var inside := SafeArea.within_margin(hud)
-	assert_eq(view.position.y, inside.position.y, "its top on the safe-area margin")
-	assert_eq(view.position.x + view.size.x, button.position.x + MapHud.UNDER_BUTTON)
-	assert_eq(button.position.x + button.size.x, inside.end.x, "the button on the right margin")
+	assert_eq(view.get_rect(), button.get_rect())
 	assert_eq(button.position.y, inside.position.y)
-
-
-func test_on_a_controller_the_minimap_moves_into_the_corner_with_the_hint_on_its_lower_right() -> void:
-	_enter_dungeon(7)
-	hud.show_device(InputDevice.Device.CONTROLLER)
-	var view: Control = hud.get_node("Minimap")
-	var hint: Control = hud.get_node("MapHint")
-	var inside := SafeArea.within_margin(hud)
-	assert_eq(view.position, Vector2(inside.end.x - view.size.x, inside.position.y), "its right side on the margin")
-	await wait_process_frames(1) # the hint's size is known once its row is laid out
-	assert_gt(hint.size.x, 0.0)
-	assert_eq(hint.get_rect().end, view.get_rect().end, "the hint's lower right on the box's")
-	hud.show_device(InputDevice.Device.TOUCH)
-	assert_eq(view.position.x + view.size.x, (hud.get_node("MapButton") as Control).position.x + MapHud.UNDER_BUTTON, "back beside the button")
-
-
-func test_the_map_button_shows_on_touch_and_the_back_map_hint_on_a_controller() -> void:
-	_enter_dungeon(7)
-	var button: Button = hud.get_node("MapButton")
-	var hint: Control = hud.get_node("MapHint")
-	assert_true(button.is_visible_in_tree(), "touch is in use from the start, before any touch")
-	assert_false(hint.is_visible_in_tree())
-	hud.show_device(InputDevice.Device.CONTROLLER)
-	assert_false(button.is_visible_in_tree())
-	assert_true(hint.is_visible_in_tree())
-	assert_eq((hint.get_node("Badge") as ButtonBadge).action, &"toggle_map", "its button read from the input map")
-	hud.show_device(InputDevice.Device.TOUCH)
+	assert_eq(button.get_rect().end.x, inside.end.x)
 	assert_true(button.is_visible_in_tree())
 	assert_false(hint.is_visible_in_tree())
+	hud.show_device(InputDevice.Device.CONTROLLER)
+	await wait_process_frames(1)
+	assert_eq(view.get_rect(), button.get_rect())
+	assert_true(hint.is_visible_in_tree())
+	assert_eq(hint.get_rect().end.x, button.get_rect().end.x)
+	assert_gt(hint.position.y, button.get_rect().end.y)
+	assert_eq((hint.get_node("Badge") as ButtonBadge).action, &"toggle_map")
+	hud.show_device(InputDevice.Device.TOUCH)
+	assert_false(hint.is_visible_in_tree())
+
+
+func _touch(at: Vector2, pressed: bool, canceled := false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = 1 # the other thumb can already be on the Touch stick
+	event.position = at
+	event.pressed = pressed
+	event.canceled = canceled
+	get_viewport().push_input(event, true)
+
+
+func test_a_tap_on_either_edge_of_the_folded_sheet_toggles_the_live_map() -> void:
+	_enter_dungeon(7)
+	var button := hud.get_node("MapButton") as Button
+	var overlay := hud.get_node("Overlay") as Control
+	var minimap := hud.get_node("Minimap") as Control
+	var first := button.get_global_rect().position + Vector2(10.0, 30.0)
+	var other := button.get_global_rect().end - Vector2(10.0, 30.0)
+	_touch(first, true)
+	assert_false(overlay.visible)
+	_touch(first, false)
+	assert_true(overlay.visible)
+	assert_false(minimap.visible)
+	assert_true(button.visible)
+	assert_false(get_tree().paused)
+	_touch(other, true)
+	_touch(other, false)
+	assert_false(overlay.visible)
+	assert_true(minimap.visible)
+
+
+func test_a_first_finger_tap_and_a_mouse_click_each_toggle_the_map_once() -> void:
+	_enter_dungeon(7)
+	var button := hud.get_node("MapButton") as Button
+	var overlay := hud.get_node("Overlay") as Control
+	var at := button.get_global_rect().get_center()
+	watch_signals(button)
+	Fixture.finger(self, at, true)
+	Fixture.finger(self, at, false)
+	assert_true(overlay.visible)
+	assert_signal_emit_count(button, "pressed", 1)
+	Fixture.finger(self, at, true, true)
+	Fixture.finger(self, at, false, true)
+	assert_false(overlay.visible)
+	assert_signal_emit_count(button, "pressed", 2)
+
+
+func test_a_map_press_started_in_the_previous_level_does_not_open_the_new_map(mouse: Variant = use_parameters([false, true])) -> void:
+	_enter_dungeon(7)
+	var button := hud.get_node("MapButton") as Button
+	var at := button.get_global_rect().get_center()
+	watch_signals(button)
+	Fixture.finger(self, at, true, mouse as bool)
+	_enter_dungeon(19)
+	Fixture.finger(self, at, false, mouse as bool)
+	assert_signal_emit_count(button, "pressed", 0)
+	assert_false((hud.get_node("Overlay") as Control).visible)
+
+
+func test_a_swipe_or_canceled_touch_does_not_toggle_the_map() -> void:
+	_enter_dungeon(7)
+	var at := (hud.get_node("MapButton") as Button).get_global_rect().get_center()
+	var overlay := hud.get_node("Overlay") as Control
+	_touch(at, true)
+	_touch(at, false, true)
+	assert_false(overlay.visible)
+	_touch(at, true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = at + Vector2(40, 0)
+	get_viewport().push_input(drag, true)
+	_touch(at, false)
+	assert_false(overlay.visible, "returning to the beginning of a swipe does not tap")
+	Fixture.finger(self, at, true, true)
+	Fixture.finger_moves(self, at + Vector2(40, 0), Vector2(40, 0), true)
+	Fixture.finger(self, at, false, true)
+	assert_false(overlay.visible, "returning to the start of a mouse drag does not click")
+
+
+func test_opening_the_console_cancels_the_map_press(mouse: Variant = use_parameters([false, true])) -> void:
+	_enter_dungeon(7)
+	var button := hud.get_node("MapButton") as Button
+	var at := button.get_global_rect().get_center()
+	Fixture.finger(self, at, true, mouse as bool)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false, mouse as bool)
+	assert_false((hud.get_node("Overlay") as Control).visible)
 
 
 func test_toggle_map_is_on_the_controllers_back_button_and_l3_is_free() -> void:
@@ -210,22 +284,19 @@ func test_the_map_button_is_hidden_in_the_sandbox_and_comes_back_in_a_dungeon() 
 func test_toggle_map_and_the_map_button_switch_the_overlay_only_in_a_dungeon() -> void:
 	var overlay: MapView = hud.get_node("Overlay")
 	var minimap: MapView = hud.get_node("Minimap")
-	var face: Sticker = hud.get_node("MapButton/Sticker")
-	var stamp: Sticker = hud.get_node("Stamp")
+	var button: Button = hud.get_node("MapButton")
 	_press_toggle_map()
 	assert_false(overlay.is_visible_in_tree(), "nothing to show in the sandbox")
 	_enter_dungeon(7)
 	_press_toggle_map()
 	assert_true(overlay.is_visible_in_tree(), "on")
 	assert_false(minimap.visible, "the Minimap hides while it shows")
-	assert_false(stamp.visible, "the paper hides with the Minimap")
-	assert_eq(face.face, &"well", "the Map button is latched")
-	# Headless Godot takes no touch into a TouchScreenButton, so the test presses it with its signal.
-	(hud.get_node("%Touch") as TouchScreenButton).pressed.emit()
+	assert_true(button.visible, "the folded control remains available")
+	assert_true(button.button_pressed, "the Map button is latched")
+	button.pressed.emit()
 	assert_false(overlay.visible, "off")
 	assert_true(minimap.visible)
-	assert_true(stamp.visible)
-	assert_eq(face.face, &"indigo")
+	assert_false(button.button_pressed)
 
 
 # Q12: drawn over play, under the HUD's buttons, see-through; it takes no input and doesn't pause.
@@ -246,7 +317,7 @@ func test_the_overlay_is_off_after_a_new_level() -> void:
 	_enter_dungeon(3)
 	assert_false((hud.get_node("Overlay") as Control).visible)
 	assert_true((hud.get_node("Minimap") as Control).visible)
-	assert_eq((hud.get_node("MapButton/Sticker") as Sticker).face, &"indigo")
+	assert_false((hud.get_node("MapButton") as Button).button_pressed)
 
 
 # Rule 6: nothing drawn across the Character, its own cell Explored or not, and no Enemy dot there.

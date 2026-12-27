@@ -1,47 +1,64 @@
 class_name SkillTile
 extends Button
-## One tile in the Skill drawer (see GLOSSARY.md): a Tile-coloured Sticker on an Ink base with the
-## Skill's colour disc, its title and the points it holds (see held()), which puts that Skill in the
-## chosen slot; or the Empty tile, an empty disc and "Empty", which empties the slot. The tile
-## of what is in the slot is ivory with an "IN SLOT" badge (Q34); it is not focus, which is only the
-## yellow outline.
+## One visible row of the Skill drawer. Selection, focus and a place on the bar
+## are independent: ivory paper, a focus outline and a green check respectively.
 
-## Where the disc's centre sits in the tile, left of its title, and how wide it is.
-const DISC_AT := Vector2(44.0, 55.0)
-const DISC := 56.0
+var skill: Skill # null on Empty
+var selected := false
 
-## Degrees, clockwise: the Sticker's tilt, drawn only, so the text and the touch area stay upright.
-@export var tilt := 0.0
-
-## The Skill it shows; null for the Empty tile.
-var skill: Skill
-
-@onready var _sticker: Sticker = $Sticker
-@onready var _disc: SkillSlotButton = $Disc
-@onready var _title: Label = $Title
-@onready var _points: Label = $Points
-@onready var _badge: Control = $InSlot
+@onready var _stamp: Sticker = $Stamp
+@onready var _picture: TextureRect = $Picture
+@onready var _check: Control = $InSlot
+@onready var _title: Label = $Words/Title
+@onready var _points: Label = $Words/Points
 
 
 func _ready() -> void:
-	_sticker.tilt = tilt
-	_disc.place(DISC_AT, DISC)
+	_check.draw.connect(_draw_check)
+	PostPaper.title(_title, 25)
+	PostPaper.title(_points, 19)
+	_points.label_settings.font = get_theme_font(&"font", &"Button")
 
 
-## Shows `shown`, or the Empty tile for null; `is_in_slot` makes it ivory with "IN SLOT".
-func show_skill(shown: Skill, is_in_slot: bool) -> void:
+func show_skill(shown: Skill, chosen: bool, in_slot: bool) -> void:
 	skill = shown
-	_disc.show_skill(shown)
-	_disc.on_dark = not is_in_slot
-	_title.text = shown.title if shown else "Empty"
-	_points.text = held(shown) if shown else ""
-	_sticker.face = &"cut_edge" if is_in_slot else &"tile"
-	_title.theme_type_variation = &"SkillTileTitleInSlot" if is_in_slot else &"SkillTileTitle"
-	_points.theme_type_variation = &"SkillTilePointsInSlot" if is_in_slot else &"CaptionLabel"
-	_badge.visible = is_in_slot
+	selected = chosen
+	_stamp.paint_skill(skill, "_light")
+	_stamp.stripes = &"" if skill else &"empty"
+	_picture.texture = skill.icon if skill else null
+	_check.visible = in_slot and skill != null
+	_title.text = skill.title if skill else "Empty"
+	accessibility_name = _title.text
+	var spent := skill.points_held() if skill else 0
+	_points.visible = spent > 0
+	_points.text = "%d invested" % spent
+	_title.label_settings.font_color = _title.get_theme_color(&"post_ink" if selected else &"post_cream", &"Sticker")
+	_points.label_settings.font_color = _points.get_theme_color(&"post_red" if selected else &"post_gold", &"Sticker")
+	queue_redraw()
 
 
-## The points `of` holds out of what its Skill tree takes in all, "2 / 6 points", or empty for a Skill
-## without Nodes. The page button and the Skill page's own panel read the same.
+func _draw() -> void:
+	var cream := get_theme_color(&"post_cream", &"Sticker")
+	if selected:
+		var paper := Rect2(Vector2.ZERO, size).grow(-3.0)
+		if has_focus(true):
+			draw_style_box(get_theme_stylebox(&"focus", &"Sticker"), paper.grow(-11.0))
+			paper = paper.grow(-4.0)
+		PostPaper.ticket(self, paper, cream, get_theme_color(&"post_gold", &"Sticker"), 3.0, 12.0)
+		PostPaper.ticket(self, paper.grow(-6.0), cream, get_theme_color(&"post_red", &"Sticker"), 1.5, 8.0)
+	else:
+		var end := Vector2(size.x - 6, size.y + 3)
+		draw_dashed_line(Vector2(6, end.y), end, Color(cream, 0.45), 1.5, 6.0)
+
+
+func _draw_check() -> void:
+	var center := _check.size / 2.0
+	var cream := _check.get_theme_color(&"post_cream", &"Sticker")
+	_check.draw_circle(center, 17.0, cream, true, -1.0, true)
+	_check.draw_circle(center, 15.0, _check.get_theme_color(&"post_green", &"Sticker"), true, -1.0, true)
+	_check.draw_polyline([Vector2(9, 17), Vector2(15, 23), Vector2(25, 10)], cream, 3.5, true)
+
+
+## The Skill page also uses the invested count and the maximum together.
 static func held(of: Skill) -> String:
 	return "%d / %d points" % [of.points_held(), of.most_points()] if of.most_points() > 0 else ""

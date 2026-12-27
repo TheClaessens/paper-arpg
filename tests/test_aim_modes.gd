@@ -76,6 +76,17 @@ func test_the_marker_keeps_a_spot_within_the_range() -> void:
 	assert_almost_eq(spot.position, Vector3(0.0, 0.0, skill.range), Vector3.ONE * 0.001, "where it would act, not past its Range")
 
 
+func test_the_notch_turns_with_the_spot_and_disappears_at_the_origin() -> void:
+	skill.aim_mode = preload("res://skills/aim_modes/spot.tres")
+	var spot := player.get_node("AimMarker/Spot") as MeshInstance3D
+	for aim: Vector3 in [Vector3.RIGHT, Vector3(-3.0, 0.0, 4.0)]:
+		player.show_aim(skill, aim, false)
+		assert_true(spot.get_instance_shader_parameter(&"notch") as bool)
+		assert_almost_eq(-spot.basis.z.normalized(), aim.normalized(), Vector3.ONE * 0.001)
+	player.show_aim(skill, Vector3.ZERO, false)
+	assert_false(spot.get_instance_shader_parameter(&"notch") as bool)
+
+
 # The drag is measured on the ground by the camera's right and back axes.
 
 func test_a_drag_aims_a_direction_its_full_range() -> void:

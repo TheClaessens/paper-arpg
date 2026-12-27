@@ -1,9 +1,5 @@
 extends GutTest
-## The pause menu: pausing shows the menu, a full Menu screen with the Character card, the Gear,
-## Skill bar and More Postal tags, and Resume (.scratch/fox-gear-mvp2/spec.md). "Skill bar" opens the
-## Skill bar view (test_skill_bar_view.gd), "Gear" the Gear screen, "More" the More page. Back steps
-## out one level at a time.
-
+## The courtyard, controls and paths back through the paused game.
 const Fixture := preload("res://tests/fixture.gd")
 const MenuScene := preload("res://ui/pause_menu.tscn")
 const HudScene := preload("res://ui/skill_bar_hud.tscn")
@@ -82,9 +78,9 @@ func test_controller_focus_follows_each_step() -> void:
 	menu.open()
 	assert_eq(_focused(), _button("Resume"), "Resume (Q10)")
 	_button("SkillBarTag").pressed.emit()
-	assert_eq(_focused(), _button("Attack"), "the tile of the main slot's Skill")
+	assert_eq(_focused(), (menu.get_node("%SkillBarView/%Drawer") as SkillDrawer).row(), "the selected row")
 	menu.back()
-	assert_eq(_focused(), _button("Resume"), "Resume again")
+	assert_eq(_focused(), _button("SkillBarTag"), "the opener")
 
 
 # The Console pauses the game while open and restores the pause it found, so the pause menu
@@ -107,6 +103,22 @@ func test_resume_waits_for_the_console_to_close() -> void:
 	assert_not_null(_button("Resume"), "still in the pause menu")
 	Console._toggle_panel() # close
 	assert_true(get_tree().paused, "and still paused")
+
+
+func test_a_courtyard_child_and_back_wait_for_the_console_to_close() -> void:
+	menu.open()
+	Console._toggle_panel()
+	_button("GearTag").pressed.emit()
+	assert_not_null(_button("GearTag"), "the courtyard remains visible")
+	Console._toggle_panel()
+	_button("MoreTag").pressed.emit()
+	Console._toggle_panel()
+	menu.back()
+	assert_not_null(_button("MoreBack"), "More remains visible")
+	Console._toggle_panel()
+	menu.back()
+	assert_not_null(_button("MoreTag"))
+	assert_true(get_tree().paused)
 
 
 func test_the_pause_button_and_back_sit_in_the_safe_area_margins_corner() -> void:
@@ -200,17 +212,13 @@ func _text(unique: String) -> String:
 	return (menu.get_node("%" + unique) as Label).text
 
 
-func test_the_character_card_shows_the_character_level_and_experience_as_it_opens() -> void:
-	player.character_level.earn(7) # 5 to reach Character level 2, 2 toward 3
+func test_the_character_card_shows_the_live_level_and_whole_fifths() -> void:
+	player.character_level.earn(7)
 	menu.open()
-	assert_eq(_text("LevelNumber"), "2", "the Level badge")
-	assert_eq(_text("ExperienceCount"), "2 / 10")
-	var full := 0
-	for pip in (menu.get_node("%Pips") as Node).get_children():
-		if (pip as Control).theme_type_variation == &"ExperiencePipFull":
-			full += 1
-	assert_eq(menu.get_node("%Pips").get_child_count(), StatusHud.PIPS, "five pips (Q6)")
-	assert_eq(full, 1, "2 of 10 is one whole fifth, as the HUD's Experience bar fills them")
+	var card := menu.get_node("%Card") as CharacterCard
+	assert_same(card.level, player.character_level)
+	assert_eq(card.level.current, 2)
+	assert_eq(StatusHud.full_pips(card.level), 1)
 
 
 # The menu's Postal tags and Resume, and its ground (Q11).
@@ -223,14 +231,14 @@ func _buttons() -> Array[StringName]:
 	return names
 
 
-func test_the_menu_has_the_three_postal_tags_in_order_then_resume_and_no_map() -> void:
+func test_the_menu_has_the_three_subjects_more_and_no_map() -> void:
 	menu.open()
-	assert_eq(_buttons(), [&"GearTag", &"SkillBarTag", &"MoreTag", &"Resume"] as Array[StringName])
+	assert_eq(_buttons(), [&"GearTag", &"Resume", &"SkillBarTag", &"MoreTag"] as Array[StringName])
 
 
 func test_the_menu_hides_the_game_behind_an_opaque_ground() -> void:
 	menu.open()
-	assert_true((menu.get_node("%Menu/Ground") as Control).is_visible_in_tree())
+	assert_true((menu.get_node("%Card") as Control).is_visible_in_tree())
 	assert_eq(ThemeDB.get_project_theme().get_color(&"ground", &"Sticker").a, 1.0, "opaque (Q11)")
 
 
@@ -245,14 +253,18 @@ func test_on_a_controller_the_menu_shows_select_and_resume_hints() -> void:
 	assert_false(hints.visible, "not by touch")
 
 
-func test_the_character_cards_level_badge_sits_wholly_inside_the_card_and_the_safe_area() -> void:
+func test_the_subjects_have_separate_targets_inside_the_safe_area() -> void:
 	menu.open()
 	await get_tree().process_frame
-	await get_tree().process_frame
-	var card := menu.get_node("%Card") as Control
-	var badge := card.get_node("Badge") as Control
-	assert_true(card.get_global_rect().encloses(badge.get_global_rect()), "inside the card")
-	assert_true(SafeArea.within_margin(menu).encloses(badge.get_global_rect()), "and the safe-area margin")
+	var previous := Rect2()
+	for tag: String in ["GearTag", "Resume", "SkillBarTag"]:
+		var control := _button(tag) as PostalTag
+		var subject := control.subject
+		assert_true(subject.has_area())
+		assert_false(previous.intersects(subject))
+		assert_true(SafeArea.within_margin(menu).encloses(Rect2(subject.position +
+				(menu.get_node("%Board") as Control).global_position, subject.size)))
+		previous = subject
 
 
 func test_every_tag_and_resume_is_at_least_a_touch_target_tall() -> void:
@@ -269,37 +281,32 @@ func test_the_gear_tag_counts_what_the_player_gained_and_hasnt_looked_at() -> vo
 	var count := menu.get_node("%GearCount") as Label
 	menu.open()
 	assert_eq(count.text, "")
-	menu.close()
+	assert_false(count.visible)
 	player.satchel.gain(Stamp.named(&"thorn", 1))
-	Fixture.gear(player, &"zombie")
-	menu.open()
+	var spare := Fixture.gear(player, &"zombie")
 	assert_eq(count.text, "2 new")
+	assert_true(count.visible)
+	player.satchel.see(spare)
+	assert_eq(count.text, "1 new")
 
 
-func test_a_change_of_gear_while_the_menu_shows_updates_the_card() -> void:
-	var picture := menu.get_node("%Card/Picture") as StandeePicture
-	var standee := picture.standee
-	var view := picture.get_node("View") as SubViewport
-	assert_same(standee.frames, player.appearance.frames, "the card's Standee wears the fox's own prints")
-	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_DISABLED, "not drawn while the menu is shut")
+func test_the_courtyard_updates_the_points_badge_while_open() -> void:
 	menu.open()
-	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "drawn for a moment as it opens")
-	await _until_it_rests(picture)
+	var badge := menu.get_node("%SkillBarPoints") as Control
+	player.build.points = 3
+	assert_true(badge.visible)
+	assert_eq((badge.get_node("Margin/Text") as Label).text, "3")
+	player.build.points = 0
+	assert_false(badge.visible)
+
+
+func test_the_courtyard_wears_the_live_appearance() -> void:
+	menu.open()
+	var card := menu.get_node("%Card") as CharacterCard
+	assert_same(card.appearance, player.appearance)
 	player.appearance.wear(GearPiece.Area.BACK, &"clockwork")
-	# A headless run never finishes a print (the paused tree holds GUT's waits too), so it is announced.
-	player.appearance.printed.emit()
-	assert_eq(view.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "drawn again in the new Gear")
-	await _until_it_rests(picture)
-	assert_same(standee.frames, player.appearance.frames, "the prints drawn into the same textures")
-	assert_true(get_tree().paused, "the menu stays")
-
-
-# The phone's battery: a picture that nothing moves in isn't drawn, and its Standee stands still. The tree's
-# own timer, which runs while it is paused.
-func _until_it_rests(picture: StandeePicture) -> void:
-	await get_tree().create_timer(StandeePicture.SETTLES + 0.1, true, false, true).timeout
-	assert_eq((picture.get_node("View") as SubViewport).render_target_update_mode, SubViewport.UPDATE_ONCE)
-	assert_false(picture.standee.can_process())
+	assert_eq(card.appearance.worn(GearPiece.Area.BACK).word, &"clockwork")
+	assert_true(get_tree().paused)
 
 
 func test_gear_opens_the_gear_screen_and_back_returns_to_the_same_appearance() -> void:
@@ -309,7 +316,7 @@ func test_gear_opens_the_gear_screen_and_back_returns_to_the_same_appearance() -
 	_button("GearTag").pressed.emit()
 	assert_true((menu.get_node("%GearScreen") as Control).visible, "the Gear screen")
 	assert_false((menu.get_node("%Menu") as Control).visible)
-	assert_eq(_focused(), menu.get_node("%GearScreen/%Tiles").get_child(0), "on the worn piece")
+	assert_true(_focused() is GearTile, "on the selected piece in the mixed grid")
 	(menu.get_node("%GearScreen/Back") as Button).pressed.emit()
 	assert_true((menu.get_node("%Menu") as Control).visible, "back on the pause menu")
 	assert_eq(Console.execute("gear"), before, "wearing the same")
@@ -336,29 +343,93 @@ func _press(action: StringName) -> void:
 		get_viewport().push_input(event, true)
 
 
-func test_the_tags_and_resume_are_one_column_for_focus_from_resume_up() -> void:
+func test_horizontal_focus_and_return_from_more() -> void:
 	menu.open()
 	await get_tree().process_frame
-	assert_eq(_focused(), _button("Resume"), "Resume first (Q10)")
-	for name: String in ["MoreTag", "SkillBarTag", "GearTag"]:
-		_press(&"ui_up")
-		assert_eq(_focused(), _button(name), name)
-	for name: String in ["SkillBarTag", "MoreTag", "Resume"]:
-		_press(&"ui_down")
-		assert_eq(_focused(), _button(name), name)
+	assert_eq(_focused(), _button("Resume"))
+	_press(&"ui_left")
+	assert_eq(_focused(), _button("GearTag"))
+	_press(&"ui_up")
+	assert_eq(_focused(), _button("MoreTag"))
+	_press(&"ui_down")
+	assert_eq(_focused(), _button("GearTag"))
+	_press(&"ui_right")
+	_press(&"ui_right")
+	assert_eq(_focused(), _button("SkillBarTag"))
 
 
-func test_a_pressed_tag_sinks_onto_its_base_and_rises_again() -> void:
+func test_tapping_the_painting_activates_the_matching_tag() -> void:
 	menu.open()
-	var tag := _button("MoreTag")
-	var sticker := tag.get_node("Sticker") as Sticker
-	var at := sticker.position.y
-	var base := sticker.base
-	tag.button_down.emit()
-	assert_eq(sticker.position.y, at + PostalTag.PRESS)
-	assert_eq(sticker.base, base - int(PostalTag.PRESS), "its foot stays")
-	tag.button_up.emit()
-	assert_eq([sticker.position.y, sticker.base], [at, base])
+	await get_tree().process_frame
+	for tag: String in ["GearTag", "SkillBarTag", "Resume"]:
+		var target := _button(tag) as PostalTag
+		var at := (menu.get_node("%Board") as Control).global_position + target.subject.get_center()
+		Fixture.finger(self, at, true)
+		Fixture.finger(self, at, false)
+		if tag == "Resume":
+			assert_false(get_tree().paused)
+		else:
+			var dest := "%GearScreen" if tag == "GearTag" else "%SkillBarView"
+			assert_true((menu.get_node(dest) as Control).is_visible_in_tree())
+			menu.back()
+
+
+func test_a_first_finger_tap_opens_gear_but_a_swipe_back_to_the_label_does_not() -> void:
+	menu.open()
+	await get_tree().process_frame
+	var at := _button("GearTag").get_global_rect().get_center()
+	var gear := menu.get_node("%GearScreen") as Control
+	Fixture.finger(self, at, true)
+	Fixture.finger_moves(self, at + Vector2(70, 0), Vector2(70, 0))
+	Fixture.finger_moves(self, at, Vector2(-70, 0))
+	Fixture.finger(self, at, false)
+	assert_false(gear.is_visible_in_tree())
+	Fixture.finger(self, at, true)
+	Fixture.finger(self, at, false)
+	assert_true(gear.is_visible_in_tree())
+
+
+func test_a_first_finger_swipe_cannot_depart_from_more() -> void:
+	menu.open()
+	_button("MoreTag").pressed.emit()
+	await get_tree().process_frame
+	watch_signals(menu)
+	var at := _button("Leave").get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	Fixture.finger_moves(self, at + Vector2(70, 0), Vector2(70, 0))
+	Fixture.finger_moves(self, at, Vector2(-70, 0))
+	Fixture.finger(self, at, false)
+	assert_signal_emit_count(menu, "leave_chosen", 0)
+	assert_true(get_tree().paused)
+
+
+func test_opening_and_closing_the_console_invalidates_a_courtyard_tap() -> void:
+	menu.open()
+	await get_tree().process_frame
+	var at := _button("GearTag").get_global_rect().get_center()
+	Fixture.finger(self, at, true)
+	Console._toggle_panel()
+	Console._toggle_panel()
+	Fixture.finger(self, at, false)
+	assert_not_null(_button("Resume"))
+	Fixture.finger(self, at, true)
+	Fixture.finger(self, at, false)
+	assert_true((menu.get_node("%GearScreen") as Control).visible)
+
+
+func test_a_second_finger_can_pause_while_the_first_is_down() -> void:
+	var at := _button("Pause").get_global_rect().get_center()
+	var first := at + Vector2(300, 240)
+	Fixture.finger(self, first, true)
+	for down: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.index = 1
+		event.position = at
+		event.pressed = down
+		get_viewport().push_input(event, true)
+	Fixture.finger(self, first, false)
+	assert_true(get_tree().paused)
+	assert_not_null(_button("Resume"))
 
 
 # Left and right turn the volume, so up and down lead past both.

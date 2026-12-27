@@ -16,6 +16,15 @@ var title := ""
 @onready var _tag: Control = $Tag
 
 
+func _ready() -> void:
+	# A decoder can fail after this card was dealt, when Learn first comes into view.
+	_preview.visibility_changed.connect(_show_picture)
+
+
+func _show_picture() -> void:
+	_picture.visible = not _preview.visible
+
+
 ## Shows the Skill of `of`, open to learn, or with `closed` saying why not.
 func show_skill(of: PackedScene, closed: String) -> void:
 	scene = of
@@ -28,8 +37,8 @@ func show_skill(of: PackedScene, closed: String) -> void:
 	disabled = closed != ""
 	focus_mode = FOCUS_NONE if disabled else FOCUS_ALL
 	_preview.show_film(null if disabled else skill.preview, "")
-	_picture.visible = not _preview.visible
-	_picture.look = SkillPicture.Look.PRINTED
+	_show_picture()
+	_picture.look = SkillPicture.Look.PRINTED if disabled else SkillPicture.Look.FULL
 	_tag.visible = disabled
 	($Tag/Margin/Text as Label).text = closed
 	skill.free()

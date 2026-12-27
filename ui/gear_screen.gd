@@ -1,28 +1,8 @@
 class_name GearScreen
 extends Control
-## The Gear screen (see GLOSSARY.md), opened from the pause menu's Gear Postal tag, as approved in
-## .scratch/fox-gear-mvp2/spec.md. Three columns under a navy header:
-## - left, the fox's own Standee in the courtyard, wearing what it wears, over its Stats and what the
-##   selected piece would change about them (StatList). A tap on its head, casting paw or tail opens that
-##   area;
-## - middle, the area between its arrows (the shoulder buttons too), and the area's pieces three
-##   across in one scrolling grid: first the piece the fox wears, checked (the bare head or a
-##   natural part too), then the area's Spares, pieces of the same kind together, the rarest first.
-##   Yellow marks the selected tile. The count of loose Stamps and the player's Gold stay below;
-## - right, the selected piece: its art in a stamp, its name, its Rarity with "equipped" or what it
-##   replaces, its Stats, a legendary one's power, and the worn power for comparison. These
-##   scroll when long. Sockets and actions follow: Equip for a Spare, Remove for worn Gear, none for the
-##   bare head or a natural part.
-## Pressing a Socket (X for the first empty one) opens it: the grid then shows Stamps, first what the
-## Socket holds, then the loose ones, and the arrows go from Socket to Socket. The action sticks a Stamp
-## in or takes it out, and three loose ones alike can be pressed (Y). Back returns to the pieces.
-## A red dot marks what is new.
-## Selecting only browses. Equip puts the piece on: the Standee rocks, paper scraps fly from the
-## part, the grid goes back to its top with the new piece checked, and the Confirmation stamp
-## holds the result until another tile is selected. Remove puts the bare head or the natural part
-## back. Opening the screen or changing area selects the first tile, or on opening a new piece.
-## Focus stays in the grid, and moving it selects. A acts on the selected tile; Back, Esc, Start
-## and B go to the pause menu, which hears those and asks back() first.
+## Compares exact pieces from the Satchel while the fox stays dressed in its current Appearance.
+## The Inventory and the comparison scroll independently. Opening a Gear Socket temporarily
+## replaces the Inventory with loose Stamps and preserves the two scroll positions.
 
 signal back_pressed
 
@@ -37,8 +17,8 @@ const NO_STAMPS_LINE := "Find stamps in chests and enemy drops."
 ## The side of a Socket under the piece, in HUD units.
 const SOCKET_SIDE := 76.0
 ## The grid's column, as wide as three tiles need; the fox's column takes this share of the rest.
-const GRID_WIDTH := 350.0
-const FOX_SHARE := 180.0 / 395.0
+const GRID_WIDTH := 376.0
+const FOX_SHARE := 0.45
 ## The grid's tiles across, how far one tile's place is from the next, both ways, and the gap in that, in HUD
 ## units.
 const COLUMNS := 3
@@ -48,10 +28,16 @@ const TILE_GAP := 16.0
 const ROWS_READY := 3
 ## The navy header, down from the safe area's margin, and the count's footer, up from it.
 const HEADER := 73.0
-const FOOTER := 83.0
+const FOOTER := 32.0
+const PARTS_HEIGHT := 118.0
+const FOX_TOP := 72.0 # clear the Equipped plaque
+## Keep the hat and foot inside the picture even on wide phones with controller hints.
+const FOX_VIEW_HEIGHT := 1.4
+const COMPARISON_SCROLL_SPEED := 720.0
+const TAP_SLOP := 8.0
 ## How far from the middle of the fox's head, paw or tail a tap still opens that area. The nearest
 ## part wins, so the areas never overlap.
-const TAP_REACH := 160.0
+const TAP_REACH := 96.0
 ## How long the picture moves after Equip: the Standee's rock and the paper scraps.
 const EQUIP_SECONDS := 0.5
 
@@ -68,7 +54,19 @@ var player: Player
 var area := GearPiece.Area.HEADWEAR
 
 var _selected: GearTile
-var _pieces: Array[Gear] = [] # the area's, in the grid's order: null first for a bare head or a natural part
+var _pieces: Array[Gear] = []
+var _piece_areas: Array[GearPiece.Area] = [] # distinguishes the three null choices
+var _inventory_scroll := 0
+var _comparison_scroll := 0
+var _scroll_target := -1
+var _selecting := false
+var _acting := false
+var _refresh_pending := false
+var _pointer_release := false
+var _pointer_at := Vector2.INF
+var _pointer_cancelled := false
+var _fox_press := Vector2.INF
+var _scroll_stick := 0.0
 var _shown: Dictionary[int, GearTile] = {} # the tiles there are, by their piece's place in _pieces
 var _settling := false # the grid has yet to get its new length, and then scrolls to the selected tile
 var _open: Gear # the piece whose Socket is open: the grid shows Stamps; null: it shows pieces
@@ -79,14 +77,32 @@ var _dragging := false # a finger drags the grid
 var _focus_before_press: Control # what had focus before the last touch or click landed
 
 @onready var _fox: StandeePicture = $Fox
-@onready var _stats: StatList = $Stats
+@onready var _camera: Camera3D = ($Fox/View as SubViewport).get_camera_3d()
+@onready var _view_width := _camera.size
+@onready var _stats: StatList = %StatList
+@onready var _about: ScrollContainer = %About
+@onready var _heading: HBoxContainer = %Head
+@onready var _piece_name: Label = %Name
+@onready var _selected_piece: MarginContainer = %SelectedPiece
 @onready var _tray: ScrollContainer = %Tray
 @onready var _tiles: Control = %Tiles
 @onready var _hints: ControllerHints = %Hints
 
 
 func _ready() -> void:
-	($Back as Button).pressed.connect(back_pressed.emit)
+	# The courtyard camera keeps its angle, but the live Standee draws over the arch print.
+	_camera.cull_mask = 2
+	for child: VisualInstance3D in _fox.standee.find_children("*", "VisualInstance3D", true, false):
+		child.layers = 2
+	($Fox/View/Scraps as CPUParticles3D).layers = 2
+	set_process(false)
+	visibility_changed.connect(_reset_pointer)
+	Console.closed.connect(_cancel_pointer)
+	for hint in _hints.get_children():
+		PostPaper.title(hint.get_child(1) as Label, 22, &"post_cream")
+	for each: GearPiece.Area in GearPiece.Area.values():
+		_part_button(each).pressed.connect(_go_to_worn.bind(each, true))
+	($Back as Button).pressed.connect(_leave)
 	($AreaBar/Previous as Button).pressed.connect(_step.bind(-1))
 	($AreaBar/Next as Button).pressed.connect(_step.bind(1))
 	(%Equip as Button).pressed.connect(_act)
@@ -105,6 +121,23 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	# A wrapping Label is tall until it has its width, and the column keeps that height: fit again.
 	($Details as Control).minimum_size_changed.connect(_layout)
+	_about.get_v_scroll_bar().value_changed.connect(func(_to: float) -> void: _show_selected_piece())
+	_heading.item_rect_changed.connect(_show_selected_piece)
+	_piece_name.resized.connect(_show_selected_piece)
+	_selected_piece.resized.connect(_selected_piece.queue_redraw)
+	_selected_piece.draw.connect(_draw_selected_piece)
+	PostPaper.back($Back as Button)
+	PostPaper.title($Title as Label, 52, &"post_cream")
+	PostPaper.title(_piece_name, 36)
+	PostPaper.title(%SelectedName as Label, 26)
+	PostPaper.title(%Heading as Label, 34, &"post_cream")
+	PostPaper.title(%Gold as Label, 30, &"post_gold")
+	PostPaper.title(%Owned as Label, 28, &"post_gold")
+	PostPaper.title(%Equipped as Label, 27, &"post_cream")
+	PostPaper.action(%Equip as Button, true)
+	PostPaper.action(%Remove as Button, true)
+	PostPaper.action(%Press as Button)
+	($Wallet as Control).resized.connect(_layout)
 	_layout()
 
 
@@ -112,85 +145,139 @@ func _ready() -> void:
 ## elsewhere (the Console's `gear`). Before it is ready (see StandeePicture.show_fox()).
 func show_fox(appearance: Appearance) -> void:
 	($Fox as StandeePicture).show_fox(appearance)
-	appearance.printed.connect(_follow_appearance)
 
 
-## Opens on the area last shown, its first tile selected. With `hidden` (opened by a tap or a
-## click), focus doesn't show until a controller or key press.
+## Prefer unseen Gear on entry. Otherwise select what the fox wears in the last area.
 func open(hidden: bool) -> void:
-	_dragging = false
-	for item in player.satchel.unseen:
-		if item is Gear:
-			area = (item as Gear).piece.area
-	_show_area(hidden)
-	for index in _pieces.size():
-		if _pieces[index] and _pieces[index] in player.satchel.unseen:
-			_fill_grid(index)
-			_go_to(_shown[index], hidden)
-			break
+	if not player.satchel.changed.is_connected(_satchel_changed):
+		player.satchel.changed.connect(_satchel_changed)
+	_reset_pointer()
+	_refresh_pending = false
+	var unseen_area := -1
+	for item: Resource in player.satchel.unseen:
+		if item is Gear and item in player.satchel.gear:
+			unseen_area = (item as Gear).piece.area
+	_show_area(hidden, player.satchel.worn(area), unseen_area)
 
 
-## Closes the open Socket. False if there is none: then the screen itself closes.
+## Closes the open Socket and restores the piece and its two scroll positions.
 func back() -> bool:
 	if _open == null:
 		return false
-	_show_area(not _selected.has_focus(true), _open)
+	var gear := _open
+	var hidden := not _selected.has_focus(true)
+	_show_area(hidden, gear)
+	_restore_scroll(_inventory_scroll, _comparison_scroll)
 	return true
+
+
+func _leave() -> void:
+	if _can_use_controls():
+		back_pressed.emit()
 
 
 ## Shows the Controller hints while a controller is the device in use. Handed by the pause menu.
 func show_device(device: InputDevice.Device) -> void:
 	_hints.visible = device == InputDevice.Device.CONTROLLER
+	_layout()
 
 
-## What leads to a Spare being worn: its tile, and Equip once it is selected; or the arrow to the next area
-## when none is shown.
+## What leads to a Spare being worn, or to the area where one is held.
 func ways_to_wear() -> Array[Control]:
-	if _open or _stamped:
+	if _open or _stamped or not is_instance_valid(_selected):
 		return []
-	if not _worn():
+	if _can_act() and not _worn():
 		return [%Equip as Control]
-	return [_tiles.get_child(1) as Control if _tiles.get_child_count() > 1 else $AreaBar/Next as Control]
+	for index: int in _shown:
+		var tile := _shown[index]
+		if tile.gear and not player.satchel.is_worn(tile.gear) and _in_tray(tile):
+			return [tile]
+	return []
 
 
-## What leads to a Stamp in a Socket: a piece's first empty Socket, then a loose Stamp, then Stick in; or the
-## arrow to the next area when the selected piece has no empty Socket.
+## Leads to a visible Gear Socket, then to the loose Stamp or Stick in.
 func ways_to_stick() -> Array[Control]:
+	if not is_instance_valid(_selected):
+		return []
 	if _open:
-		return [%Equip as Control if not _worn() else _tiles.get_child(-1) as Control]
-	var empty := _selected.gear.stamps.find(null) if _selected.gear else -1
-	return [%Sockets.get_child(empty) as Control if empty >= 0 else $AreaBar/Next as Control]
+		return [%Equip as Control] if not _worn() else [_tiles.get_child(-1) as Control]
+	for child: GearTile in %Sockets.get_children():
+		if child.stamp == null and _about.get_global_rect().encloses(child.get_global_rect()):
+			return [child]
+	for index: int in _shown:
+		var tile := _shown[index]
+		if tile.gear and tile.gear.stamps.has(null) and _in_tray(tile) and tile != _selected:
+			return [tile]
+	return []
 
 
-# The area's tiles afresh, the worn piece first, then its Spares in the body's order, the rarest of a kind
-# first and then the one with the most Sockets; `chosen` or else the first selected, the grid at its top.
-func _show_area(hidden: bool, chosen: Gear = null) -> void:
+func _in_tray(tile: GearTile) -> bool:
+	return _tray.get_global_rect().encloses(tile.get_global_rect())
+
+
+# Keep different rolls together by their GearPiece and put rarer rolls first.
+func _show_area(hidden: bool, chosen: Gear, unseen_area := -1) -> void:
 	_open = null
-	(%Heading as Label).text = HEADINGS[area]
 	_clear()
+	(%Heading as Label).text = "Inventory"
 	_show_arrows()
-	var spares: Dictionary[GearPiece, Array] = {} # by what they are, in one pass over the Satchel
-	for gear in player.satchel.gear:
-		if gear.piece.area == area and not player.satchel.is_worn(gear):
-			(spares.get_or_add(gear.piece, []) as Array).append(gear)
-	_pieces = [player.satchel.worn(area)]
-	for piece in player.appearance.body.pieces_for(area):
-		var alike: Array = spares.get(piece, [])
-		alike.sort_custom(func(a: Gear, b: Gear) -> bool:
-			return a.rarity > b.rarity or (a.rarity == b.rarity and a.stamps.size() > b.stamps.size()))
-		_pieces.append_array(alike)
+	var by_piece: Dictionary[GearPiece, Array] = {}
+	for gear: Gear in player.satchel.gear:
+		if not gear.piece.is_natural():
+			(by_piece.get_or_add(gear.piece, []) as Array).append(gear)
+	for place: GearPiece.Area in GearPiece.Area.values():
+		if place != GearPiece.Area.HEADWEAR:
+			_add_piece(place, null)
+		for piece: GearPiece in player.appearance.body.pieces_for(place):
+			var alike: Array = by_piece.get(piece, [])
+			alike.sort_custom(func(a: Gear, b: Gear) -> bool:
+				return a.rarity > b.rarity or (a.rarity == b.rarity and a.stamps.size() > b.stamps.size()))
+			for gear: Gear in alike:
+				_add_piece(place, gear)
+		if place == GearPiece.Area.HEADWEAR:
+			_add_piece(place, null)
+	var index := _gear_index(area, chosen)
+	for each in _pieces.size():
+		if _piece_areas[each] == unseen_area and _pieces[each] in player.satchel.unseen:
+			index = each
+			break
 	_make_room(_pieces.size())
-	_fill_grid(maxi(0, _pieces.find(chosen)))
-	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.gear == chosen, hidden)
+	_fill_grid(index)
+	_stamped = false
+	_go_to(_shown[index], hidden)
+
+
+func _add_piece(place: GearPiece.Area, gear: Gear) -> void:
+	_pieces.append(gear)
+	_piece_areas.append(place)
+
+
+func _gear_index(place: GearPiece.Area, gear: Gear) -> int:
+	for index in _pieces.size():
+		if _piece_areas[index] == place and _pieces[index] == gear:
+			return index
+	return _gear_index(place, null)
+
+
+func _go_to_worn(place: GearPiece.Area, hidden: bool) -> void:
+	if _open or not _can_use_controls() or _refresh_if_pending():
+		return
+	var index := _gear_index(place, player.satchel.worn(place))
+	_fill_grid(index)
+	_go_to(_shown[index], hidden)
+
+
+func _part_button(place: GearPiece.Area) -> GearTile:
+	return ($Parts as HBoxContainer).get_child(place).get_child(0) as GearTile
 
 
 # The Stamps for Socket `socket` of `gear`: first what it holds, then each kind of loose one, higher
-# grades first. `chosen`, or else the first, selected.
+# grades first. Select `chosen` among the loose copies, or else the Socket's contents.
 func _open_socket(gear: Gear, socket: int, hidden: bool, chosen: Stamp = null) -> void:
 	_open = gear
 	_socket = socket
 	var held := gear.stamps
-	(%Heading as Label).text = "Socket %d" % (socket + 1) if held.size() > 1 else "Socket"
+	(%Heading as Label).text = "Stamps"
 	_clear()
 	_show_arrows()
 	_new_tile().show_stamp(held[socket], 1, true)
@@ -206,15 +293,19 @@ func _open_socket(gear: Gear, socket: int, hidden: bool, chosen: Stamp = null) -
 		tile.show_stamp(stamp, copies[stamp])
 		tile.mark(stamp in player.satchel.unseen)
 	_make_room(_tiles.get_child_count())
-	_start_on(func(tile: GearTile) -> bool: return chosen != null and tile.stamp == chosen, hidden)
+	_start_on(func(tile: GearTile) -> bool:
+		return chosen != null and tile.get_index() > 0 and tile.stamp == chosen, hidden)
 
 
 func _clear() -> void:
 	_show_count()
 	for old in _tiles.get_children():
-		_tiles.remove_child(old)
+		# Keep pending deletions in the scene until the frame ends. A tile may be handling this press.
+		(old as Control).reparent($Retired, false)
 		old.queue_free()
-	_pieces = []
+	_pieces.clear()
+	_piece_areas.clear()
+	_scroll_target = -1
 	_shown.clear()
 	_tray.scroll_vertical = 0
 
@@ -254,7 +345,8 @@ func _fill_grid(near := 0) -> void:
 		_shown[index] = tile
 		var gear := _pieces[index]
 		_place(tile, index)
-		tile.show_gear(gear, _art(gear), index == 0)
+		var place := _piece_areas[index]
+		tile.show_gear(gear, _art(gear, place), gear == player.satchel.worn(place))
 		tile.mark(gear != null and gear in player.satchel.unseen)
 	_shown.sort()
 	var tiles := _shown.values()
@@ -284,16 +376,39 @@ func _start_on(fits: Callable, hidden: bool) -> void:
 
 
 func _go_to(tile: GearTile, hidden: bool) -> void:
-	_select(tile)
+	if tile != _selected:
+		_stamped = false
+		_select(tile)
 	tile.grab_focus(hidden)
 	_show_selected()
 
 
-# Scrolls down as far as shows the selected tile. The tray does that for the focus by itself, but as a longer
-# area opens it still has the last one's length, so this runs again until the scroll bar has the new one.
+# Reveal the tile with the smallest scroll change. A longer list may need one layout pass.
 func _show_selected() -> void:
-	_tray.scroll_vertical = maxi(0, ceili(_selected.position.y + TILE_STEP - _tray.size.y))
+	var top := _tray.scroll_vertical
+	var y := _selected.position.y
+	var bottom := y + TILE_STEP
+	if _scroll_target >= 0:
+		_tray.scroll_vertical = _scroll_target
+	elif y < top:
+		_tray.scroll_vertical = floori(y)
+	elif bottom > top + _tray.size.y:
+		_tray.scroll_vertical = ceili(bottom - _tray.size.y)
 	_settling = _tray.get_v_scroll_bar().max_value < _tiles.custom_minimum_size.y
+
+
+func _restore_scroll(inventory: int, comparison: int) -> void:
+	_scroll_target = inventory
+	_show_selected()
+	_finish_restore.call_deferred(inventory, comparison, _selected)
+
+
+func _finish_restore(inventory: int, comparison: int, tile: GearTile) -> void:
+	if tile != _selected or not is_visible_in_tree():
+		return
+	_tray.scroll_vertical = inventory
+	_about.scroll_vertical = comparison
+	_scroll_target = -1
 
 
 func _new_tile() -> GearTile:
@@ -305,91 +420,117 @@ func _new_tile() -> GearTile:
 	return tile
 
 
-# The arrows go to the next area, with a dot when something new is there, or to the next Socket.
+# Shoulder navigation stays available in Inventory. Visible arrows belong to multi-Socket Gear.
 func _show_arrows() -> void:
-	for by: int in [-1, 1]:
-		var arrow := $AreaBar/Previous if by < 0 else $AreaBar/Next as Button
-		var there := posmod(area + by, HEADINGS.size())
-		(arrow.get_node(^"New") as Control).visible = _open == null and player.satchel.unseen.any(
-				func(item: Resource) -> bool: return item is Gear and (item as Gear).piece.area == there)
-		var leads := _open == null or _open.stamps.size() > 1
-		arrow.disabled = not leads
-		arrow.modulate.a = 1.0 if leads else 0.0
-	_hints.set_word("RB", "Area" if _open == null else "Socket" if _open.stamps.size() > 1 else "")
+	var sockets := _open != null and _open.stamps.size() > 1
+	(%Owned as Control).visible = _open == null
+	($AreaBar/Previous as Button).visible = sockets
+	($AreaBar/Next as Button).visible = sockets
+	_hints.set_word("RB", "Area" if _open == null else "Socket" if sockets else "")
 
 
-# A piece's illustration. Without Gear that of the area's natural part, or for the bare head the fox's own
-# head, from its Portrait.
-func _art(gear: Gear) -> Texture2D:
-	var piece := _piece(gear)
+func _art(gear: Gear, place: GearPiece.Area) -> Texture2D:
+	var piece := _piece(gear, place)
 	return piece.texture if piece else player.appearance.body.portrait.neutral
 
 
-# What `gear` is, or without it the area's natural part, or null for the bare head.
-func _piece(gear: Gear) -> GearPiece:
+func _piece(gear: Gear, place: GearPiece.Area) -> GearPiece:
 	if gear:
 		return gear.piece
-	for piece in player.appearance.body.pieces_for(area):
+	for piece: GearPiece in player.appearance.body.pieces_for(place):
 		if piece.is_natural():
 			return piece
 	return null
 
 
-# How many Stamps sit in no Socket and how much Gold there is, under the grid.
 func _show_count() -> void:
 	var loose := player.satchel.stamps.size()
 	(%Count as Label).text = "1 stamp" if loose == 1 else "%d stamps" % loose
 	(%Gold as Label).text = str(player.satchel.gold)
+	(%Owned as Label).text = str(player.satchel.gear.size())
+	for place: GearPiece.Area in GearPiece.Area.values():
+		var worn := player.satchel.worn(place)
+		var button := _part_button(place)
+		button.show_gear(worn, _art(worn, place), false, false)
+		button.tooltip_text = worn.title() if worn else _title(_piece(null, place))
 
 
-# A worn piece changed while the screen shows, not by it: the area afresh. The count follows any
-# change. After the screen's own Equip the first tile is already the worn piece, so its
-# Confirmation stamp stays.
-func _follow_appearance() -> void:
-	if not is_visible_in_tree():
-		return
-	_show_count()
-	if _open == null and (_tiles.get_child(0) as GearTile).gear != player.satchel.worn(area):
-		_show_area(not _selected.has_focus(true))
+# Mutations elsewhere can emit several signals in a row. Refresh once from the complete state.
+func _satchel_changed() -> void:
+	if is_visible_in_tree() and not _acting and not _selecting and not _refresh_pending:
+		_refresh_pending = true
+		_refresh_if_pending.call_deferred()
+
+
+func _refresh_if_pending() -> bool:
+	if not _refresh_pending:
+		return false
+	_refresh_pending = false
+	if not is_visible_in_tree() or not is_instance_valid(_selected):
+		return false
+	_pointer_cancelled = true
+	var hidden := not _selected.has_focus(true)
+	var gear := _open if _open else _selected.gear
+	var confirmed := _open == null and _stamped and player.satchel.is_worn(gear)
+	var inventory := _inventory_scroll if _open else _tray.scroll_vertical
+	var comparison := _comparison_scroll if _open else _about.scroll_vertical
+	if _open and _open in player.satchel.gear and _socket < _open.stamps.size():
+		var chosen := null if _worn() else _selected.stamp
+		_open_socket(_open, _socket, hidden, chosen)
+		return true
+	if gear != null and gear not in player.satchel.gear:
+		gear = player.satchel.worn(area)
+	_show_area(hidden, gear)
+	if confirmed:
+		_confirm()
+	_restore_scroll(inventory, comparison)
+	return true
 
 
 # Focus moved here by a press: that selects. Not while a finger is down: it may yet drag the
 # grid, which gives focus back; a tap selects as it lets go (_press_tile()).
 func _choose(tile: GearTile) -> void:
-	if not _dragging and _focus_before_press == null and tile != _selected:
+	if not _dragging and _pointer_at == Vector2.INF and tile != _selected and not Console.is_open():
+		if _refresh_pending:
+			return
 		_stamped = false
 		_select(tile)
+		if tile.position.y == 0.0:
+			_tray.scroll_vertical = 0
 
 
 # A tap that didn't drag selects; A, its focus showing, acts.
 func _press_tile(tile: GearTile) -> void:
-	if _dragging:
+	if _dragging or not _can_use_controls() or _refresh_if_pending():
 		return
 	if tile != _selected:
 		_stamped = false
 		_select(tile)
-	if tile.has_focus(true) and _can_act():
+	if not _pointer_release and tile.has_focus(true) and _can_act():
 		_act()
 	else:
 		Sounds.play(press_sound)
 
 
 func _select(tile: GearTile) -> void:
-	if tile.get_index() < COLUMNS:
-		_tray.scroll_vertical = 0 # the top row: the tray's inset above it too, not just the row
 	_selected = tile
+	if _open == null:
+		area = _piece_areas[_shown.find_key(tile) as int]
 	for each: GearTile in _tiles.get_children():
 		each.select(each == tile)
 	tile.mark(false)
+	_selecting = true
 	if tile.gear:
 		player.satchel.see(tile.gear)
 	if tile.stamp:
 		player.satchel.see(tile.stamp)
+	_selecting = false
 	_show_details()
+	_about.scroll_vertical = 0
 
 
 func _worn() -> bool:
-	return _selected.get_index() == 0
+	return _selected.get_index() == 0 if _open else _selected.gear == player.satchel.worn(area)
 
 
 # The selected piece's or Stamp's art, name, subtitle, lines and action, and the hints' words.
@@ -398,66 +539,95 @@ func _show_details() -> void:
 		_show_stamp()
 	else:
 		_show_piece()
-	(%About as ScrollContainer).scroll_vertical = 0
+	var gear := _selected.gear if _open == null else null
+	(%SelectedName as Label).text = _piece_name.text if gear else ""
+	if gear:
+		(%SelectedRarity as RarityMark).rarity = gear.rarity
+	_show_selected_piece()
 	var acts := _can_act()
 	(%Equip as Control).visible = acts and not _worn()
 	(%Remove as Control).visible = acts and _worn()
 	(%Stamp as Control).visible = _stamped
 	var does := "" if not acts else ("Take out" if _worn() else "Stick in") if _open else "Remove" if _worn() else "Equip"
-	(%Equip.get_node(^"Word") as Label).text = "Stick in" if _open else "Equip"
-	(%Remove.get_node(^"Word") as Label).text = "Take out" if _open else "Remove"
+	(%Equip as Button).text = "Stick in" if _open else "Equip"
+	(%Remove as Button).text = "Take out" if _open else "Remove"
 	(%Stamp.get_node(^"Word") as Label).text = "Stuck in" if _open else "Equipped"
 	_hints.set_word("A", does)
 
 
+# Leave the strip in the column's layout so the comparison ends above it even at maximum scroll.
+func _show_selected_piece() -> void:
+	# The name starts at the top of Head. Its Rarity can still be visible on the next line.
+	var bottom := _heading.position.y + _piece_name.size.y
+	_selected_piece.visible = not (%SelectedName as Label).text.is_empty() and _about.scroll_vertical >= bottom
+
+
+func _draw_selected_piece() -> void:
+	var cream := _selected_piece.get_theme_color(&"post_cream", &"Sticker")
+	var border := Color(_selected_piece.get_theme_color(&"post_brown", &"Sticker"), 0.48)
+	PostPaper.ticket(_selected_piece, Rect2(Vector2.ONE, _selected_piece.size - Vector2(2, 2)),
+			cream, border, 2.0, 7.0)
+
+
 func _show_piece() -> void:
 	var gear := _selected.gear
-	var piece := _piece(gear)
+	var piece := _piece(gear, area)
 	var now := player.satchel.worn(area)
-	var worn := _piece(now)
-	(%Art as TextureRect).texture = _art(gear)
+	(%Area as Label).text = HEADINGS[area].to_upper()
+	(%Art.get_parent() as Control).hide()
 	(%Rarity as RarityMark).visible = gear != null
 	if gear:
 		(%Rarity as RarityMark).rarity = gear.rarity
-	(%Name as Label).text = gear.title() if gear else _title(piece)
+	_piece_name.text = gear.title() if gear else _title(piece)
 	(%Stars as GradeStars).grade = 0
-	(%Tick as Control).visible = _worn() and not _stamped
-	if _stamped:
-		_say("Was %s" % _title(_was), true)
-	elif _worn():
-		_say(_with_rarity(gear, "equipped"), true)
-	elif worn == piece:
-		_say(_with_rarity(gear, "replaces your %s one" % Rarity.WORDS[now.rarity]), false)
-	else:
-		_say(_with_rarity(gear, "replaces %s" % _title(worn)), false)
-	var other := now.piece.power_line if now and now != gear and now.has_power() else ""
-	var stats_label := %Stats as Label
-	stats_label.text = "\n".join(gear.stat_lines()) if gear else ""
-	stats_label.visible = not stats_label.text.is_empty()
-	_stats.show_stats(player.satchel, gear)
-	_describe(piece.power_line if gear and gear.has_power() else "", "Worn now: %s" % other if other else "")
+	(%Tick as Control).visible = _worn()
+	_say(_with_rarity(gear, "equipped") if _worn() else Rarity.word(gear.rarity) if gear else "", _worn())
+	var bonuses := %Stats as Label
+	var lines := gear.stat_lines() if gear else PackedStringArray()
+	if gear and not gear.ranks.is_empty():
+		lines.append("Workbench rank %d" % gear.ranks.size())
+	bonuses.text = "\n".join(lines)
+	bonuses.visible = not lines.is_empty()
+	var other := ""
+	if not _worn():
+		other = _comparison_for(now, area)
+	elif _stamped and _was:
+		other = "Previously wore %s" % _was.title
+	_stats.show()
+	_stats.show_stats(player.satchel, area, gear)
+	_describe(piece.power_line if gear and gear.has_power() else "", other, not _worn())
 	(%Press as Control).hide()
 	_hints.set_word("Y", "")
 	_show_sockets(gear)
 
 
+func _comparison_for(gear: Gear, place: GearPiece.Area) -> String:
+	var power_line := gear.piece.power_line if gear and gear.has_power() else "No extra power."
+	var name_line := gear.title() if gear else _title(_piece(null, place))
+	if gear:
+		name_line += " · " + Rarity.word(gear.rarity)
+	return "%s\n%s" % [name_line, power_line]
+
+
 func _show_stamp() -> void:
+	(%Area as Label).text = "SOCKET %d · %s" % [_socket + 1, _open.title()]
+	(%Art.get_parent() as Control).show()
 	var stamp := _selected.stamp
 	var loose := player.satchel.stamps.count(stamp)
 	(%Art as TextureRect).texture = stamp.texture if stamp else GearTile.EMPTY
-	(%Name as Label).text = stamp.title if stamp else EMPTY_SOCKET
+	_piece_name.text = stamp.title if stamp else EMPTY_SOCKET
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
 	(%Tick as Control).visible = false
 	(%Rarity as Control).visible = false
 	(%Stats as Label).visible = false
-	_stats.show_stats(player.satchel, null)
+	_stats.hide()
 	_say("In %s" % _open.title() if _worn() else "%d loose" % loose, _worn())
 	var hint := EMPTY_SOCKET_LINE if player.satchel.stamps else NO_STAMPS_LINE
 	_describe(stamp.line if stamp else hint)
 	var presses := stamp != null and not _worn() and player.satchel.can_press(stamp)
 	(%Press as Control).visible = presses
 	if presses:
-		(%Press.get_node(^"Word") as Label).text = "Press %d for an upgrade" % Satchel.PRESSED
+		(%Press as Button).text = "Press %d for an upgrade" % Satchel.PRESSED
 	_hints.set_word("Y", "Press %d" % Satchel.PRESSED if presses else "")
 	(%SocketRow as Control).hide()
 	_hints.set_word("X", "")
@@ -474,7 +644,8 @@ func _say(words: String, worn: bool) -> void:
 
 
 # The lines under the rule, each hidden when there is nothing to say.
-func _describe(power: String, instead := "") -> void:
+func _describe(power: String, instead := "", replaces := false) -> void:
+	(%ReplaceHeading as Label).visible = replaces
 	var effect := %Power as Label
 	var comparison := %Instead as Label
 	effect.text = power
@@ -486,7 +657,7 @@ func _describe(power: String, instead := "") -> void:
 # `gear`'s Sockets under it. The first empty one has a dot while there is a loose Stamp for it.
 func _show_sockets(gear: Gear) -> void:
 	for old in %Sockets.get_children():
-		%Sockets.remove_child(old)
+		(old as Control).reparent($Retired, false)
 		old.queue_free()
 	var held: Array[Stamp] = []
 	if gear:
@@ -518,10 +689,14 @@ static func _socket_shortcut() -> Shortcut:
 
 # Opens it on its best loose Stamp when it is empty, else on what it holds.
 func _press_socket(index: int) -> void:
-	if Console.is_open():
+	if not _can_use_controls() or _refresh_if_pending() or _open:
+		return
+	var gear := _selected.gear
+	if gear == null or gear not in player.satchel.gear or index >= gear.stamps.size():
 		return
 	Sounds.play(press_sound)
-	var gear := _selected.gear
+	_inventory_scroll = _tray.scroll_vertical
+	_comparison_scroll = _about.scroll_vertical
 	var empty := gear.stamps[index] == null
 	_open_socket(gear, index, not _selected.has_focus(true))
 	if empty and _tiles.get_child_count() > 1:
@@ -543,35 +718,49 @@ func _title(piece: GearPiece) -> String:
 
 # Equip for a Spare, Remove for worn Gear, or stick a Stamp in and take it out.
 func _act() -> void:
-	if not _can_act():
+	if not _can_use_controls() or _refresh_if_pending() or not _can_act():
 		return
 	var hidden := not _selected.has_focus(true)
 	if _open:
 		_act_on_stamp(_selected.stamp, hidden)
 		return
-	if _worn():
-		if player.satchel.take_off(area).is_empty():
-			Sounds.play(take_off_sound)
-			_show_area(hidden)
+	var gear := _selected.gear
+	if gear not in player.satchel.gear:
+		_satchel_changed()
 		return
-	var was := _piece(player.satchel.worn(area))
-	if not player.satchel.wear(_selected.gear).is_empty():
+	var removing := _worn()
+	var was := _piece(player.satchel.worn(area), area)
+	_acting = true
+	var refused := player.satchel.take_off(area) if removing else player.satchel.wear(gear)
+	_acting = false
+	if not refused.is_empty():
 		return
-	Sounds.play(equip_sound)
-	_show_area(hidden)
+	Sounds.play(take_off_sound if removing else equip_sound)
+	_show_count()
+	for index: int in _shown:
+		if _piece_areas[index] == area:
+			var tile := _shown[index]
+			var each := _pieces[index]
+			tile.show_gear(each, _art(each, area), each == player.satchel.worn(area))
+			tile.select(tile == _selected)
+	if removing:
+		_go_to_worn(area, hidden)
+		return
 	_was = was
 	_confirm()
 	_celebrate()
 
 
 func _act_on_stamp(stamp: Stamp, hidden: bool) -> void:
-	if _worn():
-		if player.satchel.take_out(_open, _socket).is_empty():
-			Sounds.play(take_off_sound)
-			_open_socket(_open, _socket, hidden)
-	elif player.satchel.stick(_open, stamp, _socket).is_empty():
-		Sounds.play(stick_sound)
-		_open_socket(_open, _socket, hidden)
+	var removing := _worn()
+	_acting = true
+	var refused := player.satchel.take_out(_open, _socket) if removing else player.satchel.stick(_open, stamp, _socket)
+	_acting = false
+	if not refused.is_empty():
+		return
+	Sounds.play(take_off_sound if removing else stick_sound)
+	_open_socket(_open, _socket, hidden)
+	if not removing:
 		_confirm()
 		if player.satchel.is_worn(_open):
 			_celebrate()
@@ -585,10 +774,13 @@ func _confirm() -> void:
 
 # Three of the selected Stamp become one of the next grade, which is then selected.
 func _press_three() -> void:
-	if Console.is_open() or _open == null or _selected.stamp == null:
+	if not _can_use_controls() or _refresh_if_pending() or _open == null or _worn() or _selected.stamp == null:
 		return
 	var better := _selected.stamp.next()
-	if player.satchel.press(_selected.stamp).is_empty():
+	_acting = true
+	var refused := player.satchel.press(_selected.stamp)
+	_acting = false
+	if refused.is_empty():
 		Sounds.play(stick_sound)
 		_open_socket(_open, _socket, not _selected.has_focus(true), better)
 
@@ -596,6 +788,8 @@ func _press_three() -> void:
 # The Standee rocks forward as it does on a release, its print unchanged, and paper scraps burst
 # from the part that changed.
 func _celebrate() -> void:
+	if DisplayServer.accessibility_should_reduce_animation() == 1:
+		return
 	var standee := _fox.standee
 	standee.release(&"idle")
 	_fox.burst(standee.print_point(_middle(area)))
@@ -609,19 +803,27 @@ func _middle(of: GearPiece.Area) -> Vector2:
 
 
 func _step(by: int) -> void:
-	if Console.is_open(): # LB and RB would take focus from its field
+	if not _can_use_controls() or _refresh_if_pending():
 		return
 	if _open:
 		_open_socket(_open, posmod(_socket + by, _open.stamps.size()), not _selected.has_focus(true))
 		return
-	area = posmod(area + by, HEADINGS.size()) as GearPiece.Area
-	_show_area(not _selected.has_focus(true))
+	var there := posmod(area + by, HEADINGS.size()) as GearPiece.Area
+	_go_to_worn(there, not _selected.has_focus(true))
 
 
 # A tap or a click on the fox opens the area of the part nearest it, if it is near enough.
 func _tap_fox(event: InputEvent) -> void:
 	var press := event as InputEventMouseButton
-	if press == null or not press.pressed or press.button_index != MOUSE_BUTTON_LEFT:
+	if press == null or press.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if press.pressed:
+		_fox_press = press.position
+		accept_event()
+		return
+	var was := _fox_press
+	_fox_press = Vector2.INF
+	if not _can_use_controls() or press.canceled or was.distance_to(press.position) > TAP_SLOP:
 		return
 	var nearest := -1
 	var best := TAP_REACH
@@ -632,71 +834,158 @@ func _tap_fox(event: InputEvent) -> void:
 			nearest = each
 			best = gap
 	if nearest >= 0:
-		area = nearest as GearPiece.Area
-		_show_area(true)
+		_go_to_worn(nearest as GearPiece.Area, true)
+		accept_event()
 
 
 # Godot focuses the tile a finger lands on; a drag gives focus back to where it was. The tray doesn't follow
 # it there: it would jump away from the finger, and end the drag.
 func _start_drag() -> void:
 	_dragging = true
-	if is_instance_valid(_focus_before_press) and _focus_before_press != get_viewport().gui_get_focus_owner():
+	_pointer_cancelled = true
+	_restore_pointer_focus()
+
+
+func _restore_pointer_focus() -> void:
+	if (is_instance_valid(_focus_before_press) and _focus_before_press.is_visible_in_tree()
+			and _focus_before_press != get_viewport().gui_get_focus_owner()):
 		_tray.follow_focus = false
 		_focus_before_press.grab_focus(true)
 		_tray.follow_focus = true
 
 
-# Runs before the GUI: remembers what had focus while a touch or click is down. A touch comes as a click
-# first, which moves the focus, and then as itself: too late to ask.
+# Capture the pointer before Godot focuses the tile it lands on.
 func _input(event: InputEvent) -> void:
-	if is_visible_in_tree() and event is InputEventMouseButton:
-		_focus_before_press = get_viewport().gui_get_focus_owner() if event.is_pressed() else null
+	if not is_visible_in_tree():
+		return
+	if Console.is_open():
+		_pointer_cancelled = true
+		_scroll_stick = 0.0
+		set_process(false)
+		return
+	var pointer := event as InputEventMouseButton
+	if pointer and pointer.button_index == MOUSE_BUTTON_LEFT:
+		if pointer.pressed:
+			_focus_before_press = get_viewport().gui_get_focus_owner()
+			_pointer_at = pointer.position
+			_pointer_cancelled = pointer.canceled
+			_pointer_release = false
+		else:
+			var at := pointer.position
+			_pointer_cancelled = _pointer_cancelled or pointer.canceled or at.x < 0 or at.y < 0 or at.distance_to(_pointer_at) > TAP_SLOP
+			_pointer_at = Vector2.INF
+			_pointer_release = true
+			if _pointer_cancelled:
+				_restore_pointer_focus()
+			_focus_before_press = null
+			_clear_release.call_deferred()
+	elif _pointer_at != Vector2.INF:
+		var moved := event as InputEventMouseMotion
+		if moved and moved.position.distance_to(_pointer_at) > TAP_SLOP:
+			_pointer_cancelled = true
+		elif pointer and pointer.pressed:
+			_pointer_cancelled = true
+	var motion := event as InputEventJoypadMotion
+	if motion and motion.axis == JOY_AXIS_RIGHT_Y:
+		_scroll_stick = motion.axis_value if absf(motion.axis_value) > 0.22 else 0.0
+		set_process(_scroll_stick != 0.0)
+	var key := event as InputEventKey
+	if key and key.pressed and key.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		var sign := -1.0 if key.keycode == KEY_PAGEUP else 1.0
+		_about.scroll_vertical += roundi(sign * _about.size.y * 0.85)
+		get_viewport().set_input_as_handled()
+	var shoulder := event as InputEventJoypadButton
+	if _open == null and shoulder and shoulder.pressed:
+		if shoulder.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+			_step(-1 if shoulder.button_index == JOY_BUTTON_LEFT_SHOULDER else 1)
+			get_viewport().set_input_as_handled()
 
 
-# The navy header and grid column under the fox, with an airmail stripe under the header, along
-# the top of the details' paper (drawn behind this) and over the count, and the paper the tiles lie
-# on.
+func _process(delta: float) -> void:
+	if not Console.is_open():
+		_about.scroll_vertical += roundi(_scroll_stick * COMPARISON_SCROLL_SPEED * delta)
+
+
+func _clear_release() -> void:
+	_pointer_release = false
+
+
+func _can_use_controls() -> bool:
+	return not Console.is_open() and _pointer_at == Vector2.INF and not (_pointer_release and _pointer_cancelled)
+
+
+func _reset_pointer() -> void:
+	_fox_press = Vector2.INF
+	_focus_before_press = null
+	_pointer_at = Vector2.INF
+	_pointer_cancelled = true
+	_pointer_release = false
+	_scroll_stick = 0.0
+	_dragging = false
+	set_process(false)
+	if not is_visible_in_tree():
+		($Fox/View as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_fox.standee.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and is_node_ready():
+		_cancel_pointer()
+
+
+func _cancel_pointer() -> void:
+	_restore_pointer_focus()
+	_reset_pointer()
+
+
 func _draw() -> void:
-	var details := ($Paper as Control).position.x
-	var tray := _tray.get_rect()
-	var header := tray.position.y - 10.0
-	draw_rect(Rect2(0, 0, details, size.y), get_theme_color(&"ink", &"Sticker"))
-	draw_rect(tray, get_theme_color(&"ground", &"Sticker"))
-	MenuGround.airmail(self, Rect2(0, header, details, 10.0))
-	MenuGround.airmail(self, Rect2(details, 0, size.x - details, 10.0))
-	MenuGround.airmail(self, Rect2(tray.position.x - 8.0, tray.end.y, tray.size.x + 16.0, 10.0))
+	var header := _fox.position.y - FOX_TOP
+	var panel := ($Details as Control).position.x - 26.0
+	var navy := get_theme_color(&"post_navy", &"Sticker")
+	draw_rect(Rect2(Vector2.ZERO, size), navy)
+	PostPaper.sheet(self, Rect2(panel, header, size.x - panel, size.y - header))
+	PostPaper.arch(self, _fox.get_rect().grow_side(SIDE_TOP, FOX_TOP))
+	draw_dashed_line(Vector2(_fox.size.x + 8.0, header + 6.0),
+			Vector2(_fox.size.x + 8.0, size.y - 6.0), Color(get_theme_color(&"post_cream", &"Sticker"), 0.4), 1.0, 7.0)
+	if _hints.visible:
+		var y := _hints.position.y - 6.0
+		draw_rect(Rect2(0, y, size.x, size.y - y), navy)
+	PostPaper.header(self, header)
+	PostPaper.ticket(self, ($Wallet as Control).get_rect().grow(10.0),
+			get_theme_color(&"post_dark", &"Sticker"), get_theme_color(&"post_gold", &"Sticker"))
 
 
-# Columns across the safe area: the fox's from the screen's left edge, the grid's, then the
-# details' to the right edge; the fox and the paper reach the screen's edges, the controls stay
-# inside the margin.
 func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
 	var grid := roundf(inside.position.x + (inside.size.x - GRID_WIDTH) * FOX_SHARE)
 	var details := grid + GRID_WIDTH
 	var header := inside.position.y + HEADER
-	var footer := inside.end.y - FOOTER
-	var paper := $Paper as Control
-	paper.position = Vector2(details, 0)
-	paper.size = Vector2(size.x - details, size.y)
-	var stats := StatList.height_for(grid)
-	_fox.position = Vector2(0, header + 10.0)
-	_fox.size = Vector2(grid, size.y - header - 10.0 - stats)
-	_stats.position = Vector2(0, size.y - stats)
-	_stats.size = Vector2(grid, stats)
+	var bottom := inside.end.y - (52.0 if _hints.visible else 0.0)
+	var footer := bottom - FOOTER
+	_fox.position = Vector2(0, header + FOX_TOP)
+	_fox.size = Vector2(grid, bottom - _fox.position.y - PARTS_HEIGHT)
+	_camera.size = maxf(_view_width, FOX_VIEW_HEIGHT * _fox.size.aspect())
+	var parts := $Parts as Control
+	parts.position = Vector2(inside.position.x, _fox.position.y + _fox.size.y + 12.0)
+	parts.size = Vector2(grid - inside.position.x - 12.0, PARTS_HEIGHT - 12.0)
+	var equipped := %Equipped as Control
+	equipped.position = Vector2((grid - equipped.size.x) * 0.5, header + 12.0)
 	($Back as Control).position = inside.position
 	($Title as Control).position = inside.position + Vector2(92, -4)
+	var gold := $Wallet as Control
+	gold.position = Vector2(inside.end.x - gold.size.x, inside.position.y + 8.0)
 	var bar := $AreaBar as Control
-	# The arrows' hit areas reach a little past the column, so the heading has room between them.
-	bar.position = Vector2(grid - 4.0, inside.position.y)
-	bar.size = Vector2(GRID_WIDTH + 8.0, 72.0)
-	_tray.position = Vector2(grid + 8.0, header + 10.0)
-	_tray.size = Vector2(GRID_WIDTH - 16.0, footer - header - 20.0)
+	bar.position = Vector2(grid + 20.0, header)
+	bar.size = Vector2(GRID_WIDTH - 40.0, 72.0)
+	_tray.position = Vector2(grid + 18.0, bar.position.y + bar.size.y)
+	_tray.size = Vector2(GRID_WIDTH - 36.0, footer - _tray.position.y)
 	var count := $Footer as Control
 	count.position = Vector2(grid, footer)
-	count.size = Vector2(GRID_WIDTH, inside.end.y - footer)
+	count.size = Vector2(GRID_WIDTH, FOOTER)
 	var column := $Details as Control
-	column.position = Vector2(details + 28.0, inside.position.y)
-	column.size = Vector2(inside.end.x - details - 28.0, inside.size.y)
+	column.position = Vector2(details + 26.0, header + 16.0)
+	column.size = Vector2(inside.end.x - column.position.x, bottom - column.position.y)
+	_hints.position = Vector2(inside.position.x, bottom + 14.0)
+	_hints.size = Vector2(inside.size.x, 36.0)
 	_fill_grid()
 	queue_redraw()

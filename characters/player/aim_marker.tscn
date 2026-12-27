@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://characters/player/aim_marker.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://k0mvbbnda8us" path="res://characters/player/aim_marker.gdshader" id="2_aim"]
 [ext_resource type="Shader" path="res://characters/player/aim_strip.gdshader" id="3_strip"]
+[ext_resource type="Shader" path="res://characters/player/aim_spot.gdshader" id="4_spot"]
 
 [sub_resource type="ShaderMaterial" id="aim_material"]
 resource_local_to_scene = true
@@ -15,10 +16,11 @@ inner_radius = 0.93
 [sub_resource type="PlaneMesh" id="line_mesh"]
 size = Vector2(0.22, 1)
 
-[sub_resource type="TorusMesh" id="spot_ring"]
-inner_radius = 0.32
-outer_radius = 0.42
-rings = 32
+[sub_resource type="ShaderMaterial" id="spot_material"]
+render_priority = 1
+shader = ExtResource("4_spot")
+
+[sub_resource type="PlaneMesh" id="spot_ring"]
 
 [sub_resource type="TorusMesh" id="target_ring"]
 inner_radius = 0.42
@@ -53,8 +55,15 @@ instance_shader_parameters/route = true
 
 [node name="Spot" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-material_override = SubResource("aim_material")
+material_override = SubResource("spot_material")
 mesh = SubResource("spot_ring")
+
+[node name="Cancel" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.32, 0, 0, 0, 0.32, 0, 0, 0, 0.32, 0, 0, 0)
+cast_shadow = 0
+material_override = SubResource("spot_material")
+mesh = SubResource("spot_ring")
+instance_shader_parameters/crossed = true
 
 [node name="Target" type="MeshInstance3D" parent="."]
 top_level = true

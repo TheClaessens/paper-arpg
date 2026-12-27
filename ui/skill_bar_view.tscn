@@ -1,21 +1,14 @@
 [gd_scene format=3 uid="uid://dmgd1ie45fple"]
 
-[ext_resource type="Script" path="res://ui/skill_bar_view.gd" id="1_script"]
-[ext_resource type="Script" uid="uid://tw5dvntr3y0e" path="res://ui/menu_ground.gd" id="2_ground"]
+[ext_resource type="Script" uid="uid://b8eft8g4dfigl" path="res://ui/skill_bar_view.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cuk7qqi2h8jaa" path="res://ui/skill_drawer.gd" id="2_drawer"]
 [ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="3_back"]
-[ext_resource type="LabelSettings" path="res://ui/theme/screen_title_56.tres" id="4_title"]
+[ext_resource type="PackedScene" path="res://ui/preview.tscn" id="4_film"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="5_sticker"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="6_hints"]
-[ext_resource type="PackedScene" path="res://ui/skill_bar_view_slot.tscn" id="7_cell"]
-[ext_resource type="Texture2D" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_arrow.png" id="8_arrow"]
+[ext_resource type="PackedScene" uid="uid://cub4157h4qcf8" path="res://ui/skill_slot_button.tscn" id="7_slot"]
+[ext_resource type="Script" uid="uid://j8jfym52qle5" path="res://ui/skill_destination.gd" id="8_button"]
 [ext_resource type="AudioStream" path="res://sounds/slot_set.tres" id="slot_set_sound"]
-
-[sub_resource type="InputEventJoypadButton" id="y"]
-button_index = 3
-pressed = true
-
-[sub_resource type="Shortcut" id="page"]
-events = [SubResource("y")]
 
 [node name="SkillBarView" type="Control"]
 visible = false
@@ -25,179 +18,90 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 script = ExtResource("1_script")
 slot_sound = ExtResource("slot_set_sound")
 
-[node name="Ground" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("2_ground")
-header_height = 64.0
-
-[node name="Content" type="Control" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_right = 1104.0
-offset_bottom = 600.0
-mouse_filter = 2
-
-[node name="Back" parent="Content" instance=ExtResource("3_back")]
+[node name="Back" parent="." instance=ExtResource("3_back")]
 unique_name_in_owner = true
 layout_mode = 0
 focus_mode = 0
 
-[node name="Title" type="Label" parent="Content"]
+[node name="Title" type="Label" parent="."]
 layout_mode = 0
-offset_left = 92.0
-offset_top = -4.0
-text = "Skill bar"
-label_settings = ExtResource("4_title")
-uppercase = true
+text = "Skills"
+vertical_alignment = 1
 
-[node name="Tray" type="Control" parent="Content"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -549.0
-offset_top = 76.0
-offset_right = 549.0
-offset_bottom = 270.0
-grow_horizontal = 2
-mouse_filter = 2
-
-[node name="Sticker" parent="Content/Tray" instance=ExtResource("5_sticker")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"tray"
-
-[node name="Cell0" parent="Content/Tray" instance=ExtResource("7_cell")]
+[node name="DrawerTitle" type="Label" parent="."]
 layout_mode = 0
-offset_left = 7.0
-offset_top = 4.0
-offset_right = 227.0
-offset_bottom = 190.0
+text = "All skills"
+vertical_alignment = 1
 
-[node name="Cell1" parent="Content/Tray" instance=ExtResource("7_cell")]
+[node name="Count" type="Label" parent="."]
 layout_mode = 0
-offset_left = 243.0
-offset_top = 4.0
-offset_right = 443.0
-offset_bottom = 190.0
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="Cell2" parent="Content/Tray" instance=ExtResource("7_cell")]
-layout_mode = 0
-offset_left = 459.0
-offset_top = 4.0
-offset_right = 659.0
-offset_bottom = 190.0
-
-[node name="Cell3" parent="Content/Tray" instance=ExtResource("7_cell")]
-layout_mode = 0
-offset_left = 675.0
-offset_top = 4.0
-offset_right = 875.0
-offset_bottom = 190.0
-
-[node name="Cell4" parent="Content/Tray" instance=ExtResource("7_cell")]
-layout_mode = 0
-offset_left = 891.0
-offset_top = 4.0
-offset_right = 1091.0
-offset_bottom = 190.0
-
-[node name="Drawer" type="Control" parent="Content"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -549.0
-offset_top = 276.0
-offset_right = 549.0
-offset_bottom = 566.0
-grow_horizontal = 2
-mouse_filter = 2
-
-[node name="Sticker" parent="Content/Drawer" instance=ExtResource("5_sticker")]
-face = &"paper"
-corner_radius = 8
-perforated = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Head" type="HBoxContainer" parent="Content/Drawer"]
-layout_mode = 0
-offset_left = 24.0
-mouse_filter = 2
-theme_type_variation = &"DrawerHead"
-
-[node name="DrawerTitle" type="Label" parent="Content/Drawer/Head"]
+[node name="Drawer" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "Main slot"
+clip_contents = true
+layout_mode = 0
+script = ExtResource("2_drawer")
 
-[node name="Caption" type="Label" parent="Content/Drawer/Head"]
-layout_mode = 2
-size_flags_vertical = 8
-theme_type_variation = &"CaptionInk"
-text = "Pick a skill for this slot"
+[node name="Sheet" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="Scroll" type="ScrollContainer" parent="Content/Drawer"]
+[node name="Details" type="ScrollContainer" parent="Sheet"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 36.0
-offset_right = 1088.0
-offset_bottom = 290.0
-theme_type_variation = &"DrawerScroll"
 horizontal_scroll_mode = 0
 scroll_deadzone = 8
 
-[node name="Margin" type="MarginContainer" parent="Content/Drawer/Scroll"]
+[node name="Body" type="VBoxContainer" parent="Sheet/Details"]
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"DrawerMargin"
+size_flags_horizontal = 3
+theme_type_variation = &"HudHintColumn"
 
-[node name="Tiles" type="GridContainer" parent="Content/Drawer/Scroll/Margin"]
+[node name="Name" type="Label" parent="Sheet/Details/Body"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"DrawerGrid"
-columns = 5
+autowrap_mode = 3
+vertical_alignment = 1
 
-[node name="Page" type="Button" parent="Content"]
+[node name="Frame" type="Control" parent="Sheet/Details/Body"]
 unique_name_in_owner = true
-visible = false
+custom_minimum_size = Vector2(0, 202)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Empty" parent="Sheet/Details/Body/Frame" instance=ExtResource("5_sticker")]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -236.0
-offset_bottom = 72.0
-grow_horizontal = 0
-focus_mode = 0
-theme_type_variation = &"MenuTile"
-shortcut = SubResource("page")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -62.0
+offset_top = -62.0
+offset_right = 62.0
+offset_bottom = 62.0
+corner_radius = 62
+stripes = &"empty"
 
-[node name="Sticker" parent="Content/Page" instance=ExtResource("5_sticker")]
-show_behind_parent = true
+[node name="Picture" type="TextureRect" parent="Sheet/Details/Body/Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 12.0
+offset_bottom = -12.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Preview" parent="Sheet/Details/Body/Frame" instance=ExtResource("4_film")]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -206,66 +110,120 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-base = 4
-perforated = true
 
-[node name="Words" type="VBoxContainer" parent="Content/Page"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintColumn"
-alignment = 1
-
-[node name="Row" type="HBoxContainer" parent="Content/Page/Words"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudHintRow"
-alignment = 1
-
-[node name="PageTitle" type="Label" parent="Content/Page/Words/Row"]
+[node name="Numbers" type="Label" parent="Sheet/Details/Body"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-theme_type_variation = &"PageButtonTitle"
-text = "Attack page"
-
-[node name="Arrow" type="TextureRect" parent="Content/Page/Words/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("8_arrow")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="PagePoints" type="Label" parent="Content/Page/Words"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PageButtonLevel"
-text = "0 / 6 points"
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="Hints" parent="Content/Drawer" instance=ExtResource("6_hints")]
+[node name="Description" type="Label" parent="Sheet/Details/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Page" type="Button" parent="Sheet"]
+unique_name_in_owner = true
+layout_mode = 0
+focus_mode = 0
+text = "Skill tree"
+
+[node name="Cue" type="Label" parent="Sheet"]
+layout_mode = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="FanTitle" type="Label" parent="."]
+layout_mode = 0
+text = "Skill bar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Instruction" type="Label" parent="."]
+layout_mode = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Chosen" type="Label" parent="."]
+layout_mode = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 2
+
+[node name="Fan" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Cell0" type="Button" parent="Fan" groups=["own_sound"]]
+layout_mode = 0
+theme_type_variation = &"PageButtonRound"
+script = ExtResource("8_button")
+
+[node name="Slot" parent="Fan/Cell0" instance=ExtResource("7_slot")]
+layout_mode = 0
+fan_face = true
+on_dark = true
+main_slot = true
+
+[node name="Cell1" type="Button" parent="Fan" groups=["own_sound"]]
+layout_mode = 0
+theme_type_variation = &"PageButtonRound"
+script = ExtResource("8_button")
+
+[node name="Slot" parent="Fan/Cell1" instance=ExtResource("7_slot")]
+layout_mode = 0
+fan_face = true
+on_dark = true
+
+[node name="Cell2" type="Button" parent="Fan" groups=["own_sound"]]
+layout_mode = 0
+theme_type_variation = &"PageButtonRound"
+script = ExtResource("8_button")
+
+[node name="Slot" parent="Fan/Cell2" instance=ExtResource("7_slot")]
+layout_mode = 0
+fan_face = true
+on_dark = true
+
+[node name="Cell3" type="Button" parent="Fan" groups=["own_sound"]]
+layout_mode = 0
+theme_type_variation = &"PageButtonRound"
+script = ExtResource("8_button")
+
+[node name="Slot" parent="Fan/Cell3" instance=ExtResource("7_slot")]
+layout_mode = 0
+fan_face = true
+on_dark = true
+
+[node name="Cell4" type="Button" parent="Fan" groups=["own_sound"]]
+layout_mode = 0
+theme_type_variation = &"PageButtonRound"
+script = ExtResource("8_button")
+
+[node name="Slot" parent="Fan/Cell4" instance=ExtResource("7_slot")]
+layout_mode = 0
+fan_face = true
+on_dark = true
+
+[node name="Undo" type="Button" parent="." groups=["own_sound"]]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -24.0
-offset_right = -24.0
-grow_horizontal = 0
+layout_mode = 0
+text = "Undo"
+
+[node name="Hints" parent="." instance=ExtResource("6_hints")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+alignment = 1
 hints = Dictionary[String, String]({
-"A": "Pick",
+"A": "Choose slot",
 "B": "Back",
-"Y": "Skill page"
+"X": "Film",
+"Y": "Skill tree"
 })
-
-[node name="Slot" parent="Content/Tray/Cell0" index="2"]
-diamond = true
-
-[editable path="Content/Tray/Cell0"]

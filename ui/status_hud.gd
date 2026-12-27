@@ -10,11 +10,9 @@ extends Control
 
 const PIPS := 5
 ## A pip's size and the space between pips, and where the first one starts in its plate.
-const PIP_SIZE := Vector2(18, 9)
-const PIP_GAP := 4.0
-const PIP_START := 2.0
-## How many Ink ticks divide the Health fill: one every tenth.
-const TICKS := 10
+const PIP_SIZE := Vector2(7.0, 9.0)
+const PIP_GAP := 19.0
+const PIP_START := 13.0
 ## How far the Experience plate reaches past its "0 / 5", in units.
 const PLATE_END := 3.0
 
@@ -33,8 +31,9 @@ var _lost_left := 0.0 # how long the lost chunk still shows
 var _clock := 0.0 # seconds played, for the blink
 
 @onready var _group: Control = $Group
-@onready var _ticket: Sticker = $Group/Ticket
-@onready var _health: Sticker = %Health
+@onready var _health: Control = %Health
+@onready var _health_case: Sticker = $Group/HealthCase
+@onready var _portrait: TextureRect = %Portrait
 @onready var _plate: Sticker = %ExperiencePlate
 @onready var _fills: Control = %Fills
 @onready var _health_number: Label = %HealthNumber
@@ -47,6 +46,7 @@ var _clock := 0.0 # seconds played, for the blink
 func _ready() -> void:
 	_fills.draw.connect(_draw_fills)
 	_experience.resized.connect(_fit_plate)
+	_health_number.resized.connect(_fit_health)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	player.health.changed.connect(show_health)
@@ -54,11 +54,13 @@ func _ready() -> void:
 	player.build.points_left_changed.connect(_show_points)
 	player.satchel.changed.connect(_show_gold)
 	player.satchel.gold_gained.connect(func(_amount: int) -> void: _bounce(_gold, 1.25, 0.2))
+	_portrait.texture = player.portrait.neutral
 	_show_gold()
 	_show_points()
 	show_health(player.health.current, player.health.max_health)
 	_show_character_level()
 	_fit_plate()
+	_fit_health()
 
 
 ## Shows `current` Health of `max_health`. A drop leaves the lost chunk showing.
@@ -89,6 +91,8 @@ func bounce_points() -> void:
 
 # `what` jumps to `to` times its size and settles in `seconds`.
 func _bounce(what: Control, to: float, seconds: float) -> void:
+	if DisplayServer.accessibility_should_reduce_animation() == 1:
+		return
 	what.pivot_offset = what.size / 2.0
 	what.scale = Vector2.ONE * to
 	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(what, ^"scale", Vector2.ONE, seconds)
@@ -137,40 +141,38 @@ func _layout() -> void:
 # The plate runs from its pips to just past its "0 / 5", however long that grows.
 func _fit_plate() -> void:
 	_plate.size.x = _experience.position.x - _plate.position.x + _experience.size.x + PLATE_END
-	_ticket.size.x = _plate.position.x + _plate.size.x + 9.0 - _ticket.position.x
 
 
-# On the Fills node, over the Stickers and under the numbers, slanted and tilted as its Sticker:
-# the Health fill with its light and dark bands, the lost chunk, the ticks, then the pips.
+func _fit_health() -> void:
+	_health_case.size.x = _health_number.position.x - _health_case.position.x + _health_number.size.x + 4.0
+
+
+# On the Fills node, over the Stickers and under the numbers: recent damage, Health and Experience.
 func _draw_fills() -> void:
-	MenuGround.airmail(_fills, Rect2(176, 4, 176, 6))
-	var ink := get_theme_color(&"ink", &"Sticker")
 	var inset := float(get_theme_constant(&"ink_line", &"Sticker"))
-	var inside := Rect2(Vector2.ZERO, _health.size).grow(-inset)
-	_fills.draw_set_transform_matrix(_on(_health))
-	if is_fill_shown():
-		var fill := Rect2(inside.position, Vector2(inside.size.x * fraction, inside.size.y))
-		var light := float(get_theme_constant(&"light_band", &"Sticker"))
-		var dark := float(get_theme_constant(&"dark_band", &"Sticker"))
-		_fills.draw_rect(fill, get_theme_color(&"red", &"Sticker"))
-		_fills.draw_rect(Rect2(fill.position, Vector2(fill.size.x, light)), get_theme_color(&"red_light", &"Sticker"))
-		_fills.draw_rect(Rect2(fill.position.x, fill.end.y - dark, fill.size.x, dark), get_theme_color(&"red_dark", &"Sticker"))
+	var inside := Rect2(_health.position, _health.size).grow(-inset)
 	if lost > fraction:
-		var chunk := Rect2(inside.position.x + inside.size.x * fraction, inside.position.y,
-				inside.size.x * (lost - fraction), inside.size.y)
-		_fills.draw_rect(chunk, get_theme_color(&"cut_edge", &"Sticker"))
-		var edge := minf(inset, chunk.size.x)
-		_fills.draw_rect(Rect2(chunk.end.x - edge, chunk.position.y, edge, chunk.size.y), get_theme_color(&"red", &"Sticker"))
-	for tick in range(1, TICKS):
-		var x := inside.position.x + inside.size.x * tick / TICKS
-		_fills.draw_rect(Rect2(x - 1.0, inside.position.y, 2.0, inside.size.y), Color(ink, 0.5))
-	_fills.draw_set_transform_matrix(_on(_plate))
-	var top := (_plate.size.y - PIP_SIZE.y) / 2.0
+		_fill_to(inside, lost, _fills.get_theme_color(&"post_cream", &"Sticker"))
+	if is_fill_shown():
+		_fill_to(inside, fraction, _fills.get_theme_color(&"post_red", &"Sticker"))
+	elif lost > fraction:
+		_fill_to(inside, fraction, _fills.get_theme_color(&"post_cloth", &"Sticker"))
+	var gold := _fills.get_theme_color(&"post_gold", &"Sticker")
+	var empty := _fills.get_theme_color(&"pip", &"Sticker")
 	for pip in PIPS:
-		var at := Vector2(PIP_START + pip * (PIP_SIZE.x + PIP_GAP), top)
-		_fills.draw_rect(Rect2(at, PIP_SIZE), get_theme_color(&"blue" if pip < pips else &"pip", &"Sticker"))
+		var at := _plate.position + Vector2(PIP_START + pip * PIP_GAP, _plate.size.y / 2.0)
+		var tip_x := Vector2(PIP_SIZE.x, 0.0)
+		var tip_y := Vector2(0.0, PIP_SIZE.y)
+		_fills.draw_colored_polygon([at - tip_y, at + tip_x, at + tip_y, at - tip_x],
+				gold if pip < pips else empty)
 
 
-# From the Fills node's space into `sticker`'s rect, tilted and slanted as it is drawn.
-func _on(sticker: Sticker) -> Transform2D:
-	return Transform2D(0.0, sticker.position - _fills.position) * sticker.drawn_at()
+func _fill_to(inside: Rect2, amount: float, color: Color) -> void:
+	var width := inside.size.x * amount
+	if width <= 0.0:
+		return
+	var radius := mini(floori(inside.size.y / 2.0), floori(width / 2.0))
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(radius)
+	_fills.draw_style_box(fill, Rect2(inside.position, Vector2(width, inside.size.y)))

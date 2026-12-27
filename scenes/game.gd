@@ -81,6 +81,8 @@ var _restart: SceneTreeTimer # the restart the player's death set going, or null
 var _left_behind: Array[Node] = [] # Enemies of a Dungeon left, out of the tree and still to be freed
 var _hidden_hud: Array[Control] = [] # the HUD pieces a Conversation hid, to show again as it ends
 
+@onready var _touch_stick: TouchStick = $HUD/TouchStick
+
 
 # Registered while in the tree, as the Player's commands are.
 func _enter_tree() -> void:
@@ -105,6 +107,7 @@ func _process(_delta: float) -> void:
 func _ready() -> void:
 	player.sunk.connect(_on_player_sunk)
 	player.health.died.connect(boss_bar.show_boss.bind(null))
+	player.health.died.connect(_cancel_play_touches)
 	player.health.restored.connect(_call_off_restart)
 	input_device.changed.connect(pause_menu.show_device)
 	input_device.changed.connect(map_hud.show_device)
@@ -190,6 +193,7 @@ func change_level(level: Node3D, seed := NO_SEED, run: MapRun = null) -> void:
 	# First, so the HUD it shows again is then set for the new Level.
 	conversation_view.close()
 	depot_screen.close()
+	_cancel_play_touches()
 	player.skill_bar.clear_presses()
 	_map = run
 	# The one place that tells a Dungeon and a Level of an Act from other Levels.
@@ -247,6 +251,14 @@ func change_level(level: Node3D, seed := NO_SEED, run: MapRun = null) -> void:
 		pause_menu.show_seed(_seed)
 	_load_ahead()
 	save()
+
+
+## A press made before dying or leaving a Level cannot land in the next one.
+func _cancel_play_touches() -> void:
+	pause_menu.cancel_touch()
+	skill_bar_hud.cancel_touches()
+	map_hud.cancel_touch()
+	_touch_stick.cancel_touch()
 
 
 ## A random Seed runs from 0 to 999 999, so it's short to read and type.
