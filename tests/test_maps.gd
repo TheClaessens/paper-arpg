@@ -322,7 +322,7 @@ func test_dying_while_enemies_are_still_made_ends_the_map_as_ever() -> void:
 
 
 func test_the_depot_is_safe() -> void:
-	var game := await _start_depot()
+	await _start_depot()
 	assert_eq(get_tree().get_nodes_in_group(Faction.group(Faction.Id.ENEMIES)).size(), 0)
 
 
