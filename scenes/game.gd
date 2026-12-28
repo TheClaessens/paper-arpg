@@ -425,7 +425,7 @@ func _depart(encounter: int) -> void:
 	if not _level is Depot or progress.act not in [2, 3] or encounter < 0 or encounter > progress.step:
 		return
 	change_level(_new_level(Campaign.approach(progress.act, encounter)))
-	banner.say(Campaign.APPROACHES[(progress.act - 2) * 3 + encounter].capitalize())
+	banner.say(Campaign.approach_title(progress.act, encounter))
 
 
 func _open_map(destination: int, seal: int) -> void:

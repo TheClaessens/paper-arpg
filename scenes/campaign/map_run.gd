@@ -39,10 +39,15 @@ func look_file() -> String:
 	return Campaign.ROOT + "looks/" + LOOKS[destination] + ".tres"
 
 
+## The Floodgate opens once both Tier 1 maps are cleared.
+static func is_floodgate_open(progress: SaveGame) -> bool:
+	return Place.FERRY in progress.clears and Place.TOWER in progress.clears
+
+
 func available(progress: SaveGame, gold: int) -> bool:
 	if progress.act != 4 or destination not in Place.values() or seal not in Seal.values():
 		return false
-	if is_floodgate() and (Place.FERRY not in progress.clears or Place.TOWER not in progress.clears):
+	if is_floodgate() and not is_floodgate_open(progress):
 		return false
 	if seal == Seal.OVERPRINT:
 		return is_floodgate() and progress.prints > 0
