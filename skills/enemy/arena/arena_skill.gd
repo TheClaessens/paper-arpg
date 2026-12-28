@@ -11,6 +11,10 @@ const POST := preload("res://skills/enemy/arena/post.tscn")
 const POSTS: Array[Vector2] = [Vector2(5.5, 8.5), Vector2(9.5, 11.5)]
 const FLOODGATE_POSTS: Array[Vector2] = [Vector2(9.5, 8.5), Vector2(5.5, 11.5)]
 const CORE := 1.9
+## The Damage in the scenes of the Mooring Crab and the Blind Press, which their other strikes are written
+## against.
+const CRAB_DAMAGE := 34.0
+const PRESS_DAMAGE := 22.0
 
 @export var pattern := Pattern.HOOKJAW
 @export_group("Harpoon Sounds")
@@ -145,17 +149,7 @@ func go_on(delta: float) -> bool:
 	if _step == Step.FIRE:
 		_previous_tip = _tip
 		_tip = minf(_reach, _age * _cable_speed())
-	if _step == Step.FOLDS:
-		if _folds.clamps(_age - delta, _age):
-			_strike(clamp_sound if clamp_sound else fold_strike_sound)
-		if _folds.strikes(_age - delta, _age):
-			_strike(fold_strike_sound)
-		_folds.draw(_marks, _age)
-	if floodgate and _extra_age < _extra.opens:
-		_extra_age += delta
-		_extra.draw(_marks, _extra_age)
-		if _extra.strikes(_extra_age - delta, _extra_age):
-			_strike(fold_strike_sound)
+	_run_folds(delta)
 	for wave in _waves:
 		if wave.age < wave.warning and wave.age + delta >= wave.warning:
 			_strike(wave_sound)
@@ -175,16 +169,35 @@ func go_on(delta: float) -> bool:
 	if not _waves.is_empty() and _waves[0].has_left_room():
 		_waves.pop_front()
 	_show_cable()
-	if _use.recovery_fraction > 0.0:
-		_use.recovery_fraction = maxf(1.0 - _age / _duration, 0.0)
-		var at := _flat(character.global_position)
-		_marks.ring(at, 1.25, 0.1, ArenaMarks.GOLD, 0.0, TAU * _use.recovery_fraction)
-		if _step == Step.SNAG:
-			_marks.label(at, "Snagged", ArenaMarks.GOLD, 3.1)
+	_show_recovery()
 	_marks.finish()
 	if _age >= _duration:
 		return _advance()
 	return true
+
+
+func _run_folds(delta: float) -> void:
+	if _step == Step.FOLDS:
+		if _folds.clamps(_age - delta, _age):
+			_strike(clamp_sound if clamp_sound else fold_strike_sound)
+		if _folds.strikes(_age - delta, _age):
+			_strike(fold_strike_sound)
+		_folds.draw(_marks, _age)
+	if floodgate and _extra_age < _extra.opens:
+		_extra_age += delta
+		_extra.draw(_marks, _extra_age)
+		if _extra.strikes(_extra_age - delta, _extra_age):
+			_strike(fold_strike_sound)
+
+
+func _show_recovery() -> void:
+	if _use.recovery_fraction <= 0.0:
+		return
+	_use.recovery_fraction = maxf(1.0 - _age / _duration, 0.0)
+	var at := _flat(character.global_position)
+	_marks.ring(at, 1.25, 0.1, ArenaMarks.GOLD, 0.0, TAU * _use.recovery_fraction)
+	if _step == Step.SNAG:
+		_marks.label(at, "Snagged", ArenaMarks.GOLD, 3.1)
 
 
 func _advance() -> bool:
@@ -402,18 +415,18 @@ func _check_strikes(victim: Character) -> void:
 	var point := _flat(victim.global_position)
 	for wave in _waves:
 		if wave.hits(id, point) and not victim.is_underground:
-			_land(victim, 38.0 / 34.0 if pattern == Pattern.CRAB else 1.0)
+			_land(victim, 38.0 / CRAB_DAMAGE if pattern == Pattern.CRAB else 1.0)
 	if _step == Step.FIRE or (_step == Step.LOCK and _age >= _duration):
 		_check_cable(victim, point - _flat(character.global_position))
 	if victim.is_underground:
 		return
 	if floodgate and _extra.hits(id, point, _extra_age):
-		_land(victim, 22.0 / 34.0)
+		_land(victim, 22.0 / CRAB_DAMAGE)
 	if _step == Step.FOLDS and _folds.hits(id, point, _age):
 		var extra := 0.0
 		if pattern == Pattern.PRESS:
 			extra = 6.0 if _phase == 3 else (2.0 if _phase == 2 else 0.0)
-		_land(victim, 1.0 + extra / 22.0)
+		_land(victim, 1.0 + extra / PRESS_DAMAGE)
 
 
 func _check_cable(victim: Character, relative: Vector2) -> void:
@@ -424,10 +437,10 @@ func _check_cable(victim: Character, relative: Vector2) -> void:
 		return
 	if _step == Step.LOCK and pattern == Pattern.CRAB and relative.length() < CORE:
 		_struck[id] = true
-		_land(victim, 38.0 / 34.0)
+		_land(victim, 38.0 / CRAB_DAMAGE)
 	elif _step == Step.FIRE and _tip_hits(previous, relative):
 		_struck[id] = true
-		_land(victim, 32.0 / 34.0 if pattern == Pattern.CRAB and _shot == 2 else 1.0)
+		_land(victim, 32.0 / CRAB_DAMAGE if pattern == Pattern.CRAB and _shot == 2 else 1.0)
 
 
 # The tip and the fox move in the same step. Test the lane at the instant
