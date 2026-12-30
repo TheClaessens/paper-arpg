@@ -1,8 +1,6 @@
 class_name DungeonPlan
 extends RefCounted
-## What a Dungeon is built from, worked out from its Seed: its layout and its navmesh. Only data, no nodes, so
-## it can be made on another thread while the player is still in the Dungeon before. The same Seed and tuning
-## give the same plan either way.
+## The layout and navmesh for a Dungeon. The same Seed and tuning give the same plan.
 
 var seed: int
 var layout: DungeonLayout
@@ -11,8 +9,6 @@ var navmesh: NavigationMesh
 var exit_room_only := false
 ## Whether the layout is whole: false when it gave up (.scratch/dungeon/spec.md, rule 13).
 var is_laid_out := false
-
-var _task := -1 # the one on another thread, or -1
 
 
 ## `empty_navmesh` is baked into, by the numbers it holds.
@@ -30,18 +26,6 @@ func make() -> void:
 	if exit_room_only:
 		layout.keep_exit_room()
 	_bake()
-
-
-## Starts making it on another thread. Whoever holds it calls finish() before reading it or letting it go.
-func start() -> void:
-	_task = WorkerThreadPool.add_task(make)
-
-
-## Waits until the other thread is done, if one is at it.
-func finish() -> void:
-	if _task != -1:
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
 
 
 ## Bakes the navmesh from the layout's floor, two triangles a cell (rule 17), not from the tiles.

@@ -10,6 +10,7 @@ signal exit_reached
 ## The player's Character came up to the rocks that only Burrow leads past, its AtRocks area. Each time.
 signal rocks_reached
 
+@export var look: GardenLook
 ## The ribbon's print once torn.
 @export var torn_ribbon: Texture2D
 ## The Sound of it tearing.
@@ -42,6 +43,8 @@ func _enter_tree() -> void:
 	if _made_tougher:
 		return
 	_made_tougher = true
+	if look:
+		look.dress(self)
 	for group: Node in [$Enemies, get_node_or_null(^"Optional")]:
 		for enemy: Enemy in (group.get_children() if group else []):
 			if enemy != boss:

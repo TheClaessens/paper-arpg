@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b5b3divmlo8hs"]
 
+[ext_resource type="VideoStream" path="res://skills/carrot_throw/previews/carrot_throw.ogv" id="p_carrot_throw"]
 [ext_resource type="Script" path="res://skills/projectile/throw.gd" id="1_throw"]
 [ext_resource type="PackedScene" path="res://skills/carrot_throw/carrot.tscn" id="2_carrot"]
 [ext_resource type="Resource" uid="uid://h0dl72cs6ogq" path="res://skills/aim_modes/line.tres" id="3_line"]
@@ -47,9 +48,12 @@ ball = ExtResource("2_carrot")
 super_ball = ExtResource("6_super_carrot")
 tags = Array[StringName]([&"Spell", &"Projectile", &"Damaging"])
 title = "Carrot Throw"
+description = "Throw a carrot straight ahead."
+preview = ExtResource("p_carrot_throw")
 icon = ExtResource("4_icon")
 aim_mode = ExtResource("3_line")
 cooldown = 1.5
+early_press = 0.15
 range = 8.0
 damage = 15.0
 knockback = 0.2

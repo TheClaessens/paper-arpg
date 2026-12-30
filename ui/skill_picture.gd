@@ -4,15 +4,15 @@ extends TextureRect
 ## state it is in (.scratch/skill-pictures/spec.md). The shader its scene carries does both.
 
 enum Look {
-	FULL, ## In its own colours: a Skill that is ready, a Node that holds points.
-	FADED, ## Its colours half drained: a Node that is open and holds none.
-	PRINTED, ## A dark print in one colour: a Node that is not open, a Skill On cooldown.
+	FULL, ## In its own colours: a Skill that is ready, an available or invested Node.
+	FADED, ## Its colours half drained: a locked Node.
+	PRINTED, ## A dark print in one colour: a Skill On cooldown.
 }
 
 ## How far FADED drains the colours.
 const FADE := 0.45
 
-## Cut to a square standing on its corner, the main slot's shape, in place of a circle.
+## Use the diamond cut for other screens that still call for it.
 @export var diamond := false:
 	set(value):
 		diamond = value

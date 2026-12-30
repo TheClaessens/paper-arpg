@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campaign/mooring_crab.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://scenes/campaign/looks/burrow.tres" id="2_look"]
+[ext_resource type="PackedScene" path="res://scenes/campaign/lantern.tscn" id="lamp"]
+
+[node name="Floodgate" instance=ExtResource("1_base")]
+look = ExtResource("2_look")
+drop_level = 18
+
+[node name="Boss" parent="Enemies" index="0"]
+position = Vector3(9.5, 0, 5)
+
+[node name="WestLight" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(2.5, 1.7, 10.5)
+light_color = Color(0.35, 0.92, 1, 1)
+
+[node name="EastLight" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(12.5, 1.7, 10.5)
+light_color = Color(0.35, 0.92, 1, 1)

@@ -5,8 +5,9 @@ extends Control
 ## does, and reports where it goes and where it lifts, or that the finger was lost without lifting;
 ## it takes a second finger while the thumb holds the stick. The Skill bar view shows it too, only
 ## to draw a slot: while the game is paused it takes no finger.
-## It is drawn as a Sticker in its Skill colour, a disc or, for the main slot, a diamond, in one of the
-## states of .scratch/ui-overhaul/spec.md, shared rule 11: Ready, filled with the Skill's picture; On
+## It is drawn as a Sticker in its Skill colour. The Combat and Skills fan uses round paper rims and
+## a wax envelope for Attack in the main slot. Other views can still use the diamond or disc.
+## Ready shows the Skill's picture. On
 ## cooldown, that picture as a dark print with the seconds left and a wedge in its own colours; Just
 ## came off cooldown, lit for a moment with sparks; Held, a small face sunk into its base; and Empty, a
 ## faint hatched shape with no face. Held and On cooldown can show together. A yellow ring behind the
@@ -50,9 +51,16 @@ const DIAMOND_SPARK_REACH := 55.0 / 108.0
 ## the face, and the Ink line around it.
 const SUPER_RING := 13.0
 const SUPER_LINE := 3.0
+const FAN_FACE_INSET := 14.0
+const FAN_PRESS_SCALE := 0.94
+const FAN_RING_OUTSET := 2.0
+const COST_CHECK_SECONDS := 0.1
 
-## The main slot is a diamond; the others are discs.
+## An optional cut for older slot pictures outside the fan.
 @export var diamond := false
+## Uses the paper rims and wax envelope shared by Combat and Skills.
+@export var fan_face := false
+@export var main_slot := false
 ## Degrees, clockwise: the Sticker's tilt, drawn only, so the picture, the seconds and the touch area
 ## stay upright.
 @export var tilt := 0.0
@@ -69,9 +77,17 @@ var ringed := false:
 	set(value):
 		if value != ringed:
 			ringed = value
-			queue_redraw()
+			_redraw_ring()
 ## Whether the slot's controller button or key is down: the Skill bar HUD sets it each frame.
 var button_held := false
+## A paused assignment must leave the icon readable even if its Cooldown has just started.
+var assignment := false
+## A slot already holding the selected Skill, in the Skill bar view only.
+var highlighted := false:
+	set(value):
+		if value != highlighted:
+			highlighted = value
+			_redraw_ring()
 
 var _skill: Skill
 var _finger := NO_FINGER # touch index that landed on the button
@@ -79,12 +95,17 @@ var _held_until := 0.0 # real seconds: Held shows at least until then
 var _fresh_until := 0.0 # real seconds: Just came off cooldown shows until then
 var _face_top := 0.0 # where the face sits when it neither sinks nor rises
 var _look := [] # the state last drawn, so the Sticker is only restyled when it changes
+var _cost_check_left := 0.0
+var _unaffordable := false
 
 @onready var _face: Control = $Face
 @onready var _sticker: Sticker = $Face/Sticker
 @onready var _picture: SkillPicture = $Face/Picture
 @onready var _count: Label = $Face/Count
 @onready var _sparks: Control = $Face/Sparks
+@onready var _wax: Control = $Face/Wax
+@onready var _cost_mark: Control = $Face/CostMark
+@onready var _fan_ring: Control = $FanRing
 
 
 func _ready() -> void:
@@ -92,6 +113,9 @@ func _ready() -> void:
 	_sticker.diamond = diamond
 	_sticker.perforated = diamond
 	_sticker.tilt = tilt
+	_wax.draw.connect(_draw_wax)
+	_cost_mark.draw.connect(_draw_cost_mark)
+	_fan_ring.draw.connect(_draw_fan_ring)
 	if diamond:
 		_count.theme_type_variation = &"SkillSlotCountMain"
 
@@ -102,6 +126,11 @@ func _ready() -> void:
 func place(at: Vector2, diameter: float, face := diameter) -> void:
 	size = Vector2.ONE * diameter
 	position = at - size / 2.0
+	if fan_face:
+		face = diameter - FAN_FACE_INSET
+		_sticker.wobble = 1.0
+		_sticker.hatched = false
+		_count.theme_type_variation = &"SkillSlotCountMain" if main_slot else &"SkillSlotCount"
 	_face.size = Vector2.ONE * face
 	_face_top = (diameter - face) / 2.0
 	_face.position = Vector2.ONE * _face_top
@@ -117,25 +146,13 @@ func place(at: Vector2, diameter: float, face := diameter) -> void:
 		spark.rotation_degrees = angles[i]
 		spark.position = _face.size / 2.0 + Vector2.UP.rotated(deg_to_rad(angles[i])) * reach - spark.pivot_offset
 	_look = [] # restyle with the new sizes
-	queue_redraw()
-
-
-## How far this slot's Sticker, `face` across, reaches right of and below the button's centre: its
-## face, its Ink line, Cut edge and wobble, and its base below. The furthest it reaches in any state:
-## a face that sinks or rises takes its base along, so the bottom stays put, and Held and Empty,
-## with no Cut edge, reach less.
-# shortcut: the tilt is left out (a disc's 4° moves its base half a unit); count it if a tilt grows.
-func drawn_reach(face: float) -> Vector2:
-	var half := face / 2.0
-	if diamond: # its rounded corners' centres stand (half - corner)·√2 out on the axes
-		half = (half - DIAMOND_CORNER) * sqrt(2.0) + DIAMOND_CORNER
-	var edge := get_theme_constant(&"ink_line", &"Sticker") + get_theme_constant(&"cut_edge", &"Sticker") \
-			+ _sticker.wobble / 2.0 # the wobble moves an edge up to half of it either way
-	return Vector2(half + edge, half + _base() + edge)
+	_redraw_ring()
 
 
 ## How far the base shows below the face when the slot is Ready: more under the diamond.
 func _base() -> int:
+	if fan_face:
+		return 4
 	return get_theme_constant(&"base_large" if diamond else &"base", &"Sticker")
 
 
@@ -158,6 +175,8 @@ func show_skill(skill: Skill) -> void:
 	if skill:
 		skill.ready_again.connect(light_up)
 	_picture.texture = skill.icon if skill else null
+	_cost_check_left = 0.0
+	_unaffordable = false
 	_look = []
 
 
@@ -184,7 +203,7 @@ func state() -> Array[StringName]:
 	var states: Array[StringName] = []
 	if _finger != NO_FINGER or button_held or now < _held_until:
 		states.append(&"held")
-	if _skill.cooldown_left > 0.0:
+	if not assignment and _skill.cooldown_left > 0.0:
 		states.append(&"on_cooldown")
 	elif states.is_empty() and now < _fresh_until:
 		states.append(&"just_came_off_cooldown")
@@ -202,26 +221,39 @@ func _restyle(states: Array[StringName]) -> void:
 	var empty := &"empty" in states
 	var base := _base()
 	var drop := 0.0
-	if held or empty:
+	if fan_face:
+		drop = 3.0 if held else 1.0 if cooling else 0.0
+	elif held or empty:
 		drop = base # sunk into its base; an empty slot sits as low
 	elif cooling:
 		drop = DIAMOND_COOLDOWN_SINK if diamond else COOLDOWN_SINK
 	elif fresh:
 		drop = -FRESH_RISE
+	var still := DisplayServer.accessibility_should_reduce_animation() == 1
+	if still:
+		drop = 0.0
 	_face.position.y = _face_top + drop
 	_sticker.base = 0 if empty else base - roundi(drop)
-	_sticker.edged = not (held or empty)
-	_sticker.hatched = not (held or empty)
-	_sticker.face_scale = HELD_SCALE if held else 1.0
+	_sticker.edged = fan_face or not (held or empty)
+	_sticker.hatched = not fan_face and not (held or empty)
+	var held_scale := 1.0 if still else FAN_PRESS_SCALE if fan_face else HELD_SCALE
+	_sticker.face_scale = held_scale if held else 1.0
 	var faint := &"empty_on_dark" if on_dark else &"empty"
 	_sticker.stripes = faint if empty else &"cooldown" if cooling else &""
 	_sticker.line = StringName(faint + "_line") if empty else &"ink"
-	_sticker.self_modulate = HELD_TINT if held else Color.WHITE
+	_sticker.self_modulate = HELD_TINT if held or _unaffordable else Color.WHITE
 	_sticker.paint_skill(_skill, "_dark" if held else "_light" if fresh else "")
 	_picture.look = SkillPicture.Look.PRINTED if cooling else SkillPicture.Look.FULL
 	_picture.self_modulate = _sticker.self_modulate
-	_picture.scale = Vector2.ONE * (HELD_SCALE if held else FRESH_PICTURE if fresh else 1.0)
-	_sparks.visible = fresh
+	_picture.scale = Vector2.ONE * (held_scale if held else FRESH_PICTURE if fresh and not fan_face and not still else 1.0)
+	_sparks.visible = fresh and not fan_face and not still
+	_cost_mark.visible = _unaffordable
+	var wax := fan_face and main_slot and _skill is Attack
+	_sticker.visible = not wax
+	_picture.visible = not wax
+	_wax.visible = wax
+	_wax.queue_redraw()
+	_redraw_ring()
 
 
 # _input, so the button claims its finger before the Touch stick or the world sees it.
@@ -230,7 +262,7 @@ func _restyle(states: Array[StringName]) -> void:
 func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch:
-		if touch.pressed and _finger == NO_FINGER and not get_tree().paused \
+		if touch.pressed and not touch.canceled and _finger == NO_FINGER and not get_tree().paused \
 				and is_visible_in_tree() and covers(touch.position):
 			_finger = touch.index
 			show_held()
@@ -242,7 +274,7 @@ func _input(event: InputEvent) -> void:
 				_finger = NO_FINGER
 				touch_ended.emit(touch.position)
 			else:
-				_lose_finger()
+				cancel_touch()
 		return
 	var drag := event as InputEventScreenDrag
 	if drag and drag.index == _finger:
@@ -254,11 +286,12 @@ func _notification(what: int) -> void:
 	# The app losing focus can take the finger with no lift this button hears. A pause can't: the
 	# button runs while paused (it inherits the HUD's process_mode ALWAYS, so it never gets
 	# NOTIFICATION_PAUSED) and follows its finger to the end.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_lose_finger()
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		cancel_touch()
 
 
-func _lose_finger() -> void:
+## Ends a touch that no longer belongs to this slot, without delivering a lift.
+func cancel_touch() -> void:
 	if _finger == NO_FINGER:
 		return
 	_finger = NO_FINGER
@@ -275,7 +308,7 @@ static func _is_lift(touch: InputEventScreenTouch) -> bool:
 
 # Behind the face, which is a child: a yellow disc with an Ink line, or a diamond in the main slot.
 func _draw() -> void:
-	if not ringed:
+	if fan_face or not ringed:
 		return
 	var middle := size / 2.0 + Vector2(0.0, _base() / 2.0) # between the face and its base
 	for ring: Array in [[SUPER_RING + SUPER_LINE, &"ink"], [SUPER_RING, &"yellow"]]:
@@ -288,15 +321,88 @@ func _draw() -> void:
 			draw_circle(middle, _face.size.x / 2.0 + out, colour, true, -1.0, true)
 
 
-func _process(_delta: float) -> void:
+func _redraw_ring() -> void:
+	if is_node_ready():
+		_fan_ring.queue_redraw()
+		queue_redraw()
+
+
+func _draw_fan_ring() -> void:
+	if not fan_face or not (ringed or highlighted or &"just_came_off_cooldown" in _look):
+		return
+	var center := size / 2.0
+	var radius := size.x / 2.0 + FAN_RING_OUTSET
+	_fan_ring.draw_arc(center, radius, 0.0, TAU, 56, _fan_ring.get_theme_color(&"post_ink", &"Sticker"), 6.0, true)
+	var gold := _fan_ring.get_theme_color(&"post_gold", &"Sticker")
+	_fan_ring.draw_arc(center, radius, 0.0, TAU, 56, gold, 3.0, true)
+	if ringed or highlighted:
+		PostPaper.diamond(_fan_ring, center + Vector2.UP * radius, 8.0, gold)
+
+
+func _process(delta: float) -> void:
+	if fan_face and is_processing_input():
+		_check_cost(delta)
 	var states := state()
 	if states != _look:
 		_look = states
 		_restyle(states)
 	# The share of the Cooldown done: none as it starts, so the face is all dark, the whole face as it ends.
-	var done := 1.0 - _skill.cooldown_fraction() if _skill and _skill.cooldown_left > 0.0 else 0.0
+	var done := 1.0 - _skill.cooldown_fraction() if &"on_cooldown" in states else 0.0
 	if _sticker.wedge != done:
 		_sticker.wedge = done
 		_picture.wedge = done
+		_wax.queue_redraw()
 	# The seconds left, rounded up so 2.1 reads 3; under one second the wedge alone.
-	_count.text = str(ceili(_skill.cooldown_left)) if _skill and _skill.cooldown_left >= 1.0 else ""
+	_count.text = str(ceili(_skill.cooldown_left)) if &"on_cooldown" in states and _skill.cooldown_left >= 1.0 else ""
+
+
+func _check_cost(delta: float) -> void:
+	_cost_check_left -= delta
+	if _cost_check_left > 0.0:
+		return
+	_cost_check_left = COST_CHECK_SECONDS
+	# Ask the Skill's existing rule without rebuilding its Snapshot for every rendered frame.
+	var blocked := _skill != null and _skill.character != null and not _skill.character.is_underground \
+			and _skill.cooldown_left == 0.0 and not _skill.can_activate()
+	if blocked != _unaffordable:
+		_unaffordable = blocked
+		_look = []
+
+
+func _draw_wax() -> void:
+	var center := _face.size / 2.0
+	var held := &"held" in _look
+	var radius := _face.size.x / 2.0 * _sticker.face_scale
+	var red := _wax.get_theme_color(&"post_red", &"Sticker")
+	PostPaper.seal(_wax, center, radius, red.darkened(0.13) if held else red)
+	_wax.draw_set_transform(center, deg_to_rad(-11.0))
+	var half := Vector2(0.58, 0.37) * radius
+	_wax.draw_rect(Rect2(-half, half * 2.0), _wax.get_theme_color(&"post_cream", &"Sticker"))
+	_wax.draw_polyline([Vector2(-half.x, -half.y), Vector2(0.0, half.y * 0.32),
+			Vector2(half.x, -half.y)], red, 3.0, true)
+	_wax.draw_line(Vector2(-half.x, half.y), Vector2(-half.x * 0.25, 0.0), red, 2.0, true)
+	_wax.draw_line(Vector2(half.x, half.y), Vector2(half.x * 0.25, 0.0), red, 2.0, true)
+	_wax.draw_circle(Vector2(0.0, half.y * 0.32), 4.0, red, true, -1.0, true)
+	_wax.draw_set_transform(Vector2.ZERO)
+	if &"on_cooldown" in _look:
+		var shade := Color(_wax.get_theme_color(&"post_ink", &"Sticker"), 0.66)
+		var dark_radius := radius * 0.92
+		if _sticker.wedge < 0.001:
+			_wax.draw_circle(center, dark_radius, shade, true, -1.0, true)
+			return
+		if _sticker.wedge > 0.999:
+			return
+		var wedge := PackedVector2Array([center])
+		var from := -PI / 2.0 + TAU * _sticker.wedge
+		for i in range(49):
+			var angle := lerpf(from, 3.0 * PI / 2.0, i / 48.0)
+			wedge.append(center + Vector2.from_angle(angle) * dark_radius)
+		_wax.draw_colored_polygon(wedge, shade)
+
+
+func _draw_cost_mark() -> void:
+	var at := Vector2(_face.size.x - 12.0, 12.0)
+	_cost_mark.draw_circle(at, 13.0, _cost_mark.get_theme_color(&"post_ink", &"Sticker"), true, -1.0, true)
+	var cream := _cost_mark.get_theme_color(&"post_cream", &"Sticker")
+	_cost_mark.draw_arc(at, 12.0, 0.0, TAU, 28, cream, 2.0, true)
+	_cost_mark.draw_line(at + Vector2(-6.0, 6.0), at + Vector2(6.0, -6.0), cream, 2.0, true)

@@ -114,6 +114,8 @@ func test_an_aim_near_a_carrot_snaps_to_it_and_the_marker_turns_golden() -> void
 	var spot := player.get_node("AimMarker/Spot") as MeshInstance3D
 	player.show_aim(burrow, Vector3(4.0, 0.0, 0.0), false)
 	assert_true(spot.get_instance_shader_parameter(&"golden") as bool)
+	assert_almost_eq(-spot.basis.z.normalized(), Vector3(4.0, 0.0, 1.0).normalized(), Vector3.ONE * 0.02,
+			"the notch points to the snapped Landing spot")
 	assert_true((player.get_node("AimMarker/Target") as Node3D).visible)
 	assert_eq(burrow.target_for(Vector3(4.0, 0.0, 0.0)), carrot)
 	player.show_aim(burrow, Vector3(-4.0, 0.0, 0.0), false)

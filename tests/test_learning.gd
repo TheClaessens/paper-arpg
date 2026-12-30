@@ -2,6 +2,7 @@ extends GutTest
 ## Learning Skills at Checkpoints (.scratch/learn-skills/spec.md): what is open and what waits, the way
 ## through the Learn screen, and the rocks in the Fallen arch.
 
+const Fixture := preload("res://tests/fixture.gd")
 const GameScene := preload("res://scenes/game.tscn")
 const GATE := preload("res://scenes/first_act/garden_gate.tscn")
 const ARCH := "res://scenes/first_act/fallen_arch.tscn"
@@ -224,6 +225,42 @@ func test_every_skill_of_a_checkpoint_has_its_card() -> void:
 			assert_ne(skill.description, "", skill.title)
 			assert_not_null(skill.preview, skill.title)
 			assert_not_null(skill.icon, skill.title)
+
+
+func test_a_preview_that_stops_before_its_first_frame_leaves_a_usable_learn_card() -> void:
+	_reach(2)
+	screen.open()
+	var card := _card("Burrow")
+	var picture := card.get_node("Picture") as SkillPicture
+	var film := card.get_node("Preview/%Player") as VideoStreamPlayer
+	assert_true(film.is_playing())
+	assert_false(picture.visible)
+	film.stop()
+	await wait_process_frames(2)
+	assert_true(picture.is_visible_in_tree())
+	assert_eq(picture.look, SkillPicture.Look.FULL)
+	assert_false(card.disabled)
+
+
+func test_a_drag_or_interruption_cannot_teach_a_skill_on_release() -> void:
+	_reach(2)
+	screen.learn_sound = null
+	screen.open()
+	screen._show_slots()
+	await wait_process_frames(2)
+	var at := _slot(1).get_global_rect().get_center()
+	var move := Vector2(32, 0)
+	Fixture.finger(self, at, true, true)
+	Fixture.finger_moves(self, at + move, move, true)
+	Fixture.finger(self, at, false, true)
+	assert_false(player.knows(BURROW), "dragged, even though the pointer returned")
+	Fixture.finger(self, at, true, true)
+	screen.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Fixture.finger(self, at, false, true)
+	assert_false(player.knows(BURROW), "interrupted")
+	Fixture.finger(self, at, true, true)
+	Fixture.finger(self, at, false, true)
+	assert_true(player.knows(BURROW), "a fresh tap still works")
 
 
 func test_putting_a_skill_in_a_slot_plays_only_the_sound_of_learning() -> void:

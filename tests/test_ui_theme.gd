@@ -21,6 +21,16 @@ func test_every_type_variation_a_scene_asks_for_is_in_the_theme() -> void:
 				assert_ne(theme.get_type_variation_base(variation), &"", "%s asks for %s" % [file, variation])
 
 
+func test_every_post_colour_used_by_the_ui_is_in_the_theme() -> void:
+	var asks := RegEx.create_from_string('&"(post_\\w+)"')
+	var theme := ThemeDB.get_project_theme()
+	for file in DirAccess.get_files_at("res://ui"):
+		if file.ends_with(".gd"):
+			for found in asks.search_all(FileAccess.get_file_as_string("res://ui/" + file)):
+				var role := StringName(found.get_string(1))
+				assert_true(theme.has_color(role, &"Sticker"), "%s asks for %s" % [file, role])
+
+
 # Shared rule 7: outwards from the piece's Ink line (4 outside its rect), 4 Ink, 6 Focus yellow,
 # 4 Ink. The outer Ink ring is drawn 14 wide under the yellow band, so no seam shows between them.
 # On a menu button or a slot it hugs the base too.

@@ -1,19 +1,8 @@
 class_name SkillPage
 extends Control
-## The Skill page (see GLOSSARY.md): a Menu screen for one of the player's Skills, opened from the Skill
-## bar view's page button (see PauseMenu). It draws the Skill's tree as a map the player drags (rule 19):
-## the Skill at its root, each Node where the developer set it (TreeNode.position), and the Connections
-## between them, lit in the Skill colour between Nodes that hold points. The header shows the title, the
-## Character level, the Experience toward the next and the points left (.scratch/shared-points/spec.md).
-## Pressing a Node glides it to the left, rings it, and opens its panel on the right (rules 21 to 23):
-## what it does, its Rank, its numbers before and after the next point, what it needs while it is not
-## open, and two buttons, Invest and a smaller Take back, each shown while it applies to the Node (rule
-## 22). A Socket's panel holds the Socket picker once its point is in. The Skill's own panel shows its
-## numbers as built now in wells (case 1). A Node with a Preview shows it in place of its icon. Pressing
-## another Node switches the panel; dragging the tree, its close button, or Back closes it (rule 24). The
-## Read-out line says why a change was refused or what it cleared (case 4). On a controller focus starts on
-## the Skill or the Node last inspected, and a direction moves it to the nearest Node that way, scrolling
-## the tree to keep it in view; the Controller hints say what A and B do here (case 3).
+## Pan the authored tree independently of the paper held at its right edge. An inspection
+## survives panning until the player taps empty space, closes it or chooses another Node.
+## The page reads the Skill and asks the player's Build to make each change.
 
 ## Back was pressed.
 signal back_pressed
@@ -26,15 +15,11 @@ const WellScene := preload("res://ui/number_well.tscn")
 const UNITS: Dictionary[StringName, String] = {Skill.COOLDOWN: " s"}
 ## How a button that refuses is faded, as a Socket picker row is.
 const DIM := SupportRow.DIM
-## Where a pressed Node's centre glides to: this far from the map's left edge, at its mid-height.
-const PRESSED_LEFT := 150.0
-## How long the glide takes, in seconds.
-const GLIDE := 0.25
 ## How much room a focused Node keeps from the map's edges, and from the panel, when the tree scrolls.
 const IN_VIEW := 96.0
 ## How much room the opening keeps between the map's edges and the Nodes it shows whole.
 const OPENING_MARGIN := 16.0
-## The width of a Connection in the Skill colour.
+## The width of an invested path.
 const LINE := 5.0
 ## How far a finger or the mouse moves before it drags the tree rather than pressing a Node.
 const DRAG_SLOP := 12.0
@@ -57,7 +42,8 @@ var _shown: SkillNodeButton # whose panel is open, or null
 var _said := "" # what the Read-out line says of the last change
 var _last: Dictionary[Skill, TreeNode] = {} # the Node last inspected on each Skill's page; null for the Skill
 var _by_pointer := false # the last press was a tap or a click, as the pause menu tracks it
-var _glide: Tween # the tree gliding a pressed Node to the left
+var _pointer_down := false
+var _tap := MenuTap.new()
 var _moved := 0.0 # how far the pointer has moved since it went down
 
 @onready var _content: Control = %Content
@@ -65,11 +51,9 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _tree: Control = %Tree
 @onready var _lines: Control = %Lines
 @onready var _name: Label = %SkillName
-@onready var _character_level: Label = %CharacterLevel
-@onready var _bar: Control = %Bar
-@onready var _fill: Control = %Fill
-@onready var _experience: Label = %Experience
-@onready var _points: Label = %Points
+@onready var _body: ScrollContainer = %Body
+@onready var _refund: Label = %Refund
+@onready var _full_refund: Label = %FullRefund
 @onready var _seal: Control = %Seal
 @onready var _panel: Control = %Panel
 @onready var _preview: Preview = %Preview
@@ -82,7 +66,6 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 @onready var _stats: Control = %Stats
 @onready var _picker: Control = %Picker
 @onready var _rows: Control = %Rows
-@onready var _spacer: Control = %Spacer
 @onready var _buttons_row: Control = %Buttons
 @onready var _invest: Button = %Invest
 @onready var _take_back: Button = %TakeBack
@@ -93,21 +76,47 @@ var _moved := 0.0 # how far the pointer has moved since it went down
 
 func _ready() -> void:
 	(%Back as Button).pressed.connect(_leave) # in one go: the panel has its own close button
-	_invest.pressed.connect(func() -> void: _answer(player.build.invest(_skill, _shown.node), invest_sound))
-	_take_back.pressed.connect(func() -> void: _answer(player.build.take_back(_skill, _shown.node), take_back_sound))
-	(%Close as Button).pressed.connect(back)
-	_map.gui_input.connect(_drag)
+	_invest.pressed.connect(_change_point.bind(true))
+	_take_back.pressed.connect(_change_point.bind(false))
+	(%Close as Button).pressed.connect(_close_pressed)
+	PostPaper.title(_name, 43, &"post_cream")
+	PostPaper.title(_title, 31)
+	PostPaper.title(_refund, 20, &"post_brown")
+	_refund.label_settings.font = get_theme_font(&"font", &"Button")
+	Console.closed.connect(_resume_inspection)
+	PostPaper.back(%Back as Button)
+	PostPaper.action(_invest, true)
+	PostPaper.action(_take_back)
+	_preview.tappable = true
+	_preview.pause_changed.connect(_film_state.unbind(1))
+	_preview.visibility_changed.connect(_film_state)
+	for hint in _hints.get_children():
+		PostPaper.title(hint.get_child(1) as Label, 22, &"post_cream")
+	_panel.draw.connect(_draw_paper)
+	_map.gui_input.connect(_map_input)
 	_lines.draw.connect(_draw_lines)
 	_seal.draw.connect(_draw_tape)
 	_tree.item_rect_changed.connect(_show_labels) # each time the tree moves
 	var ink := get_theme_color(&"ink", &"Sticker") # the icons are white
 	(%Needs/Margin/Row/Lock as Control).self_modulate = ink
-	(%Invest/Row/Lock as Control).self_modulate = get_theme_color(&"text", &"Sticker")
+	var cross := %Close/Cross as Control
+	cross.self_modulate = cross.get_theme_color(&"post_ink", &"Sticker")
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_VISIBILITY_CHANGED]:
+		_tap.cancel()
+		_pointer_down = false
+
+
 func _input(event: InputEvent) -> void:
+	if is_visible_in_tree():
+		_tap.track(event, DRAG_SLOP)
+		var mouse := event as InputEventMouseButton
+		if mouse and mouse.button_index == MOUSE_BUTTON_LEFT:
+			_pointer_down = mouse.pressed and not mouse.canceled
 	if event is InputEventMouseButton or event is InputEventScreenTouch:
 		_by_pointer = true
 		if event.is_pressed():
@@ -115,17 +124,32 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		_by_pointer = false
 		_moved = 0.0
+		if not _shown or not is_visible_in_tree() or Console.is_open() or not event.is_pressed():
+			return
+		var pad := event as InputEventJoypadButton
+		var key := event as InputEventKey
+		if _preview.visible and ((pad and pad.button_index == JOY_BUTTON_X) or (key and key.keycode == KEY_X)):
+			_preview.toggle_pause()
+		elif event.is_action_pressed(&"ui_page_down", true) or (pad and pad.button_index == JOY_BUTTON_RIGHT_SHOULDER):
+			_body.scroll_vertical += 120
+		elif event.is_action_pressed(&"ui_page_up", true) or (pad and pad.button_index == JOY_BUTTON_LEFT_SHOULDER):
+			_body.scroll_vertical -= 120
+		else:
+			return
+		get_viewport().set_input_as_handled()
 
 
 ## Shows `skill` with its panel closed, its tree placed so the Skill, or the Node last inspected on
 ## its page, is in view and has focus (edge case 3).
 func show_skill(skill: Skill) -> void:
+	_tap = MenuTap.new()
+	_moved = 0.0
 	_skill = skill
 	_said = ""
 	_build_tree()
 	_close_panel()
 	var last: TreeNode = _last.get(skill)
-	_tree.position = Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(last) if last else _opening()
+	_tree.position = _opening()
 	(_buttons[last] if last else _root).grab_focus(_by_pointer)
 	_show_labels() # the tree may stand where it stood, so it sent no move
 
@@ -136,6 +160,7 @@ func show_device(device: InputDevice.Device) -> void:
 	# The panel and the map stop above the hints, so no piece of the tree shows beside them.
 	var above := -_hints.get_combined_minimum_size().y - get_theme_constant(&"space_m", &"Sticker") if _hints.visible else 0.0
 	_panel.offset_bottom = above
+	_panel.queue_redraw()
 	_map.offset_bottom = above
 	_show_labels()
 
@@ -156,6 +181,8 @@ func places_for_a_point() -> Array[Control]:
 
 ## The header's back arrow leaves the page even with a panel open, closing it first.
 func _leave() -> void:
+	if not _tap.allows():
+		return
 	_close_panel()
 	back_pressed.emit()
 
@@ -171,7 +198,7 @@ func back() -> bool:
 
 
 ## A button for the Skill and for each Node, where the developer set it, and a pill on each
-## Connection from a Node saying how many points it asks.
+## Connection that asks for more than one point.
 func _build_tree() -> void:
 	for child in _tree.get_children():
 		if child != _lines:
@@ -185,9 +212,9 @@ func _build_tree() -> void:
 		button.show_node(_skill, node)
 		_buttons[node] = button
 		for connection in node.connections:
-			if connection.from:
+			if connection.from and connection.points > 1:
 				var pill: Control = PillScene.instantiate()
-				(pill.get_node(^"Margin/Text") as Label).text = "%d PT%s" % [connection.points, "S" if connection.points > 1 else ""]
+				(pill.get_node(^"Margin/Text") as Label).text = "%d PTS" % connection.points
 				_tree.add_child(pill)
 				pill.position = _curve(connection.from.position, node.position).sample(0, 0.5) - pill.get_combined_minimum_size() / 2.0
 	for node in _buttons: # over the pills
@@ -205,35 +232,43 @@ func _add_button() -> SkillNodeButton:
 	var button: SkillNodeButton = NodeScene.instantiate()
 	_tree.add_child(button)
 	button.pressed.connect(_press.bind(button))
-	button.focus_entered.connect(_keep_in_view.bind(button))
+	button.focus_entered.connect(_node_focused.bind(button))
 	button.gui_input.connect(_drag) # a drag can start on a Node
 	return button
 
 
 ## Shows everything as the Skill stands now: the header, each Node, the lines, the panel and the
 ## Read-out line.
-func _refresh() -> void:
+func _refresh(keep_inspected_in_view := false) -> void:
 	var level := player.character_level
 	_name.text = _skill.title
-	_character_level.text = "Character level %d" % level.current
-	_experience.text = "%d / %d" % [level.experience, level.needed()]
-	_fill.offset_right = _bar.size.x * level.experience / level.needed()
-	_points.text = str(player.build.points)
+	_name.accessibility_description = "Level %d, %d / %d XP, %d points" % [
+		level.current, level.experience, level.needed(), player.build.points
+	]
+	queue_redraw()
 	_root.show_root(_skill)
+	var inspected_node := _shown.node if _shown else null
+	var refund := _skill.refund(inspected_node) if inspected_node and _skill.rank(inspected_node) > 0 else null
 	for node in _buttons:
-		_buttons[node].show_node(_skill, node)
+		var button := _buttons[node]
+		button.show_node(_skill, node)
+		button.refund_marked = refund != null and (node == inspected_node or node in refund.cleared)
 	_lines.queue_redraw()
 	if _shown:
-		_show_panel()
+		_show_panel(refund)
+		var cleared := refund.cleared if refund else ([] as Array[TreeNode])
+		if keep_inspected_in_view or not cleared.is_empty():
+			_keep_in_view(_shown, cleared)
 	_readout_said.text = _said
 	_readout.visible = _said != ""
 	_hints.set_word("A", "Inspect" if not _shown else "Choose" if _shown.node else "") # the Skill's panel has no button
 	_hints.set_word("B", "Close" if _shown else "Back")
+	_film_state()
 
 
-## Opens the panel of `button`'s Node, gliding it to the left; focus goes to Invest, else Take back.
+## Opens the panel of `button`'s Node, keeping it in view; focus goes to Invest, else Take back.
 func _press(button: SkillNodeButton) -> void:
-	if _moved > DRAG_SLOP: # the press ended a drag that started on it
+	if not _tap.allows() or _moved > DRAG_SLOP: # the press ended a drag that started on it
 		return
 	Sounds.play(press_sound)
 	if _shown:
@@ -242,26 +277,78 @@ func _press(button: SkillNodeButton) -> void:
 	button.inspected = true
 	_last[_skill] = button.node
 	_said = ""
+	_refresh(true)
+	_body.scroll_vertical = 0
+	_focus_action(button)
+
+
+func _focus_action(button: SkillNodeButton) -> void:
+	if _take_back.is_visible_in_tree() and player.build.points == 0:
+		_take_back.grab_focus(_by_pointer)
+	else:
+		_first_shown([_invest, _take_back], button).grab_focus(_by_pointer)
+
+
+func _resume_inspection() -> void:
+	if not is_visible_in_tree() or not _skill:
+		return
+	_tap.cancel()
+	_pointer_down = false
+	_said = ""
 	_refresh()
-	var target := Vector2(PRESSED_LEFT, _map.size.y / 2.0) - _spot(button.node)
-	_glide = create_tween()
-	_glide.tween_property(_tree, ^"position", target, GLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_first_shown([_invest, _take_back], button).grab_focus(_by_pointer)
+	if _shown:
+		_focus_action(_shown)
+	else:
+		var last: TreeNode = _last.get(_skill)
+		(_buttons[last] if last else _root).grab_focus(_by_pointer)
 
 
 ## Fills the panel for the open Node: the Skill's own (case 1), a Socket's (rule 23) or a Node's
 ## (rule 22), with the needed Connection named while it is not open (case 2).
-func _show_panel() -> void:
+func _show_panel(refund: Skill.Refund) -> void:
 	_fill_panel()
-	_preview.show_film(_shown.node.preview if _shown.node else null, _rank.text)
-	_seal.visible = not _preview.visible # the panel hasn't room for both
-	# The Preview takes the room left over, but for what the focus ring around the buttons needs.
-	_spacer.size_flags_vertical = SIZE_FILL if _preview.visible else SIZE_EXPAND_FILL
-	(%Rank as Control).visible = _rank.text != "" and not _preview.visible # a Skill without Nodes holds no points
+	_refund.text = _refund_text(refund) if refund else ""
+	if _shown.node:
+		_preview.show_film(_shown.node.preview, "", _shown.node)
+	else:
+		_preview.show_film(_skill.preview, "", _skill)
+	_film_state()
+	(%Rank as Control).visible = _rank.text != ""
+	_body.offset_bottom = -96 if _buttons_row.visible else -4
+	# Keep the refund beside Take back. A long list gets the top of the scrollable paper.
+	_refund.visible = _refund.text != ""
+	_full_refund.visible = _refund.visible and _refund.get_line_count() > 3
+	if _refund.visible:
+		_take_back.accessibility_description = _refund.text
+		if _full_refund.visible:
+			_full_refund.text = _refund.text
+			_refund.text = _refund.text.get_slice("\n", 0) + " · See losses above"
+		_refund.offset_top = _refund.offset_bottom - _refund.get_combined_minimum_size().y
+		_body.offset_bottom = _refund.offset_top - 6
 	_does.visible = _does.text != ""
 	_numbers.visible = _numbers.get_child_count() > 0
 	_needs.visible = _needs_said.text != ""
 	_stats.visible = _stats.get_child_count() > 0
+
+
+func _film_state() -> void:
+	var word := "Resume" if _preview.is_paused() else "Pause"
+	_hints.set_word("X", word if _shown and _preview.visible else "")
+	_seal.visible = not _preview.visible and not _picker.visible
+
+
+func _close_pressed() -> void:
+	if _tap.allows():
+		back()
+
+
+func _change_point(investing: bool) -> void:
+	if not _tap.allows() or not _shown or not _shown.node:
+		return
+	if investing:
+		_answer(player.build.invest(_skill, _shown.node), invest_sound)
+	else:
+		_answer(player.build.take_back(_skill, _shown.node), take_back_sound)
 
 
 func _fill_panel() -> void:
@@ -280,13 +367,11 @@ func _fill_panel() -> void:
 		_does.text = ""
 		_add_wells()
 		_buttons_row.visible = false
-		_spacer.visible = true
 		return
 	var rank := _skill.rank(node)
 	_title.text = node.title
 	_rank.text = "RANK %d / %d" % [rank, node.highest_rank]
 	if node.is_socket:
-		var held: Modifier = _skill.socketed.get(node)
 		_does.text = "" if rank > 0 else "Empty" # with its point in, the picker shows what it holds
 		_picker.visible = rank > 0
 		if rank > 0:
@@ -303,20 +388,43 @@ func _fill_panel() -> void:
 		_does.text = "\n".join(does)
 		if rank < node.highest_rank:
 			_add_numbers(effect)
-	if not _skill.is_open(node):
-		_needs_said.text = player.build.why_not_invested(_skill, node)
-	_spacer.visible = not _picker.visible
-	# Invest below the highest Rank, Take back above 0 (rule 22). Invest is drawn locked
-	# while the Node is not open, and faded while refused; a press still says why (rule 25).
+		elif node.is_travel and effect:
+			var now := _skill.shown_numbers()
+			for change in effect.number_changes:
+				if now.has(change.number):
+					_add_number("%s %s" % [change.number, _number(now[change.number])])
+	var reason := player.build.why_not_invested(_skill, node)
 	_buttons_row.visible = true
 	_invest.visible = rank < node.highest_rank
 	_take_back.visible = rank > 0
-	(_invest.get_node(^"Row/Lock") as Control).visible = not _skill.is_open(node)
-	_invest.modulate = DIM if player.build.why_not_invested(_skill, node) != "" else Color.WHITE
+	_invest.text = "Invest 1" if _skill.is_open(node) else "Locked"
+	_invest.modulate = DIM if reason != "" else Color.WHITE
+	if _invest.visible:
+		_needs_said.text = reason
+	else:
+		_needs_said.text = "Max rank"
+	(%Needs/Margin/Row/Lock as Control).visible = not _skill.is_open(node)
+	_invest.focus_neighbor_left = _invest.get_path_to(_take_back) if _take_back.visible else ^"."
+	_take_back.focus_neighbor_right = _take_back.get_path_to(_invest) if _invest.visible else ^"."
 	# Focus stays in the panel while it is open: up from the buttons reaches the picker's last row.
 	var up: Control = _rows.get_child(-1) if _picker.visible and _rows.get_child_count() > 0 else null
 	for button: Button in [_invest, _take_back]:
 		button.focus_neighbor_top = button.get_path_to(up) if up else ^"."
+
+
+func _refund_text(result: Skill.Refund) -> String:
+	var lost := PackedStringArray()
+	var returned := PackedStringArray()
+	for child in result.cleared:
+		lost.append(child.title)
+	for socket in result.sockets:
+		returned.append(_skill.socketed[socket].title)
+	var text := "Refund 1 point" if result.points == 1 else "Refund %d points" % result.points
+	if not lost.is_empty():
+		text += "\nRemoves " + ", ".join(lost)
+	if not returned.is_empty():
+		text += "\nReturns " + ", ".join(returned)
+	return text
 
 
 ## A well for each of the Skill's numbers as built now, with its Nodes and Supports, that the player
@@ -343,9 +451,7 @@ func _add_wells() -> void:
 		_stats.add_child(well)
 
 
-## Each number `effect` changes, before and after it: "Range 12 → 13". They stand side by side, as a line each
-## leaves a Preview no room on a phone. Each is a Label of its own: in one text, the phone broke a line inside
-## a number, even at spaces made not to break.
+## A separate label per change lets the numbers wrap as a group without splitting a value.
 func _add_numbers(effect: Modifier) -> void:
 	if not effect:
 		return
@@ -354,10 +460,14 @@ func _add_numbers(effect: Modifier) -> void:
 	for name in after:
 		var was: float = before.get(name, 0.0)
 		if not is_equal_approx(was, after[name]):
-			var said := Label.new()
-			said.theme_type_variation = &"CaptionInk"
-			said.text = "%s %s → %s" % [name, _number(was), _number(after[name])]
-			_numbers.add_child(said)
+			_add_number("%s %s → %s" % [name, _number(was), _number(after[name])])
+
+
+func _add_number(text: String) -> void:
+	var said := Label.new()
+	said.theme_type_variation = &"PageNumber"
+	said.text = text
+	_numbers.add_child(said)
 
 
 ## `value` with at most two decimals and none trailing: "25", "0.5".
@@ -412,6 +522,8 @@ func _add_row(socket: TreeNode, support: Modifier, in_socket: bool, state: Strin
 
 ## Puts `support` in `socket`, or takes it out when it is the one there. A refusal says why.
 func _choose(socket: TreeNode, support: Modifier) -> void:
+	if not _tap.allows():
+		return
 	var taking_out: bool = support == null or _skill.socketed.get(socket) == support
 	if taking_out:
 		_answer(player.build.unsocket_support(_skill, socket), take_back_sound)
@@ -425,6 +537,8 @@ func _choose(socket: TreeNode, support: Modifier) -> void:
 
 # Says that `support` sits on another Skill, and keeps focus on its row, the `row`th.
 func _say_where(support: Modifier, on: Skill, row: int) -> void:
+	if not _tap.allows():
+		return
 	_answer(Build.Answer.new("%s is on %s" % [support.title, on.title]), socket_sound)
 	(_rows.get_child(row) as SupportRow).grab_focus(_by_pointer)
 
@@ -453,12 +567,20 @@ func _close_panel() -> void:
 		_shown.inspected = false
 	_shown = null
 	_panel.visible = false
+	_preview.show_film(null, "")
 	_refresh() # the Controller hints
 
 
-## Drags the tree once the pointer has moved past DRAG_SLOP, closing the panel (rule 24) with focus
-## back on its Node, as far as keeps the map's middle on the tree, or no further out than it stands:
-## a glide to a far Node puts it past that, and the tree must not jump. A touch drags as the mouse does.
+func _map_input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouseButton
+	if mouse and mouse.button_index == MOUSE_BUTTON_LEFT and not mouse.pressed:
+		if _tap.allows() and _moved <= DRAG_SLOP and not mouse.canceled:
+			back()
+	else:
+		_drag(event)
+
+
+## A drag over either a Node or empty ground pans the exposed part of the tree.
 func _drag(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if not motion or not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -466,25 +588,33 @@ func _drag(event: InputEvent) -> void:
 	_moved += motion.relative.length()
 	if _moved <= DRAG_SLOP:
 		return
-	if _shown:
-		back()
-	if _glide:
-		_glide.kill()
 	var area := _area()
 	var middle := _map.size / 2.0
+	if _shown:
+		middle.x -= _panel.size.x * 0.5
 	var at := _tree.position
 	_tree.position = (at + motion.relative).clamp((middle - area.end).min(at), (middle - area.position).max(at))
 
 
-## Scrolls the tree just enough to keep `button` in view, clear of the panel while it is open.
-func _keep_in_view(button: SkillNodeButton) -> void:
-	if _glide:
-		_glide.kill()
+# A pointer gives the button focus on contact. Wait for the lift to move it
+# in _press(), or let a drag pan from exactly where the finger landed.
+func _node_focused(button: SkillNodeButton) -> void:
+	if not _pointer_down:
+		_keep_in_view(button)
+
+
+## Keeps the button clear of the panel, along with any Nodes whose Rank would be cleared that fit.
+func _keep_in_view(button: SkillNodeButton, cleared: Array[TreeNode] = []) -> void:
 	var view := Rect2(Vector2.ZERO, _map.size).grow(-IN_VIEW)
 	if _panel.visible:
 		view.end.x -= _panel.size.x
 	var at := _tree.position + _spot(button.node)
-	_tree.position += at.clamp(view.position, view.end) - at
+	var marked := Rect2(at, Vector2.ZERO)
+	for other in cleared:
+		marked = marked.expand(_tree.position + other.position)
+	if marked.size.x > view.size.x or marked.size.y > view.size.y:
+		marked = Rect2(at, Vector2.ZERO)
+	_tree.position += marked.position.clamp(view.position, view.end - marked.size) - marked.position
 
 
 ## Shows the labels of the pieces in view on the map and hides the others'.
@@ -494,16 +624,17 @@ func _show_labels() -> void:
 		button.show_labels(view.intersects(Rect2(_tree.position + button.position, button.size)))
 
 
-## Where the tree opens with no Node inspected yet: the Skill at PRESSED_LEFT, and up and down the whole
-## tree with its labels centred in the map. When that is taller than the map, the Skill with the Nodes its
-## own Connections lead to is centred, or, when they are taller too, the highest of them is just inside its
-## top edge. Either way the Skill itself stays fully in view.
+## Center the entire tree if it fits. On larger trees, keep the root and its first
+## choices in reach, then let the player pan without reducing the targets.
 func _opening() -> Vector2:
-	var whole := _root.get_rect()
+	var whole := _root.labelled_rect()
 	for node in _buttons:
 		whole = whole.merge(_buttons[node].labelled_rect())
+	var x := maxf(IN_VIEW, _map.size.x / 2.0 - whole.get_center().x)
+	if whole.size.x > _map.size.x:
+		x = IN_VIEW
 	if whole.size.y <= _map.size.y:
-		return Vector2(PRESSED_LEFT, _map.size.y / 2.0 - whole.get_center().y)
+		return Vector2(x, _map.size.y / 2.0 - whole.get_center().y)
 	var ring := _root.get_rect()
 	for node in _buttons:
 		if node.connections.any(func(connection: Connection) -> bool: return not connection.from):
@@ -512,7 +643,7 @@ func _opening() -> Vector2:
 	var y := _map.size.y / 2.0 - ring.get_center().y if ring.size.y <= room else OPENING_MARGIN - ring.position.y
 	var skill := _root.get_rect()
 	y = clampf(y, OPENING_MARGIN - skill.position.y, _map.size.y - OPENING_MARGIN - skill.end.y)
-	return Vector2(PRESSED_LEFT, y)
+	return Vector2(x, y)
 
 
 ## Where the whole tree stands within itself: every button's rect.
@@ -542,27 +673,51 @@ func _draw_tape() -> void:
 	MenuGround.airmail(_seal, Rect2(0, _seal.size.y / 2.0 - 4.0, _seal.size.x, 8.0))
 
 
-## Print each Connection on a strip of paper. A solid Skill colour joins Nodes that hold points,
-## a dashed route marks every other Connection.
+func _draw() -> void:
+	if not player or not _skill:
+		return
+	var inside := SafeArea.within_margin(self)
+	var top := inside.position.y + 80
+	PostPaper.garden(self, Rect2(0, top, size.x, size.y - top))
+	PostPaper.header(self, top)
+	var y := inside.position.y + 34
+	var level := player.character_level
+	var fraction := float(level.experience) / level.needed()
+	PostPaper.progress(self, Vector2(inside.get_center().x + 80, y), level.current, fraction)
+	PostPaper.points(self, Vector2(inside.end.x - 104, y), player.build.points)
+
+
+func _draw_paper() -> void:
+	var edge := size - _content.position - _panel.position
+	PostPaper.sheet(_panel, Rect2(0, 0, edge.x, edge.y + _map.offset_bottom))
+
+
 func _draw_lines() -> void:
 	_lines.draw_set_transform(-_lines.position)
-	var paper := get_theme_color(&"cut_edge", &"Sticker")
-	var ink := get_theme_color(&"tile", &"Sticker")
+	var brown := _lines.get_theme_color(&"post_brown", &"Sticker")
+	var gold := _lines.get_theme_color(&"post_gold", &"Sticker")
+	var cream := _lines.get_theme_color(&"post_cream", &"Sticker")
+	var unmet := _lines.get_theme_color(&"post_unmet_line", &"Sticker")
 	for node in _skill.tree_nodes():
 		for connection in node.connections:
 			var line := _curve(_spot(connection.from), node.position)
-			var path := line.get_baked_points()
-			_lines.draw_polyline(path, paper, LINE + 7.0, true)
-			if _skill.rank(node) > 0 and (not connection.from or _skill.rank(connection.from) > 0):
-				_lines.draw_polyline(path, _skill.colour(), LINE, true)
+			var met := _skill.is_met(connection)
+			if _skill.rank(node) > 0 and met:
+				var path := line.get_baked_points()
+				_lines.draw_polyline(path, brown, LINE + 4.0, true)
+				_lines.draw_polyline(path, gold, LINE, true)
+				PostPaper.diamond(_lines, line.sample(0, 0.5), 6, gold)
 			else:
+				var color := cream if met else unmet
 				for distance in range(0, floori(line.get_baked_length()), 14):
 					var start := line.sample_baked(distance)
-					_lines.draw_line(start, line.sample_baked(distance + 7), ink, 3.0, true)
+					_lines.draw_line(start, line.sample_baked(distance + 8), color, 3.0, true)
 
 
 func _layout() -> void:
 	var inside := SafeArea.within_margin(self)
 	_content.position = inside.position
 	_content.size = inside.size
+	queue_redraw()
+	_panel.queue_redraw()
 	_show_labels()

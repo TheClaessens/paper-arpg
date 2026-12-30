@@ -11,8 +11,8 @@ signal blocked
 @export_range(10.0, 360.0, 5.0, "suffix:°") var arc := 150.0
 ## How fast it turns, in degrees per second.
 @export var turn_speed := 150.0
-## Whether it is up only while a Skill of its Character goes on, as for a roll, and down otherwise.
-@export var only_while_running := false
+## If set, guard only during these Skills. Otherwise guard while free to walk.
+@export var during: Array[Skill] = []
 ## The Sound of a Hit it stops, or null for none.
 @export var sound: AudioStream
 

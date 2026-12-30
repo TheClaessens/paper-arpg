@@ -34,7 +34,6 @@ script = ExtResource("piece")
 area = 2
 word = &"clockwork"
 title = "Clockwork tail"
-description = "Brass and paper, with a winding key at the base."
 power_line = "After Burrow, the first different skill you use within 2.5 s has no cooldown."
 power = Array[ExtResource("modifier")]([ExtResource("power")])
 texture = ExtResource("texture")

@@ -2,12 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/map_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/map_view.tscn" id="2_view"]
-[ext_resource type="Texture2D" path="res://ui/icon_map.svg" id="3_icon"]
-[ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="4_sticker"]
 [ext_resource type="PackedScene" uid="uid://be5qhuy5m4u6v" path="res://ui/button_badge.tscn" id="5_badge"]
-
-[sub_resource type="RectangleShape2D" id="button_shape"]
-size = Vector2(72, 72)
 
 [node name="MapHud" type="Control"]
 layout_mode = 3
@@ -18,24 +13,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
-
-[node name="Stamp" parent="." instance=ExtResource("4_sticker")]
-self_modulate = Color(1, 1, 1, 0.88)
-offset_right = 168.0
-offset_bottom = 106.0
-corner_radius = 6
-face = &"paper"
-perforated = true
-tilt = -2.0
-
-[node name="Minimap" parent="." instance=ExtResource("2_view")]
-clip_contents = true
-layout_mode = 0
-offset_right = 194.0
-offset_bottom = 128.0
-arrow_length = 17.0
-dot_width = 11.0
-mark_line = 2.0
 
 [node name="Overlay" parent="." instance=ExtResource("2_view")]
 visible = false
@@ -55,37 +32,24 @@ dot_width = 21.0
 mark_line = 4.0
 
 [node name="MapButton" type="Button" parent="."]
-custom_minimum_size = Vector2(72, 72)
+custom_minimum_size = Vector2(180, 96)
 layout_mode = 0
-offset_right = 72.0
-offset_bottom = 72.0
-mouse_filter = 2
+offset_right = 180.0
+offset_bottom = 96.0
 focus_mode = 0
+tooltip_text = "Map"
+toggle_mode = true
 theme_type_variation = &"StickerButton"
-icon = ExtResource("3_icon")
-icon_alignment = 1
 
-[node name="Sticker" parent="MapButton" instance=ExtResource("4_sticker")]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"indigo"
-corner_radius = 8
-perforated = true
-hatched = true
-tilt = 3.0
-
-[node name="Touch" type="TouchScreenButton" parent="MapButton"]
-unique_name_in_owner = true
-position = Vector2(36, 36)
-shape = SubResource("button_shape")
-shape_visible = false
+[node name="Minimap" parent="." instance=ExtResource("2_view")]
+clip_contents = true
+layout_mode = 0
+offset_right = 180.0
+offset_bottom = 96.0
+arrow_length = 17.0
+dot_width = 11.0
+mark_line = 2.0
+player_mark = &"red"
 
 [node name="MapHint" type="HBoxContainer" parent="."]
 visible = false

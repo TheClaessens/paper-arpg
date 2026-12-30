@@ -16,6 +16,8 @@ const SWEEP := &"Sweep"
 
 ## The Sweep: how wide the swing is, centred on where it is aimed.
 @export_range(10.0, 360.0, 5.0, "suffix:°") var sweep := 120.0
+## A Boss's marked Slam reaches only as far as the dot at the player's feet.
+@export var checks_feet := false
 
 @onready var _swing: MeshInstance3D = $Swing
 @onready var _swing_material: ShaderMaterial = _swing.material_override
@@ -47,6 +49,8 @@ func _activate(snapshot: Snapshot, aim: Vector3) -> void:
 	var pushes: Dictionary[Hurtbox, Vector3] = {}
 	for hurtbox in Hurtbox.around(get_world_3d(), global_position, swing_range, hostile_mask()):
 		var offset := hurtbox.global_position - global_position
+		if checks_feet and Vector2(offset.x, offset.z).length() > swing_range:
+			continue
 		if in_sweep(offset, facing, swing_sweep):
 			# Pushed straight away from its Character; one right on top goes along Facing.
 			pushes[hurtbox] = Vector3(offset.x, 0.0, offset.z).normalized() if offset.length() > 0.01 else facing

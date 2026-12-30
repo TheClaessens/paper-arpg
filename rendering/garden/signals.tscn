@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rendering/garden/wall_pieces.gd" id="pieces"]
+[ext_resource type="Shader" path="res://rendering/coast/folded.gdshader" id="folded"]
+[ext_resource type="Mesh" path="res://standin_art/post/signal.obj" id="signal"]
+[ext_resource type="Mesh" path="res://standin_art/post/lamp.obj" id="lamp"]
+[ext_resource type="Texture2D" path="res://standin_art/rounds/places/lantern_plants.png" id="sheet0"]
+
+[sub_resource type="ShaderMaterial" id="paint0"]
+shader = ExtResource("folded")
+shader_parameter/sheet = ExtResource("sheet0")
+shader_parameter/lit_windows = true
+
+[sub_resource type="MultiMesh" id="signal"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("signal")
+
+[sub_resource type="MultiMesh" id="lamp"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("lamp")
+
+[node name="Signals" type="Node3D"]
+script = ExtResource("pieces")
+alternate_windows = true
+
+[node name="Tall" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("paint0")
+multimesh = SubResource("signal")
+
+[node name="Low" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("paint0")
+multimesh = SubResource("lamp")

@@ -46,4 +46,6 @@ func advance(delta: float) -> bool:
 	if delta == 0.0 or not is_active():
 		return false
 	_left -= delta
+	if is_zero_approx(_left): # e.g. 48 physics steps of a 0.8 s Wind-up
+		_left = 0.0
 	return not is_active()

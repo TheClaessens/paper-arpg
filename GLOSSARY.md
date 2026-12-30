@@ -40,7 +40,7 @@ The interchangeable pieces of paper a playable Character wears. The fox can wear
 _Avoid_: Weapon (the item used for the Attack)
 
 **Gear screen**:
-The Menu screen opened by the Gear Postal tag on the pause menu. It shows the fox's Appearance, the pieces for the chosen area with the current one first and its Spares after it, and the selected piece's details. Under the fox stand its **Stats**, with what the selected piece would change. Pressing one of the piece's Gear Sockets shows the Stamps in place of the pieces. Under the grid it counts the Stamps that sit in no Socket. After Equip, its Confirmation stamp holds the result.
+The Menu screen opened by the chest or Gear on the pause menu. On the left are the fox in its current Appearance and the three places it can wear Gear. In the middle is a grid of the worn pieces and Spares. Choosing a piece compares it with what the fox wears there. On the right its name, Rarity, powers, Gear Sockets and changes to the eight Stats scroll together above the action. The fox, grid and action stay in place as the comparison scrolls. When the heading scrolls away, the selected piece’s name and Rarity stay above the action. A Gear Socket opens the Stamps in place of the pieces. After Equip, the Confirmation stamp holds the result.
 
 **Confirmation stamp**:
 The ink stamp reading "Equipped" that takes the place of the Gear screen's action button just after Equip, until another piece is selected, so a second tap in the same place cannot undo the change.
@@ -192,7 +192,7 @@ One place the player plays through, with its own ground, walls, props, light and
 _Avoid_: Map, stage, zone, scene
 
 **Dungeon**:
-A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Reaching the Exit starts a new Dungeon, or on a **Round** leads to the next one of the Round.
+A **Level** the game lays out by itself from a **Seed**: rooms joined by corridors, with an **Entrance** and an **Exit**. Its Exit leads to the Boss arena on a map, or to a fresh Dungeon in the standalone mode.
 _Avoid_: Floor (a floor is a tile), run, generated map, procedural level
 
 **Act**:
@@ -200,28 +200,30 @@ A chapter of the game: hand-built **Levels** played in a fixed order, the last o
 _Avoid_: Chapter, campaign, world, run
 
 **Depot**:
-The **Level** after the first **Act** that the player goes out on **Rounds** from: a **Postbox**, the postmaster bunny, and stairs to two **Depths**. It has no Enemies.
-_Avoid_: Hub, town, base, lobby
+The safe **Level** after Act I. Talk to the postmaster, trade, use the Workbench or choose where to go next.
 
-**Round**:
-Three **Dungeons** in a row at one **Depth**, from the **Depot** and back, with the **Guardian** in the last. Death or the pause menu ends it, and then the whole Round is lost, but nothing the player earned.
-_Avoid_: Run, rift, map, expedition
+**Workbench**:
+The place in the Depot to upgrade Gear, salvage a Spare, move a Socket, use Stamps and craft a Boss power.
+Each upgrade adds a rank to one piece. Each of its three ranks can be changed separately.
 
-**Depth**:
-How far from the Depot a **Round** goes, from 1 up. Each Depth has tougher Enemies, more Experience and better Drops than the one before, and finishing one opens the next.
-_Avoid_: Tier, difficulty, floor, level
+**Scrap** (material):
+What salvaging a Spare gives the player. Spent with Gold on Gear upgrades. The Enemy of the same name is a Character.
+
+**Boss power**:
+Shell or Echo, learned by defeating an Act Boss and crafted once at the Workbench. Only one can be active at a time.
+
+**Map device**:
+Where the player opens a destination after Act III. Each attempt leads through one Dungeon to its Boss.
+Clearing Ferry Basin and Signal Tower opens Floodgate. The map HUD still shows the layout of a Dungeon.
 
 **Seal**:
-What one **Round** has that others don't, from **Depth** 2 on: Express, Fragile, Bulk post or Registered. A Depth keeps its Seal until the player finishes a Round.
-_Avoid_: Affix, mutator, curse, modifier (a Modifier changes Skills)
+An optional change to the Boss and clear reward of a map. Express and Fragile cost Gold. A plain map is free.
+
+**Overprint**:
+A single-use Floodgate map earned by clearing Floodgate. It replaces the Seal and awards a Clover stamp.
 
 **Registered Enemy**:
-An Enemy on a **Round** that is bigger and tougher than its kind, with red wax at its feet. One keeps the **Exit** of each Dungeon closed until it is dead.
-_Avoid_: Elite, champion, rare, miniboss
-
-**Guardian**:
-The Registered Enemy that keeps the last **Exit** of a **Round**: never staggered, with its Health on the **Boss bar**. At every fifth **Depth** a **Boss** stands there instead.
-_Avoid_: Final boss, keeper, rift guardian
+An Enemy in a map Dungeon that is bigger and tougher than its kind, with red wax at its feet. One keeps the Exit closed until it dies.
 
 **Seed**:
 The number a **Dungeon** is laid out from. The same Seed always lays out the same Dungeon. The pause menu's More page shows it.
@@ -236,7 +238,7 @@ The place in a **Dungeon** or a **Level** of an **Act** the player is trying to 
 _Avoid_: Goal, end, portal, finish
 
 **Ribbon**:
-The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead, and the Exit is open. On a **Round** it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
+The airmail ribbon across the **Exit** of a **Level** of an **Act**. It tears once every Enemy in the Level is dead, and the Exit is open. In a map Dungeon it tears once the Registered Enemy in its room is dead. A Conversation's paper ribbon is a different thing, and is always called the Conversation's.
 _Avoid_: Gate, door, barrier, lock
 
 **Pack**:
@@ -336,11 +338,11 @@ How far the player's Character has grown, from 1 up, with no highest. Enough Exp
 _Avoid_: Level (alone), experience level, XP level
 
 **Character card**:
-The left side of the pause menu: the player's Standee itself, in 3D, in its current Appearance, standing in the courtyard, and under it the Level badge and the Experience toward the next Character level with five pips.
+The player's place in the centre of the pause menu. The fox rests in the courtyard wearing its current Appearance. Pressing the fox or Resume returns to play. The Level badge and five Experience pips sit at the top left.
 _Avoid_: Character panel, stats card, profile
 
 **Experience**:
-What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after. On a **Round** each kill earns as many times more as the **Depth**.
+What the player earns for each Character their Hits kill, toward the next Character level. What is past the next one counts toward the one after.
 _Avoid_: XP, exp, souls
 
 **Experience bar**:
@@ -348,7 +350,7 @@ The bar under the player's Health in the HUD that shows the Experience gained to
 _Avoid_: XP bar, progress bar
 
 **Level badge**:
-The round Sticker that shows the player's Character level, in the HUD beside the Health and on the pause menu's Character card.
+The round Sticker that shows the player's Character level beside Health on the HUD and next to the Experience pips on the pause menu, in Skills and on the Skill page.
 _Avoid_: Level icon, rank badge, LV
 
 **Drop**:
@@ -360,7 +362,7 @@ The light that stands over a rare, epic or legendary **Drop**, in the colour of 
 _Avoid_: Pillar, glow, ray (a legendary one has those round its foot)
 
 **Pick-up button**:
-The round button between the main Skill slot and the small ones, there only while a **Drop** is near enough to pick up. A press takes the Drop that shows its name. F and the right trigger do the same.
+The round button beside the Skill bar, there only while a **Drop** is near enough to pick up. A press takes the Drop that shows its name. F and the right trigger do the same.
 _Avoid_: Interact button, use button, loot button
 
 **Drop table**:
@@ -424,26 +426,27 @@ The large Skill slot of the Skill bar, under the right thumb. It works the same 
 _Avoid_: Primary slot, attack button
 
 **Skill bar view**:
-The Menu screen, opened from the pause menu, where the player changes what is in each Skill slot: the five slots in a row, and under them the Skill drawer, always open for the chosen slot. It opens with the main slot chosen.
+The Menu screen called Skills, opened from the pause menu. The player chooses a Skill in the Skill drawer on the left, sees its Preview and details in the middle, then presses a Skill slot on the right to put it there. The slots sit where they do in play. Undo reverses the last change to the bar.
 _Avoid_: Loadout screen, edit mode, Skill menu
 
 **Skill drawer**:
-The Skill tiles under the slots in the Skill bar view, in rows of five with two rows in view, scrolling a row at a time to follow focus, open for the chosen slot, to pick what goes in it. Its page button, at the top right of the screen, opens the Skill page of the Skill whose tile has focus.
+The scrolling list of the player's Skills in the Skill bar view, one Skill tile per row, with Empty last. Browsing changes only the selection. The Skill tree button on the middle sheet opens the selected Skill's Skill page when it has Nodes.
 _Avoid_: Skill picker, spellbook, inventory
 
 **Skill tile**:
-One Skill in the Skill drawer, a rectangle with the Skill's colour disc, its title and how many points it holds out of what its Skill tree takes in all, which puts it in the chosen slot. The Empty tile empties the slot instead. The tile of what is already in the slot is ivory and marked "IN SLOT"._Avoid_: Skill card, Skill icon, cell
+One row in the Skill drawer. Its picture, title and invested points identify the Skill. An ivory paper face marks the selection. A check means the Skill is in at least one Skill slot. Choosing Empty and then pressing a slot clears it.
+_Avoid_: Skill card, Skill icon, cell
 
 **Skill colour**:
-The one colour a Skill owns, such as blue for the Attack. The colour appears on its Skill slot's face, its Skill tile's disc, its Cooldown wedge, and on its Skill page the Nodes that hold points and the Connections between them.
+The colour a Skill owns, such as blue for the Attack. It identifies the Skill in its picture and Cooldown wedge. Invested paths use gold across all Skill trees.
 _Avoid_: Element colour, Skill tint, theme colour
 
 **Preview**:
-A short, silent film of a Skill played with one of its Nodes, looping at the top of that Node's panel on the Skill page, so the player can watch what the Node does before a point goes in. It shows the Skill first without the Node and then with it, from where the Node's icon stands in the film's corner. It is filmed in the real game from a written plan, so it can be filmed again. Meant for Nodes that change what a Skill does, not for one that only changes a number, as a Travel node does. A Skill has a Preview of its own too, on its card in the Learn screen, which shows only the Skill.
+Short, silent footage recorded in the game from a written plan. A Skill's own film shows it in the Skill bar view, on its Skill page and on the Learn screen. A Node's film shows the Skill first without the Node and then with it, when the Node's picture appears in the corner. A Travel node shows numbers instead. A visible Preview starts by itself and loops. In Skills and on the Skill page, pressing the film pauses or resumes it.
 _Avoid_: Demo, example, trailer, clip
 
 **Skill page**:
-The screen for one of the player's Skills, opened from the Skill drawer, where the player invests points in its Skill tree and puts Supports in its Sockets. It draws the Skill tree as a map the player drags, with a Socket square and every other Node round, and shows the Character level, the Experience and the player's points left above it. Pressing a Node moves it to the left and opens its panel on the right: its name, what it does, its Rank, and Invest and a smaller Take back, each while it applies, or for a Socket its Support. Pressing a Node changes nothing by itself. A refused change says why.
+The screen opened by Skill tree in Skills. It shows the Character level, Experience and points left above a map the player can drag. A Socket is square and other Nodes are round. Pressing a Node opens its panel on the right and keeps the Node in view on the left. The panel shows its effect, Preview where available, Rank, applicable actions and what taking a point back would clear. A torn corner marks each Rank tab that would lose points. An invested Socket opens its Socket picker. Inspection changes no points. A refused change says why.
 _Avoid_: Skill screen, Skill menu, talent screen
 
 **Socket picker**:
@@ -455,11 +458,11 @@ The plate along the bottom of the Skill page while it has something to say: why 
 _Avoid_: Tooltip, status bar, caption
 
 **System button**:
-A square Sticker for a game control such as Pause, Map or Back. Its shape distinguishes it from a Skill slot.
+A Sticker for a game control such as the square Pause button, the folded Map button or the Back arrow on a seal. Each is distinct from a Skill slot.
 _Avoid_: Nav button, menu button, corner button
 
 **Menu screen**:
-A screen that fills the whole game screen while the game is paused, on dotted paper with an airmail stripe, with a title and, below the first, a Back button: the pause menu, the Gear screen, the More page, the Skill bar view and the Skill page.
+A screen that fills the game screen while play stands still. The pause menu is a courtyard. Gear, Skills, the Skill page and More open from it or one of its pages, with a heading and a Back button. The Learn screen opens separately from play.
 _Avoid_: Overlay, popup, panel, modal
 
 **Title screen**:
@@ -467,7 +470,7 @@ What the game opens on: its name over a painting, and the buttons that start it.
 _Avoid_: Main menu, start screen, home
 
 **Save**:
-What one player keeps between sessions: their Character level, points, Skills, Supports and Skill bar, and how far they are in the **Act** and on **Rounds**. The game writes it by itself; there is one.
+What one player keeps between sessions: their Character level, points, Skills, Supports and Skill bar, and their Act, cleared destinations and Overprints. The game writes it by itself; there is one.
 _Avoid_: Slot, profile, checkpoint
 
 **Banner**:
@@ -499,7 +502,7 @@ Where the player picks a **Class** before an **Act**: a stand for each, the empt
 _Avoid_: Character select, hero picker
 
 **Postal tag**:
-One of the three paper tags on the pause menu, in order Gear, Skill bar and More, each tied by a short cord through its punched eyelet to the binding beside the Character card. Pressing one opens its Menu screen. "More" here is the tag's word, not the Modifier's More.
+One of the paper buttons under the chest, fox and practice dummy in the pause menu. Gear, Resume and Skills do the same thing as pressing the object above each. More opens the settings and exit choices at the top right.
 _Avoid_: Tile, menu item, row, More (alone, for the tag)
 
 **Controller hint**:
@@ -515,11 +518,12 @@ The small badge on a Skill slot that names the controller button which activates
 _Avoid_: Glyph, key label, Controller hint (that is a hint on its own, with a word)
 
 **Points badge**:
-The small gold badge with how many points the player has left to invest: the number alone on the HUD's Level badge, and "2 POINTS" on the pause menu's Skill bar Postal tag. A **Level up** ends in it.
+The gold count of points left to invest, on the HUD's Level badge, by Skills on the pause menu and in the headers of Skills and the Skill page. A **Level up** ends at the HUD's badge. A Skill tile counts points already invested in that Skill separately.
 _Avoid_: Notification dot, counter, alert
 
 **Cooldown**:
 How long after an activation starts before a Skill can be activated again, from any slot it sits in. Every Skill has one, and it is the one limit on how often a Skill is activated that every Skill has; a Health cost can limit it too. Modifiers such as attack speed change it, down to a shortest Cooldown that is the same for every Skill.
+Carrot Throw accepts one press in the last 0.15 seconds of its Cooldown. It still waits for the Cooldown to end.
 _Avoid_: Recharge, refresh, timer, global cooldown, use time
 
 **Health cost**:
@@ -611,7 +615,7 @@ The time between an Enemy starting a Skill and activating it. The Enemy stands s
 _Avoid_: Telegraph, cast time, charge, anticipation, tell
 
 **Recovery**:
-The time after some Skills of an Enemy in which it stands helpless: it doesn't walk, start a Skill or guard. It is the player's moment to hit it.
+The time after some Skills of an Enemy in which it stands helpless. It doesn't walk, start a Skill or guard. A **Boss** takes 70% more Damage during Recovery. The gold strip on its **Boss bar** shows the time left.
 _Avoid_: Vulnerable phase, punish window, stun, cooldown
 
 **Guard**:
@@ -631,7 +635,7 @@ The small strip over an Enemy's or an Ally's Standee that shows its Health, red 
 _Avoid_: Life bar, HP bar
 
 **Boss bar**:
-The strip at the bottom of the screen with a **Boss**'s name and Health, there from the start of its Level until it dies.
+The strip at the bottom of the screen with a **Boss**'s name and Health, from when it notices the player until it dies. Marks show when its attacks change. If it takes extra Damage during Recovery, a gold strip shows the bonus and how long it lasts.
 _Avoid_: Health bar (that is over a Standee), boss HUD
 
 **Hurtbox**:
@@ -651,11 +655,11 @@ How a Skill is aimed, shared by every Skill aimed the same way. It says what the
 _Avoid_: Targeting mode, aim type, cast mode
 
 **Auto-aim**:
-Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range and near Facing, or straight along Facing when there is none. A movement Skill always goes along Facing, its full Range.
+Aim chosen for the player: the nearest hostile Hurtbox within the Skill's Range and near Facing, or straight along Facing when there is none. A Throw considers only Hurtboxes in sight. A movement Skill goes its full Range along Facing. While turning back from a throw, Burrow follows the player's movement.
 _Avoid_: Aim assist, lock-on, soft target
 
 **Minimap**:
-The small map of the **Dungeon** at the HUD's top right, drawn as the **Map overlay** is, centred on the player's **Character**, showing only what is within **Map reach**. It sits beside the Map button while touch is the **Device in use**, and in the corner on a controller, over the "BACK Map" **Controller hint**. It turns the same way as the camera, so up on the map is up on the screen.
+The small map of the **Dungeon** at the HUD's top right, centred on the player's **Character**, showing only what is within **Map reach**. On touch the whole folded paper is the Map button. On a controller the Map hint sits below it. It turns the same way as the camera, so up on the map is up on the screen.
 _Avoid_: Radar, mini-map, map (alone)
 
 **Map overlay**:

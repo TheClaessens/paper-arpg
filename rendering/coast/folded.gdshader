@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_disabled;
 // have their own normals, so the sun can pick out individual folds.
 uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool cool_base = false;
+uniform bool lit_windows = false;
 varying float height;
 varying float upward;
 
@@ -23,6 +24,10 @@ void fragment() {
 	paper *= 1.0 - 0.32 * upward;
 	ALBEDO = paper * mix(vec3(0.24, 0.48, 0.57), vec3(1.0), above);
 	EMISSION = paper * above * vec3(0.33, 0.25, 0.16);
+	if (lit_windows) {
+		// Amber panes shine through the blue paper frame even on the shaded side.
+		EMISSION += ink.rgb * vec3(0.64, 0.44, 0.19) * smoothstep(0.42, 0.9, ink.r);
+	}
 	ALPHA = ink.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }

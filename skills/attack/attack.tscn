@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="VideoStream" path="res://skills/attack/previews/attack.ogv" id="p_attack"]
 [ext_resource type="Script" path="res://skills/attack/attack.gd" id="1_attack"]
 [ext_resource type="Resource" uid="uid://l378k54yqy7o" path="res://skills/aim_modes/steer.tres" id="3_steer"]
 [ext_resource type="Shader" path="res://skills/attack/swing.gdshader" id="2_swing"]
@@ -18,6 +19,8 @@ script = ExtResource("1_attack")
 aim_mode = ExtResource("3_steer")
 tags = Array[StringName]([&"Attack", &"Melee", &"Damaging"])
 title = "Attack"
+description = "Swing your satchel. Hold to keep swinging."
+preview = ExtResource("p_attack")
 cooldown = 0.4
 icon = ExtResource("4_icon")
 range = 1.6

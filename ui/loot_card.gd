@@ -17,7 +17,6 @@ const GEAR_WIDTH := 560.0
 const SLOTS_WIDTH := 345.0
 const GEAR_ART := 104.0
 const STAMP_ART := 60.0
-const PUT_IT_ON := "Wear it in the pause menu"
 
 @export var player: Player
 ## What gaining a Stamp and a piece of Gear sound like, at once, whichever card shows.
@@ -35,15 +34,20 @@ func _ready() -> void:
 	player.satchel.gained.connect(_on_gained)
 
 
-func _on_gained(item: Resource) -> void:
+func _on_gained(item: Resource, source: Satchel.Source) -> void:
+	if source == Satchel.Source.TRADE:
+		return # the counter already showed and sounded the purchase
 	var gear := item as Gear
 	if gear and gear.rarity == Rarity.Tier.LEGENDARY:
 		return # the GearReveal's
-	Sounds.play(gear_sound if gear else stamp_sound)
+	if source == Satchel.Source.PICKUP: # the map pays all its rewards with one Sound
+		Sounds.play(gear_sound if gear else stamp_sound)
 	_waiting.append(item)
 
 
 func _process(delta: float) -> void:
+	if not visible: # leave the Boss bar clear
+		return
 	if _card.visible:
 		_left -= delta * (2.0 if _waiting.size() > 1 else 1.0) # quicker while more wait
 		_place()
@@ -63,8 +67,7 @@ func _show_item(item: Resource) -> void:
 	(%Name as Label).text = stamp.title if stamp else gear.title()
 	(%Rarity as RarityMark).rarity = Rarity.of(item)
 	(%Stars as GradeStars).grade = stamp.grade if stamp else 0
-	(%Line as Label).text = stamp.line if stamp else ", ".join(gear.stat_lines())
-	(%Where as Label).text = PUT_IT_ON
+	(%Line as Label).text = stamp.line if stamp else "\n".join(gear.stat_lines())
 	(%Where as Label).visible = gear != null
 	var held: Array[Stamp] = []
 	(%Sockets as SocketMarks).show_sockets(gear.stamps if gear else held)

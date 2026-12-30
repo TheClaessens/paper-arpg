@@ -11,15 +11,21 @@ var fraction := 1.0
 var lost := 1.0
 
 var _lost_left := 0.0 # how long the lost chunk still shows
+var _marks: Array[float] = []
+var _boss: Enemy
 
 @onready var _group: Control = $Group
 @onready var _name: Label = %BossName
+@onready var _health: Label = %Health
+@onready var _recovery: Control = %Recovery
+@onready var _bonus: Label = %Bonus
 @onready var _well: Sticker = %Well
 @onready var _fill: Control = %Fill
 
 
 func _ready() -> void:
 	_fill.draw.connect(_draw_fill)
+	_recovery.draw.connect(_draw_recovery)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	hide()
@@ -28,21 +34,36 @@ func _ready() -> void:
 ## Shows `boss`'s name and Health from when it notices the player until it dies, or nothing with null.
 ## Once `boss` is in the tree.
 func show_boss(boss: Enemy) -> void:
+	if is_instance_valid(_boss):
+		_boss.health.changed.disconnect(_show_health)
+		_boss.health.died.disconnect(hide)
+		_boss.noticed.disconnect(show)
 	hide()
+	_boss = boss
+	_marks.clear()
+	_recovery.hide()
+	_lost_left = 0.0
 	if boss == null:
 		return
 	_name.text = boss.title
-	fraction = 1.0
-	lost = 1.0
+	for skill in boss.skills:
+		if skill is ArenaSkill:
+			_marks.append_array((skill as ArenaSkill).phase_marks())
+		else:
+			var use := SkillUse.of(skill)
+			if use and use.below_health < 1.0 and use.below_health not in _marks:
+				_marks.append(use.below_health)
+	fraction = boss.health.current / boss.health.max_health
+	_show_health(boss.health.current, boss.health.max_health)
 	boss.health.changed.connect(_show_health)
 	boss.health.died.connect(hide)
 	boss.noticed.connect(show)
-	_fill.queue_redraw()
 
 
 func _show_health(current: float, max_health: float) -> void:
 	var dropped := current / max_health < fraction
 	fraction = current / max_health
+	_health.text = "%d%%" % ceili(current * 100.0 / max_health)
 	if dropped:
 		_lost_left = HealthBar.LOST_TIME # the chunk keeps the Health from before the first drop
 	else:
@@ -51,6 +72,13 @@ func _show_health(current: float, max_health: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if visible and is_instance_valid(_boss):
+		var open := _boss.recovery_fraction() > 0.0
+		if open and not _recovery.visible:
+			_bonus.text = "+%d%%" % Enemy.RECOVERY_BONUS
+		_recovery.visible = open
+		if open:
+			_recovery.queue_redraw()
 	if _lost_left <= 0.0:
 		return
 	_lost_left -= delta
@@ -72,3 +100,14 @@ func _draw_fill() -> void:
 	_fill.draw_rect(red, get_theme_color(&"red", &"Sticker"))
 	var light := float(get_theme_constant(&"light_band", &"Sticker"))
 	_fill.draw_rect(Rect2(red.position, Vector2(red.size.x, light)), get_theme_color(&"red_light", &"Sticker"))
+	for mark in _marks:
+		var x := roundf(inside.position.x + inside.size.x * mark)
+		_fill.draw_rect(Rect2(x - 2.0, inside.position.y, 5.0, inside.size.y), get_theme_color(&"ink", &"Sticker"))
+		_fill.draw_rect(Rect2(x + 1.0, inside.position.y, 2.0, inside.size.y), get_theme_color(&"cut_edge", &"Sticker"))
+
+
+func _draw_recovery() -> void:
+	var size_left := _recovery.size
+	_recovery.draw_rect(Rect2(Vector2.ZERO, size_left), get_theme_color(&"ground_stripe", &"Sticker"))
+	size_left.x *= _boss.recovery_fraction()
+	_recovery.draw_rect(Rect2(Vector2.ZERO, size_left), get_theme_color(&"yellow", &"Sticker"))

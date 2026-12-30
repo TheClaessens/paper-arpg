@@ -17,7 +17,7 @@ extends Control
 ## its lift does nothing, before or after the Conversation.
 ## While a Skill is aimed by holding its button on a controller, the hint that says how to cancel shows
 ## left of the bar.
-## The Pick-up button shows between the main slot and the small ones while a Drop is near (PickUpButton).
+## The Pick-up button shows to the upper right of the main slot while a Drop is near (PickUpButton).
 ## Sizes are in viewport units: on an iPhone 17 Pro, 1 pt is about 1.6 of them.
 
 const SkillPictureScene := preload("res://ui/skill_picture.tscn")
@@ -26,15 +26,6 @@ const WELCOME_SECONDS := 0.5
 const WELCOME_SCALE := 1.5
 
 @export var player: Player
-## Diameter of the main slot's touch area and of the small slots.
-@export var main_size := 136.0
-@export var small_size := 88.0
-## The main slot's diamond: a square this wide, turned 45°, inside its round touch area (Q29).
-@export var main_face_size := 108.0
-## How far the small slots sit from the main slot's centre.
-@export var fan_radius := 190.0
-## The angle the four small slots spread over, centred on up-and-left.
-@export_range(60.0, 130.0, 5.0, "suffix:°") var fan_spread := 110.0
 ## How far a thumb may wander from where it landed and still be a tap; past it, the drag aims.
 ## Kept just above a thumb's wobble: the spot follows the drag from the player outward, so a
 ## larger one would leave the ground right around the player out of reach.
@@ -50,11 +41,7 @@ var _left_slot := false # the thumb has been off the slot, so coming back onto i
 var _holding: Array[bool] = [] # per slot: its thumb holds it down to repeat its Skill
 var _landed: Array[Vector2] = [] # where each slot's thumb landed; its drags are measured from here
 var _thumb: Array[Vector2] = [] # where each slot's thumb is now
-var _was_paused := false # the tree was paused last frame
-
-## Where the Pick-up button sits: this far from the main slot's centre, up and left, and this wide.
-@export var pick_up_radius := 118.0
-@export var pick_up_size := 68.0
+var _resume_holds := false # an interruption cleared the Skill bar while the tree was paused
 
 var _on_controller := false
 
@@ -83,6 +70,7 @@ func _ready() -> void:
 		_badges.append(get_node("Badge%d" % slot) as ButtonBadge)
 	pick_up.player = player
 	player.skill_bar.changed.connect(_on_slot_changed)
+	player.skill_bar.presses_cleared.connect(_end_presses)
 	player.skill_activated.connect(func(slot: int) -> void: _buttons[slot].show_held())
 	get_viewport().size_changed.connect(_layout)
 	_cancel_hint.resized.connect(_layout) # its size is known only once it is laid out
@@ -93,12 +81,11 @@ func _ready() -> void:
 # since a key let go while paused goes unheard, but a thumb this HUD follows through the pause is
 # still down: once play resumes, its slot is held again, steered as before.
 func _process(_delta: float) -> void:
-	var paused := get_tree().paused
-	if _was_paused and not paused:
+	if _resume_holds and not get_tree().paused:
+		_resume_holds = false
 		for slot in SkillBar.SLOTS:
 			if _holding[slot]:
 				_steer(slot, _thumb[slot])
-	_was_paused = paused
 	_cancel_hint.visible = player.aims_on_controller()
 	_pick_up_badge.visible = _on_controller and pick_up.visible
 	for slot in _buttons.size():
@@ -120,6 +107,22 @@ func _on_slot_changed(slot: int, skill: Skill) -> void:
 	_let_go(slot)
 
 
+func _end_presses() -> void:
+	_resume_holds = get_tree().paused
+	for slot in SkillBar.SLOTS:
+		if not _resume_holds or slot == _aiming_slot:
+			_let_go(slot)
+	player.hide_aim()
+
+
+## A Level transition ends the old touches even while the Console has paused the tree.
+func cancel_touches() -> void:
+	pick_up.cancel_touch()
+	for slot in SkillBar.SLOTS:
+		_buttons[slot].cancel_touch()
+		_let_go(slot)
+
+
 ## A Skill was just learned into `slot`: its picture flies there from `from`, and the slot lights up. Where
 ## the device asks for less motion it only lights up.
 func welcome(slot: int, from: Vector2) -> void:
@@ -131,7 +134,7 @@ func welcome(slot: int, from: Vector2) -> void:
 	var flying := SkillPictureScene.instantiate() as SkillPicture
 	flying.texture = player.skill_bar.skill_in(slot).icon
 	add_child(flying)
-	flying.size = Vector2.ONE * small_size
+	flying.size = Vector2.ONE * SkillFan.diameter(slot)
 	flying.pivot_offset = flying.size / 2.0
 	flying.scale = Vector2.ONE * WELCOME_SCALE
 	flying.position = from - flying.size / 2.0
@@ -171,9 +174,8 @@ func _on_touch_started(at: Vector2, slot: int) -> void:
 	if skill == null:
 		return
 	if skill.aim_mode.waits_for_lift:
-		# An aim only for a Skill that can be activated now, and one aim at a time: the first
-		# thumb keeps it.
-		if skill.can_activate() and _aiming_slot == SkillBar.NONE:
+		# One aim at a time, as soon as the Skill takes presses.
+		if skill.can_press() and _aiming_slot == SkillBar.NONE:
 			_aiming_slot = slot # activated when the thumb lifts
 			_aimed = false
 			_left_slot = false
@@ -186,6 +188,8 @@ func _on_touch_started(at: Vector2, slot: int) -> void:
 
 func _on_touch_moved(at: Vector2, slot: int) -> void:
 	_thumb[slot] = at
+	if get_tree().paused:
+		return
 	if _holding[slot]:
 		_steer(slot, at)
 	if slot != _aiming_slot:
@@ -206,7 +210,8 @@ func _let_go(slot: int) -> void:
 	if _holding[slot]:
 		_holding[slot] = false
 		player.skill_bar.set_held(slot, false)
-		player.hide_aim()
+		if _aiming_slot == SkillBar.NONE:
+			player.hide_aim()
 	if slot == _aiming_slot:
 		_aiming_slot = SkillBar.NONE
 		player.hide_aim()
@@ -219,7 +224,7 @@ func _on_touch_ended(at: Vector2, slot: int) -> void:
 	if not aiming or get_tree().paused or skill == null:
 		return
 	var drag := at - _landed[slot]
-	if not _aimed or (not _left_slot and drag.is_zero_approx()):
+	if (not _aimed and drag.length() <= drag_deadzone) or (not _left_slot and drag.is_zero_approx()):
 		# A tap, or a drag that never left the slot and came back to where it began: auto-aimed.
 		# The thumb landed for the Skill, so the lift is its press even within reach of a Reachable by now.
 		player.skill_bar.press_skill(slot)
@@ -233,12 +238,14 @@ func _steer(slot: int, at: Vector2) -> void:
 	var drag := at - _landed[slot]
 	if drag.length() <= drag_deadzone:
 		player.skill_bar.set_held(slot, true)
-		player.hide_aim()
+		if _aiming_slot == SkillBar.NONE:
+			player.hide_aim()
 		return
 	var skill := player.skill_bar.skill_in(slot)
 	var aim := player.aim_from_drag(skill, drag, drag_full_range)
 	player.skill_bar.set_held(slot, true, aim)
-	player.show_aim(skill, aim, false)
+	if _aiming_slot == SkillBar.NONE:
+		player.show_aim(skill, aim, false)
 
 
 ## Whether a thumb at `at`, dragging `slot`, would cancel: back on the slot after leaving it.
@@ -248,35 +255,20 @@ func _over_cancel(slot: int, at: Vector2) -> bool:
 
 
 func _layout() -> void:
-	# Each small slot's centre from the main slot's: 0° is straight left of it, 90° straight up.
-	var fan: Array[Vector2] = []
-	var start := 45.0 - fan_spread / 2.0
-	for i in range(1, SkillBar.SLOTS):
-		var angle := deg_to_rad(start + (i - 1) * fan_spread / 3.0)
-		fan.append(-fan_radius * Vector2(cos(angle), sin(angle)))
-	# How far the bar's Stickers reach right of and below the main slot's centre, base and edges
-	# included: they reach past the round touch areas, so they, not those, touch the margin.
-	var reach := _buttons[0].drawn_reach(main_face_size)
-	for i in fan.size():
-		reach = reach.max(fan[i] + _buttons[i + 1].drawn_reach(small_size))
-	var centre := SafeArea.within_margin(self).end - reach
-	_buttons[0].place(centre, main_size, main_face_size)
-	_place_badge(0, centre + Vector2(0.0, main_size / 2.0)) # centred under the diamond
-	for i in fan.size():
-		_buttons[i + 1].place(centre + fan[i], small_size)
-		_place_badge(i + 1, centre + fan[i] + Vector2.ONE * small_size / 2.0 * sqrt(0.5)) # on the rim, lower right
+	var inside := SafeArea.within_margin(self)
+	var fan := SkillFan.centers(inside)
+	for slot in SkillBar.SLOTS:
+		var diameter := SkillFan.diameter(slot)
+		_buttons[slot].place(fan[slot], diameter)
+		var badge_offset := Vector2(0.0, 55.0) if slot == 0 else Vector2(27.0, 29.0)
+		_put_badge(_badges[slot], fan[slot] + badge_offset)
 
-	var pick_up_at := centre - Vector2.ONE * sqrt(0.5) * pick_up_radius
-	pick_up.place(pick_up_at, pick_up_size)
-	_put_badge(_pick_up_badge, pick_up_at + Vector2(-1.0, 1.0) * pick_up_size / 2.0 * sqrt(0.5))
+	var pick_up_at := SkillFan.pick_up_center(inside)
+	pick_up.place(pick_up_at, SkillFan.PICK_UP_DIAMETER)
+	_put_badge(_pick_up_badge, pick_up_at + Vector2(25.0, 25.0))
 
-	# Its lower right on the bottom margin, clear of the fan's leftmost slot.
-	var left := centre.x + fan[0].x - small_size / 2.0
-	_cancel_hint.position = Vector2(left - small_size / 4.0, SafeArea.within_margin(self).end.y) - _cancel_hint.size
-
-
-func _place_badge(slot: int, at: Vector2) -> void:
-	_put_badge(_badges[slot], at)
+	var left := fan[1].x - SkillFan.diameter(1) / 2.0
+	_cancel_hint.position = Vector2(left - 24.0, inside.end.y) - _cancel_hint.size
 
 
 func _put_badge(badge: ButtonBadge, at: Vector2) -> void:

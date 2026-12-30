@@ -92,7 +92,14 @@ func test_the_arrows_lead_to_the_first_gear_and_its_first_stamp() -> void:
 	tips._process(0.1)
 	assert_true(tips.is_done(Tips.Tip.WEAR_GEAR))
 	assert_eq(tips.wanted(), Tips.Tip.STICK_STAMP)
-	(menu.targets(Tips.Tip.STICK_STAMP)[0] as Button).pressed.emit()
+	await wait_process_frames(3) # the updated comparison has placed its Sockets in the scroll
+	var sockets := menu.targets(Tips.Tip.STICK_STAMP)
+	assert_eq(sockets.size(), 1)
+	if sockets.is_empty():
+		return
+	var scroll := menu.get_node("%GearScreen/%About") as ScrollContainer
+	assert_true(scroll.get_global_rect().encloses(sockets[0].get_global_rect()))
+	(sockets[0] as Button).pressed.emit()
 	(menu.targets(Tips.Tip.STICK_STAMP)[0] as Button).pressed.emit()
 	tips._process(0.1)
 	assert_true(tips.is_done(Tips.Tip.STICK_STAMP))
@@ -209,6 +216,37 @@ func test_opening_the_skill_bar_ends_its_tip() -> void:
 	(menu.targets(Tips.Tip.SKILL_BAR)[0] as Button).pressed.emit()
 	tips._process(0.1)
 	assert_true(tips.is_done(Tips.Tip.SKILL_BAR))
+
+
+func test_the_first_visit_guides_a_spare_skill_to_an_empty_slot_only_once() -> void:
+	_finish_first(8)
+	player.learn(BURROW)
+	player.learn(SPROUT)
+	player.skill_bar.set_skill(1, null)
+	menu.open()
+	(menu.targets(Tips.Tip.SKILL_BAR)[0] as Button).pressed.emit()
+	await wait_process_frames(2)
+	var view := menu.get_node("%SkillBarView") as SkillBarView
+	var arrows: Array[Control] = tips.get("_targets")
+	assert_eq(arrows.size(), 1)
+	if arrows.is_empty():
+		return
+	assert_true(arrows[0] is SkillTile)
+	(arrows[0] as Button).pressed.emit()
+	tips._process(0.1)
+	var empty := view.get_node("Fan/Cell1") as Button
+	arrows = tips.get("_targets")
+	assert_eq(arrows, [empty] as Array[Control])
+	empty.pressed.emit()
+	tips._process(0.1)
+	assert_eq(player.skill_bar.skill_in(1), view.selected)
+	arrows = tips.get("_targets")
+	assert_eq(arrows, [] as Array[Control])
+	menu.back()
+	(menu.targets(Tips.Tip.SKILL_BAR)[0] as Button).pressed.emit()
+	tips._process(0.1)
+	arrows = tips.get("_targets")
+	assert_eq(arrows, [] as Array[Control])
 
 
 func test_what_was_done_is_kept_in_the_save() -> void:

@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://characters/guard/guard.gd" id="7_guard"]
 [ext_resource type="PackedScene" path="res://characters/enemy/scrap.tscn" id="8_scrap"]
 [ext_resource type="AudioStream" path="res://sounds/boss_bounce.tres" id="boss_bounce_sound"]
+[ext_resource type="AudioStream" path="res://sounds/roll.tres" id="roll_sound"]
+[ext_resource type="AudioStream" path="res://sounds/wave_swell.tres" id="swoop_warning"]
 [ext_resource type="AudioStream" path="res://sounds/boss_unfold.tres" id="boss_unfold_sound"]
 [ext_resource type="AudioStream" path="res://sounds/boss_dive.tres" id="boss_dive_sound"]
 [ext_resource type="AudioStream" path="res://sounds/crash.tres" id="crash_sound"]
@@ -70,6 +72,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
 script = ExtResource("5_roll")
 speed = 6.5
 half_width = 0.95
+checks_feet = true
 bounces = 4
 damage_to_others = 0.0
 drop = 0.486
@@ -78,7 +81,7 @@ title = "Crumple"
 cooldown = 13.0
 range = 34.0
 damage = 18.0
-sound = ExtResource("boss_bounce_sound")
+sound = ExtResource("roll_sound")
 bump_sound = ExtResource("boss_bounce_sound")
 
 [node name="SkillUse" type="Node" parent="Skills/Crumple"]
@@ -97,6 +100,7 @@ wind_up_sound = ExtResource("boss_unfold_sound")
 script = ExtResource("5_roll")
 speed = 11.0
 half_width = 1.3
+checks_feet = true
 damage_to_others = 0.0
 spins = false
 title = "Swoop"
@@ -116,12 +120,13 @@ width = 2.6
 wind_up_pose = &"plane"
 running_pose = &"plane"
 recovery_pose = &"plane"
-wind_up_sound = ExtResource("boss_unfold_sound")
+wind_up_sound = ExtResource("swoop_warning")
 
 [node name="Slam" parent="Skills" instance=ExtResource("3_attack")]
 title = "Slam"
 cooldown = 2.4
-range = 2.6
+range = 3.2
+checks_feet = true
 sweep = 360.0
 damage = 25.0
 knockback = 0.0
@@ -135,13 +140,13 @@ recovery_pose = &"strike"
 
 [node name="WindUp" type="Node" parent="."]
 script = ExtResource("4_wind_up")
-seconds = 0.9
+seconds = 0.85
 sound = ExtResource("boss_wind_up_sound")
 
-[node name="Guard" type="Node" parent="."]
+[node name="Guard" type="Node" parent="." node_paths=PackedStringArray("during")]
 script = ExtResource("7_guard")
 arc = 360.0
-only_while_running = true
+during = [NodePath("../Skills/Crumple"), NodePath("../Skills/Swoop")]
 sound = ExtResource("headbutt_sound")
 
 [editable path="Hurtbox"]

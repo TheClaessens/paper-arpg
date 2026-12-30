@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://dckc4x60rolqg"]
+
+[ext_resource type="Shader" path="res://rendering/coast/folded.gdshader" id="folded"]
+[ext_resource type="Texture2D" path="res://standin_art/coast/tackle.png" id="tackle"]
+[ext_resource type="Mesh" path="res://standin_art/coast/fish_crate.obj" id="crate"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+shader = ExtResource("folded")
+shader_parameter/sheet = ExtResource("tackle")
+
+[sub_resource type="BoxShape3D" id="stack"]
+size = Vector3(0.7, 0.79, 0.53)
+
+[node name="FishCrates" type="StaticBody3D" groups=["walked_around"]]
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.24)
+scale = Vector3(1.25, 1.25, 1.25)
+material_override = SubResource("paint")
+mesh = ExtResource("crate")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(-0.02, 0.4, 0.21)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(1.12, 1.12, 1.12)
+material_override = SubResource("paint")
+mesh = ExtResource("crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.395, 0)
+shape = SubResource("stack")

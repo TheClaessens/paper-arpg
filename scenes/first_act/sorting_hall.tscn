@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://j8bkyhro4et4"]
 
+[ext_resource type="PackedScene" path="res://scenes/first_act/desk_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://rendering/garden/sorting.tscn" id="pieces"]
 [ext_resource type="Script" path="res://scenes/act_level.gd" id="1_0lnjg"]
 [ext_resource type="Texture2D" path="res://standin_art/first_act/ribbon_torn.png" id="2_4cpgw"]
 [ext_resource type="AudioStream" path="res://sounds/ribbon_tear.tres" id="3_r7ogq"]
@@ -33,6 +35,7 @@ drop_level = 8
 [node name="Garden" parent="." unique_id=1999162403 node_paths=PackedStringArray("tiles") instance=ExtResource("5_sg63h")]
 tiles = NodePath("../NavigationRegion3D/Tiles")
 postbox_at_exit = false
+wall_pieces = ExtResource("pieces")
 plants_sheet = ExtResource("6_pnw1d")
 wall_sheet = ExtResource("7_5h1q2")
 sun_color = Color(1, 0.8117647, 0.5019608, 1)
@@ -80,6 +83,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 3.5)
 
 [node name="Column3" parent="Props" unique_id=2101297179 instance=ExtResource("12_2qdim")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 8.5)
+
+[node name="Lamp1" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(1.5, 1.7, 3.5)
+
+[node name="Lamp2" parent="Props" instance=ExtResource("lamp")]
+position = Vector3(9.5, 1.7, 3.5)
 
 [node name="Enemies" type="Node3D" parent="." unique_id=1743517322]
 

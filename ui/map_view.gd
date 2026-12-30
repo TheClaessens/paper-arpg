@@ -37,6 +37,8 @@ const CLEAR_FADE := 8.0
 @export var wobble := 1.2
 ## The arrow's length, in viewport units.
 @export var arrow_length := 20.0
+## The Sticker ink used for the player's arrowhead.
+@export var player_mark := &"cut_edge"
 
 ## Draw every Explored cell, not only those within reach: the Map overlay.
 @export var all_explored := false
@@ -282,7 +284,7 @@ func floor_strength(point: Vector2, room := _current_area()) -> float:
 			1.0 - smoothstep(room_fade.x, room_fade.y, outside.length()))
 
 
-# The player's ivory arrowhead at the map's centre, pointing along `forward` (right if none), with
+# The player's arrowhead at the map's centre, pointing along `forward` (right if none), with
 # an Ink mark_line outside it.
 func _draw_arrow(forward: Vector2, ink: Color) -> void:
 	var ahead := forward.normalized() if forward != Vector2.ZERO else Vector2.RIGHT
@@ -292,7 +294,7 @@ func _draw_arrow(forward: Vector2, ink: Color) -> void:
 			-ahead * half * 0.4, -ahead * half - side * half * 0.8])
 	draw_set_transform(size / 2.0)
 	draw_colored_polygon(Geometry2D.offset_polygon(shape, mark_line, Geometry2D.JOIN_MITER)[0], ink)
-	draw_colored_polygon(shape, get_theme_color(&"cut_edge", &"Sticker"))
+	draw_colored_polygon(shape, get_theme_color(player_mark, &"Sticker"))
 	draw_set_transform(Vector2.ZERO)
 
 

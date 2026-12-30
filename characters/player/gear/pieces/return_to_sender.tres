@@ -34,7 +34,6 @@ script = ExtResource("piece")
 area = 2
 word = &"sender"
 title = "Return to sender"
-description = "Every undelivered letter is tied into this tail, birthday money and all."
 power_line = "Your thrown carrots fly back and your other skills repeat once, all at half strength."
 power = Array[ExtResource("modifier")]([ExtResource("power")])
 is_special = true

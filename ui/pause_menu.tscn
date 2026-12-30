@@ -1,35 +1,21 @@
 [gd_scene format=3 uid="uid://57joo4rkjwrq"]
 
 [ext_resource type="Script" uid="uid://gx0x4h48t08t" path="res://ui/pause_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://eqtvq5l1fw76" path="res://assets/kenney/kenney_mobile-controls/Sprites/Icons/Large (2×)/icon_pause.png" id="3_pause"]
 [ext_resource type="PackedScene" uid="uid://bqv0a4x35rbr2" path="res://ui/skill_page.tscn" id="4_skill_page"]
-[ext_resource type="LabelSettings" uid="uid://brg2rxk2ict6t" path="res://ui/theme/screen_title_56.tres" id="5_title"]
 [ext_resource type="PackedScene" uid="uid://c1o4pmodxx6yl" path="res://ui/sticker.tscn" id="6_sticker"]
 [ext_resource type="PackedScene" uid="uid://be5qhuy5m4u6v" path="res://ui/button_badge.tscn" id="8_badge"]
-[ext_resource type="Script" uid="uid://tw5dvntr3y0e" path="res://ui/menu_ground.gd" id="9_ground"]
-[ext_resource type="Texture2D" uid="uid://yxwkh3bvgxjn" path="res://ui/icon_resume.svg" id="10_play"]
 [ext_resource type="PackedScene" uid="uid://byc0c1pkso8vk" path="res://ui/controller_hints.tscn" id="13_hints"]
 [ext_resource type="PackedScene" uid="uid://dmgd1ie45fple" path="res://ui/skill_bar_view.tscn" id="14_view"]
 [ext_resource type="PackedScene" uid="uid://bitccews0ski" path="res://ui/back_button.tscn" id="15_back"]
 [ext_resource type="Script" uid="uid://c645jjuqgfypo" path="res://ui/character_card.gd" id="16_card"]
-[ext_resource type="PackedScene" uid="uid://x67ryl3u33rm" path="res://ui/standee_picture.tscn" id="17_picture"]
 [ext_resource type="PackedScene" uid="uid://clp8mt40vqyti" path="res://ui/gear_screen.tscn" id="18_gear"]
 [ext_resource type="PackedScene" uid="uid://dj8jftvu2n28b" path="res://ui/postal_tag.tscn" id="19_tag"]
 [ext_resource type="PackedScene" path="res://ui/points_badge.tscn" id="20_points"]
-[ext_resource type="Texture2D" uid="uid://cxldulhm7ora4" path="res://standin_art/briar/garden/props.png" id="21_props"]
-[ext_resource type="Texture2D" uid="uid://c35hnajdes18p" path="res://standin_art/fox_gear/fireball.png" id="22_fireball"]
-[ext_resource type="Texture2D" uid="uid://b1beby2b3o7gw" path="res://ui/icon_more.svg" id="23_more"]
-[ext_resource type="Script" uid="uid://3oxrbs2rejbr" path="res://ui/perforation.gd" id="24_perforation"]
 [ext_resource type="Script" path="res://ui/volume_slider.gd" id="volume_slider"]
 [ext_resource type="AudioStream" path="res://sounds/pickup.tres" id="pickup_sound"]
 [ext_resource type="AudioStream" path="res://sounds/ui_open.tres" id="ui_open_sound"]
 [ext_resource type="AudioStream" path="res://sounds/ui_close.tres" id="ui_close_sound"]
 [ext_resource type="AudioStream" path="res://sounds/ui_back.tres" id="ui_back_sound"]
-
-[sub_resource type="AtlasTexture" id="chest"]
-atlas = ExtResource("21_props")
-region = Rect2(512, 0, 512, 512)
-
 
 [node name="PauseMenu" type="Control"]
 process_mode = 3
@@ -53,25 +39,8 @@ offset_right = 72.0
 offset_bottom = 72.0
 tooltip_text = "Pause"
 focus_mode = 0
-theme_type_variation = &"StickerButton"
-icon = ExtResource("3_pause")
-icon_alignment = 1
+theme_type_variation = &"PostAction"
 
-[node name="Sticker" parent="Pause" instance=ExtResource("6_sticker")]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"indigo"
-corner_radius = 8
-perforated = true
-hatched = true
-tilt = -2.0
 
 [node name="StartHint" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -106,378 +75,92 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Ground" type="Control" parent="Menu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("9_ground")
-header = false
-postmark_inset = Vector2(470, 275)
-
 [node name="Card" type="Control" parent="Menu"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_right = 472.0
-offset_bottom = 648.0
-mouse_filter = 2
-script = ExtResource("16_card")
-
-[node name="Picture" parent="Menu/Card" instance=ExtResource("17_picture")]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -472.0
-offset_top = 95.0
-offset_right = 0.0
-offset_bottom = -126.0
-grow_horizontal = 0
-grow_vertical = 2
-
-[node name="Title" type="Label" parent="Menu/Card"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -444.0
-offset_top = 10.0
-offset_right = -100.0
-offset_bottom = 80.0
-grow_horizontal = 0
-text = "Paused"
-label_settings = ExtResource("5_title")
-uppercase = true
-
-[node name="Badge" type="Control" parent="Menu/Card"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -448.0
-offset_top = -114.0
-offset_right = -358.0
-offset_bottom = -24.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="Sticker" parent="Menu/Card/Badge" instance=ExtResource("6_sticker")]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-face = &"blue"
-corner_radius = 45
-hatched = true
-tilt = -6.0
-
-[node name="Tag" type="Label" parent="Menu/Card/Badge"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 12.0
-offset_bottom = 34.0
-grow_horizontal = 2
-theme_type_variation = &"CardBadgeTag"
-text = "LV"
-horizontal_alignment = 1
-
-[node name="LevelNumber" type="Label" parent="Menu/Card/Badge"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 26.0
-offset_bottom = 84.0
-grow_horizontal = 2
-theme_type_variation = &"CardBadgeNumber"
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Experience" type="Label" parent="Menu/Card"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -338.0
-offset_top = -106.0
-offset_right = -180.0
-offset_bottom = -72.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_type_variation = &"CardExperience"
-text = "Experience"
-vertical_alignment = 1
-
-[node name="ExperienceCount" type="Label" parent="Menu/Card"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -180.0
-offset_top = -106.0
-offset_right = -29.0
-offset_bottom = -72.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_type_variation = &"CardExperienceCount"
-text = "0 / 5"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Pips" type="HBoxContainer" parent="Menu/Card"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -338.0
-offset_top = -61.0
-offset_right = -29.0
-offset_bottom = -40.0
-grow_horizontal = 0
-grow_vertical = 0
 mouse_filter = 2
-
-[node name="Pip0" type="Panel" parent="Menu/Card/Pips"]
-custom_minimum_size = Vector2(57, 21)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"ExperiencePip"
-
-[node name="Pip1" type="Panel" parent="Menu/Card/Pips"]
-custom_minimum_size = Vector2(57, 21)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"ExperiencePip"
-
-[node name="Pip2" type="Panel" parent="Menu/Card/Pips"]
-custom_minimum_size = Vector2(57, 21)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"ExperiencePip"
-
-[node name="Pip3" type="Panel" parent="Menu/Card/Pips"]
-custom_minimum_size = Vector2(57, 21)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"ExperiencePip"
-
-[node name="Pip4" type="Panel" parent="Menu/Card/Pips"]
-custom_minimum_size = Vector2(57, 21)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"ExperiencePip"
+script = ExtResource("16_card")
 
 [node name="Board" type="Control" parent="Menu"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 472.0
-offset_top = 24.0
-offset_right = 1128.0
-offset_bottom = 624.0
 mouse_filter = 2
 
-[node name="Tags" type="VBoxContainer" parent="Menu/Board"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 8.0
-offset_right = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"PostalTags"
-
-[node name="GearTag" parent="Menu/Board/Tags" instance=ExtResource("19_tag")]
+[node name="GearTag" parent="Menu/Board" instance=ExtResource("19_tag")]
 unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Gear"
-postmarked = true
-
-[node name="Sticker" parent="Menu/Board/Tags/GearTag" index="0"]
-tilt = -0.65
-
-[node name="Icon" parent="Menu/Board/Tags/GearTag" index="1"]
-texture = SubResource("chest")
-
-[node name="Word" parent="Menu/Board/Tags/GearTag" index="2"]
+layout_mode = 0
 text = "Gear"
+focus_neighbor_right = NodePath("../Resume")
+focus_neighbor_top = NodePath("../MoreTag")
 
-[node name="GearCount" type="Label" parent="Menu/Board/Tags/GearTag"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -235.0
-offset_right = -75.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_type_variation = &"PostalTagCount"
-text = "0 / 30"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Gap1" type="Control" parent="Menu/Board/Tags"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="SkillBarTag" parent="Menu/Board/Tags" instance=ExtResource("19_tag")]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Skill bar"
-marks = &"text"
-
-[node name="Sticker" parent="Menu/Board/Tags/SkillBarTag" index="0"]
-face = &"blue"
-tilt = 0.35
-
-[node name="Icon" parent="Menu/Board/Tags/SkillBarTag" index="1"]
-texture = ExtResource("22_fireball")
-
-[node name="Word" parent="Menu/Board/Tags/SkillBarTag" index="2"]
-theme_type_variation = &"PostalTagWordLight"
-text = "Skill bar"
-
-[node name="SkillBarPoints" parent="Menu/Board/Tags/SkillBarTag" instance=ExtResource("20_points")]
+[node name="GearCount" type="Label" parent="Menu/Board/GearTag"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(48, 48)
 layout_mode = 1
-anchors_preset = 6
 anchor_left = 1.0
-anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -127.0
-offset_top = -24.0
-offset_right = -79.0
-offset_bottom = 24.0
-grow_horizontal = 0
-grow_vertical = 2
-words = false
-
-[node name="Gap2" type="Control" parent="Menu/Board/Tags"]
-layout_mode = 2
-size_flags_vertical = 3
+offset_top = -23.0
+offset_bottom = 13.0
+offset_left = -78.0
+offset_right = 8.0
 mouse_filter = 2
+theme_type_variation = &"GearCount"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="MoreTag" parent="Menu/Board/Tags" instance=ExtResource("19_tag")]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "More"
-marks = &"text"
-
-[node name="Sticker" parent="Menu/Board/Tags/MoreTag" index="0"]
-face = &"teal"
-tilt = -0.28
-
-[node name="Icon" parent="Menu/Board/Tags/MoreTag" index="1"]
-offset_left = 62.0
-offset_right = 160.0
-texture = ExtResource("23_more")
-
-[node name="Word" parent="Menu/Board/Tags/MoreTag" index="2"]
-theme_type_variation = &"PostalTagWordLight"
-text = "More"
-
-[node name="Gap3" type="Control" parent="Menu/Board/Tags"]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.7
-mouse_filter = 2
-
-[node name="Perforation" type="Control" parent="Menu/Board/Tags"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("24_perforation")
-
-[node name="Gap4" type="Control" parent="Menu/Board/Tags"]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.45
-mouse_filter = 2
-
-[node name="Resume" type="Button" parent="Menu/Board/Tags" groups=["own_sound"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 90)
-layout_mode = 2
-tooltip_text = "Resume"
-theme_type_variation = &"MenuTile"
-
-[node name="Sticker" parent="Menu/Board/Tags/Resume" instance=ExtResource("6_sticker")]
+[node name="Plate" type="Control" parent="Menu/Board/GearTag/GearCount"]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"red"
-corner_radius = 12
-base = 6
-hatched = true
-rim = 2
-
-[node name="Row" type="HBoxContainer" parent="Menu/Board/Tags/Resume"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Menu/Board/Tags/Resume/Row"]
-custom_minimum_size = Vector2(32, 36)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("10_play")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Gap" type="Control" parent="Menu/Board/Tags/Resume/Row"]
-custom_minimum_size = Vector2(10, 0)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Word" type="Label" parent="Menu/Board/Tags/Resume/Row"]
-layout_mode = 2
-theme_type_variation = &"ResumeLabel"
+[node name="Resume" parent="Menu/Board" groups=["own_sound"] instance=ExtResource("19_tag")]
+unique_name_in_owner = true
+layout_mode = 0
 text = "Resume"
 
-[node name="Below" type="Control" parent="Menu/Board/Tags"]
-custom_minimum_size = Vector2(0, 17)
-layout_mode = 2
+theme_type_variation = &"PostPrimary"
+focus_neighbor_left = NodePath("../GearTag")
+focus_neighbor_right = NodePath("../SkillBarTag")
+focus_neighbor_top = NodePath("../MoreTag")
+
+[node name="SkillBarTag" parent="Menu/Board" instance=ExtResource("19_tag")]
+unique_name_in_owner = true
+layout_mode = 0
+text = "Skills"
+focus_neighbor_left = NodePath("../Resume")
+focus_neighbor_top = NodePath("../MoreTag")
+
+[node name="SkillBarPoints" parent="Menu/Board/SkillBarTag" instance=ExtResource("20_points")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -38.0
+offset_top = -20.0
+offset_right = 6.0
+offset_bottom = 24.0
 mouse_filter = 2
+words = false
+
+[node name="MoreTag" type="Button" parent="Menu/Board"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "More"
+theme_type_variation = &"PostAction"
+focus_neighbor_bottom = NodePath("../Resume")
 
 [node name="Hints" parent="Menu/Board" instance=ExtResource("13_hints")]
 unique_name_in_owner = true
@@ -488,7 +171,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -112.0
+offset_bottom = -2.0
 grow_horizontal = 0
 grow_vertical = 0
 hints = Dictionary[String, String]({
@@ -516,8 +199,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("9_ground")
-header_height = 64.0
+mouse_filter = 2
 
 [node name="Content" type="Control" parent="MorePage"]
 layout_mode = 0
@@ -535,23 +217,19 @@ layout_mode = 0
 offset_left = 92.0
 offset_top = -4.0
 text = "More"
-label_settings = ExtResource("5_title")
-uppercase = true
+vertical_alignment = 1
+offset_bottom = 72.0
 
 [node name="Seed" type="PanelContainer" parent="MorePage/Content"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -90.0
-offset_top = -26.0
-offset_right = 90.0
-offset_bottom = 26.0
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -228.0
+offset_top = 7.0
+offset_bottom = 61.0
+grow_horizontal = 0
 mouse_filter = 2
 theme_type_variation = &"Plate"
 
@@ -590,18 +268,18 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -404.0
-offset_top = 60.0
-offset_right = 404.0
-offset_bottom = 104.0
+offset_left = -310.0
+offset_top = -96.0
+offset_right = 310.0
+offset_bottom = 80.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
 [node name="SoundVolumeWord" type="Label" parent="MorePage/Content/Volumes"]
 layout_mode = 0
-offset_right = 80.0
-offset_bottom = 44.0
+offset_right = 128.0
+offset_bottom = 72.0
 theme_type_variation = &"PaperLine"
 text = "Sounds"
 vertical_alignment = 1
@@ -609,9 +287,9 @@ vertical_alignment = 1
 [node name="SoundVolume" type="HSlider" parent="MorePage/Content/Volumes"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 84.0
-offset_right = 396.0
-offset_bottom = 44.0
+offset_left = 140.0
+offset_right = 620.0
+offset_bottom = 72.0
 focus_neighbor_top = NodePath("../../MoreBack")
 focus_neighbor_bottom = NodePath("../MusicVolume")
 tooltip_text = "Sounds"
@@ -623,9 +301,9 @@ sample = ExtResource("pickup_sound")
 
 [node name="MusicVolumeWord" type="Label" parent="MorePage/Content/Volumes"]
 layout_mode = 0
-offset_left = 428.0
-offset_right = 508.0
-offset_bottom = 44.0
+offset_top = 104.0
+offset_right = 128.0
+offset_bottom = 176.0
 theme_type_variation = &"PaperLine"
 text = "Music"
 vertical_alignment = 1
@@ -633,9 +311,10 @@ vertical_alignment = 1
 [node name="MusicVolume" type="HSlider" parent="MorePage/Content/Volumes"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 512.0
-offset_right = 808.0
-offset_bottom = 44.0
+offset_left = 140.0
+offset_top = 104.0
+offset_right = 620.0
+offset_bottom = 176.0
 focus_neighbor_top = NodePath("../SoundVolume")
 focus_neighbor_bottom = NodePath("../../Leave")
 tooltip_text = "Music"
@@ -653,27 +332,13 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -310.0
-offset_top = -96.0
+offset_top = -108.0
 offset_right = -10.0
 offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_neighbor_top = NodePath("../Volumes/MusicVolume")
 theme_type_variation = &"MenuTile"
-
-[node name="Sticker" parent="MorePage/Content/Leave" instance=ExtResource("6_sticker")]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"paper"
-corner_radius = 10
-base = 5
 
 [node name="LeaveWord" type="Label" parent="MorePage/Content/Leave"]
 unique_name_in_owner = true
@@ -697,27 +362,13 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = -96.0
+offset_top = -108.0
 offset_right = 310.0
 offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_neighbor_top = NodePath("../Volumes/MusicVolume")
 theme_type_variation = &"MenuTile"
-
-[node name="Sticker" parent="MorePage/Content/TipsSwitch" instance=ExtResource("6_sticker")]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-face = &"paper"
-corner_radius = 10
-base = 5
 
 [node name="TipsWord" type="Label" parent="MorePage/Content/TipsSwitch"]
 unique_name_in_owner = true
@@ -743,17 +394,4 @@ layout_mode = 1
 [node name="Name" parent="StartHint/Badge" index="0"]
 theme_type_variation = &"KeyChipLabel"
 
-[node name="Sticker" parent="Menu/Board/Tags/SkillBarTag/SkillBarPoints" index="0"]
-corner_radius = 24
-edged = true
-tilt = -4.0
-
-[node name="Text" parent="Menu/Board/Tags/SkillBarTag/SkillBarPoints/Margin" index="0"]
-theme_type_variation = &"PostalTagPoints"
-vertical_alignment = 1
-
 [editable path="StartHint/Badge"]
-[editable path="Menu/Board/Tags/GearTag"]
-[editable path="Menu/Board/Tags/SkillBarTag"]
-[editable path="Menu/Board/Tags/MoreTag"]
-[editable path="Menu/Board/Tags/SkillBarTag/SkillBarPoints"]

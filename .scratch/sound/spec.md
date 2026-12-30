@@ -70,3 +70,14 @@ Claude's, open to change.
 - **The two volumes** are on the More page of the rebuilt pause menu. *Why there: they are set once, and the menu's
   first page is for what changes how the fox plays.*
 - **Waiting for its moment**, made and in `sounds/`: `secret`.
+
+## Garden and tower revisions
+
+- The Hedge Warden's Roll starts with a long paper tear and Thorns with a woody creak. Each of the
+  three rings sounds as it flies.
+- The Heron pulls back with a creak before Stab, tightens its wings before Feathers, and creaks
+  briefly before Leap. The leap has a short rush on takeoff and a separate tap at landing.
+- The Undelivered folds before Crumple, gathers air before Swoop, and tightens before Slam.
+  Crumple starts with a roll and thumps when it hits a wall.
+- A Boss's Wind-up Sound stops at release or cancellation. The Blind Press closes its frame
+  with a crash, followed by separate strikes as each fold lands.

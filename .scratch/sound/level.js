@@ -13,6 +13,8 @@ const TARGET = {
 	equip: -16,
 	shield_block: -16, dig: -18, fuse: -19, bang: -14, bell: -16, scurry: -24, secret: -13, quills: -19,
 	stamp: -18, gear: -14, chest: -15, stick: -14, reveal: -10, gold: -21, gold_lands: -21, drop_legendary: -12.5,
+	harpoon_track: -20, harpoon_lock: -21, harpoon_release: -16, harpoon_snag: -14,
+	wave_swell: -18, wave_front: -14, fold_mark: -21, fold_strike: -17,
 };
 const KNEE = 0.7, ROOM = 0.14; // no sample passes KNEE + ROOM: -1.5 dBFS
 

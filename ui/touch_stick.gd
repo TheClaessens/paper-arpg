@@ -34,6 +34,10 @@ func _enter_tree() -> void:
 	Console.register(&"touchstick", _cmd_touchstick, &"Touch", "follow on|off", "Let the stick's origin follow the thumb.")
 
 
+func _exit_tree() -> void:
+	cancel_touch()
+
+
 func _cmd_touchstick(args: PackedStringArray) -> String:
 	if args.size() != 2 or args[0] != "follow" or args[1] not in ["on", "off"]:
 		return "Usage: touchstick follow on|off"
@@ -44,24 +48,31 @@ func _cmd_touchstick(args: PackedStringArray) -> String:
 # Unhandled, so GUI on top (the Pause button) handles its own touches first.
 func _unhandled_input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
-	if touch:
-		if touch.pressed and _finger == NO_FINGER and touch.position.x < get_viewport_rect().size.x / 2.0:
-			_finger = touch.index
-			_origin = touch.position
-			_move_thumb(touch.position)
-		elif not touch.pressed and touch.index == _finger:
-			_release()
-		return
+	if touch and touch.pressed and not touch.canceled and _finger == NO_FINGER \
+			and touch.position.x < get_viewport_rect().size.x / 2.0:
+		_finger = touch.index
+		_origin = touch.position
+		_move_thumb(touch.position)
+		get_viewport().set_input_as_handled()
+
+
+# A thumb that started moving the stick belongs to it over the rest of the HUD, too.
+func _input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch and not touch.pressed and touch.index == _finger:
+		cancel_touch()
+		get_viewport().set_input_as_handled()
 	var drag := event as InputEventScreenDrag
 	if drag and drag.index == _finger:
 		_move_thumb(drag.position)
+		get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
 	# A thumb lost without a clean lift (the Console pausing the game, the app losing focus)
 	# must not leave the player walking.
-	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_release()
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		cancel_touch()
 
 
 func _move_thumb(at: Vector2) -> void:
@@ -72,7 +83,8 @@ func _move_thumb(at: Vector2) -> void:
 	queue_redraw()
 
 
-func _release() -> void:
+## Ends the movement of a thumb whose play was interrupted.
+func cancel_touch() -> void:
 	if _finger == NO_FINGER:
 		return
 	_finger = NO_FINGER
@@ -102,15 +114,10 @@ func _press_action(action: StringName, strength: float, was: float) -> void:
 func _draw() -> void:
 	if _finger == NO_FINGER:
 		return
-	var ink := get_theme_color(&"ink", &"Sticker")
-	var paper := get_theme_color(&"cut_edge", &"Sticker")
-	var blue := get_theme_color(&"indigo", &"Sticker")
 	var at := _origin + stick_vector(_origin, _thumb, radius) * radius
-	draw_circle(_origin, radius, Color(ink, 0.45), true, -1.0, true)
-	draw_circle(_origin, radius, Color(paper, 0.85), false, 3.0, true)
-	for i in 32:
-		var dot := _origin + Vector2.UP.rotated(TAU * i / 32.0) * (radius - 8.0)
-		draw_circle(dot, 1.5, Color(paper, 0.75), true, -1.0, true)
-	draw_circle(at, radius * 0.47, ink, true, -1.0, true)
-	draw_circle(at, radius * 0.42, blue, true, -1.0, true)
-	draw_circle(at, radius * 0.42, paper, false, 4.0, true)
+	var ink := get_theme_color(&"post_ink", &"Sticker")
+	var cream := get_theme_color(&"post_cream", &"Sticker")
+	draw_circle(_origin, radius, Color(ink, 0.19), true, -1.0, true)
+	draw_circle(_origin, radius, Color(cream, 0.72), false, 3.0, true)
+	draw_circle(at + Vector2(0, 3), radius * 0.44, Color(ink, 0.35), true, -1.0, true)
+	draw_circle(at, radius * 0.44, Color(cream, 0.79), true, -1.0, true)

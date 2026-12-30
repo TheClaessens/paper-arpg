@@ -1,5 +1,5 @@
 extends GutTest
-## The Save (.scratch/rounds/spec.md, rules 19 to 23): what is kept, what a later version of the game does
+## The Save (see SaveGame): what is kept, what a later version of the game does
 ## with what it no longer has, and what the title screen offers.
 
 const Fixture := preload("res://tests/fixture.gd")
@@ -167,7 +167,7 @@ func test_a_file_that_cannot_be_read_is_set_aside() -> void:
 
 func test_values_of_a_wrong_type_do_no_harm() -> void:
 	var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
-	file.store_string('{"version":1,"level":3,"deepest":"x","act_finished":1,"character":{"level":[],"experience":-4,"points":null,"skills":[1,{"scene":7}],"bar":"no","collection":{}}}')
+	file.store_string('{"version":3,"level":3,"step":"x","act":[],"character":{"level":[],"experience":-4,"points":null,"skills":[1,{"scene":7}],"bar":"no","collection":{}}}')
 	file.close()
 	var back := _player()
 	SaveGame.read().give_to(back)
@@ -192,50 +192,40 @@ func test_the_game_goes_on_in_the_level_it_was_left_in() -> void:
 	assert_eq(game.player.build.points, 2)
 
 
-func test_a_save_of_an_older_version_is_copied_before_it_changes() -> void:
-	var old := JSON.stringify({"version": 1, "character": {"satchel": {"gear": {"zombie": ["thorn_1"]}, "worn": {"paw": "zombie"}}}})
-	for text: String in [old, old, old + " "]: # read twice, then another one
+func test_the_campaign_resets_old_saves_once() -> void:
+	for version: int in [1, 2]:
 		var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
-		file.store_string(text)
+		file.store_string(JSON.stringify({"version": version, "act_finished": true, "level": FALLEN_ARCH}))
 		file.close()
-		SaveGame.read()
-	var player := _player()
-	SaveGame.read().give_to(player)
+		assert_null(SaveGame.read())
+		assert_false(SaveGame.exists())
 	var save := SaveGame.new()
-	save.keep(player)
-	save.write()
-	SaveGame.read() # of this version: no copy
-	var files := Array(DirAccess.get_files_at(FOLDER))
-	files.sort()
-	assert_eq(files, ["save.json", "save.json.version-1-1", "save.json.version-1-2"])
-	assert_eq(FileAccess.get_file_as_string(SaveGame.path + ".version-1-1"), old, "as it was")
-	assert_ne(FileAccess.get_file_as_string(SaveGame.path), old)
-
-
-func test_a_copy_that_cannot_be_written_leaves_the_older_save() -> void:
-	var old := JSON.stringify({"version": 1, "level": FALLEN_ARCH})
-	var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
-	file.store_string(old)
-	file.close()
-	var in_the_way := SaveGame.path + ".version-1-1.new"
-	DirAccess.make_dir_absolute(in_the_way) # a folder can't be opened as a file
+	save.level = FALLEN_ARCH
+	assert_eq(save.write(), OK)
 	assert_eq(SaveGame.read().level, FALLEN_ARCH)
-	assert_push_error("Couldn't copy the old Save")
-	DirAccess.remove_absolute(in_the_way)
-	assert_eq(FileAccess.get_file_as_string(SaveGame.path), old)
-	assert_eq(DirAccess.get_files_at(FOLDER), PackedStringArray(["save.json"]))
+
+
+func test_only_a_reached_level_in_the_current_act_can_resume() -> void:
+	var save := SaveGame.new()
+	save.act = 3
+	save.step = 1
+	for denied: String in [FALLEN_ARCH, Campaign.arena(2, 1), Campaign.approach(3, 2), "user://other.tscn"]:
+		save.level = denied
+		assert_eq(save.level_file(), Game.DEPOT)
+	save.level = Campaign.arena(3, 0)
+	assert_eq(save.level_file(), save.level)
 
 
 func test_a_save_that_cannot_be_written_leaves_the_old_one() -> void:
 	var save := SaveGame.new()
-	save.rounds = 1
+	save.act = 2
 	assert_eq(save.write(), OK)
 	var in_the_way := SaveGame.path + ".new"
 	DirAccess.make_dir_absolute(in_the_way) # a folder can't be opened as a file
-	save.rounds = 2
+	save.act = 3
 	assert_ne(save.write(), OK)
 	DirAccess.remove_absolute(in_the_way)
-	assert_eq(SaveGame.read().rounds, 1)
+	assert_eq(SaveGame.read().act, 2)
 
 
 func test_the_satchel_comes_back() -> void:

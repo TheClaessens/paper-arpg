@@ -35,7 +35,6 @@ shadow = 3
 script = ExtResource("piece")
 word = &"candle"
 title = "Candle helmet"
-description = "The candle stub on this dented miner's helmet never burns out."
 power_line = "Enemies you kill burst."
 power = Array[ExtResource("modifier")]([ExtResource("power")])
 texture = ExtResource("texture")

@@ -22,8 +22,9 @@
 [ext_resource type="PackedScene" path="res://rendering/warm_up.tscn" id="warm_up"]
 [ext_resource type="PackedScene" path="res://ui/learn_button.tscn" id="learn_button"]
 [ext_resource type="PackedScene" path="res://ui/learn_screen.tscn" id="learn_screen"]
+[ext_resource type="PackedScene" path="res://ui/depot_screen.tscn" id="depot_screen"]
 
-[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("view", "camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "banner", "tips", "conversation_view", "gear_reveal", "input_device", "level_up", "learn_button", "learn_screen")]
+[node name="Game" type="Node" unique_id=46949006 node_paths=PackedStringArray("view", "camera", "world", "player", "pause_menu", "map_hud", "skill_bar_hud", "status_hud", "boss_bar", "loot_card", "banner", "depot_screen", "tips", "conversation_view", "gear_reveal", "input_device", "level_up", "learn_button", "learn_screen")]
 script = ExtResource("22_game")
 view = NodePath("PixelatedView")
 camera = NodePath("PixelatedView/SubViewport/World/Player/Camera")
@@ -34,7 +35,9 @@ map_hud = NodePath("HUD/MapHud")
 skill_bar_hud = NodePath("HUD/SkillBarHud")
 status_hud = NodePath("HUD/StatusHud")
 boss_bar = NodePath("HUD/BossBar")
+loot_card = NodePath("HUD/LootCard")
 banner = NodePath("HUD/Banner")
+depot_screen = NodePath("HUD/DepotScreen")
 tips = NodePath("HUD/Tips")
 conversation_view = NodePath("HUD/ConversationView")
 gear_reveal = NodePath("HUD/GearReveal")
@@ -117,6 +120,8 @@ player = NodePath("../../PixelatedView/SubViewport/World/Player")
 
 [node name="GearReveal" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("gear_reveal")]
 player = NodePath("../../PixelatedView/SubViewport/World/Player")
+
+[node name="DepotScreen" parent="HUD" instance=ExtResource("depot_screen")]
 
 [node name="InputDevice" type="Node" parent="HUD"]
 process_mode = 3

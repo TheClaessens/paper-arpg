@@ -56,6 +56,8 @@ const SHORTEST_COOLDOWN := 0.1
 	set(value):
 		cooldown = value
 		update_configuration_warnings()
+## How soon before its Cooldown ends the Skill bar may take a press. It still waits to activate.
+@export_range(0.0, 0.5, 0.01, "suffix:s") var early_press := 0.0
 ## The Skill's Range: how far it reaches from the Character's centre, in world units.
 @export var range := 1.0
 ## How much Health a Hit takes away (its Damage).
@@ -161,9 +163,21 @@ func numbers() -> Dictionary[StringName, float]:
 ## Character.activation_modifiers()), and is not underground. It asks nothing of the aim. A Skill
 ## without a Character fails an assertion.
 func can_activate() -> bool:
+	return _available_within(0.0)
+
+
+## Whether a press or an aim can start now, including a press just before the Cooldown ends.
+func can_press() -> bool:
+	return _available_within(early_press)
+
+
+func _available_within(seconds: float) -> bool:
 	assert(character != null, "%s has no Character: give it to one with Character.add_skill()." % name)
-	# The Cooldown first: a Skill on Cooldown makes no Snapshot.
-	return is_ready() and not character.is_underground and _can_pay(activation_snapshot(character.activation_modifiers()).number(HEALTH_COST))
+	# Subtracting 81 physics steps from 1.5 s leaves a fraction over 0.15. Allow that rounding
+	# for a press, but an activation itself must wait for zero.
+	if cooldown_left > seconds and (seconds == 0.0 or not is_equal_approx(cooldown_left, seconds)):
+		return false
+	return not character.is_underground and _can_pay(activation_snapshot(character.activation_modifiers()).number(HEALTH_COST))
 
 
 ## Whether its Character can pay a Health cost of `cost`: it is paid only from Health above it, so a
@@ -250,10 +264,14 @@ func fits(support: Modifier) -> Array[StringName]:
 ## What the points its Nodes hold add, in tree order and, within a Node, point order: their own
 ## Modifiers, or with `synergy` their Synergies. A point written with none adds nothing here.
 func held_effects(synergy: bool) -> Array[Modifier]:
+	return _effects_at(ranks, synergy)
+
+
+func _effects_at(at: Dictionary[TreeNode, int], synergy: bool) -> Array[Modifier]:
 	var found: Array[Modifier] = []
 	for node in tree_nodes():
 		var effects := node.synergies if synergy else node.modifiers
-		for point in mini(rank(node), effects.size()):
+		for point in mini(at.get(node, 0) as int, effects.size()):
 			if effects[point]:
 				found.append(effects[point])
 	return found
@@ -292,14 +310,14 @@ func most_points() -> int:
 
 
 ## Whether `connection` is met: it comes from the Skill itself, or its Node holds the points it asks.
-func is_met(connection: Connection) -> bool:
-	return connection.from == null or rank(connection.from) >= connection.points
+func is_met(connection: Connection, at: Dictionary[TreeNode, int] = ranks) -> bool:
+	return connection.from == null or (at.get(connection.from, 0) as int) >= connection.points
 
 
 ## Whether `node` is open: any one Connection into it is met.
-func is_open(node: TreeNode) -> bool:
+func is_open(node: TreeNode, at: Dictionary[TreeNode, int] = ranks) -> bool:
 	for connection in node.connections:
-		if is_met(connection):
+		if is_met(connection, at):
 			return true
 	return false
 
@@ -314,33 +332,54 @@ func invest(node: TreeNode) -> bool:
 	return true
 
 
-## Takes one point back from `node`. Every Node that is then no longer open loses all its points too,
-## all the way down, each added to `cleared` once. What points_held() fell by is what came
-## back. Then each Socket without its point, and each Support that no longer fits, gives up its
-## Support: what came out, in tree order. Nothing changes for a Node that holds no points.
-func take_back(node: TreeNode, cleared: Array[TreeNode] = []) -> Array[Modifier]:
-	var out: Array[Modifier] = []
-	if rank(node) < 1:
-		return out
-	_lose(node, 1)
+## What one Take back would return. A preview owns a copy of the ranks and
+## never moves a Support or changes the live Build.
+class Refund:
+	var remaining: Dictionary[TreeNode, int]
+	var points := 0
+	var cleared: Array[TreeNode] = []
+	var sockets: Array[TreeNode] = []
+
+
+func refund(node: TreeNode) -> Refund:
+	var result := Refund.new()
+	result.remaining = ranks.duplicate()
+	if rank(node) == 0:
+		return result
+	result.points = 1
+	result.remaining[node] -= 1
+	if result.remaining[node] == 0:
+		result.remaining.erase(node)
+	# Repeat in case a child came before its last parent in the tree file.
 	var losing := true
-	while losing: # a Node cut off can cut off the Nodes past it, in any order of the tree
+	while losing:
 		losing = false
 		for other in tree_nodes():
-			if rank(other) > 0 and not is_open(other):
-				_lose(other, rank(other))
-				cleared.append(other)
+			if result.remaining.has(other) and not is_open(other, result.remaining):
+				result.points += result.remaining[other]
+				result.remaining.erase(other)
+				result.cleared.append(other)
 				losing = true
-	for socket in tree_nodes():
-		if socket in socketed and (rank(socket) < 1 or not fits(socketed[socket]).is_empty()):
+	if not socketed.is_empty():
+		var after := TagPass.new(tags, _effects_at(result.remaining, false))
+		for socket in tree_nodes():
+			if not socketed.has(socket):
+				continue
+			if not result.remaining.has(socket) or not socketed[socket].missing(after.tags).is_empty():
+				result.sockets.append(socket)
+	return result
+
+
+## Recalculate at press time so the preview cannot commit outdated ranks.
+func take_back(node: TreeNode, cleared: Array[TreeNode] = []) -> Array[Modifier]:
+	var result := refund(node)
+	var out: Array[Modifier] = []
+	if result.points > 0:
+		ranks.assign(result.remaining)
+		cleared.append_array(result.cleared)
+		for socket in result.sockets:
 			out.append(unsocket(socket))
 	return out
-
-
-func _lose(node: TreeNode, count: int) -> void:
-	ranks[node] = rank(node) - count
-	if ranks[node] == 0:
-		ranks.erase(node)
 
 
 ## Puts `support` in Socket `node`. A Support already in another of its Sockets moves, leaving that
