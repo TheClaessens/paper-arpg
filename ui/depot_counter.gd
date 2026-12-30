@@ -150,12 +150,7 @@ func _focus(by_pointer: bool) -> void:
 	if not _trade:
 		_tab_buttons[_tab].grab_focus(by_pointer)
 		return
-	for child in _left.get_children():
-		var button := child as DepotOption
-		if button and not button.disabled:
-			button.grab_focus(by_pointer)
-			return
-	for child in _right.get_children():
+	for child in _left.get_children() + _right.get_children():
 		var button := child as DepotOption
 		if button and not button.disabled:
 			button.grab_focus(by_pointer)
@@ -207,7 +202,9 @@ func _show_worn() -> void:
 	for area in AREAS:
 		var gear := _satchel.worn(area)
 		if gear:
-			var title := "%s +%d" % [gear.title(), gear.ranks.size()] if _tab == Tab.UPGRADE and not gear.ranks.is_empty() else gear.title()
+			var title := gear.title()
+			if _tab == Tab.UPGRADE and not gear.ranks.is_empty():
+				title += " +%d" % gear.ranks.size()
 			_option(_left, title, "Equipped", gear.piece.texture,
 				_choose_gear.bind(area), &"yellow" if area == _area else &"paper")
 	if _left.get_child_count() == 0:
@@ -346,13 +343,9 @@ func _confirm(title: String, detail: String, action: String, perform: Callable, 
 	_clear(_right)
 	_label(_right, title, &"PaperHeading")
 	_label(_right, detail)
-	var cancel := _option(_right, "Cancel", "", null, _dismiss, &"paper")
+	var cancel := _option(_right, "Cancel", "", null, _refresh, &"paper")
 	_transaction(_right, action, "", null, perform, success, &"red_dark")
 	cancel.grab_focus(hidden_focus)
-
-
-func _dismiss() -> void:
-	_refresh()
 
 
 func _apply(perform: Callable, success: AudioStream) -> void:

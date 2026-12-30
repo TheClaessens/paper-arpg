@@ -10,11 +10,21 @@ const ARENAS: Array[String] = ["net_sheds", "breakwater", "mooring_crab", "route
 
 
 static func approach(act: int, encounter: int) -> String:
-	return ROOT + APPROACHES[(act - 2) * 3 + encounter] + ".tscn"
+	return ROOT + APPROACHES[_index(act, encounter)] + ".tscn"
+
+
+## What the banner says on the way in.
+static func approach_title(act: int, encounter: int) -> String:
+	return APPROACHES[_index(act, encounter)].capitalize()
 
 
 static func arena(act: int, encounter: int) -> String:
-	return ROOT + ARENAS[(act - 2) * 3 + encounter] + ".tscn"
+	return ROOT + ARENAS[_index(act, encounter)] + ".tscn"
+
+
+# The campaign's Acts are 2 and 3, with three encounters each.
+static func _index(act: int, encounter: int) -> int:
+	return (act - 2) * 3 + encounter
 
 
 static func can_resume(path: String, act: int, step: int) -> bool:

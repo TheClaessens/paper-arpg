@@ -299,15 +299,19 @@ func _open_socket(gear: Gear, socket: int, hidden: bool, chosen: Stamp = null) -
 
 func _clear() -> void:
 	_show_count()
-	for old in _tiles.get_children():
-		# Keep pending deletions in the scene until the frame ends. A tile may be handling this press.
-		(old as Control).reparent($Retired, false)
-		old.queue_free()
+	_retire(_tiles)
 	_pieces.clear()
 	_piece_areas.clear()
 	_scroll_target = -1
 	_shown.clear()
 	_tray.scroll_vertical = 0
+
+
+# Frees the tiles in `holder`. They stay in the scene until the frame ends, as one may be handling this press.
+func _retire(holder: Control) -> void:
+	for old in holder.get_children():
+		(old as Control).reparent($Retired, false)
+		old.queue_free()
 
 
 # As large as `count` tiles need, whether or not they are there, so the scroll bar is as long as for all.
@@ -656,9 +660,7 @@ func _describe(power: String, instead := "", replaces := false) -> void:
 
 # `gear`'s Sockets under it. The first empty one has a dot while there is a loose Stamp for it.
 func _show_sockets(gear: Gear) -> void:
-	for old in %Sockets.get_children():
-		(old as Control).reparent($Retired, false)
-		old.queue_free()
+	_retire(%Sockets as Control)
 	var held: Array[Stamp] = []
 	if gear:
 		held = gear.stamps
@@ -863,6 +865,25 @@ func _input(event: InputEvent) -> void:
 		_scroll_stick = 0.0
 		set_process(false)
 		return
+	_track_pointer(event)
+	var motion := event as InputEventJoypadMotion
+	if motion and motion.axis == JOY_AXIS_RIGHT_Y:
+		_scroll_stick = motion.axis_value if absf(motion.axis_value) > 0.22 else 0.0
+		set_process(_scroll_stick != 0.0)
+	var key := event as InputEventKey
+	if key and key.pressed and key.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		var sign := -1.0 if key.keycode == KEY_PAGEUP else 1.0
+		_about.scroll_vertical += roundi(sign * _about.size.y * 0.85)
+		get_viewport().set_input_as_handled()
+	var shoulder := event as InputEventJoypadButton
+	if _open == null and shoulder and shoulder.pressed:
+		if shoulder.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+			_step(-1 if shoulder.button_index == JOY_BUTTON_LEFT_SHOULDER else 1)
+			get_viewport().set_input_as_handled()
+
+
+# Follows the press from where it lands: moving too far or a cancelled release takes the tap away.
+func _track_pointer(event: InputEvent) -> void:
 	var pointer := event as InputEventMouseButton
 	if pointer and pointer.button_index == MOUSE_BUTTON_LEFT:
 		if pointer.pressed:
@@ -885,20 +906,6 @@ func _input(event: InputEvent) -> void:
 			_pointer_cancelled = true
 		elif pointer and pointer.pressed:
 			_pointer_cancelled = true
-	var motion := event as InputEventJoypadMotion
-	if motion and motion.axis == JOY_AXIS_RIGHT_Y:
-		_scroll_stick = motion.axis_value if absf(motion.axis_value) > 0.22 else 0.0
-		set_process(_scroll_stick != 0.0)
-	var key := event as InputEventKey
-	if key and key.pressed and key.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
-		var sign := -1.0 if key.keycode == KEY_PAGEUP else 1.0
-		_about.scroll_vertical += roundi(sign * _about.size.y * 0.85)
-		get_viewport().set_input_as_handled()
-	var shoulder := event as InputEventJoypadButton
-	if _open == null and shoulder and shoulder.pressed:
-		if shoulder.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
-			_step(-1 if shoulder.button_index == JOY_BUTTON_LEFT_SHOULDER else 1)
-			get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:

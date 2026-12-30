@@ -82,7 +82,7 @@ func _ready() -> void:
 	PostPaper.title(_tips_word, 27, &"post_cream")
 	PostPaper.action(_leave, true)
 	PostPaper.action(_tips)
-	PostPaper.back(%MoreBack as Button)
+	PostPaper.back(_more_back)
 	PostPaper.title(_gear_count, 22, &"post_cream")
 	_gear_count_plate.draw.connect(_draw_count)
 	_gear_count_plate.resized.connect(_gear_count_plate.queue_redraw)
@@ -96,7 +96,7 @@ func _ready() -> void:
 	_settings.pressed.connect(_open_child.bind(View.MORE))
 	_gear.player = player
 	_gear.back_pressed.connect(back)
-	(%MoreBack as Button).pressed.connect(back)
+	_more_back.pressed.connect(back)
 	_leave.pressed.connect(_on_leave)
 	_tips.pressed.connect(_switch_tips)
 	Settings.changed.connect(_show_tips_setting)
@@ -180,21 +180,21 @@ func targets(tip: Tips.Tip) -> Array[Control]:
 		Tips.Tip.SPEND_POINT:
 			match _view:
 				View.MENU:
-					return [%SkillBarTag as Control]
+					return [_dummy]
 				View.SKILL_BAR:
 					return _skill_bar.ways_to_page()
 				View.SKILL_PAGE:
 					return _page.places_for_a_point()
 		Tips.Tip.WEAR_GEAR, Tips.Tip.STICK_STAMP:
 			if _view == View.MENU:
-				return [%GearTag as Control]
+				return [_chest]
 			if _view == View.GEAR:
 				return _gear.ways_to_wear() if tip == Tips.Tip.WEAR_GEAR else _gear.ways_to_stick()
 		Tips.Tip.SKILL_BAR:
 			if _view == View.SKILL_BAR:
 				return _skill_bar.ways_to_slot()
 			if _view == View.MENU:
-				return [%SkillBarTag as Control]
+				return [_dummy]
 	return []
 
 
@@ -356,7 +356,7 @@ func _show(view: View) -> void:
 	elif view == View.GEAR:
 		_gear.open(_by_pointer)
 	elif view == View.MORE:
-		(%MoreBack as Button).grab_focus(_by_pointer)
+		_more_back.grab_focus(_by_pointer)
 	elif view == View.SKILL_BAR and from == View.SKILL_PAGE:
 		_skill_bar.come_back(_by_pointer)
 	elif view == View.SKILL_BAR:

@@ -164,10 +164,15 @@ func _show(page: Page) -> void:
 			_counter.open(_player.satchel, _progress.act, page == Page.TRADE, _by_pointer)
 
 
+# The place of the current Act in BOSSES, LOCATIONS and LESSONS.
+func _act_index() -> int:
+	return clampi(_progress.act - 2, 0, 1)
+
+
 func _show_home() -> void:
 	(%PostmasterLine as Label).text = POSTMASTER[clampi(_progress.act - 2, 0, 2)]
 	if _progress.act < 4:
-		var act_index := clampi(_progress.act - 2, 0, 1)
+		var act_index := _act_index()
 		var heading := "Act II · The ferry" if act_index == 0 else "Act III · The tower"
 		_journey.show_choice(heading, BOSSES[act_index][clampi(_progress.step, 0, 2)] as String, LETTER, &"red_dark", false)
 		show_status("%d / 2 mini-bosses" % _progress.step)
@@ -189,7 +194,7 @@ func _pick_encounter(index: int) -> void:
 
 
 func _show_route() -> void:
-	var act_index := clampi(_progress.act - 2, 0, 1)
+	var act_index := _act_index()
 	for index in _stops.size():
 		var state := "Cleared" if index < _progress.step else "Locked" if index > _progress.step else "Mini-boss" if index < 2 else "Act boss"
 		var face := &"yellow" if index == _encounter else &"paper" if index < 2 else &"red_dark"
@@ -233,14 +238,11 @@ func _pick_seal(seal: int) -> void:
 	_show_maps()
 
 
-func _floodgate_open() -> bool:
-	return MapRun.Place.FERRY in _progress.clears and MapRun.Place.TOWER in _progress.clears
-
-
 func _show_maps() -> void:
-	var locked := _destination == MapRun.Place.FLOODGATE and not _floodgate_open()
+	var floodgate_open := MapRun.is_floodgate_open(_progress)
+	var locked := _destination == MapRun.Place.FLOODGATE and not floodgate_open
 	for index in _pins.size():
-		var status := "Cleared" if index in _progress.clears else "Tier 1" if index < MapRun.Place.FLOODGATE else "Tier 2" if _floodgate_open() else "Locked"
+		var status := "Cleared" if index in _progress.clears else "Tier 1" if index < MapRun.Place.FLOODGATE else "Tier 2" if floodgate_open else "Locked"
 		_pins[index].show_choice(MapRun.DESTINATIONS[index] as String, status, null,
 			&"yellow" if index == _destination else &"indigo", false)
 	(%Clears as Label).text = "%d / 3 cleared" % _progress.clears.size()

@@ -392,7 +392,7 @@ func _fill_panel() -> void:
 			var now := _skill.shown_numbers()
 			for change in effect.number_changes:
 				if now.has(change.number):
-					_add_number("%s %s" % [change.number, _number(now[change.number])])
+					_add_number("%s %s" % [change.number, SkillTile.number(now[change.number])])
 	var reason := player.build.why_not_invested(_skill, node)
 	_buttons_row.visible = true
 	_invest.visible = rank < node.highest_rank
@@ -445,7 +445,7 @@ func _add_wells() -> void:
 		if is_zero_approx(now[name]) or (name in numbers and name not in changed):
 			continue
 		var well: Control = WellScene.instantiate()
-		(well.get_node(^"Margin/Words/Number") as Label).text = _number(now[name]) + UNITS.get(name, "")
+		(well.get_node(^"Margin/Words/Number") as Label).text = SkillTile.number(now[name]) + UNITS.get(name, "")
 		(well.get_node(^"Margin/Words/Name") as Label).text = name
 		well.size_flags_horizontal = SIZE_EXPAND_FILL
 		_stats.add_child(well)
@@ -460,7 +460,7 @@ func _add_numbers(effect: Modifier) -> void:
 	for name in after:
 		var was: float = before.get(name, 0.0)
 		if not is_equal_approx(was, after[name]):
-			_add_number("%s %s → %s" % [name, _number(was), _number(after[name])])
+			_add_number("%s %s → %s" % [name, SkillTile.number(was), SkillTile.number(after[name])])
 
 
 func _add_number(text: String) -> void:
@@ -468,11 +468,6 @@ func _add_number(text: String) -> void:
 	said.theme_type_variation = &"PageNumber"
 	said.text = text
 	_numbers.add_child(said)
-
-
-## `value` with at most two decimals and none trailing: "25", "0.5".
-func _number(value: float) -> String:
-	return ("%.2f" % value).rstrip("0").trim_suffix(".")
 
 
 ## The Socket picker in Socket `socket`'s panel: the Support in it, those in the Skill's other

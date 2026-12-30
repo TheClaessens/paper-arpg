@@ -2,16 +2,17 @@ class_name GearTile
 extends Button
 ## A piece of Gear or a Stamp on cream card. A check shows what is worn or held, with a
 ## double edge for the selected tile. Rarity, Sockets, grade and copy counts stay on the tile.
+
 ## What an empty Socket shows, faintly: a postmark waiting for its Stamp.
 const EMPTY := preload("res://standin_art/loot/postmark.png")
 const FAINT := 0.45
-## The frame of what is rare or better: how thick, how round and how far in from the edge.
-var _selected := false
 
 ## The piece of Gear it shows, or null for the bare head, a natural part, a Stamp or an empty Socket.
 var gear: Gear
 ## The Stamp it shows, or null for a piece or an empty Socket.
 var stamp: Stamp
+
+var _selected := false
 
 
 ## Shows `art` for `shown` (null: the bare head or a natural part), what its Sockets hold, and the check

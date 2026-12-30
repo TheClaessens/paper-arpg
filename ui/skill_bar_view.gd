@@ -196,20 +196,16 @@ func _inspect(skill: Skill) -> void:
 	_cue.visible = skill and not _page.visible
 	numbers.visible = skill != null
 	if skill:
-		numbers.text = "Cooldown  %s s" % _number(skill.cooldown)
+		numbers.text = "Cooldown  %s s" % SkillTile.number(skill.cooldown)
 		if skill.range > 0.0 and skill.aim_mode.holds != AimMode.Holds.NOTHING:
-			numbers.text += "    •    Range  %s" % _number(skill.range)
+			numbers.text += "    •    Range  %s" % SkillTile.number(skill.range)
 		words.text = skill.description
 		if words.text.is_empty() and skill.damage > 0.0:
-			words.text = "Deals %s damage." % _number(skill.damage)
+			words.text = "Deals %s damage." % SkillTile.number(skill.damage)
 		_cue.text = "Hold to repeat. Drag to steer." if skill.aim_mode.repeats_while_held else "Tap to use. Drag to aim."
 	else:
 		words.text = "Choose a slot to clear it. Its Skill stays in the drawer."
 	_refresh()
-
-
-static func _number(value: float) -> String:
-	return ("%.2f" % value).rstrip("0").trim_suffix(".")
 
 
 func _refresh() -> void:
@@ -351,20 +347,7 @@ func _input(event: InputEvent) -> void:
 		if _preview.visible:
 			_preview.toggle_pause()
 	elif event.is_action_pressed(&"ui_focus_next") or event.is_action_pressed(&"ui_focus_prev"):
-		# Tab travels between regions. The drawer's recycled rows have no fixed tab order.
-		var reverse := event.is_action_pressed(&"ui_focus_prev")
-		if _undo.has_focus():
-			if reverse:
-				_enter_fan()
-			else:
-				_focus_row(false)
-		elif _undo.visible and reverse != _choosing:
-			_choosing = true
-			_undo.grab_focus()
-		elif _choosing:
-			_focus_row(false)
-		else:
-			_enter_fan()
+		_move_by_tab(event.is_action_pressed(&"ui_focus_prev"))
 	elif event.is_action_pressed(&"ui_page_down", true) or (pad and pad.button_index == JOY_BUTTON_RIGHT_SHOULDER):
 		_details.scroll_vertical += 100
 	elif event.is_action_pressed(&"ui_page_up", true) or (pad and pad.button_index == JOY_BUTTON_LEFT_SHOULDER):
@@ -383,6 +366,22 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+# Tab travels between regions. The drawer's recycled rows have no fixed tab order.
+func _move_by_tab(reverse: bool) -> void:
+	if _undo.has_focus():
+		if reverse:
+			_enter_fan()
+		else:
+			_focus_row(false)
+	elif _undo.visible and reverse != _choosing:
+		_choosing = true
+		_undo.grab_focus()
+	elif _choosing:
+		_focus_row(false)
+	else:
+		_enter_fan()
 
 
 # Directional neighbours of the curved fan. Down from either bottom slot

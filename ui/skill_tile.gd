@@ -62,3 +62,9 @@ func _draw_check() -> void:
 ## The Skill page also uses the invested count and the maximum together.
 static func held(of: Skill) -> String:
 	return "%d / %d points" % [of.points_held(), of.most_points()] if of.most_points() > 0 else ""
+
+
+## `value` with at most two decimals and none trailing: "25", "0.5". The Skills screen and the Skill page
+## write a Skill's numbers this way.
+static func number(value: float) -> String:
+	return ("%.2f" % value).rstrip("0").trim_suffix(".")
